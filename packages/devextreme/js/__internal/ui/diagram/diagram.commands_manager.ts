@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { fileSaver } from '__internal/exporter/file_saver';
 import messageLocalization from '@js/common/core/localization/message';
 import { extend } from '@js/core/utils/extend';
 import { isFunction } from '@js/core/utils/type';
 import { getWindow } from '@js/core/utils/window';
 import type { Command, Properties } from '@js/ui/diagram';
+import { fileSaver } from '@ts/exporter/file_saver';
 import { getDiagram } from '@ts/ui/diagram/diagram.importer';
 
 const SEPARATOR = 'separator';

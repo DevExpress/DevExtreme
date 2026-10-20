@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "rootDir": "./src",
     "module": "commonjs",
     "outDir": "npm",
     "declaration": true,

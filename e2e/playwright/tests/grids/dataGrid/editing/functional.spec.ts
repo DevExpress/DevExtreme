@@ -2,7 +2,7 @@
 // Grid callbacks (setCellValue, customizeColumns, a store's insert) change their arguments: that is
 // their API.
 import type { Locator } from '@playwright/test';
-import type { LoadOptions, LoadResult } from 'devextreme/artifacts/npm/devextreme/common/data';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
 import type { DataChange, Properties } from 'devextreme/ui/data_grid';
 import type { ValueChangedEvent } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../../fixtures';

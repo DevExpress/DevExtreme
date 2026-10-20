@@ -1,10 +1,12 @@
 {
   "include": ["./**/*.ts"],
   "compilerOptions": {
+    "rootDir": ".",
     "target": "ESNext",
     "module": "CommonJS",
     "strict": true,
     "noImplicitAny": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "types": ["node"]
   }
 }

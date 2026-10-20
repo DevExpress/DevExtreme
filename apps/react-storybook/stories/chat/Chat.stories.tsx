@@ -29,7 +29,7 @@ import HTMLReactParser from 'html-react-parser';
 import './styles.css';
 import { Toolbar as ToolCallsToolbar, Item as ToolCallsToolbarItem } from 'devextreme-react/toolbar';
 import { Guid } from 'devextreme-react/cjs/common';
-import { Message } from 'devextreme/artifacts/npm/devextreme/ui/chat';
+import { Message } from 'devextreme/ui/chat';
 import type { ItemClickEvent as ButtonGroupItemClickEvent, Item as ButtonGroupItem } from 'devextreme/ui/button_group';
 
 const meta: Meta<typeof Chat> = {

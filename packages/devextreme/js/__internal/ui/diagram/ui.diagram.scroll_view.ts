@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 // TODO: Can we get rid of this dependency of the PivotGrid here?
-import { calculateScrollbarWidth } from '__internal/grids/pivot_grid/widget_utils';
 import $ from '@js/core/renderer';
 import { getHeight, getWidth } from '@js/core/utils/size';
 import type { OptionChanged } from '@ts/core/widget/types';
 import Widget from '@ts/core/widget/widget';
+import { calculateScrollbarWidth } from '@ts/grids/pivot_grid/widget_utils';
 import { getDiagram } from '@ts/ui/diagram/diagram.importer';
 import type { ScrollViewProperties } from '@ts/ui/scroll_view/scroll_view';
 import ScrollView from '@ts/ui/scroll_view/scroll_view';
@@ -90,7 +90,6 @@ class DiagramScrollView extends Widget<Properties> {
 
   getScrollBarWidth(): number {
     const { useNativeScrolling } = this.option();
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return useNativeScrolling ? calculateScrollbarWidth() : 0;
   }
 

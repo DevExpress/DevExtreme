@@ -4,7 +4,6 @@
     "module": "es6",
     "target": "es2020",
     "jsx": "preserve",
-    "baseUrl": "../",
     "skipLibCheck": true,
     "allowJs": true,
     "noEmitOnError": true,
@@ -19,24 +18,26 @@
     "inlineSources": false,
     "isolatedModules": true,
     "alwaysStrict": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noImplicitReturns": true,
     "noImplicitThis": false,
     "noPropertyAccessFromIndexSignature": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
+    "noUncheckedSideEffectImports": false,
     "strict": true,
     // TODO: set to true
     "noImplicitAny": false,
     // TODO: set to true after typescript update
     //"useUnknownInCatchVariables": true,
     //"noImplicitOverride": true,
+    "rootDir": "..",
     "paths": {
       "@ts/*": [
-        "./__internal/*"
+        "./*"
       ],
       "@js/*": [
-        "./*"
+        "../*"
       ],
     },
     "lib": [
