@@ -1293,6 +1293,35 @@
         "{projectRoot}/artifacts/npm/devextreme-internal/package.json"
       ]
     },
+    "build:npm:exports-map": {
+      "executor": "devextreme-nx-infra-plugin:generate-exports-map",
+      "cache": false,
+      "options": {
+        "packageDir": "./artifacts/npm/devextreme",
+        "ignore": ["__internal", "bin", "bundles", "cjs", "dist", "esm", "license", "scss"],
+        "extraExports": {
+          "./bundles/*": { "types": "./bundles/*.d.ts", "default": "./bundles/*.js" },
+          "./localization/messages/*.json": "./localization/messages/*.json",
+          "./dist/*": "./dist/*",
+          "./scss/*": "./scss/*",
+          "./esm/*.json": "./esm/*.json",
+          "./esm/*.js": "./esm/*.js",
+          "./esm/*": "./esm/*.js",
+          "./cjs/*.json": "./cjs/*.json",
+          "./cjs/*.js": "./cjs/*.js",
+          "./cjs/*": "./cjs/*.js",
+          "./*.d": { "types": "./*.d.ts" }
+        }
+      },
+      "configurations": {
+        "internal": {
+          "packageDir": "./artifacts/npm/devextreme-internal"
+        }
+      },
+      "metadata": {
+        "description": "Adds the \"exports\" map to the assembled package.json: one entry per module stub, type-only modules from declarations, plus extraExports."
+      }
+    },
     "compress:npm-sources": {
       "executor": "devextreme-nx-infra-plugin:compress",
       "options": {
@@ -1554,6 +1583,7 @@
           "nx run devextreme:build:npm:dist:package-json",
           "nx run devextreme:build:npm:assemble",
           "nx run devextreme:build:npm:root-package-json",
+          "nx run devextreme:build:npm:exports-map",
           "nx run devextreme:compress:npm-sources",
           "nx run devextreme:verify:public-modules",
           "nx run devextreme:build:npm:scss"
@@ -1595,6 +1625,7 @@
             "nx run devextreme:build:npm:dist:package-json",
             "nx run devextreme:build:npm:assemble",
             "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:build:npm:exports-map",
             "nx run devextreme:compress:npm-sources -c production",
             "nx run devextreme:verify:public-modules",
             "nx run devextreme:build:npm:scss"
@@ -1607,6 +1638,7 @@
             "nx run devextreme:build:npm:dist:package-json -c internal",
             "nx run devextreme:build:npm:assemble -c internal",
             "nx run devextreme:build:npm:root-package-json -c internal",
+            "nx run devextreme:build:npm:exports-map -c internal",
             "nx run devextreme:compress:npm-sources -c internal",
             "nx run devextreme:verify:public-modules",
             "nx run devextreme:build:npm:scss -c internal"
@@ -1619,6 +1651,7 @@
             "nx run devextreme:build:npm:dist:package-json -c internal",
             "nx run devextreme:build:npm:assemble -c internal",
             "nx run devextreme:build:npm:root-package-json -c internal",
+            "nx run devextreme:build:npm:exports-map -c internal",
             "nx run devextreme:compress:npm-sources -c production-internal",
             "nx run devextreme:verify:public-modules",
             "nx run devextreme:build:npm:scss -c internal"
@@ -1631,6 +1664,7 @@
             "nx run devextreme:build:npm:dist:package-json",
             "nx run devextreme:build:npm:assemble -c test-internal",
             "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:build:npm:exports-map",
             "nx run devextreme:compress:npm-sources",
             "nx run devextreme:verify:public-modules",
             "nx run devextreme:build:npm:scss"
@@ -1643,6 +1677,7 @@
             "nx run devextreme:build:npm:dist:package-json",
             "nx run devextreme:build:npm:assemble -c test-internal",
             "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:build:npm:exports-map",
             "nx run devextreme:compress:npm-sources -c production",
             "nx run devextreme:verify:public-modules",
             "nx run devextreme:build:npm:scss"

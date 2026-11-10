@@ -1,5 +1,8 @@
 'use strict';
 
+const path = require('path');
+const addImportExtensions = require('./babel-plugin-add-import-extensions');
+
 const common = {
     plugins: [
         ['babel-plugin-inferno', { 'imports': true }],
@@ -33,5 +36,14 @@ module.exports = {
     esm: Object.assign({}, common, {
         // eslint-disable-next-line spellcheck/spell-checker
         presets: [['@babel/preset-env', { targets, modules: false }]],
+        plugins: common.plugins.concat([
+            [addImportExtensions, {
+                // __internal is compiled by tsc into artifacts/dist_ts first
+                sourceRoots: [{
+                    from: path.resolve(__dirname, '../artifacts/dist_ts'),
+                    to: path.resolve(__dirname, '../js'),
+                }],
+            }],
+        ])
     })
 };
