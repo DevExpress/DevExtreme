@@ -4,21 +4,17 @@ import Widget from '../internal/widget';
 
 const CLASS = {
   commandExpand: 'dx-command-expand',
-  focusedRow: 'dx-row-focused',
   groupExpanded: 'group-opened',
 };
 
 export default class GroupRow extends FocusableElement {
   widgetName: string;
 
-  isFocusedRow: Promise<boolean>;
-
   isExpanded: Promise<boolean>;
 
   constructor(element: Selector, widgetName: string) {
     super(element);
     this.widgetName = widgetName;
-    this.isFocusedRow = this.element.hasClass(CLASS.focusedRow);
     this.isExpanded = this.element.find(`.${CLASS.commandExpand} .${Widget.addClassPrefix(this.widgetName, CLASS.groupExpanded)}`).exists;
   }
 
