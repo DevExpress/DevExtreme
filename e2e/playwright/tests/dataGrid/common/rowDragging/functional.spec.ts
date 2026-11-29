@@ -7,7 +7,7 @@ import {
   dragToElement, dragToOffset, finishDrag, startDragToOffset,
 } from '../../../../helpers/dragUtils';
 import DataGrid from '../../../../models/dataGrid';
-import { getOffsetToTriggerAutoScroll, isScrollAtEnd } from '../../helpers/rowDraggingHelpers';
+import { getOffsetToTriggerAutoScroll, isScrollAtEnd, waitForAutoScrollToEdge } from '../../helpers/rowDraggingHelpers';
 
 const MAXIMIZED_WINDOW_SIZE = { width: 1920, height: 1080 };
 
@@ -614,7 +614,6 @@ test.describe('Row dragging.Functional', () => {
       visibleRows.length - 2,
       1,
     );
-    const scrollTopBeforeDragging = await dataGrid.getScrollTop();
 
     await startDragToOffset(
       page,
@@ -623,10 +622,7 @@ test.describe('Row dragging.Functional', () => {
       scrollTopOffsetByTheme,
     );
 
-    // The grid scrolls while the pointer stays at its edge: the checks wait for the end. The drag
-    // starts at the middle of the row, so the pointer stops short of the edge, and the way from the
-    // bottom to the top takes longer than one check waits: the first one waits for half of it.
-    await expect.poll(() => dataGrid.getScrollTop()).toBeLessThan(scrollTopBeforeDragging / 2);
+    await waitForAutoScrollToEdge(page);
     await expect(dataGrid.getDataRow(0).getDataCell(1).element).toHaveText('0');
     // The simulated scrollable reports -0 at the top, which toBe(0) rejects.
     await expect.poll(() => dataGrid.getScrollTop()).toBeCloseTo(0);

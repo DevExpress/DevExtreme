@@ -3,7 +3,7 @@ import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
-import { getOffsetToTriggerAutoScroll, isScrollAtEnd } from '../../helpers/rowDraggingHelpers';
+import { getOffsetToTriggerAutoScroll, isScrollAtEnd, waitForAutoScrollToEdge } from '../../helpers/rowDraggingHelpers';
 
 const MAXIMIZED_WINDOW_SIZE = { width: 1920, height: 1080 };
 
@@ -33,13 +33,14 @@ test.describe('Row dragging.Visual', () => {
     await dataGrid.moveRow(0, 30, 150, true);
     await dataGrid.moveRow(0, 30, await getOffsetToTriggerAutoScroll(page, 0, 1, 'down'));
 
-    // The grid scrolls while the pointer stays at its edge: the checks wait for the end.
+    await waitForAutoScrollToEdge(page, 'down');
     await expect(dataGrid.getDataRow(99).getDataCell(1).element).toHaveText('99');
     await expect.poll(() => isScrollAtEnd(page, 'vertical')).toBe(true);
 
     // drag the row up
     await dataGrid.moveRow(0, 30, await getOffsetToTriggerAutoScroll(page, 0, 1));
 
+    await waitForAutoScrollToEdge(page);
     await expect(dataGrid.getDataRow(0).getDataCell(1).element).toHaveText('0');
     // The simulated scrollable reports -0 at the top, which toBe(0) rejects.
     await expect.poll(() => dataGrid.getScrollTop()).toBeCloseTo(0);

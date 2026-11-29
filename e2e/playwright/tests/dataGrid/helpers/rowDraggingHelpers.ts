@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 
 export const isScrollAtEnd = (
@@ -95,3 +96,34 @@ export const getOffsetToTriggerAutoScroll = (
 }, {
   gridSelector: DEFAULT_SELECTOR, index: rowIndex, factor: speedFactor, scrollDirection: direction,
 });
+
+/**
+ * Waits for the autoscroll to bring the grid to its edge while the pointer stays at it.
+ * The autoscroll moves the grid by a few pixels per animation frame, so a long way takes as long
+ * as the agent's frame rate makes it, often longer than one check waits. Each check waits for
+ * the grid to come closer to the edge, so only a stalled autoscroll fails.
+ *
+ * @param page - the test page
+ * @param direction - autoscroll direction (default 'up', like getOffsetToTriggerAutoScroll)
+ */
+export const waitForAutoScrollToEdge = async (
+  page: Page,
+  direction: 'up' | 'down' = 'up',
+): Promise<void> => {
+  const getDistanceToEdge = (): Promise<number> => page.evaluate((scrollDirection) => {
+    const element = $('.dx-datagrid-rowsview .dx-scrollable-container')[0];
+    const maxScrollTop = element.scrollHeight - element.clientHeight;
+
+    return scrollDirection === 'up' ? element.scrollTop : maxScrollTop - element.scrollTop;
+  }, direction);
+
+  let distance = await getDistanceToEdge();
+
+  // 1px is the rounding error isScrollAtEnd allows for
+  while (distance > 1) {
+    await expect.poll(getDistanceToEdge, { message: 'The autoscroll brings the grid closer to the edge' })
+      .toBeLessThan(distance);
+
+    distance = await getDistanceToEdge();
+  }
+};
