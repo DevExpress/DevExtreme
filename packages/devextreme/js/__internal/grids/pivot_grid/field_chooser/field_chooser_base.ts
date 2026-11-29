@@ -81,7 +81,9 @@ class HeaderFilterView extends HeaderFilterViewBase {
 // @ts-expect-error the sorting and column state mixins are typed for grid views
 const mixinWidget: typeof Widget = sortingMixin(columnStateMixin(Widget));
 
-export class FieldChooserBase extends mixinWidget<FieldChooserBaseProperties> {
+export class FieldChooserBase<
+  TProperties extends FieldChooserBaseProperties = FieldChooserBaseProperties,
+> extends mixinWidget<TProperties> {
   protected declare _applyColumnState: (
     options: ColumnStateOptions,
   ) => dxElementWrapper | undefined;
@@ -102,7 +104,7 @@ export class FieldChooserBase extends mixinWidget<FieldChooserBaseProperties> {
   // built on the legacy DevExtreme class system in the systemjs build.
   private _fieldNavigationMap: Record<string, RovingTabIndex> | undefined;
 
-  public _getDefaultOptions(): FieldChooserBaseProperties {
+  public _getDefaultOptions(): TProperties {
     return {
       ...super._getDefaultOptions(),
       ...{
@@ -166,7 +168,7 @@ export class FieldChooserBase extends mixinWidget<FieldChooserBaseProperties> {
     });
   }
 
-  public _optionChanged(args: OptionChanged<FieldChooserBaseProperties>): void {
+  public _optionChanged(args: OptionChanged<TProperties>): void {
     switch (args.name) {
       case 'dataSource':
         this._refreshDataSource();
@@ -175,19 +177,23 @@ export class FieldChooserBase extends mixinWidget<FieldChooserBaseProperties> {
       case 'remoteSort':
       case 'onFieldContextMenuKeyDown':
         break;
-      case 'state':
+      case 'state': {
         if (this._skipStateChange || !this._dataSource) {
           break;
         }
 
+        // The name check can't narrow args on the generic TProperties.
+        const state = args.value as FieldChooserBaseProperties['state'];
+
         if (this.option('applyChangesMode') === 'instantly'
-            && getStringState(this._dataSource.state()) !== getStringState(args.value)) {
-          this._dataSource.state(args.value);
+            && getStringState(this._dataSource.state()) !== getStringState(state)) {
+          this._dataSource.state(state);
         } else {
           this._clean(true);
           this._renderComponent();
         }
         break;
+      }
       case 'headerFilter':
       case 'allowFieldDragging':
         this._invalidate();

@@ -611,9 +611,10 @@ export class Component<
   }
 
   option(): TProperties;
-  option<TPropertyName extends string>(
+  option<TPropertyName extends keyof TProperties & string>(
     optionName: TPropertyName,
-  ): TPropertyName extends keyof TProperties ? TProperties[TPropertyName] : unknown;
+  ): TProperties[TPropertyName];
+  option(optionName: string): unknown;
   option<TPropertyName extends string>(
     optionName: TPropertyName,
     optionValue: TPropertyName extends keyof TProperties ? TProperties[TPropertyName] : unknown,

@@ -117,7 +117,7 @@ function getScrollable(container: dxElementWrapper): Scrollable | undefined {
   return scrollable;
 }
 
-export class FieldChooser extends FieldChooserBase {
+export class FieldChooser extends FieldChooserBase<PivotGridFieldChooserProperties> {
   private _expandedPaths!: (string | number)[];
 
   private _dataChangedHandlers!: (() => void)[];

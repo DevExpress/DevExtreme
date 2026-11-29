@@ -704,7 +704,6 @@ class TextEditorBase<
       'data-dx_placeholder': placeholder,
     };
 
-    // @ts-expect-error attr typification
     this._$placeholder = $('<div>').attr(placeholderAttributes);
     this._$placeholder.insertAfter($input);
     this._$placeholder.addClass(TEXTEDITOR_PLACEHOLDER_CLASS);
