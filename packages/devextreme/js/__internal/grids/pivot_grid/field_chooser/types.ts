@@ -35,7 +35,6 @@ export interface FieldChooserBaseProperties extends WidgetProperties<FieldChoose
     (e: DxEvent<KeyboardEvent>, navigation: RovingTabIndex) => void
   ) | null;
   headerFilter: FieldChooserProperties['headerFilter'];
-  texts: FieldChooserProperties['texts'];
   remoteSort: boolean;
   encodeHtml?: boolean;
 }
