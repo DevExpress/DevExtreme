@@ -455,7 +455,7 @@ export class FieldChooser extends FieldChooserBase<PivotGridFieldChooserProperti
   }
 
   private _createFieldsDataSource(): FieldChooserTreeItems {
-    let fields = this._dataSource?.fields() ?? [];
+    let fields = this._dataSource?.fields() as PivotGridPreparedField[] ?? [];
 
     fields = fields.filter((field) => field.visible !== false && !isDefined(field.groupIndex));
 
@@ -527,7 +527,7 @@ export class FieldChooser extends FieldChooserBase<PivotGridFieldChooserProperti
           }
 
           this._processDemandState(() => {
-            fields = getDimensionFields(data, dataSource.fields());
+            fields = getDimensionFields(data, dataSource.fields() as PivotGridPreparedField[]);
 
             for (const dimensionField of fields) {
               if (dimensionField.area) {
@@ -553,7 +553,7 @@ export class FieldChooser extends FieldChooserBase<PivotGridFieldChooserProperti
             area = field.isMeasure ? 'data' : 'column';
           }
           if (field) {
-            fields = [field];
+            fields = [field as PivotGridPreparedField];
           }
         }
 
@@ -588,7 +588,7 @@ export class FieldChooser extends FieldChooserBase<PivotGridFieldChooserProperti
     $container.empty();
     fields.forEach((field) => {
       if (field.visible !== false) {
-        this.renderField(field, true).appendTo($container);
+        this.renderField(field as PivotGridPreparedField, true).appendTo($container);
       }
     });
 
