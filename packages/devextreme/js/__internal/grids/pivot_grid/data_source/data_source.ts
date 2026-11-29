@@ -25,7 +25,6 @@ import type {
   PivotGridField,
   PivotGridLoadOptions,
   PivotGridLoadResult,
-  PivotGridPreparedField,
   PivotGridStore,
 } from '@ts/grids/pivot_grid/types';
 
@@ -714,9 +713,9 @@ class PivotGridDataSource {
   public getAreaFields(
     area: PivotGridArea | undefined,
     collectGroups?: boolean,
-  ): PivotGridPreparedField[] {
+  ): PivotGridField[] {
     if (collectGroups || area === 'data') {
-      const areaFields: PivotGridPreparedField[] = [];
+      const areaFields: PivotGridField[] = [];
 
       this.fields().forEach((field) => {
         if (this.isAreaField(field, area)) {
@@ -730,7 +729,6 @@ class PivotGridDataSource {
 
     const descriptionName = area ? DESCRIPTION_NAME_BY_AREA[area] : undefined;
 
-    // @ts-expect-error a field gets its index in _fieldsPrepared(), on the first load
     return (descriptionName && this._descriptions?.[descriptionName]) ?? [];
   }
 
@@ -738,13 +736,12 @@ class PivotGridDataSource {
     return this.getAreaFields('data').filter((field) => isDefined(field.summaryType));
   }
 
-  public fields(fields?: PivotGridField[]): PivotGridPreparedField[] {
+  public fields(fields?: PivotGridField[]): PivotGridField[] {
     if (fields) {
       this._fields = this.mergeFields(fields, this._storeFields, this._retrieveFields);
       this._fieldsPrepared(this._fields);
     }
 
-    // @ts-expect-error a field gets its index in _fieldsPrepared(), on the first load
     return this._fields;
   }
 
