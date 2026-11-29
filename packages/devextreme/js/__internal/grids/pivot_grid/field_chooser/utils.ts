@@ -103,6 +103,7 @@ export const getMainGroupField = (
 ): PivotGridPreparedField => {
   let field = sourceField;
   if (isDefined(sourceField.groupIndex)) {
+    // @ts-expect-error a field has no index until the data source first loads
     field = dataSource.getAreaFields(sourceField.area, true)[sourceField.areaIndex ?? -1];
   }
 
