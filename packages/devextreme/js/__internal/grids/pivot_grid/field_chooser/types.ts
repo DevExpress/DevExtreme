@@ -31,7 +31,6 @@ export interface FieldChooserBaseProperties extends WidgetProperties<FieldChoose
   applyChangesMode: ApplyChangesMode;
   state?: Partial<DataSourceState> | null;
   headerFilter: FieldChooserProperties['headerFilter'];
-  texts: FieldChooserProperties['texts'];
   remoteSort: boolean;
   encodeHtml?: boolean;
 }
