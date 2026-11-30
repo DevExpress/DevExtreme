@@ -80,6 +80,11 @@ type TicksGenerator = (
   breaks?: ThemeValue[],
 ) => ThemeValue;
 
+export interface AxisCanvas extends Canvas {
+  startPadding?: number;
+  endPadding?: number;
+}
+
 interface ConstantLinesContainer {
   above: SvgElementInstance;
   under: SvgElementInstance;
@@ -793,11 +798,15 @@ export let Axis = class Axis {
       .append(this._axisLineGroup);
   }
 
-  _createPathElement(points: number[], attr: ThemeValue, sharpDirection?: number): ThemeValue {
+  _createPathElement(
+    points: number[],
+    attr: SvgAttributes,
+    sharpDirection?: number,
+  ): SvgElementInstance {
     return this.sharp(this._renderer.path(points, 'line').attr(attr), sharpDirection);
   }
 
-  sharp(svgElement: ThemeValue, sharpDirection = 1): ThemeValue {
+  sharp(svgElement: SvgElementInstance, sharpDirection = 1): SvgElementInstance {
     return svgElement.sharp(this._getSharpParam(), sharpDirection);
   }
 
@@ -919,7 +928,7 @@ export let Axis = class Axis {
     };
   }
 
-  _createConstantLine(value: number, attr: ThemeValue): ThemeValue {
+  _createConstantLine(value: number, attr: SvgAttributes): SvgElementInstance {
     return this._createPathElement(
       this._getConstantLineGraphicAttributes(value).points,
       attr,
@@ -1599,7 +1608,7 @@ export let Axis = class Axis {
     };
   }
 
-  _processCanvas(canvas: Canvas): Canvas {
+  _processCanvas(canvas: AxisCanvas): Partial<AxisCanvas> {
     return canvas;
   }
 
