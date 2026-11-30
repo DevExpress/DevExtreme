@@ -38,9 +38,21 @@ runs:
             sudo apt-get update
             sudo apt-get -y install libu2f-udev
           fi
-          curl -L "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb" > /tmp/chrome.deb
-          sudo dpkg -i /tmp/chrome.deb
-          unlink /tmp/chrome.deb
+          if curl -fsSL "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb" -o /tmp/chrome.deb; then
+            sudo dpkg -i /tmp/chrome.deb
+            unlink /tmp/chrome.deb
+          else
+            echo "Chrome $CHROME_VERSION is not in the apt pool, installing it from Chrome for Testing"
+            command -v unzip > /dev/null || { sudo apt-get update && sudo apt-get -y install unzip; }
+            CFT_DIR="/opt/chrome-for-testing/$CHROME_VERSION"
+            curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" -o /tmp/chrome.zip
+            sudo rm -rf "$CFT_DIR"
+            sudo mkdir -p "$CFT_DIR"
+            sudo unzip -q /tmp/chrome.zip -d "$CFT_DIR"
+            unlink /tmp/chrome.zip
+            sudo ln -sf "$CFT_DIR/chrome-linux64/chrome" /usr/bin/google-chrome-stable
+            sudo ln -sf "$CFT_DIR/chrome-linux64/chrome" /usr/bin/google-chrome
+          fi
           google-chrome-stable --version
         else
           echo "Skip Chrome upgrade"
