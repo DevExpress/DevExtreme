@@ -119,12 +119,12 @@ export interface AxisLabelOptions extends
   indentFromAxis: number;
 }
 
-type PublicAxisOptions = Pick<
-ArgumentAxis,
-'argumentType' | 'hoverMode' | 'workdaysOnly' | 'visible' | 'color' | 'opacity' | 'inverted'
-| 'endOnTick' | 'valueMarginsEnabled' | 'linearThreshold' | 'minorTickCount' | 'offset'
-| 'customPosition'
-> & Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name'>;
+type PublicArgumentAxisOptions = 'argumentType' | 'hoverMode' | 'workdaysOnly' | 'visible'
+| 'color' | 'opacity' | 'inverted' | 'endOnTick' | 'valueMarginsEnabled' | 'linearThreshold'
+| 'minorTickCount' | 'offset' | 'customPosition';
+
+type PublicAxisOptions = Pick<ArgumentAxis, PublicArgumentAxisOptions>
+& Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name'>;
 
 export interface AxisOptions extends PublicAxisOptions {
   [key: string]: ThemeValue;
