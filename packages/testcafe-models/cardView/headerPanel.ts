@@ -1,11 +1,9 @@
-import { Selector } from 'testcafe';
 import HeaderItem from './headerItem';
 import Widget from "../internal/widget";
 
 const CLASS = {
     headerItem: 'header-item',
     headerPanelTextEmpty: 'headerpanel-text-empty',
-    dropPlaceholder: 'header-item-sort-indicator',
 }
 
 export default class HeaderPanel {
@@ -27,9 +25,5 @@ export default class HeaderPanel {
         );
 
         return textEmpty.exists;
-    }
-
-    getDropPlaceholder(): Selector {
-        return Selector(`.${Widget.addClassPrefix(this.widgetName, CLASS.dropPlaceholder)}`);
     }
 }

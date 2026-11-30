@@ -4,7 +4,6 @@ import { CLASS as CLASS_BASE } from '../gridCore';
 import Card from './card';
 import HeadersElement from './headers/headers';
 import HeaderPanel from './headerPanel';
-import Toolbar from './toolbar';
 import Popup from "../popup";
 import List from "../list";
 import { ClientFunction } from "testcafe";
@@ -13,11 +12,9 @@ export const CLASS = {
     ...CLASS_BASE,
     cardView: 'dx-cardview',
     headers: 'headers',
-    headerContainer: 'header-container',
     headerItem: 'header-item',
     headerFilterMenu: 'dx-header-filter-menu',
     card: 'card',
-    toolbar: 'dx-toolbar',
     popup: 'dx-popup-normal'
 }
 
@@ -62,14 +59,6 @@ export default class CardView extends GridCore {
       const popup = this.getHeaderFilterPopup();
       const listElement = popup.getWrapper().find(`.dx-list`);
       return new List(listElement);
-  }
-
-  getToolbar(): Toolbar {
-    return new Toolbar(
-      this
-        .element
-        .find(`.${this.addWidgetPrefix(CLASS.headerContainer)} .${CLASS.toolbar}`),
-    );
   }
 
   isReady(): Promise<unknown> {

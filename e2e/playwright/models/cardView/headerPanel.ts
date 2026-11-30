@@ -6,6 +6,7 @@ import HeaderItem from './headerItem';
 const CLASS = {
   headerItem: 'header-item',
   link: 'link',
+  dropPlaceholder: 'header-item-sort-indicator',
 };
 
 export default class HeaderPanel extends GridModule {
@@ -23,11 +24,16 @@ export default class HeaderPanel extends GridModule {
     );
   }
 
-  public getHeaderItemsCount(): Promise<number> {
-    return this.element.locator(`.${this.addWidgetPrefix(CLASS.headerItem)}`).count();
+  public getHeaderItemsElements(): Locator {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.headerItem)}`);
   }
 
   public getColumnChooserLink(): Locator {
     return this.element.locator(`.dx-${CLASS.link}`);
+  }
+
+  // The sortable renders its drop indicator outside the header panel.
+  public getDropPlaceholder(): Locator {
+    return this.element.page().locator(`.${this.addWidgetPrefix(CLASS.dropPlaceholder)}`);
   }
 }

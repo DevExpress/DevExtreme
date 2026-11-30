@@ -1,6 +1,5 @@
 import { ClientFunction, Selector } from 'testcafe';
 import Widget from '../internal/widget';
-import ColumnChooser from '../dataGrid/columnChooser';
 import type { WidgetName } from '../types';
 import TextBox from '../textBox';
 import ContextMenu from '../contextMenu';
@@ -62,10 +61,6 @@ export default abstract class GridCore extends Widget {
     )();
   }
 
-  getColumnChooser(): ColumnChooser {
-    return new ColumnChooser(this.body.find(`.${this.addWidgetPrefix(CLASS.columnChooser)}`));
-  }
-
   getCompatibilityName(): WidgetName {
     return this.getName();
   }
@@ -92,15 +87,6 @@ export default abstract class GridCore extends Widget {
 
     return ClientFunction(
       () => (getInstance() as any).clearFilter(),
-      { dependencies: { getInstance } },
-    )();
-  }
-
-  apiShowColumnChooser(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).showColumnChooser(),
       { dependencies: { getInstance } },
     )();
   }

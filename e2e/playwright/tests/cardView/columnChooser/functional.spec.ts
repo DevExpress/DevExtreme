@@ -129,14 +129,14 @@ test.describe('CardView - ColumnChooser.Functional', () => {
       await dragColumnChooserColumnToHeaderPanel(page, cardView, 0);
     },
     async assertFirstColumnVisible(cardView) {
-      await expect.poll(() => cardView.getHeaderPanel().getHeaderItemsCount()).toBe(3);
+      await expect(cardView.getHeaderPanel().getHeaderItemsElements()).toHaveCount(3);
 
       await expect(cardView.getHeaderPanel().getHeaderItem(0).element).toHaveText('A');
       await expect(cardView.getHeaderPanel().getHeaderItem(1).element).toHaveText('B');
       await expect(cardView.getHeaderPanel().getHeaderItem(2).element).toHaveText('C');
     },
     async assertFirstColumnHidden(cardView) {
-      await expect.poll(() => cardView.getHeaderPanel().getHeaderItemsCount()).toBe(2);
+      await expect(cardView.getHeaderPanel().getHeaderItemsElements()).toHaveCount(2);
 
       await expect(cardView.getHeaderPanel().getHeaderItem(0).element).toHaveText('B');
       await expect(cardView.getHeaderPanel().getHeaderItem(1).element).toHaveText('C');
