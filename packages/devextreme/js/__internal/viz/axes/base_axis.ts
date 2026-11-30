@@ -1163,7 +1163,7 @@ export let Axis = class Axis {
   }
 
   _getLabelAdjustedCoord(
-    tick: ThemeValue,
+    tick: Tick,
     offset: number,
     maxWidth?: number,
     checkCanvas?: boolean,
@@ -1311,7 +1311,7 @@ export let Axis = class Axis {
   _getLabelFormatObject(
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
-    range?: ThemeValue,
+    range?: RangeInstance,
     point?: ThemeValue,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
@@ -1347,7 +1347,7 @@ export let Axis = class Axis {
   formatLabel(
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
-    range?: ThemeValue,
+    range?: RangeInstance,
     point?: ThemeValue,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
@@ -1369,7 +1369,7 @@ export let Axis = class Axis {
   formatHint(
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
-    range?: ThemeValue,
+    range?: RangeInstance,
   ): string | undefined {
     const formatObject = this._getLabelFormatObject(value, labelOptions, range);
 
@@ -1435,7 +1435,7 @@ export let Axis = class Axis {
       that._axisLineGroup,
     ]
       .map((group): ThemeValue => group && group.getBBox())
-      .concat((function (group: ThemeValue): ThemeValue {
+      .concat((function (group: SvgElementInstance): ThemeValue {
         const box = group && group.getBBox();
 
         if (!box || box.isEmpty) {
@@ -2237,7 +2237,7 @@ export let Axis = class Axis {
       : null;
   }
 
-  _getBoundaryTicks(majors: ThemeValue[], viewPort: ThemeValue): ThemeValue[] {
+  _getBoundaryTicks(majors: ThemeValue[], viewPort: RangeInstance): ThemeValue[] {
     const { length } = majors;
     const options = this._options;
     const customBounds = options.customBoundTicks;
@@ -2314,7 +2314,7 @@ export let Axis = class Axis {
   }
 
   _getTicks(
-    viewPort: ThemeValue,
+    viewPort: RangeInstance,
     incidentOccurred?: IncidentOccurred,
     skipTickGeneration?: boolean,
   ): ThemeValue {
