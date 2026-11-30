@@ -28,7 +28,7 @@ const CSP_LISTENER_SOURCE = readFileSync(
   join(__dirname, '..', 'visual-tests', 'inject', 'csp-listener.js'),
   'utf8',
 );
-// The TestCafe runner loads mockdate ahead of a demo's client-script.js, which may call MockDate.
+// mockdate is loaded ahead of a demo's client-script.js, which may call MockDate.
 const MOCKDATE_SOURCE = readFileSync(require.resolve('mockdate'), 'utf8');
 
 const RENDER_DEADLINE_MS = 30000;
