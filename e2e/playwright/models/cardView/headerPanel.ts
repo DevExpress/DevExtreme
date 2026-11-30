@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import GridModule from '../gridCore/module';
+import { textMatcher } from '../internal/textMatcher';
 import HeaderItem from './headerItem';
 
 const CLASS = {
@@ -12,6 +13,14 @@ export default class HeaderPanel extends GridModule {
     const itemSelector = `.${this.addWidgetPrefix(CLASS.headerItem)}`;
 
     return new HeaderItem(this.element.locator(itemSelector).nth(idx));
+  }
+
+  public getHeaderItemByText(text: string): HeaderItem {
+    const itemSelector = `.${this.addWidgetPrefix(CLASS.headerItem)}`;
+
+    return new HeaderItem(
+      this.element.locator(itemSelector).filter({ hasText: textMatcher(text) }),
+    );
   }
 
   public getColumnChooserLink(): Locator {

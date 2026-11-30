@@ -14,11 +14,6 @@ export default class HeadersElement extends FocusableElement {
     this.widgetName = widgetName;
   }
 
-  getHeaderItemByText(text: string): HeaderItem {
-    const selector = this.element.find(`.${Widget.addClassPrefix(this.widgetName, CLASS.headerItem)}`).withText(text);
-    return new HeaderItem(selector, this.widgetName);
-  }
-
   getHeaderItemNth(nth: number): HeaderItem {
     const selector = this.element.find(`.${Widget.addClassPrefix(this.widgetName, CLASS.headerItem)}`).nth(nth);
     return new HeaderItem(selector, this.widgetName);

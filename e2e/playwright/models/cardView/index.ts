@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import type { WidgetName } from '../types';
+import ContextMenu from '../contextMenu';
 import GridCore, { CLASS as CLASS_BASE } from '../gridCore';
 import List from '../list';
 import Popup from '../popup';
@@ -14,6 +15,8 @@ export const CLASS = {
   headerContainer: 'header-container',
   headerFilterMenu: 'dx-header-filter-menu',
   card: 'card',
+  container: 'container',
+  contextMenu: 'dx-context-menu',
   toolbar: 'dx-toolbar',
   list: 'dx-list',
   treeView: 'dx-treeview',
@@ -36,6 +39,15 @@ export default class CardView extends GridCore {
     return new HeaderPanel(
       this.element.locator(`.${this.addWidgetPrefix(CLASS.headers)}`),
       this.getName(),
+    );
+  }
+
+  // The menu renders its items into an overlay in the body, which carries the card view's container
+  // class ("dx-cardview-container", not "dx-cardview").
+  public getContextMenu(): ContextMenu {
+    return new ContextMenu(
+      this.page,
+      this.body.locator(`.${CLASS.contextMenu}.${this.addWidgetPrefix(CLASS.container)}`),
     );
   }
 
