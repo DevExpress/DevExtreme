@@ -835,12 +835,13 @@ polar = _extend({}, baseScatterMethods, {
     if (!this.isVisible()) {
       return;
     }
-    // @ts-expect-error
     _each(cat, (i, category) => {
       if (category) {
         index = i;
         return false;
       }
+
+      return undefined;
     });
 
     cat[index + 360] = cat[index];

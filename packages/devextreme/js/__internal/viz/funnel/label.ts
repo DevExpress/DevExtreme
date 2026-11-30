@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-else-return */
 
@@ -489,7 +488,6 @@ export const plugin = {
     constructor.prototype._proxyData.push(function (x, y) {
       const that = this;
       let data: { id: number; type: string } | undefined;
-      // @ts-expect-error
       that._labels.forEach((label, index) => {
         const rect = label.getBoundingRect();
         if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {
@@ -500,6 +498,8 @@ export const plugin = {
           };
           return true;
         }
+
+        return undefined;
       });
       return data;
     });

@@ -269,7 +269,7 @@ export default {
     }
 
     function finishAxesViewportChanging(zoomAndPan, actionField, e, offsetCalc): void {
-      function zoomAxes(axes, coordField, actionData, onlyAxisToNotify): boolean {
+      function zoomAxes(axes, coordField, actionData, onlyAxisToNotify?): boolean {
         let zoomStarted = false;
         const scale = e.scale || 1;
         const getRange = (axis) => {
@@ -301,10 +301,8 @@ export default {
       let zoomStarted: boolean | number = true;
 
       if (actionData.fallback) {
-        // @ts-expect-error
-        zoomStarted &= options.argumentAxis[actionField] && zoomAxes(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis());
-        // @ts-expect-error
-        zoomStarted |= options.valueAxis[actionField] && zoomAxes(actionData.valueAxes, rotated ? 'x' : 'y', actionData);
+        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && zoomAxes(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis()));
+        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && zoomAxes(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
       } else {
         const axes = getAxesCopy(zoomAndPan, actionField);
 
@@ -614,7 +612,7 @@ export default {
           return { startValue: zoom.min, endValue: zoom.max };
         };
         const coords = calcCenterForDrag(e);
-        let axesZoomed = false;
+        let axesZoomed: boolean | number = false;
         let targetAxes;
         if (options.valueAxis.zoom) {
           targetAxes = chart._valueAxes.filter((axis) => checkCoords(
@@ -639,10 +637,9 @@ export default {
               ));
             }
           }
-          // @ts-expect-error
-          axesZoomed |= zoomAxes(e, targetAxes, getRange, e.delta > 0, {
+          axesZoomed = Number(axesZoomed) | Number(zoomAxes(e, targetAxes, getRange, e.delta > 0, {
             coord: rotated ? coords.x : coords.y,
-          });
+          }));
         }
         if (options.argumentAxis.zoom) {
           const canZoom = chart._argumentAxes.some((axis) => {
@@ -652,9 +649,8 @@ export default {
             }
             return false;
           });
-          // @ts-expect-error
-          axesZoomed
-            |= canZoom
+          axesZoomed = Number(axesZoomed)
+            | Number(canZoom
             && zoomAxes(
               e,
               chart._argumentAxes,
@@ -662,7 +658,7 @@ export default {
               e.delta > 0,
               { coord: rotated ? coords.y : coords.x },
               chart.getArgumentAxis(),
-            );
+            ));
         }
 
         const isPanningAvailable = targetAxes

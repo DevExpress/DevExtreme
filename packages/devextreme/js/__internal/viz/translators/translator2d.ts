@@ -307,8 +307,7 @@ let _Translator2d = class _Translator2d {
         case 'semidiscrete':
           script = intervalTranslator;
           canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
-            // @ts-expect-error Date arithmetic: addInterval returns a Date for datetime ranges
-            / (dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval)
+            / (Number(dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval))
               - canvasOptions.rangeMinVisible);
           break;
         case 'discrete':
@@ -411,8 +410,7 @@ let _Translator2d = class _Translator2d {
   }
 
   isInverted(): boolean {
-    // @ts-expect-error boolean XOR
-    return !(this._options.isHorizontal ^ this._businessRange.invert);
+    return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
   _getDiscreteInterval(categoriesLength: number, canvasOptions: CanvasOptions): number {
@@ -517,8 +515,7 @@ let _Translator2d = class _Translator2d {
       canvas_position_default = this.translate(0, 1);
     }
     if (!isDefined(canvas_position_default)) {
-      // @ts-expect-error boolean XOR
-      const invert = range.invert ^ (minVisible < 0 && maxVisible <= 0);
+      const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
         canvas_position_default = invert ? endPoint : startPoint;
       } else {

@@ -3383,7 +3383,7 @@ export let Axis = class Axis {
     let correctedRange = range;
     let visualRange;
 
-    let isOvercoming = actionType === 'zoom' && zoomFactor >= 1;
+    let isOvercoming: boolean | number = actionType === 'zoom' && zoomFactor >= 1;
     const businessRange = translator.getBusinessRange();
 
     if (range) {
@@ -3404,8 +3404,7 @@ export let Axis = class Axis {
         correctedRange = getVizRangeObject(translator.getRangeByMinZoomValue(minZoom, visualRange));
         isOvercoming = false;
       } else {
-        // @ts-expect-error boolean bitwise AND
-        isOvercoming &= minZoom > afterVisualRangeLength;
+        isOvercoming = Number(isOvercoming) & Number(minZoom > afterVisualRangeLength);
       }
     } else {
       const { canvasLength } = this._translator;
@@ -3414,8 +3413,8 @@ export let Axis = class Axis {
         maxVisible: businessRange.max,
         categories: businessRange.categories,
       };
-      // @ts-expect-error boolean bitwise AND
-      isOvercoming &= this.getVisualRangeLength(fullRange) / canvasLength >= afterVisualRangeLength;
+      isOvercoming = Number(isOvercoming)
+        & Number(this.getVisualRangeLength(fullRange) / canvasLength >= afterVisualRangeLength);
     }
 
     return { stopInteraction: !!isOvercoming, correctedRange };

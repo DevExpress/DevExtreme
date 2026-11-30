@@ -335,7 +335,6 @@ function getColorMixer(palette, parameters) {
 
     return distribution.sort((a, b) => a - b);
   }
-  // @ts-expect-error
   function getColorAndDistance(arr, startIndex, count) {
     startIndex = (count + startIndex) % count;
 
@@ -348,6 +347,8 @@ function getColorMixer(palette, parameters) {
       }
       distance += 1;
     }
+
+    return undefined;
   }
 
   function blendColors(paletteWithEmptyColors, paletteLength) {
