@@ -44,7 +44,7 @@ import createStrip from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import { tickGenerator } from '@ts/viz/axes/tick_generator';
-import type { DateMarker } from '@ts/viz/axes/xy_axes';
+import type { AxisBreak, DateMarker } from '@ts/viz/axes/xy_axes';
 import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -653,7 +653,7 @@ export let Axis = class Axis {
 
   declare _aggregationInterval: ThemeValue;
 
-  declare _initialBreaks: ThemeValue[];
+  declare _initialBreaks: AxisBreak[];
 
   declare _isSynchronized: boolean;
 
@@ -1936,7 +1936,7 @@ export let Axis = class Axis {
       : tickInterval as number;
   }
 
-  getWholeRangeBreaks(): ThemeValue[] {
+  getWholeRangeBreaks(): AxisBreak[] {
     const businessRange = this._translator.getBusinessRange();
     const { type } = this._options;
 
@@ -1960,7 +1960,7 @@ export let Axis = class Axis {
       }, []);
   }
 
-  _getBreaksForRange(minVisible: ThemeValue, maxVisible: ThemeValue): ThemeValue[] {
+  _getBreaksForRange(minVisible: ThemeValue, maxVisible: ThemeValue): AxisBreak[] {
     const viewport = minVisible > maxVisible
       ? { minVisible: maxVisible, maxVisible: minVisible }
       : { minVisible, maxVisible };
@@ -1969,7 +1969,7 @@ export let Axis = class Axis {
     return this._filterBreaks(breaks, viewport, this._options.breakStyle);
   }
 
-  _getHiddenDuration(scaleBreak: ThemeValue, tickInterval: number): number {
+  _getHiddenDuration(scaleBreak: AxisBreak, tickInterval: number): number {
     const duration = this.calculateInterval(scaleBreak.to, scaleBreak.from);
 
     return scaleBreak.gapSize ? duration : Math.max(duration - tickInterval, 0);
@@ -2289,7 +2289,7 @@ export let Axis = class Axis {
     };
   }
 
-  estimateTickInterval(canvas: ThemeValue): boolean {
+  estimateTickInterval(canvas: Canvas): boolean {
     this.updateCanvas(canvas);
     return (
       this._tickInterval !== this._getTicks(this._getViewportRange(), _noop, true).tickInterval
@@ -2484,7 +2484,7 @@ export let Axis = class Axis {
     return this._aggregationInterval;
   }
 
-  createTicks(canvas: ThemeValue): void {
+  createTicks(canvas: Canvas): void {
     const renderer = this._renderer;
     const options = this._options;
 
@@ -2919,7 +2919,7 @@ export let Axis = class Axis {
     );
   }
 
-  draw(canvas: ThemeValue, borderOptions?: ThemeValue): void {
+  draw(canvas: Canvas, borderOptions?: ThemeValue): void {
     const options = this._options;
     this.borderOptions = borderOptions || { visible: false };
 
@@ -3074,7 +3074,7 @@ export let Axis = class Axis {
     callAction(this._majorTicks, 'animateLabels');
   }
 
-  updateSize(canvas: ThemeValue, animate?: boolean, updateTitle = true): void {
+  updateSize(canvas: Canvas, animate?: boolean, updateTitle = true): void {
     this.updateCanvas(canvas);
 
     if (updateTitle) {
@@ -3521,7 +3521,7 @@ export let Axis = class Axis {
   }
 
   measureLabels(
-    canvas: ThemeValue,
+    canvas: Canvas,
     withIndents?: boolean,
   ): BBox {
     const options = this._options;
@@ -3613,7 +3613,7 @@ export let Axis = class Axis {
   }
 
   _applyLabelOverlapping(
-    boxes: ThemeValue[],
+    boxes: BBox[],
     mode: string,
     step: number,
     behavior: ThemeValue,
@@ -3624,7 +3624,7 @@ export let Axis = class Axis {
     if (mode === 'none' || mode === 'ignore') {
       return;
     }
-    const checkLabels = function (box: ThemeValue, index: number, array: ThemeValue[]): boolean {
+    const checkLabels = function (box: BBox, index: number, array: BBox[]): boolean {
       if (index === 0) {
         return false;
       }
@@ -3645,7 +3645,7 @@ export let Axis = class Axis {
   _applyLabelMode(
     mode: string,
     step: number,
-    boxes: ThemeValue[],
+    boxes: BBox[],
     behavior: ThemeValue,
     notRecastStep?: boolean,
   ): void {
@@ -3761,13 +3761,13 @@ export let Axis = class Axis {
     viewport: ThemeValue,
     series: ThemeValue[],
     isArgumentAxis?: boolean,
-  ): ThemeValue[];
+  ): AxisBreak[];
 
-  _getScaleBreaks(): ThemeValue[] { return []; }
+  _getScaleBreaks(): AxisBreak[] { return []; }
 
-  _filterBreaks(breaks: ThemeValue[], viewport: ThemeValue, breakStyle: ThemeValue): ThemeValue[];
+  _filterBreaks(breaks: AxisBreak[], viewport: ThemeValue, breakStyle: ThemeValue): AxisBreak[];
 
-  _filterBreaks(): ThemeValue[] { return []; }
+  _filterBreaks(): AxisBreak[] { return []; }
 
   applyVisualRangeSetter(visualRangeSetter: VisualRangeSetter): void {
     this._visualRange = visualRangeSetter;
