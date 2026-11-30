@@ -4,8 +4,6 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable array-callback-return */
-/* eslint-disable consistent-return */
 /* eslint-disable func-names */
 /* eslint-disable guard-for-in */
 /* eslint-disable no-multi-assign */
@@ -519,7 +517,6 @@ function checkType(
 
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {
     groupsIndexes = groupsWithUndefinedValueType.map((_, index) => index);
-    // @ts-expect-error returns true only when all types are found, undefined otherwise
     data.some((cell) => {
       let defineArg: DataType;
 
@@ -538,6 +535,8 @@ function checkType(
       if (!checkTypeForAllData && defineArg && groupsIndexes.length === 0) {
         return true;
       }
+
+      return undefined;
     });
   }
 }
