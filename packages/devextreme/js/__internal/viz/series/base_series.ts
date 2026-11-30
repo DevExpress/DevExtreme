@@ -10,7 +10,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -225,9 +224,8 @@ function getData(pointData: ThemeValue): ThemeValue {
 function getValueChecker(axisType: string, axis: ThemeValue): ValueChecker {
   if (!axis || axisType !== 'logarithmic' || axis.getOptions().allowNegatives !== false) {
     return () => true;
-  } else {
-    return (value) => value > 0;
   }
+  return (value) => value > 0;
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
