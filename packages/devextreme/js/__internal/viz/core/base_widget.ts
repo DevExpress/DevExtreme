@@ -34,7 +34,7 @@ import warnings from '@ts/viz/core/errors_warnings';
 import type { ChangeSettings, Plugin } from '@ts/viz/core/helpers';
 import { changes, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
 import _Layout from '@ts/viz/core/layout';
-import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
 import type { Canvas, Size } from '@ts/viz/core/types';
 import { parseScalar as _parseScalar } from '@ts/viz/core/utils';
@@ -221,7 +221,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _proxiedTargetParentsScrollHandler?: () => void;
 
-  _renderer!: ThemeValue;
+  _renderer!: RendererInstance;
 
   _themeManager!: ThemeValue;
 

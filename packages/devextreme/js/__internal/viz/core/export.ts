@@ -34,9 +34,13 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type BaseWidget from '@ts/viz/core/base_widget';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
-import type { SvgDomElement, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type {
+  RendererInstance,
+  SvgDomElement,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
-import type { Bounds } from '@ts/viz/core/types';
+import type { BBox, Bounds } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
 import { getTheme } from '@ts/viz/themes';
 
@@ -106,7 +110,7 @@ interface MenuItem {
 }
 
 interface ExportMenuParams {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   incidentOccurred: IncidentOccurred;
   print: () => DeferredObj<unknown>;
   exportTo: (format: string) => DeferredObj<unknown>;
@@ -350,7 +354,11 @@ function getItemAttributes(
   return attr;
 }
 
-function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: ThemeValue): MenuItem {
+function createMenuItem(
+  renderer: RendererInstance,
+  options: ThemeValue,
+  settings: ThemeValue,
+): MenuItem {
   const itemData = {};
   const { type } = settings;
   const { format } = settings;
@@ -399,7 +407,7 @@ function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: The
   };
 }
 
-function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] {
+function createMenuItems(renderer: RendererInstance, options: ThemeValue): MenuItem[] {
   let items: MenuItem[] = [];
 
   if (options.printingEnabled) {
@@ -616,7 +624,7 @@ function wrapItemsToElement(
 }
 
 export let ExportMenu = class ExportMenu {
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
   declare _incidentOccurred: IncidentOccurred;
 
@@ -624,15 +632,15 @@ export let ExportMenu = class ExportMenu {
 
   declare _print: ExportMenuParams['print'];
 
-  declare _shadow: ThemeValue;
+  declare _shadow: SvgElementInstance;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
-  declare _buttonGroup: ThemeValue;
+  declare _buttonGroup: SvgElementInstance;
 
-  declare _listGroup: ThemeValue;
+  declare _listGroup: SvgElementInstance;
 
-  declare _overlay: ThemeValue;
+  declare _overlay: SvgElementInstance;
 
   declare validFormats: ValidFormats;
 
@@ -644,9 +652,9 @@ export let ExportMenu = class ExportMenu {
 
   declare _menuItems: MenuItem[];
 
-  declare _button: ThemeValue;
+  declare _button: SvgElementInstance;
 
-  declare _icon: ThemeValue;
+  declare _icon: SvgElementInstance;
 
   constructor(params: ExportMenuParams) {
     const renderer = this._renderer = params.renderer;
@@ -688,7 +696,7 @@ export let ExportMenu = class ExportMenu {
         width: 0, height: 0, cutSide: 'vertical', cutLayoutSide: 'top',
       };
     }
-    const bBox: ExportMenuLayoutOptions = this._buttonGroup.getBBox();
+    const bBox: BBox & Partial<ExportMenuLayoutOptions> = this._buttonGroup.getBBox();
 
     bBox.cutSide = 'vertical';
     bBox.cutLayoutSide = 'top';
@@ -701,7 +709,7 @@ export let ExportMenu = class ExportMenu {
     bBox.verticalAlignment = 'top';
     bBox.horizontalAlignment = 'right';
 
-    return bBox;
+    return bBox as ExportMenuLayoutOptions;
   }
 
   shift(_: number, y: number): void {
