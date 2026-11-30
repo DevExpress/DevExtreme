@@ -49,7 +49,9 @@ import type {
   SvgAttributes,
   SvgElementInstance,
 } from '@ts/viz/core/renderers/renderer';
-import type { BBox, Bounds, Coords } from '@ts/viz/core/types';
+import type {
+  BBox, Bounds, Canvas, Coords,
+} from '@ts/viz/core/types';
 
 import {
   adjustVisualRange,
@@ -590,7 +592,7 @@ export let Axis = class Axis {
 
   declare _dateMarkers: ThemeValue[];
 
-  declare _canvas: ThemeValue;
+  declare _canvas: Canvas;
 
   declare _orthogonalPositions: ThemeValue;
 
@@ -1597,11 +1599,11 @@ export let Axis = class Axis {
     };
   }
 
-  _processCanvas(canvas: ThemeValue): ThemeValue {
+  _processCanvas(canvas: Canvas): Canvas {
     return canvas;
   }
 
-  updateCanvas(canvas: ThemeValue, canvasRedesign?: boolean): void {
+  updateCanvas(canvas: Canvas, canvasRedesign?: boolean): void {
     if (!canvasRedesign) {
       const positions: OrthogonalPositions = this._orthogonalPositions = {
         start: !this._isHorizontal ? canvas.left : canvas.top,
@@ -1618,7 +1620,7 @@ export let Axis = class Axis {
     this._initAxisPositions();
   }
 
-  getCanvas(): ThemeValue {
+  getCanvas(): Canvas {
     return this._canvas;
   }
 

@@ -55,6 +55,7 @@ type GridLineDrawer = (tick: ThemeValue, gridStyle: SvgAttributes) => ThemeValue
 
 type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
+  _canvas: Required<Canvas>;
   _center: Coords;
   _radius: number;
   _spiderTicks: ThemeValue[];
