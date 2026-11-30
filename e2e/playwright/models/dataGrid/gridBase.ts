@@ -139,6 +139,10 @@ export default abstract class GridBase extends GridCore {
     return this.ownElement(`.${gridView}:not(.${fixedGridView}) .${CLASS.dataRow}`);
   }
 
+  public getGroupRowSelector(): Locator {
+    return this.element.locator(`.${CLASS.groupRow}`);
+  }
+
   public getGroupRow(index: number): GroupRow {
     const gridView = this.addWidgetPrefix(CLASS.gridView);
     const fixedGridView = this.addWidgetPrefix(CLASS.fixedGridView);
@@ -436,6 +440,15 @@ export default abstract class GridBase extends GridCore {
     );
   }
 
+  // A virtual grid delays a resize that comes soon after another one, as during a scroll. The
+  // delayed resize updates the row dragging too.
+  public hasResizeTimeout(): Promise<boolean> {
+    return this.element.evaluate(
+      (element, widgetName) => $(element).data(widgetName).getController('resizing').hasResizeTimeout(),
+      this.getName(),
+    );
+  }
+
   // Some actions make the grid load and render its content again a moment later, such as a header
   // click that sorts.
   public async waitForContentReady(action: () => Promise<unknown>): Promise<void> {
@@ -471,15 +484,22 @@ export default abstract class GridBase extends GridCore {
   }
 
   // A real pointer drags the left border of the column's header: the grid starts resizing where
-  // the pointer goes down near a border.
-  public async resizeHeader(columnIndex: number, offset: number): Promise<void> {
+  // the pointer goes down near a border. Without "needToTriggerPointerUp", it stays pressed.
+  public async resizeHeader(
+    columnIndex: number,
+    offset: number,
+    needToTriggerPointerUp = true,
+  ): Promise<void> {
     const corner = await this.getHeaderCorner(columnIndex);
     const start = { x: corner.x, y: corner.y + 1 };
 
     await this.page.mouse.move(start.x, start.y);
     await this.page.mouse.down();
     await this.page.mouse.move(start.x + offset, start.y);
-    await this.page.mouse.up();
+
+    if (needToTriggerPointerUp) {
+      await this.page.mouse.up();
+    }
   }
 
   // A real pointer moves the header by (x, y) from its top left corner; with "isStart", it is
@@ -505,6 +525,39 @@ export default abstract class GridBase extends GridCore {
     const corner = await this.getHeaderCorner(columnIndex);
 
     await this.page.mouse.move(corner.x, corner.y);
+    await this.page.mouse.up();
+  }
+
+  // A row scrolled to the left starts off screen, where a real pointer cannot press it: the corner
+  // stays within the grid's left edge.
+  private getRowDragCorner(rowIndex: number): Promise<{ x: number; y: number }> {
+    return this.element.evaluate((element, { widgetName, index }) => {
+      const $row = $($(element).data(widgetName).getRowElement(index));
+      const $dragCell = $row.children('.dx-command-drag');
+      const { left, top } = ($dragCell.length ? $dragCell : $row)[0].getBoundingClientRect();
+
+      return { x: Math.max(left, element.getBoundingClientRect().left), y: top };
+    }, { widgetName: this.getName(), index: rowIndex });
+  }
+
+  // A real pointer moves the row by (x, y) from the top left corner of its drag cell, or of the
+  // row without one; with "isStart", it is pressed there first. The pointer stays on whole pixels,
+  // inside the cell when it presses: a virtual grid can scroll its rows to fractional positions,
+  // and the dragged row follows the pointer.
+  public async moveRow(rowIndex: number, x: number, y: number, isStart = false): Promise<void> {
+    const corner = await this.getRowDragCorner(rowIndex);
+
+    if (isStart) {
+      await this.page.mouse.move(Math.ceil(corner.x), Math.ceil(corner.y));
+      await this.page.mouse.down();
+    }
+
+    await this.page.mouse.move(Math.round(corner.x + x), Math.round(corner.y + y));
+  }
+
+  // Releases the dragged row where the pointer is: the row moves with the pointer from the corner
+  // it was pressed at.
+  public async dropRow(): Promise<void> {
     await this.page.mouse.up();
   }
 
@@ -548,6 +601,34 @@ export default abstract class GridBase extends GridCore {
 
   public async apiCancelEditData(): Promise<void> {
     await this.invoke('cancelEditData');
+  }
+
+  public async apiCollapseAllGroups(): Promise<void> {
+    await this.invoke('option', 'grouping.autoExpandAll', false);
+  }
+
+  public async apiExpandAllGroups(): Promise<void> {
+    await this.invoke('option', 'grouping.autoExpandAll', true);
+  }
+
+  public async apiExpandAll(): Promise<void> {
+    await this.invoke('expandAll');
+  }
+
+  public async apiExpandRow(key: unknown): Promise<void> {
+    await this.invoke('expandRow', key);
+  }
+
+  public async apiCollapseRow(key: unknown): Promise<void> {
+    await this.invoke('collapseRow', key);
+  }
+
+  public async apiUpdateDimensions(): Promise<void> {
+    await this.invoke('updateDimensions');
+  }
+
+  public async apiAddColumn(config: unknown): Promise<void> {
+    await this.invoke('addColumn', config);
   }
 
   public async apiBeginCustomLoading(messageText: string): Promise<void> {
