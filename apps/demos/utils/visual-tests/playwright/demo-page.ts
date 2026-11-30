@@ -1,7 +1,9 @@
+import { randomBytes } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import type { Page, Request } from '@playwright/test';
 import { applyTheme } from '../matrix-test-core';
+import { buildCspHeader, parseDemoPath } from './csp-policy';
 
 interface ConsoleMessage {
   level: 'error' | 'warn';
@@ -251,15 +253,37 @@ export async function prepareDemoPage(
   });
 }
 
-// The CSP run opens the page as the demo server sends it. The test styles are left out: under the
-// base policy, a <style> added by a script is itself a CSP violation.
-export async function prepareCspPage(page: Page, clientScript: string | null): Promise<void> {
+// The CSP run adds the policy of csp-policy.js to the demo page: the demo server sends none. The test
+// styles are left out: under the base policy, a <style> added by a script is itself a CSP violation.
+export async function prepareCspPage(page: Page, path: string, clientScript: string | null): Promise<void> {
   await page.addInitScript({
     content: [
       `(function () { ${MOCKDATE_SOURCE} }).call(window);`,
       `(${trackPageSettling.toString()})();`,
       clientScript ?? '',
     ].join('\n'),
+  });
+
+  await page.route((requestUrl) => requestUrl.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const { demoKey, framework } = parseDemoPath(path);
+    // Angular adds the <style> elements of its components at run time and stamps them with the nonce
+    // it reads from the ngCspNonce attribute of its root element.
+    const nonce = framework === 'Angular' ? randomBytes(16).toString('base64') : null;
+    const headers = {
+      ...response.headers(),
+      'content-security-policy': buildCspHeader(demoKey, nonce, framework),
+    };
+
+    // The nonce makes the page longer than the server said.
+    delete headers['content-length'];
+
+    await route.fulfill({
+      response,
+      headers,
+      body: nonce ? html.replace(/<demo-app(?=[\s>])/, `<demo-app ngCspNonce="${nonce}"`) : html,
+    });
   });
 }
 

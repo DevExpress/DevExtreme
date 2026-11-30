@@ -3,6 +3,7 @@
 //   pnpm run csp-check                                # every demo of every framework
 //   pnpm run csp-check --grep "Angular CSP"           # one framework; likewise jQuery, React, Vue
 //   pnpm run csp-check --grep "jQuery CSP Map-"       # demos of one component
+//   pnpm run csp-check --grep "jQuery CSP Map-Markers" --debug   # the page under the policy, in a browser
 import { existsSync } from 'fs';
 import { join } from 'path';
 import { glob } from 'glob';
@@ -133,7 +134,7 @@ Object.values(FRAMEWORKS).forEach((approach) => {
             await route.fulfill({ status: 204 });
           }
         });
-        await prepareCspPage(page, clientScript);
+        await prepareCspPage(page, pageURL, clientScript);
 
         const load = async (): Promise<unknown> => {
           try {
