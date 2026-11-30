@@ -12,9 +12,8 @@ import { patchFontOptions } from '@ts/viz/core/utils';
 
 type StripPosition = ReturnType<AxisInstance['_getStripPos']>;
 
-export interface Strip {
+interface StripMembers {
   options: ThemeValue;
-  label: SvgElementInstance | null;
   rect: SvgElementInstance | null;
   labelBBox: BBox;
   labelCoords?: ThemeValue;
@@ -27,6 +26,10 @@ export interface Strip {
   saveCoords: () => void;
   resetCoordinates: () => void;
 }
+
+export type Strip = StripMembers & ({ label: SvgElementInstance } | { label: null });
+
+export type LabeledStrip = Extract<Strip, { label: SvgElementInstance }>;
 
 export default function createStrip(axis: AxisInstance, options: ThemeValue): Strip {
   let storedCoord: StripPosition | undefined;

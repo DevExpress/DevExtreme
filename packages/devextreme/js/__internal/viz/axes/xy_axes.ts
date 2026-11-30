@@ -26,7 +26,10 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import type { AxisInstance, AxisLabelOptions } from '@ts/viz/axes/base_axis';
+import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
+import type { LabeledStrip } from '@ts/viz/axes/strip';
+import type { Tick } from '@ts/viz/axes/tick';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
@@ -842,7 +845,7 @@ export default {
       return markerLabelOptions;
     },
 
-    _adjustConstantLineLabels(this: XYAxis, constantLines: ThemeValue[]): number {
+    _adjustConstantLineLabels(this: XYAxis, constantLines: ConstantLine[]): number {
       const that = this;
       const axisPosition = that._options.position;
       const canvas = that.getCanvas();
@@ -1078,7 +1081,9 @@ export default {
       return { x, y };
     },
 
-    _getAdjustedStripLabelCoords(strip: ThemeValue): { translateX: number; translateY: number } {
+    _getAdjustedStripLabelCoords(
+      strip: LabeledStrip,
+    ): { translateX: number; translateY: number } {
       const stripOptions = strip.options;
       const { paddingTopBottom, paddingLeftRight } = stripOptions;
       const { horizontalAlignment, verticalAlignment } = stripOptions.label;
@@ -1297,7 +1302,7 @@ export default {
       return false;
     },
 
-    _getSkippedCategory(this: XYAxis, ticks: ThemeValue[]): ThemeValue {
+    _getSkippedCategory(this: XYAxis, ticks: Tick[]): ThemeValue {
       let skippedCategory;
 
       if (this._options.type === constants.discrete && this._tickOffset && ticks.length !== 0) {
@@ -1573,6 +1578,8 @@ export default {
       let validPosition = orthogonalAxis.validateUnit(resolvedPosition);
       let currentPosition: number;
 
+      /* eslint-disable-next-line @typescript-eslint/prefer-includes --
+      description indexOf never matches NaN, includes would */
       if (orthogonalAxisType === 'discrete' && (!orthogonalTranslator._categories || orthogonalTranslator._categories.indexOf(validPosition) < 0)) {
         validPosition = undefined;
       }

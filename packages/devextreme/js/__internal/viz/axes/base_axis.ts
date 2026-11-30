@@ -35,7 +35,7 @@ import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import createConstantLine from '@ts/viz/axes/constant_line';
 import * as polarMethods from '@ts/viz/axes/polar_axes';
 import { formatRange, smartFormatter as _format } from '@ts/viz/axes/smart_formatter';
-import type { Strip } from '@ts/viz/axes/strip';
+import type { LabeledStrip, Strip } from '@ts/viz/axes/strip';
 import createStrip from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
@@ -44,7 +44,11 @@ import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { EventTrigger, IncidentOccurred } from '@ts/viz/core/base_widget.utils';
-import type { RendererInstance, SvgAttributes } from '@ts/viz/core/renderers/renderer';
+import type {
+  RendererInstance,
+  SvgAttributes,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds, Coords } from '@ts/viz/core/types';
 
 import {
@@ -74,17 +78,22 @@ type TicksGenerator = (
   breaks?: ThemeValue[],
 ) => ThemeValue;
 
+interface ConstantLinesContainer {
+  above: SvgElementInstance;
+  under: SvgElementInstance;
+}
+
 interface AxisRenderSettings {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   incidentOccurred?: IncidentOccurred;
   eventTrigger?: EventTrigger;
-  stripsGroup?: ThemeValue;
-  stripLabelAxesGroup?: ThemeValue;
-  labelsAxesGroup?: ThemeValue;
-  constantLinesGroup?: ThemeValue;
-  scaleBreaksGroup?: ThemeValue;
-  axesContainerGroup?: ThemeValue;
-  gridGroup?: ThemeValue;
+  stripsGroup?: SvgElementInstance;
+  stripLabelAxesGroup?: SvgElementInstance;
+  labelsAxesGroup?: SvgElementInstance;
+  constantLinesGroup?: ConstantLinesContainer;
+  scaleBreaksGroup?: SvgElementInstance;
+  axesContainerGroup?: SvgElementInstance;
+  gridGroup?: SvgElementInstance;
   widgetClass?: string;
   axisClass?: string;
   axisType: string;
@@ -491,19 +500,19 @@ export let Axis = class Axis {
 
   declare _eventTrigger: ThemeValue;
 
-  declare _stripsGroup: ThemeValue;
+  declare _stripsGroup?: SvgElementInstance | null;
 
-  declare _stripLabelAxesGroup: ThemeValue;
+  declare _stripLabelAxesGroup?: SvgElementInstance | null;
 
-  declare _labelsAxesGroup: ThemeValue;
+  declare _labelsAxesGroup?: SvgElementInstance | null;
 
-  declare _constantLinesGroup: ThemeValue;
+  declare _constantLinesGroup?: ConstantLinesContainer | null;
 
-  declare _scaleBreaksGroup: ThemeValue;
+  declare _scaleBreaksGroup?: SvgElementInstance | null;
 
-  declare _axesContainerGroup: ThemeValue;
+  declare _axesContainerGroup?: SvgElementInstance | null;
 
-  declare _gridContainerGroup: ThemeValue;
+  declare _gridContainerGroup?: SvgElementInstance | null;
 
   declare _axisCssPrefix: string;
 
@@ -521,25 +530,25 @@ export let Axis = class Axis {
 
   declare _getTemplate: ThemeValue;
 
-  declare _axisGroup: ThemeValue;
+  declare _axisGroup: SvgElementInstance;
 
-  declare _axisStripGroup: ThemeValue;
+  declare _axisStripGroup: SvgElementInstance;
 
-  declare _axisGridGroup: ThemeValue;
+  declare _axisGridGroup: SvgElementInstance;
 
-  declare _axisElementsGroup: ThemeValue;
+  declare _axisElementsGroup: SvgElementInstance;
 
-  declare _axisLineGroup: ThemeValue;
+  declare _axisLineGroup: SvgElementInstance;
 
-  declare _axisTitleGroup: ThemeValue;
+  declare _axisTitleGroup: SvgElementInstance;
 
   declare _axisConstantLineGroups: ThemeValue;
 
-  declare _axisStripLabelGroup: ThemeValue;
+  declare _axisStripLabelGroup: SvgElementInstance;
 
-  declare _axisBreaksGroup: ThemeValue;
+  declare _axisBreaksGroup: SvgElementInstance;
 
-  declare _axisElement: ThemeValue;
+  declare _axisElement: SvgElementInstance;
 
   declare _options: AxisOptions;
 
@@ -557,9 +566,9 @@ export let Axis = class Axis {
 
   declare _hasLabelFormat: boolean;
 
-  declare _textOptions: ThemeValue;
+  declare _textOptions: SvgAttributes;
 
-  declare _textFontStyles: ThemeValue;
+  declare _textFontStyles: SvgAttributes;
 
   declare _tickOffset: number;
 
@@ -632,9 +641,13 @@ export let Axis = class Axis {
     offset?: number,
   ) => TickCoords;
 
-  declare _rotateTick: (element: ThemeValue, coords: ThemeValue, isGridLine?: boolean) => void;
+  declare _rotateTick: (
+    element: SvgElementInstance,
+    coords: TickCoords,
+    isGridLine?: boolean,
+  ) => void;
 
-  declare _createAxisElement: () => ThemeValue;
+  declare _createAxisElement: () => SvgElementInstance;
 
   declare _updateAxisElementPosition: () => void;
 
@@ -651,9 +664,9 @@ export let Axis = class Axis {
     stripLabelOptions?: ThemeValue,
   ) => SvgAttributes;
 
-  declare _getAdjustedStripLabelCoords: (strip: ThemeValue) => LabelTranslation;
+  declare _getAdjustedStripLabelCoords: (strip: LabeledStrip) => LabelTranslation;
 
-  declare _getMaxLabelHeight: (boxes: ThemeValue[], spacing: number) => number;
+  declare _getMaxLabelHeight: (boxes: BBox[], spacing: number) => number;
 
   declare _getStick: () => boolean;
 
@@ -661,13 +674,13 @@ export let Axis = class Axis {
 
   declare getRadius?: () => number;
 
-  declare getOrthogonalAxis: () => ThemeValue;
+  declare getOrthogonalAxis: () => Axis;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
 
   declare getCustomBoundaryPosition: (position?: ThemeValue) => ThemeValue;
 
-  declare resolveOverlappingForCustomPositioning: (oppositeAxes: ThemeValue[]) => void;
+  declare resolveOverlappingForCustomPositioning: (oppositeAxes: Axis[]) => void;
 
   declare _disposeBreaksGroup: () => void;
 
@@ -683,9 +696,9 @@ export let Axis = class Axis {
 
   declare coordsIn: (x: number, y: number) => boolean;
 
-  declare areCoordsOutsideAxis: (coords: ThemeValue) => boolean;
+  declare areCoordsOutsideAxis: (coords: Coords) => boolean;
 
-  declare _getSkippedCategory: (ticks: ThemeValue[]) => ThemeValue;
+  declare _getSkippedCategory: (ticks: Tick[]) => ThemeValue;
 
   declare _initAxisPositions: () => void;
 
@@ -693,7 +706,7 @@ export let Axis = class Axis {
 
   declare _updateTitleCoords: () => void;
 
-  declare _adjustConstantLineLabels: (constantLines: ThemeValue[]) => number;
+  declare _adjustConstantLineLabels: (constantLines: ConstantLine[]) => number;
 
   declare _adjustTitle: (offset: number) => void;
 
@@ -730,7 +743,7 @@ export let Axis = class Axis {
 
   declare _validateOverlappingMode: (mode: string, displayMode?: string) => string;
 
-  declare _getStep: (boxes: ThemeValue[], rotationAngle?: number) => number;
+  declare _getStep: (boxes: BBox[], rotationAngle?: number) => number;
 
   declare _validateDisplayMode: (mode: string) => string;
 
@@ -1469,9 +1482,13 @@ export let Axis = class Axis {
     // @ts-expect-error the disposed axis drops its strips
     this._strips = this._title = null;
 
+    // @ts-expect-error the disposed axis drops its groups
     this._axisStripGroup = this._axisConstantLineGroups = null;
+    // @ts-expect-error the disposed axis drops its groups
     this._axisStripLabelGroup = this._axisBreaksGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
     this._axisLineGroup = this._axisElementsGroup = this._axisGridGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
     this._axisGroup = this._axisTitleGroup = null;
     this._axesContainerGroup = this._stripsGroup = null;
     this._constantLinesGroup = this._labelsAxesGroup = null;
