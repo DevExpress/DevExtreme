@@ -4,8 +4,8 @@ import type { ExcelPivotGridCell } from '@js/excel_exporter';
 import type { PivotGridDataType } from '@js/ui/pivot_grid/data_source';
 import type { HeaderItemType } from '@ts/grids/pivot_grid/data_controller/types';
 import type { HorizontalHeadersArea, VerticalHeadersArea } from '@ts/grids/pivot_grid/headers_area/headers_area';
-import type { PivotGrid } from '@ts/grids/pivot_grid/m_widget';
 import type { PivotGridField } from '@ts/grids/pivot_grid/types';
+import type { PivotGrid } from '@ts/grids/pivot_grid/widget';
 
 import type { DataProvider } from './export';
 
