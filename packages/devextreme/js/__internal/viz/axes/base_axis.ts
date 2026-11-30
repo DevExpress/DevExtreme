@@ -42,6 +42,7 @@ import createStrip from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import { tickGenerator } from '@ts/viz/axes/tick_generator';
+import type { DateMarker } from '@ts/viz/axes/xy_axes';
 import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -74,13 +75,15 @@ import { Translator2D } from '../translators/translator2d';
 
 type VisualRangeSetter = (axis: ThemeValue, range: ThemeValue) => void;
 
+type TickGeneratorFunction = ReturnType<typeof tickGenerator>;
+
 type TicksGenerator = (
   tickInterval: ThemeValue,
   skipTickGeneration: boolean,
   min: ThemeValue,
   max: ThemeValue,
   breaks?: ThemeValue[],
-) => ThemeValue;
+) => ReturnType<TickGeneratorFunction>;
 
 export interface AxisCanvas extends Canvas {
   startPadding?: number;
@@ -269,7 +272,7 @@ function getTickGenerator(
   rangeIsEmpty: boolean,
   adjustDivisionFactor: (value: number) => number,
   { allowNegatives, linearThreshold }: { allowNegatives?: boolean; linearThreshold?: number },
-): ThemeValue {
+): TickGeneratorFunction {
   return tickGenerator({
     axisType: options.type,
     dataType: options.dataType,
@@ -491,7 +494,7 @@ function configureGenerator(
     minTickInterval,
   });
 
-  return function (tickInterval, skipTickGeneration, min, max, breaks): ThemeValue {
+  return function (tickInterval, skipTickGeneration, min, max, breaks) {
     return getTickGenerator(
       tickGeneratorOptions,
       _noop,
@@ -620,7 +623,7 @@ export let Axis = class Axis {
 
   declare _ticksToRemove: Tick[] | null;
 
-  declare _dateMarkers: ThemeValue[];
+  declare _dateMarkers: DateMarker[];
 
   declare _canvas: Canvas;
 
@@ -722,7 +725,7 @@ export let Axis = class Axis {
 
   declare getMarkerTrackers: () => ThemeValue;
 
-  declare _drawDateMarkers: () => ThemeValue[] | undefined;
+  declare _drawDateMarkers: () => DateMarker[] | undefined;
 
   declare _adjustDateMarkers: (offset: number) => number;
 
@@ -2464,7 +2467,7 @@ export let Axis = class Axis {
       maxVisible: end,
     }, options.breakStyle);
 
-    return generateTicks(tickInterval, false, start, end, filteredBreaks).ticks as ThemeValue[];
+    return generateTicks(tickInterval, false, start, end, filteredBreaks).ticks;
   }
 
   getTickInterval(): ThemeValue {

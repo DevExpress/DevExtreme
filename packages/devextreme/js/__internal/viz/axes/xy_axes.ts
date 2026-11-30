@@ -80,7 +80,7 @@ interface DateMarkerOptions {
   withoutStick?: boolean;
 }
 
-interface DateMarker {
+export interface DateMarker {
   date: Date;
   x: number;
   y: number;
@@ -721,7 +721,7 @@ export default {
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
       const { invert } = this._translator.getBusinessRange();
       const canvas = that._getCanvasStartEnd();
-      const dateMarkers: DateMarker[] = this._dateMarkers;
+      const dateMarkers = this._dateMarkers;
 
       if (!dateMarkers.length) {
         return offset;
@@ -748,7 +748,7 @@ export default {
         }
       });
 
-      this._dateMarkers.forEach((marker: DateMarker) => {
+      this._dateMarkers.forEach((marker) => {
         if (marker.label) {
           const { labelBBox } = marker;
           const dy = marker.y + markerOptions.textTopIndent - labelBBox.y;
@@ -794,7 +794,7 @@ export default {
       const canvas = that._getCanvasStartEnd();
       const group = that._axisElementsGroup;
 
-      that._markerTrackers = (this._dateMarkers as DateMarker[])
+      that._markerTrackers = this._dateMarkers
         .filter((marker) => !marker.hidden)
         .map((marker, i, markers) => {
           const nextMarker = markers[i + 1]
