@@ -17,7 +17,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -148,9 +147,8 @@ function getDistanceByAngle(bBox, rotationAngle) {
 
   if (a >= _math.atan(bBox.height / bBox.width)) {
     return bBox.height / _math.abs(_math.sin(a));
-  } else {
-    return bBox.width;
   }
+  return bBox.width;
 }
 
 function getMaxConstantLinePadding(constantLines) {
@@ -1433,16 +1431,19 @@ export default {
 
       if (!isDefined(currentPosition)) {
         return that.getResolvedBoundaryPosition();
-      } else if (isDefined(customPosition)) {
+      }
+      if (isDefined(customPosition)) {
         if (currentPosition <= visibleArea.min) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= visibleArea.max) {
+        }
+        if (currentPosition >= visibleArea.max) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       } else if (isDefined(offset)) {
         if (currentPosition <= that._orthogonalPositions.start) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= that._orthogonalPositions.end) {
+        }
+        if (currentPosition >= that._orthogonalPositions.end) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       }

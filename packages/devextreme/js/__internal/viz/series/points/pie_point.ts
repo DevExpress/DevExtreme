@@ -5,7 +5,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -89,13 +88,12 @@ export default _extend({}, symbolPoint, {
 
     if (that._isLabelDrawingWithoutPoints) {
       return that._checkLabelPosition(coord, bBox, visibleArea);
-    } else {
-      return that._getLabelExtraCoord(
-        coord,
-        that._checkVerticalLabelPosition(coord, bBox, visibleArea),
-        bBox,
-      );
     }
+    return that._getLabelExtraCoord(
+      coord,
+      that._checkVerticalLabelPosition(coord, bBox, visibleArea),
+      bBox,
+    );
   },
 
   _getLabelPosition(options) {
@@ -415,10 +413,9 @@ export default _extend({}, symbolPoint, {
 
     if (fromAngle === toAngle && _abs(that.toAngle - that.fromAngle) > 1E-4) {
       return true;
-    } else {
-      return fromAngle >= toAngle
-        ? angle <= fromAngle && angle >= toAngle
-        : !(angle >= fromAngle && angle <= toAngle);
     }
+    return fromAngle >= toAngle
+      ? angle <= fromAngle && angle >= toAngle
+      : !(angle >= fromAngle && angle <= toAngle);
   },
 });
