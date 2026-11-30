@@ -42,16 +42,19 @@ runs:
             sudo dpkg -i /tmp/chrome.deb
             unlink /tmp/chrome.deb
           else
-            echo "Chrome $CHROME_VERSION is not in the apt pool, installing it from Chrome for Testing"
-            command -v unzip > /dev/null || { sudo apt-get update && sudo apt-get -y install unzip; }
-            CFT_DIR="/opt/chrome-for-testing/$CHROME_VERSION"
-            curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" -o /tmp/chrome.zip
-            sudo rm -rf "$CFT_DIR"
-            sudo mkdir -p "$CFT_DIR"
-            sudo unzip -q /tmp/chrome.zip -d "$CFT_DIR"
-            unlink /tmp/chrome.zip
-            sudo ln -sf "$CFT_DIR/chrome-linux64/chrome" /usr/bin/google-chrome-stable
-            sudo ln -sf "$CFT_DIR/chrome-linux64/chrome" /usr/bin/google-chrome
+            CFT_DIR="${RUNNER_TOOL_CACHE:-$HOME/.cache}/chrome-for-testing/$CHROME_VERSION"
+            if [ ! -x "$CFT_DIR/chrome-linux64/chrome" ]; then
+              rm -rf "$CFT_DIR"
+              mkdir -p "$CFT_DIR"
+              curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" -o "$CFT_DIR/chrome.zip"
+              7z x "$CFT_DIR/chrome.zip" -o"$CFT_DIR" > /dev/null
+              unlink "$CFT_DIR/chrome.zip"
+            fi
+            mkdir -p "$CFT_DIR/bin"
+            ln -sf "$CFT_DIR/chrome-linux64/chrome" "$CFT_DIR/bin/google-chrome-stable"
+            ln -sf "$CFT_DIR/chrome-linux64/chrome" "$CFT_DIR/bin/google-chrome"
+            echo "$CFT_DIR/bin" >> "$GITHUB_PATH"
+            export PATH="$CFT_DIR/bin:$PATH"
           fi
           google-chrome-stable --version
         else
