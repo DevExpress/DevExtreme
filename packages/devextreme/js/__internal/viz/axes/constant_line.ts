@@ -2,23 +2,41 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { BBox } from '@ts/viz/core/types';
 
-export default function createConstantLine(axis, options) {
+export interface ConstantLine {
+  options: ThemeValue;
+  labelOptions: ThemeValue;
+  labelPosition: string;
+  label: SvgElementInstance | null;
+  line: SvgElementInstance | null;
+  labelBBox: BBox;
+  coord?: number | null;
+  getParsedValue: () => ThemeValue;
+  draw: () => ConstantLine;
+  getContentContainer: () => SvgElementInstance | null;
+  removeLabel: () => void;
+  updatePosition: (animate?: boolean) => void;
+  saveCoords: () => void;
+  resetCoordinates: () => void;
+}
+
+export default function createConstantLine(axis: AxisInstance, options: ThemeValue): ConstantLine {
   const labelOptions = options.label || {};
-  const labelPosition = labelOptions.position || 'inside';
+  const labelPosition: string = labelOptions.position || 'inside';
 
-  let parsedValue;
+  let parsedValue: ThemeValue;
   let valueIsParsed = false;
-  let lastStoredCoordinates;
+  let lastStoredCoordinates: number | null | undefined;
 
   axis._checkAlignmentConstantLineLabels(labelOptions);
 
-  let storedCoord;
+  let storedCoord: number | null | undefined;
 
   return {
     options,
@@ -31,7 +49,7 @@ export default function createConstantLine(axis, options) {
 
     line: null,
 
-    getParsedValue() {
+    getParsedValue(): ThemeValue {
       if (!valueIsParsed) {
         parsedValue = axis.validateUnit(options.value, 'E2105', 'constantLine');
         valueIsParsed = true;
@@ -40,7 +58,7 @@ export default function createConstantLine(axis, options) {
       return parsedValue;
     },
 
-    draw() {
+    draw(this: ConstantLine): ConstantLine {
       if (!isDefined(options.value) || axis._translator.getBusinessRange().isEmpty()) {
         return this;
       }
@@ -81,15 +99,15 @@ export default function createConstantLine(axis, options) {
       return this;
     },
 
-    getContentContainer() {
+    getContentContainer(this: ConstantLine): SvgElementInstance | null {
       return this.label;
     },
 
-    removeLabel(): void {
+    removeLabel(this: ConstantLine): void {
       this.label && this.label.remove();
     },
 
-    updatePosition(animate): void {
+    updatePosition(this: ConstantLine, animate?: boolean): void {
       const canvas = axis._getCanvasStartEnd();
 
       const coord = axis._getConstantLinePos(this.getParsedValue(), canvas.start, canvas.end);
@@ -115,7 +133,7 @@ export default function createConstantLine(axis, options) {
       }
     },
 
-    saveCoords(): void {
+    saveCoords(this: ConstantLine): void {
       lastStoredCoordinates = storedCoord;
       storedCoord = this.coord;
     },
@@ -123,5 +141,5 @@ export default function createConstantLine(axis, options) {
     resetCoordinates(): void {
       storedCoord = lastStoredCoordinates;
     },
-  };
+  } as ConstantLine;
 }

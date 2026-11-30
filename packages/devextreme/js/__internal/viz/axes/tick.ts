@@ -1,31 +1,81 @@
 /* eslint-disable func-names */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { BBox, Coords } from '@ts/viz/core/types';
 
-function getPathStyle(options) {
+export interface TickCoords extends Coords {
+  angle?: number;
+}
+
+export interface Tick {
+  [key: string]: ThemeValue;
+  value: ThemeValue;
+  coords: TickCoords;
+  labelCoords: TickCoords;
+  labelBBox: BBox;
+  mark?: SvgElementInstance;
+  grid?: SvgElementInstance | null;
+  label?: TextSvgElementInstance | null;
+  templateContainer?: SvgElementInstance | null;
+  _templateDef?: DeferredObj<unknown> | null;
+  _storedCoords?: TickCoords;
+  _storedLabelsCoords?: SvgAttributes;
+  _lastStoredCoordinates?: { coords?: TickCoords; labelCoords?: SvgAttributes };
+  updateValue: (newValue: ThemeValue) => void;
+  initCoords: () => void;
+  saveCoords: () => void;
+  resetCoordinates: () => void;
+  drawMark: (options?: ThemeValue) => void;
+  setSkippedCategory: (category: ThemeValue) => void;
+  _updateLine: (
+    lineElement: SvgElementInstance | null | undefined,
+    settings: SvgAttributes,
+    storedSettings: SvgAttributes | undefined,
+    animate?: boolean,
+    isGridLine?: boolean,
+  ) => void;
+  updateTickPosition: (options?: ThemeValue, animate?: boolean) => void;
+  drawLabel: (range?: ThemeValue, template?: ThemeValue) => void;
+  getTemplateDeferred: () => DeferredObj<unknown> | null | undefined;
+  getContentContainer: () => SvgElementInstance | null | undefined;
+  fadeOutElements: () => void;
+  _fadeInLabel: () => void;
+  _fadeOutLabel: () => void;
+  _getTemplateCoords: () => SvgAttributes;
+  updateLabelPosition: (animate?: boolean) => void;
+  updateMultilineTextAlignment: () => void;
+  drawGrid: (drawLine: (tick: Tick, gridStyle: SvgAttributes) => ThemeValue) => void;
+  updateGridPosition: (animate?: boolean) => void;
+  removeLabel: () => void;
+}
+
+function getPathStyle(options: ThemeValue): SvgAttributes {
   return {
     stroke: options.color, 'stroke-width': options.width, 'stroke-opacity': options.opacity, opacity: 1,
   };
 }
 
 function createTick(
-  axis,
-  renderer,
-  tickOptions,
-  gridOptions,
-  skippedCategory?,
-  skipLabels?,
-  offset?,
-) {
+  axis: AxisInstance,
+  renderer: RendererInstance,
+  tickOptions: ThemeValue,
+  gridOptions: ThemeValue,
+  skippedCategory?: ThemeValue,
+  skipLabels?: boolean,
+  offset?: number,
+): (value: ThemeValue) => Tick {
   const tickOffset = offset || axis._tickOffset;
   const lineGroup = axis._axisLineGroup;
   const elementsGroup = axis._axisElementsGroup;
@@ -37,8 +87,8 @@ function createTick(
   const labelOptions = axisOptions.label;
   const labelStyle = axis._textOptions;
 
-  function getLabelFontStyle(tick) {
-    let fontStyle = axis._textFontStyles;
+  function getLabelFontStyle(tick: Tick): SvgAttributes {
+    let fontStyle: SvgAttributes = axis._textFontStyles;
     const { customizeColor } = labelOptions;
 
     if (customizeColor && customizeColor.call) {
@@ -48,26 +98,26 @@ function createTick(
     return fontStyle;
   }
 
-  function createLabelHint(tick, range): void {
+  function createLabelHint(tick: Tick, range: ThemeValue): void {
     const labelHint = axis.formatHint(tick.value, labelOptions, range);
     if (isDefined(labelHint) && labelHint !== '') {
-      tick.getContentContainer().setTitle(labelHint);
+      (tick.getContentContainer() as SvgElementInstance).setTitle(labelHint);
     }
   }
 
-  return function (value) {
-    const tick = {
+  return function (value: ThemeValue): Tick {
+    const tick: Tick = {
       value,
 
-      updateValue(newValue): void {
+      updateValue(this: Tick, newValue: ThemeValue): void {
         this.value = value = newValue;
       },
 
-      initCoords(): void {
+      initCoords(this: Tick): void {
         this.coords = axis._getTranslatedValue(value, tickOffset);
         this.labelCoords = axis._getTranslatedValue(value);
       },
-      saveCoords(): void {
+      saveCoords(this: Tick): void {
         when(this._templateDef).done(() => {
           this._lastStoredCoordinates = {
             coords: this._storedCoords,
@@ -79,13 +129,13 @@ function createTick(
             : this.labelCoords;
         });
       },
-      resetCoordinates(): void {
+      resetCoordinates(this: Tick): void {
         if (this._lastStoredCoordinates) {
           this._storedCoords = this._lastStoredCoordinates.coords;
           this._storedLabelsCoords = this._lastStoredCoordinates.labelCoords;
         }
       },
-      drawMark(options): void {
+      drawMark(this: Tick, options?: ThemeValue): void {
         if (!tickOptions.visible || skippedCategory === value) {
           return;
         }
@@ -106,11 +156,18 @@ function createTick(
         }
       },
 
-      setSkippedCategory(category): void {
+      setSkippedCategory(category: ThemeValue): void {
         skippedCategory = category;
       },
 
-      _updateLine(lineElement, settings, storedSettings, animate, isGridLine): void {
+      _updateLine(
+        this: Tick,
+        lineElement: SvgElementInstance | null | undefined,
+        settings: SvgAttributes,
+        storedSettings: SvgAttributes | undefined,
+        animate?: boolean,
+        isGridLine?: boolean,
+      ): void {
         if (!lineElement) {
           return;
         }
@@ -138,20 +195,18 @@ function createTick(
         this.coords.angle && axis._rotateTick(lineElement, this.coords, isGridLine);
       },
 
-      updateTickPosition(options, animate): void {
+      updateTickPosition(this: Tick, options?: ThemeValue, animate?: boolean): void {
         this._updateLine(
           this.mark,
-          // @ts-expect-error
           { points: axis._getTickMarkPoints(tick.coords, tickOptions.length, options) },
           this._storedCoords && {
-            // @ts-expect-error
             points: axis._getTickMarkPoints(tick._storedCoords, tickOptions.length, options),
           },
           animate,
           false,
         );
       },
-      drawLabel(range, template): void {
+      drawLabel(this: Tick, range?: ThemeValue, template?: ThemeValue): void {
         if (this.templateContainer && axis.isRendered()) {
           this.updateLabelPosition();
           return;
@@ -212,15 +267,15 @@ function createTick(
         this.templateContainer && createLabelHint(this, range);
       },
 
-      getTemplateDeferred() {
+      getTemplateDeferred(this: Tick): DeferredObj<unknown> | null | undefined {
         return this._templateDef;
       },
 
-      getContentContainer() {
+      getContentContainer(this: Tick): SvgElementInstance | null | undefined {
         return this.templateContainer || this.label;
       },
 
-      fadeOutElements(): void {
+      fadeOutElements(this: Tick): void {
         const startSettings = { opacity: 1 };
         const endSettings = { opacity: 0 };
         const animationSettings = {
@@ -244,7 +299,7 @@ function createTick(
         }
       },
 
-      _fadeInLabel(): void {
+      _fadeInLabel(this: Tick): void {
         const group = axis._renderer.g().attr({
           opacity: 0,
         }).append(axis._axisElementsGroup)
@@ -253,10 +308,10 @@ function createTick(
             partitionDuration: 0.5,
           });
 
-        this.getContentContainer().append(group);
+        (this.getContentContainer() as SvgElementInstance).append(group);
       },
 
-      _fadeOutLabel(): void {
+      _fadeOutLabel(this: Tick): void {
         const group = axis._renderer.g().attr({
           opacity: 1,
         }).animate({ opacity: 0 }, {
@@ -264,18 +319,17 @@ function createTick(
         }).append(axis._axisElementsGroup)
           .toBackground();
 
-        this.getContentContainer().append(group);
+        (this.getContentContainer() as SvgElementInstance).append(group);
       },
 
-      _getTemplateCoords() {
+      _getTemplateCoords(this: Tick): SvgAttributes {
         return axis._getLabelAdjustedCoord(
           this,
-          // @ts-expect-error
           (axis._constantLabelOffset || 0) + (tick.labelOffset || 0),
         );
       },
 
-      updateLabelPosition(animate): void {
+      updateLabelPosition(this: Tick, animate?: boolean): void {
         const { templateContainer } = this;
         if (!this.getContentContainer()) {
           return;
@@ -286,12 +340,12 @@ function createTick(
             const lCoords = this._getTemplateCoords();
             templateContainer.animate(lCoords);
           } else {
-            this.label.attr({
+            (this.label as TextSvgElementInstance).attr({
               x: this._storedLabelsCoords.x,
               y: this._storedLabelsCoords.y,
             });
 
-            this.label.animate({
+            (this.label as TextSvgElementInstance).animate({
               x: this.labelCoords.x,
               y: this.labelCoords.y,
             });
@@ -301,7 +355,7 @@ function createTick(
             const lCoords = this._getTemplateCoords();
             templateContainer.attr(lCoords);
           } else {
-            this.label.attr({
+            (this.label as TextSvgElementInstance).attr({
               x: this.labelCoords.x,
               y: this.labelCoords.y,
             });
@@ -313,7 +367,7 @@ function createTick(
         }
       },
 
-      updateMultilineTextAlignment(): void {
+      updateMultilineTextAlignment(this: Tick): void {
         if (labelOptions.template || !this.label) {
           return;
         }
@@ -322,7 +376,7 @@ function createTick(
         });
       },
 
-      drawGrid(drawLine): void {
+      drawGrid(this: Tick, drawLine: (tick: Tick, gridStyle: SvgAttributes) => ThemeValue): void {
         if (gridOptions.visible && skippedCategory !== this.value) {
           if (this.grid) {
             this.grid.append(axis._axisGridGroup);
@@ -335,10 +389,9 @@ function createTick(
         }
       },
 
-      updateGridPosition(animate): void {
+      updateGridPosition(this: Tick, animate?: boolean): void {
         this._updateLine(
           this.grid,
-          // @ts-expect-error
           axis._getGridPoints(tick.coords),
           this._storedCoords && axis._getGridPoints(this._storedCoords),
           animate,
@@ -346,13 +399,13 @@ function createTick(
         );
       },
 
-      removeLabel(): void {
+      removeLabel(this: Tick): void {
         const contentContainer = this.getContentContainer();
         contentContainer && contentContainer.remove();
         this._templateDef && this._templateDef.reject();
         this._templateDef = this.templateContainer = this.label = null;
       },
-    };
+    } as Tick;
 
     return tick;
   };
