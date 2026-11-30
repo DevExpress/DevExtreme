@@ -30,8 +30,8 @@ import { map as _map, normalizeEnum as _normalizeEnum } from './utils';
 interface SeriesFamilyOptions {
   type: string;
   pane?: string;
-  minBubbleSize?: number;
-  maxBubbleSize?: number;
+  minBubbleSize: number;
+  maxBubbleSize: number;
   barGroupPadding?: number;
   barGroupWidth?: number;
   negativesAsZeroes?: boolean;
@@ -74,7 +74,7 @@ function validateBarGroupPadding(barGroupPadding: number): number {
 function isStackExist(series: ThemeValue[], arg: ThemeValue): boolean {
   return series.some(
     (s) => !s.getOptions().ignoreEmptyPoints
-      || s.getPointsByArg(arg, true).some((point: ThemeValue) => point.hasValue() as boolean),
+      || s.getPointsByArg(arg, true).some((point: { hasValue: () => boolean }) => point.hasValue()),
   );
 }
 
@@ -516,7 +516,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
     return;
   }
 
-  const options = this._options as Required<SeriesFamilyOptions>;
+  const options = this._options;
   const visibleAreaX = series[0].getArgumentAxis().getVisibleArea();
   const visibleAreaY = series[0].getValueAxis().getVisibleArea();
   const min = _min(visibleAreaX[1] - visibleAreaX[0], visibleAreaY[1] - visibleAreaY[0]);
