@@ -25,7 +25,7 @@ import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
-import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { AxisInstance, AxisLabelOptions } from '@ts/viz/axes/base_axis';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
@@ -131,7 +131,7 @@ type XYAxis = AxisInstance & {
     group: SvgElementInstance,
     coords?: Coords,
   ) => TextSvgElementInstance | undefined;
-  _estimateLabelHeight: (bBox: BBox, labelOptions: ThemeValue) => number;
+  _estimateLabelHeight: (bBox: BBox, labelOptions: AxisLabelOptions) => number;
   _getLabelFormatOptions: (formatString: ThemeValue) => ThemeValue;
   _getTitleCoords: () => Coords;
   _initializeMarkersTrackers: (offset: number) => void;
@@ -952,7 +952,7 @@ export default {
       return group.append(renderer.root);
     },
 
-    _estimateLabelHeight(this: XYAxis, bBox: BBox, labelOptions: ThemeValue): number {
+    _estimateLabelHeight(this: XYAxis, bBox: BBox, labelOptions: AxisLabelOptions): number {
       let { height } = bBox;
       const { drawingType } = labelOptions;
 
@@ -965,7 +965,7 @@ export default {
         height = height * sinCos.cos + bBox.width * sinCos.sin;
       }
 
-      return height && (height + (labelOptions.indentFromAxis as number) || 0) || 0;
+      return height && (height + labelOptions.indentFromAxis || 0) || 0;
     },
 
     estimateMargins(this: XYAxis, canvas: ThemeValue): Bounds {
@@ -1649,7 +1649,7 @@ export default {
     getResolvedBoundaryPosition(this: XYAxis): string {
       return this.customPositionIsBoundary()
         ? this._customBoundaryPosition as string
-        : this.getOptions().position as string;
+        : this.getOptions().position;
     },
 
     customPositionEqualsToPredefined(this: XYAxis): boolean {
