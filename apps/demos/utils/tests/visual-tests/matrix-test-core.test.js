@@ -30,7 +30,6 @@ function updateChanges(value, options) {
 
 describe('Matrix test core tests', () => {
   beforeAll(() => {
-    process.env.CI_ENV = 'true';
     process.env.CHANGEDFILEINFOSPATH = 'changed-files.json';
   });
 
