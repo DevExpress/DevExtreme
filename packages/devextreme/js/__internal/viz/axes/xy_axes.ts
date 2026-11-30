@@ -145,7 +145,6 @@ type XYAxis = AxisInstance & {
     label: SvgElementInstance,
     orthogonalAxis: XYAxis,
   ) => void;
-  getAxisPosition: () => number;
   getPredefinedPosition: (position: string) => number;
   getResolvedPositionOption: () => ThemeValue;
   getTickStartPositionShift: (length: number) => number;
