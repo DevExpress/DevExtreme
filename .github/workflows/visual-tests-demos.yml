@@ -37,7 +37,7 @@ jobs:
       needs.check-should-run.outputs.should-run == 'true'
     env:
       NODE_OPTIONS: --max-old-space-size=8192
-    timeout-minutes: 14
+    timeout-minutes: 17
 
     steps:
       - name: Get sources
