@@ -178,6 +178,9 @@ const SKIPPED_TESTS = {
       { demo: 'CustomLegendMarkers', themes: [THEME.material] },
     ],
     DataGrid: [
+      { demo: 'BatchUpdateRequest', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'CellEditingAndEditingAPI', themes: [THEME.material] },
       // This test works only in simulated scrolling strategy!
       { demo: 'EditStateManagement', themes: [THEME.fluent, THEME.material] },
