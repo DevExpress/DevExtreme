@@ -9,7 +9,11 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { dxChartAnnotationConfig } from '@js/viz/chart';
 import type { BaseWidgetAnnotationConfig } from '@js/viz/core/base_widget';
+import type { dxPieChartAnnotationConfig } from '@js/viz/pie_chart';
+import type { dxPolarChartAnnotationConfig } from '@js/viz/polar_chart';
+import type { dxVectorMapAnnotationConfig } from '@js/viz/vector_map';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined, isFunction } from '@ts/core/utils/type';
@@ -58,12 +62,30 @@ interface AnnotationCoords {
 
 type AnnotationTooltip = InstanceType<typeof Tooltip> & { annotation?: Annotation | null };
 
-interface Annotation {
-  [key: string]: ThemeValue;
-  options: ThemeValue;
+type AnnotationConfig = dxChartAnnotationConfig
+| dxPolarChartAnnotationConfig
+| dxVectorMapAnnotationConfig
+| dxPieChartAnnotationConfig;
+
+type AnnotationImage = Exclude<BaseWidgetAnnotationConfig['image'], string | undefined> & {
+  location?: string;
+};
+
+type AnnotationTemplateItem = Omit<BaseWidgetAnnotationConfig, 'image'> & {
+  image?: AnnotationImage;
+  cssClass?: string;
+};
+
+interface AnnotationData extends
+  Pick<dxChartAnnotationConfig, 'type' | 'name' | 'x' | 'y' | 'value' | 'argument' | 'axis' | 'series' | 'offsetX' | 'offsetY'>,
+  Pick<dxPolarChartAnnotationConfig, 'radius' | 'angle'>,
+  Pick<dxVectorMapAnnotationConfig, 'coordinates'>,
+  Pick<dxPieChartAnnotationConfig, 'location'> {
+  options: AnnotationConfig;
+}
+
+interface Annotation extends AnnotationData {
   plaque: PlaqueInstance;
-  offsetX?: number;
-  offsetY?: number;
   _dragOffsetX: number;
   _dragOffsetY: number;
   draw: (widget: AnnotationsHost, group: SvgElementInstance) => void;
@@ -82,14 +104,14 @@ interface AnnotationsState {
 type AnnotationsHost = BaseWidgetInstance & {
   _annotations: AnnotationsState;
   _annotationsGroup: SvgElementInstance;
-  _annotationsPointerEventHandler: (event: ThemeValue) => void;
+  _annotationsPointerEventHandler: (event: PointerEventData) => void;
   _buildAnnotations: () => void;
   _clear: () => void;
   _forceAnnotationRender: () => void;
   _getAnnotationCoords: (annotation: Annotation) => AnnotationCoords;
   _getAnnotationStyles: () => SvgAttributes;
-  _isAnnotationBounded: (options: ThemeValue) => boolean;
-  _pullOptions: (options: ThemeValue) => Record<string, ThemeValue>;
+  _isAnnotationBounded: (options: AnnotationConfig) => boolean;
+  _pullOptions: (options: AnnotationConfig) => Partial<AnnotationData>;
   _renderExtraElements: () => void;
   _setAnnotationTooltipOptions: () => void;
 };
@@ -97,7 +119,7 @@ type AnnotationsHost = BaseWidgetInstance & {
 type ChartAnnotationsHost = AnnotationsHost & {
   series: ThemeValue[];
   _argumentAxes: ThemeValue[];
-  _getCanvasForPane: (pane: ThemeValue) => Canvas;
+  _getCanvasForPane: (paneName: string) => Canvas;
   clearHover: () => void;
   getArgumentAxis: () => ThemeValue;
   getValueAxis: (name?: string) => ThemeValue;
@@ -108,10 +130,10 @@ type PolarChartAnnotationsHost = ChartAnnotationsHost & {
   _calcCanvas: () => Canvas;
   getActualAngle: (angle: number) => number;
   getXYFromPolar: (
-    angle: ThemeValue,
-    radius: ThemeValue,
-    argument: ThemeValue,
-    value: ThemeValue,
+    angle: number | undefined,
+    radius: number | undefined,
+    argument: dxPolarChartAnnotationConfig['argument'],
+    value: dxPolarChartAnnotationConfig['value'],
   ) => AnnotationCoords;
 };
 
@@ -127,8 +149,8 @@ type PieChartAnnotationsHost = AnnotationsHost & {
 };
 
 function coreAnnotation(
-  options: ThemeValue,
-  contentTemplate: ThemeValue,
+  options: AnnotationConfig,
+  contentTemplate: ReturnType<AnnotationsHost['_getTemplate']>,
 ): Pick<Annotation, 'draw' | 'hitTest' | 'showTooltip'> {
   return {
     draw(this: Annotation, widget: AnnotationsHost, group: SvgElementInstance): void {
@@ -170,7 +192,7 @@ function coreAnnotation(
       const { options } = that;
       if (tooltip.annotation !== that) {
         tooltip.setTemplate(options.tooltipTemplate);
-        const callback = (result: ThemeValue): void => {
+        const callback = (result: boolean): void => {
           result && (tooltip.annotation = that);
         };
         callback(
@@ -183,16 +205,19 @@ function coreAnnotation(
   };
 }
 
-function getTemplateFunction(options: ThemeValue, widget: AnnotationsHost): ThemeValue {
-  let template;
+function getTemplateFunction(
+  options: AnnotationConfig,
+  widget: AnnotationsHost,
+): AnnotationConfig['template'] {
+  let template: AnnotationConfig['template'];
   if (options.type === 'text') {
-    template = function (item: ThemeValue, groupElement: Element): void {
+    template = function (item: AnnotationTemplateItem, groupElement: Element): void {
       const text = widget._renderer
         .text(item.text)
         .attr({ class: item.cssClass })
         .append({ element: groupElement });
 
-      if (item.width > 0 || item.height > 0) {
+      if ((item.width ?? 0) > 0 || (item.height ?? 0) > 0) {
         text.setMaxSize(item.width, item.height, {
           wordWrap: item.wordWrap,
           textOverflow: item.textOverflow,
@@ -200,13 +225,17 @@ function getTemplateFunction(options: ThemeValue, widget: AnnotationsHost): Them
       }
     };
   } else if (options.type === 'image') {
-    template = function (item: ThemeValue, groupElement: Element): void {
+    template = function (item: AnnotationTemplateItem, groupElement: Element): void {
       const {
         width, height, url, location,
-      } = item.image || {};
+      }: Partial<AnnotationImage> = item.image || {};
       const { width: outerWidth, height: outerHeight } = item;
-      const imageWidth = outerWidth > 0 ? Math.min(width, outerWidth) : width;
-      const imageHeight = outerHeight > 0 ? Math.min(height, outerHeight) : height;
+      const imageWidth = outerWidth !== undefined && outerWidth > 0
+        ? Math.min(Number(width), outerWidth)
+        : width;
+      const imageHeight = outerHeight !== undefined && outerHeight > 0
+        ? Math.min(Number(height), outerHeight)
+        : height;
 
       widget._renderer
         .image(0, 0, imageWidth, imageHeight, url, location || 'center')
@@ -219,21 +248,21 @@ function getTemplateFunction(options: ThemeValue, widget: AnnotationsHost): Them
   return template;
 }
 
-function getImageObject(image: ThemeValue): ThemeValue {
+function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationImage | undefined {
   return typeof image === 'string' ? { url: image } : image;
 }
 
 export let createAnnotations = function (
   widget: AnnotationsHost,
-  items: ThemeValue[],
+  items: AnnotationConfig[],
   commonAnnotationSettings: BaseWidgetAnnotationConfig = {},
-  customizeAnnotation: ((annotation: ThemeValue) => BaseWidgetAnnotationConfig) | undefined,
+  customizeAnnotation: ((annotation: AnnotationConfig) => AnnotationConfig) | undefined,
   pullOptions: AnnotationsHost['_pullOptions'],
 ): Annotation[] {
   const commonImageOptions = getImageObject(commonAnnotationSettings.image);
   return items.reduce((arr: Annotation[], item) => {
     const currentImageOptions = getImageObject(item.image);
-    const customizedItem: BaseWidgetAnnotationConfig = isFunction(customizeAnnotation)
+    const customizedItem: AnnotationConfig = isFunction(customizeAnnotation)
       ? customizeAnnotation(item)
       : {};
     if (customizedItem) {
@@ -256,7 +285,7 @@ export let createAnnotations = function (
         pullOptions(options),
         coreAnnotation(options, widget._getTemplate(templateFunction)),
       );
-    annotation && arr.push(annotation);
+    annotation && arr.push(annotation as Annotation);
     return arr;
   }, []);
 };
@@ -340,12 +369,12 @@ const chartPlugin = {
       }
       return coords;
     },
-    _annotationsPointerEventHandler(this: AnnotationsHost, event: ThemeValue): void {
+    _annotationsPointerEventHandler(this: AnnotationsHost, event: PointerEventData): void {
       if (this._disposed) {
         return;
       }
       const originalEvent = event.originalEvent || {};
-      const touch = (originalEvent.touches && originalEvent.touches[0]) || {};
+      const touch: Partial<Touch> = (originalEvent.touches && originalEvent.touches[0]) || {};
       const rootOffset = this._renderer.getRootOffset();
       const coords = {
         x: touch.pageX || originalEvent.pageX || event.pageX,
@@ -373,10 +402,10 @@ const chartPlugin = {
         event.stopPropagation();
       }
     },
-    _isAnnotationBounded(options: ThemeValue): boolean {
+    _isAnnotationBounded(options: dxChartAnnotationConfig): boolean {
       return isDefined(options.value) || isDefined(options.argument);
     },
-    _pullOptions(options: ThemeValue): Record<string, ThemeValue> {
+    _pullOptions(options: dxChartAnnotationConfig): Partial<AnnotationData> {
       return {
         type: options.type,
         name: options.name,
@@ -432,7 +461,11 @@ const polarChartPlugin = {
           if (!isDefined(argument)) {
             argument = argAxis
               .getTranslator()
-              .from(isFinite(angle) ? this.getActualAngle(angle) : coords.angle);
+              .from(
+                angle !== undefined && isFinite(angle)
+                  ? this.getActualAngle(angle)
+                  : coords.angle,
+              );
           }
           pointCoords = series.getSeriesPairCoord({ argument, angle: -coords.angle }, true);
         } else if (isDefined(coords.radius) && !isDefined(argument) && !isDefined(angle)) {
@@ -451,8 +484,8 @@ const polarChartPlugin = {
     },
     _annotationsPointerEventHandler: chartPlugin.members._annotationsPointerEventHandler,
     _isAnnotationBounded: chartPlugin.members._isAnnotationBounded,
-    _pullOptions(options: ThemeValue): Record<string, ThemeValue> {
-      const polarOptions: Record<string, ThemeValue> = extend({}, {
+    _pullOptions(options: dxPolarChartAnnotationConfig): Partial<AnnotationData> {
+      const polarOptions: Partial<AnnotationData> = extend({}, {
         radius: options.radius,
         angle: options.angle,
       }, chartPlugin.members._pullOptions(options));
@@ -488,11 +521,11 @@ const vectorMapPlugin = {
       return coords;
     },
     _annotationsPointerEventHandler: chartPlugin.members._annotationsPointerEventHandler,
-    _isAnnotationBounded(options: ThemeValue): boolean {
+    _isAnnotationBounded(options: dxVectorMapAnnotationConfig): boolean {
       return isDefined(options.coordinates);
     },
-    _pullOptions(options: ThemeValue): Record<string, ThemeValue> {
-      const vectorMapOptions: Record<string, ThemeValue> = extend({}, {
+    _pullOptions(options: dxVectorMapAnnotationConfig): Partial<AnnotationData> {
+      const vectorMapOptions: Partial<AnnotationData> = extend({}, {
         coordinates: options.coordinates,
       }, chartPlugin.members._pullOptions(options));
 
@@ -548,12 +581,14 @@ const pieChartPlugin = {
 
       return coords;
     },
-    _isAnnotationBounded(options: ThemeValue): ThemeValue {
+    _isAnnotationBounded(
+      options: dxPieChartAnnotationConfig,
+    ): dxPieChartAnnotationConfig['argument'] {
       return options.argument;
     },
     _annotationsPointerEventHandler: chartPlugin.members._annotationsPointerEventHandler,
-    _pullOptions(options: ThemeValue): Record<string, ThemeValue> {
-      const pieChartOptions: Record<string, ThemeValue> = extend({}, {
+    _pullOptions(options: dxPieChartAnnotationConfig): Partial<AnnotationData> {
+      const pieChartOptions: Partial<AnnotationData> = extend({}, {
         location: options.location,
       }, chartPlugin.members._pullOptions(options));
 
@@ -610,7 +645,7 @@ const corePlugin = {
           this._annotations.hideTooltip();
         }
       });
-      eventsEngine.on(getDocument(), POINTER_UP_EVENT_NAME, (event) => {
+      eventsEngine.on(getDocument(), POINTER_UP_EVENT_NAME, (event: PointerEventData) => {
         this._annotations._hideToolTipForDrag = false;
         this._annotationsPointerEventHandler(event);
       });
@@ -640,7 +675,7 @@ const corePlugin = {
       this._annotations.tooltip.update(tooltipOptions);
     },
     _getAnnotationCoords(): AnnotationCoords { return {}; },
-    _pullOptions(): Record<string, ThemeValue> { return {}; },
+    _pullOptions(): Partial<AnnotationData> { return {}; },
     _getAnnotationStyles(): SvgAttributes { return {}; },
   },
   customize(constructor: typeof BaseWidget): void {

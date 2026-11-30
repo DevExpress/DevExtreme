@@ -443,10 +443,10 @@ let _Translator2d = class _Translator2d {
     }
     canvasOptions.canvasLength = canvasOptions.endPoint - canvasOptions.startPoint;
     this.canvasLength = canvasOptions.canvasLength;
-    // B253861
     canvasOptions.rangeDoubleError = 10
-      // @ts-expect-error the subtraction converts the exponent strings to numbers
-      ** (getPower(canvasOptions.rangeMax - canvasOptions.rangeMin) - getPower(length) - 2);
+      ** (Number(getPower(canvasOptions.rangeMax - canvasOptions.rangeMin))
+        - Number(getPower(length))
+        - 2); // B253861
     canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
       / (canvasOptions.rangeMaxVisible - canvasOptions.rangeMinVisible);
 
