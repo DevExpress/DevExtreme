@@ -17,6 +17,7 @@ import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { LabeledStrip } from '@ts/viz/axes/strip';
 import type { TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import xyAxes from '@ts/viz/axes/xy_axes';
@@ -477,7 +478,7 @@ const circularAxes = {
     return { x: coords.x, y: coords.y, angle: this.getTranslatedAngle(angle) };
   },
 
-  _getAdjustedStripLabelCoords(strip: ThemeValue): { translateY: number } {
+  _getAdjustedStripLabelCoords(strip: LabeledStrip): { translateY: number } {
     const box = strip.labelBBox;
 
     return {
