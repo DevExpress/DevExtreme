@@ -1,4 +1,4 @@
-import { test } from '../../../../fixtures';
+import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -48,6 +48,8 @@ test.describe('Validation', () => {
 
       await typeText(editor.element, '123');
       await page.keyboard.press('Tab');
+
+      await expect(grid.getDataCell(0, 1).getEditor().element).toBeFocused();
     });
   });
 
