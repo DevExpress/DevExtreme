@@ -14,6 +14,7 @@ import type { Size } from '@ts/viz/core/types';
 import type { ThemeValue } from './base_theme_manager';
 import type BaseWidget from './base_widget';
 import type { BaseWidgetInstance } from './base_widget';
+import type { EventTrigger } from './base_widget.utils';
 import { patchFontOptions as _patchFontOptions } from './utils';
 
 const STATE_HIDDEN = 0;
@@ -24,13 +25,11 @@ const ANIMATION_DURATION = 400;
 
 const LOADING_INDICATOR_READY = 'loadingIndicatorReady';
 
-type LoadingIndicatorEventTrigger = (name: string) => void;
-
 type LoadingIndicatorNotify = (state: boolean) => void;
 
 interface LoadingIndicatorParams {
   renderer: ThemeValue;
-  eventTrigger: LoadingIndicatorEventTrigger;
+  eventTrigger: EventTrigger;
   notify: LoadingIndicatorNotify;
 }
 
@@ -64,7 +63,7 @@ export let LoadingIndicator = class LoadingIndicator {
   }
 
   _createStates(
-    eventTrigger: LoadingIndicatorEventTrigger,
+    eventTrigger: EventTrigger,
     group: ThemeValue,
     root: ThemeValue,
     notify: LoadingIndicatorNotify,

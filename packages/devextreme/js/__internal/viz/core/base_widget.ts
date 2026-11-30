@@ -6,10 +6,12 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-nested-ternary */
 
+import type { IncidentInfo } from '@js/viz/core/base_widget';
 import graphicObject from '@ts/common/charts';
 import devices from '@ts/core/devices';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { renderer as $ } from '@ts/core/renderer';
+import type { Renderer as CoreRenderer } from '@ts/core/renderer_base';
 import { noop } from '@ts/core/utils/common';
 import { when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
@@ -63,7 +65,7 @@ function getFalse(): boolean {
   return false;
 }
 
-function defaultOnIncidentOccurred(e: ThemeValue): void {
+function defaultOnIncidentOccurred(e: IncidentInfo & { component: BaseWidget }): void {
   if (!e.component._eventsStrategy.hasEvent('incidentOccurred')) {
     const details = e.target.args || [];
     log(e.target.id, ...(Array.isArray(details) ? details : [details]));
@@ -185,7 +187,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   static addPlugin: (plugin: Plugin) => void;
 
-  _$prevRootParents;
+  _$prevRootParents?: CoreRenderer;
 
   _applyingChanges?: boolean;
 
@@ -207,7 +209,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _incidentOccurred!: IncidentOccurred;
 
-  _initDisabledState;
+  _initDisabledState?: string | null;
 
   _layout!: ThemeValue;
 
@@ -215,9 +217,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _optionChangedLocker!: number;
 
-  _optionsQueue;
+  _optionsQueue?: (() => void)[] | null;
 
-  _proxiedTargetParentsScrollHandler;
+  _proxiedTargetParentsScrollHandler?: () => void;
 
   _renderer!: ThemeValue;
 
@@ -729,7 +731,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
       if (options === true) {
         partialChangeOptionsName.push(name);
       } else {
-        options.forEach((op) => {
+        options.forEach((op: string) => {
           fullName.indexOf(op) >= 0 && partialChangeOptionsName.push(op);
         });
         if (sections.length === 1) {
@@ -737,9 +739,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
             this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
           } else if (type(value) === 'array') {
             if (value.length > 0
-              && value.every((item) => this._checkOptionsForPartialUpdate(item, options))
+              && value.every((item: object) => this._checkOptionsForPartialUpdate(item, options))
             ) {
-              value.forEach((item) => {
+              value.forEach((item: object) => {
                 this._addOptionsNameForPartialUpdate(item, options, partialChangeOptionsName);
               });
             }

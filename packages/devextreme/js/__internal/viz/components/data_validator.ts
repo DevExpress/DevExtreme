@@ -13,6 +13,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
 
+import type { Properties as ChartProperties } from '@js/viz/chart';
 import { extend } from '@ts/core/utils/extend';
 import {
   isDate as _isDate,
@@ -38,6 +39,10 @@ type FieldParser = [field: string, parser: UnitParser];
 type DataSorter = (data: DataItem[], argumentField: string) => DataItem[];
 
 type DataComparer = (a: DataItem, b: DataItem) => number;
+
+type DataPrepareSettings = NonNullable<ChartProperties['dataPrepareSettings']> & {
+  _skipArgumentSorting?: boolean;
+};
 
 interface ValueGroup {
   series: ThemeValue[];
@@ -240,7 +245,7 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
       sizeParser = createParserUnit(NUMERIC, CONTINUOUS, incidentOccurred);
 
       cache[series.getArgumentField()] = argumentParser;
-      series.getValueFields().forEach((field) => {
+      series.getValueFields().forEach((field: string) => {
         categoryParsers[groupIndex + 1] = valueParser;
         cache[field] = valueParser;
       });
@@ -384,7 +389,7 @@ function sortByCallback(data: DataItem[], callback: DataComparer): DataItem[] {
 
 function checkValueTypeOfGroup(group: ValueGroup, cell: DataItem): DataType {
   group.series.forEach((series) => {
-    series.getValueFields().forEach((field) => {
+    series.getValueFields().forEach((field: string) => {
       group.valueType = getType(cell[field], group.valueType);
     });
   });
@@ -407,7 +412,7 @@ function getSortByCategories(categories: ThemeValue[]): DataSorter {
 function sortData(
   data: DataItem[],
   groupsData: GroupsData,
-  options: ThemeValue,
+  options: DataPrepareSettings,
   uniqueArgumentFields: string[],
 ): Record<string, DataItem[]> {
   const dataByArguments: Record<string, DataItem[]> = {};
@@ -420,7 +425,7 @@ function sortData(
   let reSortCategories: boolean | undefined;
 
   if (!userCategories && _isFunction(sortingMethodOption)) {
-    data = sortByCallback(data, sortingMethodOption as DataComparer);
+    data = sortByCallback(data, sortingMethodOption);
   }
   if (isDiscrete) {
     groupsData.categories = getCategories(data, uniqueArgumentFields, userCategories);
@@ -489,7 +494,11 @@ function checkArgumentTypeOfGroup(
   return groupsData.argumentType;
 }
 
-function checkType(data: DataItem[], groupsData: GroupsData, checkTypeForAllData: boolean): void {
+function checkType(
+  data: DataItem[],
+  groupsData: GroupsData,
+  checkTypeForAllData: boolean | undefined,
+): void {
   const groupsWithUndefinedValueType: ValueGroup[] = [];
   const groupsWithUndefinedArgumentType: ValueGroup[] = [];
   const argumentTypeGroup = groupsData.argumentOptions
@@ -510,7 +519,7 @@ function checkType(data: DataItem[], groupsData: GroupsData, checkTypeForAllData
 
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {
     groupsIndexes = groupsWithUndefinedValueType.map((_, index) => index);
-    // @ts-expect-error
+    // @ts-expect-error returns true only when all types are found, undefined otherwise
     data.some((cell) => {
       let defineArg: DataType;
 
@@ -611,7 +620,7 @@ export let validateData = function (
   data: ThemeValue,
   groupsData: GroupsData,
   incidentOccurred: IncidentOccurred,
-  options: ThemeValue,
+  options: DataPrepareSettings,
 ): Record<string, DataItem[]> {
   data = verifyData(data, incidentOccurred);
 

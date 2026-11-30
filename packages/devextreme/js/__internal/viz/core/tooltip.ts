@@ -33,6 +33,7 @@ import { getWindow } from '@ts/core/utils/window';
 import type { ThemeValue } from './base_theme_manager';
 import type BaseWidget from './base_widget';
 import type { BaseWidgetInstance } from './base_widget';
+import type { EventTrigger } from './base_widget.utils';
 import type { PlaqueInstance } from './plaque';
 import { Plaque } from './plaque';
 import { Renderer } from './renderers/renderer';
@@ -66,14 +67,12 @@ function foldOpacityIntoFill(styles: Record<string, ThemeValue>): void {
   }
 }
 
-type TooltipEventTrigger = (name: string, data?: ThemeValue) => void;
-
 interface TooltipWidget {
   _getTemplate: (template: ThemeValue) => ThemeValue;
 }
 
 interface TooltipParams {
-  eventTrigger: TooltipEventTrigger;
+  eventTrigger: EventTrigger;
   cssClass: string;
   widgetRoot: ThemeValue;
   widget: TooltipWidget;
@@ -140,7 +139,7 @@ function removeElements(elements: CoreRenderer[]): void {
 }
 
 export let Tooltip = class Tooltip {
-  declare _eventTrigger: TooltipEventTrigger;
+  declare _eventTrigger: EventTrigger;
 
   declare _widgetRoot: ThemeValue;
 
