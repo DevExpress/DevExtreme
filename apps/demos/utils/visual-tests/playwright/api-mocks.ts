@@ -5,7 +5,7 @@ import { xmlaRules } from '../../../testing/apiMocks/xmlaRules';
 
 const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
 
-// The handlers were written for TestCafe, which reports the method in lower case.
+// The handlers compare the method in lower case.
 const toMockRequest = (route: Route): MockRequest => {
   const request = route.request();
 
