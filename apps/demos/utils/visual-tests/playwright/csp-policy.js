@@ -31,6 +31,16 @@ const CSP_DEMO_ALLOWLIST = {
     'font-src': ['https://atlas.microsoft.com'],
     'style-src-elem': ["'self'", "'unsafe-inline'"],
   },
+  // An Azure map with markers adds blob: images, and the demo with routes gets inline style attributes
+  // too. The marker icon is hosted on js.devexpress.com. The check on the CI agent passes without
+  // these entries, a local run does not.
+  'Map/Markers': {
+    'img-src': ['blob:', 'https://js.devexpress.com'],
+  },
+  'Map/Routes': {
+    'img-src': ['blob:'],
+    'style-src-attr': ["'unsafe-inline'"],
+  },
   'Map/OpenStreetMapProvider': {
     'img-src': ['https://tiles-eu.stadiamaps.com'],
     'connect-src': ['https://api-eu.stadiamaps.com'],

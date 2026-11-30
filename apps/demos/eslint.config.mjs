@@ -449,7 +449,7 @@ export default [
   })),
 
   {
-    files: ['playwright.config.ts', 'playwright.accessibility.config.ts'],
+    files: ['playwright.config.ts', 'playwright.accessibility.config.ts', 'playwright.csp.config.ts'],
     rules: {
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
     },

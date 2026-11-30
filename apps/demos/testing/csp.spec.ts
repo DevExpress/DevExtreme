@@ -15,7 +15,6 @@ import {
   updateConfig,
 } from '../utils/visual-tests/matrix-test-core';
 import { mockApi } from '../utils/visual-tests/playwright/api-mocks';
-import { BASE_URL } from '../utils/visual-tests/playwright/const';
 import { prepareCspPage, trackPageActivity } from '../utils/visual-tests/playwright/demo-page';
 
 interface CspReport {
@@ -33,15 +32,17 @@ const RENDERED_WIDGET = '.dx-widget, svg[class^="dx"], .dx-cardview, .dx-paginat
 
 const ERROR_LINES = 8;
 
-updateConfig({ explicitTestArgs: [], verbose: false });
+// A load that hangs must leave the second attempt its share of the test timeout.
+const LOAD_TIMEOUT = 50000;
 
-// A violation must fail the run, not pass on a retry as flaky: the test itself retries a failed load
-// once, and only when the load came with no violation. Two loads may take longer than one test.
-test.describe.configure({ retries: 0, timeout: 120000 });
+updateConfig({ explicitTestArgs: [], verbose: false });
 
 // The page is not waited for its stylesheets, as the screenshot tests do: a stylesheet blocked by the
 // policy never loads, and its report is all the test needs.
-async function openCspDemo(page: Page, url: string, waitForIdle: () => Promise<void>): Promise<void> {
+async function openCspDemo(page: Page, url: string): Promise<void> {
+  // Each load tracks the page anew: a load that ran out of time is still waiting with its own tracker.
+  const waitForIdle = trackPageActivity(page);
+
   await page.goto(url);
   await waitForIdle();
 
@@ -58,6 +59,22 @@ async function openCspDemo(page: Page, url: string, waitForIdle: () => Promise<v
   // A demo can request a resource from a timer after the page has settled.
   await page.waitForTimeout(500);
   await waitForIdle();
+}
+
+// Playwright does not limit a navigation or the wait for the page to settle, only the whole test.
+async function inTime(load: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    await Promise.race([
+      load,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`the page has not settled in ${LOAD_TIMEOUT} ms`)), LOAD_TIMEOUT);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // The load error and up to two distinct page errors, to tell why a demo did not load.
@@ -83,13 +100,12 @@ Object.values(FRAMEWORKS).forEach((approach) => {
       if (!shouldRunTestAtIndex(index + 1) || !existsSync(join(demoDir, approach, 'index.html'))) { return; }
 
       const [, widgetName, demoName] = demoPath.split(/[/\\]/);
-      const pageURL = `${BASE_URL}/apps/demos/Demos/${widgetName}/${demoName}/${approach}/`;
+      const pageURL = `/apps/demos/Demos/${widgetName}/${demoName}/${approach}/`;
       const clientScript = globalReadFrom(demoDir, 'client-script.js', null);
 
       test(`${widgetName}-${demoName}`, async ({ page }) => {
         const violations = new Set<string>();
         const pageErrors: string[] = [];
-        const waitForIdle = trackPageActivity(page);
 
         page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
         // A blocked resource is logged as an error too; it is reported as a violation already.
@@ -121,7 +137,7 @@ Object.values(FRAMEWORKS).forEach((approach) => {
 
         const load = async (): Promise<unknown> => {
           try {
-            await openCspDemo(page, pageURL, waitForIdle);
+            await inTime(openCspDemo(page, pageURL));
 
             return null;
           } catch (error) {
@@ -131,6 +147,7 @@ Object.values(FRAMEWORKS).forEach((approach) => {
 
         let loadError = await load();
 
+        // A failed load is retried once, and only when it came with no violation.
         if (loadError && !violations.size) {
           loadError = await load();
         }
