@@ -21,14 +21,16 @@ import { buildRectAppearance, buildTextAppearance } from '@ts/viz/tree_map/commo
 import Node from '@ts/viz/tree_map/node';
 import { getAlgorithm as getTilingAlgorithm, setDefaultAlgorithm } from '@ts/viz/tree_map/tiling';
 
-/* eslint-disable spellcheck/spell-checker */
 const directions: Record<string, number[]> = {
+  // eslint-disable-next-line spellcheck/spell-checker
   lefttoprightbottom: [+1, +1],
+  // eslint-disable-next-line spellcheck/spell-checker
   leftbottomrighttop: [+1, -1],
+  // eslint-disable-next-line spellcheck/spell-checker
   righttopleftbottom: [-1, +1],
+  // eslint-disable-next-line spellcheck/spell-checker
   rightbottomlefttop: [-1, -1],
 };
-/* eslint-enable spellcheck/spell-checker */
 setDefaultAlgorithm('squarified');
 setDefaultColorizer('discrete');
 

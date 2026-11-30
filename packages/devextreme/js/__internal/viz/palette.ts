@@ -10,7 +10,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { Color } from '@ts/color';
@@ -157,10 +156,9 @@ let currentPaletteName;
 export function currentPalette(name?) {
   if (name === undefined) {
     return currentPaletteName || DEFAULT_PALETTE;
-  } else {
-    name = normalizeEnum(name);
-    currentPaletteName = name in palettes ? name : undefined;
   }
+  name = normalizeEnum(name);
+  currentPaletteName = name in palettes ? name : undefined;
 }
 
 export function generateColors(palette, count, options = { keepLastColorInEnd: false }) {
@@ -181,13 +179,12 @@ export function getPalette(palette, parameters) {
   const { type } = parameters;
   if (Array.isArray(palette)) {
     return palette.slice(0);
-  } else {
-    if (isString(palette)) {
-      result = palettes[normalizeEnum(palette)];
-    }
-    if (!result) {
-      result = palettes[currentPalette()];
-    }
+  }
+  if (isString(palette)) {
+    result = palettes[normalizeEnum(palette)];
+  }
+  if (!result) {
+    result = palettes[currentPalette()];
   }
 
   return type ? result[type].slice(0) : result;
@@ -425,9 +422,8 @@ function getColorMixer(palette, parameters) {
           colors.push(colors[i]);
         }
         return colors;
-      } else {
-        return paletteCount > 0 ? extendPalette(count).slice(0, count) : [];
       }
+      return paletteCount > 0 ? extendPalette(count).slice(0, count) : [];
     },
 
     reset(): void {
