@@ -25,7 +25,9 @@ import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
-import type { AxisInstance, AxisLabelOptions } from '@ts/viz/axes/base_axis';
+import type {
+  AxisInstance, AxisLabelOptions, ConstantLineGroups,
+} from '@ts/viz/axes/base_axis';
 import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
 import type { LabeledStrip } from '@ts/viz/axes/strip';
@@ -1546,7 +1548,7 @@ export default {
       const axesSpacing = that.getMultipleAxesSpacing();
       const constantLinesGroups = that._axisConstantLineGroups;
 
-      function shiftGroup(side: string, group: SvgElementInstance): number {
+      function shiftGroup(side: string, group: SvgElementInstance | ConstantLineGroups): number {
         const attr = {
           translateX: 0,
           translateY: 0,
