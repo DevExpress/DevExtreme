@@ -18,6 +18,11 @@ import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect } from '@ts/viz/core/layout_element';
 import { LayoutElement } from '@ts/viz/core/layout_element';
+import type {
+  RendererInstance,
+  SvgElementInstance,
+  TextSvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds } from '@ts/viz/core/types';
 
 import { enumParser, patchFontOptions as _patchFontOptions } from './utils';
@@ -29,9 +34,9 @@ const parseVerticalAlignment = enumParser(['top', 'bottom']);
 const DEFAULT_MARGIN = 10;
 
 interface TitleParams {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   cssClass?: string;
-  root?: ThemeValue;
+  root?: SvgElementInstance;
   incidentOccurred: IncidentOccurred;
 }
 
@@ -40,8 +45,8 @@ function hasText(text: ThemeValue): boolean {
 }
 
 function processTitleLength(
-  elem: ThemeValue,
-  text: ThemeValue,
+  elem: TextSvgElementInstance,
+  text: string,
   width: number,
   options: ThemeValue,
   placeholderSize: ThemeValue,
@@ -79,15 +84,15 @@ function checkRect(rect: number[], boundingRect: BBox): boolean {
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
   declare _hasText: boolean;
 
-  declare _titleElement: ThemeValue;
+  declare _titleElement: TextSvgElementInstance;
 
-  declare _subtitleElement: ThemeValue;
+  declare _subtitleElement: TextSvgElementInstance;
 
-  declare _clipRect: ThemeValue;
+  declare _clipRect: ReturnType<RendererInstance['clipRect']>;
 
   declare _baseLineCorrection: number;
 
@@ -107,6 +112,7 @@ export let Title = class Title extends LayoutElement {
     this._group.linkOff();
     if (this._titleElement) {
       this._clipRect.dispose();
+      // @ts-expect-error dispose() drops the references
       this._titleElement = this._subtitleElement = this._clipRect = null;
     }
     // @ts-expect-error dispose() drops the references
@@ -347,7 +353,7 @@ export let Title = class Title extends LayoutElement {
     return this._options;
   }
 
-  changeLink(root: ThemeValue): void {
+  changeLink(root: SvgElementInstance): void {
     this._group.linkRemove();
     this._group.linkOn(root, 'title');
   }
