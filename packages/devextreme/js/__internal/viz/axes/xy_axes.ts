@@ -35,7 +35,7 @@ import type {
   RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
 } from '@ts/viz/core/renderers/renderer';
 import type {
-  BBox, Bounds, Coords, Size,
+  BBox, Bounds, Canvas, Coords, Size,
 } from '@ts/viz/core/types';
 import { getCosAndSin, getLog, patchFontOptions } from '@ts/viz/core/utils';
 import type { RangeInstance } from '@ts/viz/translators/range';
@@ -138,16 +138,16 @@ type XYAxis = AxisInstance & {
   _getLabelFormatOptions: (formatString: ThemeValue) => ThemeValue;
   _getTitleCoords: () => Coords;
   _initializeMarkersTrackers: (offset: number) => void;
-  _shiftThroughAxisOverlappedTick: (tick: ThemeValue) => void;
+  _shiftThroughAxisOverlappedTick: (tick: Tick) => void;
   _shiftThroughOrthogonalAxisOverlappedTick: (
     label: SvgElementInstance,
     orthogonalAxis: XYAxis,
   ) => void;
   getAxisPosition: () => number;
-  getPredefinedPosition: (position: ThemeValue) => number;
+  getPredefinedPosition: (position: string) => number;
   getResolvedPositionOption: () => ThemeValue;
   getTickStartPositionShift: (length: number) => number;
-  positionIsBoundary: (position: ThemeValue) => boolean;
+  positionIsBoundary: (position: string) => boolean;
 };
 
 const { getNextDateUnit, correctDateWithUnitBeginning } = dateUtils;
@@ -970,7 +970,7 @@ export default {
       return height && (height + labelOptions.indentFromAxis || 0) || 0;
     },
 
-    estimateMargins(this: XYAxis, canvas: ThemeValue): Bounds {
+    estimateMargins(this: XYAxis, canvas: Canvas): Bounds {
       this.updateCanvas(canvas);
 
       const { position, placeholderSize } = this._options;
@@ -1546,7 +1546,7 @@ export default {
       const axesSpacing = that.getMultipleAxesSpacing();
       const constantLinesGroups = that._axisConstantLineGroups;
 
-      function shiftGroup(side: string, group: ThemeValue): number {
+      function shiftGroup(side: string, group: SvgElementInstance): number {
         const attr = {
           translateX: 0,
           translateY: 0,
@@ -1669,11 +1669,11 @@ export default {
       return this.positionIsBoundary(this._customBoundaryPosition);
     },
 
-    positionIsBoundary(position: ThemeValue): boolean {
+    positionIsBoundary(position: string): boolean {
       return [TOP, LEFT, BOTTOM, RIGHT].includes(position);
     },
 
-    getPredefinedPosition(this: XYAxis, position: ThemeValue): number {
+    getPredefinedPosition(this: XYAxis, position: string): number {
       return this._orthogonalPositions?.[
         position === TOP || position === LEFT ? 'start' : 'end'
       ] as number;
@@ -1690,7 +1690,7 @@ export default {
         return;
       }
 
-      const overlappingObj: { axes: XYAxis[]; ticks: ThemeValue[] } = {
+      const overlappingObj: { axes: XYAxis[]; ticks: Tick[] } = {
         axes: [],
         ticks: [],
       };
@@ -1770,7 +1770,7 @@ export default {
       }
     },
 
-    _shiftThroughAxisOverlappedTick(this: XYAxis, tick: ThemeValue): void {
+    _shiftThroughAxisOverlappedTick(this: XYAxis, tick: Tick): void {
       const that = this;
       const { label } = tick;
 
@@ -1796,7 +1796,7 @@ export default {
         : -(labelCoord - axisPosition + labelSize + labelIndent));
       label.attr(attr);
 
-      if (tick.mark) {
+      if (tick.mark && tickMarkBBox) {
         const markerSize = that._isHorizontal ? tickMarkBBox.height : tickMarkBBox.width;
         const dir = labelPosition === defaultLabelPosition ? 1 : -1;
         attr[translateCoordName] = dir * (markerSize - 1);
