@@ -1854,8 +1854,7 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
         delete attrs.endAngle;
         attrs.d = buildArcPath.apply(
           null,
-          // @ts-expect-error normalizeArcParams returns an untyped array of the buildArcPath
-          // arguments
+          // @ts-expect-error normalizeArcParams also returns noArc, buildArcPath does not take it
           normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }

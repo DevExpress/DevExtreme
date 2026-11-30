@@ -14,6 +14,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
+import type { Properties as ChartProperties } from '@js/viz/chart';
 import Color from '@ts/color';
 import { noop } from '@ts/core/utils/common';
 import { dateUtils } from '@ts/core/utils/date';
@@ -146,7 +147,7 @@ export const getAppropriateFormat = function (
   }
   return null;
 };
-// @ts-expect-error
+// @ts-expect-error returns the rounded value only for a numeric value, undefined otherwise
 export const roundValue = function (value: number, precision: number): number | undefined {
   if (precision > 20) {
     precision = 20;
@@ -163,10 +164,7 @@ export const getPower = function (value: number): string {
   return value.toExponential().split('e')[1];
 };
 
-interface SeriesTemplate {
-  nameField: string;
-  customizeSeries?: (seriesName: ThemeValue) => ThemeValue;
-}
+type SeriesTemplate = NonNullable<ChartProperties['seriesTemplate']> & { nameField: string };
 
 interface TemplateSeries {
   name: ThemeValue;
@@ -465,7 +463,7 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
 
     if (isString(height) && height.includes('px')
     || isNumeric(height) && height > 1) {
-      // @ts-expect-error
+      // @ts-expect-error a height that does not parse gives NaN here
       parsedHeight = _round(parsedHeight);
       unit = 1;
     }
@@ -600,7 +598,7 @@ export function normalizeArcParams(
 ): ArcParams {
   let isCircle: boolean | undefined;
   let noArc = true;
-  // @ts-expect-error
+  // @ts-expect-error roundValue returns undefined only for a non-numeric angle
   const angleDiff = roundValue(endAngle, 3) - roundValue(startAngle, 3);
   if (angleDiff) {
     if ((abs(angleDiff) % 360) === 0) {

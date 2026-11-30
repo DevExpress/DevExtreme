@@ -40,7 +40,7 @@ import { tickGenerator } from '@ts/viz/axes/tick_generator';
 import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
+import type { EventTrigger, IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { BBox, Bounds, Coords } from '@ts/viz/core/types';
 
 import {
@@ -73,7 +73,7 @@ type TicksGenerator = (
 interface AxisRenderSettings {
   renderer: ThemeValue;
   incidentOccurred?: IncidentOccurred;
-  eventTrigger?: (name: string, args: ThemeValue) => void;
+  eventTrigger?: EventTrigger;
   stripsGroup?: ThemeValue;
   stripLabelAxesGroup?: ThemeValue;
   labelsAxesGroup?: ThemeValue;

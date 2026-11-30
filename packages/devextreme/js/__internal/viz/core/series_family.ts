@@ -74,7 +74,7 @@ function validateBarGroupPadding(barGroupPadding: number): number {
 function isStackExist(series: ThemeValue[], arg: ThemeValue): boolean {
   return series.some(
     (s) => !s.getOptions().ignoreEmptyPoints
-      || s.getPointsByArg(arg, true).some((point) => point.hasValue() as boolean),
+      || s.getPointsByArg(arg, true).some((point: ThemeValue) => point.hasValue() as boolean),
   );
 }
 
@@ -324,7 +324,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 
     singleSeries.holes = extend(true, {}, holesStack);
 
-    singleSeries.getPoints().forEach((point, index, points) => {
+    singleSeries.getPoints().forEach((point: ThemeValue, index: number, points: ThemeValue[]) => {
       let value = point.initialValue && point.initialValue.valueOf();
       let argument = point.argument.valueOf();
       let stacks = value >= 0 ? stackKeepers.positive : stackKeepers.negative;
@@ -366,7 +366,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   });
   series.forEach((singleSeries) => {
     const { holes } = singleSeries;
-    singleSeries.getPoints().forEach((point) => {
+    singleSeries.getPoints().forEach((point: ThemeValue) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
       !point._skipSetLeftHole && point.setHole(holes.left[argument] || holesStack.left[argument] && 0, 'left');
@@ -378,7 +378,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 
   that._stackKeepers = stackKeepers;
   series.forEach((singleSeries) => {
-    singleSeries.getPoints().forEach((point) => {
+    singleSeries.getPoints().forEach((point: ThemeValue) => {
       const argument = point.argument.valueOf();
       const stackName = getStackName(singleSeries);
       const absTotal = getAbsStackSumByArg(stackKeepers, stackName, argument);
