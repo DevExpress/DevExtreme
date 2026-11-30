@@ -1,4 +1,3 @@
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/prefer-for-of */
@@ -219,6 +218,7 @@ export const stock = _extend({}, scatterSeries, {
   _defaultAggregator: 'ohlc',
 
   _aggregators: {
+    // eslint-disable-next-line spellcheck/spell-checker
     ohlc: ({ intervalStart, intervalEnd, data }, series) => {
       if (!data.length) {
         return;
