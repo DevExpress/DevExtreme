@@ -6,8 +6,8 @@ import type {
 } from '@js/viz/chart';
 import { extend } from '@ts/core/utils/extend';
 import type { DataSourceHeaderItem } from '@ts/grids/pivot_grid/data_source/types';
-import type { PivotGrid } from '@ts/grids/pivot_grid/m_widget';
 import type { PivotGridField } from '@ts/grids/pivot_grid/types';
+import type { PivotGrid } from '@ts/grids/pivot_grid/widget';
 
 import type { PivotGridDataSource } from '../data_source/data_source';
 import { createPath, foreachTree, formatValue } from '../widget_utils';
@@ -51,7 +51,7 @@ function processDataCell(
   processCell: ChartIntegrationOptions['processCell'],
 ): ChartProcessCellArgs {
   let { chartDataItem } = processCellArgs;
-  const processedCell = processCell && processCell(processCellArgs);
+  const processedCell = processCell?.(processCellArgs);
 
   if (processedCell) {
     chartDataItem = extend({}, chartDataItem, processedCell.chartDataItem);
