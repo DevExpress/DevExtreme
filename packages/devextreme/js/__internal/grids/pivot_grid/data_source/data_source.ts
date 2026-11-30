@@ -717,7 +717,7 @@ class PivotGridDataSource {
     if (collectGroups || area === 'data') {
       const areaFields: PivotGridField[] = [];
 
-      this._fields.forEach((field) => {
+      this.fields().forEach((field) => {
         if (this.isAreaField(field, area)) {
           areaFields.push(field);
         }
@@ -1323,13 +1323,15 @@ class PivotGridDataSource {
   public collapseAll(id: number | string): void {
     let dataChanged = false;
     const field = this.field(id) ?? {};
-    let areaOffsets = [this.getAreaFields(field.area).indexOf(field)];
+    const areaFields: PivotGridField[] = this.getAreaFields(field.area);
+    let areaOffsets = [areaFields.indexOf(field)];
 
     field.expanded = false;
     if (field.levels) {
       areaOffsets = [];
       field.levels.forEach((f) => {
-        areaOffsets.push(this.getAreaFields(field.area).indexOf(f));
+        const levelAreaFields: PivotGridField[] = this.getAreaFields(field.area);
+        areaOffsets.push(levelAreaFields.indexOf(f));
         f.expanded = false;
       });
     }
