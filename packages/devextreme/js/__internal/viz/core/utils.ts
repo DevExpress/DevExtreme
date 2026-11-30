@@ -171,10 +171,12 @@ interface TemplateSeries {
   nameFieldValue: ThemeValue;
 }
 
+type ScaleValue = NonNullable<VisualRange['startValue']>;
+
 interface CategoriesInfo {
-  categories: ThemeValue[];
-  start?: ThemeValue;
-  end?: ThemeValue;
+  categories: ScaleValue[];
+  start?: ScaleValue;
+  end?: ScaleValue;
   inverted?: boolean;
 }
 
@@ -418,9 +420,9 @@ export const processSeriesTemplate = function (
 };
 
 export const getCategoriesInfo = function (
-  categories: ThemeValue[],
-  startValue: ThemeValue,
-  endValue: ThemeValue,
+  categories: ScaleValue[],
+  startValue: ScaleValue | undefined,
+  endValue: ScaleValue | undefined,
 ): CategoriesInfo {
   if (categories.length === 0) {
     return { categories: [] };
@@ -428,7 +430,7 @@ export const getCategoriesInfo = function (
   startValue = isDefined(startValue) ? startValue : categories[0];
   endValue = isDefined(endValue) ? endValue : categories[categories.length - 1];
 
-  const categoriesValue = map(categories, (category): ThemeValue => category?.valueOf());
+  const categoriesValue = map(categories, (category): string | number => category?.valueOf());
   let indexStartValue = categoriesValue.indexOf(startValue.valueOf());
   let indexEndValue = categoriesValue.indexOf(endValue.valueOf());
   let swapBuf: number;
