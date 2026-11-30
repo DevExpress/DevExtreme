@@ -8,12 +8,13 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
-import type { AxisInstance, AxisTickOptions } from '@ts/viz/axes/base_axis';
+import type { AxisGridOptions, AxisInstance, AxisTickOptions } from '@ts/viz/axes/base_axis';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
 } from '@ts/viz/core/renderers/renderer';
 import type { BBox, Coords } from '@ts/viz/core/types';
+import type { RangeInstance } from '@ts/viz/translators/range';
 
 export interface TickCoords extends Coords {
   angle?: number;
@@ -47,7 +48,7 @@ export interface Tick {
     isGridLine?: boolean,
   ) => void;
   updateTickPosition: (options?: AxisTickOptions, animate?: boolean) => void;
-  drawLabel: (range?: ThemeValue, template?: ThemeValue) => void;
+  drawLabel: (range?: RangeInstance, template?: ThemeValue) => void;
   getTemplateDeferred: () => DeferredObj<unknown> | null | undefined;
   getContentContainer: () => SvgElementInstance | null | undefined;
   fadeOutElements: () => void;
@@ -61,7 +62,7 @@ export interface Tick {
   removeLabel: () => void;
 }
 
-function getPathStyle(options: ThemeValue): SvgAttributes {
+function getPathStyle(options: AxisTickOptions | AxisGridOptions): SvgAttributes {
   return {
     stroke: options.color, 'stroke-width': options.width, 'stroke-opacity': options.opacity, opacity: 1,
   };
@@ -98,7 +99,7 @@ function createTick(
     return fontStyle;
   }
 
-  function createLabelHint(tick: Tick, range: ThemeValue): void {
+  function createLabelHint(tick: Tick, range?: RangeInstance): void {
     const labelHint = axis.formatHint(tick.value, labelOptions, range);
     if (isDefined(labelHint) && labelHint !== '') {
       (tick.getContentContainer() as SvgElementInstance).setTitle(labelHint);
@@ -206,7 +207,7 @@ function createTick(
           false,
         );
       },
-      drawLabel(this: Tick, range?: ThemeValue, template?: ThemeValue): void {
+      drawLabel(this: Tick, range?: RangeInstance, template?: ThemeValue): void {
         if (this.templateContainer && axis.isRendered()) {
           this.updateLabelPosition();
           return;
