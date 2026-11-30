@@ -13,7 +13,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -68,9 +67,8 @@ function getData(event, dataKey, tryCheckParent?) {
       if (node.parentNode) {
         if (isDefined(node.parentNode[dataKey])) {
           return node.parentNode[dataKey];
-        } else {
-          return getParentData(node.parentNode);
         }
+        return getParentData(node.parentNode);
       }
       return undefined;
     };
@@ -86,9 +84,8 @@ function eventCanceled({ cancel }, target) {
 function correctLegendHoverMode(mode) {
   if (LEGEND_HOVER_MODES.includes(mode)) {
     return mode;
-  } else {
-    return INCLUDE_POINTS_MODE;
   }
+  return INCLUDE_POINTS_MODE;
 }
 
 function correctHoverMode(target) {

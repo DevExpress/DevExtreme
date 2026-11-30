@@ -1,4 +1,3 @@
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable new-cap */
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
@@ -14,7 +13,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -187,13 +185,16 @@ class ArraySource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? undefined : this.raw[index].bbox;
   }
 }
 
 class GeoJsonSource {
+  // eslint-disable-next-line spellcheck/spell-checker
   declare raw: { features: ThemeValue[]; bbox?: number[] };
 
+  // eslint-disable-next-line spellcheck/spell-checker
   constructor(raw: { features: ThemeValue[]; bbox?: number[] }) {
     this.raw = raw;
   }
@@ -215,6 +216,7 @@ class GeoJsonSource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? this.raw.bbox : this.raw.features[index].bbox;
   }
 }
@@ -1421,18 +1423,16 @@ function createProxy(
       if (arguments.length > 1) {
         attrs[name as string] = value;
         return proxy;
-      } else {
-        return arguments.length > 0 ? attrs[name as string] : attrs;
       }
+      return arguments.length > 0 ? attrs[name as string] : attrs;
     },
 
     selected(state?: boolean, _noEvent?: boolean): ThemeValue {
       if (arguments.length > 0) {
         handle.setSelected(state, _noEvent);
         return proxy;
-      } else {
-        return handle.isSelected();
       }
+      return handle.isSelected();
     },
 
     applySettings(settings: ThemeValue): ElementProxy {

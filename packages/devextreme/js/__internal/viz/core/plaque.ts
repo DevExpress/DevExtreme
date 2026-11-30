@@ -4,7 +4,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable no-else-return */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -99,7 +98,8 @@ function getCloudAngle(
         || (anchorX >= xl && anchorX <= xr && anchorY > yb) // 6
   ) {
     return 90;
-  } else if (
+  }
+  if (
     (anchorX < xl && anchorY > yb) // 7
         || (anchorX < xl && anchorY >= yt && anchorY <= yb) // 8
   ) {

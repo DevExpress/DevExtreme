@@ -10,7 +10,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -269,9 +268,8 @@ function getStackSumByArg(
 function getSeriesStackIndexCallback(inverted: boolean): StackIndexCallback {
   if (!inverted) {
     return function (index: number): number { return index; };
-  } else {
-    return function (index: number, stackCount: number): number { return stackCount - index - 1; };
   }
+  return function (index: number, stackCount: number): number { return stackCount - index - 1; };
 }
 
 function isInverted(series: ThemeValue[]): ThemeValue {
