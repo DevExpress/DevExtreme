@@ -32,7 +32,6 @@ export async function getAIResponseStream(
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
-    temperature: 0.7,
     stream: true as const,
   };
 

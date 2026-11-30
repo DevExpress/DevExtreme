@@ -17,7 +17,6 @@ export async function getAIResponse(messages, delay) {
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
-    temperature: 0.7,
   };
   const response = await chatService.chat.completions.create(params);
   const data = { choices: response.choices };
