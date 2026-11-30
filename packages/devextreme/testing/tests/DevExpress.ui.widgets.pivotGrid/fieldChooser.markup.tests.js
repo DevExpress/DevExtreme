@@ -1,4 +1,4 @@
-import '__internal/grids/pivot_grid/field_chooser/m_field_chooser';
+import '__internal/grids/pivot_grid/field_chooser/field_chooser';
 
 import $ from 'jquery';
 

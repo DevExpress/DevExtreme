@@ -28,7 +28,6 @@ import type Scrollable from '@ts/ui/scroll_view/scrollable';
 import type { PivotGridDataSource } from '../data_source/data_source';
 import type { DataSourceHeaderItem } from '../data_source/types';
 import { RovingTabIndex } from '../keyboard_navigation/roving_tab_index';
-import type { PivotGrid } from '../m_widget';
 import SortableModule from '../sortable/sortable';
 import type {
   OldSortableChangedArgs,
@@ -36,12 +35,13 @@ import type {
   OldSortableProperties,
 } from '../sortable/types';
 import type { PivotGridField, PivotGridPreparedField } from '../types';
+import type { PivotGrid } from '../widget';
 import type { SortOrderType } from './const';
 import {
   ATTRIBUTES, CLASSES, FIELD_DATA_KEY, FIELD_NAVIGATION_DELTAS,
 } from './const';
 import { dragAndDropItemRender } from './dom';
-import type { FieldChooser } from './m_field_chooser';
+import type { FieldChooser } from './field_chooser';
 import type {
   FieldChooserBaseProperties,
   FieldChooserFieldEvent,
