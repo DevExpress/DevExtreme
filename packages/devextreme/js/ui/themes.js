@@ -366,7 +366,7 @@ export function isWebFontLoaded(text, fontWeight) {
     testElement.style.fontFamily = etalonFont;
     testElement.style.fontSize = '250px';
     testElement.style.fontWeight = fontWeight;
-    testElement.innerHTML = text;
+    testElement.textContent = text;
 
     document.body.appendChild(testElement);
 
