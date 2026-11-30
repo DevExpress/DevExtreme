@@ -37,7 +37,7 @@ const testGlobalsPath = getTestGlobalsScriptPath(currentFramework);
 const testGlobals = testGlobalsPath ? readFileSync(testGlobalsPath, 'utf8') : null;
 const vendorVizWidgets = getVendorVizWidgets(currentFramework);
 
-// Styles the TestCafe run added to some demos.
+// Styles that keep some demos stable in a screenshot.
 const getDemoStyles = (name: string): string => {
   switch (name) {
     case 'Common-EditorAppearanceVariants':
@@ -71,8 +71,8 @@ const getShardIndex = (name: string): number => {
   return index + 1;
 };
 
-// TestCafe waited for the requests an action had started; a screenshot here waits until the page
-// has settled: no pending request, no script animation, no visible load panel.
+// A screenshot waits until the page has settled: no pending request, no script animation, no
+// visible load panel.
 const settlers = new WeakMap<Page, () => Promise<void>>();
 
 async function openManualDemo(page: Page, widget: string, demo: string): Promise<void> {
@@ -101,7 +101,7 @@ async function openManualDemo(page: Page, widget: string, demo: string): Promise
 
   await waitForIdle();
 
-  // The TestCafe run hovered the corner of the page before each test.
+  // Each test starts with the mouse in the corner of the page, away from the demo.
   await page.mouse.move(1, 1);
 }
 
@@ -139,7 +139,7 @@ export function describeManualTest(
         await openManualDemo(page, widget, demo);
       });
 
-      // TestCafe failed a test on an uncaught error in the page.
+      // An uncaught error in the page fails the test.
       test.afterEach(() => {
         expect(pageErrors, 'uncaught errors in the page').toEqual([]);
       });
@@ -157,9 +157,8 @@ const resolveLocator = (page: Page, element?: Locator | string): Locator | null 
   return element ?? null;
 };
 
-// TestCafe shot an element that outgrows the viewport by scrolling its start into view and taking
-// the part of it that was on screen; the Playwright element screenshot would stitch the whole
-// element instead.
+// An element that outgrows the viewport is shot from its start to the edge of the viewport; the
+// Playwright element screenshot would stitch the whole element instead.
 const clipToViewport = async (
   page: Page,
   locator: Locator,
@@ -215,8 +214,8 @@ export async function reloadDemo(page: Page): Promise<void> {
   await waitForDemo(page, waitForIdle);
 }
 
-// Waits until the page has settled after an action. TestCafe acted slowly enough that a widget had
-// finished re-rendering before the next action; Playwright may act in the middle of it.
+// Waits until the page has settled after an action: Playwright may act while a widget is still
+// re-rendering.
 export async function waitForSettled(page: Page): Promise<void> {
   await settlers.get(page)?.();
 
@@ -226,8 +225,7 @@ export async function waitForSettled(page: Page): Promise<void> {
 }
 
 // Compares the viewport, or the given element, with "<name> (<theme>).png" in the etalons folder
-// next to the test. A difference does not stop the test, so one run shows every step that differs,
-// as in TestCafe.
+// next to the test. A difference does not stop the test, so one run shows every step that differs.
 export async function testScreenshot(
   page: Page,
   screenshotName: string,
@@ -255,7 +253,7 @@ export async function testScreenshot(
 
 interface DragOptions {
   // The point to press, from the left top corner of the element; a negative value counts from the
-  // right or bottom edge, as in TestCafe. The center by default.
+  // right or bottom edge. The center by default.
   offsetX?: number;
   offsetY?: number;
   steps?: number;
@@ -290,7 +288,7 @@ const pointWithin = async (
   };
 };
 
-// Drags the element by the given distance with the mouse, as TestCafe's t.drag did.
+// Drags the element by the given distance with the mouse, in steps.
 export async function drag(
   page: Page,
   locator: Locator,
@@ -306,7 +304,7 @@ export async function drag(
   await page.mouse.up();
 }
 
-// Drags the element onto the center of the target, as TestCafe's t.dragToElement did.
+// Drags the element onto the center of the target with the mouse, in steps.
 export async function dragToElement(
   page: Page,
   locator: Locator,
