@@ -10,7 +10,6 @@ async function getAIResponse(messages, signal) {
       messages,
       model: AI_SERVICE_CONFIG.deployment,
       max_completion_tokens: 1000,
-      temperature: 0,
     },
     { signal },
   );

@@ -122,7 +122,7 @@ async function requestModel(messages) {
     tools,
     tool_choice: 'auto',
     max_completion_tokens: 1000,
-    temperature: 0.7,
+    reasoning_effort: 'none',
   };
   const response = await chatService.chat.completions.create(params, { maxRetries: 0 });
   return response.choices[0].message;

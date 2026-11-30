@@ -16,7 +16,6 @@ async function getAIResponse(
     messages,
     model: AI_SERVICE_CONFIG.deployment,
     max_completion_tokens: 1000,
-    temperature: 0,
   };
 
   const response = await aiService.chat.completions.create(params, { signal });
