@@ -437,8 +437,7 @@ export default {
     },
 
     _getSharpParam(this: XYAxis, opposite?: boolean): 'h' | 'v' {
-      // @ts-expect-error boolean XOR
-      return this._isHorizontal ^ opposite ? 'h' : 'v';
+      return Number(this._isHorizontal) ^ Number(opposite) ? 'h' : 'v';
     },
 
     _createAxisElement(this: XYAxis): SvgElementInstance {

@@ -12,7 +12,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
@@ -864,7 +863,6 @@ function getIndexForEllipsis(
   maxWidth: number,
   startBox: number,
   endBox: number,
-  // @ts-expect-error returns the index only when the text crosses maxWidth, undefined otherwise
 ): number | undefined {
   let k;
   let kk;
@@ -875,6 +873,8 @@ function getIndexForEllipsis(
       }
     }
   }
+
+  return undefined;
 }
 
 function getTextWidth(text: TextItem): number {
@@ -940,13 +940,14 @@ function getSpaceBreakIndex(text: TextItem, maxWidth: number): number {
   return spaceIndices[spaceIndex];
 }
 
-// @ts-expect-error returns the index only when the text crosses maxWidth, undefined otherwise
 function getWordBreakIndex(text: TextItem, maxWidth: number): number | undefined {
   for (let i = 0; i < text.value.length - 1; i += 1) {
     if (text.startBox + text.tspan.getSubStringLength(0, i + 1) > maxWidth) {
       return i;
     }
   }
+
+  return undefined;
 }
 
 function getEllipsisString(
@@ -2499,11 +2500,12 @@ export let Renderer = class Renderer {
     return pattern;
   }
 
-  // @ts-expect-error returns userSpaceOnUse only for a non-zero size, undefined otherwise
   _getPatternUnits(width: number, height: number): string | undefined {
     if (Number(width) && Number(height)) {
       return 'userSpaceOnUse';
     }
+
+    return undefined;
   }
 
   _getPointsWithYOffset(points: number[], offset: number): number[] {
