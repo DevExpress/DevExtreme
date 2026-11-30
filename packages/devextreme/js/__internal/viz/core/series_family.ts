@@ -32,7 +32,7 @@ interface SeriesFamilyOptions {
   pane?: string;
   minBubbleSize: number;
   maxBubbleSize: number;
-  barGroupPadding?: number;
+  barGroupPadding: number;
   barGroupWidth?: number;
   negativesAsZeroes?: boolean;
   rotated?: boolean;
@@ -63,8 +63,8 @@ const _min = Math.min;
 
 const DEFAULT_BAR_GROUP_PADDING = 0.3;
 
-function validateBarPadding(barPadding: ThemeValue): ThemeValue {
-  return barPadding < 0 || barPadding > 1 ? undefined : barPadding;
+function validateBarPadding(barPadding: number | undefined): number | undefined {
+  return barPadding !== undefined && (barPadding < 0 || barPadding > 1) ? undefined : barPadding;
 }
 
 function validateBarGroupPadding(barGroupPadding: number): number {
@@ -101,7 +101,12 @@ function correctStackCoordinates(
     }
 
     if (isDefined(barPadding) || isDefined(barWidth)) {
-      extraParameters = calculateParams(barsArea, currentStacks.length, 1 - barPadding, barWidth);
+      extraParameters = calculateParams(
+        barsArea,
+        currentStacks.length,
+        1 - Number(barPadding),
+        barWidth,
+      );
       width = extraParameters.width;
       if (!series.getBarOverlapGroup()) {
         offset = getOffset(stackIndex, extraParameters);
@@ -118,7 +123,7 @@ function getStackName(series: ThemeValue): ThemeValue {
 
 function adjustBarSeriesDimensionsCore(
   series: ThemeValue[],
-  options: ThemeValue,
+  options: Pick<SeriesFamilyOptions, 'barGroupPadding' | 'barGroupWidth'>,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
   const commonStacks: string[] = [];
