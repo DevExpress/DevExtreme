@@ -19,6 +19,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { ArgumentAxisLabel } from '@js/viz/chart';
 import formatHelper from '@ts/core/format_helper';
 import { getNumberFormatLocale, withFormatLocale } from '@ts/core/global_format_config';
 import localizationCore from '@ts/core/localization/core';
@@ -95,6 +96,25 @@ interface AxisRenderSettings {
 }
 
 type ActionTarget = Record<string, (argument1?: ThemeValue, argument2?: ThemeValue) => void>;
+
+export interface AxisLabelOptions extends
+  Pick<ArgumentAxisLabel, 'customizeText' | 'customizeHint' | 'wordWrap' | 'textOverflow'> {
+  [key: string]: ThemeValue;
+  indentFromAxis: number;
+}
+
+export interface AxisOptions {
+  [key: string]: ThemeValue;
+  type?: string;
+  dataType?: string;
+  logarithmBase: number;
+  position: string;
+  axisDivisionFactor: number;
+  aggregationGroupWidth?: number;
+  multipleAxesSpacing?: number;
+  firstPointOnStartAngle?: boolean;
+  label: AxisLabelOptions;
+}
 
 interface LabelsSize {
   width?: number;
@@ -523,7 +543,7 @@ export let Axis = class Axis {
 
   declare _axisElement: ThemeValue;
 
-  declare _options: ThemeValue;
+  declare _options: AxisOptions;
 
   declare _initTypes: { type?: string; argumentType?: string; valueType?: string };
 
@@ -781,7 +801,7 @@ export let Axis = class Axis {
   }
 
   getResolvedBoundaryPosition(): string {
-    return this.getOptions().position as string;
+    return this.getOptions().position;
   }
 
   getAxisSharpDirection(): number {
@@ -1234,7 +1254,7 @@ export let Axis = class Axis {
 
   _getLabelFormatObject(
     value: ThemeValue,
-    labelOptions: ThemeValue,
+    labelOptions: AxisLabelOptions,
     range?: ThemeValue,
     point?: ThemeValue,
     tickInterval?: ThemeValue,
@@ -1270,7 +1290,7 @@ export let Axis = class Axis {
 
   formatLabel(
     value: ThemeValue,
-    labelOptions: ThemeValue,
+    labelOptions: AxisLabelOptions,
     range?: ThemeValue,
     point?: ThemeValue,
     tickInterval?: ThemeValue,
@@ -1290,7 +1310,11 @@ export let Axis = class Axis {
       : formatObject.valueText;
   }
 
-  formatHint(value: ThemeValue, labelOptions: ThemeValue, range?: ThemeValue): string | undefined {
+  formatHint(
+    value: ThemeValue,
+    labelOptions: AxisLabelOptions,
+    range?: ThemeValue,
+  ): string | undefined {
     const formatObject = this._getLabelFormatObject(value, labelOptions, range);
 
     return isFunction(labelOptions.customizeHint)
@@ -1464,7 +1488,7 @@ export let Axis = class Axis {
     this._templatesRendered && this._templatesRendered.reject();
   }
 
-  getOptions(): ThemeValue {
+  getOptions(): AxisOptions {
     return this._options;
   }
 
@@ -2199,7 +2223,7 @@ export let Axis = class Axis {
   }
 
   getMultipleAxesSpacing(): number {
-    return (this._options.multipleAxesSpacing as number) || 0;
+    return this._options.multipleAxesSpacing || 0;
   }
 
   getTicksValues(): { majorTicksValues: ThemeValue[]; minorTicksValues: ThemeValue[] } {
@@ -2568,7 +2592,7 @@ export let Axis = class Axis {
     const dataRange = this._getViewportRange();
     const viewPort = this.getViewport();
     const screenDelta = this._getScreenDelta();
-    const isDiscrete = (options.type || '').indexOf(constants.discrete) !== -1;
+    const isDiscrete = (options.type || '').includes(constants.discrete);
     const valueMarginsEnabled = options.valueMarginsEnabled
       && !isDiscrete
       && !this.customPositionIsBoundaryOrthogonalAxis();

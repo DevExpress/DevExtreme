@@ -2,7 +2,6 @@
 /* eslint-disable no-return-assign */
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -54,6 +53,7 @@ interface CircleAttributes {
 type GridLineDrawer = (tick: ThemeValue, gridStyle: SvgAttributes) => ThemeValue;
 
 type PolarAxis = AxisInstance & {
+  _options: { startAngle: number; endAngle: number };
   _center: Coords;
   _radius: number;
   _spiderTicks: ThemeValue[];
@@ -79,7 +79,7 @@ const xyAxesLinear = xyAxes.linear;
 
 const HALF_PI_ANGLE = 90;
 
-function getPolarQuarter(angle: number): number {
+function getPolarQuarter(angle: number): number | undefined {
   let quarter: number | undefined;
 
   angle = normalizeAngle(angle);
@@ -94,7 +94,7 @@ function getPolarQuarter(angle: number): number {
     quarter = 4;
   }
 
-  return quarter as number;
+  return quarter;
 }
 
 const circularAxes = {
@@ -146,7 +146,7 @@ const circularAxes = {
   },
 
   getAngles(this: PolarAxis): number[] {
-    const options: { startAngle: number; endAngle: number } = this._options;
+    const options = this._options;
     return [options.startAngle, options.endAngle];
   },
 
@@ -254,7 +254,7 @@ const circularAxes = {
   applyVisualRangeSetter: _noop,
 
   _getStick(this: PolarAxis): boolean {
-    return (this._options.firstPointOnStartAngle as boolean)
+    return this._options.firstPointOnStartAngle
       || (this._options.type !== constants.discrete);
   },
 
@@ -416,6 +416,8 @@ const circularAxes = {
       case 4:
         shiftX = halfWidth * cos;
         shiftY = -halfHeight;
+        break;
+      default:
         break;
     }
 
