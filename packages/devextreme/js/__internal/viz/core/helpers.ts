@@ -11,6 +11,11 @@ import { isFunction } from '@ts/core/utils/type';
 import { hasWindow } from '@ts/core/utils/window';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type BaseWidget from '@ts/viz/core/base_widget';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+
+interface WidgetConstructor {
+  prototype: BaseWidgetInstance;
+}
 
 export interface Plugin {
   name: string;
@@ -34,10 +39,12 @@ type WidgetClass = Pick<typeof BaseWidget, 'prototype' | 'addPlugin'>;
 
 type WidgetPrototype = WidgetClass['prototype'];
 
+type ChainedFunction = (this: unknown, ...args: unknown[]) => unknown;
+
 interface ChainExecutor {
   (this: unknown, ...args: unknown[]): unknown;
-  _chain: ThemeValue[];
-  add: (item: ThemeValue) => void;
+  _chain: ChainedFunction[];
+  add: (item: ChainedFunction) => void;
   copy: (executor: ChainExecutor) => void;
 }
 
@@ -95,7 +102,7 @@ function buildTotalChanges(proto: WidgetPrototype): void {
   );
 }
 
-function addChange(this: ThemeValue, settings: ChangeSettings): void {
+function addChange(this: WidgetConstructor, settings: ChangeSettings): void {
   const proto = this.prototype;
   const { code } = settings;
 
@@ -122,7 +129,7 @@ function createChainExecutor(): ChainExecutor {
     return result;
   };
   executeChain._chain = [];
-  executeChain.add = function (item: ThemeValue): void { executeChain._chain.push(item); };
+  executeChain.add = function (item: ChainedFunction): void { executeChain._chain.push(item); };
   executeChain.copy = function (executor: ChainExecutor): void {
     executeChain._chain = executor._chain.slice();
   };
