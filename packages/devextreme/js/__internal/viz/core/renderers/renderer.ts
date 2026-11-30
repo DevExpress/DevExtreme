@@ -1099,7 +1099,7 @@ function setMaxHeight(
 function applyOverflowRules(
   element: SvgTextDomElement,
   texts: TextItem[] | null,
-  maxWidth: number,
+  maxWidth: number | undefined,
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
 ): TextLine[] {
@@ -1687,8 +1687,8 @@ export let SvgElement = class SvgElement {
     return getSvgMarkup(this.element);
   }
 
-  getOffset(): Coordinates | undefined {
-    return this._getJQElement().offset();
+  getOffset(): Coordinates {
+    return this._getJQElement().offset() as Coordinates;
   }
 
   stopAnimation(disableComplete?: boolean): this {
@@ -2078,14 +2078,14 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   }
 
   setMaxSize(
-    maxWidth: number,
+    maxWidth: number | undefined,
     maxHeight?: number,
     options: TextOverflowOptions = {},
   ): MaxSizeResult {
     let lines: TextLine[] = [];
     let textChanged = false;
     let textIsEmpty = false;
-    let ellipsisMaxWidth = maxWidth;
+    let ellipsisMaxWidth: number | undefined = maxWidth;
 
     this.restoreText();
     const restoreTitleElement = detachAndStoreTitleElements(this.element);
@@ -2095,11 +2095,12 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
     const { width, height } = this._getElementBBox();
 
-    if ((width || height) && (width > maxWidth || (maxHeight && height > maxHeight))) {
-      if (maxWidth - ellipsisWidth < 0) {
+    if ((width || height)
+      && ((maxWidth !== undefined && width > maxWidth) || (maxHeight && height > maxHeight))) {
+      if (maxWidth !== undefined && maxWidth - ellipsisWidth < 0) {
         ellipsisMaxWidth = 0;
       } else {
-        ellipsisMaxWidth -= ellipsisWidth;
+        ellipsisMaxWidth = Number(ellipsisMaxWidth) - ellipsisWidth;
       }
 
       lines = applyOverflowRules(this.element, this._texts, maxWidth, ellipsisMaxWidth, options);
@@ -2334,7 +2335,7 @@ export let Renderer = class Renderer {
     return this.root.markup();
   }
 
-  getRootOffset(): Coordinates | undefined {
+  getRootOffset(): Coordinates {
     return this.root.getOffset();
   }
 
@@ -2550,10 +2551,10 @@ export let Renderer = class Renderer {
 
   // appended automatically
   shadowFilter(
-    x?: number,
-    y?: number,
-    width?: number,
-    height?: number,
+    x?: number | string,
+    y?: number | string,
+    width?: number | string,
+    height?: number | string,
     offsetX?: number,
     offsetY?: number,
     blur?: number,

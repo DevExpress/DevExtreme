@@ -9,11 +9,15 @@
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type {
+  RendererInstance,
+  SvgAttributes,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import type { BBox, Size } from '@ts/viz/core/types';
 
 interface PlaqueWidget {
-  _renderer: ThemeValue;
+  _renderer: RendererInstance;
 }
 
 interface PlaqueSize extends Size {
