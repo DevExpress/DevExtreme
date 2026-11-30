@@ -431,7 +431,7 @@ export default {
       return mode;
     },
 
-    _validateDisplayMode(this: XYAxis, mode: string): string {
+    _validateDisplayMode(this: XYAxis, mode?: string): string | undefined {
       return this._isHorizontal ? mode : 'standard';
     },
 

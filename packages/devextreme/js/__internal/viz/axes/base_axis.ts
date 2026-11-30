@@ -113,10 +113,14 @@ interface AxisRenderSettings {
 
 type ActionTarget = Record<string, (argument1?: ThemeValue, argument2?: ThemeValue) => void>;
 
-export interface AxisLabelOptions extends
-  Pick<ArgumentAxisLabel, 'customizeText' | 'customizeHint' | 'wordWrap' | 'textOverflow'> {
+type PublicLabelOptions = 'customizeText' | 'customizeHint' | 'wordWrap' | 'textOverflow'
+| 'visible' | 'position' | 'alignment' | 'font' | 'format' | 'template';
+
+export interface AxisLabelOptions extends Pick<ArgumentAxisLabel, PublicLabelOptions> {
   [key: string]: ThemeValue;
   indentFromAxis: number;
+  overlappingBehavior: string;
+  displayMode?: string;
 }
 
 type PublicArgumentAxisOptions = 'argumentType' | 'hoverMode' | 'workdaysOnly' | 'visible'
@@ -754,7 +758,7 @@ export let Axis = class Axis {
     majorTicks: ThemeValue[],
     boxes: ThemeValue[],
     minSpacing: number,
-    alignment: string,
+    alignment?: string,
   ) => void;
 
   declare drawScaleBreaks: (customCanvas?: ThemeValue) => void;
@@ -773,7 +777,7 @@ export let Axis = class Axis {
 
   declare _getStep: (boxes: BBox[], rotationAngle?: number) => number;
 
-  declare _validateDisplayMode: (mode: string) => string;
+  declare _validateDisplayMode: (mode?: string) => string | undefined;
 
   declare shift: (margins: ThemeValue) => void;
 
