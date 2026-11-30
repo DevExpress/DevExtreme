@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import type { SelectionSensitivity } from 'devextreme/ui/data_grid';
 import GridCore, { CLASS as CLASS_BASE } from '../gridCore';
 import Toolbar from '../toolbar';
 import Popup from '../popup';
@@ -65,6 +66,9 @@ const CLASS = {
   aiPromptEditor: 'dx-ai-prompt-editor',
   scrollContainer: 'scroll-container',
   dragHeader: 'drag-header',
+  toast: 'dx-toast-wrapper',
+  scrollableContainer: 'dx-scrollable-container',
+  virtualRow: 'dx-virtual-row',
 };
 
 const E2E_ATTRIBUTES = {
@@ -107,6 +111,18 @@ export default abstract class GridBase extends GridCore {
     return this.getHeaders().element.locator(`.${this.addWidgetPrefix(CLASS.scrollContainer)}`);
   }
 
+  public getHeadersScrollLeft(): Promise<number> {
+    return this.getHeadersScrollContainer().evaluate((element) => element.scrollLeft);
+  }
+
+  public getScrollContainer(): Locator {
+    return this.getRowsView().locator(`.${CLASS.scrollableContainer}`);
+  }
+
+  public getScrollBarThumbTrack(scrollbarPosition: string): Locator {
+    return this.getRowsView().locator(`.dx-scrollbar-${scrollbarPosition.toLowerCase()} .dx-scrollable-scroll`);
+  }
+
   /*
     getRows() returns double collection of rows (two tables) when
     columnFixing.legacyMode = true AND DataGrid has fixed columns
@@ -130,6 +146,10 @@ export default abstract class GridBase extends GridCore {
     return new DataRow(
       this.ownElement(`.${fixedGridView} .${CLASS.dataRow}[aria-rowindex='${index + 1}']`),
     );
+  }
+
+  public getDataCells(rowIndex: number): Locator {
+    return this.getDataRows().nth(rowIndex).locator('td');
   }
 
   public getDataRows(): Locator {
@@ -310,6 +330,10 @@ export default abstract class GridBase extends GridCore {
     return new ContextMenu(this.page, this.body.locator(`.${CLASS.contextMenu}.${this.addWidgetPrefix()}`));
   }
 
+  public getToast(): Locator {
+    return this.body.locator(`.${CLASS.toast}`);
+  }
+
   public getAIAssistantButton(): Locator {
     return this.getHeaderPanel().element.locator(`.${this.addWidgetPrefix(CLASS.aiAssistantButton)}`);
   }
@@ -347,7 +371,7 @@ export default abstract class GridBase extends GridCore {
     return this.element.locator(`[${E2E_ATTRIBUTES.a11yStatusContainer}="true"]`);
   }
 
-  private hasScrollable(): Promise<boolean> {
+  public hasScrollable(): Promise<boolean> {
     return this.element.evaluate(
       (element, widgetName) => Boolean($(element).data(widgetName).getScrollable()),
       this.getName(),
@@ -369,6 +393,46 @@ export default abstract class GridBase extends GridCore {
       (element, widgetName) => $(element).data(widgetName).getScrollable().scrollTop(),
       this.getName(),
     );
+  }
+
+  public getScrollRight(): Promise<number> {
+    return this.element.evaluate((element, widgetName) => {
+      const scrollable = $(element).data(widgetName).getScrollable();
+
+      return scrollable.scrollWidth() - scrollable.clientWidth() - scrollable.scrollLeft();
+    }, this.getName());
+  }
+
+  public getScrollWidth(): Promise<number> {
+    return this.element.evaluate(
+      (element, widgetName) => $(element).data(widgetName).getScrollable().scrollWidth(),
+      this.getName(),
+    );
+  }
+
+  public isVirtualRowIntersectViewport(): Promise<boolean> {
+    return this.element.evaluate((element, { widgetName, virtualRowClass }) => {
+      const rowsViewElement: HTMLElement = $(element).data(widgetName).getView('rowsView').element()[0];
+      const rowsViewRect = rowsViewElement.getBoundingClientRect();
+      const isElementIntersectRowsView = (row: Element): boolean => {
+        const elementRect = row.getBoundingClientRect();
+
+        return (elementRect.top > rowsViewRect.top && elementRect.top < rowsViewRect.bottom)
+          || (elementRect.bottom > rowsViewRect.top && elementRect.bottom < rowsViewRect.bottom)
+          || (elementRect.top <= rowsViewRect.top && elementRect.bottom >= rowsViewRect.bottom);
+      };
+
+      return Array.from(rowsViewElement.querySelectorAll(`.${virtualRowClass}`))
+        .some(isElementIntersectRowsView);
+    }, { widgetName: this.getName(), virtualRowClass: CLASS.virtualRow });
+  }
+
+  public async hide(): Promise<void> {
+    await this.element.evaluate((element) => { $(element).hide(); });
+  }
+
+  public async show(): Promise<void> {
+    await this.element.evaluate((element) => { $(element).show(); });
   }
 
   public getScrollLeft(): Promise<number> {
@@ -561,6 +625,32 @@ export default abstract class GridBase extends GridCore {
     await this.page.mouse.up();
   }
 
+  // A real pointer moves the column chooser's item by (x, y) from its top left corner; with
+  // "isStart", it is pressed there first. A focused item has its corner rounded off, so the pointer
+  // presses a pixel inside and moves from there: the dragged item lands at the corner plus (x, y).
+  public async moveColumnChooserColumn(
+    columnIndex: number,
+    x: number,
+    y: number,
+    isStart = false,
+  ): Promise<void> {
+    const column = this.getColumnChooser().getColumn(columnIndex);
+    const box = await column.boundingBox();
+
+    if (!box) {
+      throw new Error(`${column.toString()} has no box to press`);
+    }
+
+    const start = { x: Math.ceil(box.x) + 1, y: Math.ceil(box.y) + 1 };
+
+    if (isStart) {
+      await this.page.mouse.move(start.x, start.y);
+      await this.page.mouse.down();
+    }
+
+    await this.page.mouse.move(start.x + x, start.y + y);
+  }
+
   public async scrollBy(offset: ScrollOffset): Promise<void> {
     await expect.poll(() => this.hasScrollable()).toBe(true);
     await this.element.evaluate(
@@ -629,6 +719,26 @@ export default abstract class GridBase extends GridCore {
 
   public async apiAddColumn(config: unknown): Promise<void> {
     await this.invoke('addColumn', config);
+  }
+
+  public apiGetTopVisibleRowData(): Promise<any> {
+    return this.invoke('getTopVisibleRowData');
+  }
+
+  public async apiRefresh(): Promise<void> {
+    await this.element.evaluate((element, widgetName) => {
+      $(element).data(widgetName).refresh().catch(() => {});
+    }, this.getName());
+  }
+
+  public async apiChangeSensitivity(sensitivity: SelectionSensitivity): Promise<void> {
+    await this.invoke('option', 'selection.sensitivity', sensitivity);
+  }
+
+  public async apiShowErrorToast(): Promise<void> {
+    await this.element.evaluate((element, widgetName) => {
+      $(element).data(widgetName).getController('errorHandling').showToastError('Error');
+    }, this.getName());
   }
 
   public async apiBeginCustomLoading(messageText: string): Promise<void> {
