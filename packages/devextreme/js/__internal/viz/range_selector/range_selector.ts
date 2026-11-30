@@ -855,7 +855,7 @@ function checkShiftedLabels(
   majorTicks: ThemeValue[],
   boxes: ThemeValue[],
   minSpacing: number,
-  alignment: string,
+  alignment?: string,
 ): void {
   function checkLabelsOverlapping(nearestLabelsIndexes: number[]): void {
     if (nearestLabelsIndexes.length === 2
