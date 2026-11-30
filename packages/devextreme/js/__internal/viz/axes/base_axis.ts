@@ -53,6 +53,7 @@ import type {
   RendererInstance,
   SvgAttributes,
   SvgElementInstance,
+  TextSvgElementInstance,
 } from '@ts/viz/core/renderers/renderer';
 import type {
   BBox, Bounds, Canvas, Coords,
@@ -459,9 +460,9 @@ function getOptimalAngle(boxes: ThemeValue[], labelOpt: ThemeValue): number {
 }
 
 function updateLabels(
-  ticks: ThemeValue[],
+  ticks: Tick[],
   step: number,
-  func?: (tick: ThemeValue, index: number) => void,
+  func?: (tick: Tick, index: number) => void,
 ): void {
   ticks.forEach((tick, index) => {
     if (tick.getContentContainer()) {
@@ -771,7 +772,7 @@ export let Axis = class Axis {
     alignment?: string,
   ) => void;
 
-  declare drawScaleBreaks: (customCanvas?: ThemeValue) => void;
+  declare drawScaleBreaks: (customCanvas?: { start: number; end: number }) => void;
 
   declare _visualRange: VisualRangeSetter;
 
@@ -873,10 +874,10 @@ export let Axis = class Axis {
     return this.getRadius ? 0 : maxCoord !== coords[this._isHorizontal ? 'x' : 'y'] ? 1 : -1;
   }
 
-  _getGridLineDrawer(): (tick: ThemeValue, gridStyle: ThemeValue) => ThemeValue {
+  _getGridLineDrawer(): (tick: Tick, gridStyle: SvgAttributes) => SvgElementInstance | null {
     const that = this;
 
-    return function (tick, gridStyle): ThemeValue {
+    return function (tick, gridStyle): SvgElementInstance | null {
       const grid = that._getGridPoints(tick.coords);
 
       if (grid.points) {
@@ -976,8 +977,8 @@ export let Axis = class Axis {
     x: number,
     y: number,
     { font, cssClass }: ThemeValue,
-    group: ThemeValue,
-  ): ThemeValue {
+    group: SvgElementInstance,
+  ): TextSvgElementInstance {
     return this._renderer.text(text, x, y)
       .css(patchFontOptions(extend({}, this._options.label.font, font)))
       .attr({ align: 'center', class: cssClass })
@@ -988,8 +989,8 @@ export let Axis = class Axis {
     parsedValue: ThemeValue,
     lineLabelOptions: ThemeValue,
     value: number,
-    group: ThemeValue,
-  ): ThemeValue {
+    group: SvgElementInstance,
+  ): TextSvgElementInstance {
     let { text } = lineLabelOptions;
     const options = this._options;
     const labelOptions = options.label;
