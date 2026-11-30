@@ -24,8 +24,8 @@ import type {
   DataSourceState,
   DataSourceStoreLoadOptions,
 } from '@ts/grids/pivot_grid/data_source/types';
-import type { PivotGrid } from '@ts/grids/pivot_grid/m_widget';
 import type { PivotGridField } from '@ts/grids/pivot_grid/types';
+import type { PivotGrid } from '@ts/grids/pivot_grid/widget';
 import {
   createPath, findField, foreachTree, foreachTreeAsync, formatValue,
 } from '@ts/grids/pivot_grid/widget_utils';
