@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-else-return */
 
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
@@ -61,7 +60,8 @@ function getLabelIndent(pos: string): 0 | 5 | 20 {
   pos = normalizeEnum(pos);
   if (pos === OUTSIDE_POSITION) {
     return OUTSIDE_LABEL_INDENT;
-  } else if (pos === INSIDE_POSITION) {
+  }
+  if (pos === INSIDE_POSITION) {
     return 0;
   }
   return COLUMNS_LABEL_INDENT;
@@ -295,15 +295,14 @@ export const plugin = {
           label.draw(false);
         });
         return;
-      } else {
-        if (width - labelWidth < adaptiveLayout.width) {
-          labelWidth = width - adaptiveLayout.width;
-          labelWidth = labelWidth > 0 ? labelWidth : 0;
-        }
-        this._labels.forEach((label) => {
-          label.draw(true);
-        });
       }
+      if (width - labelWidth < adaptiveLayout.width) {
+        labelWidth = width - adaptiveLayout.width;
+        labelWidth = labelWidth > 0 ? labelWidth : 0;
+      }
+      this._labels.forEach((label) => {
+        label.draw(true);
+      });
 
       if (options.horizontalAlignment === 'left') {
         rect[0] += labelWidth;
@@ -339,9 +338,11 @@ export const plugin = {
         const coords = halfBorderWidth ? item.coords.map((coord, index) => {
           if (index === 1 || index === 3) {
             return coord - halfBorderWidth;
-          } else if (index === 2) {
+          }
+          if (index === 2) {
             return coord - borderWidth;
-          } else if (index === 0) {
+          }
+          if (index === 0) {
             return coord + borderWidth;
           }
           return coord;

@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -531,9 +530,8 @@ export default _extend({}, symbolPoint, {
 
     if (this._options.rotated) {
       return yCond && (xCond || (x >= this.minX - trackerRadius && x <= this.minX + trackerRadius));
-    } else {
-      return xCond && (yCond || (y >= this.minY - trackerRadius && y <= this.minY + trackerRadius));
     }
+    return xCond && (yCond || (y >= this.minY - trackerRadius && y <= this.minY + trackerRadius));
   },
 
   getMaxValue() {

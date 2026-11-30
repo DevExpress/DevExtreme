@@ -16,7 +16,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -397,11 +396,11 @@ function updateLabels(
 function getZoomBoundValue(optionValue: ThemeValue, dataValue: ThemeValue): ThemeValue {
   if (optionValue === undefined) {
     return dataValue;
-  } else if (optionValue === null) {
-    return undefined;
-  } else {
-    return optionValue;
   }
+  if (optionValue === null) {
+    return undefined;
+  }
+  return optionValue;
 }
 
 function configureGenerator(
@@ -2434,9 +2433,8 @@ export let Axis = class Axis {
         delete majorTicksByValues[v.valueOf()];
         tick.setSkippedCategory(skippedCategory);
         return tick;
-      } else {
-        return createMajorTick(this, renderer, skippedCategory)(v);
       }
+      return createMajorTick(this, renderer, skippedCategory)(v);
     });
 
     this._majorTicks = majorTicks;
@@ -3166,9 +3164,8 @@ export let Axis = class Axis {
       return this._majorTicks
         .map((tick) => tick.templateContainer)
         .filter((item) => isDefined(item));
-    } else {
-      return [];
     }
+    return [];
   }
 
   setCustomVisualRange(range: ThemeValue): void {
@@ -3199,7 +3196,8 @@ export let Axis = class Axis {
         startValue,
         endValue,
       };
-    } else if (_isArray(args[0])) {
+    }
+    if (_isArray(args[0])) {
       [visualRange] = args;
     } else if (isPlainObject(args[0])) {
       visualRange = extend({}, args[0]);
@@ -3387,10 +3385,9 @@ export let Axis = class Axis {
     const majors = this._majorTicks || [];
     if (this._options.type === constants.discrete) {
       return convertTicksToValues(majors);
-    } else {
-      return convertTicksToValues(majors.concat(this._minorTicks, this._boundaryTicks))
-        .sort((a, b) => valueOf(a) - valueOf(b));
     }
+    return convertTicksToValues(majors.concat(this._minorTicks, this._boundaryTicks))
+      .sort((a, b) => valueOf(a) - valueOf(b));
   }
 
   measureLabels(
@@ -3430,9 +3427,8 @@ export let Axis = class Axis {
       );
       if (prevLabel.length < label.length) {
         return label;
-      } else {
-        return prevLabel;
       }
+      return prevLabel;
     }, this.formatLabel(ticks[0], options.label, viewportRange, undefined, tickInterval, ticks));
 
     const text = this._renderer
