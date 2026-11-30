@@ -362,7 +362,7 @@ function initTickCoords(ticks: Tick[]): void {
   callAction(ticks, 'initCoords');
 }
 
-function drawTickMarks(ticks: Tick[], options: ThemeValue): void {
+function drawTickMarks(ticks: Tick[], options: AxisTickOptions): void {
   callAction(ticks, 'drawMark', options);
 }
 
@@ -370,7 +370,7 @@ function drawGrids(ticks: Tick[], drawLine: ThemeValue): void {
   callAction(ticks, 'drawGrid', drawLine);
 }
 
-function updateTicksPosition(ticks: Tick[], options: ThemeValue, animate?: boolean): void {
+function updateTicksPosition(ticks: Tick[], options: AxisTickOptions, animate?: boolean): void {
   callAction(ticks, 'updateTickPosition', options, animate);
 }
 
@@ -774,7 +774,7 @@ export let Axis = class Axis {
   declare _getTickMarkPoints: (
     coords: ThemeValue,
     length: number,
-    options?: ThemeValue,
+    options?: AxisTickOptions,
   ) => number[];
 
   declare _validateOverlappingMode: (mode: string, displayMode?: string) => string;
