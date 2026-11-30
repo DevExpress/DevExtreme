@@ -1,4 +1,3 @@
-/* eslint-disable operator-assignment */
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @stylistic/no-mixed-operators */
@@ -633,23 +632,22 @@ const baseScatterMethods = {
         floatErrorValue = floatErrorValue || 1;
         switch (errorBarType) {
           case VARIANCE:
-            floatErrorValue = variance(valueArray, sum(valueArray) / valueArrayLength)
-              * floatErrorValue;
+            floatErrorValue *= variance(valueArray, sum(valueArray) / valueArrayLength);
             processDataItem = addSubError;
             break;
           case STANDARD_DEVIATION:
             meanValue = sum(valueArray) / valueArrayLength;
-            floatErrorValue = _sqrt(variance(valueArray, meanValue)) * floatErrorValue;
+            floatErrorValue *= _sqrt(variance(valueArray, meanValue));
             processDataItem = function (_, item): void {
               item.lowError = meanValue - floatErrorValue;
               item.highError = meanValue + floatErrorValue;
             };
             break;
           case STANDARD_ERROR:
-            floatErrorValue = _sqrt(
+            floatErrorValue *= _sqrt(
               variance(valueArray, sum(valueArray) / valueArrayLength)
                   / valueArrayLength,
-            ) * floatErrorValue;
+            );
             processDataItem = addSubError;
             break;
         }
