@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable consistent-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -55,7 +54,8 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
             options.customizeNodeTooltip,
             defaultCustomizeNodeTooltip(formatter),
           )(args.info);
-        } else if (args.type === 'link') {
+        }
+        if (args.type === 'link') {
           return generateCustomCallback(
             options.customizeLinkTooltip,
             defaultCustomizeLinkTooltip(formatter),
