@@ -93,7 +93,7 @@ const SKIPPED_TESTS = {
       { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'PDFExportMultipleGrids', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'Overview', themes: [THEME.generic, THEME.material, THEME.fluent] },
-    ]
+    ],
   },
   Angular: {
     DataGrid: [

@@ -144,7 +144,7 @@ jobs:
 
     - name: Demos - Run tsc
       working-directory: apps/demos
-      run: tsc --noEmit
+      run: pnpm exec tsc --noEmit
 
     - name: Copy build artifacts
       uses: actions/upload-artifact@v4
