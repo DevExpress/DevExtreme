@@ -25,7 +25,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable default-case */
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -299,14 +298,22 @@ function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeVa
 
 const preserveAspectRatioMap = {
   full: NONE,
+  // eslint-disable-next-line spellcheck/spell-checker
   lefttop: 'xMinYMin',
+  // eslint-disable-next-line spellcheck/spell-checker
   leftcenter: 'xMinYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   leftbottom: 'xMinYMax',
+  // eslint-disable-next-line spellcheck/spell-checker
   centertop: 'xMidYMin',
   center: 'xMidYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   centerbottom: 'xMidYMax',
+  // eslint-disable-next-line spellcheck/spell-checker
   righttop: 'xMaxYMin',
+  // eslint-disable-next-line spellcheck/spell-checker
   rightcenter: 'xMaxYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   rightbottom: 'xMaxYMax',
 };
 

@@ -1,4 +1,3 @@
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable new-cap */
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
@@ -187,13 +186,16 @@ class ArraySource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? undefined : this.raw[index].bbox;
   }
 }
 
 class GeoJsonSource {
+  // eslint-disable-next-line spellcheck/spell-checker
   declare raw: { features: ThemeValue[]; bbox?: number[] };
 
+  // eslint-disable-next-line spellcheck/spell-checker
   constructor(raw: { features: ThemeValue[]; bbox?: number[] }) {
     this.raw = raw;
   }
@@ -215,6 +217,7 @@ class GeoJsonSource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? this.raw.bbox : this.raw.features[index].bbox;
   }
 }
