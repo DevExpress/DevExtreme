@@ -26,7 +26,6 @@ export class AiService {
       messages,
       model: AzureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
     };
 
     const response = await this.chatService.chat.completions.create(params, { maxRetries: 0 });
