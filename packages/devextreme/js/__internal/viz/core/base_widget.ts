@@ -46,7 +46,7 @@ const OPTION_RTL_ENABLED = 'rtlEnabled';
 
 const SIZED_ELEMENT_CLASS = 'dx-sized-element';
 
-const baseOptionMethod = DOMComponent.prototype.option;
+const baseOptionMethod: (...args: ThemeValue[]) => ThemeValue = DOMComponent.prototype.option;
 
 type RawCanvas = Pick<Canvas, 'width' | 'height'> & Partial<Canvas>;
 
@@ -684,13 +684,13 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
       this._optionsQueue = this._optionsQueue || [];
       this._optionsQueue.push(this._getActionForUpdating(args));
     } else {
-      return baseOptionMethod.apply(this, args as [never, never]);
+      return baseOptionMethod.apply(this, args);
     }
   }
 
   _getActionForUpdating(args: ThemeValue[]): () => void {
     return () => {
-      baseOptionMethod.apply(this, args as [never, never]);
+      baseOptionMethod.apply(this, args);
     };
   }
 
