@@ -5,7 +5,6 @@ import Widget from "../internal/widget";
 const CLASS = {
     headerItem: 'header-item',
     headerPanelTextEmpty: 'headerpanel-text-empty',
-    link: 'link',
     dropPlaceholder: 'header-item-sort-indicator',
 }
 
@@ -28,12 +27,6 @@ export default class HeaderPanel {
         );
 
         return textEmpty.exists;
-    }
-
-    getColumnChooserLink(): Selector {
-        const link = this.element.find(`.dx-${CLASS.link}`);
-
-        return link;
     }
 
     getDropPlaceholder(): Selector {
