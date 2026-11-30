@@ -3,13 +3,11 @@ export const CLASS = {
     content: 'dx-cardview-content',
     field: 'dx-cardview-field',
     fieldCaption: 'dx-cardview-field-caption',
-    fieldValue: 'dx-cardview-field-value',
     toolbarItem: 'dx-toolbar-item',
     toolbarItemContent: 'dx-toolbar-item-content',
     selectCheckbox: 'dx-cardview-select-checkbox',
     selectCard: 'dx-cardview-card-selection',
     checkbox: 'dx-checkbox',
-    highlightedState: 'text-part--highlighted',
 }
 
 export default class Card {
@@ -44,10 +42,6 @@ export default class Card {
 
     getToolbarItem(index: number): Selector {
         return this.getHeader().find('.dx-toolbar-item').nth(index);
-    }
-
-    getHighlightedTexts(): Selector {
-        return this.element.find(`.${CLASS.fieldValue}__${CLASS.highlightedState}`);
     }
 
     async getCaptions(): Promise<string[]> {
