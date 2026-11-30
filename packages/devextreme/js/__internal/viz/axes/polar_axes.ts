@@ -53,7 +53,7 @@ interface CircleAttributes {
   r: number | null;
 }
 
-type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => ThemeValue;
+type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => SvgElementInstance;
 
 type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
@@ -383,7 +383,7 @@ const circularAxes = {
 
   _getLabelAdjustedCoord(
     this: PolarAxis,
-    tick: ThemeValue,
+    tick: PolarTick,
     _offset?: number,
     _maxWidth?: number,
     checkCanvas?: boolean,
@@ -456,7 +456,7 @@ const circularAxes = {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       const center = that.getCenter();
 
       return that._createPathElement(that._getGridPoints().points, gridStyle)
@@ -527,7 +527,7 @@ const circularAxes = {
 
   _checkBoundedLabelsOverlapping(
     this: PolarAxis,
-    majorTicks: ThemeValue[],
+    majorTicks: Tick[],
     boxes: BBox[],
     mode?: string,
   ): void {
@@ -739,7 +739,7 @@ export const linear = {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       const grid = that._getGridPoints(tick.coords);
 
       return that._renderer.circle(grid.cx, grid.cy, grid.r)
@@ -881,7 +881,7 @@ export const linearSpider = extend({}, linear, {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       return that._createPathElement(that._getGridPoints(tick.coords).points, gridStyle);
     };
   },
