@@ -527,14 +527,17 @@ class RangeBar extends BaseRangeBar {
   }
 }
 
-/* eslint-disable spellcheck/spell-checker */
-
 export {
   RectangleNeedle as _default,
   RangeBar as rangebar,
+  // eslint-disable-next-line spellcheck/spell-checker
   RectangleNeedle as rectangleneedle,
+  // eslint-disable-next-line spellcheck/spell-checker
   TextCloud as textcloud,
+  // eslint-disable-next-line spellcheck/spell-checker
   TriangleMarker as trianglemarker,
+  // eslint-disable-next-line spellcheck/spell-checker
   TriangleNeedle as triangleneedle,
+  // eslint-disable-next-line spellcheck/spell-checker
   TwoColorNeedle as twocolorneedle,
 };
