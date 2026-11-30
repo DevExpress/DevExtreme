@@ -676,6 +676,26 @@ QUnit.module('web font checker', () => {
         assert.equal(diff, 0, 'Element\'s count are the same after method call');
     });
 
+    [
+        '<img src="x" onerror="window.xssFired = true">',
+        '&lt;img src=x onerror=alert(1)&gt;',
+    ].forEach((text) => {
+        test(`isWebFontLoaded measures "${text}" as plain text`, function(assert) {
+            const appendChild = sinon.spy(document.body, 'appendChild');
+
+            try {
+                themes.isWebFontLoaded(text, 400);
+
+                const element = appendChild.getCall(0).args[0];
+
+                assert.strictEqual(element.children.length, 0, 'no elements are created from the text');
+                assert.strictEqual(element.textContent, text, 'text is kept as it is');
+            } finally {
+                appendChild.restore();
+            }
+        });
+    });
+
     testInActiveWindow('waitWebFont: function resolve by timeout if the font is not loaded', function(assert) {
         const done = assert.async();
         themes.waitWebFont('test text', 400).then((success) => {
