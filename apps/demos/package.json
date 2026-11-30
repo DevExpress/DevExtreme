@@ -94,7 +94,6 @@
         "babel-jest": "30.4.1",
         "consola": "3.4.2",
         "cookie-parser": "1.4.7",
-        "cross-env": "7.0.3",
         "eslint": "catalog:",
         "eslint-config-devextreme": "catalog:",
         "eslint-plugin-import": "catalog:",

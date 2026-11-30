@@ -24,7 +24,7 @@ interface Viewport { width: number; height: number }
 const DEMOS_ROOT = join(__dirname, '..', '..', '..', 'Demos');
 
 // Tests are selected by name with --grep, so the command line holds no demo masks.
-updateConfig({ explicitTestArgs: [], verbose: false });
+updateConfig({ verbose: false });
 
 // The framework of the job: jQuery, React, Vue or Angular.
 const currentFramework: string = FRAMEWORKS[(settings.targetFramework ?? 'jquery').toLowerCase()];
