@@ -58,6 +58,7 @@ import type {
   BBox, Bounds, Canvas, Coords,
 } from '@ts/viz/core/types';
 
+import type { MarginOptions } from '../core/utils';
 import {
   adjustVisualRange,
   convertVisualRangeObject,
@@ -657,7 +658,7 @@ export let Axis = class Axis {
 
   declare _isSynchronized: boolean;
 
-  declare _marginOptions?: ThemeValue;
+  declare _marginOptions?: MarginOptions;
 
   declare _resetApplyingAnimation: boolean;
 
@@ -1948,7 +1949,7 @@ export let Axis = class Axis {
     const interval = this._getTickIntervalValue();
 
     return this._getBreaksForRange(businessRange.min, businessRange.max)
-      .reduce((result: ThemeValue[], scaleBreak): ThemeValue[] => {
+      .reduce((result: AxisBreak[], scaleBreak): AxisBreak[] => {
         const hidden = this._getHiddenDuration(scaleBreak, interval);
         const shift = (this.calculateInterval(scaleBreak.to, scaleBreak.from) - hidden) / 2;
 
@@ -2597,11 +2598,11 @@ export let Axis = class Axis {
     return this.adjustViewport(this._seriesData);
   }
 
-  setMarginOptions(options: ThemeValue): void {
+  setMarginOptions(options: MarginOptions): void {
     this._marginOptions = options;
   }
 
-  getMarginOptions(): ThemeValue {
+  getMarginOptions(): MarginOptions {
     return this._marginOptions ?? {};
   }
 
