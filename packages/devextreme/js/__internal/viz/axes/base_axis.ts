@@ -175,14 +175,14 @@ interface LabelTranslation {
   translateY: number;
 }
 
-interface ConstantLineGroups {
-  inside: ThemeValue;
-  outside1: ThemeValue;
-  left: ThemeValue;
-  top: ThemeValue;
-  outside2: ThemeValue;
-  right: ThemeValue;
-  bottom: ThemeValue;
+export interface ConstantLineGroups {
+  inside: SvgElementInstance;
+  outside1: SvgElementInstance;
+  left: SvgElementInstance;
+  top: SvgElementInstance;
+  outside2: SvgElementInstance;
+  right: SvgElementInstance;
+  bottom: SvgElementInstance;
   remove: () => void;
   clear: () => void;
 }
@@ -357,27 +357,27 @@ function callAction(
   (elements || []).forEach((e: ActionTarget) => e[action](actionArgument1, actionArgument2));
 }
 
-function initTickCoords(ticks: ThemeValue[]): void {
+function initTickCoords(ticks: Tick[]): void {
   callAction(ticks, 'initCoords');
 }
 
-function drawTickMarks(ticks: ThemeValue[], options: ThemeValue): void {
+function drawTickMarks(ticks: Tick[], options: ThemeValue): void {
   callAction(ticks, 'drawMark', options);
 }
 
-function drawGrids(ticks: ThemeValue[], drawLine: ThemeValue): void {
+function drawGrids(ticks: Tick[], drawLine: ThemeValue): void {
   callAction(ticks, 'drawGrid', drawLine);
 }
 
-function updateTicksPosition(ticks: ThemeValue[], options: ThemeValue, animate?: boolean): void {
+function updateTicksPosition(ticks: Tick[], options: ThemeValue, animate?: boolean): void {
   callAction(ticks, 'updateTickPosition', options, animate);
 }
 
-function updateGridsPosition(ticks: ThemeValue[], animate?: boolean): void {
+function updateGridsPosition(ticks: Tick[], animate?: boolean): void {
   callAction(ticks, 'updateGridPosition', animate);
 }
 
-function cleanUpInvalidTicks(ticks: ThemeValue[]): void {
+function cleanUpInvalidTicks(ticks: Tick[]): void {
   let i = ticks.length - 1;
   for (i; i >= 0; i -= 1) {
     if (!removeInvalidTick(ticks, i)) {
@@ -393,7 +393,7 @@ function cleanUpInvalidTicks(ticks: ThemeValue[]): void {
   }
 }
 
-function removeInvalidTick(ticks: ThemeValue[], i: number): boolean {
+function removeInvalidTick(ticks: Tick[], i: number): boolean {
   if (ticks[i].coords.x === null || ticks[i].coords.y === null) {
     ticks.splice(i, 1);
     return true;
@@ -577,7 +577,7 @@ export let Axis = class Axis {
 
   declare _axisTitleGroup: SvgElementInstance;
 
-  declare _axisConstantLineGroups: ThemeValue;
+  declare _axisConstantLineGroups: { above: ConstantLineGroups; under: ConstantLineGroups };
 
   declare _axisStripLabelGroup: SvgElementInstance;
 
@@ -723,7 +723,7 @@ export let Axis = class Axis {
 
   declare _updateLabelsPosition: () => void;
 
-  declare getMarkerTrackers: () => ThemeValue;
+  declare getMarkerTrackers: () => SvgElementInstance[];
 
   declare _drawDateMarkers: () => DateMarker[] | undefined;
 
@@ -745,21 +745,21 @@ export let Axis = class Axis {
 
   declare _adjustTitle: (offset: number) => void;
 
-  declare _checkTitleOverflow: (titleElement?: ThemeValue) => void;
+  declare _checkTitleOverflow: (titleElement?: SvgElementInstance) => void;
 
   declare getSpiderTicks: () => ThemeValue[];
 
   declare setSpiderTicks: (ticks: ThemeValue[]) => void;
 
   declare _checkBoundedLabelsOverlapping: (
-    majorTicks: ThemeValue[],
-    boxes: ThemeValue[],
+    majorTicks: Tick[],
+    boxes: BBox[],
     mode?: string,
   ) => void;
 
   declare _checkShiftedLabels: (
-    majorTicks: ThemeValue[],
-    boxes: ThemeValue[],
+    majorTicks: Tick[],
+    boxes: BBox[],
     minSpacing: number,
     alignment?: string,
   ) => void;
@@ -768,7 +768,7 @@ export let Axis = class Axis {
 
   declare _visualRange: VisualRangeSetter;
 
-  declare _rotateConstantLine: (line: ThemeValue, value: number) => void;
+  declare _rotateConstantLine: (line: SvgElementInstance | null, value: number) => void;
 
   declare _getTickMarkPoints: (
     coords: ThemeValue,
@@ -859,7 +859,7 @@ export let Axis = class Axis {
     return this.hasNonBoundaryPosition() || position !== BOTTOM && position !== RIGHT ? 1 : -1;
   }
 
-  getSharpDirectionByCoords(coords: ThemeValue): number {
+  getSharpDirectionByCoords(coords: Coords): number {
     const canvas = this._getCanvasStartEnd();
     const maxCoord = Math.max(canvas.start, canvas.end);
 
@@ -883,7 +883,7 @@ export let Axis = class Axis {
     };
   }
 
-  _getGridPoints(coords: ThemeValue): SvgAttributes {
+  _getGridPoints(coords: TickCoords): SvgAttributes {
     const isHorizontal = this._isHorizontal;
     const tickPositionField = isHorizontal ? 'x' : 'y';
     const orthogonalPositions = this._orthogonalPositions;
@@ -1093,7 +1093,7 @@ export let Axis = class Axis {
     };
   }
 
-  _createStrip(attrs: ThemeValue): ThemeValue {
+  _createStrip(attrs: SvgAttributes): SvgElementInstance {
     return this._renderer.rect(attrs.x, attrs.y, attrs.width, attrs.height);
   }
 
@@ -1106,7 +1106,7 @@ export let Axis = class Axis {
   }
 
   _adjustLabelsCoord(offset: number, maxWidth: number, checkCanvas?: boolean): void {
-    const getContainerAttrs = (tick: ThemeValue): LabelTranslation => this._getLabelAdjustedCoord(
+    const getContainerAttrs = (tick: Tick): LabelTranslation => this._getLabelAdjustedCoord(
       tick,
       offset + (tick.labelOffset || 0),
       maxWidth,
@@ -1163,7 +1163,7 @@ export let Axis = class Axis {
     checkCanvas?: boolean,
   ): LabelTranslation;
 
-  _getLabelAdjustedCoord(tick: ThemeValue, offset: number, maxWidth: number): LabelTranslation {
+  _getLabelAdjustedCoord(tick: Tick, offset: number, maxWidth: number): LabelTranslation {
     offset = offset || 0;
     const options = this._options;
     const templateBox = tick.templateContainer && tick.templateContainer.getBBox();
