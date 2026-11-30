@@ -14,6 +14,7 @@ import { resizeObserverSingleton } from '@ts/core/resize_observer';
 import { each } from '@ts/core/utils/iterator';
 import { resizeCallbacks as _windowResizeCallbacks } from '@ts/core/utils/resize_callbacks';
 import { format as _stringFormat } from '@ts/core/utils/string';
+import type { ActionConfig } from '@ts/core/widget/component';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import warnings from '@ts/viz/core/errors_warnings';
 import { normalizeEnum } from '@ts/viz/core/utils';
@@ -23,7 +24,7 @@ const { ERROR_MESSAGES } = warnings;
 interface EventInfo {
   name: string;
   newName?: string;
-  actionSettings?: ThemeValue;
+  actionSettings?: ActionConfig;
 }
 
 export type EventsMap = Record<string, EventInfo>;
@@ -43,7 +44,7 @@ type ResizeSubscription = (handler: () => void) => void;
 
 export function createEventTrigger(
   eventsMap: EventsMap,
-  callbackGetter: (name: string, actionSettings: ThemeValue) => EventCallback,
+  callbackGetter: (name: string, actionSettings?: ActionConfig) => EventCallback,
 ): EventTrigger {
   let triggers: Record<string, EventCallback> = {};
 
