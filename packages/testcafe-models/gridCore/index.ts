@@ -1,7 +1,6 @@
 import { ClientFunction, Selector } from 'testcafe';
 import Widget from '../internal/widget';
 import Pager from '../pagination';
-import FilterPanel from './filter/panel';
 import ColumnChooser from '../dataGrid/columnChooser';
 import type { WidgetName } from '../types';
 import TextBox from '../textBox';
@@ -81,10 +80,6 @@ export default abstract class GridCore extends Widget {
     return this.getName();
   }
 
-  getFilterPanel(): FilterPanel {
-    return new FilterPanel(this.element.find(`.${this.addWidgetPrefix(CLASS.filterPanel, true)}`), this.getCompatibilityName());
-  }
-
   getSearchBox(): TextBox {
     return new TextBox(this.element.find(`.${CLASS.searchBox}`));
   }
@@ -150,19 +145,6 @@ export default abstract class GridCore extends Widget {
       {
         dependencies: {
           getInstance, text
-        },
-      },
-    )();
-  }
-
-  apiGetCombinedFilter(): Promise<unknown> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).getCombinedFilter(),
-      {
-        dependencies: {
-          getInstance,
         },
       },
     )();
