@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import GridModule from '../gridCore/module';
+import { expectClass } from '../internal/classMatcher';
 import { textMatcher } from '../internal/textMatcher';
 
 export const CLASS = {
@@ -9,6 +10,9 @@ export const CLASS = {
   fieldValue: 'field-value',
   highlightedState: 'text-part--highlighted',
   toolbarItemContent: 'dx-toolbar-item-content',
+  selectCheckbox: 'select-checkbox',
+  checkbox: 'dx-checkbox',
+  selectCard: 'card-selection',
 };
 
 export default class Card extends GridModule {
@@ -36,5 +40,13 @@ export default class Card extends GridModule {
   public getToolbarItemContent(index: number): Locator {
     return this.element.locator(`.${CLASS.toolbarItem}`).nth(index)
       .locator(`:scope > .${CLASS.toolbarItemContent}`);
+  }
+
+  public getSelectCheckbox(): Locator {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.selectCheckbox)} .${CLASS.checkbox}`);
+  }
+
+  public expectSelected(present = true): Promise<void> {
+    return expectClass(this.element, this.addWidgetPrefix(CLASS.selectCard), present);
   }
 }

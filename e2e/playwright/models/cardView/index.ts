@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import type { WidgetName } from '../types';
+import { expectClass } from '../internal/classMatcher';
 import ContextMenu from '../contextMenu';
 import GridCore, { CLASS as CLASS_BASE } from '../gridCore';
 import List from '../list';
@@ -20,6 +21,8 @@ export const CLASS = {
   toolbar: 'dx-toolbar',
   list: 'dx-list',
   treeView: 'dx-treeview',
+  content: 'content',
+  selectCheckBoxesHidden: 'select-checkboxes-hidden',
 };
 
 export default class CardView extends GridCore {
@@ -74,5 +77,21 @@ export default class CardView extends GridCore {
     return new Toolbar(
       this.element.locator(`.${this.addWidgetPrefix(CLASS.headerContainer)} .${CLASS.toolbar}`),
     );
+  }
+
+  public expectCheckBoxesHidden(present = true): Promise<void> {
+    return expectClass(
+      this.element.locator(`.${this.addWidgetPrefix(CLASS.content)}`),
+      this.addWidgetPrefix(CLASS.selectCheckBoxesHidden),
+      present,
+    );
+  }
+
+  public getSelectedCardKeys(): Promise<unknown[]> {
+    return this.invoke('getSelectedCardKeys');
+  }
+
+  public async apiPageIndex(pageIndex: number): Promise<void> {
+    await this.invoke('pageIndex', pageIndex);
   }
 }

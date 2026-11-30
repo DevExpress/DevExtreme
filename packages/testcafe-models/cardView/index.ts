@@ -12,8 +12,6 @@ import { ClientFunction, Selector} from "testcafe";
 export const CLASS = {
     ...CLASS_BASE,
     cardView: 'dx-cardview',
-    cardViewContent: 'dx-cardview-content',
-    selectCheckBoxesHidden: 'dx-cardview-select-checkboxes-hidden',
     headers: 'headers',
     headerContainer: 'header-container',
     headerItem: 'header-item',
@@ -70,15 +68,6 @@ export default class CardView extends GridCore {
       return new List(listElement);
   }
 
-  getSelectedCardKeys(): Promise<Record<string, any>> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-        () => (getInstance() as any).getSelectedCardKeys(),
-        { dependencies: { getInstance } },
-    )();
-  }
-
   getToolbar(): Toolbar {
     return new Toolbar(
       this
@@ -87,25 +76,12 @@ export default class CardView extends GridCore {
     );
   }
 
-  isCheckBoxesHidden(): Promise<boolean> {
-    return this.element.find(`.${CLASS.cardViewContent}`).hasClass(`${CLASS.selectCheckBoxesHidden}`);
-  }
-
   isReady(): Promise<unknown> {
     const { getInstance } = this;
 
     return ClientFunction(
       () => (getInstance() as any).isReady(),
       { dependencies: { getInstance } },
-    )();
-  }
-
-  apiPageIndex(pageIndex: number): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-        () => (getInstance() as any).pageIndex(pageIndex),
-        { dependencies: { getInstance, pageIndex } },
     )();
   }
 }
