@@ -8,6 +8,7 @@ export const CLASS = {
   fieldCaption: 'field-caption',
   fieldValue: 'field-value',
   highlightedState: 'text-part--highlighted',
+  toolbarItemContent: 'dx-toolbar-item-content',
 };
 
 export default class Card extends GridModule {
@@ -30,5 +31,10 @@ export default class Card extends GridModule {
 
   public getHighlightedTexts(): Locator {
     return this.element.locator(`.${this.addWidgetPrefix(CLASS.fieldValue)}__${CLASS.highlightedState}`);
+  }
+
+  public getToolbarItemContent(index: number): Locator {
+    return this.element.locator(`.${CLASS.toolbarItem}`).nth(index)
+      .locator(`:scope > .${CLASS.toolbarItemContent}`);
   }
 }

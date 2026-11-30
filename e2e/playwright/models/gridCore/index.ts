@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { WidgetName } from '../types';
 import Widget from '../internal/widget';
-import Overlay from '../overlay';
+import LoadPanel from '../loadPanel';
 import Pagination from '../pagination';
 import TextBox from '../textBox';
 import ColumnChooser from './columnChooser';
@@ -57,6 +57,10 @@ export default abstract class GridCore extends Widget {
     return this.compatibilityName ?? this.name;
   }
 
+  public getElementOffset(): Promise<{ left: number; top: number }> {
+    return this.element.evaluate((element) => ($(element) as any).offset());
+  }
+
   public getFilterPanel(): FilterPanel {
     return new FilterPanel(
       this.element.locator(`.${this.addWidgetPrefix(CLASS.filterPanel, true)}`),
@@ -64,8 +68,8 @@ export default abstract class GridCore extends Widget {
     );
   }
 
-  public getLoadPanel(): Overlay {
-    return new Overlay(this.page, this.element.locator(`.${CLASS.loadPanel}`));
+  public getLoadPanel(): LoadPanel {
+    return new LoadPanel(this.page, this.element.locator(`.${CLASS.loadPanel}`));
   }
 
   public getPager(): Pagination {
