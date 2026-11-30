@@ -212,7 +212,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _initDisabledState?: string | null;
 
-  _layout!: ThemeValue;
+  _layout!: InstanceType<typeof _Layout>;
 
   _legend?: ThemeValue;
 
@@ -631,7 +631,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     return this._canvas;
   }
 
-  DEBUG_getEventTrigger(): ThemeValue {
+  DEBUG_getEventTrigger(): EventTrigger {
     return this._eventTrigger;
   }
   /// #ENDDEBUG
@@ -790,7 +790,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     this._renderer.setOptions(this._getRendererOptions());
   }
 
-  svg(): ThemeValue {
+  svg(): string {
     return this._renderer.svg();
   }
 
