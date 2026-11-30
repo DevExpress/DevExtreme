@@ -70,15 +70,6 @@ export default class CardView extends GridCore {
       return new List(listElement);
   }
 
-  getColumnOption(columnName: string): Promise<Record<string, any>> {
-      const { getInstance } = this;
-
-      return ClientFunction(
-          () => (getInstance() as any).columnOption(columnName),
-          { dependencies: { getInstance, columnName } },
-      )();
-  }
-
   getSelectedCardKeys(): Promise<Record<string, any>> {
     const { getInstance } = this;
 
