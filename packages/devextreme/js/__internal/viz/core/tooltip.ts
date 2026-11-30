@@ -29,6 +29,11 @@ import type { BaseWidgetInstance } from './base_widget';
 import type { EventTrigger } from './base_widget.utils';
 import type { PlaqueInstance } from './plaque';
 import { Plaque } from './plaque';
+import type {
+  RendererInstance,
+  SvgElementInstance,
+  TextSvgElementInstance,
+} from './renderers/renderer';
 import { Renderer } from './renderers/renderer';
 import type { BBox, Canvas } from './types';
 import { normalizeEnum, patchFontOptions } from './utils';
@@ -73,7 +78,7 @@ interface TooltipState {
 }
 
 interface TooltipDrawParams {
-  group: ThemeValue;
+  group: SvgElementInstance;
   onRender: () => void;
   eventData: ThemeValue;
   isMoving?: boolean;
@@ -118,9 +123,9 @@ export let Tooltip = class Tooltip {
 
   declare _wrapper: ThemeValue;
 
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
-  declare _text: ThemeValue;
+  declare _text: TextSvgElementInstance;
 
   declare _textGroupHtml: ThemeValue;
 
