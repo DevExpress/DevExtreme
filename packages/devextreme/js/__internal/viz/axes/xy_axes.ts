@@ -26,7 +26,7 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import type {
-  AxisInstance, AxisLabelOptions, AxisTickOptions, ConstantLineGroups,
+  AxisInstance, AxisLabelOptions, AxisOptions, AxisTickOptions, ConstantLineGroups,
 } from '@ts/viz/axes/base_axis';
 import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
@@ -345,7 +345,9 @@ function generateRangesOnPoints(
 }
 
 function generateAutoBreaks(
-  { logarithmBase, type, maxAutoBreakCount }: ThemeValue,
+  {
+    logarithmBase, type, maxAutoBreakCount,
+  }: Pick<AxisOptions, 'logarithmBase' | 'type' | 'maxAutoBreakCount'>,
   series: ThemeValue[],
   { minVisible, maxVisible }: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
 ): AxisBreak[] {
@@ -1317,7 +1319,7 @@ export default {
     _filterBreaks(
       breaks: AxisBreak[],
       viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
-      breakStyle: ThemeValue,
+      breakStyle: AxisOptions['breakStyle'],
     ): VisibleAxisBreak[] {
       const { minVisible, maxVisible } = viewport;
       const breakSize: number = breakStyle ? breakStyle.width : 0;
@@ -1366,7 +1368,7 @@ export default {
 
     _getScaleBreaks(
       this: XYAxis,
-      axisOptions: ThemeValue,
+      axisOptions: AxisOptions,
       viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
       series: ThemeValue[],
       isArgumentAxis?: boolean,
