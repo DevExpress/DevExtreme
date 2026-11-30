@@ -1,9 +1,13 @@
 import type { Locator } from '@playwright/test';
 import GridModule from '../gridCore/module';
+import { textMatcher } from '../internal/textMatcher';
 
 export const CLASS = {
   header: 'card-header',
   toolbarItem: 'dx-toolbar-item',
+  fieldCaption: 'field-caption',
+  fieldValue: 'field-value',
+  highlightedState: 'text-part--highlighted',
 };
 
 export default class Card extends GridModule {
@@ -13,5 +17,18 @@ export default class Card extends GridModule {
 
   public getToolbarItem(index: number): Locator {
     return this.getHeader().locator(`.${CLASS.toolbarItem}`).nth(index);
+  }
+
+  public getFieldCaptionCell(fieldCaption: string): Locator {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.fieldCaption)}`)
+      .filter({ hasText: textMatcher(`${fieldCaption}:`) });
+  }
+
+  public getFieldValueCell(fieldCaption: string): Locator {
+    return this.getFieldCaptionCell(fieldCaption).locator('xpath=following-sibling::*[1]');
+  }
+
+  public getHighlightedTexts(): Locator {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.fieldValue)}__${CLASS.highlightedState}`);
   }
 }
