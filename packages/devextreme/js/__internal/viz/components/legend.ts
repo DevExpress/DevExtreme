@@ -14,7 +14,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -538,13 +537,14 @@ let getMarkerCreator = function (type: ThemeValue): MarkerCreator {
 function getTitleHorizontalAlignment(options: ThemeValue): string {
   if (options.horizontalAlignment === CENTER) {
     return CENTER;
-  } else if (options.itemTextPosition === RIGHT) {
-    return LEFT;
-  } else if (options.itemTextPosition === LEFT) {
-    return RIGHT;
-  } else {
-    return CENTER;
   }
+  if (options.itemTextPosition === RIGHT) {
+    return LEFT;
+  }
+  if (options.itemTextPosition === LEFT) {
+    return RIGHT;
+  }
+  return CENTER;
 }
 
 export let Legend = class Legend extends LayoutElement {
@@ -1198,9 +1198,8 @@ export let Legend = class Legend extends LayoutElement {
       return function (act) {
         that[act](point.index);
       };
-    } else {
-      return noop;
     }
+    return noop;
   }
 
   getLayoutOptions(): LegendBoundingRect | null {

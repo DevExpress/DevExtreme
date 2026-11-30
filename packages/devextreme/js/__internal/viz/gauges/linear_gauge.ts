@@ -300,15 +300,15 @@ LinearGauge._TESTS_selectRectBySizes = selectRectBySizes;
 const indicators: Record<string, ThemeValue> = {};
 LinearGauge.prototype._factory.indicators = indicators;
 LinearGauge.prototype._factory.createIndicator = createIndicatorCreator(indicators);
-/* eslint-disable spellcheck/spell-checker */
 indicators._default = linearIndicators._default;
 indicators.rectangle = linearIndicators.rectangle;
 indicators.rhombus = linearIndicators.rhombus;
 indicators.circle = linearIndicators.circle;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.trianglemarker = linearIndicators.trianglemarker;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.textcloud = linearIndicators.textcloud;
 indicators.rangebar = linearIndicators.rangebar;
-/* eslint-enable spellcheck/spell-checker */
 
 LinearGauge.prototype._factory.RangeContainer = LinearRangeContainer;
 
