@@ -2154,7 +2154,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   }
 };
 
-type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
+export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
 // TextSvgElement
 
 function updateIndexes(items: LinkedItem[], k: number): void {

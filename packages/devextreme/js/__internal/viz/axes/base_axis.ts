@@ -14,7 +14,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -31,16 +30,20 @@ import {
 } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
+import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import createConstantLine from '@ts/viz/axes/constant_line';
 import * as polarMethods from '@ts/viz/axes/polar_axes';
 import { formatRange, smartFormatter as _format } from '@ts/viz/axes/smart_formatter';
+import type { Strip } from '@ts/viz/axes/strip';
 import createStrip from '@ts/viz/axes/strip';
+import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import { tickGenerator } from '@ts/viz/axes/tick_generator';
 import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { EventTrigger, IncidentOccurred } from '@ts/viz/core/base_widget.utils';
+import type { RendererInstance, SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds, Coords } from '@ts/viz/core/types';
 
 import {
@@ -87,6 +90,14 @@ interface AxisRenderSettings {
   drawingType: string;
   isArgumentAxis?: boolean;
   getTemplate?: (template: ThemeValue) => ThemeValue;
+}
+
+type ActionTarget = Record<string, (argument1?: ThemeValue, argument2?: ThemeValue) => void>;
+
+interface LabelsSize {
+  width?: number;
+  height?: number;
+  offset?: number;
 }
 
 interface StripPosition {
@@ -148,7 +159,7 @@ interface ZoomResults {
   range: ThemeValue;
 }
 
-type AxisInstance = InstanceType<typeof Axis>;
+export type AxisInstance = InstanceType<typeof Axis>;
 
 const { convertTicksToValues } = constants;
 const _math = Math;
@@ -233,15 +244,18 @@ function getTickGenerator(
 
 function createMajorTick(
   axis: AxisInstance,
-  renderer: ThemeValue,
+  renderer: RendererInstance,
   skippedCategory: ThemeValue,
-): ThemeValue {
+): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
   return tick(axis, renderer, options.tick, options.grid, skippedCategory, false);
 }
 
-function createMinorTick(axis: AxisInstance, renderer: ThemeValue): ThemeValue {
+function createMinorTick(
+  axis: AxisInstance,
+  renderer: RendererInstance,
+): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
   return tick(
@@ -254,9 +268,9 @@ function createMinorTick(axis: AxisInstance, renderer: ThemeValue): ThemeValue {
 
 function createBoundaryTick(
   axis: AxisInstance,
-  renderer: ThemeValue,
+  renderer: RendererInstance,
   isFirst: boolean,
-): ThemeValue {
+): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
   return tick(
@@ -276,7 +290,7 @@ function callAction(
   actionArgument1?: ThemeValue,
   actionArgument2?: ThemeValue,
 ): void {
-  (elements || []).forEach((e) => e[action](actionArgument1, actionArgument2));
+  (elements || []).forEach((e: ActionTarget) => e[action](actionArgument1, actionArgument2));
 }
 
 function initTickCoords(ticks: ThemeValue[]): void {
@@ -416,7 +430,7 @@ function configureGenerator(
     minTickInterval,
   });
 
-  return function (tickInterval, skipTickGeneration, min, max, breaks) {
+  return function (tickInterval, skipTickGeneration, min, max, breaks): ThemeValue {
     return getTickGenerator(
       tickGeneratorOptions,
       _noop,
@@ -451,7 +465,7 @@ function getConstantLineSharpDirection(
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
 export let Axis = class Axis {
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
   declare _incidentOccurred: ThemeValue;
 
@@ -529,21 +543,21 @@ export let Axis = class Axis {
 
   declare _tickOffset: number;
 
-  declare _strips: ThemeValue;
+  declare _strips: Strip[];
 
   declare _title: ThemeValue;
 
-  declare _outsideConstantLines: ThemeValue[];
+  declare _outsideConstantLines: ConstantLine[];
 
-  declare _insideConstantLines: ThemeValue[];
+  declare _insideConstantLines: ConstantLine[];
 
-  declare _majorTicks: ThemeValue;
+  declare _majorTicks: Tick[];
 
-  declare _minorTicks: ThemeValue;
+  declare _minorTicks: Tick[];
 
-  declare _boundaryTicks: ThemeValue[];
+  declare _boundaryTicks: Tick[];
 
-  declare _ticksToRemove: ThemeValue;
+  declare _ticksToRemove: Tick[] | null;
 
   declare _dateMarkers: ThemeValue[];
 
@@ -593,6 +607,13 @@ export let Axis = class Axis {
 
   declare _getTranslatedCoord: (value: ThemeValue, offset?: number) => number | null;
 
+  declare _getTranslatedValue: (
+    value: ThemeValue,
+    offset?: number,
+  ) => TickCoords;
+
+  declare _rotateTick: (element: ThemeValue, coords: ThemeValue, isGridLine?: boolean) => void;
+
   declare _createAxisElement: () => ThemeValue;
 
   declare _updateAxisElementPosition: () => void;
@@ -603,6 +624,12 @@ export let Axis = class Axis {
     value: number,
     labelOptions: ThemeValue,
   ) => Coords;
+
+  declare _getStripLabelCoords: (
+    from: number,
+    to: number,
+    stripLabelOptions?: ThemeValue,
+  ) => SvgAttributes;
 
   declare _getAdjustedStripLabelCoords: (strip: ThemeValue) => LabelTranslation;
 
@@ -659,7 +686,7 @@ export let Axis = class Axis {
   declare _checkBoundedLabelsOverlapping: (
     majorTicks: ThemeValue[],
     boxes: ThemeValue[],
-    mode: string,
+    mode?: string,
   ) => void;
 
   declare _checkShiftedLabels: (
@@ -752,7 +779,7 @@ export let Axis = class Axis {
   }
 
   getResolvedBoundaryPosition(): string {
-    return this.getOptions().position;
+    return this.getOptions().position as string;
   }
 
   getAxisSharpDirection(): number {
@@ -770,7 +797,7 @@ export let Axis = class Axis {
   _getGridLineDrawer(): (tick: ThemeValue, gridStyle: ThemeValue) => ThemeValue {
     const that = this;
 
-    return function (tick, gridStyle) {
+    return function (tick, gridStyle): ThemeValue {
       const grid = that._getGridPoints(tick.coords);
 
       if (grid.points) {
@@ -784,7 +811,7 @@ export let Axis = class Axis {
     };
   }
 
-  _getGridPoints(coords: ThemeValue): { points: number[] | null } {
+  _getGridPoints(coords: ThemeValue): SvgAttributes {
     const isHorizontal = this._isHorizontal;
     const tickPositionField = isHorizontal ? 'x' : 'y';
     const orthogonalPositions = this._orthogonalPositions;
@@ -846,7 +873,7 @@ export let Axis = class Axis {
     return value;
   }
 
-  _getConstantLineGraphicAttributes(value: number): { points: number[] } {
+  _getConstantLineGraphicAttributes(value: number): SvgAttributes {
     const positionFrom = this._orthogonalPositions.start;
     const positionTo = this._orthogonalPositions.end;
 
@@ -904,7 +931,10 @@ export let Axis = class Axis {
     range: ThemeValue,
   ): StripPosition {
     const isContinuous = !!(range.minVisible || range.maxVisible);
-    const categories = (range.categories || []).reduce((result, cat) => {
+    const categories = (range.categories || []).reduce((
+      result: (string | number)[],
+      cat: ThemeValue,
+    ) => {
       result.push(cat.valueOf());
       return result;
     }, []);
@@ -962,7 +992,7 @@ export let Axis = class Axis {
   _getStripGraphicAttributes(
     fromPoint: number,
     toPoint: number,
-  ): BBox {
+  ): SvgAttributes {
     let x;
     let y;
     let width;
@@ -1023,7 +1053,7 @@ export let Axis = class Axis {
   _adjustLabels(offset: number): number {
     const options = this.getOptions();
     const positionsAreConsistent = options.position === options.label.position;
-    const maxSize = this._majorTicks.reduce((size, tick) => {
+    const maxSize: ThemeValue = this._majorTicks.reduce((size: LabelsSize, tick) => {
       if (!tick.getContentContainer()) return size;
       const bBox = tick.labelRotationAngle
         ? rotateBBox(
@@ -1051,13 +1081,13 @@ export let Axis = class Axis {
       + additionalOffset
       + (additionalOffset && this._options.label.indentFromAxis)
       + (positionsAreConsistent ? maxSize.offset : 0)
-    );
+    ) as number;
   }
 
   _getLabelAdjustedCoord(
     tick: ThemeValue,
     offset: number,
-    maxWidth: number,
+    maxWidth?: number,
     checkCanvas?: boolean,
   ): LabelTranslation;
 
@@ -1146,12 +1176,12 @@ export let Axis = class Axis {
       outside2: outsideGroup2,
       right: outsideGroup2,
       bottom: outsideGroup2,
-      remove(): void {
+      remove(this: ConstantLineGroups): void {
         this.inside.remove();
         this.outside1.remove();
         this.outside2.remove();
       },
-      clear(): void {
+      clear(this: ConstantLineGroups): void {
         this.inside.clear();
         this.outside1.clear();
         this.outside2.clear();
@@ -1254,7 +1284,7 @@ export let Axis = class Axis {
     );
 
     return isFunction(labelOptions.customizeText)
-      ? labelOptions.customizeText.call(formatObject, formatObject)
+      ? labelOptions.customizeText.call(formatObject, formatObject) as string
       : formatObject.valueText;
   }
 
@@ -1262,7 +1292,7 @@ export let Axis = class Axis {
     const formatObject = this._getLabelFormatObject(value, labelOptions, range);
 
     return isFunction(labelOptions.customizeHint)
-      ? labelOptions.customizeHint.call(formatObject, formatObject)
+      ? labelOptions.customizeHint.call(formatObject, formatObject) as string
       : undefined;
   }
 
@@ -1322,7 +1352,7 @@ export let Axis = class Axis {
       constantLineUnderSeries.outside1, constantLineUnderSeries.outside2,
       that._axisLineGroup,
     ]
-      .map((group) => group && group.getBBox())
+      .map((group): ThemeValue => group && group.getBBox())
       .concat((function (group: ThemeValue): ThemeValue {
         const box = group && group.getBBox();
 
@@ -1412,6 +1442,7 @@ export let Axis = class Axis {
       g.dispose();
     });
 
+    // @ts-expect-error the disposed axis drops its strips
     this._strips = this._title = null;
 
     this._axisStripGroup = this._axisConstantLineGroups = null;
@@ -1421,9 +1452,11 @@ export let Axis = class Axis {
     this._axesContainerGroup = this._stripsGroup = null;
     this._constantLinesGroup = this._labelsAxesGroup = null;
 
+    // @ts-expect-error the disposed axis drops its renderer
     this._renderer = this._options = this._textOptions = this._textFontStyles = null;
     // @ts-expect-error the disposed axis drops its translator
     this._translator = null;
+    // @ts-expect-error the disposed axis drops its ticks
     this._majorTicks = this._minorTicks = null;
     this._disposeBreaksGroup();
     this._templatesRendered && this._templatesRendered.reject();
@@ -1496,7 +1529,8 @@ export let Axis = class Axis {
 
     this._updateTranslator();
     this._createConstantLines();
-    this._strips = (options.strips || []).map((o) => createStrip(this, o));
+    this._strips = (options.strips || []).map((o: ThemeValue) => createStrip(this, o));
+    // @ts-expect-error the ticks are dropped until the next createTicks()
     this._majorTicks = this._minorTicks = null;
     this._firstDrawing = true;
   }
@@ -1683,7 +1717,7 @@ export let Axis = class Axis {
     newRange: ThemeValue,
     oppositeValue?: string,
   ): string {
-    let value = this._options.visualRangeUpdateMode;
+    let value: string = this._options.visualRangeUpdateMode;
     const translator = this._translator;
     const range = this._seriesData;
     const prevDataInfo = this._prevDataInfo;
@@ -1713,16 +1747,16 @@ export let Axis = class Axis {
       if (![SHIFT, KEEP, RESET].includes(value)) {
         if (range.axisType === constants.discrete) {
           const { categories } = range;
-          const newCategories = newRange.categories;
+          const newCategories: ThemeValue[] | undefined = newRange.categories;
           const visualRange = this.visualRange();
           if (
             categories
             && newCategories
             && categories.length
             && newCategories
-              .map((c) => c.valueOf())
+              .map((c): ThemeValue => c.valueOf())
               .join(',')
-              .indexOf(categories.map((c) => c.valueOf()).join(',')) !== -1
+              .includes(categories.map((c): ThemeValue => c.valueOf()).join(','))
             && (visualRange.startValue.valueOf() !== categories[0].valueOf()
               || visualRange.endValue.valueOf() !== categories[categories.length - 1].valueOf())
           ) {
@@ -1790,7 +1824,7 @@ export let Axis = class Axis {
   getVisualRangeLength(range?: ThemeValue): number {
     const currentBusinessRange = range || this._translator.getBusinessRange();
     const { type } = this._options;
-    let length;
+    let length: number;
     if (type === constants.logarithmic) {
       length = adjust(
         this.calculateInterval(currentBusinessRange.maxVisible, currentBusinessRange.minVisible),
@@ -1815,7 +1849,9 @@ export let Axis = class Axis {
       return 0;
     }
 
-    return this._options.dataType === 'datetime' ? dateUtils.dateToMilliseconds(tickInterval) : tickInterval;
+    return this._options.dataType === 'datetime'
+      ? dateUtils.dateToMilliseconds(tickInterval)
+      : tickInterval as number;
   }
 
   getWholeRangeBreaks(): ThemeValue[] {
@@ -1830,7 +1866,7 @@ export let Axis = class Axis {
     const interval = this._getTickIntervalValue();
 
     return this._getBreaksForRange(businessRange.min, businessRange.max)
-      .reduce((result, scaleBreak) => {
+      .reduce((result: ThemeValue[], scaleBreak): ThemeValue[] => {
         const hidden = this._getHiddenDuration(scaleBreak, interval);
         const shift = (this.calculateInterval(scaleBreak.to, scaleBreak.from) - hidden) / 2;
 
@@ -1870,7 +1906,7 @@ export let Axis = class Axis {
     const interval = this._getTickIntervalValue();
 
     return this._getBreaksForRange(businessRange.minVisible, businessRange.maxVisible).reduce(
-      (result, scaleBreak) => result - this._getHiddenDuration(scaleBreak, interval),
+      (result: number, scaleBreak) => result - this._getHiddenDuration(scaleBreak, interval),
       length,
     );
   }
@@ -2093,7 +2129,7 @@ export let Axis = class Axis {
   getLabelsPosition(): number {
     const options = this._options;
     const { position } = options;
-    const labelShift = options.label.indentFromAxis
+    const labelShift: number = options.label.indentFromAxis
       + (this._axisShift || 0)
       + this._constantLabelOffset;
     const axisPosition = this._axisPosition;
@@ -2157,7 +2193,7 @@ export let Axis = class Axis {
   }
 
   getMultipleAxesSpacing(): number {
-    return this._options.multipleAxesSpacing || 0;
+    return (this._options.multipleAxesSpacing as number) || 0;
   }
 
   getTicksValues(): { majorTicksValues: ThemeValue[]; minorTicksValues: ThemeValue[] } {
@@ -2286,7 +2322,10 @@ export let Axis = class Axis {
 
   _getAggregationGroupWidth(): number | undefined {
     const { checkInterval, sizePointNormalState } = this._marginOptions || {};
-    const { aggregationGroupWidth, axisDivisionFactor } = this._options;
+    const { aggregationGroupWidth, axisDivisionFactor }: {
+      aggregationGroupWidth?: number;
+      axisDivisionFactor: number;
+    } = this._options;
 
     if (aggregationGroupWidth) {
       return aggregationGroupWidth;
@@ -2348,7 +2387,7 @@ export let Axis = class Axis {
       maxVisible: end,
     }, options.breakStyle);
 
-    return generateTicks(tickInterval, false, start, end, filteredBreaks).ticks;
+    return generateTicks(tickInterval, false, start, end, filteredBreaks).ticks as ThemeValue[];
   }
 
   getTickInterval(): ThemeValue {
@@ -2407,21 +2446,23 @@ export let Axis = class Axis {
     }
 
     const minors = (ticks.minorTicks || []).filter(
-      (minor) => !boundaryTicks.some((boundary) => valueOf(boundary) === valueOf(minor)),
+      (minor: ThemeValue) => !boundaryTicks.some(
+        (boundary) => valueOf(boundary) === valueOf(minor),
+      ),
     );
 
     this._tickInterval = ticks.tickInterval;
     this._minorTickInterval = ticks.minorTickInterval;
 
     const oldMajorTicks = this._majorTicks || [];
-    const majorTicksByValues = oldMajorTicks.reduce((r, t) => {
+    const majorTicksByValues = oldMajorTicks.reduce((r: Record<string, Tick>, t) => {
       r[t.value.valueOf()] = t;
       return r;
     }, {});
 
     const sameType = type(ticks.ticks[0]) === type(oldMajorTicks[0] && oldMajorTicks[0].value);
     const skippedCategory = this._getSkippedCategory(ticks.ticks);
-    const majorTicks = ticks.ticks.map((v) => {
+    const majorTicks = ticks.ticks.map((v: ThemeValue) => {
       const tick = majorTicksByValues[v.valueOf()];
       if (tick && sameType) {
         delete majorTicksByValues[v.valueOf()];
@@ -2436,7 +2477,7 @@ export let Axis = class Axis {
 
     const oldMinorTicks = this._minorTicks || [];
 
-    this._minorTicks = minors.map((v, i) => {
+    this._minorTicks = minors.map((v: ThemeValue, i: number) => {
       const minorTick = oldMinorTicks[i];
       if (minorTick) {
         minorTick.updateValue(v);
@@ -2781,11 +2822,15 @@ export let Axis = class Axis {
 
   _createConstantLines(): void {
     const constantLines = (this._options.constantLines || []).map(
-      (o) => createConstantLine(this, o),
+      (o: ThemeValue) => createConstantLine(this, o),
     );
 
-    this._outsideConstantLines = constantLines.filter((l) => l.labelPosition === 'outside');
-    this._insideConstantLines = constantLines.filter((l) => l.labelPosition === 'inside');
+    this._outsideConstantLines = constantLines.filter(
+      (l: ConstantLine) => l.labelPosition === 'outside',
+    );
+    this._insideConstantLines = constantLines.filter(
+      (l: ConstantLine) => l.labelPosition === 'inside',
+    );
   }
 
   draw(canvas: ThemeValue, borderOptions?: ThemeValue): void {
@@ -3416,7 +3461,7 @@ export let Axis = class Axis {
       ticks = ticks.ticks;
     }
 
-    const maxText = ticks.reduce((prevLabel, tick, index) => {
+    const maxText = ticks.reduce((prevLabel: string, tick: ThemeValue, index: number) => {
       const label = this.formatLabel(
         tick,
         options.label,

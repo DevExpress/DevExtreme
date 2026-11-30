@@ -571,6 +571,13 @@ let _Translator2d = class _Translator2d {
     return _abs(value) < minShownValue ? value >= 0 ? minShownValue : -minShownValue : value;
   }
 
+  translate(
+    bp: ThemeValue,
+    direction?: number,
+    skipRound?: boolean,
+    interval?: ThemeValue,
+  ): ThemeValue;
+
   translate(bp: ThemeValue, direction?: number, skipRound?: boolean): ThemeValue {
     const specialValue = this.translateSpecialCase(bp);
 
