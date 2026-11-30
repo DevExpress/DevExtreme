@@ -15,6 +15,10 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import {
   export as _export, image as imageExporter, pdf as pdfExporter, svg as svgExporter,
 } from '@js/exporter';
+import type {
+  exportFromMarkup as publicExportFromMarkup,
+  exportWidgets as publicExportWidgets,
+} from '@js/viz/export';
 import { domAdapter } from '@ts/core/dom_adapter';
 import messageLocalization from '@ts/core/localization/message';
 import { renderer as $ } from '@ts/core/renderer';
@@ -71,6 +75,10 @@ const GET_COLOR_REGEX = /data-backgroundcolor="([^"]*)"/;
 type ExportDataCreator = (data: ThemeValue, options: ThemeValue) => ThemeValue;
 
 type PrintOptions = Pick<ExportOptions, 'width' | '__test'>;
+
+type ExportFromMarkupParams = Parameters<typeof publicExportFromMarkup>;
+
+type ExportWidgetsParams = Parameters<typeof publicExportWidgets>;
 
 interface ValidFormats {
   unsupported: string[];
@@ -414,7 +422,7 @@ function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] 
   return items;
 }
 
-function getBackgroundColorFromMarkup(markup: string | Element): string | undefined {
+function getBackgroundColorFromMarkup(markup: ExportFromMarkupParams[0]): string | undefined {
   if (!isString(markup)) {
     return $(markup).attr('data-backgroundcolor');
   }
@@ -422,7 +430,11 @@ function getBackgroundColorFromMarkup(markup: string | Element): string | undefi
   return GET_COLOR_REGEX.exec(markup)?.[1];
 }
 
-export const exportFromMarkup = function (markup: string | Element, options: ThemeValue): void {
+export const exportFromMarkup = function (
+  markup: ExportFromMarkupParams[0],
+  options: ExportFromMarkupParams[1]
+  & Partial<Pick<ExportOptions, 'exportingAction' | 'exportedAction' | 'fileSavingAction'>>,
+): void {
   options.format = validateFormat(options.format) || DEFAULT_EXPORT_FORMAT;
   options.fileName = options.fileName || 'file';
 
@@ -436,12 +448,17 @@ export const exportFromMarkup = function (markup: string | Element, options: The
       : getBackgroundColorFromMarkup(markup) || getTheme().backgroundColor,
     domAdapter.getDocumentElement(),
   );
-  _export(markup, options, getCreatorFunc(options.format));
+  _export(markup, options as ExportOptions, getCreatorFunc(options.format));
 };
 
-export const getMarkup = (widgets: ThemeValue): string => combineMarkups(widgets).root.outerHTML;
+export const getMarkup = (
+  widgets: ExportWidgetsParams[0],
+): string => combineMarkups(widgets).root.outerHTML;
 
-export const exportWidgets = function (widgets: ThemeValue, options: ThemeValue): void {
+export const exportWidgets = function (
+  widgets: ExportWidgetsParams[0],
+  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
+): void {
   options = options || {};
   const markupInfo = combineMarkups(widgets, {
     gridLayout: options.gridLayout,
@@ -804,7 +821,7 @@ export let ExportMenu = class ExportMenu {
   }
 
   _subscribeEvents(): void {
-    this._renderer.root.on(`${pointerEvents.up}.export`, (e) => {
+    this._renderer.root.on(`${pointerEvents.up}.export`, (e: { target: Record<string, string> }) => {
       const elementType = e.target[EXPORT_DATA_KEY];
 
       if (!elementType) {
@@ -995,7 +1012,7 @@ export const plugin = {
       options.margin = 0;
       options.format = 'PNG';
       options.useBase64 = true;
-      options.fileSavingAction = (eventArgs): void => {
+      options.fileSavingAction = (eventArgs: { data: string; cancel: boolean }): void => {
         print(`data:image/png;base64,${eventArgs.data}`, { width: options.width, __test: options.__test });
         eventArgs.cancel = true;
       };

@@ -14,6 +14,7 @@ import { isString as _isString } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type BaseWidget from '@ts/viz/core/base_widget';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect } from '@ts/viz/core/layout_element';
 import { LayoutElement } from '@ts/viz/core/layout_element';
@@ -31,7 +32,7 @@ interface TitleParams {
   renderer: ThemeValue;
   cssClass?: string;
   root?: ThemeValue;
-  incidentOccurred: (id: string) => void;
+  incidentOccurred: IncidentOccurred;
 }
 
 function hasText(text: ThemeValue): boolean {
@@ -367,7 +368,7 @@ function processTitleOptions(options: ThemeValue): ThemeValue {
   return newOptions;
 }
 
-type TitleInstance = InstanceType<typeof Title>;
+export type TitleInstance = InstanceType<typeof Title>;
 
 type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
 

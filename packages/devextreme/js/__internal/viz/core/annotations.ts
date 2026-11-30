@@ -9,6 +9,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { BaseWidgetAnnotationConfig } from '@js/viz/core/base_widget';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined, isFunction } from '@ts/core/utils/type';
@@ -149,13 +150,13 @@ function coreAnnotation(
 
       if (options.allowDragging) {
         annotationGroup
-          .on(DRAG_START_EVENT_NAME, { immediate: true }, (e) => {
+          .on(DRAG_START_EVENT_NAME, { immediate: true }, (e: PointerEventData) => {
             this._dragOffsetX = this.plaque.x - e.pageX;
             this._dragOffsetY = this.plaque.y - e.pageY;
           })
-          .on(DRAG_EVENT_NAME, (e) => {
+          .on(DRAG_EVENT_NAME, (e: PointerEventData) => {
             this.plaque.move(e.pageX + this._dragOffsetX, e.pageY + this._dragOffsetY);
-          }).on(DRAG_END_EVENT_NAME, (e) => {
+          }).on(DRAG_END_EVENT_NAME, (e: { offset: Coords }) => {
             this.offsetX = (this.offsetX || 0) + e.offset.x;
             this.offsetY = (this.offsetY || 0) + e.offset.y;
           });
@@ -225,16 +226,17 @@ function getImageObject(image: ThemeValue): ThemeValue {
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: ThemeValue[],
-  commonAnnotationSettings: ThemeValue = {},
-  customizeAnnotation: ThemeValue,
+  commonAnnotationSettings: BaseWidgetAnnotationConfig = {},
+  customizeAnnotation: ((annotation: ThemeValue) => BaseWidgetAnnotationConfig) | undefined,
   pullOptions: AnnotationsHost['_pullOptions'],
 ): Annotation[] {
   const commonImageOptions = getImageObject(commonAnnotationSettings.image);
   return items.reduce((arr: Annotation[], item) => {
     const currentImageOptions = getImageObject(item.image);
-    const customizedItem = isFunction(customizeAnnotation) ? customizeAnnotation(item) : {};
+    const customizedItem: BaseWidgetAnnotationConfig = isFunction(customizeAnnotation)
+      ? customizeAnnotation(item)
+      : {};
     if (customizedItem) {
-      // @ts-expect-error customizeAnnotation returns the options of an annotation
       customizedItem.image = getImageObject(customizedItem.image); // T881143
     }
 

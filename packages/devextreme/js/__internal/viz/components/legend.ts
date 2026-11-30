@@ -29,10 +29,12 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
 import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
 import { getFuncIri, processHatchingAttrs } from '@ts/viz/core/renderers/renderer';
+import type { TitleInstance } from '@ts/viz/core/title';
 import { Title } from '@ts/viz/core/title';
 import type { BBox, Bounds, Size } from '@ts/viz/core/types';
 import { enumParser, normalizeEnum, patchFontOptions } from '@ts/viz/core/utils';
@@ -182,7 +184,7 @@ interface LegendOptions {
 
 interface LegendWidget {
   _getTemplate: (template: ThemeValue) => LegendTemplate;
-  _incidentOccurred: (id: string) => void;
+  _incidentOccurred: IncidentOccurred;
 }
 
 interface LegendSettings {
@@ -627,7 +629,7 @@ export let Legend = class Legend extends LayoutElement {
 
   declare _boundingRect: LegendBoundingRect;
 
-  declare _title: InstanceType<typeof Title>;
+  declare _title: TitleInstance;
 
   declare _insideLegendGroup: ThemeValue;
 
@@ -1016,7 +1018,7 @@ export let Legend = class Legend extends LayoutElement {
     let iteration = 0;
     const layoutOptions = this._getItemsLayoutOptions();
     const countItems = this._items.length;
-    let lines;
+    let lines: LegendLine[];
 
     do {
       lines = [];

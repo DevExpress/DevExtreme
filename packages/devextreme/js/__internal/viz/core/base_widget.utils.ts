@@ -69,7 +69,7 @@ export function createEventTrigger(
     }
   };
   triggerEvent.dispose = function (): void {
-    // @ts-expect-error
+    // @ts-expect-error dispose() drops the references
     eventsMap = callbackGetter = triggers = null;
   };
 
@@ -97,7 +97,8 @@ export let createIncidentOccurred = function (
         id,
         type: id.startsWith('E') ? 'error' : 'warning',
         args,
-        // @ts-expect-error
+        // @ts-expect-error apply() passes the collected array, the typings expect the
+        // (template, ...values) tuple
         text: _stringFormat.apply(null, [ERROR_MESSAGES[id]].concat(args || [])),
         widget: widgetName,
         version,
