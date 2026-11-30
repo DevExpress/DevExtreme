@@ -596,9 +596,6 @@ importers:
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
-      cross-env:
-        specifier: 7.0.3
-        version: 7.0.3
       eslint:
         specifier: 'catalog:'
         version: 10.14.0(jiti@2.7.0)
