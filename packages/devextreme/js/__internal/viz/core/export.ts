@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -223,7 +222,6 @@ function validateFormat(
   format: string | undefined,
   incidentOccurred?: IncidentOccurred,
   validFormats?: ValidFormats,
-// @ts-expect-error returns the format only when it is supported, undefined otherwise
 ): string | undefined {
   validFormats = validFormats || getValidFormats();
   format = String(format).toUpperCase();
@@ -234,6 +232,8 @@ function validateFormat(
   if (validFormats.unsupported.includes(format)) {
     incidentOccurred?.('W2108', [format]);
   }
+
+  return undefined;
 }
 
 function getCreatorFunc(format: string): ExportDataCreator {
