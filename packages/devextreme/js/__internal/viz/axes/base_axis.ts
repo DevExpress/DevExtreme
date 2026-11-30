@@ -19,7 +19,9 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
-import type { ArgumentAxis, ArgumentAxisLabel, ValueAxis } from '@js/viz/chart';
+import type {
+  ArgumentAxis, ArgumentAxisLabel, CommonAxisSettings, ValueAxis,
+} from '@js/viz/chart';
 import formatHelper from '@ts/core/format_helper';
 import { noop as _noop } from '@ts/core/utils/common';
 import { dateUtils } from '@ts/core/utils/date';
@@ -124,8 +126,19 @@ type PublicArgumentAxisOptions = 'argumentType' | 'hoverMode' | 'workdaysOnly' |
 type PublicAxisOptions = Pick<ArgumentAxis, PublicArgumentAxisOptions>
 & Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name'>;
 
+export interface AxisTickOptions extends NonNullable<CommonAxisSettings['tick']> {
+  length: number;
+  shift: number;
+}
+
+export type AxisGridOptions = NonNullable<CommonAxisSettings['grid']>;
+
 export interface AxisOptions extends PublicAxisOptions {
   [key: string]: ThemeValue;
+  tick: AxisTickOptions;
+  minorTick: AxisTickOptions;
+  grid: AxisGridOptions;
+  minorGrid: AxisGridOptions;
   type?: string;
   dataType?: string;
   logarithmBase: number;
