@@ -21,6 +21,7 @@ import {
   isDefined, isNumeric, isObject as _isObject, type,
 } from '@ts/core/utils/type';
 import { getWindow, hasWindow } from '@ts/core/utils/window';
+import type { ActionConfig } from '@ts/core/widget/component';
 import DOMComponent from '@ts/core/widget/dom_component';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -553,7 +554,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
   }
 
   _initEventTrigger(): void {
-    const callback = (name: string, actionSettings: ThemeValue): ThemeValue => this
+    const callback = (name: string, actionSettings?: ActionConfig): ThemeValue => this
       ._createActionByOption(name, actionSettings);
     this._eventTrigger = createEventTrigger(this._eventsMap, callback);
   }
