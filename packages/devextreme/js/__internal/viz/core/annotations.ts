@@ -22,6 +22,7 @@ import eventsEngine from '@ts/events/core/events_engine';
 import { end as dragEventEnd, move as dragEventMove, start as dragEventStart } from '@ts/events/drag';
 import pointerEvents from '@ts/events/pointer';
 import { addNamespace } from '@ts/events/utils/index';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import type { ProjectionInstance } from '@ts/viz/vector_map/projection.main';
 
 import type { ThemeValue } from './base_theme_manager';
@@ -118,15 +119,16 @@ type AnnotationsHost = BaseWidgetInstance & {
 
 type ChartAnnotationsHost = AnnotationsHost & {
   series: ThemeValue[];
-  _argumentAxes: ThemeValue[];
-  _getCanvasForPane: (paneName: string) => Canvas;
+  _argumentAxes: AxisInstance[];
+  _getCanvasForPane: (paneName?: string) => Canvas | undefined;
   clearHover: () => void;
-  getArgumentAxis: () => ThemeValue;
-  getValueAxis: (name?: string) => ThemeValue;
+  getArgumentAxis: () => AxisInstance;
+  getValueAxis: (name?: string) => AxisInstance | undefined;
   hideTooltip: () => void;
 };
 
-type PolarChartAnnotationsHost = ChartAnnotationsHost & {
+type PolarChartAnnotationsHost = Omit<ChartAnnotationsHost, 'getValueAxis'> & {
+  getValueAxis: () => AxisInstance;
   _calcCanvas: () => Canvas;
   getActualAngle: (angle: number) => number;
   getXYFromPolar: (

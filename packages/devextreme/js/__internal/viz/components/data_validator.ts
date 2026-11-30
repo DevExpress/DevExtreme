@@ -22,6 +22,7 @@ import {
   isObject as _isObject,
   isString as _isString,
 } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import { getParser as _getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
@@ -45,7 +46,7 @@ type DataPrepareSettings = NonNullable<ChartProperties['dataPrepareSettings']> &
 
 interface ValueGroup {
   series: ThemeValue[];
-  valueAxis?: ThemeValue;
+  valueAxis?: AxisInstance;
   valueOptions?: ThemeValue;
   valueType?: DataType;
   valueAxisType?: DataType;
@@ -53,7 +54,7 @@ interface ValueGroup {
 
 export interface GroupsData {
   groups: ValueGroup[];
-  argumentAxes?: ThemeValue[];
+  argumentAxes?: AxisInstance[];
   argumentOptions?: ThemeValue;
   argumentType?: DataType;
   argumentAxisType?: DataType;
@@ -125,7 +126,7 @@ function sortValues<T>(data: T[], asc: boolean, selector: (item: T) => ThemeValu
   return data;
 }
 
-function resetArgumentAxes(axes?: ThemeValue[]): void {
+function resetArgumentAxes(axes?: AxisInstance[]): void {
   axes && axes.forEach((axis) => {
     axis.resetTypes(ARGUMENT_TYPE);
   });
