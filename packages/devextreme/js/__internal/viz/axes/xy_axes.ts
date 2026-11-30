@@ -1592,7 +1592,7 @@ export default {
         currentPosition = orthogonalTranslator.to(validPosition, -1);
       }
 
-      if (isFinite(currentPosition) && isFinite(offset)) {
+      if (isFinite(currentPosition) && offset !== undefined && isFinite(offset)) {
         currentPosition += offset;
       }
 
@@ -1644,7 +1644,8 @@ export default {
       const options = this.getOptions();
       return (
         isDefined(this.getOrthogonalAxis())
-        && (isDefined(options.customPosition) || isFinite(options.offset))
+        && (isDefined(options.customPosition)
+          || (options.offset !== undefined && isFinite(options.offset)))
       );
     },
 

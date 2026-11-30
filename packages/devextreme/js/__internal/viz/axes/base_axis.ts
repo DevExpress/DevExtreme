@@ -19,7 +19,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
-import type { ArgumentAxisLabel } from '@js/viz/chart';
+import type { ArgumentAxis, ArgumentAxisLabel, ValueAxis } from '@js/viz/chart';
 import formatHelper from '@ts/core/format_helper';
 import { getNumberFormatLocale, withFormatLocale } from '@ts/core/global_format_config';
 import localizationCore from '@ts/core/localization/core';
@@ -119,11 +119,19 @@ export interface AxisLabelOptions extends
   indentFromAxis: number;
 }
 
-export interface AxisOptions {
+type PublicAxisOptions = Pick<
+ArgumentAxis,
+'argumentType' | 'hoverMode' | 'workdaysOnly' | 'visible' | 'color' | 'opacity' | 'inverted'
+| 'endOnTick' | 'valueMarginsEnabled' | 'linearThreshold' | 'minorTickCount' | 'offset'
+| 'customPosition'
+> & Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name'>;
+
+export interface AxisOptions extends PublicAxisOptions {
   [key: string]: ThemeValue;
   type?: string;
   dataType?: string;
   logarithmBase: number;
+  width: number;
   position: string;
   axisDivisionFactor: number;
   aggregationGroupWidth?: number;
@@ -1670,7 +1678,7 @@ export let Axis = class Axis {
         allowNegatives:
           options.allowNegatives !== undefined ? options.allowNegatives : range.min <= 0,
       });
-      if (!isNaN(options.linearThreshold)) {
+      if (options.linearThreshold !== undefined && !isNaN(options.linearThreshold)) {
         range.linearThreshold = options.linearThreshold;
       }
     }
