@@ -19,6 +19,7 @@ export async function getAIResponse(messages, signal) {
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
+    reasoning_effort: 'none',
   };
   const response = await aiService.chat.completions.create(params, { signal });
   const result = response.choices[0].message?.content;

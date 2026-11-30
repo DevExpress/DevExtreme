@@ -26,6 +26,7 @@ async function getAIResponse(messages: AIMessage[], signal: AbortSignal, respons
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
+    reasoning_effort: 'none',
     response_format: {
       type: 'json_schema',
       json_schema: {
