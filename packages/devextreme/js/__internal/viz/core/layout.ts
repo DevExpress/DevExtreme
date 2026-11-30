@@ -321,7 +321,7 @@ function makeHeader(header: LayoutItem, weakElement: LayoutItem): LayoutItem {
         return result;
       },
 
-      move(rect, fitRect) {
+      move(this: LayoutItemElement, rect, fitRect) {
         if (fitRect[2] - fitRect[0] < header.size[0] + weakElement.size[0] - BBOX_CEIL_CORRECTION) {
           this.freeSpace();
           return;

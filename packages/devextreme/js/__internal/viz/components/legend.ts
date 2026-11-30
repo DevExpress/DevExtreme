@@ -13,7 +13,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -28,6 +27,7 @@ import { Deferred } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
 import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
@@ -171,6 +171,12 @@ interface LegendTemplate {
     container: ThemeValue;
     onRendered: () => unknown;
   }) => void;
+}
+
+interface LegendOptions {
+  [key: string]: ThemeValue;
+  visible: boolean;
+  position: string;
 }
 
 interface LegendWidget {
@@ -324,7 +330,7 @@ function parseOptions(
   options.hoverMode = _normalizeEnum(options.hoverMode);
   options.customizeText = _isFunction(options.customizeText)
     ? options.customizeText
-    : function (): ThemeValue {
+    : function (this: ThemeValue): ThemeValue {
       return this[textField];
     };
   options.customizeHint = _isFunction(options.customizeHint) ? options.customizeHint : noop;
@@ -545,6 +551,8 @@ export let Legend = class Legend extends LayoutElement {
 
   declare _legendGroup: ThemeValue;
 
+  declare _options: LegendOptions;
+
   declare _backgroundClass?: string | null;
 
   declare _itemGroupClass?: string;
@@ -626,7 +634,7 @@ export let Legend = class Legend extends LayoutElement {
       dataItem.size = _Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
       dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
       Object.defineProperty(dataItem.marker, 'size', {
-        get() {
+        get(): number {
           return dataItem.size;
         },
         set(value) {
@@ -634,7 +642,7 @@ export let Legend = class Legend extends LayoutElement {
         },
       });
       Object.defineProperty(dataItem.marker, 'opacity', {
-        get() {
+        get(): ThemeValue {
           return dataItem.states.normal.opacity;
         },
         set(value) {
@@ -1173,7 +1181,7 @@ export let Legend = class Legend extends LayoutElement {
   _calculateTotalBox(): LegendBoundingRect {
     const markerBox = this._markersGroup.getBBox();
     const titleBox = this._title.getCorrectedLayoutOptions();
-    const box = this._insideLegendGroup.getBBox();
+    const box: LegendBoundingRect = this._insideLegendGroup.getBBox();
 
     const verticalPadding = this._background ? 2 * this._options.paddingTopBottom : 0;
 
@@ -1371,9 +1379,16 @@ export let Legend = class Legend extends LayoutElement {
   // BaseWidget_layout_implementation
 };
 
+type LegendHost = BaseWidgetInstance & {
+  _items: ThemeValue[];
+  _applyLegendItemStyle: (id: number, state: string) => void;
+  _createLegendItems: () => void;
+  _getLegendData: () => LegendDataItem[];
+};
+
 export const plugin = {
   name: 'legend',
-  init(): void {
+  init(this: LegendHost): void {
     const that = this;
     const group = this._renderer.g()
       .attr({
@@ -1400,18 +1415,18 @@ export const plugin = {
     that._layout.add(that._legend);
   },
   extenders: {
-    _applyTilesAppearance(): void {
+    _applyTilesAppearance(this: LegendHost): void {
       const that = this;
       this._items.forEach((item) => {
         that._applyLegendItemStyle(item.id, item.getState());
       });
     },
-    _buildNodes(): void {
+    _buildNodes(this: LegendHost): void {
       this._createLegendItems();
     },
   },
   members: {
-    _applyLegendItemStyle(id: number, state: string): void {
+    _applyLegendItemStyle(this: LegendHost, id: number, state: string): void {
       const legend = this._legend;
       switch (state) {
         case 'hover':
@@ -1426,18 +1441,18 @@ export const plugin = {
       }
     },
 
-    _createLegendItems(): void {
+    _createLegendItems(this: LegendHost): void {
       if (this._legend.update(this._getLegendData(), this._getOption('legend'), this._themeManager.theme('legend').title)) {
         this._requestChange(['LAYOUT']);
       }
     },
   },
-  dispose(): void {
+  dispose(this: LegendHost): void {
     this._legend.dispose();
   },
   customize(constructor: ThemeValue): void {
     // @ts-expect-error returns the legend item under the point, undefined elsewhere
-    constructor.prototype._proxyData.push(function (x, y) {
+    constructor.prototype._proxyData.push(function (this: LegendHost, x: number, y: number) {
       if (this._legend.coordsIn(x, y)) {
         const item = this._legend.getItemByCoord(x, y);
         if (item) {
@@ -1451,7 +1466,7 @@ export const plugin = {
 
     constructor.addChange({
       code: 'LEGEND',
-      handler(): void {
+      handler(this: LegendHost): void {
         this._createLegendItems();
       },
       isThemeDependent: true,
@@ -1462,12 +1477,12 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports._setLegend = function (value): void {
+exports._setLegend = function (value: typeof Legend): void {
   Legend = value;
 };
 
 const __getMarkerCreator = getMarkerCreator;
-exports._DEBUG_stubMarkerCreator = function (callback): void {
+exports._DEBUG_stubMarkerCreator = function (callback: MarkerCreator): void {
   getMarkerCreator = function (): MarkerCreator {
     return callback;
   };

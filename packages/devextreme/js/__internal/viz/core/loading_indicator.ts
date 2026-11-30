@@ -6,13 +6,14 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Size } from '@ts/viz/core/types';
 
 import type { ThemeValue } from './base_theme_manager';
+import type BaseWidget from './base_widget';
+import type { BaseWidgetInstance } from './base_widget';
 import { patchFontOptions as _patchFontOptions } from './utils';
 
 const STATE_HIDDEN = 0;
@@ -151,9 +152,16 @@ export let LoadingIndicator = class LoadingIndicator {
   }
 };
 
+type LoadingIndicatorHost = BaseWidgetInstance & {
+  _loadingIndicator: InstanceType<typeof LoadingIndicator>;
+  _skipLoadingIndicatorOptions?: boolean;
+  _scheduleLoadingIndicatorHiding: () => void;
+  _fulfillLoadingIndicatorHiding: () => void;
+};
+
 export const plugin = {
   name: 'loading_indicator',
-  init(): void {
+  init(this: LoadingIndicatorHost): void {
     const that = this;
 
     that._loadingIndicator = new LoadingIndicator({
@@ -162,7 +170,7 @@ export const plugin = {
       notify,
     });
     that._scheduleLoadingIndicatorHiding();
-    function notify(state): void {
+    function notify(state: boolean): void {
       // This flag is used to suppress redundant `_optionChanged` notifications caused by the
       // mechanism that synchronizes the `loadingIndicator.show` option and the loading indicator
       // visibility
@@ -174,60 +182,61 @@ export const plugin = {
       }
     }
   },
-  dispose(): void {
+  dispose(this: LoadingIndicatorHost): void {
     this._loadingIndicator.dispose();
+    // @ts-expect-error dispose() drops the reference
     this._loadingIndicator = null;
   },
   members: {
-    _scheduleLoadingIndicatorHiding(): void {
+    _scheduleLoadingIndicatorHiding(this: LoadingIndicatorHost): void {
       this._loadingIndicator.scheduleHiding();
     },
-    _fulfillLoadingIndicatorHiding(): void {
+    _fulfillLoadingIndicatorHiding(this: LoadingIndicatorHost): void {
       this._loadingIndicator.fulfillHiding();
     },
-    showLoadingIndicator(): void {
+    showLoadingIndicator(this: LoadingIndicatorHost): void {
       this._loadingIndicator.show();
     },
-    hideLoadingIndicator(): void {
+    hideLoadingIndicator(this: LoadingIndicatorHost): void {
       this._loadingIndicator.hide();
     },
-    _onBeginUpdate(): void {
+    _onBeginUpdate(this: LoadingIndicatorHost): void {
       if (!this._optionChangedLocker) {
         this._scheduleLoadingIndicatorHiding();
       }
     },
   },
   extenders: {
-    _dataSourceLoadingChangedHandler(isLoading): void {
+    _dataSourceLoadingChangedHandler(this: LoadingIndicatorHost, isLoading: boolean): void {
       if (isLoading && (this._options.silent('loadingIndicator') || {}).enabled) {
         this._loadingIndicator.show();
       }
     },
 
-    _setContentSize(): void {
+    _setContentSize(this: LoadingIndicatorHost): void {
       this._loadingIndicator.setSize(this._canvas);
     },
-    endUpdate(): void {
+    endUpdate(this: LoadingIndicatorHost): void {
       if (this._initialized && this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
       }
     },
   },
-  customize(constructor): void {
-    const proto = constructor.prototype;
+  customize(constructor: typeof BaseWidget): void {
+    const proto: ThemeValue = constructor.prototype;
 
     // Of course this looks dirty - but cleaning it is another task. For now it has been just
     // extracted from BaseWidget with minimal changes.
     if (proto._dataSourceChangedHandler) {
       const { _dataSourceChangedHandler } = proto;
-      proto._dataSourceChangedHandler = function (): void {
+      proto._dataSourceChangedHandler = function (this: LoadingIndicatorHost): void {
         this._scheduleLoadingIndicatorHiding();
         _dataSourceChangedHandler.apply(this, arguments);
       };
     }
     constructor.addChange({
       code: 'LOADING_INDICATOR',
-      handler() {
+      handler(this: LoadingIndicatorHost) {
         if (!this._skipLoadingIndicatorOptions) {
           this._loadingIndicator.setOptions(this._getOption('loadingIndicator'));
         }
@@ -239,7 +248,7 @@ export const plugin = {
     });
     proto._eventsMap.onLoadingIndicatorReady = { name: 'loadingIndicatorReady' };
     const { _drawn } = proto;
-    proto._drawn = function (): void {
+    proto._drawn = function (this: LoadingIndicatorHost): void {
       _drawn.apply(this, arguments);
       if (this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
@@ -250,7 +259,7 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_LoadingIndicator = function (value): void {
+exports.DEBUG_set_LoadingIndicator = function (value: typeof LoadingIndicator): void {
   LoadingIndicator = value;
 };
 /// #ENDDEBUG

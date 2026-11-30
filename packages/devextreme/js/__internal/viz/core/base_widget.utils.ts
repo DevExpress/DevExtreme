@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-implied-eval */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
@@ -8,31 +7,53 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { version } from '@js/core/version';
 import { resizeObserverSingleton } from '@ts/core/resize_observer';
 import { each } from '@ts/core/utils/iterator';
 import { resizeCallbacks as _windowResizeCallbacks } from '@ts/core/utils/resize_callbacks';
 import { format as _stringFormat } from '@ts/core/utils/string';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import warnings from '@ts/viz/core/errors_warnings';
 import { normalizeEnum } from '@ts/viz/core/utils';
 
 const { ERROR_MESSAGES } = warnings;
 
-export function createEventTrigger(eventsMap, callbackGetter) {
-  let triggers = {};
+interface EventInfo {
+  name: string;
+  newName?: string;
+  actionSettings?: ThemeValue;
+}
+
+export type EventsMap = Record<string, EventInfo>;
+
+type EventCallback = (arg: ThemeValue) => void;
+
+export interface EventTrigger {
+  (name: string, arg?: ThemeValue, complete?: () => void): void;
+  change: (name: string) => boolean;
+  applyChanges: () => void;
+  dispose: () => void;
+}
+
+export type IncidentOccurred = (id: string, args?: ThemeValue[]) => void;
+
+type ResizeSubscription = (handler: () => void) => void;
+
+export function createEventTrigger(
+  eventsMap: EventsMap,
+  callbackGetter: (name: string, actionSettings: ThemeValue) => EventCallback,
+): EventTrigger {
+  let triggers: Record<string, EventCallback> = {};
 
   each(eventsMap, (name, info) => {
     if (info.name) {
       createEvent(name);
     }
   });
-  let changes;
-  triggerEvent.change = function (name): boolean {
+  let changes: EventsMap | null | undefined;
+  triggerEvent.change = function (name: string): boolean {
     const eventInfo = eventsMap[name];
     if (eventInfo) {
       (changes = changes || {})[name] = eventInfo;
@@ -54,24 +75,27 @@ export function createEventTrigger(eventsMap, callbackGetter) {
 
   return triggerEvent;
 
-  function createEvent(name): void {
+  function createEvent(name: string): void {
     const eventInfo = eventsMap[name];
 
     triggers[eventInfo.name] = callbackGetter(name, eventInfo.actionSettings);
   }
 
-  function triggerEvent(name, arg, complete): void {
+  function triggerEvent(name: string, arg?: ThemeValue, complete?: () => void): void {
     triggers[name](arg);
     complete?.();
   }
 }
 
-export let createIncidentOccurred = function (widgetName, eventTrigger) {
-  return function incidentOccurred(id, args): void {
+export let createIncidentOccurred = function (
+  widgetName: string,
+  eventTrigger: EventTrigger,
+): IncidentOccurred {
+  return function incidentOccurred(id: string, args?: ThemeValue[]): void {
     eventTrigger('incidentOccurred', {
       target: {
         id,
-        type: id[0] === 'E' ? 'error' : 'warning',
+        type: id.startsWith('E') ? 'error' : 'warning',
         args,
         // @ts-expect-error
         text: _stringFormat.apply(null, [ERROR_MESSAGES[id]].concat(args || [])),
@@ -82,7 +106,9 @@ export let createIncidentOccurred = function (widgetName, eventTrigger) {
   };
 };
 
-function getResizeManager(resizeCallback) {
+function getResizeManager(
+  resizeCallback: () => void,
+): (observe: ResizeSubscription, unsubscribe: ResizeSubscription) => () => void {
   return (observe, unsubscribe): () => void => {
     const { handler, dispose } = createDeferredHandler(resizeCallback, unsubscribe);
 
@@ -92,10 +118,10 @@ function getResizeManager(resizeCallback) {
 }
 
 function createDeferredHandler(
-  callback,
-  unsubscribe,
+  callback: () => void,
+  unsubscribe: ResizeSubscription,
 ): { handler: () => void; dispose: () => void } {
-  let timeout;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
 
   const handler = function (): void {
     clearTimeout(timeout);
@@ -111,8 +137,12 @@ function createDeferredHandler(
   };
 }
 
-export function createResizeHandler(contentElement, redrawOnResize, resize) {
-  let disposeHandler;
+export function createResizeHandler(
+  contentElement: Element,
+  redrawOnResize: boolean | string | undefined,
+  resize: () => void,
+): (() => void) | undefined {
+  let disposeHandler: (() => void) | undefined;
   const resizeManager = getResizeManager(resize);
 
   if (normalizeEnum(redrawOnResize) === 'windowonly') {
@@ -134,7 +164,7 @@ export { createEventTrigger as DEBUG_createEventTrigger };
 
 export const DEBUG_createIncidentOccurred = createIncidentOccurred;
 
-exports.DEBUG_stub_createIncidentOccurred = function (stub): void {
+exports.DEBUG_stub_createIncidentOccurred = function (stub: typeof createIncidentOccurred): void {
   createIncidentOccurred = stub;
 };
 

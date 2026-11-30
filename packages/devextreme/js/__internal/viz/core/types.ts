@@ -6,6 +6,10 @@ export interface Coords {
 export interface Size {
   width: number;
   height: number;
+  originalTop?: number;
+  originalBottom?: number;
+  originalLeft?: number;
+  originalRight?: number;
 }
 
 export interface BBox {
@@ -13,6 +17,7 @@ export interface BBox {
   y: number;
   width: number;
   height: number;
+  isEmpty?: boolean;
 }
 
 export interface Bounds {
@@ -29,4 +34,8 @@ export interface Canvas {
   bottom: number;
   width: number;
   height: number;
+  originalTop?: number;
+  originalBottom?: number;
+  originalLeft?: number;
+  originalRight?: number;
 }
