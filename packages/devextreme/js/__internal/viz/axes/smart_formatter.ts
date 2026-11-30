@@ -1,4 +1,3 @@
-/* eslint-disable no-else-return */
 /* eslint-disable max-depth */
 /* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -82,14 +81,13 @@ function getDatesDifferences(prevDate, curDate, nextDate?, tickIntervalFormat?):
       patchFirstTickDiff(nextDifferences, tickFormatIndex);
     }
     return nextDifferences;
-  } else {
-    const prevDifferences = dateUtils.getDatesDifferences(prevDate, curDate);
-    const patched = patchTickDiff(prevDifferences, tickFormatIndex);
-    if (!patched && prevDifferences.count === 1) {
-      setDateUnitInterval(prevDifferences, tickFormatIndex);
-    }
-    return prevDifferences;
   }
+  const prevDifferences = dateUtils.getDatesDifferences(prevDate, curDate);
+  const patched = patchTickDiff(prevDifferences, tickFormatIndex);
+  if (!patched && prevDifferences.count === 1) {
+    setDateUnitInterval(prevDifferences, tickFormatIndex);
+  }
+  return prevDifferences;
 }
 
 function resetDateUnitInterval(differences, intervalIndex): void {
