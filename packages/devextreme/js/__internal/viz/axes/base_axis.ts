@@ -3288,7 +3288,7 @@ export let Axis = class Axis {
     this._options._customVisualRange = {};
   }
 
-  getTemplatesGroups(): ThemeValue[] {
+  getTemplatesGroups(): SvgElementInstance[] {
     const ticks = this._majorTicks;
     if (ticks) {
       return this._majorTicks
@@ -3668,7 +3668,7 @@ export let Axis = class Axis {
           }
         }
         step = notRecastStep ? step : this._getStep(boxes, angle);
-        func = function (tick: ThemeValue): void {
+        func = function (tick: Tick): void {
           const contentContainer = tick.getContentContainer();
           if (!contentContainer) {
             return;
@@ -3682,7 +3682,7 @@ export let Axis = class Axis {
       case 'stagger':
         labelHeight = this._getMaxLabelHeight(boxes, behavior.staggeringSpacing);
 
-        func = function (tick: ThemeValue, index: number): void {
+        func = function (tick: Tick, index: number): void {
           if ((index / (step - 1)) % 2 !== 0) {
             tick.labelOffset = labelHeight;
           }
@@ -3762,7 +3762,7 @@ export let Axis = class Axis {
 
   _getScaleBreaks(
     axisOptions: AxisOptions,
-    viewport: ThemeValue,
+    viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
     series: ThemeValue[],
     isArgumentAxis?: boolean,
   ): AxisBreak[];
@@ -3771,7 +3771,7 @@ export let Axis = class Axis {
 
   _filterBreaks(
     breaks: AxisBreak[],
-    viewport: ThemeValue,
+    viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
     breakStyle: AxisOptions['breakStyle'],
   ): AxisBreak[];
 
