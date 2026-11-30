@@ -17,7 +17,6 @@ $(() => {
       messages,
       model: deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
     };
 
     params.response_format = {
