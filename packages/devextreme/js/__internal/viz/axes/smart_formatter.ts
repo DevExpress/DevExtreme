@@ -1,5 +1,4 @@
 /* eslint-disable no-else-return */
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable max-depth */
 /* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -37,6 +36,7 @@ const dateUnitIntervals = ['millisecond', 'second', 'minute', 'hour', 'day', 'mo
 const INTERVALS_MAP = {
   week: 'day',
   quarter: 'month',
+  // eslint-disable-next-line spellcheck/spell-checker
   shorttime: 'hour',
   longtime: 'second',
 };
