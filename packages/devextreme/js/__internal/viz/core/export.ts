@@ -14,6 +14,7 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import {
   export as _export, image as imageExporter, pdf as pdfExporter, svg as svgExporter,
 } from '@js/exporter';
+import type { BaseWidgetExport } from '@js/viz/core/base_widget';
 import type {
   exportFromMarkup as publicExportFromMarkup,
   exportWidgets as publicExportWidgets,
@@ -136,8 +137,8 @@ interface ExportOptions {
   backgroundColor: ThemeValue;
   width: number;
   height: number;
-  margin: ThemeValue;
-  svgToCanvas: ThemeValue;
+  margin?: number;
+  svgToCanvas: BaseWidgetExport['svgToCanvas'];
   exportingAction: ThemeValue;
   exportedAction: ThemeValue;
   fileSavingAction: ThemeValue;
@@ -909,8 +910,8 @@ export let ExportMenu = class ExportMenu {
 
 // BaseWidget.js
 function getExportOptions(
-  widget: ThemeValue,
-  exportOptions: ThemeValue,
+  widget: BaseWidgetInstance,
+  exportOptions: BaseWidgetExport & { format?: string; backgroundColor: string },
   fileName?: string,
   format?: string,
 ): ExportOptions {
