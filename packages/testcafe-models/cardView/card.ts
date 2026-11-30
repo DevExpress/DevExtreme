@@ -4,8 +4,6 @@ export const CLASS = {
     field: 'dx-cardview-field',
     fieldCaption: 'dx-cardview-field-caption',
     toolbarItem: 'dx-toolbar-item',
-    selectCheckbox: 'dx-cardview-select-checkbox',
-    checkbox: 'dx-checkbox',
 }
 
 export default class Card {
@@ -13,10 +11,6 @@ export default class Card {
 
     constructor(selector: Selector) {
       this.element = selector;
-    }
-
-    getSelectCheckbox(): Selector {
-        return this.element.find(`.${CLASS.selectCheckbox} .${CLASS.checkbox}`);
     }
 
     getFieldCaptionCell(fieldCaption: String): Selector {
