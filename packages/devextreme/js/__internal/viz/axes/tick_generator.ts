@@ -8,15 +8,16 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
+import type { TimeInterval } from '@js/common/charts';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { adjust, sign } from '@ts/core/utils/math';
 import { isDefined, isString } from '@ts/core/utils/type';
+import type { AxisBreak, VisibleAxisBreak } from '@ts/viz/axes/xy_axes';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import {
   getCategoriesInfo,
   getLog as mathLog,
@@ -24,6 +25,163 @@ import {
   raiseTo as mathRaise,
   raiseToExt,
 } from '@ts/viz/core/utils';
+
+type TickBreak = AxisBreak & Partial<Pick<VisibleAxisBreak, 'cumulativeWidth'>>;
+
+interface TickGeneratorOptions {
+  axisType?: string;
+  dataType?: string;
+  logBase?: number;
+  allowNegatives?: boolean;
+  linearThreshold?: number;
+  axisDivisionFactor: number;
+  minorAxisDivisionFactor: number;
+  numberMultipliers?: number[];
+  calculateMinors?: boolean;
+  allowDecimals?: boolean;
+  endOnTick?: boolean;
+  incidentOccurred: IncidentOccurred;
+  firstDayOfWeek?: number;
+  skipTickGeneration?: boolean;
+  skipCalculationLimits?: boolean;
+  generateExtraTick?: boolean;
+  minTickInterval?: ThemeValue;
+  rangeIsEmpty?: boolean;
+}
+
+interface TickData {
+  min: ThemeValue;
+  max: ThemeValue;
+  categories?: ThemeValue[];
+  isSpacedMargin?: boolean;
+}
+
+interface BusinessViewInfo {
+  screenDelta: number;
+  businessDelta: number;
+  axisDivisionFactor: number;
+  isSpacedMargin?: boolean;
+  interval: ThemeValue;
+}
+
+interface CustomTicks {
+  majors?: ThemeValue[];
+  minors?: ThemeValue[];
+}
+
+interface TicksResult {
+  ticks: ThemeValue[];
+  tickInterval: ThemeValue;
+  minorTicks?: ThemeValue[];
+  minorTickInterval?: ThemeValue;
+  breaks?: TickBreak[];
+}
+
+interface MinorTicksState {
+  prevTick: ThemeValue;
+  minors: ThemeValue[];
+}
+
+interface GeneratedTicks extends TicksResult {
+  minorTicks: ThemeValue[];
+}
+
+type Converter = (value: ThemeValue) => ThemeValue;
+
+type Rounding = (value: ThemeValue, interval: ThemeValue) => ThemeValue;
+
+type MinValueCorrector = (
+  value: ThemeValue,
+  interval: ThemeValue,
+  businessViewInfo?: ThemeValue,
+  forceEndOnTick?: boolean,
+) => ThemeValue;
+
+type EndOnTickResolver = (
+  curValue: ThemeValue,
+  tickValue: ThemeValue,
+  interval: ThemeValue,
+  businessViewInfo: BusinessViewInfo,
+) => boolean;
+
+type IntervalAdder = (value: ThemeValue, interval: ThemeValue, isNegative?: boolean) => ThemeValue;
+
+type IntervalAdjuster = (
+  interval: ThemeValue,
+  multipliers?: ThemeValue,
+  onlyIntegers?: ThemeValue,
+  gapSize?: ThemeValue,
+) => ThemeValue;
+
+type TickIntervalCalculator = (
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  forceTickInterval: boolean | undefined,
+  axisDivisionFactor: number,
+  multipliers?: ThemeValue,
+  allowDecimals?: boolean,
+  addTickCount?: number,
+  gapSize?: ThemeValue,
+  minTickInterval?: ThemeValue,
+) => ThemeValue;
+
+type MinorTickIntervalCalculator = (
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  axisDivisionFactor: number,
+) => ThemeValue;
+
+type MinorTickIntervalUpdater = (
+  minorTickInterval: ThemeValue,
+  tick: ThemeValue,
+  prevTick: ThemeValue,
+  factor: number,
+) => ThemeValue;
+
+type BusinessDeltaGetter = (data: TickData, breaks?: TickBreak[]) => number;
+
+type CustomTicksIntervalGetter = (ticks?: ThemeValue[]) => ThemeValue;
+
+type TicksCalculator = (
+  data: TickData,
+  tickInterval: ThemeValue,
+  endOnTick: boolean | undefined,
+  gaps: TickBreak[],
+  breaks: TickBreak[],
+  businessDelta: number,
+  screenDelta: number,
+  axisDivisionFactor: number,
+  generateExtraTick?: boolean,
+) => ThemeValue[];
+
+type MinorTicksCalculator = (
+  min: ThemeValue,
+  max: ThemeValue,
+  majorTicks: ThemeValue[],
+  minorTickInterval: ThemeValue,
+  tickInterval: ThemeValue,
+  breaks: TickBreak[],
+  maxCount?: number,
+) => ThemeValue[];
+
+type ScaleBreaksProcessor = (
+  breaks: TickBreak[],
+  ticks: ThemeValue[],
+  tickInterval: ThemeValue,
+) => TickBreak[];
+
+type TicksGeneratorFunction = (
+  data: TickData,
+  screenDelta: number,
+  tickInterval?: ThemeValue,
+  forceTickInterval?: boolean,
+  customTicks?: CustomTicks,
+  minorTickInterval?: ThemeValue,
+  minorTickCount?: number,
+  breaks?: TickBreak[],
+) => TicksResult;
 
 const { convertDateUnitToMilliseconds, dateToMilliseconds } = dateUtils;
 const math = Math;
@@ -59,7 +217,7 @@ const VISIBILITY_DELIMITER = 3;
 
 const MINUTE = 60 * 1000;
 
-function dummyGenerator(options) {
+function dummyGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
   return function (
     data,
     screenDelta,
@@ -72,15 +230,21 @@ function dummyGenerator(options) {
 
     return {
       ticks:
-        interval > 0 ? Array.apply(null, new Array(count + 1)).map((_, i) => interval * i) : [],
+        interval > 0
+          ? Array.apply(null, new Array(count + 1)).map((_, i: number) => interval * i)
+          : [],
       tickInterval: interval,
     };
   };
 }
 
-function discreteGenerator(options) {
-  return function (data, screenDelta, tickInterval, forceTickInterval) {
-    const { categories } = getCategoriesInfo(data.categories, data.min, data.max);
+function discreteGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
+  return function (data, screenDelta, tickInterval, forceTickInterval): TicksResult {
+    const { categories } = getCategoriesInfo(
+      data.categories as ThemeValue[],
+      data.min,
+      data.max,
+    );
 
     return {
       ticks: categories,
@@ -89,31 +253,50 @@ function discreteGenerator(options) {
   };
 }
 
-const getValue = (value) => value;
-const getLogValue = (base, allowNegatives, linearThreshold) => (value): number => getLog(
+const getValue = <T>(value: T): T => value;
+const getLogValue = (
+  base: number,
+  allowNegatives?: boolean,
+  linearThreshold?: number,
+) => (value: number): number => getLog(
   value,
   base,
   allowNegatives,
   linearThreshold,
 );
-const raiseTo = (base, allowNegatives, linearThreshold) => (value): number => raiseToExt(
+const raiseTo = (
+  base: number,
+  allowNegatives?: boolean,
+  linearThreshold?: number,
+) => (value: number): number => raiseToExt(
   value,
   base,
   allowNegatives,
   linearThreshold,
 );
-const mathRaiseTo = (base) => (value): number => mathRaise(value, base);
-const logAbsValue = (base) => (value): number => (value === 0 ? 0 : mathLog(mathAbs(value), base));
+const mathRaiseTo = (base: number) => (value: number): number => mathRaise(value, base);
+const logAbsValue = (base: number) => (
+  value: number,
+): number => (value === 0 ? 0 : mathLog(mathAbs(value), base));
 
-const correctValueByInterval = (post, round, getValue) => (value, interval): number => adjust(
+const correctValueByInterval = (
+  post: Converter,
+  round: (x: number) => number,
+  getValue: Converter,
+) => (value: ThemeValue, interval: number): number => adjust(
   post(round(adjust(getValue(value) / interval)) * interval),
 );
 
-function correctMinValueByEndOnTick(floorFunc, ceilFunc, resolveEndOnTick, endOnTick) {
+function correctMinValueByEndOnTick(
+  floorFunc: Rounding,
+  ceilFunc: Rounding,
+  resolveEndOnTick: EndOnTickResolver,
+  endOnTick?: boolean,
+): MinValueCorrector {
   if (isDefined(endOnTick)) {
     return endOnTick ? floorFunc : ceilFunc;
   }
-  return function (value, interval, businessViewInfo, forceEndOnTick) {
+  return function (value, interval, businessViewInfo, forceEndOnTick): ThemeValue {
     const floorTickValue = floorFunc(value, interval);
 
     if (
@@ -128,7 +311,12 @@ function correctMinValueByEndOnTick(floorFunc, ceilFunc, resolveEndOnTick, endOn
   };
 }
 
-function resolveEndOnTick(curValue, tickValue, interval, businessViewInfo): boolean {
+function resolveEndOnTick(
+  curValue: number,
+  tickValue: number,
+  interval: number,
+  businessViewInfo: BusinessViewInfo,
+): boolean {
   const prevTickDataDiff = interval - mathAbs(tickValue - curValue);
   const intervalCount = math.max(mathCeil(businessViewInfo.businessDelta / interval), 2);
   const businessRatio = businessViewInfo.screenDelta / (intervalCount * interval);
@@ -145,7 +333,7 @@ function resolveEndOnTick(curValue, tickValue, interval, businessViewInfo): bool
   );
 }
 
-function resolveEndOnTickLog(base) {
+function resolveEndOnTickLog(base: number): EndOnTickResolver {
   return function (curValue, tickValue, interval, businessViewInfo): boolean {
     return resolveEndOnTick(
       getLog(curValue, base),
@@ -156,7 +344,12 @@ function resolveEndOnTickLog(base) {
   };
 }
 
-function resolveEndOnTickDate(curValue, tickValue, interval, businessViewInfo): boolean {
+function resolveEndOnTickDate(
+  curValue: Date,
+  tickValue: Date,
+  interval: ThemeValue,
+  businessViewInfo: BusinessViewInfo,
+): boolean {
   return resolveEndOnTick(
     curValue.valueOf(),
     tickValue.valueOf(),
@@ -165,7 +358,7 @@ function resolveEndOnTickDate(curValue, tickValue, interval, businessViewInfo): 
   );
 }
 
-function getBusinessDelta(data, breaks): number {
+function getBusinessDelta(data: TickData, breaks?: TickBreak[]): number {
   let spacing = 0;
   if (breaks) {
     spacing = breaks.reduce((prev, item) => prev + (item.to - item.from), 0);
@@ -173,7 +366,11 @@ function getBusinessDelta(data, breaks): number {
   return mathAbs(data.max - data.min - spacing);
 }
 
-function getBusinessDeltaLog(base, allowNegatives, linearThreshold) {
+function getBusinessDeltaLog(
+  base: number,
+  allowNegatives?: boolean,
+  linearThreshold?: number,
+): BusinessDeltaGetter {
   const getLog = getLogValue(base, allowNegatives, linearThreshold);
   return function (data, breaks): number {
     let spacing = 0;
@@ -185,10 +382,10 @@ function getBusinessDeltaLog(base, allowNegatives, linearThreshold) {
 }
 
 function getIntervalByFactor(
-  businessDelta,
-  screenDelta,
-  axisDivisionFactor,
-  addTickCount?,
+  businessDelta: number,
+  screenDelta: number,
+  axisDivisionFactor: number,
+  addTickCount?: number,
 ): number {
   let count = (screenDelta / axisDivisionFactor) - (addTickCount || 0);
   count = count < 1 ? 1 : count;
@@ -196,22 +393,22 @@ function getIntervalByFactor(
   return businessDelta / count;
 }
 
-function getMultiplierFactor(interval, factorDelta?): number {
+function getMultiplierFactor(interval: number, factorDelta?: number): number {
   return 10 ** (mathFloor(getLog(interval, 10)) + (factorDelta || 0));
 }
 
 function calculateTickInterval(
-  businessDelta,
-  screenDelta,
-  tickInterval,
-  forceTickInterval,
-  axisDivisionFactor,
-  multipliers,
-  allowDecimals,
-  addTickCount,
-  _,
-  minTickInterval,
-) {
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  forceTickInterval: boolean | undefined,
+  axisDivisionFactor: number,
+  multipliers?: number[],
+  allowDecimals?: boolean,
+  addTickCount?: number,
+  _?: ThemeValue,
+  minTickInterval?: ThemeValue,
+): ThemeValue {
   const interval = getIntervalByFactor(
     businessDelta,
     screenDelta,
@@ -241,7 +438,7 @@ function calculateTickInterval(
   return tickInterval;
 }
 
-function adjustInterval(interval, multipliers, onlyIntegers): number {
+function adjustInterval(interval: number, multipliers?: number[], onlyIntegers?: boolean): number {
   const factor = getMultiplierFactor(interval, -1);
   let result = 1;
 
@@ -260,7 +457,12 @@ function adjustInterval(interval, multipliers, onlyIntegers): number {
   return result;
 }
 
-function calculateMinorTickInterval(businessDelta, screenDelta, tickInterval, axisDivisionFactor) {
+function calculateMinorTickInterval(
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  axisDivisionFactor: number,
+): ThemeValue {
   const interval = getIntervalByFactor(businessDelta, screenDelta, axisDivisionFactor);
 
   return tickInterval || MINOR_DELIMITERS.reduce((r, d) => {
@@ -269,7 +471,7 @@ function calculateMinorTickInterval(businessDelta, screenDelta, tickInterval, ax
   }, 0);
 }
 
-function getCalculateTickIntervalLog(skipCalculationLimits) {
+function getCalculateTickIntervalLog(skipCalculationLimits?: boolean): TickIntervalCalculator {
   return function (
     businessDelta,
     screenDelta,
@@ -281,7 +483,7 @@ function getCalculateTickIntervalLog(skipCalculationLimits) {
     _,
     __,
     minTickInterval,
-  ) {
+  ): ThemeValue {
     const interval = getIntervalByFactor(businessDelta, screenDelta, axisDivisionFactor);
     let result = 0;
     const adjustInterval = getAdjustIntervalLog(skipCalculationLimits);
@@ -307,8 +509,10 @@ function getCalculateTickIntervalLog(skipCalculationLimits) {
   };
 }
 
-function getAdjustIntervalLog(skipCalculationLimits) {
-  return function (interval, multipliers) {
+function getAdjustIntervalLog(
+  skipCalculationLimits?: boolean,
+): (interval: number, multipliers?: number[]) => number {
+  return function (interval, multipliers): number {
     let factor = getMultiplierFactor(interval);
 
     multipliers = multipliers || LOGARITHMIC_MULTIPLIERS;
@@ -322,16 +526,16 @@ function getAdjustIntervalLog(skipCalculationLimits) {
   };
 }
 
-function getDataTimeMultipliers(gapSize): typeof DATETIME_MULTIPLIERS {
+function getDataTimeMultipliers(gapSize?: number): typeof DATETIME_MULTIPLIERS {
   if (gapSize && gapSize > 2) {
     return DATETIME_MULTIPLIERS_WITH_BIG_WEEKEND;
   }
   return DATETIME_MULTIPLIERS;
 }
 
-function numbersReducer(interval, key) {
-  return function (r, m) {
-    if (!r && interval <= convertDateUnitToMilliseconds(key, m)) {
+function numbersReducer(interval: number, key: string): (r: ThemeValue, m: number) => ThemeValue {
+  return function (r, m): ThemeValue {
+    if (!r && interval <= convertDateUnitToMilliseconds(key as TimeInterval, m)) {
       r = {};
       r[`${key}s`] = m;
     }
@@ -339,8 +543,8 @@ function numbersReducer(interval, key) {
   };
 }
 
-function yearsReducer(interval, factor) {
-  return function (r, m) {
+function yearsReducer(interval: number, factor: number): (r: ThemeValue, m: number) => ThemeValue {
+  return function (r, m): ThemeValue {
     const years = factor * m;
     if (!r && interval <= convertDateUnitToMilliseconds('year', years) && years !== 2.5) {
       r = { years };
@@ -350,17 +554,17 @@ function yearsReducer(interval, factor) {
 }
 
 function calculateTickIntervalDateTime(
-  businessDelta,
-  screenDelta,
-  tickInterval,
-  forceTickInterval,
-  axisDivisionFactor,
-  multipliers,
-  allowDecimals?,
-  addTickCount?,
-  gapSize?,
-  minTickInterval?,
-) {
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  forceTickInterval: boolean | undefined,
+  axisDivisionFactor: number,
+  multipliers?: ThemeValue,
+  allowDecimals?: boolean,
+  addTickCount?: number,
+  gapSize?: number,
+  minTickInterval?: ThemeValue,
+): ThemeValue {
   if (!forceTickInterval || !tickInterval) {
     const result = adjustIntervalDateTime(
       getIntervalByFactor(businessDelta, screenDelta, axisDivisionFactor),
@@ -387,7 +591,12 @@ function calculateTickIntervalDateTime(
   return tickInterval;
 }
 
-function adjustIntervalDateTime(interval, multipliers?, _?, gapSize?) {
+function adjustIntervalDateTime(
+  interval: number,
+  multipliers?: ThemeValue,
+  _?: ThemeValue,
+  gapSize?: number,
+): ThemeValue {
   let result;
 
   multipliers = multipliers || getDataTimeMultipliers(gapSize);
@@ -410,11 +619,11 @@ function adjustIntervalDateTime(interval, multipliers?, _?, gapSize?) {
 }
 
 function calculateMinorTickIntervalDateTime(
-  businessDelta,
-  screenDelta,
-  tickInterval,
-  axisDivisionFactor,
-) {
+  businessDelta: number,
+  screenDelta: number,
+  tickInterval: ThemeValue,
+  axisDivisionFactor: number,
+): ThemeValue {
   return calculateTickIntervalDateTime(
     businessDelta,
     screenDelta,
@@ -425,30 +634,39 @@ function calculateMinorTickIntervalDateTime(
   );
 }
 
-function getTickIntervalByCustomTicks(getValue, postProcess) {
-  return (ticks) => (ticks
+function getTickIntervalByCustomTicks(
+  getValue: Converter,
+  postProcess: Converter,
+): CustomTicksIntervalGetter {
+  return (ticks): ThemeValue => (ticks
     ? postProcess(mathAbs(adjust(getValue(ticks[1]) - getValue(ticks[0])))) || undefined
     : undefined);
 }
 
-function addInterval(value: Date, interval, isNegative): Date;
-function addInterval(value: number, interval, isNegative): number;
-function addInterval(value, interval, isNegative): Date | number {
+function addInterval(value: Date, interval: ThemeValue, isNegative?: boolean): Date;
+function addInterval(value: number, interval: ThemeValue, isNegative?: boolean): number;
+function addInterval(value: ThemeValue, interval: ThemeValue, isNegative?: boolean): Date | number {
   return dateUtils.addInterval(value, interval, isNegative);
 }
 
-function addIntervalLog(log, raise) {
-  return (value, interval, isNegative) => raise(addInterval(log(value), interval, isNegative));
+function addIntervalLog(log: Converter, raise: Converter): IntervalAdder {
+  return (value, interval, isNegative): ThemeValue => raise(
+    addInterval(log(value), interval, isNegative),
+  );
 }
 
-function addIntervalDate(value, interval, isNegative?): Date {
+function addIntervalDate(value: Date, interval: ThemeValue, isNegative?: boolean): Date {
   return addInterval(value, interval, isNegative);
 }
 
-function addIntervalWithBreaks(addInterval, breaks, correctValue) {
+function addIntervalWithBreaks(
+  addInterval: IntervalAdder,
+  breaks: TickBreak[],
+  correctValue: MinValueCorrector,
+): IntervalAdder {
   breaks = breaks.filter((b) => !b.gapSize);
 
-  return function (value, interval, isNegative) {
+  return function (value, interval, isNegative): ThemeValue {
     let breakSize;
 
     value = addInterval(value, interval, isNegative);
@@ -465,7 +683,12 @@ function addIntervalWithBreaks(addInterval, breaks, correctValue) {
   };
 }
 
-function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEndOnTick) {
+function calculateTicks(
+  addInterval: IntervalAdder,
+  correctMinValue: MinValueCorrector,
+  adjustInterval: IntervalAdjuster,
+  resolveEndOnTick: EndOnTickResolver,
+): TicksCalculator {
   return function (
     data,
     tickInterval,
@@ -476,7 +699,7 @@ function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEnd
     screenDelta,
     axisDivisionFactor,
     generateExtraTick,
-  ) {
+  ): ThemeValue[] {
     const correctTickValue = correctTickValueOnGapSize(addInterval, gaps);
     const { min, max } = data;
     const businessViewInfo = {
@@ -487,7 +710,7 @@ function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEnd
       interval: tickInterval,
     };
     let cur = correctMinValue(min, tickInterval, businessViewInfo);
-    const ticks = [];
+    const ticks: ThemeValue[] = [];
 
     if (breaks?.length) {
       addInterval = addIntervalWithBreaks(addInterval, breaks, correctMinValue);
@@ -504,7 +727,6 @@ function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEnd
 
     let prev;
     while ((cur < max && cur !== prev) || (generateExtraTick && cur <= max)) {
-      // @ts-expect-error
       ticks.push(cur);
       prev = cur;
       cur = correctTickValue(addInterval(cur, tickInterval));
@@ -514,7 +736,6 @@ function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEnd
       || cur - max === 0
       || (!isDefined(endOnTick) && resolveEndOnTick(max, cur, tickInterval, businessViewInfo))
     ) {
-      // @ts-expect-error
       ticks.push(cur);
     }
     return ticks;
@@ -522,17 +743,25 @@ function calculateTicks(addInterval, correctMinValue, adjustInterval, resolveEnd
 }
 
 function calculateMinorTicks(
-  updateTickInterval,
-  addInterval,
-  correctMinValue,
-  correctTickValue,
-  ceil,
-) {
-  return function (min, max, majorTicks, minorTickInterval, tickInterval, breaks, maxCount) {
+  updateTickInterval: MinorTickIntervalUpdater,
+  addInterval: IntervalAdder,
+  correctMinValue: MinValueCorrector,
+  correctTickValue: Rounding,
+  ceil: MinValueCorrector,
+): MinorTicksCalculator {
+  return function (
+    min,
+    max,
+    majorTicks,
+    minorTickInterval,
+    tickInterval,
+    breaks,
+    maxCount,
+  ): ThemeValue[] {
     const factor = tickInterval / minorTickInterval;
     const lastMajor = majorTicks[majorTicks.length - 1];
     const firstMajor = majorTicks[0];
-    let tickBalance = maxCount - 1;
+    let tickBalance = (maxCount as number) - 1;
 
     if (breaks?.length) {
       addInterval = addIntervalWithBreaks(addInterval, breaks, correctMinValue);
@@ -547,18 +776,17 @@ function calculateMinorTicks(
     // min to first tick
     let cur = correctTickValue(correctMinValue(min, tickInterval, min), minorTickInterval);
     minorTickInterval = updateTickInterval(minorTickInterval, firstMajor, cur, factor);
-    let ticks = [];
+    let ticks: ThemeValue[] = [];
 
     while (cur < firstMajor && (!tickBalance || tickBalance > 0)) {
-      // @ts-expect-error
       cur >= min && ticks.push(cur);
       tickBalance -= 1;
       cur = addInterval(cur, minorTickInterval);
     }
 
     // between ticks
-    const middleTicks = majorTicks.reduce((r, tick) => {
-      tickBalance = maxCount - 1;
+    const middleTicks = majorTicks.reduce((r: MinorTicksState, tick) => {
+      tickBalance = (maxCount as number) - 1;
       if (r.prevTick === null) {
         r.prevTick = tick;
         return r;
@@ -584,14 +812,12 @@ function calculateMinorTicks(
     cur = correctTickValue(lastMajor, minorTickInterval);
     let prev;
     while (cur < max && cur !== prev) {
-      // @ts-expect-error
       ticks.push(cur);
       prev = cur;
       cur = addInterval(cur, minorTickInterval);
     }
 
     if ((lastMajor - max) !== 0 && (cur - max === 0)) {
-      // @ts-expect-error
       ticks.push(cur);
     }
 
@@ -599,16 +825,15 @@ function calculateMinorTicks(
   };
 }
 
-function filterTicks(ticks, breaks) {
+function filterTicks(ticks: ThemeValue[], breaks: TickBreak[]): ThemeValue[] {
   if (breaks.length) {
-    const result = breaks.reduce((result, b) => {
-      const tmpTicks = [];
+    const result = breaks.reduce((result: [ThemeValue[], number], b): [ThemeValue[], number] => {
+      const tmpTicks: ThemeValue[] = [];
       let i = result[1];
       for (; i < ticks.length; i += 1) {
         const tickValue = ticks[i];
 
         if (tickValue < b.from) {
-          // @ts-expect-error
           tmpTicks.push(tickValue);
         }
         if (tickValue >= b.to) {
@@ -623,8 +848,8 @@ function filterTicks(ticks, breaks) {
   return ticks;
 }
 
-function correctTickValueOnGapSize(addInterval, breaks) {
-  return function (value) {
+function correctTickValueOnGapSize(addInterval: IntervalAdder, breaks: TickBreak[]): Converter {
+  return function (value): ThemeValue {
     let gapSize;
 
     if (!breaks.every((item) => {
@@ -641,18 +866,18 @@ function correctTickValueOnGapSize(addInterval, breaks) {
 }
 
 function generator(
-  options,
-  getBusinessDelta,
-  calculateTickInterval,
-  calculateMinorTickInterval,
-  getMajorTickIntervalByCustomTicks,
-  getMinorTickIntervalByCustomTicks,
-  convertTickInterval,
-  calculateTicks,
-  calculateMinorTicks,
-  processScaleBreaks,
-) {
-  function processCustomTicks(customTicks) {
+  options: TickGeneratorOptions,
+  getBusinessDelta: BusinessDeltaGetter,
+  calculateTickInterval: TickIntervalCalculator,
+  calculateMinorTickInterval: MinorTickIntervalCalculator,
+  getMajorTickIntervalByCustomTicks: CustomTicksIntervalGetter,
+  getMinorTickIntervalByCustomTicks: CustomTicksIntervalGetter,
+  convertTickInterval: Converter,
+  calculateTicks: TicksCalculator,
+  calculateMinorTicks: MinorTicksCalculator,
+  processScaleBreaks: ScaleBreaksProcessor,
+): TicksGeneratorFunction {
+  function processCustomTicks(customTicks: CustomTicks): GeneratedTicks {
     return {
       tickInterval: getMajorTickIntervalByCustomTicks(customTicks.majors),
       ticks: customTicks.majors || [],
@@ -661,7 +886,11 @@ function generator(
     };
   }
 
-  function correctUserTickInterval(tickInterval, businessDelta, limit) {
+  function correctUserTickInterval(
+    tickInterval: ThemeValue,
+    businessDelta: number,
+    limit: number,
+  ): ThemeValue {
     if (tickInterval && businessDelta / convertTickInterval(tickInterval) >= limit + 1) {
       options.incidentOccurred('W2003');
       tickInterval = undefined;
@@ -670,22 +899,22 @@ function generator(
   }
 
   function generateMajorTicks(
-    ticks,
-    data,
-    businessDelta,
-    screenDelta,
-    tickInterval,
-    forceTickInterval,
-    customTicks,
-    breaks,
-  ) {
+    ticks: GeneratedTicks,
+    data: TickData,
+    businessDelta: number,
+    screenDelta: number,
+    tickInterval: ThemeValue,
+    forceTickInterval: boolean | undefined,
+    customTicks: CustomTicks,
+    breaks: TickBreak[],
+  ): GeneratedTicks {
     if (customTicks.majors) {
       ticks.breaks = breaks;
       return ticks;
     }
 
     const gaps = breaks.filter((b) => b.gapSize);
-    let majorTicks;
+    let majorTicks: ThemeValue[];
 
     tickInterval = options.skipCalculationLimits
       ? tickInterval
@@ -729,14 +958,14 @@ function generator(
   }
 
   function generateMinorTicks(
-    ticks,
-    data,
-    businessDelta,
-    screenDelta,
-    minorTickInterval,
-    minorTickCount,
-    customTicks,
-  ) {
+    ticks: GeneratedTicks,
+    data: TickData,
+    businessDelta: number,
+    screenDelta: number,
+    minorTickInterval: ThemeValue,
+    minorTickCount: number | undefined,
+    customTicks: CustomTicks,
+  ): GeneratedTicks {
     if (!options.calculateMinors) {
       return ticks;
     }
@@ -746,7 +975,7 @@ function generator(
 
     const minorBusinessDelta = convertTickInterval(ticks.tickInterval);
     const minorScreenDelta = (screenDelta * minorBusinessDelta) / businessDelta;
-    const { breaks } = ticks;
+    const { breaks } = ticks as { breaks: TickBreak[] };
 
     if (!minorTickInterval && minorTickCount) {
       minorTickInterval = getMinorTickIntervalByCustomTicks([
@@ -797,7 +1026,7 @@ function generator(
     minorTickInterval,
     minorTickCount,
     breaks,
-  ) {
+  ): TicksResult {
     customTicks = customTicks || {};
 
     const businessDelta = getBusinessDelta(data, breaks);
@@ -835,7 +1064,12 @@ function generator(
   };
 }
 
-function getBaseTick(breakValue, [tick, insideTick], interval, getValue) {
+function getBaseTick(
+  breakValue: ThemeValue,
+  [tick, insideTick]: ThemeValue[],
+  interval: number,
+  getValue: Converter,
+): ThemeValue {
   if (!isDefined(tick) || mathAbs(getValue(breakValue) - getValue(tick)) / interval > 0.25) {
     if (isDefined(insideTick) && mathAbs(getValue(insideTick) - getValue(tick)) / interval < 2) {
       tick = insideTick;
@@ -847,18 +1081,21 @@ function getBaseTick(breakValue, [tick, insideTick], interval, getValue) {
   return tick;
 }
 
-function getScaleBreaksProcessor(convertTickInterval, getValue, addCorrection) {
-  return function (breaks, ticks, tickInterval) {
-    const interval = convertTickInterval(tickInterval);
+function getScaleBreaksProcessor(
+  convertTickInterval: Converter,
+  getValue: Converter,
+  addCorrection: (value: ThemeValue, correction: number) => ThemeValue,
+): ScaleBreaksProcessor {
+  return function (breaks, ticks, tickInterval): TickBreak[] {
+    const interval: number = convertTickInterval(tickInterval);
     const correction = interval * 0.5;
 
-    return breaks.reduce((result, b) => {
+    return breaks.reduce((result: TickBreak[], b) => {
       let breakTicks = ticks.filter((tick) => tick <= b.from);
       const from = addCorrection(
         getBaseTick(
           b.from,
-          // @ts-expect-error
-          [].concat(breakTicks[breakTicks.length - 1], ticks[breakTicks.length]),
+          ([] as ThemeValue[]).concat(breakTicks[breakTicks.length - 1], ticks[breakTicks.length]),
           interval,
           getValue,
         ),
@@ -869,8 +1106,7 @@ function getScaleBreaksProcessor(convertTickInterval, getValue, addCorrection) {
       const to = addCorrection(
         getBaseTick(
           b.to,
-          // @ts-expect-error
-          [].concat(breakTicks[0], ticks[ticks.length - breakTicks.length - 1]),
+          ([] as ThemeValue[]).concat(breakTicks[0], ticks[ticks.length - breakTicks.length - 1]),
           interval,
           getValue,
         ),
@@ -892,7 +1128,7 @@ function getScaleBreaksProcessor(convertTickInterval, getValue, addCorrection) {
   };
 }
 
-function numericGenerator(options) {
+function numericGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
   const floor = correctValueByInterval(getValue, mathFloor, getValue);
   const ceil = correctValueByInterval(getValue, mathCeil, getValue);
   const calculateTickIntervalByCustomTicks = getTickIntervalByCustomTicks(getValue, getValue);
@@ -912,26 +1148,34 @@ function numericGenerator(options) {
       resolveEndOnTick,
     ),
     calculateMinorTicks(getValue, addInterval, floor, addInterval, getValue),
-    getScaleBreaksProcessor(getValue, getValue, (value, correction) => value + correction),
+    getScaleBreaksProcessor(
+      getValue,
+      getValue,
+      (value, correction): ThemeValue => value + correction,
+    ),
   );
 }
 
-const correctValueByIntervalLog = (post, getRound, getValue) => (
-  value,
-  interval,
+const correctValueByIntervalLog = (
+  post: Converter,
+  getRound: (value: number) => (x: number) => number,
+  getValue: Converter,
+) => (
+  value: number,
+  interval: number,
 ): number => sign(value)
   * adjust(post(getRound(value)(adjust(getValue(value) / interval)) * interval));
 
-function logarithmicGenerator(options) {
-  const base = options.logBase;
+function logarithmicGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
+  const base = options.logBase as number;
   const raise = raiseTo(base, options.allowNegatives, options.linearThreshold);
   const log = getLogValue(base, options.allowNegatives, options.linearThreshold);
 
   const absLog = logAbsValue(base);
   const absRaise = mathRaiseTo(base);
 
-  const absFloor = (value): (x: number) => number => (value < 0 ? mathCeil : mathFloor);
-  const absCeil = (value): (x: number) => number => (value < 0 ? mathFloor : mathCeil);
+  const absFloor = (value: number): (x: number) => number => (value < 0 ? mathCeil : mathFloor);
+  const absCeil = (value: number): (x: number) => number => (value < 0 ? mathFloor : mathCeil);
 
   const floor = correctValueByIntervalLog(absRaise, absFloor, absLog);
   const ceil = correctValueByIntervalLog(absRaise, absCeil, absLog);
@@ -962,8 +1206,8 @@ function logarithmicGenerator(options) {
   );
 }
 
-function dateGenerator(options) {
-  function floor(value, interval) {
+function dateGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
+  function floor(value: Date, interval: ThemeValue): Date {
     const floorNumber = correctValueByInterval(getValue, mathFloor, getValue);
     let intervalObject = isString(interval)
       ? dateUtils.getDateIntervalByString(interval.toLowerCase())
@@ -974,13 +1218,13 @@ function dateGenerator(options) {
       intervalObject = adjustIntervalDateTime(divider);
     }
 
-    const correctDateWithUnitBeginning = (v): Date => dateUtils.correctDateWithUnitBeginning(
+    const correctDateWithUnitBeginning = (v: Date): Date => dateUtils.correctDateWithUnitBeginning(
       v,
       intervalObject,
       null,
       options.firstDayOfWeek,
     );
-    const floorAtStartDate = (v): Date => new Date(
+    const floorAtStartDate = (v: Date): Date => new Date(
       mathFloor((v.getTime() - v.getTimezoneOffset() * MINUTE) / divider) * divider
           + v.getTimezoneOffset() * MINUTE,
     );
@@ -1008,8 +1252,8 @@ function dateGenerator(options) {
     return value;
   }
 
-  function ceil(value, interval) {
-    let newValue = floor(value, interval);
+  function ceil(value: ThemeValue, interval: ThemeValue): ThemeValue {
+    let newValue: ThemeValue = floor(value, interval);
 
     while (value - newValue > 0) {
       newValue = addIntervalDate(newValue, interval);
@@ -1046,8 +1290,8 @@ function dateGenerator(options) {
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let tickGenerator = function (options) {
-  let result;
+export let tickGenerator = function (options: TickGeneratorOptions): TicksGeneratorFunction {
+  let result: TicksGeneratorFunction;
 
   if (options.rangeIsEmpty) {
     result = dummyGenerator(options);
