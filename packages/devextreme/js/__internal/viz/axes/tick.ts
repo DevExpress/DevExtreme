@@ -8,7 +8,7 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
-import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { AxisInstance, AxisTickOptions } from '@ts/viz/axes/base_axis';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
@@ -37,7 +37,7 @@ export interface Tick {
   initCoords: () => void;
   saveCoords: () => void;
   resetCoordinates: () => void;
-  drawMark: (options?: ThemeValue) => void;
+  drawMark: (options?: AxisTickOptions) => void;
   setSkippedCategory: (category: ThemeValue) => void;
   _updateLine: (
     lineElement: SvgElementInstance | null | undefined,
@@ -46,7 +46,7 @@ export interface Tick {
     animate?: boolean,
     isGridLine?: boolean,
   ) => void;
-  updateTickPosition: (options?: ThemeValue, animate?: boolean) => void;
+  updateTickPosition: (options?: AxisTickOptions, animate?: boolean) => void;
   drawLabel: (range?: ThemeValue, template?: ThemeValue) => void;
   getTemplateDeferred: () => DeferredObj<unknown> | null | undefined;
   getContentContainer: () => SvgElementInstance | null | undefined;
@@ -135,7 +135,7 @@ function createTick(
           this._storedLabelsCoords = this._lastStoredCoordinates.labelCoords;
         }
       },
-      drawMark(this: Tick, options?: ThemeValue): void {
+      drawMark(this: Tick, options?: AxisTickOptions): void {
         if (!tickOptions.visible || skippedCategory === value) {
           return;
         }
@@ -195,7 +195,7 @@ function createTick(
         this.coords.angle && axis._rotateTick(lineElement, this.coords, isGridLine);
       },
 
-      updateTickPosition(this: Tick, options?: ThemeValue, animate?: boolean): void {
+      updateTickPosition(this: Tick, options?: AxisTickOptions, animate?: boolean): void {
         this._updateLine(
           this.mark,
           { points: axis._getTickMarkPoints(tick.coords, tickOptions.length, options) },

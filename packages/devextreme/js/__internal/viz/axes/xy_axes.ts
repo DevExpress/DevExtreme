@@ -26,7 +26,7 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import type {
-  AxisInstance, AxisLabelOptions, ConstantLineGroups,
+  AxisInstance, AxisLabelOptions, AxisTickOptions, ConstantLineGroups,
 } from '@ts/viz/axes/base_axis';
 import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
@@ -482,7 +482,7 @@ export default {
       this: XYAxis,
       coords: Coords,
       length: number,
-      tickOptions: ThemeValue,
+      tickOptions: AxisTickOptions,
     ): number[] {
       const isHorizontal = this._isHorizontal;
       const { tickOrientation } = this._options;
