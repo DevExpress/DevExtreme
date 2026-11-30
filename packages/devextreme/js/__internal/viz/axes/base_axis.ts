@@ -132,7 +132,8 @@ type PublicArgumentAxisOptions = 'argumentType' | 'hoverMode' | 'workdaysOnly' |
 | 'minorTickCount' | 'offset' | 'customPosition';
 
 type PublicAxisOptions = Pick<ArgumentAxis, PublicArgumentAxisOptions>
-& Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name'>;
+& Pick<ValueAxis, 'valueType' | 'showZero' | 'pane' | 'name' | 'maxAutoBreakCount'
+| 'autoBreaksEnabled'>;
 
 export interface AxisTickOptions extends NonNullable<CommonAxisSettings['tick']> {
   length: number;
@@ -143,6 +144,7 @@ export type AxisGridOptions = NonNullable<CommonAxisSettings['grid']>;
 
 export interface AxisOptions extends PublicAxisOptions {
   [key: string]: ThemeValue;
+  breakStyle: Required<NonNullable<CommonAxisSettings['breakStyle']>>;
   tick: AxisTickOptions;
   minorTick: AxisTickOptions;
   grid: AxisGridOptions;
@@ -3752,7 +3754,7 @@ export let Axis = class Axis {
   }
 
   _getScaleBreaks(
-    axisOptions: ThemeValue,
+    axisOptions: AxisOptions,
     viewport: ThemeValue,
     series: ThemeValue[],
     isArgumentAxis?: boolean,
@@ -3760,7 +3762,11 @@ export let Axis = class Axis {
 
   _getScaleBreaks(): AxisBreak[] { return []; }
 
-  _filterBreaks(breaks: AxisBreak[], viewport: ThemeValue, breakStyle: ThemeValue): AxisBreak[];
+  _filterBreaks(
+    breaks: AxisBreak[],
+    viewport: ThemeValue,
+    breakStyle: AxisOptions['breakStyle'],
+  ): AxisBreak[];
 
   _filterBreaks(): AxisBreak[] { return []; }
 
