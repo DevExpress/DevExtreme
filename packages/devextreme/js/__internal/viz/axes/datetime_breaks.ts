@@ -218,8 +218,7 @@ function calculateGaps(breaks: DateBreak[]): DateGapBreak[] {
   return breaks.map((b) => ({
     from: b.from,
     to: b.to,
-    // @ts-expect-error Date arithmetic: the difference is the gap in milliseconds
-    gapSize: dateUtils.convertMillisecondsToDateUnits(b.to - b.from),
+    gapSize: dateUtils.convertMillisecondsToDateUnits(b.to.getTime() - b.from.getTime()),
   }));
 }
 
