@@ -712,6 +712,8 @@ export let Axis = class Axis {
 
   declare getRadius?: () => number;
 
+  declare getAxisPosition: () => number;
+
   declare getOrthogonalAxis: () => Axis;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
@@ -1554,7 +1556,11 @@ export let Axis = class Axis {
     this._options.pane = pane;
   }
 
-  setTypes(type: string, axisType: string, typeSelector: string): void {
+  setTypes(
+    type: string | null | undefined,
+    axisType: string | null | undefined,
+    typeSelector: string,
+  ): void {
     this._options.type = type || this._options.type;
     this._options[typeSelector] = axisType || this._options[typeSelector];
 
