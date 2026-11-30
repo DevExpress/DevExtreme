@@ -17,10 +17,6 @@ export default class HeaderPanel {
         public widgetName: string,
     ) {}
 
-    getHeaderItemsCount(): Promise<number> {
-        return this.element.find(this.itemSelector).count;
-    }
-
     getHeaderItem(idx = 0): HeaderItem {
         const itemElement = this.element.find(this.itemSelector).nth(idx);
         return new HeaderItem(itemElement);

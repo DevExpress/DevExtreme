@@ -95,6 +95,10 @@ export default abstract class GridCore extends Widget {
     await this.invoke('clearFilter');
   }
 
+  public async apiHideColumnChooser(): Promise<void> {
+    await this.invoke('hideColumnChooser');
+  }
+
   public async apiShowColumnChooser(): Promise<void> {
     await this.invoke('showColumnChooser');
   }

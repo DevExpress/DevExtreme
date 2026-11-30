@@ -23,6 +23,10 @@ export default class HeaderPanel extends GridModule {
     );
   }
 
+  public getHeaderItemsCount(): Promise<number> {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.headerItem)}`).count();
+  }
+
   public getColumnChooserLink(): Locator {
     return this.element.locator(`.dx-${CLASS.link}`);
   }

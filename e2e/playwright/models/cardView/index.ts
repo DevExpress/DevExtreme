@@ -23,6 +23,7 @@ export const CLASS = {
   treeView: 'dx-treeview',
   content: 'content',
   selectCheckBoxesHidden: 'select-checkboxes-hidden',
+  editingPopup: 'dx-popup-normal',
 };
 
 export default class CardView extends GridCore {
@@ -93,5 +94,9 @@ export default class CardView extends GridCore {
 
   public async apiPageIndex(pageIndex: number): Promise<void> {
     await this.invoke('pageIndex', pageIndex);
+  }
+
+  public getEditingPopup(): Locator {
+    return this.page.locator(`.${CLASS.editingPopup}`);
   }
 }

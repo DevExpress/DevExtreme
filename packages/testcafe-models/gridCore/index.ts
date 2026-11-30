@@ -66,10 +66,6 @@ export default abstract class GridCore extends Widget {
     return new ColumnChooser(this.body.find(`.${this.addWidgetPrefix(CLASS.columnChooser)}`));
   }
 
-  getColumnChooserButton(): Selector {
-    return this.element.find(`.${this.addWidgetPrefix(CLASS.columnChooserButton)}`);
-  }
-
   getCompatibilityName(): WidgetName {
     return this.getName();
   }
@@ -105,15 +101,6 @@ export default abstract class GridCore extends Widget {
 
     return ClientFunction(
       () => (getInstance() as any).showColumnChooser(),
-      { dependencies: { getInstance } },
-    )();
-  }
-
-  apiHideColumnChooser(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).hideColumnChooser(),
       { dependencies: { getInstance } },
     )();
   }

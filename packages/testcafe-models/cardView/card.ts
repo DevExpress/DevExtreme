@@ -25,10 +25,6 @@ export default class Card {
         return this.element.find(`.${CLASS.header}`);
     }
 
-    getToolbarItem(index: number): Selector {
-        return this.getHeader().find('.dx-toolbar-item').nth(index);
-    }
-
     async getCaptions(): Promise<string[]> {
         const captionElements = this.element.find(`.${CLASS.fieldCaption}`);
         const count = await captionElements.count;

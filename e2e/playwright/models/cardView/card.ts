@@ -49,4 +49,12 @@ export default class Card extends GridModule {
   public expectSelected(present = true): Promise<void> {
     return expectClass(this.element, this.addWidgetPrefix(CLASS.selectCard), present);
   }
+
+  public async getCaptions(): Promise<string[]> {
+    const captions = await this.element
+      .locator(`.${this.addWidgetPrefix(CLASS.fieldCaption)}`)
+      .allInnerTexts();
+
+    return captions.map((caption) => caption.replace(/:$/, ''));
+  }
 }

@@ -7,7 +7,7 @@ import HeaderPanel from './headerPanel';
 import Toolbar from './toolbar';
 import Popup from "../popup";
 import List from "../list";
-import { ClientFunction, Selector} from "testcafe";
+import { ClientFunction } from "testcafe";
 
 export const CLASS = {
     ...CLASS_BASE,
@@ -56,10 +56,6 @@ export default class CardView extends GridCore {
   getHeaderFilterPopup(): Popup {
       const popupElement = this.element.find(`.${CLASS.headerFilterMenu}`);
       return new Popup(popupElement);
-  }
-
-  getEditingPopup(): Selector {
-    return Selector(`.${CLASS.popup}`);
   }
 
   getHeaderFilterList(): List {
