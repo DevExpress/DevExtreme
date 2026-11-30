@@ -16,9 +16,9 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
-import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { AxisCanvas, AxisInstance } from '@ts/viz/axes/base_axis';
 import type { LabeledStrip } from '@ts/viz/axes/strip';
-import type { TickCoords } from '@ts/viz/axes/tick';
+import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import xyAxes from '@ts/viz/axes/xy_axes';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -34,6 +34,8 @@ import {
 import type { Translator2DOptions } from '@ts/viz/translators/translator2d';
 
 type PolarCoords = Required<TickCoords>;
+
+type PolarTick = Tick & { coords: PolarCoords; labelCoords: PolarCoords };
 
 interface ArcAttributes extends Coords {
   innerRadius: number;
@@ -51,7 +53,7 @@ interface CircleAttributes {
   r: number | null;
 }
 
-type GridLineDrawer = (tick: ThemeValue, gridStyle: SvgAttributes) => ThemeValue;
+type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => ThemeValue;
 
 type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
@@ -327,7 +329,7 @@ const circularAxes = {
     };
   },
 
-  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): ThemeValue {
+  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): SvgElementInstance {
     return this._createPathElement(this._getConstantLineGraphicAttributes(value).points, attr);
   },
 
@@ -454,7 +456,7 @@ const circularAxes = {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: ThemeValue, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
       const center = that.getCenter();
 
       return that._createPathElement(that._getGridPoints().points, gridStyle)
@@ -679,7 +681,7 @@ export const linear = {
   _updateRadius: circularAxes._updateRadius,
   _updateCenter: circularAxes._updateCenter,
 
-  _processCanvas(this: PolarAxis, canvas: ThemeValue): ThemeValue {
+  _processCanvas(this: PolarAxis, canvas: AxisCanvas): Partial<AxisCanvas> {
     this._updateRadius(canvas);
     this._updateCenter(canvas);
 
@@ -715,7 +717,7 @@ export const linear = {
     ];
   },
 
-  _getLabelAdjustedCoord(this: PolarAxis, tick: ThemeValue): Coords {
+  _getLabelAdjustedCoord(this: PolarAxis, tick: PolarTick): Coords {
     const that = this;
     const { labelCoords } = tick;
     const labelY = labelCoords.y;
@@ -737,7 +739,7 @@ export const linear = {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: ThemeValue, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
       const grid = that._getGridPoints(tick.coords);
 
       return that._renderer.circle(grid.cx, grid.cy, grid.r)
@@ -879,7 +881,7 @@ export const linearSpider = extend({}, linear, {
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick: ThemeValue, gridStyle: SvgAttributes): ThemeValue {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): ThemeValue {
       return that._createPathElement(that._getGridPoints(tick.coords).points, gridStyle);
     };
   },
@@ -924,7 +926,7 @@ export const linearSpider = extend({}, linear, {
     return this._getGridPointsByRadius(value);
   },
 
-  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): ThemeValue {
+  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): SvgElementInstance {
     return this._createPathElement(this._getConstantLineGraphicAttributes(value).points, attr);
   },
 });
