@@ -12,6 +12,7 @@
 /* eslint-disable no-restricted-syntax */
 
 import type { Properties as ChartProperties } from '@js/viz/chart';
+import type { PieChartSeries } from '@js/viz/pie_chart';
 import { extend } from '@ts/core/utils/extend';
 import {
   isDate as _isDate,
@@ -84,9 +85,9 @@ function groupingValues(
   data: DataItem[],
   others: DataItem,
   valueField: string,
-  index: number,
+  index: number | undefined,
 ): void {
-  if (index >= 0) {
+  if (index !== undefined && index >= 0) {
     data.slice(index).forEach((cell) => {
       if (_isDefined(cell[valueField])) {
         others[valueField] += cell[valueField];
@@ -194,7 +195,7 @@ function correctAxisType(
 
 // Do we really need this one if all it is only for logarithmic case?
 function validUnit(
-  unit: ThemeValue,
+  unit: unknown,
   field: string | undefined,
   incidentOccurred: IncidentOccurred,
 ): void {
@@ -284,13 +285,17 @@ function parse(data: DataItem[], parsers: FieldParser[]): DataItem[] {
   return parsedData;
 }
 
-function findIndexByThreshold(data: DataItem[], valueField: string, threshold: number): number {
+function findIndexByThreshold(
+  data: DataItem[],
+  valueField: string,
+  threshold: number | undefined,
+): number {
   let i: number;
   const ii = data.length;
   let value;
   for (i = 0; i < ii; i += 1) {
     value = data[i][valueField];
-    if (_isDefined(value) && threshold > value) {
+    if (_isDefined(value) && threshold !== undefined && threshold > value) {
       break;
     }
   }
@@ -301,7 +306,7 @@ function groupMinSlices(
   originalData: DataItem[],
   argumentField: string,
   valueField: string,
-  smallValuesGrouping: ThemeValue,
+  smallValuesGrouping: PieChartSeries['smallValuesGrouping'],
 ): void {
   smallValuesGrouping = smallValuesGrouping || {};
 

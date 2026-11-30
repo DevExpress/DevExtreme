@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable consistent-return */
 /* eslint-disable prefer-spread */
 /* eslint-disable radix */
 /* eslint-disable no-param-reassign */
@@ -147,7 +146,6 @@ export const getAppropriateFormat = function (
   }
   return null;
 };
-// @ts-expect-error returns the rounded value only for a numeric value, undefined otherwise
 export const roundValue = function (value: number, precision: number): number | undefined {
   if (precision > 20) {
     precision = 20;
@@ -158,6 +156,8 @@ export const roundValue = function (value: number, precision: number): number | 
     }
     return _Number(value.toFixed(precision));
   }
+
+  return undefined;
 };
 
 export const getPower = function (value: number): string {
@@ -463,8 +463,7 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
 
     if (isString(height) && height.includes('px')
     || isNumeric(height) && height > 1) {
-      // @ts-expect-error a height that does not parse gives NaN here
-      parsedHeight = _round(parsedHeight);
+      parsedHeight = _round(Number(parsedHeight));
       unit = 1;
     }
 
@@ -598,8 +597,7 @@ export function normalizeArcParams(
 ): ArcParams {
   let isCircle: boolean | undefined;
   let noArc = true;
-  // @ts-expect-error roundValue returns undefined only for a non-numeric angle
-  const angleDiff = roundValue(endAngle, 3) - roundValue(startAngle, 3);
+  const angleDiff = Number(roundValue(endAngle, 3)) - Number(roundValue(startAngle, 3));
   if (angleDiff) {
     if ((abs(angleDiff) % 360) === 0) {
       startAngle = 0;
