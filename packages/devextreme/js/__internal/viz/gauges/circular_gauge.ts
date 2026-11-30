@@ -402,15 +402,18 @@ CircularGauge._TESTS_selectRectByAspectRatio = selectRectByAspectRatio;
 const indicators: Record<string, ThemeValue> = {};
 CircularGauge.prototype._factory.indicators = indicators;
 CircularGauge.prototype._factory.createIndicator = createIndicatorCreator(indicators);
-/* eslint-disable spellcheck/spell-checker */
 indicators._default = circularIndicators._default;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.rectangleneedle = circularIndicators.rectangleneedle;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.triangleneedle = circularIndicators.triangleneedle;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.twocolorneedle = circularIndicators.twocolorneedle;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.trianglemarker = circularIndicators.trianglemarker;
+// eslint-disable-next-line spellcheck/spell-checker
 indicators.textcloud = circularIndicators.textcloud;
 indicators.rangebar = circularIndicators.rangebar;
-/* eslint-enable spellcheck/spell-checker */
 
 CircularGauge.prototype._factory.RangeContainer = CircularRangeContainer;
 
