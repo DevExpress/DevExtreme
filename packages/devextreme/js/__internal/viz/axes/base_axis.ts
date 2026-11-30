@@ -42,6 +42,7 @@ import { tickGenerator } from '@ts/viz/axes/tick_generator';
 import xyMethods from '@ts/viz/axes/xy_axes';
 import { getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { BBox, Bounds, Coords } from '@ts/viz/core/types';
 
 import {
@@ -60,8 +61,6 @@ import type { RangeData, RangeInstance } from '../translators/range';
 import { Range } from '../translators/range';
 import type { Translator2DInstance, Translator2DOptions } from '../translators/translator2d';
 import { Translator2D } from '../translators/translator2d';
-
-type IncidentOccurred = (errorId: string, args?: ThemeValue[]) => void;
 
 type VisualRangeSetter = (axis: ThemeValue, range: ThemeValue) => void;
 
@@ -3192,7 +3191,11 @@ export let Axis = class Axis {
         return {
           startValue,
           endValue,
-          categories: getCategoriesInfo(adjustedRange.categories, startValue, endValue).categories,
+          categories: getCategoriesInfo(
+            adjustedRange.categories as ThemeValue[],
+            startValue,
+            endValue,
+          ).categories,
         };
       }
       return {

@@ -4,14 +4,42 @@
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isFunction } from '@ts/core/utils/type';
 import { hasWindow } from '@ts/core/utils/window';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+
+export interface Plugin {
+  name: string;
+  init: (this: ThemeValue) => void;
+  dispose: (this: ThemeValue) => void;
+  fontFields?: string[];
+  members?: Record<string, ThemeValue>;
+  extenders?: Record<string, ThemeValue>;
+  customize?: ((constructor: ThemeValue) => void) | null;
+}
+
+export interface ChangeSettings {
+  code: string;
+  handler: (this: ThemeValue) => void;
+  isThemeDependent?: boolean;
+  isOptionChange?: boolean;
+  option?: string;
+}
+
+type WidgetClass = Pick<typeof BaseWidget, 'prototype' | 'addPlugin'>;
+
+type WidgetPrototype = WidgetClass['prototype'];
+
+interface ChainExecutor {
+  (this: unknown, ...args: unknown[]): unknown;
+  _chain: ThemeValue[];
+  add: (item: ThemeValue) => void;
+  copy: (executor: ChainExecutor) => void;
+}
 
 const isServerSide = !hasWindow();
 
@@ -49,22 +77,25 @@ class Flags {
   }
 }
 
-function combineMaps(baseMap, thisMap) {
+function combineMaps(
+  baseMap: Record<string, ThemeValue>,
+  thisMap: Record<string, ThemeValue>,
+): Record<string, ThemeValue> {
   return baseMap !== thisMap ? _extend({}, baseMap, thisMap) : _extend({}, baseMap);
 }
 
-function combineLists(baseList, thisList) {
+function combineLists<T>(baseList: T[], thisList: T[]): T[] {
   return baseList !== thisList ? baseList.concat(thisList) : baseList.slice();
 }
 
-function buildTotalChanges(proto): void {
+function buildTotalChanges(proto: WidgetPrototype): void {
   proto._totalChangesOrder = proto._optionChangesOrder.concat(
     proto._layoutChangesOrder,
     proto._customChangesOrder,
   );
 }
 
-function addChange(settings): void {
+function addChange(this: ThemeValue, settings: ChangeSettings): void {
   const proto = this.prototype;
   const { code } = settings;
 
@@ -79,8 +110,8 @@ function addChange(settings): void {
   buildTotalChanges(proto);
 }
 
-function createChainExecutor() {
-  const executeChain = function () {
+function createChainExecutor(): ChainExecutor {
+  const executeChain = function (this: unknown): unknown {
     let i;
     const ii = executeChain._chain.length;
     let result;
@@ -91,13 +122,15 @@ function createChainExecutor() {
     return result;
   };
   executeChain._chain = [];
-  executeChain.add = function (item): void { executeChain._chain.push(item); };
-  executeChain.copy = function (executor): void { executeChain._chain = executor._chain.slice(); };
+  executeChain.add = function (item: ThemeValue): void { executeChain._chain.push(item); };
+  executeChain.copy = function (executor: ChainExecutor): void {
+    executeChain._chain = executor._chain.slice();
+  };
 
   return executeChain;
 }
 
-export function expand(target, name, expander): void {
+export function expand(target: ThemeValue, name: string, expander: ThemeValue): void {
   let current = target[name];
   if (!current) {
     current = expander;
@@ -115,7 +148,7 @@ export function expand(target, name, expander): void {
   target[name] = current;
 }
 
-function addPlugin(plugin): void {
+function addPlugin(this: ThemeValue, plugin: Plugin): void {
   const proto = this.prototype;
   proto._plugins.push(plugin);
   plugin.fontFields && proto._fontFields.push.apply(proto._fontFields, plugin.fontFields);
@@ -128,18 +161,18 @@ function addPlugin(plugin): void {
 
   if (plugin.extenders) {
     Object.keys(plugin.extenders).forEach((key) => {
-      const func = plugin.extenders[key];
+      const func = (plugin.extenders as Record<string, ThemeValue>)[key];
       expand(proto, key, func);
     }, this);
   }
 }
 
 export const replaceInherit = isServerSide
-  ? function (widget): void {
+  ? function (widget: ThemeValue): void {
     const _inherit = widget.inherit;
-    widget.inherit = function () {
-      const result = _inherit.apply(this, arguments);
-      const proto = result.prototype;
+    widget.inherit = function (this: ThemeValue): typeof BaseWidget {
+      const result: typeof BaseWidget = _inherit.apply(this, arguments);
+      const proto: ThemeValue = result.prototype;
       [
         '_plugins',
         '_eventsMap',
@@ -161,9 +194,9 @@ export const replaceInherit = isServerSide
     widget.addChange = noop;
     widget.addPlugin = noop;
   }
-  : function (widget): void {
+  : function (widget: ThemeValue): void {
     const _inherit = widget.inherit;
-    widget.inherit = function () {
+    widget.inherit = function (this: ThemeValue): typeof BaseWidget {
       let proto = this.prototype;
       const plugins = proto._plugins;
       const fontFields = proto._fontFields;
@@ -176,7 +209,7 @@ export const replaceInherit = isServerSide
       const optionChangesOrder = proto._optionChangesOrder;
       const layoutChangesOrder = proto._layoutChangesOrder;
       const customChangesOrder = proto._customChangesOrder;
-      const result = _inherit.apply(this, arguments);
+      const result: typeof BaseWidget = _inherit.apply(this, arguments);
 
       proto = result.prototype;
       proto._plugins = combineLists(plugins, proto._plugins);
@@ -232,8 +265,8 @@ const INHERITED_LISTS = [
 ];
 
 export const setupWidgetPrototype = isServerSide
-  ? function (Widget, members?): void {
-    const proto = Widget.prototype;
+  ? function (Widget: WidgetClass, members?: Record<string, ThemeValue>): void {
+    const proto: ThemeValue = Widget.prototype;
     if (members) {
       Object.assign(proto, members);
     }
@@ -249,7 +282,7 @@ export const setupWidgetPrototype = isServerSide
     });
     Widget.addPlugin = noop;
   }
-  : function (Widget, members?): void {
+  : function (Widget: WidgetClass, members?: Record<string, ThemeValue>): void {
     const proto = Widget.prototype;
     const baseProto = Object.getPrototypeOf(proto);
     if (members) {

@@ -4,45 +4,75 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable no-else-return */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { BBox, Size } from '@ts/viz/core/types';
+
+interface PlaqueWidget {
+  _renderer: ThemeValue;
+}
+
+interface PlaqueSize extends Size {
+  offset: number;
+}
+
+interface PlaqueMargins {
+  lm: number;
+  rm: number;
+  tm: number;
+  bm: number;
+}
+
+type MeasureContent = (widget: ThemeValue, group: SvgElementInstance) => BBox;
+
+type MoveContentGroup = (
+  widget: ThemeValue,
+  group: SvgElementInstance,
+  x: number,
+  y: number,
+) => void;
 
 const math = Math;
 const {
   round, max, min, sin, cos, asin, PI,
 } = math;
 
-const buildPath = (...points): string => points.join('');
+const buildPath = (...points: (string | number[] | undefined)[]): string => points.join('');
 
-function getArc(cornerRadius, xDirection, yDirection): string {
+function getArc(cornerRadius: number, xDirection: number, yDirection: number): string {
   return `a ${cornerRadius} ${cornerRadius} 0 0 1 ${xDirection * cornerRadius} ${yDirection * cornerRadius}`;
 }
 
-function getAbsoluteArc(cornerRadius, x, y): string {
+function getAbsoluteArc(cornerRadius: number, x: number, y: number): string {
   return `A ${cornerRadius} ${cornerRadius} 0 0 1 ${x} ${y}`;
 }
 
-function rotateX(x, y, angle, x0, y0) {
+function rotateX(x: number, y: number, angle: number, x0: number, y0: number): number {
   return (x - x0) * round(cos(angle)) + (y - y0) * round(sin(angle)) + x0;
 }
 
-function rotateY(x, y, angle, x0, y0) {
+function rotateY(x: number, y: number, angle: number, x0: number, y0: number): number {
   return -(x - x0) * round(sin(angle)) + (y - y0) * round(cos(angle)) + y0;
 }
 
-function rotateSize(options, angle) {
+function rotateSize(options: Size, angle: number): Size {
   if (angle % 90 === 0 && angle % 180 !== 0) {
     return { width: options.height, height: options.width };
   }
   return options;
 }
 
-function getCloudAngle({ width, height }, x, y, anchorX, anchorY): 0 | 90 | 180 | 270 {
+function getCloudAngle(
+  { width, height }: Size,
+  x: number,
+  y: number,
+  anchorX: number,
+  anchorY: number,
+): 0 | 90 | 180 | 270 {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
 
@@ -76,13 +106,13 @@ function getCloudAngle({ width, height }, x, y, anchorX, anchorY): 0 | 90 | 180 
 }
 
 function getCloudPoints(
-  { width, height },
-  x,
-  y,
-  anchorX,
-  anchorY,
-  { arrowWidth, cornerRadius = 0 },
-  bounded,
+  { width, height }: Size,
+  x: number,
+  y: number,
+  anchorX: number,
+  anchorY: number,
+  { arrowWidth, cornerRadius = 0 }: { arrowWidth: number; cornerRadius?: number },
+  bounded: boolean,
 ): string {
   const halfArrowWidth = arrowWidth / 2;
   const halfWidth = width / 2;
@@ -106,7 +136,7 @@ function getCloudPoints(
 
   cornerRadius = Math.min(width / 2, height / 2, cornerRadius);
 
-  let points;
+  let points: string | undefined;
 
   leftTopCorner[1] += cornerRadius;
   rightTopCorner[0] -= cornerRadius;
@@ -144,7 +174,7 @@ function getCloudPoints(
 
     points = buildPath(leftTopCorner, getArc(cornerRadius, 1, -1), arrowArc, 'L', rightBottomCorner, getArc(cornerRadius, -1, 1), 'L', leftBottomCorner, getArc(cornerRadius, -1, -1));
   } else if (anchorX > xr && anchorY >= yt && anchorY <= yb) { // 4
-    let arrowArc;
+    let arrowArc: string | undefined;
 
     if (
       arrowBaseTop >= rightTopCorner[1] + cornerRadius
@@ -340,50 +370,50 @@ function getCloudPoints(
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
 export let Plaque = class {
-  widget;
+  widget: PlaqueWidget;
 
-  options;
+  options: ThemeValue;
 
-  root;
+  root: SvgElementInstance;
 
-  contentTemplate;
+  contentTemplate: ThemeValue;
 
-  bonded;
+  bonded: boolean;
 
-  measureContent;
+  measureContent: MeasureContent;
 
-  moveContentGroup;
+  moveContentGroup: MoveContentGroup;
 
-  margins;
+  margins?: PlaqueMargins;
 
-  anchorX;
+  anchorX!: number;
 
-  anchorY;
+  anchorY!: number;
 
-  _size;
+  _size!: PlaqueSize;
 
-  _root;
+  _root?: SvgElementInstance | null;
 
-  _contentBBox;
+  _contentBBox!: BBox;
 
-  _contentGroup;
+  _contentGroup!: SvgElementInstance;
 
-  _shadow;
+  _shadow!: SvgElementInstance;
 
-  _cloud;
+  _cloud!: SvgElementInstance;
 
-  x;
+  x!: number;
 
-  y;
+  y!: number;
 
   constructor(
-    options,
-    widget,
-    root,
-    contentTemplate,
+    options: ThemeValue,
+    widget: PlaqueWidget,
+    root: SvgElementInstance,
+    contentTemplate: ThemeValue,
     bounded = true,
-    measureContent = (_, g) => g.getBBox(),
-    moveContentGroup = (_, g, x, y) => g.move(x, y),
+    measureContent: MeasureContent = (_, g) => g.getBBox(),
+    moveContentGroup: MoveContentGroup = (_, g, x, y) => g.move(x, y),
   ) {
     this.widget = widget;
     this.options = options;
@@ -396,22 +426,16 @@ export let Plaque = class {
 
   draw({
     x: anchorX, y: anchorY, canvas = {}, offsetX, offsetY, offset = 0, ...restProps
-  }): boolean {
+  }: ThemeValue): boolean {
     const { options } = this;
     let { x, y } = options;
 
     const bounds = {
-      // @ts-expect-error
       xl: canvas.left,
-      // @ts-expect-error
       xr: canvas.width - canvas.right,
-      // @ts-expect-error
       width: canvas.width - canvas.right - canvas.left,
-      // @ts-expect-error
       yt: canvas.top,
-      // @ts-expect-error
       yb: canvas.height - canvas.bottom,
-      // @ts-expect-error
       height: canvas.height - canvas.bottom - canvas.top,
     };
 
@@ -551,9 +575,9 @@ export let Plaque = class {
     this._contentGroup = renderer.g().append(group);
   }
 
-  getBBox() {
-    const size = this._size || {};
-    const margins = this.margins || {};
+  getBBox(): BBox {
+    const size = this._size || {} as PlaqueSize;
+    const margins = this.margins || {} as PlaqueMargins;
     const rotationAngle = getCloudAngle(size, this.x, this.y, this.anchorX, this.anchorY);
     return {
       x: Math.floor(this.x - size.width / 2 - margins.lm),
@@ -581,19 +605,19 @@ export let Plaque = class {
     return this;
   }
 
-  customizeCloud(attr): void {
+  customizeCloud(attr: SvgAttributes): void {
     if (this._cloud) {
       this._cloud.attr(attr);
     }
   }
 
-  moveRoot(x, y): void {
+  moveRoot(x: number, y: number): void {
     if (this._root) {
       this._root.move(x, y);
     }
   }
 
-  move(x, y): void {
+  move(x: number, y: number): void {
     x = round(x);
     y = round(y);
     this.x = x;
@@ -623,11 +647,13 @@ export let Plaque = class {
     );
   }
 
-  hitTest(x, y): boolean {
-    const { width, height } = this._size || {};
+  hitTest(x: number, y: number): boolean {
+    const { width, height } = this._size || {} as PlaqueSize;
     return Math.abs(x - this.x) <= width / 2 && Math.abs(y - this.y) <= height / 2;
   }
 };
+
+export type PlaqueInstance = InstanceType<typeof Plaque>;
 
 /// #DEBUG
 export function DEBUG_set_Plaque(value: typeof Plaque): void {

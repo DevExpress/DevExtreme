@@ -9,7 +9,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -55,6 +54,8 @@ interface StackKeepers {
 
 type StackIndexCallback = (index: number, stackCount: number) => number;
 
+type SeriesFamilyInstance = InstanceType<typeof SeriesFamily>;
+
 const {
   round, abs, sqrt,
 } = Math;
@@ -73,7 +74,7 @@ function validateBarGroupPadding(barGroupPadding: number): number {
 function isStackExist(series: ThemeValue[], arg: ThemeValue): boolean {
   return series.some(
     (s) => !s.getOptions().ignoreEmptyPoints
-      || s.getPointsByArg(arg, true).some((point) => point.hasValue()),
+      || s.getPointsByArg(arg, true).some((point) => point.hasValue() as boolean),
   );
 }
 
@@ -236,8 +237,8 @@ function getValueType(value: number): string {
   return value >= 0 ? 'positive' : 'negative';
 }
 
-function getVisibleSeries(that: ThemeValue): ThemeValue[] {
-  return that.series.filter((s) => s.isVisible());
+function getVisibleSeries(that: SeriesFamilyInstance): ThemeValue[] {
+  return (that.series as ThemeValue[]).filter((s) => s.isVisible());
 }
 
 function getAbsStackSumByArg(
@@ -268,11 +269,11 @@ function getSeriesStackIndexCallback(inverted: boolean): StackIndexCallback {
   }
 }
 
-function isInverted(series: ThemeValue[]): boolean {
+function isInverted(series: ThemeValue[]): ThemeValue {
   return series[0] && series[0].getArgumentAxis().getTranslator().isInverted();
 }
 
-function adjustBarSeriesDimensions(): void {
+function adjustBarSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
   adjustBarSeriesDimensionsCore(
     series,
@@ -295,7 +296,7 @@ function getFirstValueSign(series: ThemeValue): number {
   return sign(value);
 }
 
-function adjustStackedSeriesValues(): void {
+function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const { negativesAsZeroes } = that._options;
   const series = getVisibleSeries(that);
@@ -388,7 +389,7 @@ function adjustStackedSeriesValues(): void {
   });
 }
 
-function updateStackedSeriesValues(): void {
+function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const series = getVisibleSeries(that);
   const stack = that._stackKeepers;
@@ -454,7 +455,7 @@ function updateFullStackedSeriesValues(series: ThemeValue[], stackKeepers: Stack
   });
 }
 
-function updateRangeSeriesValues(): void {
+function updateRangeSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const series = getVisibleSeries(that);
   _each(series, (_, singleSeries) => {
@@ -480,7 +481,7 @@ function updateRangeSeriesValues(): void {
   });
 }
 
-function updateBarSeriesValues(): void {
+function updateBarSeriesValues(this: SeriesFamilyInstance): void {
   _each(this.series, (_, singleSeries) => {
     const { minBarSize } = singleSeries.getOptions();
     const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();
@@ -499,7 +500,7 @@ function updateBarSeriesValues(): void {
   });
 }
 
-function adjustCandlestickSeriesDimensions(): void {
+function adjustCandlestickSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
   adjustBarSeriesDimensionsCore(
     series,
@@ -508,14 +509,14 @@ function adjustCandlestickSeriesDimensions(): void {
   );
 }
 
-function adjustBubbleSeriesDimensions(): void {
+function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
 
   if (!series.length) {
     return;
   }
 
-  const options = this._options;
+  const options = this._options as Required<SeriesFamilyOptions>;
   const visibleAreaX = series[0].getArgumentAxis().getVisibleArea();
   const visibleAreaY = series[0].getValueAxis().getVisibleArea();
   const min = _min(visibleAreaX[1] - visibleAreaX[0], visibleAreaY[1] - visibleAreaY[0]);
@@ -644,7 +645,7 @@ export let SeriesFamily = class SeriesFamily {
     const { type } = this;
     this.series = _map(
       series,
-      (singleSeries) => (singleSeries.type === type ? singleSeries : null),
+      (singleSeries): ThemeValue => (singleSeries.type === type ? singleSeries : null),
     );
   }
 };

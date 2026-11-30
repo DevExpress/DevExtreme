@@ -9,10 +9,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
 import {
@@ -31,8 +28,12 @@ import { getWindow } from '@ts/core/utils/window';
 import { end as hoverEventEnd, start as hoverEventStart } from '@ts/events/hover';
 import pointerEvents from '@ts/events/pointer';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { SvgDomElement, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
+import type { Bounds } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
 import { getTheme } from '@ts/viz/themes';
 
@@ -67,7 +68,9 @@ const FORMAT_DATA_KEY = 'export-element-format';
 
 const GET_COLOR_REGEX = /data-backgroundcolor="([^"]*)"/;
 
-type IncidentOccurred = (errorOrWarningId: string, options?: ThemeValue[]) => void;
+type ExportDataCreator = (data: ThemeValue, options: ThemeValue) => ThemeValue;
+
+type PrintOptions = Pick<ExportOptions, 'width' | '__test'>;
 
 interface ValidFormats {
   unsupported: string[];
@@ -89,8 +92,8 @@ interface MenuItemAttributes {
 }
 
 interface MenuItem {
-  g: ThemeValue;
-  rect: ThemeValue;
+  g: SvgElementInstance;
+  rect: SvgElementInstance;
   resetState: () => void;
   fixPosition: () => void;
 }
@@ -98,8 +101,8 @@ interface MenuItem {
 interface ExportMenuParams {
   renderer: ThemeValue;
   incidentOccurred: IncidentOccurred;
-  print: () => void;
-  exportTo: (format: string) => void;
+  print: () => DeferredObj<unknown>;
+  exportTo: (format: string) => DeferredObj<unknown>;
 }
 
 interface ExportMenuLayoutOptions {
@@ -107,6 +110,9 @@ interface ExportMenuLayoutOptions {
   height: number;
   cutSide: string;
   cutLayoutSide: string;
+  position?: { vertical: string; horizontal: string };
+  verticalAlignment?: string;
+  horizontalAlignment?: string;
 }
 
 interface CombineMarkupsOptions {
@@ -136,7 +142,46 @@ interface RendererWrapper {
   dispose: () => void;
 }
 
-function getRendererWrapper(width, height, backgroundColor): RendererWrapper {
+interface ExportItem {
+  node: Element;
+  width: number;
+  height: number;
+  c: number;
+  r: number;
+  hOffset: number;
+}
+
+interface ExportRowInfo {
+  items: ExportItem[];
+  height: number;
+  itemWidth: number;
+  hOffset: number;
+  width: number;
+  backgroundColors: string[];
+}
+
+interface ExportItemsInfo {
+  items: ExportItem[];
+  rowOffsets: number[];
+  rowHeights: number[];
+  itemWidth: number;
+  totalHeight: number;
+  maxItemLen: number;
+  totalWidth: number;
+  backgroundColors: string[];
+}
+
+interface MarkupInfo {
+  root: SvgDomElement;
+  width: number;
+  height: number;
+}
+
+function getRendererWrapper(
+  width: number,
+  height: number,
+  backgroundColor: string,
+): RendererWrapper {
   const rendererContainer = $('<div>').get(0);
 
   const renderer = new Renderer({
@@ -168,19 +213,24 @@ function getValidFormats(): ValidFormats {
   };
 }
 
-function validateFormat(format, incidentOccurred?: IncidentOccurred, validFormats?) {
+function validateFormat(
+  format: string | undefined,
+  incidentOccurred?: IncidentOccurred,
+  validFormats?: ValidFormats,
+// @ts-expect-error returns the format only when it is supported, undefined otherwise
+): string | undefined {
   validFormats = validFormats || getValidFormats();
   format = String(format).toUpperCase();
 
-  if (validFormats.supported.indexOf(format) !== -1) {
+  if (validFormats.supported.includes(format)) {
     return format;
   }
-  if (validFormats.unsupported.indexOf(format) !== -1) {
+  if (validFormats.unsupported.includes(format)) {
     incidentOccurred?.('W2108', [format]);
   }
 }
 
-function getCreatorFunc(format) {
+function getCreatorFunc(format: string): ExportDataCreator {
   if (format === 'SVG') {
     return svgExporter.getData;
   } if (format === 'PDF') {
@@ -189,7 +239,7 @@ function getCreatorFunc(format) {
   return imageExporter.getData;
 }
 
-function print(imageSrc, options): void {
+function print(imageSrc: string, options: PrintOptions): void {
   const { document } = getWindow();
   const iFrame = document.createElement('iframe');
   iFrame.onload = setPrint(imageSrc, options);
@@ -201,7 +251,7 @@ function print(imageSrc, options): void {
   document.body.appendChild(iFrame);
 }
 
-function calculatePrintPageWidth(iFrameBody): number {
+function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
   iFrameBody.style.width = A4WidthCm;
 
   const width = getWidth(iFrameBody);
@@ -211,8 +261,8 @@ function calculatePrintPageWidth(iFrameBody): number {
   return width;
 }
 
-function setPrint(imageSrc, options) {
-  return function (): void {
+function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) => void {
+  return function (this: ThemeValue): void {
     let window = this.contentWindow;
     const img = window.document.createElement('img');
     window.document.body.appendChild(img);
@@ -300,14 +350,14 @@ function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: The
   const fontStyle = patchFontOptions(options.font);
   fontStyle['pointer-events'] = 'none';
 
-  const menuItem = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list-item` });
+  const menuItem: SvgElementInstance = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list-item` });
 
   itemData[EXPORT_DATA_KEY] = type;
   if (format) {
     itemData[FORMAT_DATA_KEY] = format;
   }
 
-  const rect = renderer.rect();
+  const rect: SvgElementInstance = renderer.rect();
   rect.attr(attr.rect)
     .css({
       cursor: 'pointer',
@@ -351,7 +401,7 @@ function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] 
       itemIndex: items.length,
     }));
   }
-  items = options.formats.reduce((r, format) => {
+  items = options.formats.reduce((r: MenuItem[], format: string) => {
     r.push(createMenuItem(renderer, options, {
       type: 'exporting',
       text: messageLocalization.getFormatter('vizExport-exportButtonText')(format),
@@ -364,7 +414,7 @@ function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] 
   return items;
 }
 
-function getBackgroundColorFromMarkup(markup): string | undefined {
+function getBackgroundColorFromMarkup(markup: string | Element): string | undefined {
   if (!isString(markup)) {
     return $(markup).attr('data-backgroundcolor');
   }
@@ -372,7 +422,7 @@ function getBackgroundColorFromMarkup(markup): string | undefined {
   return GET_COLOR_REGEX.exec(markup)?.[1];
 }
 
-export const exportFromMarkup = function (markup, options): void {
+export const exportFromMarkup = function (markup: string | Element, options: ThemeValue): void {
   options.format = validateFormat(options.format) || DEFAULT_EXPORT_FORMAT;
   options.fileName = options.fileName || 'file';
 
@@ -389,9 +439,9 @@ export const exportFromMarkup = function (markup, options): void {
   _export(markup, options, getCreatorFunc(options.format));
 };
 
-export const getMarkup = (widgets): string => combineMarkups(widgets).root.outerHTML;
+export const getMarkup = (widgets: ThemeValue): string => combineMarkups(widgets).root.outerHTML;
 
-export const exportWidgets = function (widgets, options): void {
+export const exportWidgets = function (widgets: ThemeValue, options: ThemeValue): void {
   options = options || {};
   const markupInfo = combineMarkups(widgets, {
     gridLayout: options.gridLayout,
@@ -403,16 +453,23 @@ export const exportWidgets = function (widgets, options): void {
   exportFromMarkup(markupInfo.root, options);
 };
 
-export let combineMarkups = function (widgets, options: CombineMarkupsOptions = { }) {
+export let combineMarkups = function (
+  widgets: ThemeValue,
+  options: CombineMarkupsOptions = { },
+): MarkupInfo {
   if (!Array.isArray(widgets)) {
     widgets = [[widgets]];
   } else if (!Array.isArray(widgets[0])) {
-    widgets = widgets.map((item) => [item]);
+    widgets = widgets.map((item: BaseWidgetInstance) => [item]);
   }
   const compactView = !options.gridLayout;
-  const exportItems = widgets.reduce((r, row, rowIndex) => {
+  const exportItems: ExportItemsInfo = widgets.reduce((
+    r: ExportItemsInfo,
+    row: ThemeValue[],
+    rowIndex: number,
+  ) => {
     const rowInfo = row.reduce(
-      (r, item, colIndex) => {
+      (r: ExportRowInfo, item, colIndex) => {
         const size = item.getSize();
         const container = $(item.element());
         const backgroundColor = resolvedInScope(
@@ -425,7 +482,7 @@ export let combineMarkups = function (widgets, options: CombineMarkupsOptions = 
         copyResolvedStyles(source, node);
 
         backgroundColor
-          && r.backgroundColors.indexOf(backgroundColor) === -1
+          && !r.backgroundColors.includes(backgroundColor)
           && r.backgroundColors.push(backgroundColor);
 
         r.hOffset = r.width;
@@ -495,19 +552,23 @@ export let combineMarkups = function (widgets, options: CombineMarkupsOptions = 
 };
 
 function wrapItemsToElement(
-  width,
-  height,
-  backgroundColor,
-  { exportItems, options, compactView },
+  width: number,
+  height: number,
+  backgroundColor: string,
+  { exportItems, options, compactView }: {
+    exportItems: ExportItemsInfo;
+    options: CombineMarkupsOptions;
+    compactView: boolean;
+  },
 ): SvgDomElement {
   const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
-  const getVOffset = (item) => {
+  const getVOffset = (item: ExportItem): number => {
     const align = options.verticalAlignment;
     const dy = exportItems.rowHeights[item.r] - item.height;
 
     return exportItems.rowOffsets[item.r] + (align === 'bottom' ? dy : align === 'center' ? dy / 2 : 0);
   };
-  const getHOffset = (item) => {
+  const getHOffset = (item: ExportItem): number => {
     if (compactView) {
       return item.hOffset;
     }
@@ -542,9 +603,9 @@ export let ExportMenu = class ExportMenu {
 
   declare _incidentOccurred: IncidentOccurred;
 
-  declare _exportTo: (format: string) => void;
+  declare _exportTo: ExportMenuParams['exportTo'];
 
-  declare _print: () => void;
+  declare _print: ExportMenuParams['print'];
 
   declare _shadow: ThemeValue;
 
@@ -610,7 +671,7 @@ export let ExportMenu = class ExportMenu {
         width: 0, height: 0, cutSide: 'vertical', cutLayoutSide: 'top',
       };
     }
-    const bBox = this._buttonGroup.getBBox();
+    const bBox: ExportMenuLayoutOptions = this._buttonGroup.getBBox();
 
     bBox.cutSide = 'vertical';
     bBox.cutLayoutSide = 'top';
@@ -656,7 +717,7 @@ export let ExportMenu = class ExportMenu {
     this._options = options;
 
     if (options.formats) {
-      options.formats = options.formats.reduce((r, format) => {
+      options.formats = options.formats.reduce((r: string[], format: string | undefined) => {
         format = validateFormat(format, this._incidentOccurred, this.validFormats);
         format && r.push(format);
         return r;
@@ -694,7 +755,7 @@ export let ExportMenu = class ExportMenu {
 
   measure(): number[] {
     this._fillSpace();
-    const { margin } = this._options.button;
+    const { margin }: { margin: Bounds } = this._options.button;
     return [BUTTON_SIZE + margin.left + margin.right, BUTTON_SIZE + margin.top + margin.bottom];
   }
 
@@ -770,7 +831,7 @@ export let ExportMenu = class ExportMenu {
       }
     });
 
-    this._listGroup.on(pointerActions, (e) => e.stopPropagation());
+    this._listGroup.on(pointerActions, (e: Event) => e.stopPropagation());
 
     this._buttonGroup.on(pointerEvents.enter, () => this._setButtonState('hover'));
     this._buttonGroup.on(pointerEvents.leave, () => this._setButtonState(this._listShown ? 'focus' : 'default'));
@@ -865,27 +926,35 @@ function getExportOptions(
   };
 }
 
+type ExportHost = BaseWidgetInstance & {
+  _exportMenu: InstanceType<typeof ExportMenu>;
+  _getExportMenuOptions: () => ThemeValue;
+  _disablePointerEvents: () => ThemeValue;
+  exportTo: (fileName?: string, format?: string) => DeferredObj<unknown>;
+  print: () => DeferredObj<unknown>;
+};
+
 export const plugin = {
   name: 'export',
-  init(): void {
+  init(this: ExportHost): void {
     this._exportMenu = new ExportMenu({
       renderer: this._renderer,
       incidentOccurred: this._incidentOccurred,
-      print: () => this.print(),
-      exportTo: (format) => this.exportTo(undefined, format),
+      print: (): DeferredObj<unknown> => this.print(),
+      exportTo: (format): DeferredObj<unknown> => this.exportTo(undefined, format),
     });
     this._layout.add(this._exportMenu);
   },
-  dispose(): void {
+  dispose(this: ExportHost): void {
     this._exportMenu.dispose();
   },
 
   members: {
-    _getExportMenuOptions() {
+    _getExportMenuOptions(this: ExportHost): ThemeValue {
       return extend({}, this._getOption('export'), { rtl: this._getOption('rtlEnabled', true) });
     },
 
-    _disablePointerEvents() {
+    _disablePointerEvents(this: ExportHost): ThemeValue {
       const pointerEventsValue = this._renderer.root.attr('pointer-events');
 
       this._renderer.root.attr({
@@ -895,7 +964,7 @@ export const plugin = {
       return pointerEventsValue;
     },
 
-    exportTo(fileName, format): DeferredObj<unknown> {
+    exportTo(this: ExportHost, fileName?: string, format?: string): DeferredObj<unknown> {
       const menu = this._exportMenu;
       const options = getExportOptions(this, this._getOption('export') || {}, fileName, format);
 
@@ -913,7 +982,7 @@ export const plugin = {
       menu?.show();
       return promise;
     },
-    print(): DeferredObj<unknown> {
+    print(this: ExportHost): DeferredObj<unknown> {
       const menu = this._exportMenu;
       const options = getExportOptions(this, this._getOption('export') || {});
 
@@ -945,12 +1014,12 @@ export const plugin = {
       return promise;
     },
   },
-  customize(constructor): void {
+  customize(constructor: typeof BaseWidget): void {
     const proto = constructor.prototype;
 
     constructor.addChange({
       code: 'EXPORT',
-      handler() {
+      handler(this: ExportHost) {
         this._exportMenu.setOptions(this._getExportMenuOptions());
         this._change(['LAYOUT']);
       },
@@ -969,11 +1038,11 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_combineMarkups = function (value): void {
+exports.DEBUG_set_combineMarkups = function (value: typeof combineMarkups): void {
   combineMarkups = value;
 };
 
-exports.DEBUG_set_ExportMenu = function (value): void {
+exports.DEBUG_set_ExportMenu = function (value: typeof ExportMenu): void {
   ExportMenu = value;
 };
 /// #ENDDEBUG

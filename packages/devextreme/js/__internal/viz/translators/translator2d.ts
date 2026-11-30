@@ -145,7 +145,7 @@ const validateBusinessRange = function (businessRange: RangeData): ThemeValue {
 
 function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBreak[] {
   const transform = range.axisType === 'logarithmic' ? function (value: ThemeValue): number {
-    return getLog(value, range.base);
+    return getLog(value, range.base as number);
   } : function (value: ThemeValue): ThemeValue {
     return value;
   };
@@ -183,10 +183,20 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
   const isLogarithmic = range.axisType === 'logarithmic';
 
   if (isLogarithmic) {
-    maxVisible = getLog(maxVisible, range.base, range.allowNegatives, range.linearThreshold);
-    minVisible = getLog(minVisible, range.base, range.allowNegatives, range.linearThreshold);
-    min = getLog(min, range.base, range.allowNegatives, range.linearThreshold);
-    max = getLog(max, range.base, range.allowNegatives, range.linearThreshold);
+    maxVisible = getLog(
+      maxVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    minVisible = getLog(
+      minVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    min = getLog(min, range.base as number, range.allowNegatives, range.linearThreshold);
+    max = getLog(max, range.base as number, range.allowNegatives, range.linearThreshold);
   }
 
   return {
@@ -433,10 +443,10 @@ let _Translator2d = class _Translator2d {
     }
     canvasOptions.canvasLength = canvasOptions.endPoint - canvasOptions.startPoint;
     this.canvasLength = canvasOptions.canvasLength;
+    // B253861
     canvasOptions.rangeDoubleError = 10
-      ** (getPower(canvasOptions.rangeMax - canvasOptions.rangeMin)
-        - getPower(length)
-        - 2); // B253861
+      // @ts-expect-error the subtraction converts the exponent strings to numbers
+      ** (getPower(canvasOptions.rangeMax - canvasOptions.rangeMin) - getPower(length) - 2);
     canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
       / (canvasOptions.rangeMaxVisible - canvasOptions.rangeMinVisible);
 
@@ -674,14 +684,14 @@ let _Translator2d = class _Translator2d {
 
     newMin = (
       isLogarithmic
-        ? adjust(raiseToExt(newMin, canvasOptions.base))
+        ? adjust(raiseToExt(newMin, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMin)
           : newMin
     ) as number;
     newMax = (
       isLogarithmic
-        ? adjust(raiseToExt(newMax, canvasOptions.base))
+        ? adjust(raiseToExt(newMax, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMax)
           : newMax
