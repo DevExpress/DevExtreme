@@ -33,6 +33,7 @@ import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
 import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
+import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { getFuncIri, processHatchingAttrs } from '@ts/viz/core/renderers/renderer';
 import type { TitleInstance } from '@ts/viz/core/title';
 import { Title } from '@ts/viz/core/title';
@@ -77,7 +78,7 @@ const parseItemTextPosition = _enumParser([LEFT, RIGHT, TOP, BOTTOM]);
 const parsePosition = _enumParser([OUTSIDE, INSIDE]);
 const parseItemsAlignment = _enumParser([LEFT, CENTER, RIGHT]);
 
-type MarkerCreator = (renderer: ThemeValue, size: number) => ThemeValue;
+type MarkerCreator = (renderer: RendererInstance, size: number) => SvgElementInstance;
 
 interface LegendItemStates {
   normal: ThemeValue;
@@ -107,10 +108,10 @@ interface LegendTrackerData {
 interface LegendItemTracker extends LegendTrackerData, Bounds {}
 
 interface CreatedLegendItem {
-  label: ThemeValue;
-  marker: ThemeValue;
-  renderer: ThemeValue;
-  group: ThemeValue;
+  label: SvgElementInstance;
+  marker: SvgElementInstance;
+  renderer: RendererInstance;
+  group: SvgElementInstance;
   tracker: LegendTrackerData;
   states: LegendItemStates;
   itemTextPosition: Position;
@@ -130,7 +131,7 @@ interface LegendItem extends CreatedLegendItem {
 interface LegendLineItem {
   width: number;
   height: number;
-  element: ThemeValue;
+  element: SvgElementInstance;
   bBox: BBox;
   pos: LayoutAlignment;
   itemIndex: number;
@@ -188,8 +189,8 @@ interface LegendWidget {
 }
 
 interface LegendSettings {
-  renderer: ThemeValue;
-  group: ThemeValue;
+  renderer: RendererInstance;
+  group: SvgElementInstance;
   widget: LegendWidget;
   textField: string;
   getFormatObject: (data: LegendDataItem) => ThemeValue;
@@ -341,11 +342,11 @@ function parseOptions(
   return options;
 }
 
-function createSquareMarker(renderer: ThemeValue, size: number): ThemeValue {
+function createSquareMarker(renderer: RendererInstance, size: number): SvgElementInstance {
   return renderer.rect(0, 0, size, size);
 }
 
-function createCircleMarker(renderer: ThemeValue, size: number): ThemeValue {
+function createCircleMarker(renderer: RendererInstance, size: number): SvgElementInstance {
   return renderer.circle(size / 2, size / 2, size / 2);
 }
 
@@ -547,9 +548,9 @@ function getTitleHorizontalAlignment(options: ThemeValue): string {
 }
 
 export let Legend = class Legend extends LayoutElement {
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
-  declare _legendGroup: ThemeValue;
+  declare _legendGroup: SvgElementInstance;
 
   declare _options: LegendOptions;
 
@@ -575,17 +576,17 @@ export let Legend = class Legend extends LayoutElement {
 
   declare _title: TitleInstance;
 
-  declare _insideLegendGroup: ThemeValue;
+  declare _insideLegendGroup: SvgElementInstance;
 
-  declare _markersGroup: ThemeValue;
+  declare _markersGroup: SvgElementInstance;
 
-  declare _background: ThemeValue;
+  declare _background: SvgElementInstance;
 
   declare _markersId: Record<number, number>;
 
   declare _deferredItems: DeferredObj<unknown>[];
 
-  declare _templatesGroups: ThemeValue[];
+  declare _templatesGroups: SvgElementInstance[];
 
   declare _items: LegendItem[];
 
@@ -765,7 +766,7 @@ export let Legend = class Legend extends LayoutElement {
     that._markersId = {};
 
     const templateFunction = !options.markerTemplate
-      ? (dataItem: LegendDataItem, group: ThemeValue): void => {
+      ? (dataItem: LegendDataItem, group: Element): void => {
         const attrs = dataItem.marker;
         createMarker(renderer, attrs.size)
           .attr({
@@ -843,7 +844,7 @@ export let Legend = class Legend extends LayoutElement {
     }) as LegendItem[];
   }
 
-  getTemplatesGroups(): ThemeValue[] {
+  getTemplatesGroups(): SvgElementInstance[] {
     return this._templatesGroups || [];
   }
 
@@ -906,7 +907,7 @@ export let Legend = class Legend extends LayoutElement {
     return this;
   }
 
-  _createLabel(data: LegendDataItem, group: ThemeValue): ThemeValue {
+  _createLabel(data: LegendDataItem, group: SvgElementInstance): SvgElementInstance {
     const labelFormatObject = this._getCustomizeObject(data);
     const options = this._options;
     const align = getAlign(options.itemTextPosition);
@@ -921,7 +922,7 @@ export let Legend = class Legend extends LayoutElement {
       .append(group);
   }
 
-  _createHint(data: LegendDataItem, group: ThemeValue): void {
+  _createHint(data: LegendDataItem, group: SvgElementInstance): void {
     const labelFormatObject = this._getCustomizeObject(data);
     const text = this._options.customizeHint.call(labelFormatObject, labelFormatObject);
     if (_isDefined(text) && text !== '') {
