@@ -18,6 +18,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { Position } from '@js/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { noop } from '@ts/core/utils/common';
 /// #DEBUG
@@ -113,7 +114,7 @@ interface CreatedLegendItem {
   group: ThemeValue;
   tracker: LegendTrackerData;
   states: LegendItemStates;
-  itemTextPosition: string;
+  itemTextPosition: Position;
   markerOffset: number;
   bBoxes: WrapperLayoutElement[];
   renderMarker: (state: ThemeValue) => void;
@@ -161,7 +162,7 @@ interface ItemsLayoutOptions {
   labelOffset: number;
   markerOffset?: boolean;
   inverseLabelPosition?: boolean;
-  itemTextPosition: string;
+  itemTextPosition: Position;
 }
 
 interface LegendBoundingRect extends AlignedLayoutRect {
@@ -414,7 +415,6 @@ function checkLinesSize(
   layoutOptions: ItemsLayoutOptions,
   countItems: number,
   margins: Bounds,
-  // @ts-expect-error returns true only when the lines do not fit, undefined otherwise
 ): boolean | undefined {
   const position = { x: 0, y: 0 };
   let maxMeasureLength = 0;
@@ -441,9 +441,7 @@ function checkLinesSize(
     position[layoutOptions.direction] = 0;
     position[layoutOptions.altDirection]
       += firstItem[layoutOptions.altMeasure]
-        // @ts-expect-error without altOffset the sum is NaN and falls back to altSpacing
-        // (maxAltMeasureLength is not used)
-        + firstItem.altOffset || layoutOptions.altSpacing;
+        + Number(firstItem.altOffset) || layoutOptions.altSpacing;
     maxAltMeasureLength = _max(maxAltMeasureLength, position[layoutOptions.altDirection]);
   });
 
@@ -451,6 +449,8 @@ function checkLinesSize(
     layoutOptions.countItem = decreaseItemCount(layoutOptions, countItems);
     return true;
   }
+
+  return undefined;
 }
 
 function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
@@ -493,7 +493,6 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
-// @ts-expect-error the switch covers every itemTextPosition
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
   switch (layoutOptions.itemTextPosition) {
     case BOTTOM:
@@ -573,8 +572,7 @@ function transpose<T>(array: T[][]): (T | undefined)[][] {
 
   return transposeArray;
 }
-// @ts-expect-error the switch covers every position
-function getAlign(position: string): string {
+function getAlign(position: Position): string {
   switch (position) {
     case TOP:
     case BOTTOM:
@@ -1524,7 +1522,6 @@ export const plugin = {
     this._legend.dispose();
   },
   customize(constructor: ThemeValue): void {
-    // @ts-expect-error returns the legend item under the point, undefined elsewhere
     constructor.prototype._proxyData.push(function (this: LegendHost, x: number, y: number) {
       if (this._legend.coordsIn(x, y)) {
         const item = this._legend.getItemByCoord(x, y);
@@ -1535,6 +1532,8 @@ export const plugin = {
           };
         }
       }
+
+      return undefined;
     });
 
     constructor.addChange({
