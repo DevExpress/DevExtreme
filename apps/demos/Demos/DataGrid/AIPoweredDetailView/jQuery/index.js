@@ -27,7 +27,6 @@ $(() => {
       messages,
       model: AzureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
     };
 
     const response = await aiService.chat.completions.create(params, { signal });
