@@ -340,6 +340,7 @@ async function getAIResponse(messages, signal): Promise<string> {
         messages,
         model: deployment,
         max_completion_tokens: 1000,
+        reasoning_effort: 'none' as const,
     };
 
     const response = await aiService.chat.completions.create(params, { signal });
