@@ -9,14 +9,12 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { BBox } from '@ts/viz/core/types';
 
-export interface ConstantLine {
+interface ConstantLineMembers {
   options: ThemeValue;
   labelOptions: ThemeValue;
   labelPosition: string;
-  label: SvgElementInstance | null;
   line: SvgElementInstance | null;
   labelBBox: BBox;
-  coord?: number | null;
   getParsedValue: () => ThemeValue;
   draw: () => ConstantLine;
   getContentContainer: () => SvgElementInstance | null;
@@ -25,6 +23,11 @@ export interface ConstantLine {
   saveCoords: () => void;
   resetCoordinates: () => void;
 }
+
+export type ConstantLine = ConstantLineMembers & (
+  { label: SvgElementInstance; coord: number }
+  | { label: null; coord?: number | null }
+);
 
 export default function createConstantLine(axis: AxisInstance, options: ThemeValue): ConstantLine {
   const labelOptions = options.label || {};
