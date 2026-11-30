@@ -18,7 +18,7 @@ env:
 jobs:
   TS:
     runs-on: devextreme-shr2
-    timeout-minutes: 13
+    timeout-minutes: 16
     steps:
     - name: Get sources
       uses: actions/checkout@v6
