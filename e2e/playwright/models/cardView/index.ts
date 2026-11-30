@@ -1,6 +1,9 @@
 import type { Locator } from '@playwright/test';
 import type { WidgetName } from '../types';
 import GridCore, { CLASS as CLASS_BASE } from '../gridCore';
+import List from '../list';
+import Popup from '../popup';
+import TreeView from '../treeView';
 import Card from './card';
 import HeaderPanel from './headerPanel';
 import Toolbar from './toolbar';
@@ -9,8 +12,11 @@ export const CLASS = {
   ...CLASS_BASE,
   headers: 'headers',
   headerContainer: 'header-container',
+  headerFilterMenu: 'dx-header-filter-menu',
   card: 'card',
   toolbar: 'dx-toolbar',
+  list: 'dx-list',
+  treeView: 'dx-treeview',
 };
 
 export default class CardView extends GridCore {
@@ -30,6 +36,25 @@ export default class CardView extends GridCore {
     return new HeaderPanel(
       this.element.locator(`.${this.addWidgetPrefix(CLASS.headers)}`),
       this.getName(),
+    );
+  }
+
+  public getHeaderFilterPopup(): Popup {
+    return new Popup(this.page, this.element.locator(`.${CLASS.headerFilterMenu}`));
+  }
+
+  public getHeaderFilterList(): List {
+    return new List(
+      this.page,
+      this.getHeaderFilterPopup().getWrapper().locator(`.${CLASS.list}`),
+    );
+  }
+
+  // A date column's header filter shows its values in a tree view instead of a list.
+  public getHeaderFilterTreeView(): TreeView {
+    return new TreeView(
+      this.page,
+      this.getHeaderFilterPopup().getWrapper().locator(`.${CLASS.treeView}`),
     );
   }
 

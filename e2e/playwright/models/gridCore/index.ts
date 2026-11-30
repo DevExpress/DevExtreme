@@ -94,4 +94,8 @@ export default abstract class GridCore extends Widget {
   public async apiShowColumnChooser(): Promise<void> {
     await this.invoke('showColumnChooser');
   }
+
+  public apiGetCombinedFilter(): Promise<unknown> {
+    return this.invoke('getCombinedFilter');
+  }
 }
