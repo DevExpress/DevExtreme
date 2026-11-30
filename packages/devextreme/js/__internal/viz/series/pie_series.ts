@@ -9,7 +9,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable array-callback-return */
@@ -244,9 +243,8 @@ export const pie = _extend({}, barSeries, {
       if (point.value === null || (!isAllPointsNegative && point.value < 0)) {
         that._removePoint(point);
         return null;
-      } else {
-        return point;
       }
+      return point;
     });
     const maxValue = points.reduce((max, p) => _max(max, Math.abs(p.initialValue)), 0);
     points.forEach((p) => {

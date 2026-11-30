@@ -13,7 +13,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -1424,18 +1423,16 @@ function createProxy(
       if (arguments.length > 1) {
         attrs[name as string] = value;
         return proxy;
-      } else {
-        return arguments.length > 0 ? attrs[name as string] : attrs;
       }
+      return arguments.length > 0 ? attrs[name as string] : attrs;
     },
 
     selected(state?: boolean, _noEvent?: boolean): ThemeValue {
       if (arguments.length > 0) {
         handle.setSelected(state, _noEvent);
         return proxy;
-      } else {
-        return handle.isSelected();
       }
+      return handle.isSelected();
     },
 
     applySettings(settings: ThemeValue): ElementProxy {

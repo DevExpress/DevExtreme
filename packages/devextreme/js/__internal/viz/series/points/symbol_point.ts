@@ -10,7 +10,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -739,9 +738,8 @@ export default {
     const { rotated } = this._options;
     if (this.initialValue > 0) {
       return rotated ? 'right' : 'top';
-    } else {
-      return rotated ? 'left' : 'bottom';
     }
+    return rotated ? 'left' : 'bottom';
   },
 
   _getFormatObject(tooltip) {
@@ -790,9 +788,8 @@ export default {
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue < highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 
   getMaxValue(noErrorBar) {
@@ -803,8 +800,7 @@ export default {
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue > highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 };

@@ -7,7 +7,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -65,7 +64,8 @@ function getCloudAngle({ width, height }, x, y, anchorX, anchorY): 0 | 90 | 180 
         || (anchorX >= xl && anchorX <= xr && anchorY > yb) // 6
   ) {
     return 90;
-  } else if (
+  }
+  if (
     (anchorX < xl && anchorY > yb) // 7
         || (anchorX < xl && anchorY >= yt && anchorY <= yb) // 8
   ) {
