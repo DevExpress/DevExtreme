@@ -1,13 +1,11 @@
 import { ClientFunction, Selector } from 'testcafe';
 import Widget from '../../internal/widget';
-import DropDownButton from '../../dropDownButton';
 
 const CLASS = {
   hiddenColumn: 'hidden-column',
   filterMenu: 'dx-header-filter-menu',
   list: 'dx-list',
   stateHover: 'dx-state-hover',
-  aiHeaderButton: 'dx-command-ai-header-button',
 };
 
 export default class HeaderCell {
@@ -33,9 +31,5 @@ export default class HeaderCell {
 
   getFilterIcon(): Selector {
     return this.element.find('.dx-column-indicators > .dx-header-filter');
-  }
-
-  getAIHeaderButton(): DropDownButton {
-    return new DropDownButton(this.element.find(`.${CLASS.aiHeaderButton}`));
   }
 }

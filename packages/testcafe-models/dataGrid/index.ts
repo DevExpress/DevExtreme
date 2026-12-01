@@ -17,8 +17,6 @@ import TextBox from '../textBox';
 import { GroupPanel } from './groupPanel';
 import GridCore from '../gridCore';
 import { CLASS as CLASS_BASE } from '../gridCore';
-import { AIPromptEditor } from './aiPromptEditor';
-import { AIAssistantChat } from './aiAssistantChat';
 
 export const CLASS = {
   ...CLASS_BASE,
@@ -51,9 +49,6 @@ export const CLASS = {
   commandDrag: 'dx-command-drag',
   scrollableContainer: 'dx-scrollable-container',
   toast: 'dx-toast-wrapper',
-  aiPromptEditor: 'dx-ai-prompt-editor',
-  aiAssistantChat: 'dx-ai-chat',
-  aiAssistantButton: 'ai-assistant-button',
 };
 
 const E2E_ATTRIBUTES = {
@@ -433,17 +428,5 @@ export default class DataGrid extends GridCore {
 
   getSummaryCellStatusContainer(nth = 0): Selector {
     return this.element().find(`[${E2E_ATTRIBUTES.summaryCellStatusContainer}="true"]`).nth(nth);
-  }
-
-  getAIPromptEditor(): AIPromptEditor {
-    return new AIPromptEditor(this.body.find(`.${CLASS.aiPromptEditor}`));
-  }
-
-  getAIAssistantChat(): AIAssistantChat {
-    return new AIAssistantChat(this.body.find(`.${CLASS.overlayWrapper}.${CLASS.aiAssistantChat}`));
-  }
-
-  getAIAssistantButton(): Selector {
-    return this.getHeaderPanel().element.find(`.${this.addWidgetPrefix(CLASS.aiAssistantButton)}`);
   }
 }
