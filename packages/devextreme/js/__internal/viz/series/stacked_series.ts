@@ -18,7 +18,7 @@ import { map } from '@ts/viz/core/utils';
 import { chart as areaSeries } from './area_series';
 import { chart as _chart, polar as _polar } from './bar_series';
 import { chart as lineSeries } from './line_series';
-// @ts-expect-error
+
 const chartAreaSeries = areaSeries.area;
 // @ts-expect-error
 const chartBarSeries = _chart.bar;
@@ -38,12 +38,10 @@ chart.stackedline = _extend({}, lineSeries.line, baseStackedSeries, { });
 chart.stackedspline = _extend({}, lineSeries.spline, baseStackedSeries, {});
 // @ts-expect-error
 chart.fullstackedline = _extend({}, lineSeries.line, baseStackedSeries, {
-  // @ts-expect-error
   getValueRangeInitialValue: areaSeries.area.getValueRangeInitialValue,
 });
 // @ts-expect-error
 chart.fullstackedspline = _extend({}, lineSeries.spline, baseStackedSeries, {
-  // @ts-expect-error
   getValueRangeInitialValue: areaSeries.area.getValueRangeInitialValue,
 });
 // @ts-expect-error
@@ -120,10 +118,8 @@ chart.stackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, 
     let areaSegment;
     points = preparePointsForStackedAreaSegment(points);
     if (!this._prevSeries || points.length === 1) {
-      // @ts-expect-error
       areaSegment = areaSeries.splinearea._prepareSegment.call(this, points, rotated);
     } else {
-      // @ts-expect-error
       const forwardPoints = lineSeries.spline._calculateBezierPoints(points, rotated);
       let backwardPoints = map(points, (p) => {
         const point = p.getCoords(true);
@@ -155,7 +151,6 @@ chart.stackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, 
         }
       });
       that._prevSeries._segmentByArg = pointByArg;
-      // @ts-expect-error
       backwardPoints = lineSeries.spline._calculateBezierPoints(backwardPoints, rotated);
       each(backwardPoints, (i, p) => {
         const argument = p.argument.valueOf();

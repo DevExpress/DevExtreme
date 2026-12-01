@@ -17,7 +17,7 @@ import { convertPolarToXY, extractColor } from '@ts/viz/core/utils';
 
 import { chart as areaChart } from './area_series';
 import * as scatterSeries from './scatter_series';
-// @ts-expect-error
+
 const areaSeries = areaChart.area;
 const chartSeries = scatterSeries.chart;
 const polarSeries = scatterSeries.polar;

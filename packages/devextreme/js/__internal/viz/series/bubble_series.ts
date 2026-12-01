@@ -17,9 +17,8 @@ import { chart as areaChart } from './area_series';
 import { chart as barChart, polar as barPolar } from './bar_series';
 import { chart as lineChart } from './line_series';
 import { chart as scatterSeries } from './scatter_series';
-// @ts-expect-error
+
 const lineSeries = lineChart.line;
-// @ts-expect-error
 const areaSeries = areaChart.area;
 // @ts-expect-error
 const chartBarSeries = barChart.bar;

@@ -122,12 +122,21 @@ export interface SeriesOptions {
   valueErrorBar: NonNullable<dxChartSeriesTypesCommonSeries['valueErrorBar']>;
   argumentField?: string;
   valueField?: string;
+  border: NonNullable<dxChartSeriesTypesCommonSeries['border']>;
+  rangeValue1Field?: string;
+  rangeValue2Field?: string;
+  hoverStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['hoverStyle']>;
+  selectionStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['selectionStyle']>;
   spiderWidget?: boolean;
   opacity?: number;
   barOverlapGroup?: string;
 }
 
 type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
+
+type ThemeStyleOptions<T extends { border?: unknown } | undefined> = NonNullable<T> & {
+  border: NonNullable<NonNullable<T>['border']>;
+};
 
 type SeriesAggregationOptions = Omit<dxChartSeriesTypesCommonSeriesAggregation, 'calculate'> & {
   calculate?: AggregationMethod;
@@ -188,11 +197,25 @@ export interface SeriesElement {
   bottomLine?: SvgElementInstance;
 }
 
-export interface SeriesSegment {
-  line: SeriesPoint[];
-  area?: SeriesPoint[];
-  bottomLine?: SeriesPoint[];
+export interface LineElement extends SeriesElement {
+  line: SvgElementInstance;
+}
+
+export interface AreaElement extends SeriesElement {
+  area: SvgElementInstance;
+}
+
+export type AreaPoint = Coords & { defaultCoords?: boolean };
+
+export interface SeriesSegment<TPoint extends Coords = SeriesPoint> {
+  line: TPoint[];
+  area?: AreaPoint[];
+  bottomLine?: Coords[];
   singlePointSegment?: boolean;
+}
+
+export interface AreaSegment<TPoint extends Coords = SeriesPoint> extends SeriesSegment<TPoint> {
+  area: AreaPoint[];
 }
 
 export type AggregationInfo = chartPointAggregationInfoObject
@@ -206,8 +229,8 @@ export type AggregationMethod = (
 export interface DrawPointOptions {
   point: SeriesPoint;
   groups: PointGroups;
-  hasAnimation: boolean;
-  firstDrawing: boolean;
+  hasAnimation?: boolean;
+  firstDrawing?: boolean;
 }
 
 const seriesNS: Record<string, ThemeValue> = {};
@@ -508,7 +531,7 @@ export let Series = class Series {
   declare _defaultTrackerWidth: number;
 
   declare _parseStyle: (
-    options: SeriesOptions,
+    options: ThemeValue,
     defaultColor: string,
     defaultBorderColor?: string,
   ) => SvgAttributes;
@@ -594,7 +617,7 @@ export let Series = class Series {
 
   declare getVisibleArea: () => VisibleArea;
 
-  declare _createLegendState: (styleOptions: SeriesOptions, defaultColor: string) => SvgAttributes;
+  declare _createLegendState: (styleOptions: ThemeValue, defaultColor: string) => SvgAttributes;
 
   declare getValueFields: () => string[];
 
@@ -652,6 +675,78 @@ export let Series = class Series {
   declare groupPointsByCoords: (rotated: boolean | undefined) => (SeriesPoint | SeriesPoint[])[];
 
   declare _drawTrackerElement: (segment: SeriesSegment) => SvgElementInstance;
+
+  declare _applyGroupSettings: (
+    style: SvgAttributes,
+    settings: SvgAttributes,
+    group: SvgElementInstance,
+  ) => void;
+
+  declare _areBordersVisible: () => boolean;
+
+  declare _parseLineOptions: (options: ThemeValue, defaultColor: string) => SvgAttributes;
+
+  declare _createMainElement: (points: Coords[], settings?: SvgAttributes) => SvgElementInstance;
+
+  declare _processSinglePointsAreaSegment: (
+    points: SeriesPoint[],
+    rotated?: boolean,
+  ) => SeriesPoint[];
+
+  declare _areaPointsToSplineAreaPoints: (areaPoints: AreaPoint[]) => void;
+
+  declare _createBorderElement: (points: Coords[], settings: SvgAttributes) => SvgElementInstance;
+
+  declare _drawElement: (
+    segment: SeriesSegment<Coords>,
+    group: SvgElementInstance,
+  ) => SeriesElement;
+
+  declare _updateElement: (
+    element: SeriesElement,
+    segment: SeriesSegment<Coords>,
+    animate?: boolean,
+    animationComplete?: () => void,
+  ) => void;
+
+  declare _prepareSegment: (
+    points: SeriesPoint[],
+    rotated?: boolean,
+    lastSegment?: boolean,
+  ) => SeriesSegment;
+
+  declare _getDefaultSegment: (segment: SeriesSegment) => SeriesSegment<Coords>;
+
+  declare _sortPoints: (points: SeriesPoint[], rotated?: boolean) => SeriesPoint[];
+
+  declare _getTrackerSettings: (segment?: SeriesSegment) => SvgAttributes;
+
+  declare _getMainPointsFromSegment: (segment: SeriesSegment) => Coords[];
+
+  declare _calculateStepLinePoints: (points: SeriesPoint[]) => SeriesPoint[];
+
+  declare _calculateBezierPoints: (src: SeriesPoint[], rotated?: boolean) => SeriesPoint[];
+
+  declare _closeSegment: (points: SeriesPoint[]) => void;
+
+  declare _modifyReflectedPoint: (
+    point: SeriesPoint,
+    lastPoint: SeriesPoint,
+  ) => SeriesPoint | undefined;
+
+  declare _getTangentPoints: (
+    point: SeriesPoint,
+    prevPoint: SeriesPoint,
+    centerPoint: Coords,
+    isLastSegment: boolean,
+  ) => SeriesPoint[];
+
+  declare _getRemainingAngle: (angle: number) => number;
+
+  declare getNeighborPoints: (
+    param: number | undefined,
+    paramName: 'angle' | 'radius',
+  ) => SeriesPoint[];
 
   declare _updateTrackerElement: (segment: SeriesSegment, element: SvgElementInstance) => void;
 
@@ -1357,7 +1452,10 @@ export let Series = class Series {
     });
   }
 
-  _turnOffHatching(hoverStyle: SeriesOptions, selectionStyle: SeriesOptions): void {
+  _turnOffHatching(
+    hoverStyle: SeriesOptions['hoverStyle'],
+    selectionStyle: SeriesOptions['selectionStyle'],
+  ): void {
     if (hoverStyle.hatching) {
       hoverStyle.hatching.direction = 'none';
     }
