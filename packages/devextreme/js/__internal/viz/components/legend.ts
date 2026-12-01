@@ -96,6 +96,8 @@ export interface LegendDataItem {
   textOpacity?: number;
   argument?: ThemeValue;
   argumentIndex?: number;
+  series?: ThemeValue;
+  points?: ThemeValue[];
 }
 
 interface LegendTrackerData {

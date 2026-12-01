@@ -166,7 +166,7 @@ export interface SeriesOptions {
   barOverlapGroup?: string;
 }
 
-type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
+export type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
 
 type ThemeStyleOptions<T extends { border?: unknown } | undefined> = NonNullable<T> & {
   border: NonNullable<NonNullable<T>['border']>;
@@ -183,6 +183,7 @@ type AggregatingSeries = Override<ChartSeries, {
 export interface SeriesEventTarget {
   argument?: ThemeValue;
   argumentIndex?: number;
+  fullState?: number;
   series?: SeriesInstance | null;
   getOptions: () => { [key: string]: ThemeValue; hoverMode?: string; selectionMode?: string };
 }
@@ -926,7 +927,10 @@ export let Series = class Series {
     }
   }
 
-  updateOptions(newOptions: SeriesOptions, settings?: SeriesSettings): void {
+  updateOptions(
+    newOptions: SeriesOptions,
+    settings?: Pick<SeriesSettings, 'commonSeriesModes' | 'valueAxis' | 'argumentAxis'>,
+  ): void {
     const { widgetType } = newOptions;
     const oldType = this.type;
     const newType = newOptions.type;

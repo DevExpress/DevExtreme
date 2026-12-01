@@ -23,7 +23,9 @@ import {
 } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
-import type { BBox, Canvas, Coords } from '@ts/viz/core/types';
+import type {
+  BBox, Bounds, Canvas, Coords,
+} from '@ts/viz/core/types';
 import type { RangeInstance } from '@ts/viz/translators/range';
 
 const {
@@ -834,7 +836,7 @@ export function valueOf(value: ThemeValue): ThemeValue {
   return value && value.valueOf();
 }
 
-export function pointInCanvas(canvas: Canvas, x: number, y: number): boolean {
+export function pointInCanvas(canvas: Bounds, x: number, y: number): boolean {
   return x >= canvas.left && x <= canvas.right && y >= canvas.top && y <= canvas.bottom;
 }
 
