@@ -484,6 +484,8 @@ QUnit.module('basic options', moduleConfig, () => {
 
         mapReadyDeferred.done(() => {
             map.option('onUpdated', () => {
+                assert.strictEqual($('#map').find('.curr-style img').length, 0);
+
                 map.option('onUpdated', () => {
                     const $currentStyleImage = $('#map').find('.curr-style img');
 
