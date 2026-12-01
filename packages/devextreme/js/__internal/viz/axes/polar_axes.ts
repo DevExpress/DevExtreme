@@ -1,16 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -19,14 +15,62 @@ import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
+import type { AxisCanvas, AxisInstance } from '@ts/viz/axes/base_axis';
+import type { LabeledStrip } from '@ts/viz/axes/strip';
+import type { Tick, TickCoords } from '@ts/viz/axes/tick';
 import { tick } from '@ts/viz/axes/tick';
 import xyAxes from '@ts/viz/axes/xy_axes';
-import type { Coords } from '@ts/viz/core/types';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type {
+  BBox, Bounds, Canvas, Coords, Size,
+} from '@ts/viz/core/types';
 import {
   convertPolarToXY, convertXYToPolar,
   getCosAndSin, getDistance,
   getVizRangeObject, map as _map, normalizeAngle,
 } from '@ts/viz/core/utils';
+import type { Translator2DOptions } from '@ts/viz/translators/translator2d';
+
+type PolarCoords = Required<TickCoords>;
+
+type PolarTick = Tick & { coords: PolarCoords; labelCoords: PolarCoords };
+
+interface ArcAttributes extends Coords {
+  innerRadius: number;
+  outerRadius: number;
+}
+
+interface SectorAttributes extends ArcAttributes {
+  startAngle: number;
+  endAngle: number;
+}
+
+interface CircleAttributes {
+  cx: number | null;
+  cy: number | null;
+  r: number | null;
+}
+
+type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => SvgElementInstance;
+
+type PolarAxis = AxisInstance & {
+  _options: { startAngle: number; endAngle: number };
+  _canvas: Required<Canvas>;
+  _center: Coords;
+  _radius: number;
+  _spiderTicks: ThemeValue[];
+  renderer?: ThemeValue;
+  _getGridPoints: () => SvgAttributes;
+  _getGridPointsByRadius: (radius: number) => { points: Coords[] | null };
+  _getSpiderCategoryOption: () => ThemeValue;
+  _updateCenter: (canvas: Canvas) => void;
+  _updateRadius: (canvas: Canvas) => void;
+  getAngles: () => number[];
+  getCenter: () => Coords;
+  getRadius: () => number;
+  getTranslatedAngle: (angle: number) => number;
+};
 
 const {
   PI, abs, atan, round,
@@ -38,8 +82,8 @@ const xyAxesLinear = xyAxes.linear;
 
 const HALF_PI_ANGLE = 90;
 
-function getPolarQuarter(angle) {
-  let quarter;
+function getPolarQuarter(angle: number): number | undefined {
+  let quarter: number | undefined;
 
   angle = normalizeAngle(angle);
 
@@ -57,7 +101,10 @@ function getPolarQuarter(angle) {
 }
 
 const circularAxes = {
-  _calculateValueMargins(ticks) {
+  _calculateValueMargins(
+    this: PolarAxis,
+    ticks?: ThemeValue[],
+  ): { minValue: ThemeValue; maxValue: ThemeValue } {
     let { minVisible, maxVisible } = this._getViewportRange();
     if (ticks && ticks.length > 1) {
       minVisible = minVisible < ticks[0].value ? minVisible : ticks[0].value;
@@ -72,7 +119,7 @@ const circularAxes = {
     };
   },
 
-  applyMargins(): void {
+  applyMargins(this: PolarAxis): void {
     const margins = this._calculateValueMargins(this._majorTicks);
 
     const br = this._translator.getBusinessRange();
@@ -84,7 +131,7 @@ const circularAxes = {
     this._translator.updateBusinessRange(br);
   },
 
-  _getTranslatorOptions() {
+  _getTranslatorOptions(this: PolarAxis): Translator2DOptions {
     return {
       isHorizontal: true,
       conversionValue: true,
@@ -93,20 +140,20 @@ const circularAxes = {
     };
   },
 
-  getCenter() {
+  getCenter(this: PolarAxis): Coords {
     return this._center;
   },
 
-  getRadius() {
+  getRadius(this: PolarAxis): number {
     return this._radius;
   },
 
-  getAngles() {
+  getAngles(this: PolarAxis): number[] {
     const options = this._options;
     return [options.startAngle, options.endAngle];
   },
 
-  _updateRadius(canvas): void {
+  _updateRadius(this: PolarAxis, canvas: Canvas): void {
     const rad = _min(
       canvas.width - canvas.left - canvas.right,
       canvas.height - canvas.top - canvas.bottom,
@@ -114,25 +161,25 @@ const circularAxes = {
     this._radius = rad < 0 ? 0 : rad;
   },
 
-  _updateCenter(canvas): void {
+  _updateCenter(this: PolarAxis, canvas: Canvas): void {
     this._center = {
       x: canvas.left + (canvas.width - canvas.right - canvas.left) / 2,
       y: canvas.top + (canvas.height - canvas.top - canvas.bottom) / 2,
     };
   },
 
-  _processCanvas(canvas) {
+  _processCanvas(this: PolarAxis, canvas: Canvas): Pick<Canvas, 'left' | 'right' | 'width'> {
     this._updateRadius(canvas);
     this._updateCenter(canvas);
 
     return { left: 0, right: 0, width: this._getScreenDelta() };
   },
 
-  _createAxisElement() {
+  _createAxisElement(this: PolarAxis): SvgElementInstance {
     return this._renderer.circle();
   },
 
-  _updateAxisElementPosition(): void {
+  _updateAxisElementPosition(this: PolarAxis): void {
     const center = this.getCenter();
     this._axisElement.attr({ cx: center.x, cy: center.y, r: this.getRadius() });
   },
@@ -141,14 +188,14 @@ const circularAxes = {
     min: true,
   },
 
-  _getSpiderCategoryOption() { // TODO rename spider
+  _getSpiderCategoryOption(this: PolarAxis): ThemeValue { // TODO rename spider
     return this._options.firstPointOnStartAngle;
   },
 
-  _validateOptions(options): void {
+  _validateOptions(this: PolarAxis, options: ThemeValue): void {
     const that = this;
     let { originValue } = options;
-    const wholeRange = options.wholeRange = {};
+    const wholeRange: { startValue?: ThemeValue; endValue?: ThemeValue } = options.wholeRange = {};
     const { period } = options;
 
     if (isDefined(originValue)) {
@@ -157,19 +204,16 @@ const circularAxes = {
 
     if (period > 0 && options.argumentType === constants.numeric) {
       originValue = originValue || 0;
-      // @ts-expect-error
       wholeRange.endValue = originValue + period;
-      // @ts-expect-error
       that._viewport = getVizRangeObject([originValue, wholeRange.endValue]);
     }
 
     if (isDefined(originValue)) {
-      // @ts-expect-error
       wholeRange.startValue = originValue;
     }
   },
 
-  getMargins() {
+  getMargins(this: PolarAxis): Bounds {
     const tickOptions = this._options.tick;
     const tickOuterLength = _max(
       tickOptions.visible ? tickOptions.length / 2 + tickOptions.shift : 0,
@@ -177,7 +221,9 @@ const circularAxes = {
     );
     const radius = this.getRadius();
     const { x, y } = this._center;
-    const labelBoxes = this._majorTicks.map((t) => t.label && t.label.getBBox()).filter((b) => b);
+    const labelBoxes = this._majorTicks
+      .map((t): ThemeValue => t.label && t.label.getBBox())
+      .filter((b) => b);
 
     const canvas = extend({}, this._canvas, {
       left: x - radius,
@@ -187,31 +233,35 @@ const circularAxes = {
     });
 
     const margins = calculateCanvasMargins(labelBoxes, canvas);
-    Object.keys(margins).forEach(
+    (Object.keys(margins) as (keyof Bounds)[]).forEach(
       (k) => (margins[k] = margins[k] < tickOuterLength ? tickOuterLength : margins[k]),
     );
 
     return margins;
   },
 
-  _updateLabelsPosition(): void {
+  _updateLabelsPosition(this: PolarAxis): void {
     const that = this;
 
     measureLabels(that._majorTicks);
     that._adjustLabelsCoord(0, 0, true);
 
-    that._checkBoundedLabelsOverlapping(this._majorTicks, this._majorTicks.map((t) => t.labelBBox));
+    that._checkBoundedLabelsOverlapping(
+      this._majorTicks,
+      this._majorTicks.map((t): ThemeValue => t.labelBBox),
+    );
   },
 
   _setVisualRange: _noop,
 
   applyVisualRangeSetter: _noop,
 
-  _getStick() {
-    return this._options.firstPointOnStartAngle || (this._options.type !== constants.discrete);
+  _getStick(this: PolarAxis): boolean {
+    return this._options.firstPointOnStartAngle
+      || (this._options.type !== constants.discrete);
   },
 
-  _getTranslatedCoord(value, offset): number {
+  _getTranslatedCoord(this: PolarAxis, value: ThemeValue, offset?: number): number {
     return this._translator.translate(value, offset) - HALF_PI_ANGLE;
   },
 
@@ -222,7 +272,11 @@ const circularAxes = {
     };
   },
 
-  _getStripGraphicAttributes(fromAngle, toAngle) {
+  _getStripGraphicAttributes(
+    this: PolarAxis,
+    fromAngle: number,
+    toAngle: number,
+  ): SectorAttributes {
     const center = this.getCenter();
     const angle = this.getAngles()[0];
     const r = this.getRadius();
@@ -237,7 +291,7 @@ const circularAxes = {
     };
   },
 
-  _createStrip(coords) {
+  _createStrip(this: PolarAxis, coords: SectorAttributes): SvgElementInstance {
     return this._renderer.arc(
       coords.x,
       coords.y,
@@ -248,7 +302,11 @@ const circularAxes = {
     );
   },
 
-  _getStripLabelCoords(from, to): { x: number; y: number; align: string } {
+  _getStripLabelCoords(
+    this: PolarAxis,
+    from: number,
+    to: number,
+  ): { x: number; y: number; align: string } {
     const that = this;
     const coords = that._getStripGraphicAttributes(from, to);
     const angle = coords.startAngle + (coords.endAngle - coords.startAngle) / 2;
@@ -261,7 +319,7 @@ const circularAxes = {
     return { x, y, align: constants.center };
   },
 
-  _getConstantLineGraphicAttributes(value) {
+  _getConstantLineGraphicAttributes(this: PolarAxis, value: number): { points: number[] } {
     const center = this.getCenter();
     const r = this.getRadius();
 
@@ -270,16 +328,16 @@ const circularAxes = {
     };
   },
 
-  _createConstantLine(value, attr) {
+  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): SvgElementInstance {
     return this._createPathElement(this._getConstantLineGraphicAttributes(value).points, attr);
   },
 
-  _rotateConstantLine(line, value): void {
+  _rotateConstantLine(this: PolarAxis, line: SvgElementInstance, value: number): void {
     const { x, y } = this.getCenter();
     line.rotate(value + this.getAngles()[0], x, y);
   },
 
-  _getConstantLineLabelsCoords(value): Coords {
+  _getConstantLineLabelsCoords(this: PolarAxis, value: number): Coords {
     const that = this;
     const cosSin = getCosAndSin(-value - that.getAngles()[0]);
     const halfRad = that.getRadius() / 2;
@@ -292,23 +350,28 @@ const circularAxes = {
 
   _checkAlignmentConstantLineLabels: _noop,
 
-  _adjustDivisionFactor(val): number {
+  _adjustDivisionFactor(this: PolarAxis, val: number): number {
     return (val * 180) / (this.getRadius() * PI);
   },
 
-  _getScreenDelta(): number {
+  _getScreenDelta(this: PolarAxis): number {
     const angles = this.getAngles();
     return abs(angles[0] - angles[1]);
   },
 
-  _getTickMarkPoints(coords, length, { shift = 0 }) {
+  _getTickMarkPoints(
+    this: PolarAxis,
+    coords: Coords,
+    length: number,
+    { shift = 0 }: { shift?: number },
+  ): number[] {
     const center = this.getCenter();
     const corrections = {
       inside: -1,
       center: -0.5,
       outside: 0,
     };
-    const radiusWithTicks = this.getRadius() + length * corrections[this._options.tickOrientation || 'center'];
+    const radiusWithTicks: number = this.getRadius() + length * corrections[this._options.tickOrientation || 'center'];
     return [
       center.x + radiusWithTicks + shift,
       center.y,
@@ -317,7 +380,13 @@ const circularAxes = {
     ];
   },
 
-  _getLabelAdjustedCoord(tick, _offset, _maxWidth, checkCanvas) {
+  _getLabelAdjustedCoord(
+    this: PolarAxis,
+    tick: PolarTick,
+    _offset?: number,
+    _maxWidth?: number,
+    checkCanvas?: boolean,
+  ): Coords {
     const that = this;
     const { labelCoords } = tick;
     const labelY = labelCoords.y;
@@ -351,6 +420,8 @@ const circularAxes = {
         shiftX = halfWidth * cos;
         shiftY = -halfHeight;
         break;
+      default:
+        break;
     }
 
     if (checkCanvas) {
@@ -381,10 +452,10 @@ const circularAxes = {
     };
   },
 
-  _getGridLineDrawer() {
+  _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick, gridStyle) {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       const center = that.getCenter();
 
       return that._createPathElement(that._getGridPoints().points, gridStyle)
@@ -392,7 +463,7 @@ const circularAxes = {
     };
   },
 
-  _getGridPoints() {
+  _getGridPoints(this: PolarAxis): { points: number[] } {
     const r = this.getRadius();
     const center = this.getCenter();
 
@@ -401,7 +472,7 @@ const circularAxes = {
     };
   },
 
-  _getTranslatedValue(value, offset) {
+  _getTranslatedValue(this: PolarAxis, value: ThemeValue, offset: number): PolarCoords {
     const startAngle = this.getAngles()[0];
     const angle = this._translator.translate(value, -offset);
     const coords = convertPolarToXY(this.getCenter(), startAngle, angle, this.getRadius());
@@ -409,7 +480,7 @@ const circularAxes = {
     return { x: coords.x, y: coords.y, angle: this.getTranslatedAngle(angle) };
   },
 
-  _getAdjustedStripLabelCoords(strip): { translateY: number } {
+  _getAdjustedStripLabelCoords(strip: LabeledStrip): { translateY: number } {
     const box = strip.labelBBox;
 
     return {
@@ -417,16 +488,16 @@ const circularAxes = {
     };
   },
 
-  coordsIn(x, y): boolean {
+  coordsIn(this: PolarAxis, x: number, y: number): boolean {
     return convertXYToPolar(this.getCenter(), x, y).r > this.getRadius();
   },
 
-  _rotateTick(element, coords): void {
+  _rotateTick(this: PolarAxis, element: SvgElementInstance, coords: PolarCoords): void {
     const center = this.getCenter();
     element.rotate(coords.angle, center.x, center.y);
   },
 
-  _validateOverlappingMode(mode) {
+  _validateOverlappingMode(mode: string): string {
     return constants.validateOverlappingMode(mode);
   },
 
@@ -434,10 +505,10 @@ const circularAxes = {
     return 'standard';
   },
 
-  _getStep(boxes): number {
+  _getStep(this: PolarAxis, boxes: BBox[]): number {
     const that = this;
-    const radius = that.getRadius() + (that._options.label.indentFromAxis || 0);
-    const maxLabelBox = boxes.reduce((prevValue, box) => {
+    const radius: number = that.getRadius() + (that._options.label.indentFromAxis || 0);
+    const maxLabelBox = boxes.reduce((prevValue: Size, box) => {
       const curValue = prevValue;
       if (prevValue.width < box.width) {
         curValue.width = box.width;
@@ -457,14 +528,21 @@ const circularAxes = {
     return constants.getTicksCountInRange(that._majorTicks, 'angle', _max(angle1, angle2));
   },
 
-  _checkBoundedLabelsOverlapping(majorTicks, boxes, mode): void {
+  _checkBoundedLabelsOverlapping(
+    this: PolarAxis,
+    majorTicks: Tick[],
+    boxes: BBox[],
+    mode?: string,
+  ): void {
     const labelOpt = this._options.label;
     mode = mode || this._validateOverlappingMode(labelOpt.overlappingBehavior);
     if (mode !== 'hide') {
       return;
     }
     const lastVisibleLabelIndex = majorTicks.reduce(
-      (lastVisibleLabelIndex, tick, index) => (tick.label ? index : lastVisibleLabelIndex),
+      (lastVisibleLabelIndex: number | null, tick, index) => (
+        tick.label ? index : lastVisibleLabelIndex
+      ),
       null,
     );
 
@@ -486,12 +564,12 @@ const circularAxes = {
     }
   },
 
-  shift(margins): void {
+  shift(this: PolarAxis, margins: Bounds): void {
     this._axisGroup.attr({ translateX: margins.right, translateY: margins.bottom });
     this._axisElementsGroup.attr({ translateX: margins.right, translateY: margins.bottom });
   },
 
-  getTranslatedAngle(angle): number {
+  getTranslatedAngle(this: PolarAxis, angle: number): number {
     const startAngle = this.getAngles()[0];
     return angle + startAngle - HALF_PI_ANGLE;
   },
@@ -500,25 +578,25 @@ const circularAxes = {
 export const circular = circularAxes;
 
 export const circularSpider = extend({}, circularAxes, {
-  _createAxisElement() {
+  _createAxisElement(this: PolarAxis): SvgElementInstance {
     return this._renderer.path([], 'area');
   },
 
-  _updateAxisElementPosition() {
+  _updateAxisElementPosition(this: PolarAxis): void {
     this._axisElement.attr({
       points: _map(this.getSpiderTicks(), (tick) => ({ x: tick.coords.x, y: tick.coords.y })),
     });
   },
 
-  _getStick() {
+  _getStick(): boolean {
     return true;
   },
 
-  _getSpiderCategoryOption() {
+  _getSpiderCategoryOption(): boolean {
     return true;
   },
 
-  getSpiderTicks() {
+  getSpiderTicks(this: PolarAxis): ThemeValue[] {
     const that = this;
     const ticks = that.getFullTicks();
 
@@ -536,14 +614,18 @@ export const circularSpider = extend({}, circularAxes, {
     return that._spiderTicks;
   },
 
-  _getStripGraphicAttributes(fromAngle, toAngle) {
+  _getStripGraphicAttributes(
+    this: PolarAxis,
+    fromAngle: number,
+    toAngle: number,
+  ): { points: number[] } {
     const center = this.getCenter();
     const spiderTicks = this.getSpiderTicks();
     let firstTick;
     let lastTick;
     let nextTick;
     let tick;
-    const points = [];
+    const points: number[] = [];
     let i = 0;
     const len = spiderTicks.length;
 
@@ -552,19 +634,15 @@ export const circularSpider = extend({}, circularAxes, {
       if (tick.angle >= fromAngle && tick.angle <= toAngle) {
         if (!firstTick) {
           firstTick = (spiderTicks[i - 1] || spiderTicks[spiderTicks.length - 1]).coords;
-          // @ts-expect-error
           points.push((tick.x + firstTick.x) / 2, (tick.y + firstTick.y) / 2);
         }
-        // @ts-expect-error
         points.push(tick.x, tick.y);
         nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
         lastTick = { x: (tick.x + nextTick.x) / 2, y: (tick.y + nextTick.y) / 2 };
       }
       i += 1;
     }
-    // @ts-expect-error
     points.push(lastTick.x, lastTick.y);
-    // @ts-expect-error
     points.push(center.x, center.y);
 
     return {
@@ -572,27 +650,28 @@ export const circularSpider = extend({}, circularAxes, {
     };
   },
 
-  _createStrip({ points }) {
+  _createStrip(this: PolarAxis, { points }: { points: number[] }): SvgElementInstance {
     return this._renderer.path(points, 'area');
   },
 
-  _getTranslatedCoord(value, offset) {
+  _getTranslatedCoord(this: PolarAxis, value: ThemeValue, offset?: number): number {
     return this._translator.translate(value, offset) - HALF_PI_ANGLE;
   },
 
-  _setTickOffset() {
+  _setTickOffset(this: PolarAxis): void {
+    // @ts-expect-error the spider axis has no tick offset, false works as 0
     this._tickOffset = false;
   },
 });
 
 export const linear = {
-  _resetMargins(): void {
+  _resetMargins(this: PolarAxis): void {
     this._reinitTranslator(this._getViewportRange());
   },
   _getStick: xyAxesLinear._getStick,
   _getSpiderCategoryOption: _noop,
 
-  _getTranslatorOptions() {
+  _getTranslatorOptions(this: PolarAxis): Translator2DOptions {
     return {
       isHorizontal: true,
       stick: this._getStick(),
@@ -605,7 +684,7 @@ export const linear = {
   _updateRadius: circularAxes._updateRadius,
   _updateCenter: circularAxes._updateCenter,
 
-  _processCanvas(canvas) {
+  _processCanvas(this: PolarAxis, canvas: AxisCanvas): Partial<AxisCanvas> {
     this._updateRadius(canvas);
     this._updateCenter(canvas);
 
@@ -620,7 +699,7 @@ export const linear = {
 
   _createAxisElement: xyAxesLinear._createAxisElement,
 
-  _updateAxisElementPosition(): void {
+  _updateAxisElementPosition(this: PolarAxis): void {
     const centerCoord = this.getCenter();
 
     this._axisElement.attr({
@@ -628,11 +707,11 @@ export const linear = {
     }).rotate(this.getAngles()[0] - HALF_PI_ANGLE, centerCoord.x, centerCoord.y);
   },
 
-  _getScreenDelta() {
+  _getScreenDelta(this: PolarAxis): number {
     return this.getRadius();
   },
 
-  _getTickMarkPoints(coords, length) {
+  _getTickMarkPoints(coords: Coords, length: number): number[] {
     return [
       coords.x - length / 2,
       coords.y,
@@ -641,7 +720,7 @@ export const linear = {
     ];
   },
 
-  _getLabelAdjustedCoord(tick): Coords {
+  _getLabelAdjustedCoord(this: PolarAxis, tick: PolarTick): Coords {
     const that = this;
     const { labelCoords } = tick;
     const labelY = labelCoords.y;
@@ -660,10 +739,10 @@ export const linear = {
     return { x, y };
   },
 
-  _getGridLineDrawer() {
+  _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick, gridStyle) {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       const grid = that._getGridPoints(tick.coords);
 
       return that._renderer.circle(grid.cx, grid.cy, grid.r)
@@ -672,7 +751,7 @@ export const linear = {
     };
   },
 
-  _getGridPoints(coords) {
+  _getGridPoints(this: PolarAxis, coords: Coords): CircleAttributes {
     const pos = this.getCenter();
     const radius = getDistance(pos.x, pos.y, coords.x, coords.y);
     if (radius > this.getRadius()) {
@@ -686,7 +765,7 @@ export const linear = {
     };
   },
 
-  _getTranslatedValue(value, offset): { x: number; y: number; angle: number } {
+  _getTranslatedValue(this: PolarAxis, value: ThemeValue, offset?: number): PolarCoords {
     const startAngle = this.getAngles()[0];
     const xy = convertPolarToXY(
       this.getCenter(),
@@ -697,11 +776,11 @@ export const linear = {
     return { x: xy.x, y: xy.y, angle: startAngle - HALF_PI_ANGLE };
   },
 
-  _getTranslatedCoord(value, offset) {
-    return this._translator.translate(value, offset);
+  _getTranslatedCoord(this: PolarAxis, value: ThemeValue, offset?: number): number | null {
+    return this._translator.translate(value, offset) as number | null;
   },
 
-  _getCanvasStartEnd() {
+  _getCanvasStartEnd(this: PolarAxis): { start: number; end: number } {
     const { invert } = this.getTranslator().getBusinessRange();
     const coords = [0, this.getRadius()];
 
@@ -713,7 +792,7 @@ export const linear = {
     };
   },
 
-  _getStripGraphicAttributes(fromPoint, toPoint) {
+  _getStripGraphicAttributes(this: PolarAxis, fromPoint: number, toPoint: number): ArcAttributes {
     const center = this.getCenter();
 
     return {
@@ -724,13 +803,17 @@ export const linear = {
     };
   },
 
-  _createStrip(attrs) {
+  _createStrip(this: PolarAxis, attrs: ArcAttributes): SvgElementInstance {
     return this._renderer.arc(attrs.x, attrs.y, attrs.innerRadius, attrs.outerRadius, 0, 360);
   },
 
   _getAdjustedStripLabelCoords: circularAxes._getAdjustedStripLabelCoords,
 
-  _getStripLabelCoords(from, to) {
+  _getStripLabelCoords(
+    this: PolarAxis,
+    from: number,
+    to: number,
+  ): { x: number; y: number; align: string } {
     const that = this;
     const labelPos = from + (to - from) / 2;
     const center = that.getCenter();
@@ -739,7 +822,7 @@ export const linear = {
     return { x: center.x, y, align: constants.center };
   },
 
-  _getConstantLineGraphicAttributes(value) {
+  _getConstantLineGraphicAttributes(this: PolarAxis, value: number): CircleAttributes {
     const center = this.getCenter();
 
     return {
@@ -749,13 +832,13 @@ export const linear = {
     };
   },
 
-  _createConstantLine(value, attr) {
+  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): SvgElementInstance {
     const attrs = this._getConstantLineGraphicAttributes(value);
 
     return this._renderer.circle(attrs.cx, attrs.cy, attrs.r).attr(attr).sharp();
   },
 
-  _getConstantLineLabelsCoords(value) {
+  _getConstantLineLabelsCoords(this: PolarAxis, value: number): Coords {
     const that = this;
     const center = that.getCenter();
     const y = round(center.y - value);
@@ -765,7 +848,7 @@ export const linear = {
 
   _checkAlignmentConstantLineLabels: _noop,
 
-  _rotateTick(element, coords, isGridLine): void {
+  _rotateTick(element: SvgElementInstance, coords: PolarCoords, isGridLine?: boolean): void {
     !isGridLine && element.rotate(coords.angle + HALF_PI_ANGLE, coords.x, coords.y);
   },
 
@@ -773,14 +856,14 @@ export const linear = {
 
   _validateDisplayMode: circularAxes._validateDisplayMode,
 
-  _getStep(boxes): number {
+  _getStep(this: PolarAxis, boxes: BBox[]): number {
     const quarter = getPolarQuarter(this.getAngles()[0]);
-    const spacing = this._options.label.minSpacing;
+    const spacing: number = this._options.label.minSpacing;
     const func = quarter === 2 || quarter === 4
-      ? function (box) {
+      ? function (box: BBox): number {
         return box.width + spacing;
       }
-      : function (box) {
+      : function (box: BBox): number {
         return box.height;
       };
     const maxLabelLength = boxes.reduce((prevValue, box) => _max(prevValue, func(box)), 0);
@@ -790,30 +873,30 @@ export const linear = {
 };
 
 export const linearSpider = extend({}, linear, {
-  _createPathElement(points, attr) {
+  _createPathElement(this: PolarAxis, points: ThemeValue, attr: SvgAttributes): SvgElementInstance {
     return this._renderer.path(points, 'area').attr(attr).sharp();
   },
 
-  setSpiderTicks(ticks) {
+  setSpiderTicks(this: PolarAxis, ticks: ThemeValue[]): void {
     this._spiderTicks = ticks;
   },
 
-  _getGridLineDrawer() {
+  _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
     const that = this;
 
-    return function (tick, gridStyle) {
+    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
       return that._createPathElement(that._getGridPoints(tick.coords).points, gridStyle);
     };
   },
 
-  _getGridPoints(coords) {
+  _getGridPoints(this: PolarAxis, coords: Coords): { points: Coords[] | null } {
     const pos = this.getCenter();
     const radius = getDistance(pos.x, pos.y, coords.x, coords.y);
 
     return this._getGridPointsByRadius(radius);
   },
 
-  _getGridPointsByRadius(radius) {
+  _getGridPointsByRadius(this: PolarAxis, radius: number): { points: Coords[] | null } {
     const pos = this.getCenter();
     if (radius > this.getRadius()) {
       return { points: null };
@@ -827,22 +910,26 @@ export const linearSpider = extend({}, linear, {
     };
   },
 
-  _getStripGraphicAttributes(fromPoint, toPoint) {
+  _getStripGraphicAttributes(
+    this: PolarAxis,
+    fromPoint: number,
+    toPoint: number,
+  ): { points: ThemeValue[] } {
     const innerPoints = this._getGridPointsByRadius(toPoint).points;
     const outerPoints = this._getGridPointsByRadius(fromPoint).points;
 
     return {
-      points: [outerPoints, innerPoints.reverse()],
+      points: [outerPoints, (innerPoints as Coords[]).reverse()],
     };
   },
 
   _createStrip: circularSpider._createStrip,
 
-  _getConstantLineGraphicAttributes(value) {
+  _getConstantLineGraphicAttributes(this: PolarAxis, value: number): { points: Coords[] | null } {
     return this._getGridPointsByRadius(value);
   },
 
-  _createConstantLine(value, attr) {
+  _createConstantLine(this: PolarAxis, value: number, attr: SvgAttributes): SvgElementInstance {
     return this._createPathElement(this._getConstantLineGraphicAttributes(value).points, attr);
   },
 });

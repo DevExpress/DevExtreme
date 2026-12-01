@@ -499,7 +499,7 @@ export class BaseChart extends BaseWidget {
     this._scaleBreaksGroup = renderer.g().attr({ class: 'dxc-scale-breaks' }).linkOn(root, 'scale-breaks');
     this._labelsGroup = renderer.g().attr({ class: 'dxc-labels-group' }).linkOn(root, 'labels');
     this._crosshairCursorGroup = renderer.g().attr({ class: 'dxc-crosshair-cursor' }).linkOn(root, 'crosshair');
-    this._legendGroup = renderer.g().attr({ class: 'dxc-legend', 'clip-path': this._getCanvasClipRectID() }).linkOn(root, 'legend').linkAppend(root)
+    this._legendGroup = renderer.g().attr({ class: 'dxc-legend', 'clip-path': this._getCanvasClipRectID() }).linkOn(root, 'legend').linkAppend()
       .enableLinks();
     this._scrollBarGroup = renderer.g().attr({ class: 'dxc-scroll-bar' }).linkOn(root, 'scroll-bar');
   }

@@ -1,23 +1,29 @@
 /* eslint-disable no-continue */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { noop } from '@ts/core/utils/common';
+import type { DataSource } from '@ts/data/data_source/data_source';
 import { DataHelperMixin } from '@ts/data/m_data_helper';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 
 export interface DataSourcePluginMembers {
   _dataIsLoaded: () => boolean;
   _dataSourceItems: () => ThemeValue;
   _updateDataSource: () => void;
 }
+
+type DataSourceHost = BaseWidgetInstance & DataSourcePluginMembers & {
+  _dataSource?: DataSource;
+  _dataSourceChangedHandler: () => void;
+  _refreshDataSource: typeof DataHelperMixin._refreshDataSource;
+};
+
 const { postCtor } = DataHelperMixin;
 let name;
 const members = {
-  _dataSourceLoadErrorHandler(): void {
+  _dataSourceLoadErrorHandler(this: DataSourceHost): void {
     this._dataSourceChangedHandler();
   },
 
@@ -25,18 +31,18 @@ const members = {
     return { paginate: false };
   },
 
-  _updateDataSource(): void {
+  _updateDataSource(this: DataSourceHost): void {
     this._refreshDataSource();
     if (!this.option('dataSource')) {
       this._dataSourceChangedHandler();
     }
   },
 
-  _dataIsLoaded() {
+  _dataIsLoaded(this: DataSourceHost): boolean {
     return !this._dataSource || this._dataSource.isLoaded();
   },
 
-  _dataSourceItems() {
+  _dataSourceItems(this: DataSourceHost): ThemeValue {
     return this._dataSource?.items();
   },
 };
@@ -51,7 +57,7 @@ for (name in DataHelperMixin) {
 
 export const plugin = {
   name: 'data_source',
-  init(): void {
+  init(this: DataSourceHost): void {
     postCtor.call(this);
   },
   dispose: noop,

@@ -1,17 +1,39 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { BBox, Coords } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
 
-export default function createStrip(axis, options) {
-  let storedCoord;
-  let lastStoredCoordinates;
+type StripPosition = ReturnType<AxisInstance['_getStripPos']>;
+
+interface StripMembers {
+  options: ThemeValue;
+  rect: SvgElementInstance | null;
+  labelBBox: BBox;
+  labelCoords?: ThemeValue;
+  _getCoord: () => StripPosition;
+  _drawLabel: (coords: Coords) => SvgElementInstance;
+  draw: () => void;
+  getContentContainer: () => SvgElementInstance | null;
+  removeLabel: () => void;
+  updatePosition: (animate?: boolean) => void;
+  saveCoords: () => void;
+  resetCoordinates: () => void;
+}
+
+export type Strip = StripMembers & ({ label: SvgElementInstance } | { label: null });
+
+export type LabeledStrip = Extract<Strip, { label: SvgElementInstance }>;
+
+export default function createStrip(axis: AxisInstance, options: ThemeValue): Strip {
+  let storedCoord: StripPosition | undefined;
+  let lastStoredCoordinates: StripPosition | undefined;
 
   const labelOptions = options.label || {};
 
@@ -22,7 +44,7 @@ export default function createStrip(axis, options) {
 
     rect: null,
 
-    _getCoord() {
+    _getCoord(): StripPosition {
       const canvas = axis._getCanvasStartEnd();
       const range = axis._translator.getBusinessRange();
       return axis._getStripPos(
@@ -34,7 +56,7 @@ export default function createStrip(axis, options) {
       );
     },
 
-    _drawLabel(coords) {
+    _drawLabel(coords: Coords): SvgElementInstance {
       return axis._renderer
         .text(labelOptions.text, coords.x, coords.y)
         .css(patchFontOptions(extend({}, axis.getOptions().label.font, labelOptions.font)))
@@ -42,7 +64,7 @@ export default function createStrip(axis, options) {
         .append(axis._axisStripLabelGroup);
     },
 
-    draw(): void {
+    draw(this: Strip): void {
       if (axis._translator.getBusinessRange().isEmpty()) {
         return;
       }
@@ -70,14 +92,14 @@ export default function createStrip(axis, options) {
       }
     },
 
-    getContentContainer() {
+    getContentContainer(this: Strip): SvgElementInstance | null {
       return this.label;
     },
 
     removeLabel(): void {
     },
 
-    updatePosition(animate): void {
+    updatePosition(this: Strip, animate?: boolean): void {
       const stripPos = this._getCoord();
 
       if (animate && storedCoord) {
@@ -100,7 +122,7 @@ export default function createStrip(axis, options) {
       }
     },
 
-    saveCoords(): void {
+    saveCoords(this: Strip): void {
       lastStoredCoordinates = storedCoord;
       storedCoord = this._getCoord();
     },
@@ -108,5 +130,5 @@ export default function createStrip(axis, options) {
     resetCoordinates(): void {
       storedCoord = lastStoredCoordinates;
     },
-  };
+  } as Strip;
 }
