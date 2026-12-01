@@ -6,10 +6,6 @@ export interface Coords {
 export interface Size {
   width: number;
   height: number;
-  originalTop?: number;
-  originalBottom?: number;
-  originalLeft?: number;
-  originalRight?: number;
 }
 
 export interface BBox {
