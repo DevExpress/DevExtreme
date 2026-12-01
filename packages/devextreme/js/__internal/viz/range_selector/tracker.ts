@@ -207,8 +207,9 @@ function initializeSelectedAreaEvents(
       if (!isLeftButtonPressed(e)) {
         cancel(e);
       }
-      if (isActive && movingHandler) {
+      if (isActive) {
         preventDefault(e);
+        // @ts-expect-error movingHandler is set whenever isActive is true
         movingHandler(getEventPageX(e) - getRootOffsetLeft(), e);
       }
     },
@@ -218,7 +219,8 @@ function initializeSelectedAreaEvents(
   function cancel(e: ThemeValue): void {
     if (isActive) {
       isActive = false;
-      movingHandler?.complete(e);
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
       movingHandler = null;
     }
   }
@@ -250,8 +252,9 @@ function initializeSliderEvents(
       if (!isLeftButtonPressed(e)) {
         cancel(e);
       }
-      if (isActive && movingHandler) {
+      if (isActive) {
         preventDefault(e);
+        // @ts-expect-error movingHandler is set whenever isActive is true
         movingHandler(getEventPageX(e) - getRootOffsetLeft(), e);
       }
     },
@@ -279,7 +282,8 @@ function initializeSliderEvents(
   function cancel(e: ThemeValue): void {
     if (isActive) {
       isActive = false;
-      movingHandler?.complete(e);
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
       movingHandler = null;
     }
   }
