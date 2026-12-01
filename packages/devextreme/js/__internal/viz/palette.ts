@@ -270,7 +270,7 @@ class RingBuf {
 
   constructor(buf: number[]) {
     let ind = 0;
-    this.next = function (): number {
+    this.next = function (this: RingBuf): number {
       const res = buf[ind];
       ind += 1;
       if (ind === buf.length) {
@@ -307,7 +307,7 @@ function getAlternateColorsStrategy(
       return color;
     },
 
-    generateColors(count): string[] {
+    generateColors(this: ExtensionStrategy, count): string[] {
       const colors: string[] = [];
       count = count || parameters.count;
       for (let i = 0; i < Number(count); i += 1) {
@@ -368,7 +368,7 @@ function getExtrapolateColorsStrategy(
       return color;
     },
 
-    generateColors(count): string[] {
+    generateColors(this: ExtensionStrategy, count): string[] {
       const colors: string[] = [];
       count = count || parameters.count;
       for (let i = 0; i < Number(count); i += 1) colors.push(this.getColor(i, count));
@@ -535,22 +535,22 @@ export let createPalette = function (
   }
 
   const paletteObj: PaletteInstance = {
-    dispose(): void {
+    dispose(this: PaletteInstance): void {
       // @ts-expect-error dispose() drops the reference
       this._extensionStrategy = null;
     },
 
-    getNextColor(count) {
+    getNextColor(this: PaletteInstance, count): string {
       const colorIndex = this._currentColor;
       this._currentColor += 1;
       return this._extensionStrategy.getColor(colorIndex, count);
     },
 
-    generateColors(count, parameters) {
+    generateColors(this: PaletteInstance, count, parameters): string[] {
       return this._extensionStrategy.generateColors(count, (parameters || {}).repeat);
     },
 
-    reset() {
+    reset(this: PaletteInstance): PaletteInstance {
       this._currentColor = 0;
       this._extensionStrategy.reset();
       return this;
