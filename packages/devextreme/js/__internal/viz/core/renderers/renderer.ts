@@ -19,7 +19,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -386,6 +385,8 @@ function buildPathSegments(points: ThemeValue, type: string): PathSegment[] {
     case 'bezierarea':
       list = buildCurveSegments(points, true);
       break;
+    default:
+      break;
   }
   return list;
 }
@@ -554,6 +555,8 @@ function prepareConstSegment(constSeg: PathSegment, type: string): void {
       constSeg[0] = 'C';
       constSeg[1] = constSeg[3] = constSeg[5] = x;
       constSeg[2] = constSeg[4] = constSeg[6] = y;
+      break;
+    default:
       break;
   }
 }
@@ -748,6 +751,8 @@ function orderHtmlTree(
         break;
       case 'U':
         style[KEY_TEXT_DECORATION] = 'underline';
+        break;
+      default:
         break;
     }
     realStyle = node.style;

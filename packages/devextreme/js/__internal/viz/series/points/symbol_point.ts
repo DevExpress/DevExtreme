@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
@@ -203,6 +202,8 @@ export default {
         return getTriangleUpMarkerCoords(radius);
       case 'cross':
         return getCrossMarkerCoords(radius);
+      default:
+        break;
     }
 
     return undefined;
@@ -519,6 +520,8 @@ export default {
       case 'inside':
         x += centerX;
         y += centerY;
+        break;
+      default:
         break;
     }
 

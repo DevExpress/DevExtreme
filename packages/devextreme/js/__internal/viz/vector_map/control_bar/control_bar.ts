@@ -2,7 +2,6 @@
 /* eslint-disable new-cap */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -570,6 +569,7 @@ class MoveCommand {
       case COMMAND_MOVE_RIGHT: dx = 10; break;
       case COMMAND_MOVE_DOWN: dy = 10; break;
       case COMMAND_MOVE_LEFT: dx = -10; break;
+      default: break;
     }
     function callback(): void {
       owner._callbacks.move([dx, dy]);

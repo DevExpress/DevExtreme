@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -320,6 +319,8 @@ function getSizeItem(
       width = _max(markerBBox.width, labelBBox.width);
       height = markerBBox.height + defaultTopMargin + labelBBox.height;
       break;
+    default:
+      break;
   }
 
   return { width, height };
@@ -513,6 +514,7 @@ function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
         horizontal: LEFT,
         vertical: CENTER,
       };
+    // no default
   }
 }
 
@@ -579,6 +581,7 @@ function getAlign(position: Position): string {
       return RIGHT;
     case RIGHT:
       return LEFT;
+    // no default
   }
 }
 

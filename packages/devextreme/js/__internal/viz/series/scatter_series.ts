@@ -1,7 +1,6 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -693,6 +692,8 @@ const baseScatterMethods = {
                   / valueArrayLength,
             );
             processDataItem = addSubError;
+            break;
+          default:
             break;
         }
     }

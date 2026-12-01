@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
@@ -629,6 +628,8 @@ export let SeriesFamily = class SeriesFamily {
 
       case 'bubble':
         this.adjustSeriesDimensions = adjustBubbleSeriesDimensions;
+        break;
+      default:
         break;
     }
   }

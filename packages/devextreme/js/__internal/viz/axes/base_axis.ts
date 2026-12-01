@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -1507,6 +1506,8 @@ export let Axis = class Axis {
         break;
       case 'polarAxes':
         axisTypeMethods = polarMethods;
+        break;
+      default:
         break;
     }
 
