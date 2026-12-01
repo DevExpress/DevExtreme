@@ -344,8 +344,7 @@ function makeHeader(header: LayoutItem, weakElement: LayoutItem): LayoutItem {
           headerRect = processBackwardHeaderRect(header, rect);
         }
 
-        // @ts-expect-error the weak element (the export menu) ignores fitRect
-        weakElement.element.move(weakRect);
+        weakElement.element.move(weakRect, weakRect);
         header.element.move(headerRect, headerFitReact);
       },
 
