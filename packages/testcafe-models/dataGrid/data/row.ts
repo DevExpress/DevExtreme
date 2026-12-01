@@ -9,7 +9,6 @@ const CLASS = {
   rowRemoved: 'dx-row-removed',
   selection: 'dx-selection',
   selectCheckBox: 'dx-select-checkbox',
-  insertedRow: 'dx-row-inserted',
   groupExpanded: 'group-opened',
   stateHover: 'dx-state-hover',
 };
@@ -23,8 +22,6 @@ export default class DataRow extends FocusableElement {
 
   isSelected: Promise<boolean>;
 
-  isInserted: Promise<boolean>;
-
   isExpanded: Promise<boolean>;
 
   isHovered: Promise<boolean>;
@@ -35,7 +32,6 @@ export default class DataRow extends FocusableElement {
     this.isRemoved = this.element.hasClass(CLASS.rowRemoved);
     this.isFocusedRow = this.element.hasClass(CLASS.focusedRow);
     this.isSelected = this.element.hasClass(CLASS.selection);
-    this.isInserted = this.element.hasClass(CLASS.insertedRow);
     this.isExpanded = this.element.find(`.${CLASS.commandExpand} .${Widget.addClassPrefix(this.widgetName, CLASS.groupExpanded)}`).exists;
     this.isHovered = this.element.hasClass(CLASS.stateHover);
   }
