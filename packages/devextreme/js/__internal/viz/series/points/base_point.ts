@@ -488,6 +488,10 @@ export let Point = class Point {
 
   declare minRightHole: number | null;
 
+  declare _skipSetLeftHole?: boolean | null;
+
+  declare _skipSetRightHole?: boolean | null;
+
   declare _updateData: (dataItem: PointData, argumentWasChanged?: boolean) => void;
 
   declare _fillStyle: () => void;
