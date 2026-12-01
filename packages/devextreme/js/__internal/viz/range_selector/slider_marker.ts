@@ -84,9 +84,7 @@ class SliderMarker {
     }
     return {
       width: textSize.width,
-      // @ts-expect-error null while the label has no finite height; the size arithmetic treats it
-      // as 0
-      height: this._textHeight,
+      height: Number(this._textHeight),
       y: textSize.y,
     };
   }
