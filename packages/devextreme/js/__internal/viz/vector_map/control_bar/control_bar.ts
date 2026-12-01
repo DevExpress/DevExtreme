@@ -562,7 +562,7 @@ class MoveCommand {
 
   constructor(owner: CommandOwner, command: string, arg: TrackerArg | null) {
     this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | null = null;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 100;
     let dx = 0;
     let dy = 0;
@@ -577,7 +577,6 @@ class MoveCommand {
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: MoveCommand): MoveCommand {
-      // @ts-expect-error the timer handle starts as null, clearTimeout(null) is a no-op
       clearTimeout(timeout);
       owner._callbacks.endMove();
       // @ts-expect-error stopping releases the method and the owner
@@ -612,7 +611,7 @@ class ZoomCommand {
   constructor(owner: CommandOwner, command: string) {
     this._owner = owner;
     this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | null = null;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 150;
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
     function callback(): void {
@@ -620,7 +619,6 @@ class ZoomCommand {
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: ZoomCommand): ZoomCommand {
-      // @ts-expect-error the timer handle starts as null, clearTimeout(null) is a no-op
       clearTimeout(timeout);
       // @ts-expect-error stopping releases the method and the owner
       this._stop = owner = null;

@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -575,7 +574,6 @@ makeEventEmitter(Tracker);
 const originFocus = Focus;
 
 exports._DEBUG_forceEventMode = function (mode: string): void {
-  // @ts-expect-error setupEvents reads the forced mode from `arguments` in the debug build only
   setupEvents(mode);
 };
 
@@ -612,15 +610,15 @@ function selectItem(flags: boolean[], items: string[]): string {
   return _addNamespace(item || items[i], _NAME);
 }
 
-function setupEvents(): void {
+function setupEvents(mode?: string): void {
   // @ts-expect-error pointerEnabled and msPointerEnabled are legacy non-standard navigator flags
   let flags = [navigator.pointerEnabled, navigator.msPointerEnabled, hasProperty('ontouchstart')];
   /// #DEBUG
   if (arguments.length) {
     flags = [
-      arguments[0] === 'pointer',
-      arguments[0] === 'MSPointer',
-      arguments[0] === 'touch',
+      mode === 'pointer',
+      mode === 'MSPointer',
+      mode === 'touch',
     ];
   }
   /// #ENDDEBUG
