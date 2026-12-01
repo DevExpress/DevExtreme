@@ -1,6 +1,5 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -8,34 +7,47 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { Coords } from '@ts/viz/core/types';
 import { map as _map } from '@ts/viz/core/utils';
 
 import { chart as areaChart } from './area_series';
 import { chart as barChart } from './bar_series';
+import type {
+  AggregationInfo,
+  AreaElement,
+  AreaSegment,
+  ChartSeries,
+  DrawPointOptions,
+  SeriesSegment,
+} from './base_series';
+import type { PointData, PointInstance as SeriesPoint } from './points/base_point';
 import { chart as scatterSeries } from './scatter_series';
 
 const _extend = extend;
+
+type RangeAreaSegment = AreaSegment & { bottomLine: Coords[] };
 // @ts-expect-error
 const barSeries = barChart.bar;
-// @ts-expect-error
 const areaSeries = areaChart.area;
-
-const chart = {};
 
 const baseRangeSeries = {
 
   areErrorBarsVisible: _noop,
   _createErrorBarGroup: _noop,
 
-  _checkData(data, skippedFields) {
+  _checkData(
+    this: ChartSeries,
+    data: PointData,
+    skippedFields?: Record<string, number>,
+  ): boolean {
     const valueFields = this.getValueFields();
     return scatterSeries._checkData.call(this, data, skippedFields, {
       minValue: valueFields[0],
@@ -44,7 +56,7 @@ const baseRangeSeries = {
   },
   getValueRangeInitialValue: scatterSeries.getValueRangeInitialValue,
 
-  _getPointDataSelector(data) {
+  _getPointDataSelector(this: ChartSeries, data?: ThemeValue): (data: ThemeValue) => PointData {
     const valueFields = this.getValueFields();
     const val1Field = valueFields[0];
     const val2Field = valueFields[1];
@@ -63,7 +75,10 @@ const baseRangeSeries = {
   _defaultAggregator: 'range',
 
   _aggregators: {
-    range({ intervalStart, intervalEnd, data }, series) {
+    range(
+      { intervalStart, intervalEnd, data }: AggregationInfo,
+      series: ChartSeries,
+    ): ThemeValue {
       if (!data.length) {
         return;
       }
@@ -72,7 +87,7 @@ const baseRangeSeries = {
       const val1Field = valueFields[0];
       const val2Field = valueFields[1];
 
-      const result = data.reduce((result, item) => {
+      const result = data.reduce<Record<string, ThemeValue>>((result, item) => {
         const val1 = item[val1Field];
         const val2 = item[val2Field];
 
@@ -104,11 +119,11 @@ const baseRangeSeries = {
     },
   },
 
-  getValueFields() {
+  getValueFields(this: ChartSeries): string[] {
     return [this._options.rangeValue1Field || 'val1', this._options.rangeValue2Field || 'val2'];
   },
 
-  getSeriesPairCoord(coord, isArgument): number | null {
+  getSeriesPairCoord(this: ChartSeries, coord: number, isArgument: boolean): number | null {
     let oppositeCoord: number | null = null;
     const { rotated } = this._options;
     const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
@@ -140,11 +155,9 @@ const baseRangeSeries = {
     return oppositeCoord;
   },
 };
-// @ts-expect-error
-chart.rangebar = _extend({}, barSeries, baseRangeSeries);
-// @ts-expect-error
-chart.rangearea = _extend({}, areaSeries, {
-  _drawPoint(options) {
+const rangeBarSeries = _extend({}, barSeries, baseRangeSeries);
+const rangeAreaSeries = _extend({}, areaSeries, {
+  _drawPoint(this: ChartSeries, options: DrawPointOptions): void {
     const { point } = options;
 
     if (point.isInVisibleArea()) {
@@ -162,7 +175,11 @@ chart.rangearea = _extend({}, areaSeries, {
     }
   },
 
-  _prepareSegment(points, rotated) {
+  _prepareSegment(
+    this: ChartSeries,
+    points: SeriesPoint[],
+    rotated?: boolean,
+  ): RangeAreaSegment {
     const processedPoints = this._processSinglePointsAreaSegment(points, rotated);
     const processedMinPointsCoords = _map(processedPoints, (pt) => pt.getCoords(true));
 
@@ -176,26 +193,30 @@ chart.rangearea = _extend({}, areaSeries, {
     };
   },
 
-  _getDefaultSegment(segment) {
+  _getDefaultSegment(this: ChartSeries, segment: SeriesSegment): AreaSegment<Coords> {
     const defaultSegment = areaSeries._getDefaultSegment.call(this, segment);
     defaultSegment.bottomLine = defaultSegment.line;
     return defaultSegment;
   },
 
-  _removeElement(element) {
+  _removeElement(this: ChartSeries, element: AreaElement): void {
     areaSeries._removeElement.call(this, element);
     element.bottomLine && element.bottomLine.remove();
   },
 
-  _drawElement(segment, group) {
+  _drawElement(
+    this: ChartSeries,
+    segment: RangeAreaSegment,
+    group?: SvgElementInstance,
+  ): AreaElement {
     const that = this;
-    const drawnElement = areaSeries._drawElement.call(that, segment, group);
+    const drawnElement = areaSeries._drawElement.call(that, segment);
     drawnElement.bottomLine = that._bordersGroup && that._createBorderElement(segment.bottomLine, { 'stroke-width': that._styles.normal.border['stroke-width'] }).append(that._bordersGroup);
 
     return drawnElement;
   },
 
-  _applyStyle(style) {
+  _applyStyle(this: ChartSeries, style: SvgAttributes): void {
     const that = this;
     const elementsGroup = that._elementsGroup;
     const bordersGroup = that._bordersGroup;
@@ -208,11 +229,17 @@ chart.rangearea = _extend({}, areaSeries, {
     });
   },
 
-  _updateElement(element, segment, animate, complete) {
+  _updateElement(
+    this: ChartSeries,
+    element: AreaElement,
+    segment: SeriesSegment<Coords>,
+    animate?: boolean,
+    complete?: () => void,
+  ): void {
     const bottomLineParams = { points: segment.bottomLine };
     const bottomBorderElement = element.bottomLine;
 
-    areaSeries._updateElement.apply(this, arguments);
+    areaSeries._updateElement.call(this, element, segment, animate, complete);
 
     if (bottomBorderElement) {
       animate
@@ -221,6 +248,8 @@ chart.rangearea = _extend({}, areaSeries, {
     }
   },
 }, baseRangeSeries);
+
+const chart = { rangebar: rangeBarSeries, rangearea: rangeAreaSeries };
 
 export {
   chart,
