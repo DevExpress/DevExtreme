@@ -244,9 +244,9 @@ export interface SeriesStyles {
 }
 
 export interface SeriesElement {
-  line?: SvgElementInstance;
+  line?: SvgElementInstance | null;
   area?: SvgElementInstance;
-  bottomLine?: SvgElementInstance;
+  bottomLine?: SvgElementInstance | null;
 }
 
 export interface LineElement extends SeriesElement {
@@ -538,7 +538,7 @@ export let Series = class Series {
 
   declare _graphics: SeriesElement[];
 
-  declare _trackers?: SvgElementInstance[];
+  declare _trackers?: SvgElementInstance[] | null;
 
   declare _markersGroup: MarkersGroup;
 
@@ -548,9 +548,9 @@ export let Series = class Series {
 
   declare _elementsGroup: SvgElementInstance;
 
-  declare _bordersGroup?: SvgElementInstance;
+  declare _bordersGroup?: SvgElementInstance | null;
 
-  declare _trackersGroup?: SvgElementInstance;
+  declare _trackersGroup?: SvgElementInstance | null;
 
   declare _isAllPointsTranslated: boolean;
 
@@ -1958,7 +1958,6 @@ export let Series = class Series {
       tracker.remove();
     });
     this._trackersGroup && this._trackersGroup.dispose();
-    // @ts-expect-error dispose() drops the references
     this._trackers = this._trackersGroup = null;
   }
 
@@ -2049,7 +2048,6 @@ export let Series = class Series {
   removeBordersGroup(): void {
     if (this._bordersGroup) {
       this._bordersGroup.dispose();
-      // @ts-expect-error the group is dropped until _createGroups() creates a new one
       this._bordersGroup = null;
     }
   }
