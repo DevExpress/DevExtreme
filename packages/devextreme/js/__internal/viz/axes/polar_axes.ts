@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -294,7 +293,7 @@ const circularAxes = {
   _checkAlignmentConstantLineLabels: _noop,
 
   _adjustDivisionFactor(val): number {
-    return val * 180 / (this.getRadius() * PI);
+    return (val * 180) / (this.getRadius() * PI);
   },
 
   _getScreenDelta(): number {
@@ -448,8 +447,12 @@ const circularAxes = {
       }
       return curValue;
     }, { width: 0, height: 0 });
-    const angle1 = abs(2 * atan(maxLabelBox.height / (2 * radius - maxLabelBox.width)) * 180 / PI);
-    const angle2 = abs(2 * atan(maxLabelBox.width / (2 * radius - maxLabelBox.height)) * 180 / PI);
+    const angle1 = abs(
+      (2 * atan(maxLabelBox.height / (2 * radius - maxLabelBox.width)) * 180) / PI,
+    );
+    const angle2 = abs(
+      (2 * atan(maxLabelBox.width / (2 * radius - maxLabelBox.height)) * 180) / PI,
+    );
 
     return constants.getTicksCountInRange(that._majorTicks, 'angle', _max(angle1, angle2));
   },

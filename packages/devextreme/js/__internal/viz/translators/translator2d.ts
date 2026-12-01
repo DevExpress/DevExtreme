@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable radix */
@@ -624,7 +623,7 @@ let _Translator2d = class _Translator2d {
       newEnd = maxPoint;
     }
 
-    translate = (endPoint - startPoint) * newStart / (newEnd - newStart) - startPoint;
+    translate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
     scale = ((startPoint + translate) / newStart) || 1;
 
     min = isDefined(min) ? min : adjust(this.from(newStart, 1));
