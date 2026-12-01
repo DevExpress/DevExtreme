@@ -70,7 +70,7 @@ test.describe('Menu_common', () => {
 
         test(testName, async ({ page }) => {
           await appendElementTo(page, '#container', 'div', 'menu');
-          const additionalStyles = {
+          const additionalStyles: Record<string, string> = {
             bottom: 'justify-content: start;',
             right: 'align-content: start;',
           };

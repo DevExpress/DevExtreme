@@ -1,11 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
+import type { Appointment } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
 
 const SCHEDULER_SELECTOR = '#container';
 
-const createScheduler = async (page: Page, data, width = '100%'): Promise<void> => {
+const createScheduler = async (page: Page, data: Appointment[], width = '100%'): Promise<void> => {
   await createWidget(page, 'dxScheduler', {
     dataSource: data,
     views: ['week'],

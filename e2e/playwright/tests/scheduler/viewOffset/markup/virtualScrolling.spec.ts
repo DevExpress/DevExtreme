@@ -43,7 +43,7 @@ const getScreenshotName = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_virtual-scrolling_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_virtual-scrolling_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 const LONG_VIEW_OFFSETS = [0, 735, 1440, -735, -1440];
 const DAY_VIEW_OFFSETS = [0, -735, 735];

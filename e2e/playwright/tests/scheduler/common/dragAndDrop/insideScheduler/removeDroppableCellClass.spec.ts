@@ -1,3 +1,4 @@
+import type { Cancelable } from 'devextreme/common/core/events';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToElement } from '../../../../../helpers/dragUtils';
@@ -35,7 +36,7 @@ test.describe('Cancel drag-n-drop when dragging an appointment inside the schedu
       await createWidget(page, 'dxScheduler', ({ options, methodName: cancelMethodName }: WidgetArg) => ({
         ...options,
         appointmentDragging: {
-          [cancelMethodName]: (e) => {
+          [cancelMethodName]: (e: Cancelable) => {
             e.cancel = true;
           },
         },

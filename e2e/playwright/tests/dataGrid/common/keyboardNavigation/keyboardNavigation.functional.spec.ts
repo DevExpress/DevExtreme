@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign -- customizeColumns changes the columns it gets */
 import type { Locator, Page } from '@playwright/test';
-import type { GridsEditMode, Properties } from 'devextreme/ui/data_grid';
+import type { Column, GridsEditMode, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -13,6 +13,7 @@ import type DataCell from '../../../../models/dataGrid/data/cell';
 import DataRow from '../../../../models/dataGrid/data/row';
 import HeaderFilter from '../../../../models/dataGrid/headers/headerFilter';
 import Pagination from '../../../../models/pagination';
+import type { DataControllerChange } from '../../helpers/asyncTemplates';
 import { clickWithOffset } from '../../helpers/clickWithOffset';
 import { getFocusedCellChangedArgs, getFocusedEvents, resetFocusedEvents } from '../../helpers/focusedEvents';
 import { getData } from '../../helpers/generateDataSourceData';
@@ -161,6 +162,13 @@ interface FocusEventsCase {
   scrolledToBottom?: boolean;
   scrolledToRight?: boolean;
   events: { name: string; args: Record<string, number> }[];
+}
+
+type RowsViewInvalidateArgs = [requireResize?: boolean, requireReady?: boolean];
+type RowsViewRenderTableArgs = [options?: { change?: DataControllerChange; columns?: Column[] }];
+
+interface AsyncTemplateRenderOptions {
+  deferred?: { resolve: () => void };
 }
 
 const FOCUS_EVENTS_CASES: FocusEventsCase[] = [
@@ -507,7 +515,7 @@ test.describe('Keyboard Navigation - common', () => {
         // eslint-disable-next-line no-underscore-dangle
         const defaultInvalidate = rowsView._invalidate;
         // eslint-disable-next-line no-underscore-dangle
-        rowsView._invalidate = (...args) => {
+        rowsView._invalidate = (...args: RowsViewInvalidateArgs) => {
           (window as any).invalidateCounter += 1;
           return defaultInvalidate.apply(rowsView, args);
         };
@@ -515,7 +523,7 @@ test.describe('Keyboard Navigation - common', () => {
         // eslint-disable-next-line no-underscore-dangle
         const defaultRenderTable = rowsView._renderTable;
         // eslint-disable-next-line no-underscore-dangle
-        rowsView._renderTable = (...args) => {
+        rowsView._renderTable = (...args: RowsViewRenderTableArgs) => {
           (window as any).renderTableCounter += 1;
           return defaultRenderTable.apply(rowsView, args);
         };
@@ -587,7 +595,7 @@ test.describe('Keyboard Navigation - common', () => {
 
       // eslint-disable-next-line no-underscore-dangle
       dataGrid._getTemplate = () => ({
-        render(options) {
+        render(options: AsyncTemplateRenderOptions) {
           // eslint-disable-next-line @typescript-eslint/no-floating-promises -- it only resolves
           Promise.resolve().then(() => options.deferred?.resolve());
         },

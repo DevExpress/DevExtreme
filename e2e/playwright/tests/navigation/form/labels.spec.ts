@@ -1,4 +1,5 @@
 import type { HorizontalAlignment } from 'devextreme/common';
+import type { GroupItem } from 'devextreme/ui/form';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import {
@@ -16,7 +17,7 @@ test.describe('Form', () => {
         test(testName, async ({ page }) => {
           await waitFont(page);
 
-          const getGroup = (visible: boolean, alignment: HorizontalAlignment) => ({
+          const getGroup = (visible: boolean, alignment: HorizontalAlignment): GroupItem => ({
             itemType: 'group',
             caption: `Label visible: ${visible}, label alignment: ${alignment}`,
             colCount: 3,

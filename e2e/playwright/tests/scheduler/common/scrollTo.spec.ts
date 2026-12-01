@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
 
 const SCHEDULER_SELECTOR = '#container';
 
-const createScheduler = async (page: Page, options): Promise<void> => createWidget(page, 'dxScheduler', options);
+const createScheduler = async (page: Page, options: Properties): Promise<void> => createWidget(page, 'dxScheduler', options);
 
 const scrollToDate = (page: Page): Promise<void> => page.evaluate(() => {
   const instance = ($('#container') as any).dxScheduler('instance');

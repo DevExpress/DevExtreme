@@ -88,7 +88,10 @@ async function resizeTestFunction(
   await testScreenshot(page, `${SCREENSHOT_BASE_NAME}__${screenshotName}.png`, { element: screenshotZone });
 }
 
-async function configureScheduler(page: Page, { start, end }: { start: Date; end: Date }) {
+async function configureScheduler(
+  page: Page,
+  { start, end }: { start: Date; end: Date },
+): Promise<void> {
   await createWidget(page, 'dxScheduler', {
     dataSource: [{
       startDate: start,

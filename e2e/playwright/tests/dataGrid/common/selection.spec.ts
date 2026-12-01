@@ -1,10 +1,11 @@
-import type { Properties } from 'devextreme/ui/data_grid';
+import type { ColumnHeaderCellTemplateData, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CheckBox from '../../../models/checkBox';
 import DataGrid from '../../../models/dataGrid';
+import type { ColumnViewTemplateOptions } from '../helpers/asyncTemplates';
 
 const data = [
   { ID: 'aaa', Name: 'Name 1' },
@@ -79,7 +80,7 @@ test.describe('Selection', () => {
 
       // eslint-disable-next-line no-underscore-dangle
       grid._getTemplate = () => ({
-        render(options) {
+        render(options: ColumnViewTemplateOptions<ColumnHeaderCellTemplateData>) {
           // The template renders after the grid, like an asynchronous template of a framework.
           // eslint-disable-next-line no-restricted-syntax
           setTimeout(() => {

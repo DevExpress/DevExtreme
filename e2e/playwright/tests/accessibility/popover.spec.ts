@@ -1,6 +1,7 @@
 import type { Properties } from 'devextreme/ui/popover';
 import type { ToolbarItem } from 'devextreme/ui/popup';
 import { defaultSelector, testAccessibility, type Configuration } from '../../helpers/accessibility/test';
+import type { A11yCheckOptions } from '../../helpers/accessibility/utils';
 import type { Options } from '../../helpers/generateOptionMatrix';
 import { isFluent } from '../../helpers/themeUtils';
 
@@ -17,7 +18,7 @@ const toolbarItems: ToolbarItem[] = [
 // NOTE: dialog-mode popovers (toolbarItems or showTitle + showCloseButton) have no
 // accessible name unless a title is set. Providing a default dialog name is a separate
 // dialog-labeling task.
-const a11yCheckConfig = (theme: string) => (isFluent(theme) ? {
+const a11yCheckConfig = (theme: string): A11yCheckOptions => (isFluent(theme) ? {
   rules: { 'aria-dialog-name': { enabled: false } },
 } : {
   runOnly: 'color-contrast',

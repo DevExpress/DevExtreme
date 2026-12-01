@@ -9,7 +9,7 @@ const expectClientSizeWithin = async (
   min: number,
   max: number,
 ): Promise<void> => {
-  const getSize = () => element.evaluate((node, name) => node[name], property);
+  const getSize = (): Promise<number> => element.evaluate((node, name) => node[name], property);
 
   await expect.poll(getSize).toBeGreaterThanOrEqual(min);
   await expect.poll(getSize).toBeLessThanOrEqual(max);

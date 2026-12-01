@@ -1,3 +1,4 @@
+import type { ContentTemplateData } from 'devextreme/ui/drop_down_box';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,7 +14,7 @@ test.describe('Grid on Drop Down Box', () => {
       dropDownOptions: {
         width: 'auto',
       },
-      contentTemplate: (e) => ($('<div/>') as any).dxDataGrid({
+      contentTemplate: (e: ContentTemplateData) => ($('<div/>') as any).dxDataGrid({
         dataSource: e.component.getDataSource(),
       }),
     }));

@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/pivot_grid';
 import { expect, test } from '../../helpers/accessibility/test';
 import PivotGrid from '../../models/pivotGrid';
 import { createWidget } from '../../helpers/createWidget';
@@ -5,7 +6,7 @@ import { a11yCheck } from '../../helpers/accessibility/utils';
 
 const PIVOT_GRID_SELECTOR = '#container';
 
-const createConfig = () => ({
+const createConfig = (): Properties => ({
   width: 1000,
   allowSorting: true,
   allowSortingBySummary: true,

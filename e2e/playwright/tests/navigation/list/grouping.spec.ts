@@ -73,7 +73,7 @@ test.describe('Grouping', () => {
           { key: 'Three', items: ['3_1', '3_2', '3_3'] },
         ],
         width: 300,
-        groupTemplate(data) {
+        groupTemplate(data: { key: string }) {
           const wrapper = $('<div>');
 
           $(`<span>${data.key}</span>`).appendTo(wrapper);

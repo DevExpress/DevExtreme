@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../helpers/domUtils';
@@ -7,7 +8,7 @@ import Scheduler from '../../../models/scheduler';
 
 const SCHEDULER_SELECTOR = '#container';
 
-const createScheduler = async (page: Page, container: string, options?): Promise<void> => createWidget(page, 'dxScheduler', {
+const createScheduler = async (page: Page, container: string, options?: Properties): Promise<void> => createWidget(page, 'dxScheduler', {
   currentDate: new Date(2020, 8, 7),
   startDayHour: 8,
   endDayHour: 20,

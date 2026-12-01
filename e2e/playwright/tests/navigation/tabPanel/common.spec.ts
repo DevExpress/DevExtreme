@@ -34,7 +34,7 @@ test.describe('TabPanel_common', () => {
 
       await createWidget(page, 'dxTabPanel', (options: { dataSource: Item[]; width: number }) => ({
         ...options,
-        itemTemplate: (_, __, itemElement) => {
+        itemTemplate: (_: Item, __: number, itemElement: JQuery) => {
           ($('<div>').css('marginTop', '10px') as any)
             .dxTabs({
               items: [

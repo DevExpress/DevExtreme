@@ -47,7 +47,7 @@ const createTextBox = async (page: Page, options?: Properties, state?: string): 
 };
 
 test.describe('TextBox_Label', () => {
-  [
+  ([
     {
       labelMode: 'static',
       expectedWidths: {
@@ -66,7 +66,7 @@ test.describe('TextBox_Label', () => {
         generic: 'none', material: 'none', fluent: 'none', 'fluent-next': 'none',
       },
     },
-  ].forEach(({ labelMode, expectedWidths }) => {
+  ] as { labelMode: LabelMode; expectedWidths: Record<string, number | 'none'> }[]).forEach(({ labelMode, expectedWidths }) => {
     test(`Label max-width should be changed after container width was changed, labelMode is ${labelMode}`, async ({ page, theme }) => {
       const initialWidth = 100;
       const deltaWidth = 300;

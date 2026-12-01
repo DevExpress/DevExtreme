@@ -1,3 +1,4 @@
+import type { AppointmentTooltipTemplateData } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -13,7 +14,7 @@ test.describe('Layout:Templates:appointmentTooltipTemplate', () => {
       views: ['workWeek'],
       currentView: 'workWeek',
       currentDate: new Date(2017, 4, 25),
-      appointmentTooltipTemplate: (appointment) => {
+      appointmentTooltipTemplate: (appointment: AppointmentTooltipTemplateData) => {
         const result = $('<div  style=\'display: flex; flex-wrap: wrap;\' />');
 
         const startDateBox = ($('<div />') as any).dxDateBox({

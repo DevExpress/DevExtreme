@@ -64,7 +64,7 @@ const getScreenshotName = (
   viewType: string,
   offset: number,
   isAllDay: boolean,
-) => `offset_drag-n-drop_${isAllDay ? 'all-day' : 'usual'}-appts_${viewType}_offset-${offset}.png`;
+): string => `offset_drag-n-drop_${isAllDay ? 'all-day' : 'usual'}-appts_${viewType}_offset-${offset}.png`;
 
 test.describe('Offset: Drag-n-drop appointments', () => {
   [

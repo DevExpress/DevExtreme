@@ -1,3 +1,8 @@
+import type {
+  AppointmentClickEvent,
+  AppointmentTemplateData,
+  AppointmentTooltipTemplateData,
+} from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
@@ -18,20 +23,20 @@ test.describe('Display* arguments in appointment templates and events', () => {
         startDayHour: 9,
         height: 600,
 
-        onAppointmentClick: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        onAppointmentClick: (model: AppointmentClickEvent) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           (window as any).testDisplayValue = `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
 
-        appointmentTooltipTemplate: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        appointmentTooltipTemplate: (model: AppointmentTooltipTemplateData) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           return `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
 
-        appointmentTemplate: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        appointmentTemplate: (model: AppointmentTemplateData) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           return `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },

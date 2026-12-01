@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { DxElement } from 'devextreme/core/element';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -8,6 +9,12 @@ import {
   hierarchicalAppointments,
   hierarchicalRooms,
 } from './hierarchicalGrouping.data';
+
+interface ResourceCellTemplateData {
+  text: string;
+  color?: string;
+  isLeaf: boolean;
+}
 
 const createScheduler = async (
   page: Page,
@@ -31,7 +38,7 @@ const createScheduler = async (
       label: 'Room',
       allowMultiple: true,
     }],
-    resourceCellTemplate(itemData, _index, element) {
+    resourceCellTemplate(itemData: ResourceCellTemplateData, _index: number, element: DxElement) {
       const { text, color, isLeaf } = itemData;
 
       $(element).append(

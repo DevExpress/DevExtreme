@@ -1,4 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { BarGaugeBarInfo } from 'devextreme/viz/bar_gauge';
+import type { baseSeriesObject } from 'devextreme/viz/chart';
+import type { Item as FunnelItem } from 'devextreme/viz/funnel';
 import { expect, test } from '../../fixtures';
 import { createWidget } from '../../helpers/createWidget';
 import { getThemeName } from '../../helpers/themeUtils';
@@ -130,11 +133,11 @@ const colorsHandedOutByTheWidget = (page: Page): Promise<(string | undefined)[]>
     const items = widget.getAllItems?.() ?? [];
 
     return [
-      ...series.flatMap((one) => [
+      ...series.flatMap((one: baseSeriesObject) => [
         one.getColor(),
         ...one.getAllPoints().map((point) => point.getColor()),
       ]),
-      ...items.map((item) => item.getColor()),
+      ...items.map((item: FunnelItem) => item.getColor()),
     ];
   });
 
@@ -642,7 +645,7 @@ test.describe('Theme modes', () => {
       dataSource: [{ a: 'x', v: 1 }],
       series: [{ argumentField: 'a', valueField: 'v' }],
       legend: {
-        customizeText(info) {
+        customizeText(info: { seriesName?: unknown; seriesIndex?: number; seriesColor?: string }) {
           if (info.seriesIndex === 0) {
             (window as any).handedToTheCallbacks.seriesColor = info.seriesColor;
           }
@@ -656,7 +659,7 @@ test.describe('Theme modes', () => {
       dataSource: [{ a: 'x', v: 1 }, { a: 'y', v: 2 }],
       series: [{ argumentField: 'a', valueField: 'v' }],
       legend: {
-        customizeText(info) {
+        customizeText(info: { pointName?: unknown; pointIndex?: number; pointColor?: string }) {
           if (info.pointIndex === 0) {
             (window as any).handedToTheCallbacks.pointColor = info.pointColor;
           }
@@ -670,9 +673,9 @@ test.describe('Theme modes', () => {
       values: [30, 60],
       legend: {
         visible: true,
-        customizeText(info) {
-          if (info.item.index === 0) {
-            (window as any).handedToTheCallbacks.barColor = info.item.color;
+        customizeText(info: { item?: BarGaugeBarInfo; text?: string }) {
+          if (info.item!.index === 0) {
+            (window as any).handedToTheCallbacks.barColor = info.item!.color;
           }
           return String(info.text);
         },
@@ -698,7 +701,7 @@ test.describe('Theme modes', () => {
       }],
       legends: [{
         source: { layer: 'markers', grouping: 'color' },
-        customizeText(info) {
+        customizeText(info: { index?: number; color?: string }) {
           if (info.index === 0) {
             (window as any).handedToTheCallbacks.groupColor = info.color;
           }
@@ -712,7 +715,7 @@ test.describe('Theme modes', () => {
       valueIndicator: { type: 'rangeBar' },
       tooltip: {
         enabled: true,
-        customizeTooltip(info) {
+        customizeTooltip(info: { color?: string; valueText?: string }) {
           (window as any).handedToTheCallbacks.indicatorColor = info.color;
           return { text: String(info.valueText) };
         },

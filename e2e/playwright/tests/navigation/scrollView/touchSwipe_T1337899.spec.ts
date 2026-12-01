@@ -137,7 +137,7 @@ test('Pulling a native ScrollView down to refresh by touch does not cancel touch
     height,
     useNative: true,
     refreshStrategy: 'swipeDown',
-    onPullDown: ({ component }) => {
+    onPullDown: ({ component }: { component: { release: () => void } }) => {
       (window as any).pullDownCount = ((window as any).pullDownCount ?? 0) + 1;
       component.release();
     },

@@ -53,7 +53,7 @@ const getScreenshotName = (
   startDayHour: number,
   endDayHour: number,
   firstDay?: number,
-) => `view_markup_recurrent-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
+): string => `view_markup_recurrent-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
 
 const getScreenshotNameForEdgeCase = (
   edgeCaseName: string,
@@ -61,7 +61,7 @@ const getScreenshotNameForEdgeCase = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_recurrent-appts_${edgeCaseName}_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_recurrent-appts_${edgeCaseName}_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 const getViewWithCorrectCellDuration = (
   view: { type: string; cellDuration?: number },

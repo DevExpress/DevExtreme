@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { CellTemplateData, DisabledDate } from 'devextreme/ui/calendar';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setClassAttribute, setStyleAttribute } from '../../../helpers/domUtils';
@@ -115,11 +116,11 @@ test.describe('Calendar', () => {
     await createWidget(page, 'dxCalendar', () => ({
       value: new Date(2022, 0, 1),
       showWeekNumbers: true,
-      cellTemplate(cellData, cellIndex) {
+      cellTemplate(cellData: CellTemplateData, cellIndex: number) {
         const italic = $('<span>').css('font-style', 'italic')
-          .text(cellData.text);
+          .text(cellData.text!);
         const bold = $('<span>').css('font-weight', '900')
-          .text(cellData.text);
+          .text(cellData.text!);
 
         return cellIndex === -1 ? bold : italic;
       },
@@ -144,7 +145,7 @@ test.describe('Calendar', () => {
         selectionMode: mode,
         showWeekNumbers: true,
         firstDayOfWeek: 1,
-        disabledDates: ({ date }) => {
+        disabledDates: ({ date }: DisabledDate) => {
           const day = date.getDay();
 
           return day === 1 || day === 4 || day === 0;

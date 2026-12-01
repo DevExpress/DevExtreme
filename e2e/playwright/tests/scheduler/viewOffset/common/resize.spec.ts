@@ -120,7 +120,7 @@ const getScreenshotName = (
   viewType: string,
   resizeType: string,
   offset: number,
-) => `offset_resize-appts_${viewType}_${resizeType}_offset-${offset}.png`;
+): string => `offset_resize-appts_${viewType}_${resizeType}_offset-${offset}.png`;
 
 test.describe('Offset: Resize appointments', () => {
   [

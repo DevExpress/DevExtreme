@@ -1,3 +1,4 @@
+import type { Appointment } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../helpers/generateOptionMatrix';
@@ -13,7 +14,7 @@ const APPOINTMENT_TEXT = 'TEST_APPT';
 const getAppointments = (
   startDate: Date,
   currentView: string,
-) => [
+): Appointment[] => [
   {
     startDate,
     endDate: new Date(startDate.getTime() + MS_IN_HOUR),
@@ -22,8 +23,8 @@ const getAppointments = (
   },
 ];
 
-const getFirstDayOfWeek = (currentView: string) => (currentView === 'week' ? 4 : 0);
-const getAppointmentsCount = (currentView: string) => (currentView === 'week' ? 7 : 6);
+const getFirstDayOfWeek = (currentView: string): number => (currentView === 'week' ? 4 : 0);
+const getAppointmentsCount = (currentView: string): number => (currentView === 'week' ? 7 : 6);
 
 test.describe('Scheduler exclude from recurrence', () => {
   generateOptionMatrix({

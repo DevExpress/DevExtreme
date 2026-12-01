@@ -1,3 +1,4 @@
+import type { AppointmentTemplateData } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
@@ -33,7 +34,7 @@ const currentDate = Date.UTC(2021, 1, 1);
   test(`appointment with template should have correct aria-label and have description (${currentView})`, async ({ page }) => {
     await createWidget(page, 'dxScheduler', (options) => ({
       ...options,
-      appointmentTemplate: ({ appointmentData }) => `<div>${appointmentData.text}</div>`,
+      appointmentTemplate: ({ appointmentData }: AppointmentTemplateData) => `<div>${appointmentData.text}</div>`,
     }), DEFAULT_SELECTOR, {
       arg: {
         timeZone: 'UTC',
@@ -86,7 +87,7 @@ const currentDate = Date.UTC(2021, 1, 1);
   test(`appointment with template should have correct aria-label and description (${currentView})`, async ({ page }) => {
     await createWidget(page, 'dxScheduler', (options) => ({
       ...options,
-      appointmentTemplate: ({ appointmentData }) => `<div>${appointmentData.text}</div>`,
+      appointmentTemplate: ({ appointmentData }: AppointmentTemplateData) => `<div>${appointmentData.text}</div>`,
     }), DEFAULT_SELECTOR, {
       arg: {
         timeZone: 'UTC',

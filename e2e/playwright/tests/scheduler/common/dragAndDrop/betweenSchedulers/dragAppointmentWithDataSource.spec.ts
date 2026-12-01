@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { AppointmentDraggingAddEvent, AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../helpers/domUtils';
@@ -45,14 +46,14 @@ const createSchedulerWithRemoteDataSource = async (
         this.data = initialData;
       }
 
-      load = () => Promise.resolve(this.data);
+      load = (): Promise<TestAppointment[]> => Promise.resolve(this.data);
 
-      insert = (value) => {
+      insert = (value: TestAppointment): Promise<void> => {
         this.data = [...this.data, value];
         return Promise.resolve();
       };
 
-      update = (key, value) => {
+      update = (key: number, value: TestAppointment): Promise<void> => {
         this.data = this.data.map((item) => {
           if (item.id === key) {
             return value;
@@ -62,7 +63,7 @@ const createSchedulerWithRemoteDataSource = async (
         return Promise.resolve();
       };
 
-      remove = (id) => {
+      remove = (id: number): Promise<void> => {
         this.data = this.data.filter((item) => item.id !== id);
         return Promise.resolve();
       };
@@ -72,10 +73,10 @@ const createSchedulerWithRemoteDataSource = async (
       ...widgetOptions,
       appointmentDragging: {
         group: 'testDragGroup',
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
         },
       },
@@ -104,10 +105,10 @@ test.describe('Drag-n-drop appointments between two schedulers with async DataSo
         ...options,
         appointmentDragging: {
           group: 'testDragGroup',
-          onRemove(e) {
+          onRemove(e: AppointmentDraggingRemoveEvent) {
             e.component.deleteAppointment(e.itemData);
           },
-          onAdd(e) {
+          onAdd(e: AppointmentDraggingAddEvent) {
             e.component.addAppointment(e.itemData);
           },
         },

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type {
+  Appointment,
   AppointmentAddedEvent,
   AppointmentAddingEvent,
   AppointmentClickEvent,
@@ -50,7 +51,7 @@ const getCellDateWithOffset = (initialDateString: string, offset: number): strin
   return result;
 };
 
-const getAppointmentAfterUpdate = (offset: number) => {
+const getAppointmentAfterUpdate = (offset: number): Appointment => {
   switch (offset) {
     case 700:
       return {

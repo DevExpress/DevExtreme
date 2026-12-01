@@ -1,3 +1,4 @@
+import type { Appointment } from 'devextreme/ui/scheduler';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
@@ -28,7 +29,7 @@ const generateAppointments = (
   durationMin: number,
   count: number,
   textPrefix = '',
-) => new Array(count).fill(null).map((_, idx) => {
+): Appointment[] => new Array(count).fill(null).map((_, idx) => {
   const currentStartDate = new Date(startDate.getTime() + durationMin * MS_IN_MINUTE * idx);
   const currentEndDate = new Date(currentStartDate.getTime() + durationMin * MS_IN_MINUTE);
 

@@ -1,9 +1,18 @@
+import type { DxElement } from 'devextreme/core/element';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
 const SCHEDULER_SELECTOR = '#container';
+
+interface DataCellTemplateData {
+  startDate: Date;
+}
+
+interface DateCellTemplateData {
+  date: Date;
+}
 
 test.describe('Layout:Templates:CellTemplate', () => {
   ['day', 'workWeek', 'month', 'timelineDay', 'timelineWorkWeek', 'timelineMonth'].forEach((currentView) => {
@@ -14,11 +23,11 @@ test.describe('Layout:Templates:CellTemplate', () => {
         currentView: view,
         currentDate: new Date(2017, 4, 25),
         showAllDayPanel: false,
-        dataCellTemplate: (itemData) => ($('<div />') as any).dxDateBox({
+        dataCellTemplate: (itemData: DataCellTemplateData) => ($('<div />') as any).dxDateBox({
           type: 'time',
           value: itemData.startDate,
         }),
-        dateCellTemplate: (itemData) => ($('<div />') as any).dxTextBox({
+        dateCellTemplate: (itemData: DateCellTemplateData) => ($('<div />') as any).dxTextBox({
           value: new Intl.DateTimeFormat('en-US').format(itemData.date),
         }),
         height: 600,
@@ -43,7 +52,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
           allDay: true,
         },
       ],
-      dateCellTemplate: (_, __, itemElement) => {
+      dateCellTemplate: (_: DateCellTemplateData, __: number, itemElement: DxElement) => {
         setTimeout(() => {
           itemElement.append('TEST');
         }, 0);
@@ -82,7 +91,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
           ],
         },
       ],
-      dateCellTemplate: (_, __, itemElement) => {
+      dateCellTemplate: (_: DateCellTemplateData, __: number, itemElement: DxElement) => {
         setTimeout(() => {
           itemElement.append('TEST');
         }, 0);

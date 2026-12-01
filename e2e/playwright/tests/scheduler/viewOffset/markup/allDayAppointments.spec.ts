@@ -81,7 +81,7 @@ const getScreenshotName = (
   startDayHour: number,
   endDayHour: number,
   firstDay?: number,
-) => `view_markup_all-day_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
+): string => `view_markup_all-day_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
 
 test.describe('Offset: Markup all-day appointments', () => {
   [

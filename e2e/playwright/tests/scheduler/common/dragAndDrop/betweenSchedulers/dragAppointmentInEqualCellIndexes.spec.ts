@@ -1,3 +1,4 @@
+import type { AppointmentDraggingAddEvent, AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../helpers/domUtils';
@@ -25,10 +26,10 @@ const withAppointmentDragging = (options: Record<string, unknown>): Record<strin
   ...options,
   appointmentDragging: {
     group: 'testDragGroup',
-    onRemove(e) {
+    onRemove(e: AppointmentDraggingRemoveEvent) {
       e.component.deleteAppointment(e.itemData);
     },
-    onAdd(e) {
+    onAdd(e: AppointmentDraggingAddEvent) {
       e.component.addAppointment(e.itemData);
     },
   },

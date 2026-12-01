@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import type { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -21,7 +22,7 @@ const createTimezoneSelect = async (
       items: selectBoxItems,
       width: 240,
       value: selectBoxItems[1],
-      onValueChanged(data) {
+      onValueChanged(data: ValueChangedEvent) {
         const scheduler = ($(targetSchedulerSelector) as any).dxScheduler('instance');
         scheduler.option('timeZone', data.value);
       },
@@ -47,7 +48,11 @@ const getSelectBoxListItem = async (
   return page.locator(`#${popupId} .dx-list .dx-list-item`).nth(index);
 };
 
-const selectTimezoneInUI = async (page: Page, selectBox: Locator, timezoneIdx: number) => {
+const selectTimezoneInUI = async (
+  page: Page,
+  selectBox: Locator,
+  timezoneIdx: number,
+): Promise<void> => {
   await selectBox.click();
   const timezoneItem = await getSelectBoxListItem(page, selectBox, timezoneIdx);
 

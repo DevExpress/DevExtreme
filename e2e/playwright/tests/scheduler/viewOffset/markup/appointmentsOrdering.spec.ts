@@ -64,7 +64,7 @@ const getScreenshotName = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_ordering-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_ordering-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 test.describe('Offset: Markup appointments ordering', () => {
   [

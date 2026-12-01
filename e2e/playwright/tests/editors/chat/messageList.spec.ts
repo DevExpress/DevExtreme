@@ -1,3 +1,4 @@
+import type { MessageEnteredEvent, MessageTemplateData, TextMessage } from 'devextreme/ui/chat';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { mockDate } from '../../../helpers/mockDate';
@@ -48,7 +49,7 @@ test.describe('ChatMessageList', () => {
       width: 400,
       height: 600,
       showDayHeaders: false,
-      onMessageEntered: (e) => {
+      onMessageEntered: (e: MessageEnteredEvent) => {
         const { component, message } = e;
 
         component.renderMessage(message);
@@ -174,12 +175,12 @@ test.describe('ChatMessageList', () => {
       width: 400,
       height: 600,
       showDayHeaders: false,
-      messageTemplate: ({ message }, container) => {
-        if (message.isDeleted) {
-          $('<div>').text(`${message.author.name} deleted this message`).appendTo(container);
+      messageTemplate: ({ message }: MessageTemplateData, container: JQuery) => {
+        if (message!.isDeleted) {
+          $('<div>').text(`${message!.author!.name} deleted this message`).appendTo(container);
           return;
         }
-        $('<div>').text(message.text).appendTo(container);
+        $('<div>').text((message as TextMessage).text!).appendTo(container);
       },
     }), undefined, { arg: { items, user: userFirst } });
 
@@ -205,11 +206,11 @@ test.describe('ChatMessageList', () => {
       width: 400,
       height: 600,
       showDayHeaders: false,
-      onMessageEntered: ({ component, message }) => {
+      onMessageEntered: ({ component, message }: MessageEnteredEvent) => {
         component.renderMessage({ ...message, timestamp: undefined });
       },
-      messageTemplate: ({ message }, container) => {
-        $('<div>').text(`${message.author.name} says: ${message.text}`).appendTo(container);
+      messageTemplate: ({ message }: MessageTemplateData, container: JQuery) => {
+        $('<div>').text(`${message!.author!.name} says: ${(message as TextMessage).text}`).appendTo(container);
       },
     }), undefined, { arg: { items, user: userFirst } });
 

@@ -7,7 +7,7 @@ import Scheduler from '../../../../models/scheduler';
 import type Appointment from '../../../../models/scheduler/appointment';
 import { scrollTo } from '../../helpers/utils';
 
-const createScheduler = (page: Page, view: string) => createWidget(page, 'dxScheduler', {
+const createScheduler = (page: Page, view: string): Promise<void> => createWidget(page, 'dxScheduler', {
   timeZone: 'America/Los_Angeles',
   dataSource: [
     {

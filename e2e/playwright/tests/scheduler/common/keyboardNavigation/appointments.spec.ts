@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
@@ -20,7 +21,7 @@ const dataSource = generateAppointmentsWithResources({
 
 const appointmentCount = dataSource.length;
 
-const getConfig = () => ({
+const getConfig = (): Properties => ({
   views: [
     {
       type: 'timelineWorkWeek',
@@ -245,7 +246,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     await scheduler.getAppointment('[Appointment 1]').expectState('focused');
   });
 
-  const getDeleteFocusConfig = () => ({
+  const getDeleteFocusConfig = (): Properties => ({
     dataSource: [
       { text: 'Appointment 1', startDate: new Date(2021, 1, 2, 9), endDate: new Date(2021, 1, 2, 10) },
       { text: 'Appointment 2', startDate: new Date(2021, 1, 2, 10), endDate: new Date(2021, 1, 2, 11) },

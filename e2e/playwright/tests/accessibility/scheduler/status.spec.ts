@@ -23,11 +23,11 @@ const appointments = [
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const statusCheck = async (scheduler: Scheduler, status: string) => {
+const statusCheck = async (scheduler: Scheduler, status: string): Promise<void> => {
   await expect(scheduler.element).toHaveAttribute('aria-label', new RegExp(escapeRegExp(status)));
   await expect(scheduler.getGeneralStatusContainer().first()).toContainText(status);
 };
-const statusCheckEql = async (scheduler: Scheduler, status: string) => {
+const statusCheckEql = async (scheduler: Scheduler, status: string): Promise<void> => {
   await expect(scheduler.element).toHaveAttribute('aria-label', new RegExp(status));
   await expect(scheduler.getGeneralStatusContainer().first()).toHaveText(new RegExp(status));
 };

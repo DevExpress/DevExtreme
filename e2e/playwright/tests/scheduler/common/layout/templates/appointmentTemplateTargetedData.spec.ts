@@ -1,5 +1,7 @@
+import type { DxElement } from 'devextreme/core/element';
 import type {
   Appointment,
+  AppointmentTemplateData,
   Orientation,
   ScrollMode,
   ViewType,
@@ -211,8 +213,8 @@ test.describe('Layout:Templates:appointmentTemplate:targetedData', () => {
 
       await createWidget(page, 'dxScheduler', (options: Record<string, unknown>) => ({
         ...options,
-        appointmentTemplate(model, _, element) {
-          const { groupId: targetedId } = model.targetedAppointmentData;
+        appointmentTemplate(model: AppointmentTemplateData, _: number, element: DxElement) {
+          const { groupId: targetedId } = model.targetedAppointmentData!;
           const { groupId } = model.appointmentData;
 
           if (groupId !== targetedId[0]) {

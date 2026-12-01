@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { LoadOptions } from 'devextreme/common/data';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
@@ -41,21 +42,21 @@ test.describe('SelectBox placeholder', () => {
       const sampleAPI = new (window as any).DevExpress.data.ArrayStore({ key: 'id', data });
       const store = new (window as any).DevExpress.data.CustomStore({
         key: 'id',
-        load(loadOptions) {
+        load(loadOptions: LoadOptions) {
           return new Promise((resolve) => {
             // The store answers late, like a server; the test waits for the load to finish.
             // eslint-disable-next-line no-restricted-syntax
             setTimeout(() => {
-              sampleAPI.load(loadOptions).done((items) => {
+              sampleAPI.load(loadOptions).done((items: unknown[]) => {
                 resolve(items);
               });
             }, 100);
           });
         },
-        totalCount(loadOptions) {
+        totalCount(loadOptions: LoadOptions) {
           return sampleAPI.totalCount(loadOptions);
         },
-        byKey(key) {
+        byKey(key: number) {
           return sampleAPI.byKey(key);
         },
       });

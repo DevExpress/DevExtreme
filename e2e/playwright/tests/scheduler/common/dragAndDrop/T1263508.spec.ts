@@ -1,4 +1,10 @@
 import type { Page } from '@playwright/test';
+import type { DragStartEvent } from 'devextreme/ui/draggable';
+import type {
+  AppointmentDraggingAddEvent,
+  AppointmentDraggingEndEvent,
+  AppointmentDraggingRemoveEvent,
+} from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, finishDrag, startDragToElement } from '../../../../helpers/dragUtils';
@@ -28,7 +34,7 @@ const createItemElement = async (page: Page, task: Task): Promise<void> => {
     group,
     data,
     clone: true,
-    onDragStart(e) {
+    onDragStart(e: DragStartEvent) {
       e.itemData = e.fromData;
     },
   }), `.${DRAGGABLE_ITEM_CLASS}:contains(${task.text})`, { arg: { group: draggingGroupName, data: task } });
@@ -47,13 +53,13 @@ test.describe('Scheduler Drag-and-Drop Fix', () => {
       ...options,
       appointmentDragging: {
         group,
-        onDragEnd(e) {
-          e.cancel = e.event.ctrlKey;
+        onDragEnd(e: AppointmentDraggingEndEvent) {
+          e.cancel = e.event!.ctrlKey;
         },
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
         },
       },

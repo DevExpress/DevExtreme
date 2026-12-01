@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import type { AppointmentDeletingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getThemeName } from '../../../../helpers/themeUtils';
@@ -7,6 +8,10 @@ import Scheduler from '../../../../models/scheduler';
 const SCHEDULER_SELECTOR = '#container';
 
 type RectSide = 'left' | 'top';
+
+type TargetedAppointmentDeletingEvent = AppointmentDeletingEvent & {
+  readonly targetedAppointmentData: { startDate: Date };
+};
 
 const expectRectWithin = async (
   locator: Locator,
@@ -36,7 +41,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       currentDate: new Date(2022, 3, 12),
       startDayHour: 8,
       endDayHour: 13,
-      onAppointmentDeleting: (e) => {
+      onAppointmentDeleting: (e: TargetedAppointmentDeletingEvent) => {
         e.component.deleteRecurrence(
           e.appointmentData,
           e.targetedAppointmentData.startDate,
@@ -76,7 +81,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       currentDate: new Date(2022, 3, 12),
       startDayHour: 8,
       endDayHour: 12,
-      onAppointmentDeleting: (e) => {
+      onAppointmentDeleting: (e: TargetedAppointmentDeletingEvent) => {
         e.component.deleteRecurrence(
           e.appointmentData,
           e.targetedAppointmentData.startDate,
@@ -125,7 +130,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       currentDate: new Date(2022, 3, 12),
       startDayHour: 8,
       endDayHour: 13,
-      onAppointmentDeleting: (e) => {
+      onAppointmentDeleting: (e: TargetedAppointmentDeletingEvent) => {
         e.component.deleteRecurrence(
           e.appointmentData,
           e.targetedAppointmentData.startDate,

@@ -8,7 +8,7 @@ test.describe('Splitter_events', () => {
     await createWidget(page, 'dxSplitter', () => ({
       width: 408,
       height: 408,
-      onResizeStart(e) {
+      onResizeStart(e: { event?: { cancel?: boolean } }) {
         const { event } = e;
         event!.cancel = true;
       },

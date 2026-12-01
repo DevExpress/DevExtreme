@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
-import type { Properties } from 'devextreme/ui/data_grid';
+import type { Scrollable } from 'devextreme/common';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
+import type { ColumnCellTemplateData, Properties } from 'devextreme/ui/data_grid';
+import type { ScrollEventInfo } from 'devextreme/ui/scroll_view/ui.scrollable';
 import { expect, test } from '../../../fixtures';
 import { mockApi } from '../../../helpers/apiMock';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
@@ -9,6 +12,7 @@ import { dragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DataGrid from '../../../models/dataGrid';
 import { expectClass } from '../../../models/internal/classMatcher';
+import type { ColumnViewTemplateOptions } from '../helpers/asyncTemplates';
 import { collectWarnings } from '../helpers/consoleWarnings';
 import { typeText } from '../helpers/typeText';
 import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
@@ -937,18 +941,18 @@ test.describe('Scrolling', () => {
     await createWidget(page, 'dxDataGrid', (): Properties => ({
       dataSource: {
         key: 'ID',
-        load(loadOptions) {
+        load(loadOptions: LoadOptions) {
           return new Promise((resolve) => {
             // The data comes later, like the answer of a server.
             // eslint-disable-next-line no-restricted-syntax
             setTimeout(() => {
-              (window as any).myStore.load(loadOptions).done((data) => {
+              (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
                 resolve(data);
               });
             }, 300);
           });
         },
-        totalCount(loadOptions) {
+        totalCount(loadOptions: LoadOptions) {
           return (window as any).myStore.totalCount(loadOptions);
         },
       } as any, // todo check
@@ -1605,18 +1609,18 @@ test.describe('Remote Scrolling', () => {
     await createWidget(page, 'dxDataGrid', (): Properties => ({
       dataSource: {
         key: 'ID',
-        load(loadOptions) {
+        load(loadOptions: LoadOptions) {
           return new Promise((resolve) => {
             // The data comes later, like the answer of a server.
             // eslint-disable-next-line no-restricted-syntax
             setTimeout(() => {
-              (window as any).myStore.load(loadOptions).done((data) => {
+              (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
                 resolve(data);
               });
             }, 300);
           });
         },
-        totalCount(loadOptions) {
+        totalCount(loadOptions: LoadOptions) {
           return (window as any).myStore.totalCount(loadOptions);
         },
       } as any, // todo check
@@ -1713,22 +1717,22 @@ test.describe('Remote Scrolling', () => {
         await createWidget(page, 'dxDataGrid', (native): Properties => ({
           dataSource: {
             key: 'ID',
-            load(loadOptions) {
+            load(loadOptions: LoadOptions) {
               return new Promise((resolve) => {
                 // The data comes later, like the answer of a server.
                 // eslint-disable-next-line no-restricted-syntax
                 setTimeout(() => {
-                  (window as any).myStore.load(loadOptions).done((data) => {
+                  (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
                     resolve(data);
                   });
                 }, 500);
               });
             },
-            totalCount(loadOptions) {
+            totalCount(loadOptions: LoadOptions) {
               return new Promise((resolve) => {
                 // eslint-disable-next-line no-restricted-syntax
                 setTimeout(() => {
-                  (window as any).myStore.totalCount(loadOptions).done((count) => {
+                  (window as any).myStore.totalCount(loadOptions).done((count: number) => {
                     resolve(count);
                   });
                 }, 500);
@@ -1867,7 +1871,7 @@ test.describe('Remote Scrolling', () => {
 
         // eslint-disable-next-line no-underscore-dangle
         dataGridInstance._getTemplate = () => ({
-          render(options) {
+          render(options: ColumnViewTemplateOptions<ColumnCellTemplateData>) {
             // The template renders after the grid, like an asynchronous template of a framework.
             // eslint-disable-next-line no-restricted-syntax
             setTimeout(() => {
@@ -2219,7 +2223,7 @@ test.describe('Remote Scrolling', () => {
         onContentReady: ({ component }) => {
           const testWindow = window as any;
 
-          component.getScrollable().on('scroll', ({ scrollOffset: { top } }) => {
+          component.getScrollable().on('scroll', ({ scrollOffset: { top } }: ScrollEventInfo<Scrollable>) => {
             if (!Array.isArray(testWindow.dataGridScrollableEventValues)) {
               testWindow.dataGridScrollableEventValues = [];
             }
@@ -2488,9 +2492,9 @@ test.describe('Scrolling - warnings', () => {
       dataSource: new (window as any).DevExpress.data.CustomStore({
         key: 'ID',
         loadMode: 'raw',
-        load(loadOptions) {
+        load(loadOptions: LoadOptions) {
           return new Promise((resolve) => {
-            (window as any).myStore.load(loadOptions).done((data) => {
+            (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
               resolve(data);
             });
           });

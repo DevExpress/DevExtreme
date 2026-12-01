@@ -801,13 +801,14 @@ export default abstract class GridBase extends GridCore {
 
   public apiGetVisibleRows(): Promise<VisibleRow[]> {
     return this.element.evaluate(
-      (element, widgetName) => $(element).data(widgetName).getVisibleRows().map((row) => ({
-        key: row.key,
-        data: row.data,
-        dataIndex: row.dataIndex,
-        rowType: row.rowType,
-        rowIndex: row.rowIndex,
-      })),
+      (element, widgetName) => $(element).data(widgetName).getVisibleRows()
+        .map((row: VisibleRow) => ({
+          key: row.key,
+          data: row.data,
+          dataIndex: row.dataIndex,
+          rowType: row.rowType,
+          rowIndex: row.rowIndex,
+        })),
       this.getName(),
     );
   }
