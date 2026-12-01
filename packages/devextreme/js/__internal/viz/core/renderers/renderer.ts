@@ -120,17 +120,24 @@ interface ElementContainer {
   element: Node;
 }
 
-interface ElementLink {
+interface LinkState {
   is: boolean;
   name: string;
   after?: string;
-  virtual?: boolean;
+  i?: number;
+}
+
+interface ElementLink extends LinkState {
   to: SvgElementInstance;
-  i: number;
+  virtual?: undefined;
+}
+
+interface VirtualLink extends LinkState {
+  virtual: true;
 }
 
 interface LinkedItem {
-  _link: ElementLink;
+  _link: ElementLink | VirtualLink;
 }
 
 interface CssTarget {
@@ -1352,20 +1359,22 @@ function baseAnimate<T extends SvgElementInstance>(
   return that;
 }
 
-function buildLink(target: SvgElementInstance | null, parameters: ThemeValue): ElementLink {
-  // @ts-expect-error `to` is set below for a real link (a virtual link has no container), `i` once
-  // linkItem() inserts the item
-  const obj: ElementLink = {
-    is: false,
-    name: parameters.name || parameters,
-    after: parameters.after,
-  };
+function buildLink(target: SvgElementInstance, parameters: ThemeValue): ElementLink;
+function buildLink(target: null, parameters: ThemeValue): VirtualLink;
+function buildLink(
+  target: SvgElementInstance | null,
+  parameters: ThemeValue,
+): ElementLink | VirtualLink {
+  const name = parameters.name || parameters;
+  const { after } = parameters;
   if (target) {
-    obj.to = target;
-  } else {
-    obj.virtual = true;
+    return {
+      is: false, name, after, to: target,
+    };
   }
-  return obj;
+  return {
+    is: false, name, after, virtual: true,
+  };
 }
 
 // SvgElement
@@ -1528,7 +1537,7 @@ export let SvgElement = class SvgElement {
     const items = link.to._links;
     let i;
     let next;
-    for (i = link.i + 1; (next = items[i]) && !next._link.is; i += 1);
+    for (i = Number(link.i) + 1; (next = items[i]) && !next._link.is; i += 1);
     this._insert(link.to, next);
     link.is = true;
     return this;
