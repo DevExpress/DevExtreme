@@ -34,7 +34,6 @@ import { chart as scatterSeries } from './scatter_series';
 const _extend = extend;
 
 type RangeAreaSegment = AreaSegment & { bottomLine: Coords[] };
-// @ts-expect-error
 const barSeries = barChart.bar;
 const areaSeries = areaChart.area;
 

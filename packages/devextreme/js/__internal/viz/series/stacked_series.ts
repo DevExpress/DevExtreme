@@ -20,7 +20,6 @@ import { chart as _chart, polar as _polar } from './bar_series';
 import { chart as lineSeries } from './line_series';
 
 const chartAreaSeries = areaSeries.area;
-// @ts-expect-error
 const chartBarSeries = _chart.bar;
 
 const baseStackedSeries = {
