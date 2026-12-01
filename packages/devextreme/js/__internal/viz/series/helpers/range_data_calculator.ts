@@ -301,7 +301,10 @@ export default {
     return processCategories(range);
   },
 
-  getRangeData(series: ChartSeries): SeriesRangeData {
+  getRangeData(
+    this: { getArgumentRange: (series: ChartSeries) => RangeData },
+    series: ChartSeries,
+  ): SeriesRangeData {
     const points = series.getPoints();
     const useAggregation = series.useAggregation();
     const argumentAxis = series.getArgumentAxis();
