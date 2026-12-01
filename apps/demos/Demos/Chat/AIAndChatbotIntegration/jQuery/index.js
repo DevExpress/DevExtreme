@@ -230,7 +230,7 @@ $(() => {
       location: 'after',
       widget: 'dxButton',
       options: {
-        icon: 'trash',
+        icon: 'clearhistory',
         stylingMode: 'text',
         hint: 'Clear chat',
         onClick: onClearButtonClick,

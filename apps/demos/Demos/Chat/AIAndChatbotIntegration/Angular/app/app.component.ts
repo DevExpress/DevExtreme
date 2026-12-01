@@ -58,7 +58,7 @@ export class AppComponent {
     this.copyButtonIcon = 'copy';
     this.isDisabled = false;
     this.clearButtonOptions = {
-      icon: 'trash',
+      icon: 'clearhistory',
       stylingMode: 'text',
       hint: 'Clear chat',
       onClick: () => this.appService.clearMessages(),

@@ -91,7 +91,7 @@ const isDisabled = ref(false);
 const copyButtonIcon = ref('copy');
 
 const clearButtonOptions = computed((): DxButtonTypes.Properties => ({
-  icon: 'trash',
+  icon: 'clearhistory',
   stylingMode: 'text',
   hint: 'Clear chat',
   disabled: isDisabled.value,

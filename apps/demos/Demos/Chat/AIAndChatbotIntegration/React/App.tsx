@@ -63,7 +63,7 @@ export default function App() {
   }, [regenerateLastAIResponse]);
 
   const clearButtonOptions = useMemo((): ButtonTypes.Properties => ({
-    icon: 'trash',
+    icon: 'clearhistory',
     stylingMode: 'text',
     hint: 'Clear chat',
     disabled: isProcessing,
