@@ -106,10 +106,12 @@
                 add: (marker) => {
                     atlas.addedMarkers = atlas.addedMarkers || [];
                     atlas.addedMarkers.push(marker);
+                    container.appendChild(marker.getElement());
                 },
                 remove: (marker) => {
                     atlas.removedMarkers = atlas.removedMarkers || [];
                     atlas.removedMarkers.push(marker);
+                    marker.getElement().remove();
                 }
             };
             this.popups = {
@@ -182,7 +184,13 @@
             }
         },
         HtmlMarker: function(options) {
+            const markerElement = document.createElement('div');
+
             atlas.markerOptions = options;
+            if(options.htmlContent) {
+                markerElement.append(options.htmlContent);
+            }
+            this.getElement = () => markerElement;
         },
         Popup: function(options) {
             atlas.popupOptions = options;
