@@ -29,7 +29,7 @@ const newRowPositionTestTemplate = (
   await setNewRowPosition(page, newRowPosition);
   await clickAddButton(page);
 
-  // The last page has its own etalons: the TestCafe test wrote both pages into one file.
+  // The first and the last page are compared with separate etalons.
   const pageSuffix = pageNumber === 1 ? '' : '_last_page';
 
   await testScreenshot(page, `datagrid_CustomNewRecordPosition_${newRowPosition}${pageSuffix}_added.png`);

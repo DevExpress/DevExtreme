@@ -5,7 +5,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -47,10 +46,9 @@ const baseAreaMethods = {
   getValueRangeInitialValue() {
     if (this.valueAxisType !== 'logarithmic' && this.valueType !== 'datetime' && this.showZero !== false) {
       return 0;
-    } else {
-      // @ts-expect-error
-      return scatterSeries.getValueRangeInitialValue.call(this);
     }
+    // @ts-expect-error
+    return scatterSeries.getValueRangeInitialValue.call(this);
   },
 
   _getDefaultSegment(segment) {

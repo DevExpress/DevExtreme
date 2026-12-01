@@ -13,7 +13,7 @@ describeManualTest('DataGrid', 'Filtering', { width: 900, height: 600 }, () => {
     const overlayInputs = page.locator('.dx-overlay-wrapper').locator('.dx-texteditor-input');
     const filterRowInput = page.locator('.dx-datagrid-filter-row td').nth(4).locator('input').nth(0);
     const gridInput = page.locator('#gridContainer').locator('.dx-texteditor-input').nth(1);
-    // The grid applies a typed filter after a delay; TestCafe typed slowly enough to see it applied.
+    // The grid applies a typed filter after a delay, so the test waits until only the matching rows are left.
     const expectOnlyRowsWith = (text: string): Promise<void> => expect(page.locator('.dx-data-row').filter({ hasNotText: text })).toHaveCount(0);
 
     await filterMenuItem(3).hover();

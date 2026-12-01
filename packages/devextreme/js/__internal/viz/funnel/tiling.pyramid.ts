@@ -1,6 +1,5 @@
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-else-return */
 
 import type { FunnelDataItem } from './funnel';
 
@@ -31,7 +30,8 @@ export default {
           RIGHTCORNER - offsetX, height,
           LEFTCORNER + offsetX, height,
         ];
-      } else if (y <= funnelHeight && height > funnelHeight) {
+      }
+      if (y <= funnelHeight && height > funnelHeight) {
         return [
           x, y,
           RIGHTCORNER - x, y,
@@ -40,14 +40,13 @@ export default {
           neckLeftCorner, height,
           neckLeftCorner, funnelHeight,
         ];
-      } else {
-        return [
-          neckLeftCorner, y,
-          neckRightCorner, y,
-          neckRightCorner, height,
-          neckLeftCorner, height,
-        ];
       }
+      return [
+        neckLeftCorner, y,
+        neckRightCorner, y,
+        neckRightCorner, height,
+        neckLeftCorner, height,
+      ];
     });
   },
 

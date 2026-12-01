@@ -1,4 +1,3 @@
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -36,8 +35,10 @@ const DRAG_START_EVENT_NAME = dragEventStart + EVENTS_NS;
 const DRAG_EVENT_NAME = dragEventMove + EVENTS_NS;
 const DRAG_END_EVENT_NAME = dragEventEnd + EVENTS_NS;
 
+// eslint-disable-next-line spellcheck/spell-checker
 const PINCH_START_EVENT_NAME = transformEvents.pinchstart + EVENTS_NS;
 const PINCH_EVENT_NAME = transformEvents.pinch + EVENTS_NS;
+// eslint-disable-next-line spellcheck/spell-checker
 const PINCH_END_EVENT_NAME = transformEvents.pinchend + EVENTS_NS;
 
 const SCROLL_BAR_START_EVENT_NAME = `dxc-scroll-start${EVENTS_NS}`;
