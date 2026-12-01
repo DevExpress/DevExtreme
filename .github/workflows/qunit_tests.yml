@@ -221,7 +221,7 @@ jobs:
         with:
           name: ${{ matrix.constel }}-shadow-dom
           constel: ${{ matrix.constel }}
-          useJQuery: 'true'
+          useJQuery: 'false'
           useShadowDom: 'true'
           useCsp: 'true'
           maxWorkers: ${{ (matrix.constel == 'ui.editors' || matrix.constel == 'ui.widgets') && '1' || '' }}
