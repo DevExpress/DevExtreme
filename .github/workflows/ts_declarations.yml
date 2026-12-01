@@ -9,6 +9,9 @@ on:
     paths-ignore:
       - 'apps/**/*.md'
 
+env:
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
+
 jobs:
   check-ts-bundle:
     runs-on: devextreme-shr2
