@@ -83,11 +83,9 @@ function getRangeCalculator(
   if (axisType === DISCRETE) {
     rangeCalculator = function (range, minValue, maxValue): void {
       if (minValue !== maxValue) {
-        // @ts-expect-error a discrete range always has categories
-        range.categories.push(maxValue);
+        range.categories?.push(maxValue);
       }
-      // @ts-expect-error a discrete range always has categories
-      range.categories.push(minValue);
+      range.categories?.push(minValue);
     };
   } else if (axis) {
     rangeCalculator = function (range, value): void {
