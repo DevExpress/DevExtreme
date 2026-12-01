@@ -21,7 +21,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly populationData = inject(Service).getPopulationData();
 
-  readonly getImagePath = ({ data: { name } }) => `../../../../images/flags/${name.replace(/\s/, '')}.svg`;
+  readonly getImagePath = ({ data: { name } }: { data: { name: string } }) => `../../../../images/flags/${name.replace(/\s/, '')}.svg`;
 }
 
 bootstrapApplication(AppComponent);

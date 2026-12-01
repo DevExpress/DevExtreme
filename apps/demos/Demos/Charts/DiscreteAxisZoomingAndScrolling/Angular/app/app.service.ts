@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ChemicalComposition {
+export interface ChemicalComposition {
   arg: string;
 
   Si?: number;
@@ -24,7 +24,7 @@ export class ChemicalComposition {
   K?: number;
 }
 
-export class SeriesDescription {
+export interface SeriesDescription {
   name: string;
 
   valueField: string;

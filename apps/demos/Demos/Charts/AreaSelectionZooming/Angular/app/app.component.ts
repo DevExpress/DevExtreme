@@ -31,7 +31,7 @@ export class AppComponent {
   }
 
   customizeTooltip(pointInfo: DxChartTypes.CommonPointInfo) {
-    const { data } = pointInfo.point;
+    const data = pointInfo.point?.data;
     return {
       text: `${data.country} ${data.year}`,
     };

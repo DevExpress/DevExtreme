@@ -7,18 +7,16 @@
     <dxo-chart-point symbol="triangleDown"></dxo-chart-point>
   </dxi-chart-series>
   <dxo-chart-argument-axis
-    #argument
     [visualRange]="[-20, 20]"
-    [offset]="0"
-    [customPosition]="0"
+    [offset]="argumentOffset()"
+    [customPosition]="argumentCustomPosition()"
   >
   </dxo-chart-argument-axis>
   <dxi-chart-value-axis
-    #value
     [visualRange]="[-20, 20]"
     [endOnTick]="false"
-    [offset]="0"
-    [customPosition]="0"
+    [offset]="valueOffset()"
+    [customPosition]="valueCustomPosition()"
   >
   </dxi-chart-value-axis>
   <dxo-chart-legend [visible]="false"></dxo-chart-legend>
@@ -31,9 +29,11 @@
       <div class="option">
         <span>Custom position:</span>
         <dx-number-box
-          [value]="0"
+          [value]="argumentCustomPosition()"
+          (valueChange)="
+            argumentCustomPosition.set($event ?? argumentCustomPosition())
+          "
           [showSpinButtons]="true"
-          [(value)]="argument.customPosition"
           [inputAttr]="{ 'aria-label': 'Custom Position' }"
         >
         </dx-number-box>
@@ -41,9 +41,9 @@
       <div class="option">
         <span>Offset:</span>
         <dx-number-box
-          [value]="0"
+          [value]="argumentOffset()"
+          (valueChange)="argumentOffset.set($event ?? argumentOffset())"
           [showSpinButtons]="true"
-          [(value)]="argument.offset"
           [inputAttr]="{ 'aria-label': 'Offset' }"
         >
         </dx-number-box>
@@ -54,9 +54,11 @@
       <div class="option">
         <span>Custom position:</span>
         <dx-number-box
-          [value]="0"
+          [value]="valueCustomPosition()"
+          (valueChange)="
+            valueCustomPosition.set($event ?? valueCustomPosition())
+          "
           [showSpinButtons]="true"
-          [(value)]="value.customPosition"
           [inputAttr]="{ 'aria-label': 'Custom Position' }"
         >
         </dx-number-box>
@@ -64,9 +66,9 @@
       <div class="option">
         <span>Offset:</span>
         <dx-number-box
-          [value]="0"
+          [value]="valueOffset()"
+          (valueChange)="valueOffset.set($event ?? valueOffset())"
           [showSpinButtons]="true"
-          [(value)]="value.offset"
           [inputAttr]="{ 'aria-label': 'Offset' }"
         >
         </dx-number-box>
