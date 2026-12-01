@@ -2127,8 +2127,7 @@ export let Axis = class Axis {
         currentBusinessRange.maxVisible,
       );
       const index = Math.ceil(categoriesInfo.categories.length / 2) - 1;
-      // @ts-expect-error a discrete range always has categories
-      center = businessRange.categories.indexOf(categoriesInfo.categories[index]);
+      center = (businessRange.categories ?? []).indexOf(categoriesInfo.categories[index]);
     } else {
       center = translator.toValue(
         (currentBusinessRange.maxVisible.valueOf() + currentBusinessRange.minVisible.valueOf()) / 2,
@@ -2508,8 +2507,7 @@ export let Axis = class Axis {
 
     const range = this._getViewportRange();
     this._initialBreaks = range.breaks = this._seriesData.breaks = this._filterBreaks(
-      // @ts-expect-error setBusinessRange() sets userBreaks before the ticks are created
-      this._seriesData.userBreaks,
+      this._seriesData.userBreaks ?? [],
       range,
       options.breakStyle,
     );
@@ -3321,18 +3319,13 @@ export let Axis = class Axis {
       let startValue = adjustedRange.minVisible;
       let endValue = adjustedRange.maxVisible;
       if (this._options.type === constants.discrete) {
-        // @ts-expect-error a discrete range always has categories
-        startValue = startValue ?? adjustedRange.categories[0];
-        // @ts-expect-error a discrete range always has categories
-        endValue = endValue ?? adjustedRange.categories[adjustedRange.categories.length - 1];
+        const categories = adjustedRange.categories ?? [];
+        startValue = startValue ?? categories[0];
+        endValue = endValue ?? categories[categories.length - 1];
         return {
           startValue,
           endValue,
-          categories: getCategoriesInfo(
-            adjustedRange.categories as ThemeValue[],
-            startValue,
-            endValue,
-          ).categories,
+          categories: getCategoriesInfo(categories, startValue, endValue).categories,
         };
       }
       return {
