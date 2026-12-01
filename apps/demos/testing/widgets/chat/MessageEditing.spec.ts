@@ -31,10 +31,14 @@ describeManualTest('Chat', 'MessageEditing', { width: 900, height: 800 }, () => 
 
     await messageBubble.nth(2).click({ button: 'right' });
     await contextMenuButton.nth(1).click();
+    // The popup focuses its first button when it has been shown.
+    await expect(confirmationPopupButton.nth(0)).toBeFocused();
 
     await testScreenshot(page, screenshotNames.confirmationDialog);
 
     await confirmationPopupButton.nth(0).click();
+    // The chat takes the focus back when the popup has been hidden.
+    await expect(textEditorInput).toBeFocused();
 
     await testScreenshot(page, screenshotNames.messageDeleted);
 

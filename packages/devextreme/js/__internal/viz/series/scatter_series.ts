@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -244,7 +243,7 @@ const baseScatterMethods = {
     const cat = [];
 
     _each(this.getVisiblePoints(), (_, p) => {
-      const pointCoord = parseInt(rotated ? p.vy : p.vx);
+      const pointCoord = parseInt(rotated ? p.vy : p.vx, 10);
       if (!cat[pointCoord]) {
         // @ts-expect-error
         cat[pointCoord] = p;
