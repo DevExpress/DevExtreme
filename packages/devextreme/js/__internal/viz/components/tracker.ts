@@ -41,6 +41,8 @@ export interface TrackerParameters {
   getCoords?: (e: ThemeValue) => number[];
 }
 
+type ClickTrackerParameters = TrackerParameters & Required<Pick<TrackerParameters, 'getCoords'>>;
+
 export class Tracker {
   declare _disposeHandlers: () => void;
 
@@ -51,13 +53,14 @@ export class Tracker {
   _initHandlers(parameters: TrackerParameters): void {
     const document = domAdapter.getDocument();
 
-    parameters.getCoords = function (e): number[] {
+    const getCoords: ClickTrackerParameters['getCoords'] = function (e): number[] {
       // TODO: Looks like "eventData" just returns e.pageX, e.pageY. Investigate and use just
       // e.pageX, e.pageY is possible. Don't forget about touch.
       const data = _eventData(e);
       const offset = parameters.widget._renderer.getRootOffset();
       return [data.x - offset.left, data.y - offset.top];
     };
+    const params = Object.assign(parameters, { getCoords });
 
     parameters.root.on(clickEventName, clickHandler);
     parameters.root.on(downPointerEventName, downHandler);
@@ -71,7 +74,7 @@ export class Tracker {
     };
 
     function clickHandler(e: ThemeValue): void {
-      processClick(e, parameters);
+      processClick(e, params);
     }
 
     // Previously "stopPropagation" was called from the "downHandler" - so event triggered on "root"
@@ -110,14 +113,12 @@ export class Tracker {
   }
 }
 
-function processClick(e: ThemeValue, params: TrackerParameters): void {
+function processClick(e: ThemeValue, params: ClickTrackerParameters): void {
   const id = params.getData(e);
 
   if (id >= 0) {
     params.click({
       node: params.getNode(id),
-      // @ts-expect-error getCoords is optional for the caller; _initHandlers assigns it before any
-      // handler is attached
       coords: params.getCoords(e),
       event: e,
     });
