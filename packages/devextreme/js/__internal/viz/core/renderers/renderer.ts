@@ -808,8 +808,10 @@ function parseHTML(text: string): TextItem[] {
   const items: TextItem[] = [];
   const div = domAdapter.createElement('div');
   div.innerHTML = text.replace(/\r/g, '').replace(/\n/g, '<br/>').replace(/style=/g, 'data-style=');
-  div.querySelectorAll<Element & ElementCSSInlineStyle>('[data-style]').forEach((element) => {
-    element.style = element.getAttribute('data-style') ?? '';
+  div.querySelectorAll('[data-style]').forEach((element) => {
+    // @ts-expect-error querySelectorAll types the matches as Element, which has no style; a string
+    // sets the inline style text
+    element.style = element.getAttribute('data-style');
     element.removeAttribute('data-style');
   });
   orderHtmlTree(items, 0, div, {}, '');
