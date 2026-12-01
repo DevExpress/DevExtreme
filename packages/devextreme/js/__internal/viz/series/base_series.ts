@@ -547,9 +547,9 @@ export let Series = class Series {
 
   declare _nearestPoint: SeriesPoint | null;
 
-  declare _paneClipRectID: string | null;
+  declare _paneClipRectID: string | null | undefined;
 
-  declare _widePaneClipRectID: string | null;
+  declare _widePaneClipRectID: string | null | undefined;
 
   declare _forceClipping: boolean;
 
@@ -851,8 +851,8 @@ export let Series = class Series {
   }
 
   setClippingParams(
-    baseId: string | null,
-    wideId: string | null,
+    baseId: string | null | undefined,
+    wideId: string | null | undefined,
     forceClipping: boolean,
     clipLabels = true,
   ): void {

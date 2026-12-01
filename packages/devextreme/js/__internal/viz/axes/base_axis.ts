@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -719,7 +718,7 @@ export let Axis = class Axis {
 
   declare getAxisPosition: () => number;
 
-  declare getOrthogonalAxis: () => Axis;
+  declare getOrthogonalAxis: () => Axis | undefined;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
 
@@ -3164,7 +3163,7 @@ export let Axis = class Axis {
     callAction(this._strips, action);
   }
 
-  applyClipRects(elementsClipID: string, canvasClipID: string): void {
+  applyClipRects(elementsClipID: string | undefined, canvasClipID: string | undefined): void {
     this._axisGroup.attr({ 'clip-path': canvasClipID });
     this._axisStripGroup.attr({ 'clip-path': elementsClipID });
     this._axisElementsGroup.attr({ 'clip-path': canvasClipID });

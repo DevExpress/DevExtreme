@@ -179,7 +179,7 @@ interface CategoriesInfo {
   inverted?: boolean;
 }
 
-interface Pane {
+export interface Pane {
   height: number;
   unit: number;
   canvas?: Canvas;
