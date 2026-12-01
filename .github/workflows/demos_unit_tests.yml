@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 env:
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
   RUN_TESTS: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'force all tests'))) && 'true' || 'false' }}
 
 jobs:
