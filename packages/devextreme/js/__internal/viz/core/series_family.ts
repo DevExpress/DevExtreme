@@ -25,14 +25,17 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 import { map as _map, normalizeEnum as _normalizeEnum } from './utils';
 
-interface SeriesFamilyOptions {
-  type: string;
-  pane?: string;
+interface SeriesFamilySizeOptions {
   minBubbleSize: number;
   maxBubbleSize: number;
   barGroupPadding: number;
   barGroupWidth?: number;
   negativesAsZeroes?: boolean;
+}
+
+interface SeriesFamilyOptions extends SeriesFamilySizeOptions {
+  type: string;
+  pane?: string;
   rotated?: boolean;
 }
 
@@ -121,7 +124,7 @@ function getStackName(series: ThemeValue): ThemeValue {
 
 function adjustBarSeriesDimensionsCore(
   series: ThemeValue[],
-  options: Pick<SeriesFamilyOptions, 'barGroupPadding' | 'barGroupWidth'>,
+  options: Pick<SeriesFamilySizeOptions, 'barGroupPadding' | 'barGroupWidth'>,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
   const commonStacks: string[] = [];
@@ -564,7 +567,7 @@ export let SeriesFamily = class SeriesFamily {
 
   declare fullStacked?: boolean;
 
-  declare _options: SeriesFamilyOptions;
+  declare _options: SeriesFamilySizeOptions;
 
   declare _stackKeepers: StackKeepers;
 
@@ -635,7 +638,7 @@ export let SeriesFamily = class SeriesFamily {
     }
   }
 
-  updateOptions(options: SeriesFamilyOptions): void {
+  updateOptions(options: SeriesFamilySizeOptions): void {
     this._options = options;
   }
 

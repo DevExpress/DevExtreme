@@ -13,7 +13,7 @@ import { each as _each } from '@ts/core/utils/iterator';
 import { refreshPaths } from '@ts/viz/core/renderers/renderer';
 import type { Canvas, RawCanvas } from '@ts/viz/core/types';
 
-type PaneBorderOptions = NonNullable<CommonPaneSettings['border']>;
+export type PaneBorderOptions = NonNullable<CommonPaneSettings['border']>;
 type BorderSide = 'top' | 'right' | 'bottom' | 'left';
 
 interface SegmentRectPoints {

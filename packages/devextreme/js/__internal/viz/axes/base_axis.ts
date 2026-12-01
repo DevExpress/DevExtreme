@@ -94,7 +94,7 @@ export interface AxisCanvas extends Canvas {
   endPadding?: number;
 }
 
-interface ConstantLinesContainer {
+export interface ConstantLinesContainer {
   above: SvgElementInstance;
   under: SvgElementInstance;
 }
@@ -604,6 +604,8 @@ export let Axis = class Axis {
   declare priority?: number;
 
   declare isVirtual?: boolean;
+
+  declare skipEventRising?: boolean | null;
 
   declare _hasLabelFormat: boolean;
 
@@ -3308,8 +3310,11 @@ export let Axis = class Axis {
   }
 
   // API
-  visualRange(): ThemeValue {
-    const args = arguments;
+  visualRange(): ThemeValue;
+
+  visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
+
+  visualRange(...args: ThemeValue[]): ThemeValue {
     let visualRange;
 
     if (args.length === 0) {

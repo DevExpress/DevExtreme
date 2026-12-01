@@ -1117,7 +1117,7 @@ export let Point = class Point {
 
   getTooltipFormatObject(
     tooltip: TooltipInstance,
-    stackPoints?: PointInstance[],
+    stackPoints?: PointInstance[] | false,
   ): PointFormatObject {
     const tooltipFormatObject = this._getFormatObject(tooltip);
     const sharedTooltipValuesArray: string[] = [];
