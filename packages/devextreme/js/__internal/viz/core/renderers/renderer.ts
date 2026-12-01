@@ -227,7 +227,7 @@ interface PatternTemplate {
 }
 
 interface DefsStorageItem {
-  pattern: SvgElementInstance;
+  pattern: SvgElementWithId;
   count: number;
 }
 
@@ -1759,6 +1759,8 @@ export type SvgElementInstance = InstanceType<typeof SvgElement>;
 type ShadowFilterElement = SvgElementInstance
   & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
 
+type SvgElementWithId = SvgElementInstance & Required<Pick<SvgElementInstance, 'id'>>;
+
 function removeFuncIriCallback(callback?: FuncIriCallback): void {
   fixFuncIriCallbacks.remove(callback);
 }
@@ -2441,7 +2443,7 @@ export let Renderer = class Renderer {
   }
 
   // appended automatically
-  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementInstance {
+  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementWithId {
     hatching = hatching || {};
 
     const step = hatching.step || 6;
@@ -2453,10 +2455,9 @@ export let Renderer = class Renderer {
       ? `M ${stepTo2} ${-stepTo2} L ${-stepTo2} ${stepTo2} M 0 ${step} L ${step} 0 M ${stepBy15} ${stepTo2} L ${stepTo2} ${stepBy15}`
       : `M 0 0 L ${step} ${step} M ${-stepTo2} ${stepTo2} L ${stepTo2} ${stepBy15} M ${stepTo2} ${-stepTo2} L ${stepBy15} ${stepTo2}`;
 
-    const pattern = this._createElement('pattern', {
+    const pattern = Object.assign(this._createElement('pattern', {
       id, width: step, height: step, patternUnits: 'userSpaceOnUse',
-    }).append(this._defs);
-    pattern.id = id;
+    }).append(this._defs), { id });
 
     const rect = this.rect(0, 0, step, step)
       .attr({ fill: color, opacity: hatching.opacity })
@@ -2635,7 +2636,7 @@ export let Renderer = class Renderer {
     return filter;
   }
 
-  lightenFilter(id: string): SvgElementInstance {
+  lightenFilter(id: string): SvgElementWithId {
     const coef = 1.3;
     const filter = this._createElement('filter', { id }).append(this._defs);
 
@@ -2644,9 +2645,7 @@ export let Renderer = class Renderer {
       values: `${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 1 0`,
     }).append(filter);
 
-    filter.id = id;
-
-    return filter;
+    return Object.assign(filter, { id });
   }
 
   initDefsElements(): void {
@@ -2669,24 +2668,22 @@ export let Renderer = class Renderer {
     { color, hatching }: SvgAttributes,
     storageId: string,
     nextId: number,
-  ): SvgElementInstance {
+  ): SvgElementWithId {
     return this.pattern(color, hatching, `${storageId}-hatching-${nextId}`);
   }
 
-  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementInstance {
+  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementWithId {
     return this.lightenFilter(`${storageId}-lightening-${nextId}`);
   }
 
   lockDefsElements(attrs: SvgAttributes, ref: string | null | undefined, type: string): string {
     const storage = this._defsElementsStorage;
-    let storageItem;
+    let storageItem: DefsStorageItem | undefined;
     const hash = type === 'pattern' ? getHatchingHash(attrs) : LIGHTENING_HASH;
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
-    let pattern;
+    let pattern: SvgElementWithId;
 
-    // @ts-expect-error a missing ref reads refToHash.undefined (or .null), which never matches a
-    // hash
-    if (storage.refToHash[ref] !== hash) {
+    if (typeof ref !== 'string' || storage.refToHash[ref] !== hash) {
       if (ref) {
         this.releaseDefsElements(ref);
       }
@@ -2701,8 +2698,6 @@ export let Renderer = class Renderer {
       storageItem.count += 1;
       ref = storageItem.pattern.id;
     }
-    // @ts-expect-error ref is a stored id here: it already maps to the hash or has just been
-    // replaced
     return ref;
   }
 
