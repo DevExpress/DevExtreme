@@ -66,7 +66,7 @@ const linearConverter = (br: RangeInstance): Converter => ({
   transform(v, b): number {
     return adjust(getLogExt(v, b, br.allowNegatives, br.linearThreshold));
   },
-  getTicks(interval, tickValues, base): TickValues {
+  getTicks(this: Converter, interval, tickValues, base): TickValues {
     const ticks: TickValues = [];
     let tick = this.transform(tickValues[0], base);
 
@@ -83,7 +83,7 @@ const logConverter = (br: RangeInstance): Converter => ({
   transform(v, b): number {
     return adjust(raiseToExt(v, b, br.allowNegatives, br.linearThreshold));
   },
-  getTicks(interval, tickValues, base): TickValues {
+  getTicks(this: Converter, interval, tickValues, base): TickValues {
     const ticks: TickValues = [];
     let tick: number;
     for (let i = 0; i < tickValues.length; i += 1) {

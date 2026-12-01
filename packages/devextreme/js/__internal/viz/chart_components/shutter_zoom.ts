@@ -135,7 +135,7 @@ function shutterZoom(options: ShutterZoomOptions): Shutter {
     root: renderer.root,
     rotated,
     triggerStart(): void { chart._eventTrigger('zoomStart'); },
-    triggerEnd(): void {
+    triggerEnd(this: Shutter): void {
       const tr = chart._argumentAxes[0].getTranslator();
       const rangeStart = Math.min(Number(this.startCoord), Number(this.curCoord));
       const rangeEnd = Math.max(Number(this.startCoord), Number(this.curCoord));
