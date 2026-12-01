@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-rest-params */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
@@ -3554,7 +3553,7 @@ export let Axis = class Axis {
       ticks = ticks.ticks;
     }
 
-    const maxText = ticks.reduce((prevLabel: string, tick: ThemeValue, index: number) => {
+    const maxText = ticks.reduce((prevLabel: string, tick: ThemeValue) => {
       const label = this.formatLabel(
         tick,
         options.label,

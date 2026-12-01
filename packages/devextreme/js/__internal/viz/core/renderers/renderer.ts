@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-rest-params */
 /* eslint-disable no-empty */
 /* eslint-disable no-cond-assign */
@@ -2548,12 +2547,12 @@ export let Renderer = class Renderer {
 
   // appended automatically
   clipRect(x?: number, y?: number, width?: number, height?: number): SvgElementInstance {
-    return this.clipShape(this.rect, arguments);
+    return this.clipShape(this.rect, [x, y, width, height]);
   }
 
   // appended automatically
   clipCircle(x?: number, y?: number, radius?: number): SvgElementInstance {
-    return this.clipShape(this.circle, arguments);
+    return this.clipShape(this.circle, [x, y, radius]);
   }
 
   // appended automatically

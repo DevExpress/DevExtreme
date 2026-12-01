@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable new-cap */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
@@ -560,7 +559,7 @@ class MoveCommand {
 
   declare _stop: () => MoveCommand;
 
-  constructor(owner: CommandOwner, command: string, arg: TrackerArg | null) {
+  constructor(owner: CommandOwner, command: string) {
     this._command = command;
     let timeout: ReturnType<typeof setTimeout> | null = null;
     const interval = 100;
@@ -584,7 +583,6 @@ class MoveCommand {
       this._stop = owner = null;
       return this;
     };
-    arg = null;
     owner._callbacks.beginMove();
     callback();
   }

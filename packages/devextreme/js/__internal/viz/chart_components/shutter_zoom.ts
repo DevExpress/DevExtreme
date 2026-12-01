@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
@@ -74,7 +73,7 @@ function dragHandler(ctx) {
 }
 
 function dragEndHandler(ctx) {
-  return function (e): void {
+  return function (): void {
     ctx.triggerEnd();
     ctx.rect.remove();
   };

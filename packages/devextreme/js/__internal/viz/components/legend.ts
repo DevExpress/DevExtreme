@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/prefer-for-of */
@@ -427,7 +426,7 @@ function checkLinesSize(
     margin = margins.left + margins.right;
   }
 
-  lines.forEach((line, i) => {
+  lines.forEach((line) => {
     const firstItem = line[0];
     const lineLength = line.length;
 

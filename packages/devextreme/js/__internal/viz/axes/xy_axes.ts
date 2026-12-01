@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -736,7 +735,7 @@ export default {
       }
 
       let prevDateMarker: DateMarker | undefined;
-      dateMarkers.forEach((marker, i, markers) => {
+      dateMarkers.forEach((marker) => {
         if (marker.cropped) {
           return;
         }

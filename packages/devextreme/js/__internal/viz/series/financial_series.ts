@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -18,7 +17,7 @@ import { extractColor, normalizeEnum as _normalizeEnum } from '@ts/viz/core/util
 
 import { chart as barChart } from './bar_series';
 import type {
-  AggregationInfo, ChartSeries, FinancialSeries, SeriesOptions,
+  AggregationInfo, ChartSeries, FinancialSeries,
 } from './base_series';
 import type {
   FinancialPointOptions,
@@ -113,11 +112,7 @@ export const stock = _extend({}, scatterSeries, {
       && data.lowValue === data.lowValue;
   },
 
-  _getPointDataSelector(
-    this: ChartSeries,
-    data?: ThemeValue,
-    options?: SeriesOptions,
-  ): (data: ThemeValue) => PointData {
+  _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
     const that = this;
     let level: string;
     const valueFields = that.getValueFields();

@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -14,7 +13,7 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import type { Coords } from '@ts/viz/core/types';
 import { map as _map } from '@ts/viz/core/utils';
 
@@ -55,7 +54,7 @@ const baseRangeSeries = {
   },
   getValueRangeInitialValue: scatterSeries.getValueRangeInitialValue,
 
-  _getPointDataSelector(this: ChartSeries, data?: ThemeValue): (data: ThemeValue) => PointData {
+  _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
     const valueFields = this.getValueFields();
     const val1Field = valueFields[0];
     const val2Field = valueFields[1];
@@ -206,7 +205,6 @@ const rangeAreaSeries = _extend({}, areaSeries, {
   _drawElement(
     this: ChartSeries,
     segment: RangeAreaSegment,
-    group?: SvgElementInstance,
   ): AreaElement {
     const that = this;
     const drawnElement = areaSeries._drawElement.call(that, segment);

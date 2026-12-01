@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -208,14 +207,14 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
 
 function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods {
   return {
-    isStartSide: !inverted ? function (pos, breaks, start, end): boolean {
+    isStartSide: !inverted ? function (pos, breaks, start): boolean {
       return pos < breaks[0][start];
     } : function (pos, breaks, start, end): boolean {
       return pos <= breaks[breaks.length - 1][end];
     },
     isEndSide: !inverted ? function (pos, breaks, start, end): boolean {
       return pos >= breaks[breaks.length - 1][end];
-    } : function (pos, breaks, start, end): boolean {
+    } : function (pos, breaks, start): boolean {
       return pos > breaks[0][start];
     },
     isInBreak: !inverted ? function (pos, br, start, end): boolean {

@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -21,7 +20,6 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isString as _isString } from '@ts/core/utils/type';
-import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { Coords } from '@ts/viz/core/types';
@@ -762,11 +760,7 @@ const chart = _extend({}, baseScatterMethods, {
     return _isDefined(coord) && visibleArea[0] <= coord && visibleArea[1] >= coord;
   },
 
-  checkSeriesViewportCoord(
-    this: ChartSeries,
-    axis?: AxisInstance,
-    coord?: number,
-  ): number | boolean {
+  checkSeriesViewportCoord(this: ChartSeries): number | boolean {
     return this.getPoints().length && this.isVisible();
   },
 

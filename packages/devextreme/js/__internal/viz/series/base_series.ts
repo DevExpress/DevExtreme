@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -1024,6 +1023,7 @@ export let Series = class Series {
   _getOldPoint(
     data: ThemeValue,
     oldPointsByArgument: Record<string, SeriesPoint[]>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
     index: number,
   ): SeriesPoint | undefined {
     const arg = data.argument && data.argument.valueOf();
