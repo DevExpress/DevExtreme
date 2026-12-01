@@ -30,6 +30,7 @@ export class AiService {
       messages,
       model: AzureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
+      reasoning_effort: 'none' as const,
     };
 
     const response = await this.chatService.chat.completions.create(params);
