@@ -48,6 +48,8 @@ import rangeCalculator from './helpers/range_data_calculator';
 import * as lineSeries from './line_series';
 import * as pieSeries from './pie_series';
 import type {
+  FinancialPointOptions,
+  FinancialPointStyles,
   MarkersGroup,
   PieCorrection,
   PointData,
@@ -84,6 +86,14 @@ export type PolarSeries = Omit<SeriesInstance, AxisGetters> & {
   getArgumentAxis: () => PolarAxis;
   getValueAxis: () => PolarAxis;
 };
+
+export type FinancialSeries = Override<ChartSeries, {
+  _createPointStyles: (pointOptions: SeriesPointOptions) => FinancialPointStyles;
+  _getPointOptions: () => FinancialPointOptions;
+  _predefinedPointOptions?: FinancialPointOptions;
+  _getDefaultStyle: (options: ThemeValue) => PointStyles;
+  _getReductionStyle: (options: ThemeValue) => PointStyles;
+}>;
 
 export type PieSeries = Omit<SeriesInstance, AxisGetters> & {
   getArgumentAxis: () => null;
@@ -124,6 +134,12 @@ export interface SeriesOptions {
   valueField?: string;
   border: NonNullable<dxChartSeriesTypesCommonSeries['border']>;
   rangeValue1Field?: string;
+  sizeField?: string;
+  openValueField?: string;
+  highValueField?: string;
+  lowValueField?: string;
+  closeValueField?: string;
+  reduction: NonNullable<dxChartSeriesTypesCommonSeries['reduction']>;
   rangeValue2Field?: string;
   hoverStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['hoverStyle']>;
   selectionStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['selectionStyle']>;
@@ -447,6 +463,8 @@ export let Series = class Series {
   declare _argumentAxis: SeriesAxis | null;
 
   declare _stackName: string | null;
+
+  declare level?: string;
 
   declare _visible: boolean;
 
