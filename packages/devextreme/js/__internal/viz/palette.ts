@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-continue */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -356,9 +355,7 @@ function getColorMixer(palette, parameters) {
       const color = paletteWithEmptyColors[i];
       if (!color) {
         const color1 = paletteWithEmptyColors[i - 1];
-        if (!color1) {
-          continue;
-        } else {
+        if (color1) {
           const c2 = getColorAndDistance(paletteWithEmptyColors, i, paletteLength);
 
           // @ts-expect-error

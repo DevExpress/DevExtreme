@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -16,7 +14,7 @@ import type { MarginOptions } from '@ts/viz/core/utils';
 import { chart as areaChart } from './area_series';
 import { chart as barChart, polar as barPolar } from './bar_series';
 import type {
-  AggregationInfo, ChartSeries, SeriesOptions,
+  AggregationInfo, ChartSeries,
 } from './base_series';
 import { chart as lineChart } from './line_series';
 import type { PointData } from './points/base_point';
@@ -67,11 +65,7 @@ const bubbleSeries = _extend({}, scatterSeries, {
     });
   },
 
-  _getPointDataSelector(
-    this: ChartSeries,
-    data?: ThemeValue,
-    options?: SeriesOptions,
-  ): (data: ThemeValue) => PointData {
+  _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
     const sizeField = this.getSizeField();
     const baseGetter = scatterSeries._getPointDataSelector.call(this);
 

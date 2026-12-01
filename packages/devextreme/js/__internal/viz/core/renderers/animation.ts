@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -242,6 +241,7 @@ export let AnimationController = class AnimationController {
 
     for (an in animations) {
       if (!animations[an].tick(now)) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
         delete animations[an];
       }
       activeAnimation += 1;
@@ -316,6 +316,7 @@ export let AnimationController = class AnimationController {
       hasUnstoppableInAnimations = hasUnstoppableInAnimations || unstoppable;
       if (!unstoppable) {
         animations[an].stop(true);
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
         delete animations[an];
       }
     }
