@@ -91,6 +91,8 @@ interface TooltipCustomization {
   fontColor?: string;
 }
 
+type CustomizeTooltipCallback = (this: unknown, info: unknown) => TooltipCustomization;
+
 interface TooltipState {
   formatObject: ThemeValue;
   eventData: ThemeValue;
@@ -399,14 +401,13 @@ export let Tooltip = class Tooltip {
   _prepare(
     formatObject: ThemeValue,
     state: TooltipState,
-    customizeTooltip: ThemeValue = this._customizeTooltip,
+    customizeTooltip: CustomizeTooltipCallback | undefined = this._customizeTooltip,
   ): boolean {
     const options = this._options;
 
     let customize: TooltipCustomization = {};
 
     if (isFunction(customizeTooltip)) {
-      // @ts-expect-error the next line keeps only a plain object
       customize = customizeTooltip.call(formatObject, formatObject);
       customize = isPlainObject(customize) ? customize : {};
       if ('text' in customize) {
