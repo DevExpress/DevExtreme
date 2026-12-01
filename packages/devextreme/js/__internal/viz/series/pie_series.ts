@@ -51,7 +51,6 @@ export const pie = _extend({}, barSeries, {
   _drawPoint(options) {
     const { point } = options;
     const legendCallback = this._legendCallback;
-    // @ts-expect-error
     chartScatterSeries._drawPoint.call(this, options);
     !point.isVisible() && point.setInvisibility();
     point.isSelected() && legendCallback();
@@ -122,7 +121,6 @@ export const pie = _extend({}, barSeries, {
     });
     return this._options.paintNullPoints ? base : base && data.value !== null;
   },
-  // @ts-expect-error
   _createGroups: chartScatterSeries._createGroups,
 
   _setMarkerGroupSettings() {

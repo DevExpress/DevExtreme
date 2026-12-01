@@ -58,7 +58,6 @@ chart.bubble = _extend({}, scatterSeries, {
   _createErrorBarGroup: _noop,
 
   _checkData(data, skippedFields) {
-    // @ts-expect-error
     return scatterSeries._checkData.call(this, data, skippedFields, {
       value: this.getValueFields()[0],
       size: this.getSizeField(),
@@ -67,7 +66,6 @@ chart.bubble = _extend({}, scatterSeries, {
 
   _getPointDataSelector(data, options) {
     const sizeField = this.getSizeField();
-    // @ts-expect-error
     const baseGetter = scatterSeries._getPointDataSelector.call(this);
 
     return (data) => {

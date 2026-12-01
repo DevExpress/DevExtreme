@@ -15,6 +15,7 @@
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import type {
   chartPointAggregationInfoObject,
+  dxChartSeriesTypesCommonSeries,
   dxChartSeriesTypesCommonSeriesAggregation,
   Properties as ChartProperties,
 } from '@js/viz/chart';
@@ -119,6 +120,10 @@ export interface SeriesOptions {
   tagField?: string;
   aggregation?: SeriesAggregationOptions;
   label?: SeriesLabel;
+  point: SeriesPointOptions;
+  valueErrorBar: NonNullable<dxChartSeriesTypesCommonSeries['valueErrorBar']>;
+  argumentField?: string;
+  valueField?: string;
   spiderWidget?: boolean;
   opacity?: number;
   barOverlapGroup?: string;
@@ -139,6 +144,12 @@ export interface SeriesEventTarget {
   argumentIndex?: number;
   series?: SeriesInstance | null;
   getOptions: () => { [key: string]: ThemeValue; hoverMode?: string; selectionMode?: string };
+}
+
+export interface PolarPairParams {
+  argument?: ThemeValue;
+  angle?: number;
+  radius?: number;
 }
 
 export interface SeriesEvent {
@@ -194,7 +205,7 @@ export type AggregationMethod = (
   series: ChartSeries,
 ) => ThemeValue;
 
-interface DrawPointOptions {
+export interface DrawPointOptions {
   point: SeriesPoint;
   groups: PointGroups;
   hasAnimation: boolean;
@@ -450,8 +461,6 @@ export let Series = class Series {
 
   declare _trackers?: SvgElementInstance[];
 
-  declare _trackersTranslator?: (SeriesPoint | SeriesPoint[])[];
-
   declare _markersGroup: MarkersGroup;
 
   declare _errorBarGroup?: SvgElementInstance;
@@ -507,13 +516,13 @@ export let Series = class Series {
   ) => SvgAttributes;
 
   declare _parsePointStyle: (
-    style: SeriesOptions,
+    style: ThemeValue,
     defaultColor: string,
     defaultBorderColor: string,
     defaultSize?: number,
   ) => PointStyle;
 
-  declare _getCreatingPointOptions: (data: PointData, dataIndex?: number) => PointOptions;
+  declare _getCreatingPointOptions: (data?: PointData, dataIndex?: number) => PointOptions;
 
   declare _getPointOptions: (data?: PointData) => PointOptions;
 
@@ -607,7 +616,7 @@ export let Series = class Series {
 
   declare getNeighborPoint: (x: number, y: number) => SeriesPoint | null | undefined;
 
-  declare areErrorBarsVisible: () => boolean;
+  declare areErrorBarsVisible: () => boolean | undefined;
 
   declare _errorBarsEnabled: () => boolean;
 
@@ -619,11 +628,34 @@ export let Series = class Series {
 
   declare getValueRangeInitialValue: () => ThemeValue;
 
-  declare getSeriesPairCoord: (coord: ThemeValue, isArgument: boolean) => ThemeValue;
+  declare getSeriesPairCoord: (
+    coord: number | PolarPairParams,
+    isArgument: boolean,
+  ) => number | Coords | null | undefined;
 
   declare getPointCenterByArg: (arg: ThemeValue) => Coords | undefined;
 
-  declare checkSeriesViewportCoord: (axis: AxisInstance, coord: number) => boolean;
+  declare checkSeriesViewportCoord: (axis: AxisInstance, coord: number) => number | boolean;
+
+  declare _trackersTranslator?: (SeriesPoint | SeriesPoint[])[];
+
+  declare _getNearestPoints: (
+    point: SeriesPoint,
+    nextPoint: SeriesPoint,
+    bezierPoints?: SeriesPoint[],
+  ) => SeriesPoint[];
+
+  declare _getBezierPoints: () => SeriesPoint[];
+
+  declare _getNearestPointsByCoord: (coord: number, isArgument: boolean) => SeriesPoint[][];
+
+  declare _checkAxisVisibleAreaCoord: (isArgument: boolean, coord: ThemeValue) => boolean;
+
+  declare groupPointsByCoords: (rotated: boolean | undefined) => (SeriesPoint | SeriesPoint[])[];
+
+  declare _drawTrackerElement: (segment: SeriesSegment) => SvgElementInstance;
+
+  declare _updateTrackerElement: (segment: SeriesSegment, element: SvgElementInstance) => void;
 
   constructor(settings: SeriesSettings, options: ThemeValue) {
     this.fullState = 0;

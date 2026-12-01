@@ -81,7 +81,6 @@ const lineMethods = {
 
     that._applyGroupSettings(style.elements, { class: 'dxc-elements' }, that._elementsGroup);
     that._bordersGroup && that._applyGroupSettings(style.border, { class: 'dxc-borders' }, that._bordersGroup);
-    // @ts-expect-error
     chartScatterSeries._setGroupsSettings.call(that, animationEnabled);
     animationEnabled && that._markersGroup && that._markersGroup.attr({ opacity: 0.001 });
   },
@@ -90,7 +89,6 @@ const lineMethods = {
     const that = this;
     that._createGroup('_elementsGroup', that, that._group);
     that._areBordersVisible() && that._createGroup('_bordersGroup', that, that._group);
-    // @ts-expect-error
     chartScatterSeries._createGroups.call(that);
   },
 
@@ -145,7 +143,6 @@ const lineMethods = {
 
   _animateComplete(): void {
     const that = this;
-    // @ts-expect-error
     chartScatterSeries._animateComplete.call(that);
     that._markersGroup
       && that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
@@ -222,7 +219,6 @@ const lineMethods = {
   },
 
   checkSeriesViewportCoord(axis, coord): boolean {
-    // @ts-expect-error
     if (!chartScatterSeries.checkSeriesViewportCoord.call(this)) {
       return false;
     }
