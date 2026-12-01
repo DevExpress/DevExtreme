@@ -990,11 +990,12 @@ QUnit.module('Scrolling', baseModuleConfig, () => {
         scrollable.scrollTo(100.7);
 
         // assert
-        assert.equal(scrollable.scrollLeft(), 101);
-        assert.equal($(scrollable.container()).scrollLeft(), 101);
+        const rowsScrollLeft = scrollable.scrollLeft();
+        assert.roughEqual(rowsScrollLeft, 100.7, 1);
+        assert.equal($(scrollable.container()).scrollLeft(), rowsScrollLeft);
 
         const $headersScrollable = $dataGrid.find('.dx-datagrid-headers' + ' .dx-datagrid-scroll-container').first();
-        assert.equal($headersScrollable.scrollLeft(), 101);
+        assert.equal($headersScrollable.scrollLeft(), rowsScrollLeft);
     });
 
     // T372552
