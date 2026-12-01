@@ -39,6 +39,7 @@ import type {
   BBox, Bounds, Canvas, Coords, Size,
 } from '@ts/viz/core/types';
 import { getCosAndSin, getLog, patchFontOptions } from '@ts/viz/core/utils';
+import type { ChartSeries } from '@ts/viz/series/base_series';
 import type { RangeInstance } from '@ts/viz/translators/range';
 import { Range } from '@ts/viz/translators/range';
 
@@ -345,7 +346,7 @@ function generateAutoBreaks(
   {
     logarithmBase, type, maxAutoBreakCount,
   }: Pick<AxisOptions, 'logarithmBase' | 'type' | 'maxAutoBreakCount'>,
-  series: ThemeValue[],
+  series: ChartSeries[],
   { minVisible, maxVisible }: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
 ): AxisBreak[] {
   const breaks: AxisBreak[] = [];
@@ -1367,7 +1368,7 @@ export default {
       this: XYAxis,
       axisOptions: AxisOptions,
       viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
-      series: ThemeValue[],
+      series: ChartSeries[],
       isArgumentAxis?: boolean,
     ): AxisBreak[] {
       const that = this;

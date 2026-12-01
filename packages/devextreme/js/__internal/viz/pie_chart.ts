@@ -14,10 +14,10 @@ import type { Canvas } from '@ts/viz/core/types';
 import { getVerticallyShiftedAngularCoords as _getVerticallyShiftedAngularCoords, normalizeAngle } from '@ts/viz/core/utils';
 import { Range } from '@ts/viz/translators/range';
 import { Translator1D } from '@ts/viz/translators/translator1d';
+import type { Translator1DInstance } from '@ts/viz/translators/translator1d';
 
 import { BaseChart, overlapping } from './chart_components/base_chart';
 
-type Translator1DInstance = InstanceType<typeof Translator1D>;
 
 const { states } = consts;
 const seriesSpacing = consts.pieSeriesSpacing;
