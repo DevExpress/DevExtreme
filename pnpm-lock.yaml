@@ -631,7 +631,7 @@ importers:
         specifier: 4.22.1
         version: 4.22.1
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       globals:
         specifier: 'catalog:'
@@ -1009,7 +1009,7 @@ importers:
         specifier: 'catalog:'
         version: 3.3.0
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       minimist:
         specifier: 1.2.8
@@ -1839,7 +1839,7 @@ importers:
         specifier: 11.2.0
         version: 11.2.0
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       js-beautify:
         specifier: 1.15.4
@@ -24432,7 +24432,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.0(@types/node@20.19.37)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(jsdom@26.1.0)(vite@8.3.4(@types/node@20.19.37)(esbuild@0.28.1)(jiti@2.6.1)(less@4.9.1)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.0))
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -24451,7 +24451,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.0(@types/node@20.19.37)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(jsdom@26.1.0)(vite@8.3.4(@types/node@20.19.37)(esbuild@0.28.2)(jiti@2.6.1)(less@4.9.1)(sass-embedded@1.105.1)(sass@1.105.1)(terser@5.51.2)(yaml@2.9.0))
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -30038,7 +30038,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.22.0
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -30955,7 +30955,7 @@ snapshots:
 
   minimatch-v7-v10-patch@file:tools/minimatch-v7-v10-patch:
     dependencies:
-      minimatch: 11.0.4
+      minimatch: 11.0.9
       picomatch: 4.0.7
 
   minimatch@11.0.3:
@@ -36283,8 +36283,7 @@ snapshots:
 
   ws@8.22.0: {}
 
-  ws@8.23.1:
-    optional: true
+  ws@8.23.1: {}
 
   wsl-utils@0.1.0:
     dependencies:
