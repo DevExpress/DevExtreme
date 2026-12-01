@@ -55,7 +55,7 @@ interface CircleAttributes {
 
 type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => SvgElementInstance;
 
-type PolarAxis = AxisInstance & {
+export type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
   _canvas: Required<Canvas>;
   _center: Coords;

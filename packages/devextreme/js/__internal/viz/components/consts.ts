@@ -39,4 +39,4 @@ export default {
   radialLabelIndent: 30,
   pieLabelSpacing: 10,
   pieSeriesSpacing: 4,
-};
+} as const;
