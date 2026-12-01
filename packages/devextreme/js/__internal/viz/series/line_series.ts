@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-loop-func */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -307,8 +306,7 @@ const lineSeries = extend({}, chartScatterSeries, lineMethods, {
     const needValueCoord = (isArgument && !that._options.rotated)
       || (!isArgument && that._options.rotated);
 
-    for (let i = 0; i < nearestPoints.length; i += 1) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       const k = (p[1].vy - p[0].vy) / (p[1].vx - p[0].vx);
       const b = p[0].vy - p[0].vx * k;
       let tmpCoord;
@@ -367,8 +365,7 @@ const stepLineSeries = extend({}, lineSeries, {
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
-    for (let i = 0; i < nearestPoints.length; i += 1) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       let tmpCoord;
 
       if (isArgument) {
@@ -535,8 +532,7 @@ const splineSeries = extend({}, lineSeries, {
     const visibleArea = axis.getVisibleArea();
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
-    for (let i = 0; i < nearestPoints.length; i += 1) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       if (p.length === 1) {
         visibleArea[0] <= p[0][oppositeCoordName]
           && visibleArea[1] >= p[0][oppositeCoordName]

@@ -10,7 +10,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -845,8 +844,8 @@ function cloneAndRemoveAttrs(node: ThemeValue): ThemeValue {
 function detachTitleElements(element: Element): NodeListOf<Element> {
   const titleElements = domAdapter.querySelectorAll(element, 'title');
 
-  for (let i = 0; i < titleElements.length; i += 1) {
-    element.removeChild(titleElements[i]);
+  for (const titleElement of titleElements) {
+    element.removeChild(titleElement);
   }
 
   return titleElements;
@@ -856,8 +855,8 @@ function detachAndStoreTitleElements(element: Element): () => void {
   const titleElements = detachTitleElements(element);
 
   return () => {
-    for (let i = 0; i < titleElements.length; i += 1) {
-      element.appendChild(titleElements[i]);
+    for (const titleElement of titleElements) {
+      element.appendChild(titleElement);
     }
   };
 }
@@ -1251,8 +1250,7 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
   const direction = alignment === 'left' ? -1 : 1;
   const maxTextWidth = Math.max.apply(Math, items.map((t) => getTextWidth(t)));
 
-  for (let i = 0; i < items.length; i += 1) {
-    const item = items[i];
+  for (const item of items) {
     const textWidth = getTextWidth(item);
     if (maxTextWidth !== 0 && maxTextWidth !== textWidth) {
       setTextNodeAttribute(item, 'dx', (direction * round(((maxTextWidth - textWidth) / 2) * 10)) / 10);

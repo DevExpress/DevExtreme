@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
@@ -776,8 +775,7 @@ const chart = _extend({}, baseScatterMethods, {
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const points = this.getVisiblePoints();
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       const tmpCoord = p[coordName] === coord ? p[oppositeCoordName] : undefined;
 
       if (this._checkAxisVisibleAreaCoord(!isArgument, tmpCoord)) {
@@ -925,8 +923,7 @@ const polar = _extend({}, baseScatterMethods, {
     const paramName = isArgument ? 'argument' : 'radius';
     const points = this.getVisiblePoints();
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       const tmpPoint = _isDefined(p[paramName])
         && _isDefined(params[paramName])
         && p[paramName].valueOf() === params[paramName].valueOf()

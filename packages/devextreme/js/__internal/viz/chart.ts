@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -57,9 +56,9 @@ const { isArray } = Array;
 
 function getFirstAxisNameForPane(axes, paneName, defaultPane) {
   let result;
-  for (let i = 0; i < axes.length; i += 1) {
-    if (axes[i].pane === paneName || (axes[i].pane === undefined && paneName === defaultPane)) {
-      result = axes[i].name;
+  for (const axis of axes) {
+    if (axis.pane === paneName || (axis.pane === undefined && paneName === defaultPane)) {
+      result = axis.name;
       break;
     }
   }
@@ -451,17 +450,17 @@ const isOverlay = (currentPoint, overlayPoint, pointRadius): boolean => {
 const isPointOverlapped = (currentPoint, points, skipSamePointsComparing?): boolean => {
   const radiusPoint = currentPoint.getOptions().size / 2;
 
-  for (let i = 0; i < points.length; i += 1) {
+  for (const point of points) {
     if (!skipSamePointsComparing) {
-      const isXCoordinateSame = points[i].x === currentPoint.x;
-      const isYCoordinateSame = points[i].y === currentPoint.y;
+      const isXCoordinateSame = point.x === currentPoint.x;
+      const isYCoordinateSame = point.y === currentPoint.y;
 
       if (isXCoordinateSame && isYCoordinateSame) {
         continue;
       }
     }
 
-    if (isOverlay(currentPoint, points[i], radiusPoint)) {
+    if (isOverlay(currentPoint, point, radiusPoint)) {
       return true;
     }
   }
@@ -1408,8 +1407,8 @@ class Chart extends AdvancedChart {
     let commonCanvas;
     const { panes } = this;
 
-    for (let i = 0; i < panes.length; i += 1) {
-      const { canvas } = panes[i];
+    for (const pane of panes) {
+      const { canvas } = pane;
       if (!commonCanvas) { // TODO
         commonCanvas = _extend({}, canvas);
       } else {
@@ -1426,8 +1425,8 @@ class Chart extends AdvancedChart {
     const rects = [];
     this._panesBackgroundGroup.clear();
 
-    for (let i = 0; i < this.panes.length; i += 1) {
-      const backgroundColor = this.panes[i].backgroundColor || defaultBackgroundColor;
+    for (const pane of this.panes) {
+      const backgroundColor = pane.backgroundColor || defaultBackgroundColor;
       if (!backgroundColor || backgroundColor === 'none') {
         rects.push(null as never);
         continue;
@@ -1565,9 +1564,9 @@ class Chart extends AdvancedChart {
     const axes = this._getAllAxes();
     const chartCanvasClipRectID = this._getCanvasClipRectID();
 
-    for (let i = 0; i < axes.length; i += 1) {
-      const elementsClipRectID = this._getElementsClipRectID(axes[i].pane);
-      axes[i].applyClipRects(elementsClipRectID, chartCanvasClipRectID);
+    for (const axis of axes) {
+      const elementsClipRectID = this._getElementsClipRectID(axis.pane);
+      axis.applyClipRects(elementsClipRectID, chartCanvasClipRectID);
     }
   }
 

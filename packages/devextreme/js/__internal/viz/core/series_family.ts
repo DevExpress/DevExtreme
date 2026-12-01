@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -287,8 +286,7 @@ function adjustBarSeriesDimensions(this: SeriesFamilyInstance): void {
 function getFirstValueSign(series: ThemeValue): number {
   const points = series.getPoints();
   let value;
-  for (let i = 0; i < points.length; i += 1) {
-    const point = points[i];
+  for (const point of points) {
     value = point.initialValue && point.initialValue.valueOf();
     if (abs(value) > 0) {
       break;

@@ -1,5 +1,4 @@
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -598,8 +597,7 @@ export class ChartTracker extends BaseTracker {
   _getCanvas(x, y) {
     const that = this;
     const canvases = that._canvases || [];
-    for (let i = 0; i < canvases.length; i += 1) {
-      const c = canvases[i];
+    for (const c of canvases) {
       if (inCanvas(c, x, y)) {
         return c;
       }

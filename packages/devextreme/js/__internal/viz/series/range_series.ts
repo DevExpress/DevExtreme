@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -130,8 +129,7 @@ const baseRangeSeries = {
     const oppositeCoordName = isOpposite ? 'vx' : 'vy';
     const points = this.getPoints();
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       let tmpCoord;
 
       if (isArgument) {

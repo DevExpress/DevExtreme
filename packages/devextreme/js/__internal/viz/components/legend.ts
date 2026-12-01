@@ -1,7 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -1391,9 +1390,9 @@ export let Legend = class Legend extends LayoutElement {
     x -= legendGroup.attr('translateX');
     y -= legendGroup.attr('translateY');
 
-    for (let i = 0; i < items.length; i += 1) {
-      if (inRect(items[i].tracker, x, y)) {
-        return items[i].tracker;
+    for (const item of items) {
+      if (inRect(item.tracker, x, y)) {
+        return item.tracker;
       }
     }
     return null;
