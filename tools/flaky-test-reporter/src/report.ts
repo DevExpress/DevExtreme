@@ -86,18 +86,27 @@ function aggregateQuarantined(collected: CollectedRun[]): QuarantinedTest[] {
   const byTest = new Map<string, QuarantinedTest>();
 
   for (const { candidates, quarantined = [] } of collected) {
-    const flagged = new Set(candidates.map((candidate) => candidate.test));
+    const verdicts = (verdict: FlakyCandidate['verdict']): Set<string> =>
+      new Set(candidates.filter((c) => c.verdict === verdict).map((c) => c.test));
+    const failed = verdicts('failed');
+    const flaky = verdicts('passed');
 
     for (const test of new Set(quarantined)) {
-      const acc = byTest.get(test) ?? { test, runs: 0, cleanRuns: 0 };
+      const acc = byTest.get(test) ?? { test, runs: 0, failedRuns: 0, flakyRuns: 0 };
       acc.runs += 1;
-      if (!flagged.has(test)) acc.cleanRuns += 1;
+      // One job failing it outweighs another one passing it on a retry: that run was blocked.
+      if (failed.has(test)) {
+        acc.failedRuns += 1;
+      } else if (flaky.has(test)) {
+        acc.flakyRuns += 1;
+      }
       byTest.set(test, acc);
     }
   }
 
   return [...byTest.values()].sort(
-    (a, b) => b.runs - b.cleanRuns - (a.runs - a.cleanRuns) || a.test.localeCompare(b.test),
+    (a, b) =>
+      b.failedRuns - a.failedRuns || b.flakyRuns - a.flakyRuns || a.test.localeCompare(b.test),
   );
 }
 

@@ -249,7 +249,8 @@ attempts fail: then it is no longer flaky but broken. A TestCafe test marked
 `meta({ unstable: true })` or listed in its `quarantine.json` is ported with the tag.
 
 The monitor issue suggests the tests to tag and lists the quarantined ones with the runs they
-flaked in. A test that ran clean through the whole window is marked there as ready to lose the tag:
+flaked in and the runs they failed all attempts in, broken tests first. A test that ran clean
+through the whole window is marked there as ready to lose the tag:
 remove it in the PR that fixes the test, or once the issue says so.
 
 ## Writing a test

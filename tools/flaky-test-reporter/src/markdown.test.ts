@@ -223,7 +223,7 @@ describe('quarantine', () => {
     const description = renderMarkdown(
       makeReport({
         tests: [test_({ test: 'tagged', flakyConfirmed: 2 })],
-        quarantined: [{ test: 'tagged', runs: 5, cleanRuns: 3 }],
+        quarantined: [{ test: 'tagged', runs: 5, failedRuns: 0, flakyRuns: 2 }],
       }),
     );
 
@@ -235,15 +235,21 @@ describe('quarantine', () => {
       makeReport({
         tests: [],
         quarantined: [
-          { test: 'still flaky', runs: 5, cleanRuns: 3 },
-          { test: 'calm now', runs: 7, cleanRuns: 7 },
+          { test: 'broken', runs: 4, failedRuns: 3, flakyRuns: 0 },
+          { test: 'both', runs: 6, failedRuns: 1, flakyRuns: 2 },
+          { test: 'still flaky', runs: 5, failedRuns: 0, flakyRuns: 2 },
+          { test: 'calm now', runs: 7, failedRuns: 0, flakyRuns: 0 },
         ],
       }),
     );
 
     expect(description).toContain('### Quarantined (`@unstable`)');
+    expect(description).toContain('- `broken`: failed all attempts in 3 of 4 runs');
+    expect(description).toContain('- `both`: failed all attempts in 1 and flaked in 2 of 6 runs');
     expect(description).toContain('- `still flaky`: flaked in 2 of 5 runs');
-    expect(description).toContain('- `calm now`: no flakes in 7 runs, the tag can likely go');
+    expect(description).toContain(
+      '- `calm now`: no flakes or failures in 7 runs, the tag can likely go',
+    );
   });
 
   it('omits the quarantined section when nothing is quarantined', () => {

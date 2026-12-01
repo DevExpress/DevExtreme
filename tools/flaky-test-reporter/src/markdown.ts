@@ -88,11 +88,14 @@ function renderTagSuggestion(report: FlakyTestsReport): string[] {
 }
 
 function renderQuarantinedTest(test: QuarantinedTest): string {
-  const flakyRuns = test.runs - test.cleanRuns;
+  const outcomes = [
+    test.failedRuns > 0 ? `failed all attempts in ${test.failedRuns}` : '',
+    test.flakyRuns > 0 ? `flaked in ${test.flakyRuns}` : '',
+  ].filter(Boolean);
 
-  return flakyRuns > 0
-    ? `- \`${test.test}\`: flaked in ${flakyRuns} of ${test.runs} runs`
-    : `- \`${test.test}\`: no flakes in ${test.runs} runs, the tag can likely go`;
+  return outcomes.length > 0
+    ? `- \`${test.test}\`: ${outcomes.join(' and ')} of ${test.runs} runs`
+    : `- \`${test.test}\`: no flakes or failures in ${test.runs} runs, the tag can likely go`;
 }
 
 export function renderMarkdown(report: FlakyTestsReport): string {

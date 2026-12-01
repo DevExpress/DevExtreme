@@ -311,7 +311,7 @@ describe('aggregate', () => {
 });
 
 describe('aggregate quarantined tests', () => {
-  it('counts the runs a quarantined test ran in and the ones it did not flake in', () => {
+  it('counts the runs a quarantined test ran, flaked and failed all attempts in', () => {
     const report = aggregate(
       input([
         { run: run(1), candidates: [], quarantined: ['q'] },
@@ -321,16 +321,45 @@ describe('aggregate quarantined tests', () => {
       ]),
     );
 
-    expect(report.quarantined).toEqual([{ test: 'q', runs: 3, cleanRuns: 1 }]);
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 3, failedRuns: 1, flakyRuns: 1 }]);
   });
 
   it('counts a run once when several of its jobs ran the test', () => {
     const report = aggregate(input([{ run: run(1), candidates: [], quarantined: ['q', 'q'] }]));
 
-    expect(report.quarantined).toEqual([{ test: 'q', runs: 1, cleanRuns: 1 }]);
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 1, failedRuns: 0, flakyRuns: 0 }]);
   });
 
-  it('lists the tests that still flake first', () => {
+  it('counts a run as failed when one job failed the test and another one flaked it', () => {
+    const report = aggregate(
+      input([
+        {
+          run: run(1),
+          candidates: [candidate('q'), candidate('q', { verdict: 'failed' })],
+          quarantined: ['q', 'q'],
+        },
+      ]),
+    );
+
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 1, failedRuns: 1, flakyRuns: 0 }]);
+  });
+
+  it('lists the tests that fail all attempts first', () => {
+    const report = aggregate(
+      input([
+        {
+          run: run(1),
+          candidates: [candidate('flaky'), candidate('broken', { verdict: 'failed' })],
+          quarantined: ['flaky', 'broken'],
+        },
+        { run: run(2), candidates: [candidate('flaky')], quarantined: ['flaky', 'broken'] },
+      ]),
+    );
+
+    expect(report.quarantined.map((test) => test.test)).toEqual(['broken', 'flaky']);
+  });
+
+  it('lists the tests that still flake before the calm ones', () => {
     const report = aggregate(
       input([
         {

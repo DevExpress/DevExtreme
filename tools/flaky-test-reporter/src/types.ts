@@ -34,8 +34,10 @@ export interface QuarantinedTest {
   test: string;
   /** Runs in the window the test ran in. */
   runs: number;
-  /** Of those, the runs it neither flaked nor failed in. All of them means the tag can likely go. */
-  cleanRuns: number;
+  /** Of those, the runs it failed all attempts in: a broken test rather than a flaky one. */
+  failedRuns: number;
+  /** The rest of the runs it passed only on a retry in. Neither means the tag can likely go. */
+  flakyRuns: number;
 }
 
 /** Run metadata the collector attaches to every candidate it reads. */
