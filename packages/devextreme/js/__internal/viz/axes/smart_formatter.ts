@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -104,7 +103,7 @@ function setDateUnitInterval(differences, intervalIndex): void {
 }
 
 function getNoZeroIndex(str): number {
-  return str.length - parseInt(str).toString().length;
+  return str.length - parseInt(str, 10).toString().length;
 }
 
 function getTransitionTickIndex(ticks, value): number {
