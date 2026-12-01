@@ -7,6 +7,7 @@ import BaseWidget from '@ts/viz/core/base_widget';
 import type { DataSourcePluginMembers } from '@ts/viz/core/data_source';
 import { plugin as pluginDataSource } from '@ts/viz/core/data_source';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { TooltipPluginMembers } from '@ts/viz/core/tooltip';
 import type { Size } from '@ts/viz/core/types';
 import { COLOR_MODE_GRADIENT, COLOR_MODE_SOURCE, COLOR_MODE_TARGET } from '@ts/viz/sankey/constants';
@@ -336,7 +337,7 @@ class Sankey extends BaseWidget {
       });
 
       layout.links.forEach((link: ThemeValue) => {
-        let gradient = null;
+        let gradient: SvgElementInstance | null = null;
 
         if (linkOptions.colorMode === COLOR_MODE_GRADIENT) {
           gradient = this._renderer.linearGradient([

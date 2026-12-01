@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
@@ -172,7 +171,6 @@ export default {
 
     return !!(symbolChanged || imageChanged);
   },
-  // @ts-expect-error
   _populatePointShape(symbol, radius) {
     switch (symbol) {
       case 'square':
@@ -187,6 +185,8 @@ export default {
       case 'cross':
         return getCrossMarkerCoords(radius);
     }
+
+    return undefined;
   },
 
   hasCoords(): boolean {
