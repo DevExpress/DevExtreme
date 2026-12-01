@@ -1,5 +1,4 @@
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -177,7 +176,7 @@ export const pie = _extend({}, barSeries, {
 
     _each(points, (_, point) => {
       if (point.isVisible()) {
-        if (point.normalInitialValue < minSegmentSize * total / 360) {
+        if (point.normalInitialValue < (minSegmentSize * total) / 360) {
           totalMinSegmentSize += minSegmentSize;
         } else {
           totalNotMinValues += point.normalInitialValue;
@@ -329,7 +328,7 @@ export const pie = _extend({}, barSeries, {
 
   getPointsByKeys(arg, argumentIndex) {
     const pointsByArg = this.getPointsByArg(arg);
-    return pointsByArg[argumentIndex] && [pointsByArg[argumentIndex]] || [];
+    return (pointsByArg[argumentIndex] && [pointsByArg[argumentIndex]]) || [];
   },
 });
 

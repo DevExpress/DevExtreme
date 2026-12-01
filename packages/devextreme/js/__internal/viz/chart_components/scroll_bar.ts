@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
@@ -226,10 +225,10 @@ export let ScrollBar = class ScrollBar {
       visibleCategories: null,
       breaks: wholeRangeBreaks?.length ? wholeRangeBreaks : null,
       userBreaks: null,
-    }, isDiscrete && {
+    }, (isDiscrete && {
       min: null,
       max: null,
-    } || {}), this._canvas, { isHorizontal: !this._layoutOptions.vertical, stick, breaksSize: 0 });
+    }) || {}), this._canvas, { isHorizontal: !this._layoutOptions.vertical, stick, breaksSize: 0 });
     return this;
   }
 

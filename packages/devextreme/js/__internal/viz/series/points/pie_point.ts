@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -119,9 +118,9 @@ export default _extend({}, symbolPoint, {
       x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
     } else {
       rad = elementRadius + radialOffset;
-      if (angleFunctions.cos > 0.1 || columnsPosition && angleFunctions.cos >= 0) {
+      if (angleFunctions.cos > 0.1 || (columnsPosition && angleFunctions.cos >= 0)) {
         x = that.centerX + rad * angleFunctions.cos;
-      } else if (angleFunctions.cos < -0.1 || columnsPosition && angleFunctions.cos < 0) {
+      } else if (angleFunctions.cos < -0.1 || (columnsPosition && angleFunctions.cos < 0)) {
         x = that.centerX + rad * angleFunctions.cos - bBox.width;
       } else {
         x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
