@@ -100,7 +100,7 @@ export interface DateMarker {
 
 type LineDrawer = (offset: number, attr: SvgAttributes) => void;
 
-type XYAxis = AxisInstance & {
+export type XYAxis = AxisInstance & {
   _breaksElements?: SvgElementInstance[] | null;
   _customBoundaryPosition?: ThemeValue;
   _markerLabelOptions?: ThemeValue;
@@ -144,6 +144,15 @@ type XYAxis = AxisInstance & {
     label: SvgElementInstance,
     orthogonalAxis: XYAxis,
   ) => void;
+  adjust: () => void;
+  customPositionEqualsToPredefined: () => boolean;
+  customPositionIsBoundary: () => boolean;
+  estimateMargins: (canvas: Canvas) => Bounds;
+  getAxisPosition: () => number;
+  getCustomPosition: (position?: ThemeValue) => number;
+  hasNonBoundaryPosition: () => boolean;
+  hasWrap: () => boolean | undefined;
+  resolveOverlappingForCustomPositioning: (oppositeAxes: XYAxis[]) => void;
   getPredefinedPosition: (position: string) => number;
   getResolvedPositionOption: () => ThemeValue;
   getTickStartPositionShift: (length: number) => number;
@@ -1572,7 +1581,7 @@ export default {
 
     getCustomPosition(this: XYAxis, position?: ThemeValue): number {
       const that = this;
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const resolvedPosition = position ?? that.getResolvedPositionOption();
       const { offset } = that.getOptions();
       const orthogonalTranslator = orthogonalAxis.getTranslator();
@@ -1605,7 +1614,7 @@ export default {
       const that = this;
       const { customPosition, offset } = that.getOptions();
       const resolvedPosition = position ?? that.getResolvedPositionOption();
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const visibleArea = orthogonalTranslator.getCanvasVisibleArea();
 

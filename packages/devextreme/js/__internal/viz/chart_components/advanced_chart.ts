@@ -19,7 +19,7 @@ import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { SeriesFamily } from '@ts/viz/core/series_family';
 import type { Canvas, Coords, Size } from '@ts/viz/core/types';
-import type { MarginOptions } from '@ts/viz/core/utils';
+import type { MarginOptions, Pane as PaneSize } from '@ts/viz/core/utils';
 import {
   convertVisualRangeObject, map as _map,
   mergeMarginOptions, rangesAreEqual, setCanvasValues, unique,
@@ -40,7 +40,7 @@ const COMMON_AXIS_SETTINGS = 'commonAxisSettings';
 const DEFAULT_PANE_NAME = 'default';
 const VISUAL_RANGE = 'VISUAL_RANGE';
 
-export interface Pane {
+export interface Pane extends PaneSize {
   [key: string]: ThemeValue;
   name: string;
   canvas: Canvas;
