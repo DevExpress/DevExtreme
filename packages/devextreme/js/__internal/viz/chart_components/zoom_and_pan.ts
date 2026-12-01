@@ -56,7 +56,7 @@ type ZoomActionData = ActionData & {
   rect: SvgElementInstance;
 };
 
-type ZoomEvent = EmitterEvent & {
+type ZoomEvent = Omit<EmitterEvent, 'cancelable'> & {
   offset?: Coords;
   scale?: number;
   deltaScale?: number;
@@ -541,7 +541,7 @@ export default {
     }
 
     function preventDefaults(e: ZoomEvent, stopChartHandler = true): void {
-      if (e.cancelable) {
+      if (e.cancelable !== false) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -578,7 +578,7 @@ export default {
         const actionData = prepareActionData(calcCenterForDrag(e), action);
         if (actionData.cancel) {
           zoomAndPan.skipEvent = false;
-          if (e.cancelable) {
+          if (e.cancelable !== false) {
             e.cancel = true;
           }
           return;
