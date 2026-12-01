@@ -137,10 +137,14 @@
                     styleControl.className = 'azure-maps-control-container';
                     currentStyleButton.className = 'azure-maps-control-button curr-style';
                     currentStyleButton.setAttribute('aria-label', 'Select Style');
-                    currentStyleImage.alt = 'Road';
-                    currentStyleButton.append(currentStyleImage, 'Road');
+                    currentStyleButton.append(currentStyleImage);
                     styleControl.append(currentStyleButton);
                     this.element = styleControl;
+
+                    Promise.resolve().then(() => {
+                        currentStyleImage.alt = 'Road';
+                        currentStyleButton.append('Road');
+                    });
 
                     return styleControl;
                 };
