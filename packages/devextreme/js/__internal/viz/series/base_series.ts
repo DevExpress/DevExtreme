@@ -1101,7 +1101,7 @@ export let Series = class Series {
       const aggregationInfo = aggregateByCategory
         ? {}
         : aggregatingSeries.getArgumentAxis()
-          .getAggregationInfo(Boolean(this._useAllAggregatedPoints), argumentRange);
+          .getAggregationInfo(this._useAllAggregatedPoints, argumentRange);
 
       data = aggregatingSeries._resample(aggregationInfo, data);
     }

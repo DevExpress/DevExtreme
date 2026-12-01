@@ -2363,7 +2363,7 @@ export let Axis = class Axis {
   }
 
   getAggregationInfo(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     range: ThemeValue,
   ): { interval: ThemeValue; ticks: ThemeValue[] } {
     const options = this._options;
@@ -2433,7 +2433,7 @@ export let Axis = class Axis {
   }
 
   _generateTick(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     businessRange: RangeInstance,
     minVisible: ThemeValue,
     maxVisible: ThemeValue,
