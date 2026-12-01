@@ -1,4 +1,3 @@
-/* eslint-disable operator-assignment */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -356,7 +355,7 @@ export default _extend({}, symbolPoint, {
     if (that.inVisibleArea && that[argAxis] !== null) {
       const [minArg, maxArg] = argVisibleArea;
       if (that[argAxis] < minArg) {
-        that[argIntervalName] = that[argIntervalName] - (minArg - that[argAxis]);
+        that[argIntervalName] -= minArg - that[argAxis];
         that[argAxis] = minArg;
       }
 
