@@ -4,7 +4,7 @@ const flags = [
   '--repo',
   'o/r',
   '--workflow',
-  'testcafe_tests.yml',
+  'playwright_tests.yml',
   '--artifact',
   'flaky-candidates',
   '--branch',
@@ -21,7 +21,7 @@ describe('parseArgs', () => {
   it('parses the flags', () => {
     expect(parseArgs(flags)).toMatchObject({
       repo: 'o/r',
-      workflow: 'testcafe_tests.yml',
+      workflow: 'playwright_tests.yml',
       artifact: 'flaky-candidates',
       branch: 'main',
       windowHours: 48,
