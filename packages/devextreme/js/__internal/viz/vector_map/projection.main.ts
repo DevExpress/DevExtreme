@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -300,7 +299,7 @@ export let Projection = class Projection {
   }
 
   getScaledZoom(): number {
-    return _round((this._scale.length - 1) * _ln(this._zoom) / _ln(this._maxZoom));
+    return _round(((this._scale.length - 1) * _ln(this._zoom)) / _ln(this._maxZoom));
   }
 
   setScaledZoom(scaledZoom: number): void {
