@@ -3,10 +3,8 @@
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable consistent-return */
 /* eslint-disable prefer-spread */
-/* eslint-disable radix */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -84,7 +82,7 @@ export const convertAngleToRendererSpace = function (angle): number {
 //  Maps angle in degrees to angle in radians
 //  Expects number, no validation
 export const degreesToRadians = function (value): number {
-  return PI * value / 180;
+  return (PI * value) / 180;
 };
 
 //  Calculates sin and cos for <angle> in degrees
@@ -327,7 +325,7 @@ export const convertXYToPolar = function (centerCoords, x, y): { phi: number; r:
   const radius = getDistance(centerCoords.x, centerCoords.y, x, y);
   const angle = atan2(y - centerCoords.y, x - centerCoords.x);
 
-  return { phi: _round(normalizeAngle(angle * 180 / PI)), r: _round(radius) };
+  return { phi: _round(normalizeAngle((angle * 180) / PI)), r: _round(radius) };
 };
 
 export const processSeriesTemplate = function (seriesTemplate, items) {
@@ -402,8 +400,8 @@ export function normalizePanesHeight(panes): void {
     let unit = 0;
     let parsedHeight = parseFloat(height) || undefined;
 
-    if (isString(height) && height.includes('px')
-    || isNumeric(height) && height > 1) {
+    if ((isString(height) && height.includes('px'))
+    || (isNumeric(height) && height > 1)) {
       // @ts-expect-error
       parsedHeight = _round(parsedHeight);
       unit = 1;
@@ -632,7 +630,7 @@ export function adjustVisualRange(options, visualRange, wholeRange, dataRange?) 
       rangeLength = dateToMilliseconds(rangeLength);
     }
 
-    if (maxDefined && !minDefined || !maxDefined && !minDefined) {
+    if ((maxDefined && !minDefined) || (!maxDefined && !minDefined)) {
       isDefined(wholeRange.max) && (max = max > wholeRange.max ? wholeRange.max : max);
       min = add(max, rangeLength, -1);
     } else if (minDefined && !maxDefined) {
@@ -640,7 +638,7 @@ export function adjustVisualRange(options, visualRange, wholeRange, dataRange?) 
       max = add(min, rangeLength);
     }
   } else if (isDefined(rangeLength)) {
-    rangeLength = parseInt(rangeLength);
+    rangeLength = parseInt(rangeLength, 10);
     if (!isNaN(rangeLength) && isFinite(rangeLength)) {
       rangeLength -= 1;
       if (!maxDefined && !minDefined) {

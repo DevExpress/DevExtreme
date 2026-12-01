@@ -1,3 +1,4 @@
+import type { ScalarFilterValue } from '@js/common/grids';
 import type {
   Cell,
   Properties as PivotGridProperties,
@@ -6,15 +7,15 @@ import type { ColumnInfoCell } from '@ts/grids/grid_core/virtual_columns/types';
 import type { VirtualScrollDataOptions } from '@ts/grids/grid_core/virtual_scrolling/types';
 import type { PivotGridDataSource } from '@ts/grids/pivot_grid/data_source/data_source';
 import type { DataSourceHeaderItem, DataSourceOptions } from '@ts/grids/pivot_grid/data_source/types';
-import type { PivotGrid } from '@ts/grids/pivot_grid/m_widget';
 import type { PivotGridField } from '@ts/grids/pivot_grid/types';
+import type { PivotGrid } from '@ts/grids/pivot_grid/widget';
 
 export type HeaderItemType = NonNullable<Cell['type']>;
 
 export interface PivotGridColumnInfo extends ColumnInfoCell {
   type?: HeaderItemType;
   text?: string;
-  path?: unknown[];
+  path?: ScalarFilterValue[];
   width?: number | null;
   wordWrapEnabled?: boolean;
   isLast?: boolean;
@@ -29,7 +30,7 @@ export interface ViewHeaderItem {
   type?: HeaderItemType;
   value?: unknown;
   key?: unknown;
-  path?: unknown[];
+  path?: ScalarFilterValue[];
   text?: string;
   displayText?: string;
   caption?: string;
@@ -131,6 +132,8 @@ export interface VirtualContentParams {
   virtualColumnWidth: number;
   itemWidths: number[];
   itemHeights: number[];
+  rowCount: number;
+  columnCount: number;
   viewportWidth: number;
   viewportHeight: number;
 }

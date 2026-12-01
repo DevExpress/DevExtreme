@@ -1,7 +1,9 @@
+import { randomBytes } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import type { Page, Request } from '@playwright/test';
 import { applyTheme } from '../matrix-test-core';
+import { buildCspHeader, parseDemoPath } from './csp-policy';
 
 interface ConsoleMessage {
   level: 'error' | 'warn';
@@ -14,7 +16,10 @@ interface WidgetClass {
 
 declare global {
   interface Window {
-    DevExpress?: { viz?: Record<string, WidgetClass | undefined> };
+    DevExpress?: {
+      ui?: { themes: { current: () => string } };
+      viz?: Record<string, WidgetClass | undefined>;
+    };
     demoConsoleMessages: ConsoleMessage[];
     demoSettled: () => Promise<void>;
     dxTestDisableVizAnimation: (widget: WidgetClass | undefined, name: string) => void;
@@ -27,13 +32,15 @@ const MOCKDATE_SOURCE = readFileSync(require.resolve('mockdate'), 'utf8');
 const TEST_UTILS_SOURCE = readFileSync(join(INJECT_DIR, 'test-utils.js'), 'utf8');
 const TEST_STYLES = readFileSync(join(INJECT_DIR, 'test-styles.css'), 'utf8');
 
-// The test styles go first in <head>, so the styles of a demo still override them.
-const addTestStyles = (css: string): void => {
+// Adds a style to <head> as soon as it exists, before the parser adds the stylesheets of the demo.
+// The test styles go first, so the styles of a demo still override them; a style for one demo
+// comes before the stylesheets too, so it takes !important to override them.
+export const addStyles = (css: string, position: 'prepend' | 'append'): void => {
   const add = (): void => {
     const style = document.createElement('style');
 
     style.textContent = css;
-    document.head.prepend(style);
+    document.head[position](style);
   };
 
   if (document.head) {
@@ -222,7 +229,7 @@ const getInitScript = (
   `(function () { ${MOCKDATE_SOURCE} }).call(window);`,
   testGlobals ?? '',
   `(function () { ${TEST_UTILS_SOURCE} })();`,
-  `(${addTestStyles.toString()})(${JSON.stringify(TEST_STYLES)});`,
+  `(${addStyles.toString()})(${JSON.stringify(TEST_STYLES)}, 'prepend');`,
   `(${collectConsoleMessages.toString()})();`,
   `(${trackPageSettling.toString()})();`,
   `(${disableVizAnimation.toString()})(${JSON.stringify(vendor)}, ${JSON.stringify(Object.values(VIZ_WIDGETS))});`,
@@ -243,6 +250,40 @@ export async function prepareDemoPage(
     const response = await route.fetch();
 
     await route.fulfill({ response, body: applyTheme(await response.text(), theme) });
+  });
+}
+
+// The CSP run adds the policy of csp-policy.js to the demo page: the demo server sends none. The test
+// styles are left out: under the base policy, a <style> added by a script is itself a CSP violation.
+export async function prepareCspPage(page: Page, path: string, clientScript: string | null): Promise<void> {
+  await page.addInitScript({
+    content: [
+      `(function () { ${MOCKDATE_SOURCE} }).call(window);`,
+      `(${trackPageSettling.toString()})();`,
+      clientScript ?? '',
+    ].join('\n'),
+  });
+
+  await page.route((requestUrl) => requestUrl.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const { demoKey, framework } = parseDemoPath(path);
+    // Angular adds the <style> elements of its components at run time and stamps them with the nonce
+    // it reads from the ngCspNonce attribute of its root element.
+    const nonce = framework === 'Angular' ? randomBytes(16).toString('base64') : null;
+    const headers = {
+      ...response.headers(),
+      'content-security-policy': buildCspHeader(demoKey, nonce, framework),
+    };
+
+    // The nonce makes the page longer than the server said.
+    delete headers['content-length'];
+
+    await route.fulfill({
+      response,
+      headers,
+      body: nonce ? html.replace(/<demo-app(?=[\s>])/, `<demo-app ngCspNonce="${nonce}"`) : html,
+    });
   });
 }
 
@@ -277,12 +318,8 @@ export function trackPageActivity(page: Page): () => Promise<void> {
   };
 }
 
-export async function openDemo(
-  page: Page,
-  url: string,
-  waitForIdle: () => Promise<void>,
-): Promise<void> {
-  await page.goto(url);
+// Waits until a demo that has just loaded is ready for a screenshot.
+export async function waitForDemo(page: Page, waitForIdle: () => Promise<void>): Promise<void> {
   await waitForIdle();
 
   // A screenshot taken before <link rel="stylesheet"> resolves gets unstyled, default-browser layout.
@@ -295,6 +332,15 @@ export async function openDemo(
     await page.waitForFunction(() => document.querySelector<HTMLElement>('demo-app')?.innerText !== 'Loading...');
     await waitForIdle();
   }
+}
+
+export async function openDemo(
+  page: Page,
+  url: string,
+  waitForIdle: () => Promise<void>,
+): Promise<void> {
+  await page.goto(url);
+  await waitForDemo(page, waitForIdle);
 }
 
 export async function runTestCode(page: Page, code: string): Promise<void> {

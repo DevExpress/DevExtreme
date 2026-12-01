@@ -1,5 +1,4 @@
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -9,7 +8,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable array-callback-return */
@@ -178,7 +176,7 @@ export const pie = _extend({}, barSeries, {
 
     _each(points, (_, point) => {
       if (point.isVisible()) {
-        if (point.normalInitialValue < minSegmentSize * total / 360) {
+        if (point.normalInitialValue < (minSegmentSize * total) / 360) {
           totalMinSegmentSize += minSegmentSize;
         } else {
           totalNotMinValues += point.normalInitialValue;
@@ -244,9 +242,8 @@ export const pie = _extend({}, barSeries, {
       if (point.value === null || (!isAllPointsNegative && point.value < 0)) {
         that._removePoint(point);
         return null;
-      } else {
-        return point;
       }
+      return point;
     });
     const maxValue = points.reduce((max, p) => _max(max, Math.abs(p.initialValue)), 0);
     points.forEach((p) => {
@@ -331,7 +328,7 @@ export const pie = _extend({}, barSeries, {
 
   getPointsByKeys(arg, argumentIndex) {
     const pointsByArg = this.getPointsByArg(arg);
-    return pointsByArg[argumentIndex] && [pointsByArg[argumentIndex]] || [];
+    return (pointsByArg[argumentIndex] && [pointsByArg[argumentIndex]]) || [];
   },
 });
 

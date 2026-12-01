@@ -1,7 +1,6 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -114,7 +113,7 @@ const baseRangeSeries = {
   getSeriesPairCoord(coord, isArgument): number | null {
     let oppositeCoord: number | null = null;
     const { rotated } = this._options;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
     const minCoordName = rotated ? 'minX' : 'minY';
     const oppositeCoordName = isOpposite ? 'vx' : 'vy';

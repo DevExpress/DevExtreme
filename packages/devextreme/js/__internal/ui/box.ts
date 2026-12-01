@@ -249,7 +249,7 @@ class Box extends CollectionWidget<BoxProperties> {
       this.$element(),
       <K extends BoxLayoutOptionKey>(
         name: K,
-      ): BoxProperties[K] => this.option(name) as BoxProperties[K],
+      ): BoxProperties[K] => this.option(name),
     );
   }
 

@@ -1,4 +1,4 @@
-import { ClientFunction, Selector } from 'testcafe';
+import { Selector } from 'testcafe';
 import type { WidgetName } from '../types';
 import Widget from '../internal/widget';
 import Field from './field';
@@ -18,7 +18,6 @@ const CLASS = {
   itemOperation: 'dx-filterbuilder-item-operation',
   itemValue: 'dx-filterbuilder-item-value-text',
   itemAction: 'dx-filterbuilder-action',
-  checkbox: 'dx-checkbox',
 };
 
 export default class FilterBuilder extends Widget {
@@ -28,14 +27,6 @@ export default class FilterBuilder extends Widget {
 
   static getPopupTreeViewNode(index = 0): Selector {
     return Selector(`.${CLASS.treeViewLeaf}`).nth(index);
-  }
-
-  static getPopupTreeViewNodeByText(text: string): Selector {
-    return Selector(`.${CLASS.treeViewLeaf}`).withText(text).filterVisible();
-  }
-
-  static getPopupTreeViewNodeCheckboxByText(text: string): Selector {
-    return this.getPopupTreeViewNodeByText(text).find(`.${CLASS.checkbox}`);
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -81,36 +72,5 @@ export default class FilterBuilder extends Widget {
       return this.element.find(`.${CLASS.removeButton}`).nth(index);
     }
     return this.element.find(`.${CLASS.removeButton}`);
-  }
-
-  getItem(item, index?) {
-    var className;
-    switch(item) {
-      case 'operation':
-        className = CLASS.itemOperation;
-        break;
-      case 'field': 
-        className = CLASS.item;
-        break;
-      case 'value': 
-        className = CLASS.itemValue;
-        break;
-      default:
-        throw new Error(`Unsupported class name: ${className}`);
-    }
-
-    if(index) {
-      return this.element.find(`.${className}`).nth(index);
-    }
-    return this.element.find(`.${className}`);
-  }
-
-  isReady(): Promise<boolean> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).isReady(),
-      { dependencies: { getInstance } },
-    )();
   }
 }

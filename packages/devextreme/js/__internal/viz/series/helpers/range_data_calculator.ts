@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -7,7 +6,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -109,9 +107,8 @@ function getValueForArgument(point, extraPoint, x, range) {
 
     const r = ((x - x1) * (y2 - y1)) / (x2 - x1) + y1.valueOf();
     return range.dataType === 'datetime' ? new Date(r) : r;
-  } else {
-    return point.value;
   }
+  return point.value;
 }
 
 function calculateRangeBetweenPoints(rangeCalculator, range, point, prevPoint, bound): void {
@@ -126,7 +123,7 @@ function isLineSeries(series): boolean {
 function getViewportReducer(series) {
   const rangeCalculator = getRangeCalculator(series.valueAxisType);
   const argumentAxis = series.getArgumentAxis();
-  const viewport = argumentAxis && series.getArgumentAxis().visualRange() || {};
+  const viewport = (argumentAxis && series.getArgumentAxis().visualRange()) || {};
   const calculatePointBetweenPoints = isLineSeries(series) ? calculateRangeBetweenPoints : noop;
 
   if (argumentAxis && argumentAxis.getMarginOptions().checkInterval) {

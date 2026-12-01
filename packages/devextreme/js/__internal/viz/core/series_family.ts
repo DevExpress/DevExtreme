@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
@@ -11,7 +10,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -263,9 +261,8 @@ function getStackSumByArg(
 function getSeriesStackIndexCallback(inverted: boolean): StackIndexCallback {
   if (!inverted) {
     return function (index: number): number { return index; };
-  } else {
-    return function (index: number, stackCount: number): number { return stackCount - index - 1; };
   }
+  return function (index: number, stackCount: number): number { return stackCount - index - 1; };
 }
 
 function isInverted(series: ThemeValue[]): boolean {
@@ -368,8 +365,8 @@ function adjustStackedSeriesValues(): void {
     singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
-      !point._skipSetLeftHole && point.setHole(holes.left[argument] || holesStack.left[argument] && 0, 'left');
-      !point._skipSetRightHole && point.setHole(holes.right[argument] || holesStack.right[argument] && 0, 'right');
+      !point._skipSetLeftHole && point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
+      !point._skipSetRightHole && point.setHole(holes.right[argument] || (holesStack.right[argument] && 0), 'right');
       point._skipSetLeftHole = null;
       point._skipSetRightHole = null;
     });

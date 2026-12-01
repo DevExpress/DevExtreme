@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -17,7 +16,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -148,9 +146,8 @@ function getDistanceByAngle(bBox, rotationAngle) {
 
   if (a >= _math.atan(bBox.height / bBox.width)) {
     return bBox.height / _math.abs(_math.sin(a));
-  } else {
-    return bBox.width;
   }
+  return bBox.width;
 }
 
 function getMaxConstantLinePadding(constantLines) {
@@ -288,7 +285,7 @@ export default {
     },
 
     _validateOverlappingMode(mode, displayMode) {
-      if (this._isHorizontal && (displayMode === 'rotate' || displayMode === 'stagger') || !this._isHorizontal) {
+      if ((this._isHorizontal && (displayMode === 'rotate' || displayMode === 'stagger')) || !this._isHorizontal) {
         return constants.validateOverlappingMode(mode);
       }
       return mode;
@@ -349,7 +346,8 @@ export default {
         tickStartCoord = TICKS_CORRECTIONS[tickOrientation] * length;
       } else {
         let shift = tickOptions.shift || 0;
-        if (!isHorizontal && labelPosition === LEFT || isHorizontal && labelPosition !== BOTTOM) {
+        if ((!isHorizontal && labelPosition === LEFT)
+          || (isHorizontal && labelPosition !== BOTTOM)) {
           shift = -shift;
         }
         tickStartCoord = shift + this.getTickStartPositionShift(length);
@@ -811,7 +809,7 @@ export default {
         height = height * sinCos.cos + bBox.width * sinCos.sin;
       }
 
-      return height && (height + labelOptions.indentFromAxis || 0) || 0;
+      return (height && (height + labelOptions.indentFromAxis || 0)) || 0;
     },
 
     estimateMargins(canvas) {
@@ -844,10 +842,10 @@ export default {
         .append(rootElement);
       const titleElement = that._drawTitleText(rootElement, { x: 0, y: 0 });
       const constantLinesLabelsElement = that._drawConstantLinesForEstimating(constantLineOptions);
-      const labelBox = !options.label.template && labelElement && labelElement.getBBox() || {
+      const labelBox = (!options.label.template && labelElement && labelElement.getBBox()) || {
         x: 0, y: 0, width: 0, height: 0,
       };
-      const titleBox = titleElement && titleElement.getBBox() || {
+      const titleBox = (titleElement && titleElement.getBBox()) || {
         x: 0, y: 0, width: 0, height: 0,
       };
       const constantLinesBox = constantLinesLabelsElement.getBBox();
@@ -1020,8 +1018,8 @@ export default {
       const { isHorizontal, position } = this._options;
       const coord = isHorizontal ? y : x;
 
-      if (isHorizontal && (x < canvas.left || x > (canvas.width - canvas.right))
-                || !isHorizontal && (y < canvas.top || y > (canvas.height - canvas.bottom))) {
+      if ((isHorizontal && (x < canvas.left || x > (canvas.width - canvas.right)))
+                || (!isHorizontal && (y < canvas.top || y > (canvas.height - canvas.bottom)))) {
         return false;
       }
       if (
@@ -1433,16 +1431,19 @@ export default {
 
       if (!isDefined(currentPosition)) {
         return that.getResolvedBoundaryPosition();
-      } else if (isDefined(customPosition)) {
+      }
+      if (isDefined(customPosition)) {
         if (currentPosition <= visibleArea.min) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= visibleArea.max) {
+        }
+        if (currentPosition >= visibleArea.max) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       } else if (isDefined(offset)) {
         if (currentPosition <= that._orthogonalPositions.start) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= that._orthogonalPositions.end) {
+        }
+        if (currentPosition >= that._orthogonalPositions.end) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       }
@@ -1630,8 +1631,8 @@ export default {
       const x2 = bBox2.x + element2.attr('translateX');
       const y2 = bBox2.y + element2.attr('translateY');
 
-      return (x2 >= x1 && x2 <= x1 + bBox1.width || x1 >= x2 && x1 <= x2 + bBox2.width)
-                && (y2 >= y1 && y2 <= y1 + bBox1.height || y1 >= y2 && y1 <= y2 + bBox2.height);
+      return ((x2 >= x1 && x2 <= x1 + bBox1.width) || (x1 >= x2 && x1 <= x2 + bBox2.width))
+                && ((y2 >= y1 && y2 <= y1 + bBox1.height) || (y1 >= y2 && y1 <= y2 + bBox2.height));
     },
   },
 };

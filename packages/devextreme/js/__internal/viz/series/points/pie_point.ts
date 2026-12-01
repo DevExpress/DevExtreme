@@ -1,11 +1,9 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -90,13 +88,12 @@ export default _extend({}, symbolPoint, {
 
     if (that._isLabelDrawingWithoutPoints) {
       return that._checkLabelPosition(coord, bBox, visibleArea);
-    } else {
-      return that._getLabelExtraCoord(
-        coord,
-        that._checkVerticalLabelPosition(coord, bBox, visibleArea),
-        bBox,
-      );
     }
+    return that._getLabelExtraCoord(
+      coord,
+      that._checkVerticalLabelPosition(coord, bBox, visibleArea),
+      bBox,
+    );
   },
 
   _getLabelPosition(options) {
@@ -121,9 +118,9 @@ export default _extend({}, symbolPoint, {
       x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
     } else {
       rad = elementRadius + radialOffset;
-      if (angleFunctions.cos > 0.1 || columnsPosition && angleFunctions.cos >= 0) {
+      if (angleFunctions.cos > 0.1 || (columnsPosition && angleFunctions.cos >= 0)) {
         x = that.centerX + rad * angleFunctions.cos;
-      } else if (angleFunctions.cos < -0.1 || columnsPosition && angleFunctions.cos < 0) {
+      } else if (angleFunctions.cos < -0.1 || (columnsPosition && angleFunctions.cos < 0)) {
         x = that.centerX + rad * angleFunctions.cos - bBox.width;
       } else {
         x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
@@ -416,10 +413,9 @@ export default _extend({}, symbolPoint, {
 
     if (fromAngle === toAngle && _abs(that.toAngle - that.fromAngle) > 1E-4) {
       return true;
-    } else {
-      return fromAngle >= toAngle
-        ? angle <= fromAngle && angle >= toAngle
-        : !(angle >= fromAngle && angle <= toAngle);
     }
+    return fromAngle >= toAngle
+      ? angle <= fromAngle && angle >= toAngle
+      : !(angle >= fromAngle && angle <= toAngle);
   },
 });

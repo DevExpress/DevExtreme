@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-else-return */
 
 import type { Properties as SankeyProperties } from '@js/viz/sankey';
 import type { BBox } from '@ts/viz/core/types';
@@ -103,10 +102,9 @@ export const layout: SankeyLayout = {
     if (nodeInfo.outgoing.length > 0) {
       // in common case number of cascade is the longest path to the node
       return nodeInfo.lp;
-    } else {
-      // but if the node is last (ie has no outgoing edges) lets move it to the LAST cascade
-      return graphModule.routines.maxOfArray(cascadesConfig.map((c) => c.lp));
     }
+    // but if the node is last (ie has no outgoing edges) lets move it to the LAST cascade
+    return graphModule.routines.maxOfArray(cascadesConfig.map((c) => c.lp));
   },
 
   _getInWeightForNode(nodeTitle: string, links: SankeyDataItem[]): number {

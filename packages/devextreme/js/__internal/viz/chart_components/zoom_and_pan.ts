@@ -1,5 +1,3 @@
-/* eslint-disable spellcheck/spell-checker */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -36,8 +34,10 @@ const DRAG_START_EVENT_NAME = dragEventStart + EVENTS_NS;
 const DRAG_EVENT_NAME = dragEventMove + EVENTS_NS;
 const DRAG_END_EVENT_NAME = dragEventEnd + EVENTS_NS;
 
+// eslint-disable-next-line spellcheck/spell-checker
 const PINCH_START_EVENT_NAME = transformEvents.pinchstart + EVENTS_NS;
 const PINCH_EVENT_NAME = transformEvents.pinch + EVENTS_NS;
+// eslint-disable-next-line spellcheck/spell-checker
 const PINCH_END_EVENT_NAME = transformEvents.pinchend + EVENTS_NS;
 
 const SCROLL_BAR_START_EVENT_NAME = `dxc-scroll-start${EVENTS_NS}`;
@@ -426,7 +426,7 @@ export default {
             const cancelPanning = !zoomAndPan.panningVisualRangeEnabled() || zoomAndPan.skipEvent;
             action = cancelPanning ? null : 'pan';
           }
-        } else if (dragToZoom && wantPan && panKeyPressed || !dragToZoom && wantPan) {
+        } else if ((dragToZoom && wantPan && panKeyPressed) || (!dragToZoom && wantPan)) {
           action = 'pan';
         } else if (dragToZoom && wantZoom) {
           action = 'zoom';
@@ -465,7 +465,7 @@ export default {
         const isTouch = e.pointerType === 'touch';
         e._cancelPreventDefault = true;
 
-        if (!actionData || isTouch && !zoomAndPan.panningVisualRangeEnabled()) {
+        if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled())) {
           return;
         }
 
@@ -486,7 +486,7 @@ export default {
           };
 
           if (!zoomArg || !zoomVal) {
-            if (!zoomArg && !rotated || !zoomVal && rotated) {
+            if ((!zoomArg && !rotated) || (!zoomVal && rotated)) {
               rect.x = curCanvas.x;
               rect.width = curCanvas.width;
             } else {
@@ -530,7 +530,7 @@ export default {
 
         const panIsEmpty = actionData && actionData.action === 'pan' && !actionData.fallback && actionData.offset.x === 0 && actionData.offset.y === 0;
 
-        if (!actionData || isTouch && !zoomAndPan.panningVisualRangeEnabled() || panIsEmpty) {
+        if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled()) || panIsEmpty) {
           return;
         }
         !isTouch && preventDefaults(e);

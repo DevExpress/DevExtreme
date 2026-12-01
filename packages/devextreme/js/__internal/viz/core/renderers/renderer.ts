@@ -11,7 +11,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
@@ -19,13 +18,11 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable no-continue */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable default-case */
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -299,14 +296,22 @@ function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeVa
 
 const preserveAspectRatioMap = {
   full: NONE,
+  // eslint-disable-next-line spellcheck/spell-checker
   lefttop: 'xMinYMin',
+  // eslint-disable-next-line spellcheck/spell-checker
   leftcenter: 'xMinYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   leftbottom: 'xMinYMax',
+  // eslint-disable-next-line spellcheck/spell-checker
   centertop: 'xMidYMin',
   center: 'xMidYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   centerbottom: 'xMidYMax',
+  // eslint-disable-next-line spellcheck/spell-checker
   righttop: 'xMaxYMin',
+  // eslint-disable-next-line spellcheck/spell-checker
   rightcenter: 'xMaxYMid',
+  // eslint-disable-next-line spellcheck/spell-checker
   rightbottom: 'xMaxYMax',
 };
 
@@ -704,7 +709,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
       i = value.length;
       while (i > 0) {
         i -= 1;
-        value[i] = parseInt(value[i]) * sw;
+        value[i] = parseInt(value[i], 10) * sw;
       }
       that.element.setAttribute(key, value.join(','));
     }
@@ -791,7 +796,7 @@ function removeExtraAttrs(html: string): string {
   const findStyleAndClassAttrs = /(style|class)\s*=\s*(["'])(?:(?!\2).)*\2\s?/gi;
 
   return html.replace(findTagAttrs, (allTagAttrs, p1, p2, p3) => {
-    p2 = (p2 && p2.match(findStyleAndClassAttrs) || []).map((str) => str).join(' ');
+    p2 = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str) => str).join(' ');
 
     return p1 + p2 + p3;
   });
@@ -1255,7 +1260,7 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
     const item = items[i];
     const textWidth = getTextWidth(item);
     if (maxTextWidth !== 0 && maxTextWidth !== textWidth) {
-      setTextNodeAttribute(item, 'dx', direction * round(((maxTextWidth - textWidth) / 2) * 10) / 10);
+      setTextNodeAttribute(item, 'dx', (direction * round(((maxTextWidth - textWidth) / 2) * 10)) / 10);
     }
   }
 }

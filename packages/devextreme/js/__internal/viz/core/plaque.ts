@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
@@ -7,7 +6,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -65,7 +63,8 @@ function getCloudAngle({ width, height }, x, y, anchorX, anchorY): 0 | 90 | 180 
         || (anchorX >= xl && anchorX <= xr && anchorY > yb) // 6
   ) {
     return 90;
-  } else if (
+  }
+  if (
     (anchorX < xl && anchorY > yb) // 7
         || (anchorX < xl && anchorY >= yt && anchorY <= yb) // 8
   ) {
@@ -115,7 +114,7 @@ function getCloudPoints(
   // 1 | 2 | 3
   // 8 | 0 | 4
   // 7 | 6 | 5
-  if (!bounded || xl <= anchorX && anchorX <= xr && yt <= anchorY && anchorY <= yb) { // 0
+  if (!bounded || (xl <= anchorX && anchorX <= xr && yt <= anchorY && anchorY <= yb)) { // 0
     points = buildPath(leftTopCorner, getArc(cornerRadius, 1, -1), 'L', rightTopCorner, getArc(cornerRadius, 1, 1), 'L', rightBottomCorner, getArc(cornerRadius, -1, 1), 'L', leftBottomCorner, getArc(cornerRadius, -1, -1));
   } else if (anchorX > xr && anchorY < yt) { // 3
     const arrowAngle = (arrowWidth / cornerRadius) || 0;
@@ -600,7 +599,7 @@ export let Plaque = class {
     this.y = y;
 
     const rotationAngle = getCloudAngle(this._size, x, y, this.anchorX, this.anchorY);
-    const radRotationAngle = rotationAngle * PI / 180;
+    const radRotationAngle = (rotationAngle * PI) / 180;
 
     this._cloud.attr({
       d: getCloudPoints(

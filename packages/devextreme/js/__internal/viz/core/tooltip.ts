@@ -8,7 +8,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -295,10 +294,9 @@ export let Tooltip = class Tooltip {
               },
             });
             return;
-          } else {
-            this._text.attr({ text: '' });
-            this._textHtml.html(state.html);
           }
+          this._text.attr({ text: '' });
+          this._textHtml.html(state.html);
         } else {
           this._text
             .css({ fill: state.textColor })

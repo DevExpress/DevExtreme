@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -16,7 +15,6 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -397,11 +395,11 @@ function updateLabels(
 function getZoomBoundValue(optionValue: ThemeValue, dataValue: ThemeValue): ThemeValue {
   if (optionValue === undefined) {
     return dataValue;
-  } else if (optionValue === null) {
-    return undefined;
-  } else {
-    return optionValue;
   }
+  if (optionValue === null) {
+    return undefined;
+  }
+  return optionValue;
 }
 
 function configureGenerator(
@@ -760,7 +758,7 @@ export let Axis = class Axis {
 
   getAxisSharpDirection(): number {
     const position = this.getResolvedBoundaryPosition();
-    return this.hasNonBoundaryPosition() || position !== BOTTOM && position !== RIGHT ? 1 : -1;
+    return this.hasNonBoundaryPosition() || (position !== BOTTOM && position !== RIGHT) ? 1 : -1;
   }
 
   getSharpDirectionByCoords(coords: ThemeValue): number {
@@ -1594,7 +1592,7 @@ export let Axis = class Axis {
   adjustViewport(businessRange: RangeData): RangeInstance {
     const options = this._options;
     const isDiscrete = options.type === constants.discrete;
-    let categories = this._seriesData && this._seriesData.categories || [];
+    let categories = (this._seriesData && this._seriesData.categories) || [];
     const wholeRange = this.adjustRange(getVizRangeObject(options.wholeRange));
     const visualRange = this.getViewport() || {};
 
@@ -2434,9 +2432,8 @@ export let Axis = class Axis {
         delete majorTicksByValues[v.valueOf()];
         tick.setSkippedCategory(skippedCategory);
         return tick;
-      } else {
-        return createMajorTick(this, renderer, skippedCategory)(v);
       }
+      return createMajorTick(this, renderer, skippedCategory)(v);
     });
 
     this._majorTicks = majorTicks;
@@ -2517,7 +2514,7 @@ export let Axis = class Axis {
 
   _getConvertIntervalCoefficient(intervalInPx: number, screenDelta: number): number {
     const ratioOfCanvasRange = this._translator.ratioOfCanvasRange();
-    return ratioOfCanvasRange / (ratioOfCanvasRange * screenDelta / (intervalInPx + screenDelta));
+    return ratioOfCanvasRange / ((ratioOfCanvasRange * screenDelta) / (intervalInPx + screenDelta));
   }
 
   _calculateValueMargins(ticks?: ThemeValue[]): ValueMargins {
@@ -3166,9 +3163,8 @@ export let Axis = class Axis {
       return this._majorTicks
         .map((tick) => tick.templateContainer)
         .filter((item) => isDefined(item));
-    } else {
-      return [];
     }
+    return [];
   }
 
   setCustomVisualRange(range: ThemeValue): void {
@@ -3199,7 +3195,8 @@ export let Axis = class Axis {
         startValue,
         endValue,
       };
-    } else if (_isArray(args[0])) {
+    }
+    if (_isArray(args[0])) {
       [visualRange] = args;
     } else if (isPlainObject(args[0])) {
       visualRange = extend({}, args[0]);
@@ -3387,10 +3384,9 @@ export let Axis = class Axis {
     const majors = this._majorTicks || [];
     if (this._options.type === constants.discrete) {
       return convertTicksToValues(majors);
-    } else {
-      return convertTicksToValues(majors.concat(this._minorTicks, this._boundaryTicks))
-        .sort((a, b) => valueOf(a) - valueOf(b));
     }
+    return convertTicksToValues(majors.concat(this._minorTicks, this._boundaryTicks))
+      .sort((a, b) => valueOf(a) - valueOf(b));
   }
 
   measureLabels(
@@ -3430,9 +3426,8 @@ export let Axis = class Axis {
       );
       if (prevLabel.length < label.length) {
         return label;
-      } else {
-        return prevLabel;
       }
+      return prevLabel;
     }, this.formatLabel(ticks[0], options.label, viewportRange, undefined, tickInterval, ticks));
 
     const text = this._renderer

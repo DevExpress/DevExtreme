@@ -14,8 +14,8 @@ import { triggerShownEvent } from 'common/core/events/visibility_change';
 import 'fluent_blue_light.css!';
 import $ from 'jquery';
 import { PivotGridDataSource } from '__internal/grids/pivot_grid/data_source/data_source';
-import '__internal/grids/pivot_grid/field_chooser/m_field_chooser';
-import '__internal/grids/pivot_grid/m_widget';
+import '__internal/grids/pivot_grid/field_chooser/field_chooser';
+import '__internal/grids/pivot_grid/widget';
 
 import pointerMock from '../../helpers/pointerMock.js';
 

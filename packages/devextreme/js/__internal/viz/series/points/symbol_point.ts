@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -9,7 +8,6 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -538,7 +536,7 @@ export default {
       edgeLength = this._getErrorBarBaseEdgeLength() * errorBarOptions.edgeLength;
     }
 
-    edgeLength = _floor(parseInt(edgeLength) / 2);
+    edgeLength = _floor(parseInt(edgeLength, 10) / 2);
 
     highErrorOnly && (low = that._baseErrorBarPos);
     lowErrorOnly && (high = that._baseErrorBarPos);
@@ -732,9 +730,8 @@ export default {
     const { rotated } = this._options;
     if (this.initialValue > 0) {
       return rotated ? 'right' : 'top';
-    } else {
-      return rotated ? 'left' : 'bottom';
     }
+    return rotated ? 'left' : 'bottom';
   },
 
   _getFormatObject(tooltip) {
@@ -783,9 +780,8 @@ export default {
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue < highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 
   getMaxValue(noErrorBar) {
@@ -796,8 +792,7 @@ export default {
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue > highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 };
