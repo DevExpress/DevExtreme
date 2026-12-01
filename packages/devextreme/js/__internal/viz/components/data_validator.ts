@@ -61,7 +61,7 @@ export interface GroupsData {
   categories?: ThemeValue[];
 }
 
-interface SeriesDataTypes {
+export interface SeriesDataTypes {
   argumentAxisType?: DataType;
   valueAxisType?: DataType;
   argumentType?: DataType;

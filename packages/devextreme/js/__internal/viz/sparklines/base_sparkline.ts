@@ -18,6 +18,7 @@ import type { TooltipPluginMembers } from '@ts/viz/core/tooltip';
 import { plugin as tooltipPlugin } from '@ts/viz/core/tooltip';
 import type { Coords } from '@ts/viz/core/types';
 import { pointInCanvas } from '@ts/viz/core/utils';
+import type { Translator2DInstance } from '@ts/viz/translators/translator2d';
 import { Translator2D } from '@ts/viz/translators/translator2d';
 
 const DEFAULT_LINE_SPACING = 2;
@@ -38,7 +39,8 @@ export interface SparklineSize {
 }
 
 export interface SparklineAxis {
-  getTranslator: () => ThemeValue;
+  name?: undefined;
+  getTranslator: () => Translator2DInstance;
   update: (range: ThemeValue, canvas: ThemeValue, options?: ThemeValue) => void;
   getVisibleArea: () => number[];
   visualRange: () => void;
@@ -111,7 +113,7 @@ function createAxis(isHorizontal?: boolean): SparklineAxis {
   });
 
   return {
-    getTranslator(): ThemeValue {
+    getTranslator(): Translator2DInstance {
       return translator;
     },
     update(range: ThemeValue, canvas: ThemeValue, options?: ThemeValue): void {
