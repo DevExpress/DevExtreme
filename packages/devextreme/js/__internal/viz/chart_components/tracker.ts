@@ -640,7 +640,7 @@ export class ChartTracker extends BaseTracker {
       });
       _each(points, (_, p) => {
         const coords = p.getCrosshairData(x, y);
-        const d = getDistance(x, y, coords.x, coords.y);
+        const d = getDistance(x, y, Number(coords.x), Number(coords.y));
         if (d < distance) {
           point = p;
           distance = d;

@@ -17,9 +17,13 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isEmptyObject as _isEmptyObject, isFunction } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { PolarAxis } from '@ts/viz/axes/polar_axes';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
+import type { RangeInstance } from '@ts/viz/translators/range';
+import type { Translator1DInstance } from '@ts/viz/translators/translator1d';
 
 import * as areaSeries from './area_series';
 import * as barSeries from './bar_series';
@@ -28,14 +32,47 @@ import * as financialSeries from './financial_series';
 import rangeCalculator from './helpers/range_data_calculator';
 import * as lineSeries from './line_series';
 import * as pieSeries from './pie_series';
+import type { PointInstance } from './points/base_point';
 import { Point } from './points/base_point';
 import { chart as rangeSeriesChart } from './range_series';
 import * as scatterSeries from './scatter_series';
 import * as stackedSeries from './stacked_series';
 
-type SeriesPoint = InstanceType<typeof Point>;
+type SeriesPoint = PointInstance;
 
-type LegendCallback = (item?: ThemeValue) => void;
+export type SeriesInstance = InstanceType<typeof Series>;
+
+type AxisGetters = 'getArgumentAxis' | 'getValueAxis';
+
+export type ChartSeries = Omit<SeriesInstance, AxisGetters> & {
+  getArgumentAxis: () => AxisInstance;
+  getValueAxis: () => AxisInstance;
+};
+
+export type PolarSeries = Omit<SeriesInstance, AxisGetters> & {
+  getArgumentAxis: () => PolarAxis;
+  getValueAxis: () => PolarAxis;
+};
+
+export type PieSeries = Omit<SeriesInstance, AxisGetters> & {
+  getArgumentAxis: () => null;
+  getValueAxis: () => PieValueAxis;
+};
+
+export interface PieValueAxis {
+  name?: undefined;
+  getTranslator: () => Translator1DInstance;
+  setBusinessRange: (range: RangeInstance) => void;
+}
+
+export interface VisibleArea {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+export type LegendCallback = (item?: ThemeValue) => void;
 
 type ValueChecker = (value?: ThemeValue) => boolean;
 
@@ -232,6 +269,8 @@ function getValueChecker(axisType: string, axis: ThemeValue): ValueChecker {
 export let Series = class Series {
   declare fullState: number;
 
+  declare index: number;
+
   declare _extGroups: SeriesSettings;
 
   declare _renderer: ThemeValue;
@@ -264,11 +303,11 @@ export let Series = class Series {
 
   declare _seriesModes: ThemeValue;
 
-  declare _valueAxis: ThemeValue;
+  declare _valueAxis: AxisInstance | PieValueAxis;
 
   declare axis: string | undefined;
 
-  declare _argumentAxis: ThemeValue;
+  declare _argumentAxis: AxisInstance | null;
 
   declare _stackName: string | null;
 
@@ -414,7 +453,7 @@ export let Series = class Series {
 
   declare _patchMarginOptions: (options: ThemeValue) => ThemeValue;
 
-  declare getVisibleArea: () => ThemeValue;
+  declare getVisibleArea: () => VisibleArea;
 
   declare _createLegendState: (styleOptions: ThemeValue, defaultColor: string) => ThemeValue;
 
@@ -636,9 +675,13 @@ export let Series = class Series {
     return this;
   }
 
+  _argumentChecker(value?: ThemeValue): boolean;
+
   _argumentChecker(): boolean {
     return true;
   }
+
+  _valueChecker(value?: ThemeValue): boolean;
 
   _valueChecker(): boolean {
     return true;
@@ -704,6 +747,7 @@ export let Series = class Series {
       const argumentRange = aggregateByCategory ? {} : this.getArgumentRange();
       const aggregationInfo = aggregateByCategory
         ? {}
+        // @ts-expect-error the theme manager enables aggregation for chart series only
         : this.getArgumentAxis().getAggregationInfo(this._useAllAggregatedPoints, argumentRange);
 
       data = this._resample(aggregationInfo, data);
@@ -1218,7 +1262,9 @@ export let Series = class Series {
     const aggregationMethod = this._getAggregationMethod(isValueAxisDiscrete);
 
     if (aggregateByCategory) {
+      // @ts-expect-error the theme manager enables aggregation for chart series only
       const { categories } = this.getArgumentAxis().getTranslator().getBusinessRange();
+      // @ts-expect-error a discrete range always has categories
       const groups = categories.reduce((g, category) => {
         g[category.valueOf()] = [];
         return g;
@@ -1228,6 +1274,7 @@ export let Series = class Series {
         groups[dataItem.argument.valueOf()].push(dataItem);
       });
 
+      // @ts-expect-error a discrete range always has categories
       return categories.reduce((result, c) => {
         addAggregatedData(result, aggregationMethod({
           aggregationInterval: null,
@@ -1585,11 +1632,11 @@ export let Series = class Series {
     return point?.coordsIn(x, y) ? point : null;
   }
 
-  getValueAxis(): ThemeValue {
+  getValueAxis(): AxisInstance | PieValueAxis {
     return this._valueAxis;
   }
 
-  getArgumentAxis(): ThemeValue {
+  getArgumentAxis(): AxisInstance | null {
     return this._argumentAxis;
   }
 
