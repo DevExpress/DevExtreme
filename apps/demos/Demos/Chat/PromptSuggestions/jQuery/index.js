@@ -25,6 +25,7 @@ $(() => {
       messages,
       model: deployment,
       max_completion_tokens: 1000,
+      reasoning_effort: 'none',
     };
 
     const response = await chatService.chat.completions.create(params, { maxRetries: 0 });
