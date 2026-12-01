@@ -19,7 +19,7 @@ env:
 
 jobs:
   build-packages:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     name: Build DevExtreme and Wrappers
     timeout-minutes: 15
 
@@ -130,7 +130,7 @@ jobs:
 
   test-wrappers:
     needs: build-packages
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     name: Test ${{ matrix.framework }}
     timeout-minutes: 8
     strategy:
