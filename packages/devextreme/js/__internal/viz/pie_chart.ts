@@ -18,7 +18,6 @@ import type { Translator1DInstance } from '@ts/viz/translators/translator1d';
 
 import { BaseChart, overlapping } from './chart_components/base_chart';
 
-
 const { states } = consts;
 const seriesSpacing = consts.pieSeriesSpacing;
 

@@ -288,8 +288,6 @@ const splineAreaSeries = _extend({}, areaSeries, {
   getSeriesPairCoord: lineSeriesChart.spline.getSeriesPairCoord,
   _getNearestPoints: lineSeriesChart.spline._getNearestPoints,
   _getBezierPoints: lineSeriesChart.spline._getBezierPoints,
-  // @ts-expect-error the spline series has no such member, so the property is always undefined
-  obtainCubicBezierTCoef: lineSeriesChart.spline.obtainCubicBezierTCoef,
 });
 
 const chart = {
