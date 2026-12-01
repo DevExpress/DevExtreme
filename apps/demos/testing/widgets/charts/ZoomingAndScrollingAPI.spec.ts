@@ -10,7 +10,7 @@ describeManualTest('Charts', 'ZoomingAndScrollingAPI', { width: 900, height: 600
     const areaTracker = page.locator('.area-tracker').first();
     const box = await areaTracker.boundingBox();
 
-    // TestCafe clicked at offsetX 400 and the vertical center.
+    // Click an empty place of the scale.
     await areaTracker.click({ position: { x: 400, y: (box?.height ?? 0) / 2 } });
 
     await testScreenshot(page, 'range_selector_click_to_empty_place.png');

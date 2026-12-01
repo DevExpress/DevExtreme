@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -161,7 +160,7 @@ export default _extend({}, barPoint, {
     let { width } = correctOptions;
     width = width < minWidth ? minWidth : width > maxWidth ? maxWidth : width;
 
-    this.width = width + width % 2;
+    this.width = width + (width % 2);
     this.xCorrection = correctOptions.offset;
   },
 

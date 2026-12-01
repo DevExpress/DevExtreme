@@ -128,7 +128,7 @@ describeManualTest('SelectBox', 'Grouping', { width: 900, height: 600 }, () => {
 
 `describeManualTest` opens the demo before each test, as the demo page test does, in a window of the given size. `testScreenshot` waits for the page to settle and compares the viewport, or the element it is given, with `<name> (<theme>).png` in the `etalons` folder next to the test. `utils/visual-tests/playwright/manual-test.ts` also has `drag` and `dragToElement` (the mouse, in steps), `mockDate` and `waitForSettled`.
 
-Playwright acts as soon as the element is ready, where TestCafe was slow enough for a widget to finish what the previous action started: wait for the state the next step needs (an element, a text, `waitForSettled`), not for a time. Playwright also refuses to click an element that something else covers; TestCafe clicked the point and hit whatever was on top. Pass `force: true` only where a test relies on that, with a comment why.
+Playwright acts as soon as the element is ready, possibly before a widget has finished what the previous action started: wait for the state the next step needs (an element, a text, `waitForSettled`), not for a time. Playwright also refuses to click an element that something else covers. Pass `force: true` only where a test has to act on whatever is on top of the point, with a comment why.
 
 Select the widget tests by their file path: `--grep widgets/` runs them all, `--grep widgets/datagrid/` those of a component. A `<Product>-<Demo>` name selects the demo page test and the widget tests of that demo together.
 

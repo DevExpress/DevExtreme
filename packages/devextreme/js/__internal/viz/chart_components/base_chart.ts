@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -743,8 +742,8 @@ export class BaseChart extends BaseWidget {
 
     if (this._scrollBar) {
       argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
-      if (argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1
-                || argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max) {
+      if ((argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1)
+                || (argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max)) {
         zoomMinArg = zoomMaxArg = undefined;
       } else {
         zoomMinArg = argBusinessRange.minVisible;

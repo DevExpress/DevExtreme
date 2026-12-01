@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -1663,7 +1662,7 @@ class Chart extends AdvancedChart {
   // API
 
   zoomArgument(min: ThemeValue, max: ThemeValue): void {
-    if (!this._initialized || !_isDefined(min) && !_isDefined(max)) {
+    if (!this._initialized || (!_isDefined(min) && !_isDefined(max))) {
       return;
     }
 

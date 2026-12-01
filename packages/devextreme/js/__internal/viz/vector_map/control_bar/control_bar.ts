@@ -1,7 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable new-cap */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable default-case */
@@ -358,7 +357,9 @@ export let ControlBar = class ControlBar {
     const options = SIZE_OPTIONS;
     const size = _round((options.arrowButtonOffset - options.trackerGap) / 2);
     const offset1 = options.arrowButtonOffset - size;
-    const offset2 = _round(_sqrt(options.bigCircleSize * options.bigCircleSize / 4 - size * size));
+    const offset2 = _round(_sqrt(
+      (options.bigCircleSize * options.bigCircleSize) / 4 - size * size,
+    ));
     const size2 = offset2 - offset1;
 
     renderer
