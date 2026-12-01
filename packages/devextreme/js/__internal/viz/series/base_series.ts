@@ -1985,7 +1985,8 @@ export let Series = class Series {
   }
 
   getColor(): string {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    /* eslint-disable-next-line @typescript-eslint/no-unsafe-return --
+    the style fill is an untyped option value, and 26_1 has no paintedColor() */
     return this.getLegendStyles().normal.fill;
   }
 

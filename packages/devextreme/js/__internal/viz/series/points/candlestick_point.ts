@@ -119,7 +119,8 @@ export default _extend({}, barPoint, {
 
   getColor(this: FinancialPoint): string {
     const that = this;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    /* eslint-disable-next-line @typescript-eslint/no-unsafe-return --
+    the style fill is an untyped option value, and 26_1 has no paintedColor() */
     return that._isReduction
       ? that._options.reduction.color
       : that._styles.normal.stroke || that.series.getColor();

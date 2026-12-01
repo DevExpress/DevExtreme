@@ -790,7 +790,8 @@ export let Point = class Point {
     if (!this.hasValue() && !this._styles.usePointCustomOptions) {
       this.series.customizePoint(this, this._dataItem);
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    /* eslint-disable-next-line @typescript-eslint/no-unsafe-return --
+    the style fill is an untyped option value, and 26_1 has no paintedColor() */
     return this._styles.normal.fill || this.series.getColor();
   }
 
