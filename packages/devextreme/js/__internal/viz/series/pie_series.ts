@@ -24,7 +24,6 @@ import { chart as barChart } from './bar_series';
 import { chart } from './scatter_series';
 
 const chartScatterSeries = chart;
-// @ts-expect-error
 const barSeries = barChart.bar;
 
 const _extend = extend;
