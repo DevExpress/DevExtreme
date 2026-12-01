@@ -3,8 +3,8 @@
 /* eslint-disable no-restricted-syntax */
 
 import { noop } from '@ts/core/utils/common';
-import type { DataSource } from '@ts/data/data_source/data_source';
 import { DataHelperMixin } from '@ts/data/m_data_helper';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 
@@ -14,10 +14,8 @@ export interface DataSourcePluginMembers {
   _updateDataSource: () => void;
 }
 
-type DataSourceHost = BaseWidgetInstance & DataSourcePluginMembers & {
-  _dataSource?: DataSource;
+type DataSourceHost = BaseWidgetInstance & DataSourcePluginMembers & DataHelperMixinMembers & {
   _dataSourceChangedHandler: () => void;
-  _refreshDataSource: typeof DataHelperMixin._refreshDataSource;
 };
 
 const { postCtor } = DataHelperMixin;
