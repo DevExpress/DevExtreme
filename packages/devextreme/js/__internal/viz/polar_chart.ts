@@ -7,14 +7,34 @@ import { isDefined } from '@ts/core/utils/type';
 import { plugins } from '@ts/viz/core/annotations';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { convertPolarToXY, normalizeAngle } from '@ts/viz/core/utils';
 
+import type { PolarAxis } from './axes/polar_axes';
 import { AdvancedChart } from './chart_components/advanced_chart';
+import type { PolarSeries } from './series/base_series';
 
 const DEFAULT_PANE_NAME = 'default';
 const DOUBLE_PI_ANGLE = 360;
 
+/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the polar chart narrows the axis types it inherits */
+interface PolarChart {
+  getArgumentAxis(): PolarAxis;
+  getValueAxis(name?: string): PolarAxis | undefined;
+}
+/* eslint-enable @typescript-eslint/method-signature-style */
+
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the polar chart narrows the axis types it inherits */
 class PolarChart extends AdvancedChart {
+  declare _argumentAxes: PolarAxis[];
+
+  declare _valueAxes: PolarAxis[];
+
+  declare series: PolarSeries[];
+
   _createPanes(): ThemeValue {
     super._createPanes();
     return [{ name: DEFAULT_PANE_NAME }];
@@ -176,8 +196,8 @@ class PolarChart extends AdvancedChart {
   _applyExtraSettings(series: ThemeValue): void {
     const wideClipRect = this._panesClipRects.wide[0];
     series.setClippingParams(
-      this._panesClipRects.base[0].id,
-      wideClipRect && wideClipRect.id,
+      (this._panesClipRects.base[0] as SvgElementInstance).id,
+      wideClipRect?.id,
       false,
       false,
     );
@@ -218,7 +238,7 @@ class PolarChart extends AdvancedChart {
     }
 
     if (isDefined(value)) {
-      translatedRadius = this.getValueAxis().getTranslator().translate(value);
+      translatedRadius = (this.getValueAxis() as PolarAxis).getTranslator().translate(value);
     } else if (isFinite(radius)) {
       translatedRadius = radius;
     } else if (!isDefined(radius)) {

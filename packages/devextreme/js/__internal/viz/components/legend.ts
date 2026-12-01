@@ -1265,7 +1265,7 @@ export let Legend = class Legend extends LayoutElement {
     return box;
   }
 
-  getActionCallback(point: { index: number }): (act: string) => void {
+  getActionCallback(point: { index?: number }): (act: string) => void {
     const that = this;
     if (that._options.visible) {
       return function (act) {

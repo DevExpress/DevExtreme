@@ -55,6 +55,7 @@ import type {
   MarkersGroup,
   PieCorrection,
   PiePoint,
+  PieRadii,
   PointData,
   PointGroups,
   PointInstance,
@@ -117,7 +118,18 @@ export type PieSeries = Override<SeriesInstance, {
   ) => void;
   _removePoint: (point: PiePoint) => void;
   setVisibleArea: (canvas: Canvas) => void;
+  adjustLabels: (moveLabelsFromCenter?: boolean) => boolean | undefined;
+  getPoints: () => PiePoint[];
+  getPointsByKeys: (arg: ThemeValue, argumentIndex?: number) => PiePoint[];
+  getVisiblePoints: () => PiePoint[];
+  arrangePoints: () => void;
+  correctRadius: (correction: PieRadii) => void;
+  drawLabelsWOPoints: () => boolean;
+  getPointsCount: () => number;
+  setMaxPointsCount: (count: number) => void;
 }>;
+
+export type WidgetSeries = SeriesInstance | PieSeries;
 
 export interface PieValueAxis {
   name?: undefined;
