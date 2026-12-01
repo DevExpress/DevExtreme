@@ -5,6 +5,9 @@ on:
     paths-ignore:
       - 'apps/**/*.md'
 
+env:
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
+
 jobs:
   build:
     runs-on: ubuntu-latest

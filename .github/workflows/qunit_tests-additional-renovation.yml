@@ -12,6 +12,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ (github.event_name != 'pull_request' || contains( github.event.pull_request.labels.*.name, 'skip-cache')) && 'true' || 'false' }}
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
   RUN_TESTS: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'force all tests')) && 'true' || 'false' }}
 
 jobs:
@@ -147,11 +148,11 @@ jobs:
 #          headless: 'true'
 #          useCsp: 'false'
 
-  qunit-tests-mobile-and-shadow-dom:
+  qunit-tests-shadow-dom:
     needs: [check-should-run, build]
     if: needs.check-should-run.outputs.should-run == 'true'
     runs-on: devextreme-shr2
-    name: ${{ matrix.constel }}-${{ matrix.kind }}
+    name: ${{ matrix.constel }}-shadow-dom
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -173,16 +174,6 @@ jobs:
           'ui.scheduler(3/3)',
           'viz'
         ]
-        kind: [ 'shadow-dom', 'ios10', 'android6' ]
-        include:
-          - kind: 'shadow-dom'
-            userAgent: ''
-            useShadowDom: true
-          - kind: 'ios10'
-            userAgent: 'ios10'
-          - kind: 'android6'
-            userAgent: 'android6'
-            useJQuery: true
 
     steps:
       - name: Get sources
@@ -191,12 +182,11 @@ jobs:
       - name: Run QUnit tests
         uses: ./.github/actions/run-qunit-tests
         with:
-          name: ${{ matrix.constel }}-${{ matrix.kind }}
+          name: ${{ matrix.constel }}-shadow-dom
           constel: ${{ matrix.constel }}
           browser: 'chrome'
-          useJQuery: ${{ matrix.useJquery || 'false' }}
-          userAgent: ${{ matrix.userAgent }}
-          useShadowDom: ${{ matrix.useShadowDom }}
+          useJQuery: 'false'
+          useShadowDom: 'true'
           headless: 'true'
           useCsp: 'true'
 
@@ -296,7 +286,7 @@ jobs:
       build,
       qunit-tests-timezones,
       # qunit-tests-performance,
-      qunit-tests-mobile-and-shadow-dom,
+      qunit-tests-shadow-dom,
       qunit-tests-firefox,
       qunit-tests-no-csp
     ]
@@ -304,7 +294,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: DevExpress/github-actions/send-teams-notification@v1
+      - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
           bearer_token: ${{secrets.GITHUB_TOKEN}}

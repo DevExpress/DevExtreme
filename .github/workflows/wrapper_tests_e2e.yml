@@ -12,6 +12,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ (github.event_name != 'pull_request' || contains( github.event.pull_request.labels.*.name, 'skip-cache')) && 'true' || 'false' }}
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
   BUILD_TEST_INTERNAL_PACKAGE: true
   RUN_TESTS: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'force all tests'))) && 'true' || 'false' }}
 
@@ -114,7 +115,7 @@ jobs:
       - name: Setup Chrome
         uses: ./.github/actions/setup-chrome
         with:
-          chrome-version: '145.0.7632.67'
+          chrome-version: '133.0.6943.53'
 
       - name: Use Node.js
         uses: actions/setup-node@v4

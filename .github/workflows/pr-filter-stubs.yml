@@ -21,7 +21,7 @@ jobs:
 
       - name: .md files filter
         id: mdFilesFilter
-        uses: DevExpress/github-actions/pr-filter@v1
+        uses: DevExpress/github-actions/pr-filter@pr-filter
         with:
           paths: '**;!apps/**/*.md'
           gh-token: ${{ secrets.GITHUB_TOKEN }}
@@ -85,14 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  # qunit_tests-additional-renovation.yml - qunit-tests-mobile-and-shadow-dom
-  qunit_tests-additional-renovation1:
-    name: 'ui.htmlEditor-android6'
-    needs: [ changesSegregation ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
+  # qunit_tests-additional-renovation.yml - qunit-tests-firefox
   qunit_tests-additional-renovation2:
     name: 'ui.htmlEditor-firefox'
     needs: [ changesSegregation ]

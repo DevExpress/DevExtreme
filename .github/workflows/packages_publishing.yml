@@ -18,6 +18,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: true
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
   FILTER: ${{ github.event_name == 'workflow_dispatch' && inputs.filter || '' }}
   SET_TIMESTAMP_VERSION:  ${{ inputs.tag == 'daily' }}
   MOVE_DAILY_TAG: ${{ inputs.tag == 'daily' }}
@@ -208,7 +209,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: DevExpress/github-actions/send-teams-notification@v1
+      - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
           bearer_token: ${{secrets.GITHUB_TOKEN}}

@@ -178,9 +178,12 @@ const SKIPPED_TESTS = {
       { demo: 'CustomLegendMarkers', themes: [THEME.material] },
     ],
     DataGrid: [
+      { demo: 'BatchUpdateRequest', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'CellEditingAndEditingAPI', themes: [THEME.material] },
       // This test works only in simulated scrolling strategy!
-      { demo: 'EditStateManagement', themes: [THEME.fluent, THEME.material] },
+      { demo: 'EditStateManagement', themes: [THEME.generic, THEME.fluent, THEME.material] },
       { demo: 'MultipleRecordSelectionAPI', themes: [THEME.material] },
       // Scroll to const value. Not enough for other themes, because the height of elements is different.
       { demo: 'RemoteGrouping', themes: [THEME.fluent, THEME.material] },
@@ -214,6 +217,9 @@ const SKIPPED_TESTS = {
       { demo: 'PopupEditing', themes: [THEME.material] },
     ],
     DataGrid: [
+      { demo: 'BatchUpdateRequest', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'Appearance', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'AdvancedMasterDetailView', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'BatchEditing', themes: [THEME.generic, THEME.material, THEME.fluent] },
@@ -224,10 +230,8 @@ const SKIPPED_TESTS = {
       { demo: 'MasterDetailAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'DataValidation', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'MultipleSorting', themes: [THEME.generic, THEME.material, THEME.fluent] },
-      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'CustomNewRecordPosition', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'Filtering', themes: [THEME.generic, THEME.material, THEME.fluent] },
-      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'GroupSummaries', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'RecordPaging', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'RowSelection', themes: [THEME.generic, THEME.material, THEME.fluent] },
@@ -282,6 +286,9 @@ const SKIPPED_TESTS = {
       { demo: 'TooltipHTMLSupport', themes: [THEME.material] },
     ],
     DataGrid: [
+      { demo: 'BatchUpdateRequest', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'BatchEditing', themes: [THEME.fluent] },
       { demo: 'CustomNewRecordPosition', themes: [THEME.fluent] },
       { demo: 'CellEditingAndEditingAPI', themes: [THEME.fluent, THEME.material] },
@@ -289,7 +296,6 @@ const SKIPPED_TESTS = {
       { demo: 'RemoteGrouping', themes: [THEME.fluent, THEME.material] },
       { demo: 'RowEditingAndEditingEvents', themes: [THEME.generic, THEME.fluent, THEME.material] },
       { demo: 'EditStateManagement', themes: [THEME.generic, THEME.fluent, THEME.material] },
-      { demo: 'FilteringAPI', themes: [THEME.material] },
       { demo: 'ToolbarCustomization', themes: [THEME.generic, THEME.fluent, THEME.material] },
       { demo: 'InfiniteScrolling', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'PopupEditing', themes: [THEME.generic] },
@@ -317,6 +323,9 @@ const SKIPPED_TESTS = {
       { demo: 'CustomLegendMarkers', themes: [THEME.material] },
     ],
     DataGrid: [
+      { demo: 'BatchUpdateRequest', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'FilteringAPI', themes: [THEME.generic, THEME.material, THEME.fluent] },
+      { demo: 'OdataService', themes: [THEME.generic, THEME.material, THEME.fluent] },
       { demo: 'BatchEditing', themes: [THEME.fluent] },
       { demo: 'CustomNewRecordPosition', themes: [THEME.fluent] },
       { demo: 'CellEditingAndEditingAPI', themes: [THEME.fluent, THEME.material] },

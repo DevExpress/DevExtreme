@@ -29,12 +29,14 @@ runs:
         CHROME_VERSION: ${{ inputs.chrome-version }}
       run: |
         if [ -n "$CHROME_VERSION" ]; then
-          sudo apt-get update
-          sudo apt-get -y install libu2f-udev
-          curl -L "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb" > /tmp/chrome.deb
-          sudo dpkg -i /tmp/chrome.deb
-          unlink /tmp/chrome.deb
-          google-chrome-stable --version
+          CHROME_DIR="$RUNNER_TEMP/chrome-$CHROME_VERSION"
+          curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" -o /tmp/chrome.zip
+          7z x /tmp/chrome.zip -o"$CHROME_DIR" > /dev/null
+          unlink /tmp/chrome.zip
+          ln -s chrome-linux64/chrome "$CHROME_DIR/google-chrome"
+          ln -s chrome-linux64/chrome "$CHROME_DIR/google-chrome-stable"
+          echo "$CHROME_DIR" >> "$GITHUB_PATH"
+          "$CHROME_DIR/google-chrome-stable" --version
         else
           echo "Skip Chrome upgrade"
         fi
