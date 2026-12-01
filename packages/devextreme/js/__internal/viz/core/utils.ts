@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
-/* eslint-disable radix */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -731,7 +730,7 @@ export function adjustVisualRange(
       max = add(min, rangeLength);
     }
   } else if (isDefined(rangeLength)) {
-    rangeLength = parseInt(rangeLength);
+    rangeLength = parseInt(rangeLength, 10);
     if (!isNaN(rangeLength) && isFinite(rangeLength)) {
       rangeLength -= 1;
       if (!maxDefined && !minDefined) {

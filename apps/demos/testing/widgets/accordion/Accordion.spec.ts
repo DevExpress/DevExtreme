@@ -25,6 +25,9 @@ describeManualTest('Accordion', 'Overview', { width: 900, height: 900 }, () => {
 
     await itemTitles.nth(2).click();
     await itemTitles.nth(3).click();
+    // The second click can land before the first item has expanded, which leaves the pointer
+    // over that item instead of the clicked title.
+    await page.mouse.move(1, 1);
 
     await testScreenshot(page, 'accordion_overview_expanded_ksmusic_and_tomsclub.png');
   });
