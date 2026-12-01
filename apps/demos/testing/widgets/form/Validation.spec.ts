@@ -9,7 +9,7 @@ describeManualTest('Form', 'Validation', { width: 900, height: 1200 }, () => {
     const body = page.locator('body');
     const box = await body.boundingBox();
 
-    // TestCafe clicked at { offsetX: -5, offsetY: -5 }: five pixels in from the right bottom corner.
+    // Click five pixels in from the right bottom corner, away from the form.
     await body.click({
       position: box ? { x: box.width - 5, y: box.height - 5 } : undefined,
     });

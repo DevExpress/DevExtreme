@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, writeFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import { THEME } from './helpers/theme-utils';
 
@@ -17,7 +17,6 @@ interface ChangedFile {
 }
 
 interface Settings {
-  concurrency: number | undefined;
   targetFramework: string | undefined;
   total: number | undefined;
   current: number | undefined;
@@ -27,7 +26,6 @@ interface Settings {
   commonEtalonsExpr: RegExp | undefined;
   manualEtalonsExpr: RegExp | undefined;
   explicitTests: ExplicitTests | undefined;
-  explicitTestArgs: string[] | undefined;
   ignoreChangesPathPatterns: RegExp[] | undefined;
 }
 
@@ -43,7 +41,6 @@ export const FRAMEWORKS: Record<string, string> = {
 };
 
 export const settings: Settings = {
-  concurrency: undefined,
   targetFramework: undefined,
   total: undefined,
   current: undefined,
@@ -53,7 +50,6 @@ export const settings: Settings = {
   commonEtalonsExpr: undefined,
   manualEtalonsExpr: undefined,
   explicitTests: undefined,
-  explicitTestArgs: undefined,
   ignoreChangesPathPatterns: undefined,
 };
 
@@ -71,26 +67,6 @@ function patternGroupFromValues(product: string | undefined, demo: string | unde
     demo: wrap(demo),
     framework: wrap(framework),
   };
-}
-
-export const injectStyle = (style: string): string => `
-  var style = document.createElement('style');
-  style.innerHTML = \`${style}\`;
-  document.getElementsByTagName('head')[0].appendChild(style);
-`;
-
-function getInterestProcessArgs(): string[] {
-  return settings.explicitTestArgs ?? process.argv.slice(2);
-}
-
-export function getExplicitTestsFromArgs(): ExplicitTests | undefined {
-  const result: ExplicitTests = { masks: [] };
-  getInterestProcessArgs().forEach((argument) => {
-    const parts = argument.split('-');
-    // @ts-expect-error types error
-    result.masks.push(patternGroupFromValues(...parts));
-  });
-  return result.masks.length ? result : undefined;
 }
 
 export function getChangedFiles(): ChangedFile[] | false | '' {
@@ -124,24 +100,10 @@ export function applyTheme(html: string, theme: string): string {
     .replace(/dx\.[^"]+\.css/g, `dx.${theme}.css`);
 }
 
-export function changeTheme(dirName: string, demoPath: string, theme: string): void {
-  if (!theme || theme === THEME.generic) {
-    return;
-  }
-
-  const updatedContent = globalReadFrom(dirName, demoPath, (data) => applyTheme(data, theme));
-
-  const indexFilePath = join(dirName, demoPath);
-
-  if (existsSync(indexFilePath)) {
-    writeFileSync(indexFilePath, updatedContent, 'utf8');
-  }
-}
-
 function getExplicitTestsInternal(): ExplicitTests | undefined {
   const changedFiles = getChangedFiles();
 
-  if (!changedFiles) { return getExplicitTestsFromArgs(); }
+  if (!changedFiles) { return undefined; }
   if (!Array.isArray(changedFiles)) {
     console.log('Running all tests. Changed files are not iterable: ', JSON.stringify(changedFiles));
   }
@@ -251,17 +213,12 @@ export function shouldRunTestExplicitly(demoUrl: string): boolean {
   );
 }
 
-export function getPortByIndex(testIndex: number): number {
-  return testIndex % (settings.concurrency || 4);
-}
-
 export function updateConfig(customSettings?: Partial<Settings>): void {
   settings.verbose = true;
   settings.demoExpr = /Demos\/(?<product>\w+)\/(?<demo>\w+)\/(?<framework>angular|jquery|react|vue)\/.*/i;
   settings.demoFilesExpr = /Demos\/(?<product>\w+)\/(?<demo>\w+)\/(?<data>.*)/i;
   settings.commonEtalonsExpr = /testing\/etalons\/(?<product>\w+)-(?<demo>\w+)(?<suffix>.*).png/i;
   settings.manualEtalonsExpr = /testing\/widgets\/(?<product>\w+)\/.*/i;
-  settings.concurrency = (process.env.CONCURRENCY && (+process.env.CONCURRENCY)) || 1;
   if (process.env.CONSTEL) {
     const match = process.env.CONSTEL.match(/(?<name>\w+)(?<parallel>\((?<current>\d+)\/(?<total>\d+)\))?/);
     if (match) {

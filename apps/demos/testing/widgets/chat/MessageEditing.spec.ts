@@ -31,10 +31,14 @@ describeManualTest('Chat', 'MessageEditing', { width: 900, height: 800 }, () => 
 
     await messageBubble.nth(2).click({ button: 'right' });
     await contextMenuButton.nth(1).click();
+    // The popup focuses its first button when it has been shown.
+    await expect(confirmationPopupButton.nth(0)).toBeFocused();
 
     await testScreenshot(page, screenshotNames.confirmationDialog);
 
     await confirmationPopupButton.nth(0).click();
+    // The chat takes the focus back when the popup has been hidden.
+    await expect(textEditorInput).toBeFocused();
 
     await testScreenshot(page, screenshotNames.messageDeleted);
 
@@ -46,7 +50,7 @@ describeManualTest('Chat', 'MessageEditing', { width: 900, height: 800 }, () => 
     await expect(textEditorInput).not.toHaveValue('');
 
     await textEditorInput.click();
-    // TestCafe typed with { caretPos: 0 }: put the caret at the start of the edited text.
+    // Type at the start of the edited text.
     await textEditorInput.evaluate((element) => {
       if (element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement) {
         element.setSelectionRange(0, 0);

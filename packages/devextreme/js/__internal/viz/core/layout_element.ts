@@ -1,4 +1,3 @@
-/* eslint-disable radix */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -69,11 +68,11 @@ class LayoutElement {
     const shiftX = -alignFactors[my.horizontal] * myBBox.width
       + ofBBox.x
       + alignFactors[at.horizontal] * ofBBox.width
-      + parseInt(offset.horizontal);
+      + parseInt(offset.horizontal, 10);
     const shiftY = -alignFactors[my.vertical] * myBBox.height
       + ofBBox.y
       + alignFactors[at.vertical] * ofBBox.height
-      + parseInt(offset.vertical);
+      + parseInt(offset.vertical, 10);
 
     this.shift(_round(shiftX), _round(shiftY));
   }

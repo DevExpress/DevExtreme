@@ -1,5 +1,4 @@
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -47,7 +46,7 @@ const baseBarSeriesMethods = {
     base.fill = color;
     base.hatching = style.hatching;
     base.filter = style.highlight;
-    base.dashStyle = style.border && style.border.dashStyle || 'solid';
+    base.dashStyle = (style.border && style.border.dashStyle) || 'solid';
     delete base.r;
 
     return base;
@@ -193,7 +192,7 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
   getSeriesPairCoord(coord, isArgument) {
     let oppositeCoord = null;
     const { rotated } = this._options;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
     const oppositeCoordName = isOpposite ? 'vx' : 'vy';
     const points = this.getPoints();
