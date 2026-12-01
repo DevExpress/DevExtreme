@@ -11,7 +11,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
@@ -790,7 +789,7 @@ function removeExtraAttrs(html: string): string {
   const findStyleAndClassAttrs = /(style|class)\s*=\s*(["'])(?:(?!\2).)*\2\s?/gi;
 
   return html.replace(findTagAttrs, (allTagAttrs, p1: string, p2: string, p3: string) => {
-    p2 = (p2 && p2.match(findStyleAndClassAttrs) || []).map((str: string) => str).join(' ');
+    p2 = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str: string) => str).join(' ');
 
     return p1 + p2 + p3;
   });
@@ -1258,7 +1257,7 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
     const item = items[i];
     const textWidth = getTextWidth(item);
     if (maxTextWidth !== 0 && maxTextWidth !== textWidth) {
-      setTextNodeAttribute(item, 'dx', direction * round(((maxTextWidth - textWidth) / 2) * 10) / 10);
+      setTextNodeAttribute(item, 'dx', (direction * round(((maxTextWidth - textWidth) / 2) * 10)) / 10);
     }
   }
 }

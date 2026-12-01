@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -425,7 +424,7 @@ export default {
             const cancelPanning = !zoomAndPan.panningVisualRangeEnabled() || zoomAndPan.skipEvent;
             action = cancelPanning ? null : 'pan';
           }
-        } else if (dragToZoom && wantPan && panKeyPressed || !dragToZoom && wantPan) {
+        } else if ((dragToZoom && wantPan && panKeyPressed) || (!dragToZoom && wantPan)) {
           action = 'pan';
         } else if (dragToZoom && wantZoom) {
           action = 'zoom';
@@ -464,7 +463,7 @@ export default {
         const isTouch = e.pointerType === 'touch';
         e._cancelPreventDefault = true;
 
-        if (!actionData || isTouch && !zoomAndPan.panningVisualRangeEnabled()) {
+        if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled())) {
           return;
         }
 
@@ -485,7 +484,7 @@ export default {
           };
 
           if (!zoomArg || !zoomVal) {
-            if (!zoomArg && !rotated || !zoomVal && rotated) {
+            if ((!zoomArg && !rotated) || (!zoomVal && rotated)) {
               rect.x = curCanvas.x;
               rect.width = curCanvas.width;
             } else {
@@ -529,7 +528,7 @@ export default {
 
         const panIsEmpty = actionData && actionData.action === 'pan' && !actionData.fallback && actionData.offset.x === 0 && actionData.offset.y === 0;
 
-        if (!actionData || isTouch && !zoomAndPan.panningVisualRangeEnabled() || panIsEmpty) {
+        if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled()) || panIsEmpty) {
           return;
         }
         !isTouch && preventDefaults(e);

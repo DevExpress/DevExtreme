@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -526,7 +525,7 @@ export class AdvancedChart extends BaseChart {
         argRanges[getPaneName(valueAxis)].addRange(seriesRange.arg);
       });
 
-      if (!updatedAxis || updatedAxis && groupSeries.length && valueAxis === updatedAxis) {
+      if (!updatedAxis || (updatedAxis && groupSeries.length && valueAxis === updatedAxis)) {
         valueAxis.setGroupSeries(groupSeries);
         valueAxis.setBusinessRange(
           groupRange,
@@ -536,7 +535,7 @@ export class AdvancedChart extends BaseChart {
       }
     });
 
-    if (!updatedAxis || updatedAxis && series.length) {
+    if (!updatedAxis || (updatedAxis && series.length)) {
       Object.keys(argRanges).forEach((p) => commonArgRange.addRange(argRanges[p]));
       const commonInterval = commonArgRange.interval;
       this._argumentAxes.forEach((a) => {

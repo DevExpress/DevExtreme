@@ -596,9 +596,6 @@ importers:
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
-      cross-env:
-        specifier: 7.0.3
-        version: 7.0.3
       eslint:
         specifier: 'catalog:'
         version: 10.14.0(jiti@2.7.0)
@@ -677,12 +674,6 @@ importers:
       stylelint-config-standard:
         specifier: 38.0.0
         version: 38.0.0(stylelint@16.22.0(typescript@6.0.3))
-      testcafe:
-        specifier: 'catalog:'
-        version: 3.7.5(patch_hash=721ed26a09d564c50b26c334470f24e87e4f52d2e497c617341b71ed1a3ddbf3)
-      testcafe-reporter-spec-time:
-        specifier: 4.0.0
-        version: 4.0.0
       ts-node:
         specifier: 10.9.2
         version: 10.9.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(@types/node@20.19.37)(typescript@6.0.3)

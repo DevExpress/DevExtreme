@@ -17,7 +17,6 @@ repository.config.json
 converter.tsconfig.json
 coverage
 artifacts
-screenshots
 bundles
 changed-files.json
 
@@ -34,8 +33,6 @@ Demos/**/_chunks
 
 .DS_Store
 **/.DS_Store
-
-csp-reports
 
 # Scratch artifacts from utils/server/demo-bundle-angular.js (cleaned up on success).
 utils/server/.demo-bundle-angular-*

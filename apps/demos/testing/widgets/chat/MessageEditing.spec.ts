@@ -46,7 +46,7 @@ describeManualTest('Chat', 'MessageEditing', { width: 900, height: 800 }, () => 
     await expect(textEditorInput).not.toHaveValue('');
 
     await textEditorInput.click();
-    // TestCafe typed with { caretPos: 0 }: put the caret at the start of the edited text.
+    // Type at the start of the edited text.
     await textEditorInput.evaluate((element) => {
       if (element instanceof HTMLTextAreaElement || element instanceof HTMLInputElement) {
         element.setSelectionRange(0, 0);
