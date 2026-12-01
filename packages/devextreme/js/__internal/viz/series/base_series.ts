@@ -469,9 +469,9 @@ export let Series = class Series {
 
   declare _group: SvgElementInstance;
 
-  declare _eventTrigger?: EventTrigger;
+  declare _eventTrigger: EventTrigger;
 
-  declare _eventPipe?: (data: SeriesEvent) => void;
+  declare _eventPipe: (data: SeriesEvent) => void;
 
   declare _incidentOccurred: IncidentOccurred;
 
@@ -833,7 +833,9 @@ export let Series = class Series {
     this._extGroups = settings;
     this._renderer = settings.renderer;
     this._group = settings.renderer.g().attr({ class: 'dxc-series' });
+    // @ts-expect-error the range selector series get no events and are never interactive
     this._eventTrigger = settings.eventTrigger;
+    // @ts-expect-error the range selector series get no events and are never interactive
     this._eventPipe = settings.eventPipe;
     this._incidentOccurred = settings.incidentOccurred;
 
@@ -1742,16 +1744,16 @@ export let Series = class Series {
   selectPoint(point: SeriesPoint): void {
     if (!point.isSelected()) {
       setPointSelectedState(point, this._legendCallback);
-      this._eventPipe?.({ action: POINT_SELECT, target: point });
-      this._eventTrigger?.(POINT_SELECTION_CHANGED, { target: point });
+      this._eventPipe({ action: POINT_SELECT, target: point });
+      this._eventTrigger(POINT_SELECTION_CHANGED, { target: point });
     }
   }
 
   deselectPoint(point: SeriesPoint): void {
     if (point.isSelected()) {
       releasePointSelectedState(point, this._legendCallback);
-      this._eventPipe?.({ action: POINT_DESELECT, target: point });
-      this._eventTrigger?.(POINT_SELECTION_CHANGED, { target: point });
+      this._eventPipe({ action: POINT_DESELECT, target: point });
+      this._eventTrigger(POINT_SELECTION_CHANGED, { target: point });
     }
   }
 
@@ -1772,7 +1774,7 @@ export let Series = class Series {
       this.isSelected() && this.lastSelectionMode !== NONE_MODE,
     );
 
-    eventTrigger?.(SERIES_HOVER_CHANGED, { target: this });
+    eventTrigger(SERIES_HOVER_CHANGED, { target: this });
   }
 
   clearHover(): void {
@@ -1791,7 +1793,7 @@ export let Series = class Series {
       this.isSelected() && this.lastSelectionMode !== NONE_MODE,
     );
 
-    eventTrigger?.(SERIES_HOVER_CHANGED, { target: this });
+    eventTrigger(SERIES_HOVER_CHANGED, { target: this });
   }
 
   hoverPoint(point: SeriesPoint): void {
@@ -1799,8 +1801,8 @@ export let Series = class Series {
       point.clearHover();
       setPointHoverState(point, this._legendCallback);
       this._canChangeView() && this._applyStyle(this._styles.hover);
-      this._eventPipe?.({ action: POINT_HOVER, target: point });
-      this._eventTrigger?.(POINT_HOVER_CHANGED, { target: point });
+      this._eventPipe({ action: POINT_HOVER, target: point });
+      this._eventTrigger(POINT_HOVER_CHANGED, { target: point });
     }
   }
 
@@ -1809,8 +1811,8 @@ export let Series = class Series {
       if (currentPoint.isHovered()) {
         releasePointHoverState(currentPoint, this._legendCallback);
         this._canChangeView() && this._applyStyle(this._styles.normal);
-        this._eventPipe?.({ action: CLEAR_POINT_HOVER, target: currentPoint });
-        this._eventTrigger?.(POINT_HOVER_CHANGED, { target: currentPoint });
+        this._eventPipe({ action: CLEAR_POINT_HOVER, target: currentPoint });
+        this._eventTrigger(POINT_HOVER_CHANGED, { target: currentPoint });
         return true;
       }
       return false;
@@ -1828,16 +1830,16 @@ export let Series = class Series {
   select(): void {
     if (!this.isSelected()) {
       this._setSelectedState(this._options.selectionMode);
-      this._eventPipe?.({ action: SERIES_SELECT, target: this });
+      this._eventPipe({ action: SERIES_SELECT, target: this });
       this._group.toForeground();
-      this._eventTrigger?.(SERIES_SELECTION_CHANGED, { target: this });
+      this._eventTrigger(SERIES_SELECTION_CHANGED, { target: this });
     }
   }
 
   clearSelection(): void {
     if (this.isSelected()) {
       this._releaseSelectedState();
-      this._eventTrigger?.(SERIES_SELECTION_CHANGED, { target: this });
+      this._eventTrigger(SERIES_SELECTION_CHANGED, { target: this });
     }
   }
 
