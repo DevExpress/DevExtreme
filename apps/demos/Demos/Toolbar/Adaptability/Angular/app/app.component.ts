@@ -50,11 +50,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly customService = inject(Service);
 
-  private readonly isGenericTheme = themes.current().startsWith('generic');
-
-  readonly buttonStylingMode: ButtonStyle = this.isGenericTheme ? 'contained' : 'text';
-
-  readonly dropDownButtonStylingMode: ButtonStyle = this.isGenericTheme ? 'outlined' : 'text';
+  readonly stylingMode: ButtonStyle = themes.current().startsWith('generic') ? 'contained' : 'text';
 
   readonly fontSizes: FontSize[] = this.customService.getFontSizes();
 
