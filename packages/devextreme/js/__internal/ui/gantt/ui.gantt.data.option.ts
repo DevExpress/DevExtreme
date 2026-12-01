@@ -3,12 +3,17 @@ import { DataHelperMixin } from '__internal/data/m_data_helper';
 import type { ComponentProperties } from '@ts/core/widget/component';
 import { Component } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 
 interface DataOptionProperties extends ComponentProperties<DataOption> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dataSource?: any;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+interface DataOption extends DataHelperMixinMembers {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
 class DataOption extends Component<DataOption, DataOptionProperties> {
   _optionName: string;
 
@@ -116,7 +121,6 @@ class DataOption extends Component<DataOption, DataOptionProperties> {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _getStore() {
     // @ts-expect-error ts-error
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return this._dataSource.store();
   }
 
@@ -130,12 +134,10 @@ class DataOption extends Component<DataOption, DataOptionProperties> {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _reloadDataSource() {
     // @ts-expect-error ts-error
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return this._dataSource.load();
   }
 
   dispose(): void {
-    // @ts-expect-error ts-error
     this._disposeDataSource();
   }
 

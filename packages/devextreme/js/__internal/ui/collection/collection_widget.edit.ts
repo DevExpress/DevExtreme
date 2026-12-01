@@ -796,7 +796,6 @@ class CollectionWidget<
     const deferred = Deferred();
 
     const { grouped } = this.option();
-    // @ts-expect-error mixin method
     if (this._isLastPage() || grouped) {
       deferred.resolve();
     } else {
