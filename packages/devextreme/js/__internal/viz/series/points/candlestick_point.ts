@@ -277,7 +277,6 @@ export default _extend({}, barPoint, {
       return centerCoord;
     }
   },
-  // @ts-expect-error
   getCenterCoord() {
     if (this.graphic) {
       const that = this;
@@ -303,6 +302,8 @@ export default _extend({}, barPoint, {
 
       return { x, y };
     }
+
+    return undefined;
   },
 
   hasValue() {

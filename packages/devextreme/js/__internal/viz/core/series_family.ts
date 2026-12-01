@@ -8,7 +8,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -29,9 +28,9 @@ import { map as _map, normalizeEnum as _normalizeEnum } from './utils';
 interface SeriesFamilyOptions {
   type: string;
   pane?: string;
-  minBubbleSize?: number;
-  maxBubbleSize?: number;
-  barGroupPadding?: number;
+  minBubbleSize: number;
+  maxBubbleSize: number;
+  barGroupPadding: number;
   barGroupWidth?: number;
   negativesAsZeroes?: boolean;
   rotated?: boolean;
@@ -53,6 +52,8 @@ interface StackKeepers {
 
 type StackIndexCallback = (index: number, stackCount: number) => number;
 
+type SeriesFamilyInstance = InstanceType<typeof SeriesFamily>;
+
 const {
   round, abs, sqrt,
 } = Math;
@@ -60,8 +61,8 @@ const _min = Math.min;
 
 const DEFAULT_BAR_GROUP_PADDING = 0.3;
 
-function validateBarPadding(barPadding: ThemeValue): ThemeValue {
-  return barPadding < 0 || barPadding > 1 ? undefined : barPadding;
+function validateBarPadding(barPadding: number | undefined): number | undefined {
+  return barPadding !== undefined && (barPadding < 0 || barPadding > 1) ? undefined : barPadding;
 }
 
 function validateBarGroupPadding(barGroupPadding: number): number {
@@ -71,7 +72,7 @@ function validateBarGroupPadding(barGroupPadding: number): number {
 function isStackExist(series: ThemeValue[], arg: ThemeValue): boolean {
   return series.some(
     (s) => !s.getOptions().ignoreEmptyPoints
-      || s.getPointsByArg(arg, true).some((point) => point.hasValue()),
+      || s.getPointsByArg(arg, true).some((point: { hasValue: () => boolean }) => point.hasValue()),
   );
 }
 
@@ -98,7 +99,12 @@ function correctStackCoordinates(
     }
 
     if (isDefined(barPadding) || isDefined(barWidth)) {
-      extraParameters = calculateParams(barsArea, currentStacks.length, 1 - barPadding, barWidth);
+      extraParameters = calculateParams(
+        barsArea,
+        currentStacks.length,
+        1 - Number(barPadding),
+        barWidth,
+      );
       width = extraParameters.width;
       if (!series.getBarOverlapGroup()) {
         offset = getOffset(stackIndex, extraParameters);
@@ -115,7 +121,7 @@ function getStackName(series: ThemeValue): ThemeValue {
 
 function adjustBarSeriesDimensionsCore(
   series: ThemeValue[],
-  options: ThemeValue,
+  options: Pick<SeriesFamilyOptions, 'barGroupPadding' | 'barGroupWidth'>,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
   const commonStacks: string[] = [];
@@ -234,8 +240,8 @@ function getValueType(value: number): string {
   return value >= 0 ? 'positive' : 'negative';
 }
 
-function getVisibleSeries(that: ThemeValue): ThemeValue[] {
-  return that.series.filter((s) => s.isVisible());
+function getVisibleSeries(that: SeriesFamilyInstance): ThemeValue[] {
+  return (that.series as ThemeValue[]).filter((s) => s.isVisible());
 }
 
 function getAbsStackSumByArg(
@@ -265,11 +271,11 @@ function getSeriesStackIndexCallback(inverted: boolean): StackIndexCallback {
   return function (index: number, stackCount: number): number { return stackCount - index - 1; };
 }
 
-function isInverted(series: ThemeValue[]): boolean {
+function isInverted(series: ThemeValue[]): ThemeValue {
   return series[0] && series[0].getArgumentAxis().getTranslator().isInverted();
 }
 
-function adjustBarSeriesDimensions(): void {
+function adjustBarSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
   adjustBarSeriesDimensionsCore(
     series,
@@ -292,7 +298,7 @@ function getFirstValueSign(series: ThemeValue): number {
   return sign(value);
 }
 
-function adjustStackedSeriesValues(): void {
+function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const { negativesAsZeroes } = that._options;
   const series = getVisibleSeries(that);
@@ -320,7 +326,7 @@ function adjustStackedSeriesValues(): void {
 
     singleSeries.holes = extend(true, {}, holesStack);
 
-    singleSeries.getPoints().forEach((point, index, points) => {
+    singleSeries.getPoints().forEach((point: ThemeValue, index: number, points: ThemeValue[]) => {
       let value = point.initialValue && point.initialValue.valueOf();
       let argument = point.argument.valueOf();
       let stacks = value >= 0 ? stackKeepers.positive : stackKeepers.negative;
@@ -362,7 +368,7 @@ function adjustStackedSeriesValues(): void {
   });
   series.forEach((singleSeries) => {
     const { holes } = singleSeries;
-    singleSeries.getPoints().forEach((point) => {
+    singleSeries.getPoints().forEach((point: ThemeValue) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
       !point._skipSetLeftHole && point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
@@ -374,7 +380,7 @@ function adjustStackedSeriesValues(): void {
 
   that._stackKeepers = stackKeepers;
   series.forEach((singleSeries) => {
-    singleSeries.getPoints().forEach((point) => {
+    singleSeries.getPoints().forEach((point: ThemeValue) => {
       const argument = point.argument.valueOf();
       const stackName = getStackName(singleSeries);
       const absTotal = getAbsStackSumByArg(stackKeepers, stackName, argument);
@@ -385,7 +391,7 @@ function adjustStackedSeriesValues(): void {
   });
 }
 
-function updateStackedSeriesValues(): void {
+function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const series = getVisibleSeries(that);
   const stack = that._stackKeepers;
@@ -451,7 +457,7 @@ function updateFullStackedSeriesValues(series: ThemeValue[], stackKeepers: Stack
   });
 }
 
-function updateRangeSeriesValues(): void {
+function updateRangeSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const series = getVisibleSeries(that);
   _each(series, (_, singleSeries) => {
@@ -477,7 +483,7 @@ function updateRangeSeriesValues(): void {
   });
 }
 
-function updateBarSeriesValues(): void {
+function updateBarSeriesValues(this: SeriesFamilyInstance): void {
   _each(this.series, (_, singleSeries) => {
     const { minBarSize } = singleSeries.getOptions();
     const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();
@@ -496,7 +502,7 @@ function updateBarSeriesValues(): void {
   });
 }
 
-function adjustCandlestickSeriesDimensions(): void {
+function adjustCandlestickSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
   adjustBarSeriesDimensionsCore(
     series,
@@ -505,7 +511,7 @@ function adjustCandlestickSeriesDimensions(): void {
   );
 }
 
-function adjustBubbleSeriesDimensions(): void {
+function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
 
   if (!series.length) {
@@ -641,7 +647,7 @@ export let SeriesFamily = class SeriesFamily {
     const { type } = this;
     this.series = _map(
       series,
-      (singleSeries) => (singleSeries.type === type ? singleSeries : null),
+      (singleSeries): ThemeValue => (singleSeries.type === type ? singleSeries : null),
     );
   }
 };

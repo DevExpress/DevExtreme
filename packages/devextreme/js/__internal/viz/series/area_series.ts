@@ -265,8 +265,6 @@ chart.splinearea = _extend({}, areaSeries, {
   _getNearestPoints: lineSeriesChart.spline._getNearestPoints,
   // @ts-expect-error
   _getBezierPoints: lineSeriesChart.spline._getBezierPoints,
-  // @ts-expect-error
-  obtainCubicBezierTCoef: lineSeriesChart.spline.obtainCubicBezierTCoef,
 });
 
 export {

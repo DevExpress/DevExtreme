@@ -82,11 +82,9 @@ export default _extend({}, symbolPoint, {
     const labelsInside = this._options.label.position === 'inside';
 
     if (!this._options.rotated) {
-      // @ts-expect-error
-      position = (markerType === 'top') ^ labelsInside ? 'top' : 'bottom';
+      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'top' : 'bottom';
     } else {
-      // @ts-expect-error
-      position = (markerType === 'top') ^ labelsInside ? 'right' : 'left';
+      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'right' : 'left';
     }
 
     return position;
