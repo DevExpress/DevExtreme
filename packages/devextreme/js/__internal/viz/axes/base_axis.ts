@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -757,7 +756,7 @@ export let Axis = class Axis {
 
   getAxisSharpDirection(): number {
     const position = this.getResolvedBoundaryPosition();
-    return this.hasNonBoundaryPosition() || position !== BOTTOM && position !== RIGHT ? 1 : -1;
+    return this.hasNonBoundaryPosition() || (position !== BOTTOM && position !== RIGHT) ? 1 : -1;
   }
 
   getSharpDirectionByCoords(coords: ThemeValue): number {
@@ -1591,7 +1590,7 @@ export let Axis = class Axis {
   adjustViewport(businessRange: RangeData): RangeInstance {
     const options = this._options;
     const isDiscrete = options.type === constants.discrete;
-    let categories = this._seriesData && this._seriesData.categories || [];
+    let categories = (this._seriesData && this._seriesData.categories) || [];
     const wholeRange = this.adjustRange(getVizRangeObject(options.wholeRange));
     const visualRange = this.getViewport() || {};
 
@@ -2509,7 +2508,7 @@ export let Axis = class Axis {
 
   _getConvertIntervalCoefficient(intervalInPx: number, screenDelta: number): number {
     const ratioOfCanvasRange = this._translator.ratioOfCanvasRange();
-    return ratioOfCanvasRange / (ratioOfCanvasRange * screenDelta / (intervalInPx + screenDelta));
+    return ratioOfCanvasRange / ((ratioOfCanvasRange * screenDelta) / (intervalInPx + screenDelta));
   }
 
   _calculateValueMargins(ticks?: ThemeValue[]): ValueMargins {

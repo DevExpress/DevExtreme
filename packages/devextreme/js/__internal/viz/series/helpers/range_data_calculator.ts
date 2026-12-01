@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -124,7 +123,7 @@ function isLineSeries(series): boolean {
 function getViewportReducer(series) {
   const rangeCalculator = getRangeCalculator(series.valueAxisType);
   const argumentAxis = series.getArgumentAxis();
-  const viewport = argumentAxis && series.getArgumentAxis().visualRange() || {};
+  const viewport = (argumentAxis && series.getArgumentAxis().visualRange()) || {};
   const calculatePointBetweenPoints = isLineSeries(series) ? calculateRangeBetweenPoints : noop;
 
   if (argumentAxis && argumentAxis.getMarginOptions().checkInterval) {

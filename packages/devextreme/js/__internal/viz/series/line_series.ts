@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-loop-func */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -234,8 +233,8 @@ const lineMethods = {
     const { rotated } = this.getOptions();
     const { inverted } = axis.getOptions();
 
-    return axis.isArgumentAxis && (!rotated && !inverted || rotated && inverted)
-            || !axis.isArgumentAxis && (rotated && !inverted || !rotated && inverted)
+    return (axis.isArgumentAxis && ((!rotated && !inverted) || (rotated && inverted)))
+            || (!axis.isArgumentAxis && ((rotated && !inverted) || (!rotated && inverted)))
       ? coord >= min && coord <= max : coord >= max && coord <= min;
   },
 };
@@ -308,7 +307,7 @@ chart.stepline = extend({}, lineSeries, {
   getSeriesPairCoord(coord, isArgument) {
     let oppositeCoord;
     const { rotated } = this._options;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
@@ -406,7 +405,7 @@ chart.spline = extend({}, lineSeries, {
               return;
             }
             xc = xCur;
-            yc = -1 * (a * xc + c) / b;
+            yc = (-1 * (a * xc + c)) / b;
             shift = yc - yCur;
             y1 -= shift;
             y2 -= shift;
@@ -417,7 +416,7 @@ chart.spline = extend({}, lineSeries, {
               return;
             }
             yc = yCur;
-            xc = -1 * (b * yc + c) / a;
+            xc = (-1 * (b * yc + c)) / a;
             shift = xc - xCur;
             x1 -= shift;
             x2 -= shift;
@@ -461,7 +460,8 @@ chart.spline = extend({}, lineSeries, {
   getSeriesPairCoord(coord, isArgument) {
     const that = this;
     let oppositeCoord: number | null = null;
-    const isOpposite = !isArgument && !this._options.rotated || isArgument && this._options.rotated;
+    const isOpposite = (!isArgument && !this._options.rotated)
+      || (isArgument && this._options.rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const bezierCoordName = !isOpposite ? 'x' : 'y';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
@@ -642,10 +642,10 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
         const y = k1 * x + b1;
         if (isInsideInterval(prevPoint, point, { x, y })) {
           const quarter = abs(trunc((360 + coordParam) / 90) % 4);
-          if (quarter === 0 && x >= centerPoint.x && y <= centerPoint.y
-                            || quarter === 1 && x <= centerPoint.x && y <= centerPoint.y
-                            || quarter === 2 && x <= centerPoint.x && y >= centerPoint.y
-                            || quarter === 3 && x >= centerPoint.x && y >= centerPoint.y) {
+          if ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
+                            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
+                            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
+                            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y)) {
             coords = { x, y };
           }
         }
@@ -697,8 +697,8 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
       } else if (points[i][paramName] === param) {
         // @ts-expect-error
         neighborPoints.push(points[i]);
-      } else if (points[i][paramName] > param && points[i - 1][paramName] < param
-                || points[i - 1][paramName] > param && points[i][paramName] < param) {
+      } else if ((points[i][paramName] > param && points[i - 1][paramName] < param)
+                || (points[i - 1][paramName] > param && points[i][paramName] < param)) {
         // @ts-expect-error
         neighborPoints.push(points[i - 1]);
         // @ts-expect-error

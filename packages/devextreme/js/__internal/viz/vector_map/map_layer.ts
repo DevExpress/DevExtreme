@@ -1,5 +1,4 @@
 /* eslint-disable new-cap */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
@@ -651,7 +650,7 @@ strategiesByElementType[TYPE_MARKER] = {
       const deltaValue = (maxValue - minValue) || 1;
       const deltaSize = maxSize - minSize;
       for (i = 0; i < ii; i += 1) {
-        handles[i]._settings.size = minSize + deltaSize * (values[i] - minValue) / deltaValue;
+        handles[i]._settings.size = minSize + (deltaSize * (values[i] - minValue)) / deltaValue;
       }
     },
 
@@ -688,7 +687,7 @@ strategiesByElementType[TYPE_MARKER] = {
 
       values.forEach((item, i) => {
         start = end;
-        end += zeroSum ? sum : (item || 0) / sum * 360;
+        end += zeroSum ? sum : ((item || 0) / sum) * 360;
         renderer.arc(0, 0, 0, r, start, end).attr({ 'stroke-linejoin': 'round', fill: colors[i] }).data(dataKey, data).append(pie);
       });
       figure.border.attr({ r });
