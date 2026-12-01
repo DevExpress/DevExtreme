@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { describeManualTest, testScreenshot } from '../../../utils/visual-tests/playwright/manual-test';
 
 describeManualTest('DataGrid', 'Filtering', { width: 900, height: 600 }, () => {
   test('Filtering', async ({ page }) => {
     const filterRow = page.locator('.dx-datagrid-filter-row');
-    const filterMenuItem = (index: number) => filterRow
+    const filterMenuItem = (index: number): Locator => filterRow
       .locator('.dx-menu-horizontal')
       .nth(index)
       .locator('.dx-menu-item')

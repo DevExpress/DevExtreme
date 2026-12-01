@@ -2,14 +2,47 @@ import { readFileSync, existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { THEME } from './helpers/theme-utils';
 
-export const FRAMEWORKS = {
+interface TestMask {
+  product: RegExp;
+  demo: RegExp;
+  framework: RegExp;
+}
+
+interface ExplicitTests {
+  masks: TestMask[];
+}
+
+interface ChangedFile {
+  filename: string;
+}
+
+interface Settings {
+  concurrency: number | undefined;
+  targetFramework: string | undefined;
+  total: number | undefined;
+  current: number | undefined;
+  verbose: boolean | undefined;
+  demoExpr: RegExp | undefined;
+  demoFilesExpr: RegExp | undefined;
+  commonEtalonsExpr: RegExp | undefined;
+  manualEtalonsExpr: RegExp | undefined;
+  explicitTests: ExplicitTests | undefined;
+  explicitTestArgs: string[] | undefined;
+  ignoreChangesPathPatterns: RegExp[] | undefined;
+}
+
+type SkippedTest = string | { demo: string; themes: string[] };
+
+type SkippedTests = Record<string, Record<string, SkippedTest[]>>;
+
+export const FRAMEWORKS: Record<string, string> = {
   jquery: 'jQuery',
   react: 'React',
   vue: 'Vue',
   angular: 'Angular',
 };
 
-export const settings = {
+export const settings: Settings = {
   concurrency: undefined,
   targetFramework: undefined,
   total: undefined,
@@ -24,15 +57,15 @@ export const settings = {
   ignoreChangesPathPatterns: undefined,
 };
 
-export function shouldRunTestExplicitlyInternal(framework, product, demo) {
+export function shouldRunTestExplicitlyInternal(framework: string, product: string, demo: string): boolean {
   return settings.explicitTests.masks.some((x) => x.framework.test(framework)
     && x.demo.test(demo)
     && x.product.test(product));
 }
 
-function patternGroupFromValues(product, demo, framework) {
-  const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
-  const wrap = (x) => RegExp(x ? escapeRegExp(x) : '.*', 'i');
+function patternGroupFromValues(product: string | undefined, demo: string | undefined, framework: string | undefined): TestMask {
+  const escapeRegExp = (string: string): string => string.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+  const wrap = (x: string | undefined): RegExp => RegExp(x ? escapeRegExp(x) : '.*', 'i');
   return {
     product: wrap(product),
     demo: wrap(demo),
@@ -40,18 +73,18 @@ function patternGroupFromValues(product, demo, framework) {
   };
 }
 
-export const injectStyle = (style) => `
+export const injectStyle = (style: string): string => `
   var style = document.createElement('style');
   style.innerHTML = \`${style}\`;
   document.getElementsByTagName('head')[0].appendChild(style);
 `;
 
-function getInterestProcessArgs() {
+function getInterestProcessArgs(): string[] {
   return settings.explicitTestArgs ?? process.argv.slice(2);
 }
 
-export function getExplicitTestsFromArgs() {
-  const result = { masks: [] };
+export function getExplicitTestsFromArgs(): ExplicitTests | undefined {
+  const result: ExplicitTests = { masks: [] };
   getInterestProcessArgs().forEach((argument) => {
     const parts = argument.split('-');
     // @ts-expect-error types error
@@ -60,7 +93,7 @@ export function getExplicitTestsFromArgs() {
   return result.masks.length ? result : undefined;
 }
 
-export function getChangedFiles() {
+export function getChangedFiles(): ChangedFile[] | false | '' {
   const changedFilesPath = process.env.CHANGEDFILEINFOSPATH;
   return changedFilesPath
     && existsSync(changedFilesPath)
@@ -68,7 +101,11 @@ export function getChangedFiles() {
     && JSON.parse(readFileSync(changedFilesPath));
 }
 
-export function globalReadFrom(basePath, relativePath, mapCallback) {
+export function globalReadFrom<T = string>(
+  basePath: string,
+  relativePath: string,
+  mapCallback: ((content: string) => T) | null,
+): string | T | null {
   const absolute = join(basePath, relativePath);
   if (existsSync(absolute)) {
     const result = readFileSync(absolute, 'utf8');
@@ -77,7 +114,7 @@ export function globalReadFrom(basePath, relativePath, mapCallback) {
   return null;
 }
 
-export function applyTheme(html, theme) {
+export function applyTheme(html: string, theme: string): string {
   if (!theme || theme === THEME.generic) {
     return html;
   }
@@ -87,7 +124,7 @@ export function applyTheme(html, theme) {
     .replace(/dx\.[^"]+\.css/g, `dx.${theme}.css`);
 }
 
-export function changeTheme(dirName, demoPath, theme) {
+export function changeTheme(dirName: string, demoPath: string, theme: string): void {
   if (!theme || theme === THEME.generic) {
     return;
   }
@@ -101,7 +138,7 @@ export function changeTheme(dirName, demoPath, theme) {
   }
 }
 
-function getExplicitTestsInternal() {
+function getExplicitTestsInternal(): ExplicitTests | undefined {
   const changedFiles = getChangedFiles();
 
   if (!changedFiles) { return getExplicitTestsFromArgs(); }
@@ -109,7 +146,7 @@ function getExplicitTestsInternal() {
     console.log('Running all tests. Changed files are not iterable: ', JSON.stringify(changedFiles));
   }
 
-  const result = { masks: [], traceTree: undefined };
+  const result: ExplicitTests = { masks: [] };
 
   for (const changedFile of changedFiles) {
     const fileName = changedFile.filename;
@@ -140,7 +177,7 @@ function getExplicitTestsInternal() {
 
   return result;
 }
-function getExplicitTests() {
+function getExplicitTests(): ExplicitTests | undefined {
   const result = getExplicitTestsInternal();
   if (result) {
     // @ts-expect-error types error
@@ -162,13 +199,13 @@ function getExplicitTests() {
   return result;
 }
 
-export function shouldRunFramework(currentFramework) {
+export function shouldRunFramework(currentFramework: string): boolean {
   return !currentFramework
     || !settings.targetFramework
     || currentFramework.toLowerCase() === settings.targetFramework.toLowerCase();
 }
 
-export function shouldRunTestAtIndex(testIndex) {
+export function shouldRunTestAtIndex(testIndex: number): boolean {
   if (!settings.total) {
     return true;
   }
@@ -179,7 +216,7 @@ export function shouldRunTestAtIndex(testIndex) {
   return part === currentPart;
 }
 
-export function shouldSkipDemo(framework, component, demoName, skippedTests) {
+export function shouldSkipDemo(framework: string, component: string, demoName: string, skippedTests: SkippedTests): boolean {
   const frameworkTests = skippedTests[framework];
   if (!frameworkTests) {
     return false;
@@ -193,7 +230,7 @@ export function shouldSkipDemo(framework, component, demoName, skippedTests) {
   for (const test of componentTests) {
     if (typeof test === 'string' && test === demoName) {
       return true;
-    } if (test.demo === demoName
+    } if (typeof test !== 'string' && test.demo === demoName
       && test.themes.includes(process.env.THEME || THEME.generic)) {
       return true;
     }
@@ -202,7 +239,7 @@ export function shouldSkipDemo(framework, component, demoName, skippedTests) {
   return false;
 }
 
-export function shouldRunTestExplicitly(demoUrl) {
+export function shouldRunTestExplicitly(demoUrl: string): boolean {
   if (!settings.explicitTests) { return false; }
 
   const parts = demoUrl.split('/').filter((x) => x?.length);
@@ -214,11 +251,11 @@ export function shouldRunTestExplicitly(demoUrl) {
   );
 }
 
-export function getPortByIndex(testIndex) {
+export function getPortByIndex(testIndex: number): number {
   return testIndex % (settings.concurrency || 4);
 }
 
-export function updateConfig(customSettings?) {
+export function updateConfig(customSettings?: Partial<Settings>): void {
   settings.verbose = true;
   settings.demoExpr = /Demos\/(?<product>\w+)\/(?<demo>\w+)\/(?<framework>angular|jquery|react|vue)\/.*/i;
   settings.demoFilesExpr = /Demos\/(?<product>\w+)\/(?<demo>\w+)\/(?<data>.*)/i;

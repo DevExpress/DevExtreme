@@ -44,7 +44,7 @@ import { treeListTasksTaskEmployeesHandler } from './handlers/treeListTasks/task
 // the allowed methods/headers, otherwise the (mocked) request is blocked.
 // The Diagram demo sends its request with withCredentials, and a credentialed
 // response may not answer with a wildcard origin — echo the request origin back.
-export const getCrossOriginHeaders = (req: { headers?: Record<string, string> }) => {
+export const getCrossOriginHeaders = (req: { headers?: Record<string, string> }): Record<string, string> => {
   const origin = req.headers?.origin;
   const requestedHeaders = req.headers?.['access-control-request-headers'];
 

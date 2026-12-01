@@ -456,6 +456,21 @@ export default [
   },
 
   {
+    files: [
+      'playwright*.config.ts',
+      'testing/*.spec.ts',
+      'testing/widgets/**/*.spec.ts',
+      'testing/apiMocks/**/*.ts',
+      'utils/axe-reporter/**/*.ts',
+      'utils/visual-tests/matrix-test-core.ts',
+      'utils/visual-tests/playwright/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
+    },
+  },
+
+  {
     files: ['testing/**/*.{js,ts}'],
     languageOptions: {
       globals: {
