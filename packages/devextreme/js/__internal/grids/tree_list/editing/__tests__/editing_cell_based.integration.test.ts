@@ -49,18 +49,15 @@ describe('TreeList cell-based editing', () => {
     expect(instance.option('editing.editColumnName')).toBeUndefined();
   });
 
-  it.each([
-    { nextRow: 'editable', allowUpdating: true, editRowKey: 1 },
-    {
-      nextRow: 'read-only',
-      allowUpdating: (e: { row?: { isNewRow?: boolean } }): boolean => !!e.row?.isNewRow,
-      editRowKey: undefined,
-    },
-  ])('should focus the $nextRow next row\'s first cell when Tab saves a new row that moves (T1338844)', async ({ allowUpdating, editRowKey }) => {
+  it('should focus the read-only next row\'s first cell when Tab saves a new row that moves (T1338844)', async () => {
     const { instance } = await createTreeList({
       dataSource: DATA.map((item) => ({ ...item })),
       columns: ['name', 'note'],
-      editing: { mode: 'cell', allowAdding: true, allowUpdating },
+      editing: {
+        mode: 'cell',
+        allowAdding: true,
+        allowUpdating: (e): boolean => !!e.row?.isNewRow,
+      },
     });
 
     await instance.addRow();
@@ -74,7 +71,7 @@ describe('TreeList cell-based editing', () => {
     jest.runAllTimers();
 
     expect(instance.getKeyByRowIndex(0)).toBe(1);
-    expect(instance.option('editing.editRowKey')).toBe(editRowKey);
+    expect(instance.option('editing.editRowKey')).toBeUndefined();
     expect(instance.getCellElement(0, 'name')?.contains(document.activeElement)).toBe(true);
   });
 
@@ -100,5 +97,24 @@ describe('TreeList cell-based editing', () => {
     expect(instance.getRowIndexByKey(11)).toBe(3);
     expect(getKeyboardNavigationController(instance)._focusedCellPosition)
       .toEqual({ rowIndex: 1, columnIndex: 0 });
+  });
+
+  it('should save a row when the root key can\'t be serialized to JSON (T1338844)', async () => {
+    const { instance } = await createTreeList({
+      dataSource: [
+        { id: 1, parentId: BigInt(0), name: 'A' },
+        { id: 2, parentId: BigInt(0), name: 'B' },
+      ],
+      rootValue: BigInt(0),
+      columns: ['name'],
+      editing: { mode: 'batch', allowUpdating: true, startEditAction: 'dblClick' },
+    });
+
+    instance.cellValue(0, 'name', 'Changed item');
+    instance.saveEditData().catch(() => {});
+    await flushAsync();
+
+    expect(instance.hasEditData()).toBe(false);
+    expect(instance.cellValue(0, 'name')).toBe('Changed item');
   });
 });

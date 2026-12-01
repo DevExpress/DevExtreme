@@ -19,26 +19,45 @@ import type { EditingController } from '../editing';
 import { isCellModified } from '../editing_utils';
 import type { EditingDataChange, EditingDataControllerExtension } from '../types';
 
-// Keys JSON can't serialize (e.g. BigInt) can't be matched, so every row keeps its index
-const serializeKeys = <T>(values: T[], serialize: (value: T) => string): string[] | undefined => {
+// Rows whose keys JSON can't serialize (e.g. BigInt) or repeat can't be told apart
+const getDistinctRowKeys = (items: ProcessedItem[]): string[] | undefined => {
   try {
-    return values.map(serialize);
+    const rowKeys = items.map(getRowKey);
+
+    return new Set(rowKeys).size === rowKeys.length ? rowKeys : undefined;
   } catch {
     return undefined;
   }
 };
 
+const serializeKey = (key: RowKey): string | undefined => {
+  try {
+    return JSON.stringify(key);
+  } catch {
+    return undefined;
+  }
+};
+
+// A key JSON can't serialize matches no saved key
+const createIsSavedKey = (savedRowKeys: RowKey[]): (key: RowKey) => boolean => {
+  const savedKeys = new Set(savedRowKeys.map(serializeKey));
+
+  savedKeys.delete(undefined);
+
+  return (key: RowKey): boolean => savedKeys.has(serializeKey(key));
+};
+
 // Rows inserted or removed only shift the others, so just rows on both sides are reference points
 const countKeptRowsBeforeAffectedRows = (
   rowKeys: string[],
-  isAffected: boolean[],
   rowKeysOnOtherSide: Set<string>,
+  affectedRowKeys: Set<string>,
 ): Map<string, number> => {
   const counts = new Map<string, number>();
   let keptRowCount = 0;
 
-  rowKeys.forEach((rowKey, index) => {
-    if (isAffected[index]) {
+  rowKeys.forEach((rowKey) => {
+    if (affectedRowKeys.has(rowKey)) {
       counts.set(rowKey, keptRowCount);
     } else if (rowKeysOnOtherSide.has(rowKey)) {
       keptRowCount += 1;
@@ -46,6 +65,54 @@ const countKeptRowsBeforeAffectedRows = (
   });
 
   return counts;
+};
+
+// Saved rows that trade places pass no kept row, so their order among the saved rows
+// that stay between the same kept rows counts too
+const orderAffectedRowsBetweenKeptRows = (
+  rowKeys: string[],
+  keptRowCounts: Map<string, number>,
+  keptRowCountsOnOtherSide: Map<string, number>,
+): Map<string, number> => {
+  const orders = new Map<string, number>();
+  const rowCountsBetweenKeptRows = new Map<number, number>();
+
+  rowKeys.forEach((rowKey) => {
+    const keptRowCount = keptRowCounts.get(rowKey);
+
+    if (keptRowCount !== undefined && keptRowCount === keptRowCountsOnOtherSide.get(rowKey)) {
+      const order = rowCountsBetweenKeptRows.get(keptRowCount) ?? 0;
+
+      orders.set(rowKey, order);
+      rowCountsBetweenKeptRows.set(keptRowCount, order + 1);
+    }
+  });
+
+  return orders;
+};
+
+const findMovedRowKeys = (
+  oldRowKeys: string[],
+  newRowKeys: string[],
+  affectedRowKeys: Set<string>,
+): Set<string> => {
+  const oldCounts = countKeptRowsBeforeAffectedRows(
+    oldRowKeys,
+    new Set(newRowKeys),
+    affectedRowKeys,
+  );
+  const newCounts = countKeptRowsBeforeAffectedRows(
+    newRowKeys,
+    new Set(oldRowKeys),
+    affectedRowKeys,
+  );
+  const oldOrders = orderAffectedRowsBetweenKeptRows(oldRowKeys, oldCounts, newCounts);
+  const newOrders = orderAffectedRowsBetweenKeptRows(newRowKeys, newCounts, oldCounts);
+
+  return new Set(newRowKeys.filter((rowKey) => newCounts.has(rowKey) && (
+    newCounts.get(rowKey) !== oldCounts.get(rowKey)
+    || newOrders.get(rowKey) !== oldOrders.get(rowKey)
+  )));
 };
 
 export const editingDataControllerExtender = <TBase extends ModuleType<DataController>>(
@@ -157,47 +224,29 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
     }
   }
 
-  // A row that moved past rows the save didn't affect keeps its index:
+  // A row the save moved keeps its index:
   // following a moved record is focusedRowEnabled's navigation
   private indexRowsByKeyAfterSave(
     oldItems: ProcessedItem[],
     savedRowKeys: RowKey[],
   ): RowIndexByKey | undefined {
-    const oldRowKeys = serializeKeys(oldItems, getRowKey);
-    const newRowKeys = serializeKeys(this._items, getRowKey);
-    const savedKeys = serializeKeys(savedRowKeys, (key) => JSON.stringify(key));
+    const oldRowKeys = getDistinctRowKeys(oldItems);
+    const newRowKeys = getDistinctRowKeys(this._items);
 
-    if (!oldRowKeys || !newRowKeys || !savedKeys) {
+    if (!oldRowKeys || !newRowKeys) {
       return undefined;
     }
 
-    const oldRowKeySet = new Set(oldRowKeys);
-    const newRowKeySet = new Set(newRowKeys);
-
-    // Rows that share a key can't be told apart, so every row keeps its index
-    if (oldRowKeySet.size < oldRowKeys.length || newRowKeySet.size < newRowKeys.length) {
-      return undefined;
-    }
-
-    const savedKeySet = new Set(savedKeys);
-    const isSavedKey = (key: RowKey): boolean => savedKeySet.has(JSON.stringify(key));
-    const isAffected = (item: ProcessedItem): boolean => this.isRowAffectedBySave(item, isSavedKey);
-    const oldCounts = countKeptRowsBeforeAffectedRows(
-      oldRowKeys,
-      oldItems.map(isAffected),
-      newRowKeySet,
-    );
-    const newCounts = countKeptRowsBeforeAffectedRows(
-      newRowKeys,
-      this._items.map(isAffected),
-      oldRowKeySet,
-    );
+    const isSavedKey = createIsSavedKey(savedRowKeys);
+    const affectedRowKeys = new Set([
+      ...oldRowKeys.filter((_, index) => this.isRowAffectedBySave(oldItems[index], isSavedKey)),
+      ...newRowKeys.filter((_, index) => this.isRowAffectedBySave(this._items[index], isSavedKey)),
+    ]);
+    const movedRowKeys = findMovedRowKeys(oldRowKeys, newRowKeys, affectedRowKeys);
     const indexByKey: RowIndexByKey = {};
 
     newRowKeys.forEach((rowKey, index) => {
-      const hasMoved = newCounts.has(rowKey) && newCounts.get(rowKey) !== oldCounts.get(rowKey);
-
-      if (!hasMoved) {
+      if (!movedRowKeys.has(rowKey)) {
         indexByKey[rowKey] = index;
       }
     });
