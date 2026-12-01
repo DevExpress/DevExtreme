@@ -40,6 +40,7 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Animation, AnimationOptions } from '@ts/viz/core/renderers/animation';
 import { AnimationController } from '@ts/viz/core/renderers/animation';
 import type { BBox } from '@ts/viz/core/types';
+import type { ArcParams } from '@ts/viz/core/utils';
 import {
   getNextDefsSvgId,
   normalizeArcParams,
@@ -334,7 +335,7 @@ export function processHatchingAttrs(element: HatchingTarget, attrs: SvgAttribut
 // Build path segments
 //
 
-const buildArcPath = function (
+const buildArcPath: (...args: ArcParams) => string = function (
   x: number,
   y: number,
   innerR: number,
@@ -343,7 +344,7 @@ const buildArcPath = function (
   startAngleSin: number,
   endAngleCos: number,
   endAngleSin: number,
-  isCircle: boolean,
+  isCircle: boolean | undefined,
   longFlag: string,
 ): string {
   return [
@@ -798,10 +799,8 @@ function parseHTML(text: string): TextItem[] {
   const items: TextItem[] = [];
   const div = domAdapter.createElement('div');
   div.innerHTML = text.replace(/\r/g, '').replace(/\n/g, '<br/>').replace(/style=/g, 'data-style=');
-  div.querySelectorAll('[data-style]').forEach((element) => {
-    // @ts-expect-error querySelectorAll types the matches as Element, which has no style; a string
-    // sets the inline style text
-    element.style = element.getAttribute('data-style');
+  div.querySelectorAll<Element & ElementCSSInlineStyle>('[data-style]').forEach((element) => {
+    element.style = element.getAttribute('data-style') ?? '';
     element.removeAttribute('data-style');
   });
   orderHtmlTree(items, 0, div, {}, '');
@@ -1054,11 +1053,11 @@ function setMaxHeight(
   lines: TextLine[],
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
-  maxHeight: number,
+  maxHeight: number | undefined,
   lineHeight: number,
 ): TextLine[] {
   const { textOverflow } = options;
-  if (!isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
+  if (maxHeight === undefined || !isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
     return lines;
   }
   const result = lines.reduce<[TextLine[], number]>(
@@ -1334,8 +1333,7 @@ function baseAnimate<T extends SvgElementInstance>(
         animationParams[key] = value;
       } else {
         animationParams[key] = {
-          // @ts-expect-error a missing attribute animates from parseFloat(0), that is 0
-          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || 0),
+          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || '0'),
           to: value,
         };
       }
@@ -1860,7 +1858,6 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
         delete attrs.endAngle;
         attrs.d = buildArcPath.apply(
           null,
-          // @ts-expect-error normalizeArcParams also returns noArc, buildArcPath does not take it
           normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
@@ -2114,8 +2111,6 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
         lines,
         ellipsisMaxWidth,
         options,
-        // @ts-expect-error setMaxHeight() keeps every line for a non-finite maxHeight, undefined
-        // included
         maxHeight,
         parseFloat(this._getLineHeight()),
       );
