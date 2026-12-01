@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable default-case */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -129,6 +128,8 @@ function getSpecialFormatOptions(options: ThemeValue, specialFormat: string): Th
           getNumberFormatLocale(options.format),
         ),
       };
+      break;
+    default:
       break;
   }
   return result;

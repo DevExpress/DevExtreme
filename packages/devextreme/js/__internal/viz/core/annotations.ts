@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -257,11 +256,12 @@ function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationI
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: AnnotationConfig[],
-  commonAnnotationSettings: BaseWidgetAnnotationConfig = {},
+  commonAnnotationSettings: BaseWidgetAnnotationConfig | undefined,
   customizeAnnotation: ((annotation: AnnotationConfig) => AnnotationConfig) | undefined,
   pullOptions: AnnotationsHost['_pullOptions'],
 ): Annotation[] {
-  const commonImageOptions = getImageObject(commonAnnotationSettings.image);
+  const commonSettings = commonAnnotationSettings ?? {};
+  const commonImageOptions = getImageObject(commonSettings.image);
   return items.reduce((arr: Annotation[], item) => {
     const currentImageOptions = getImageObject(item.image);
     const customizedItem: AnnotationConfig = isFunction(customizeAnnotation)
@@ -274,7 +274,7 @@ export let createAnnotations = function (
     const options = extend(
       true,
       {},
-      commonAnnotationSettings,
+      commonSettings,
       item,
       { image: commonImageOptions },
       { image: currentImageOptions },
