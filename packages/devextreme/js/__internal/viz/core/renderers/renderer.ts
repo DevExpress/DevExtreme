@@ -1735,39 +1735,21 @@ export let SvgElement = class SvgElement {
     return this;
   }
 
-  on(...args: ThemeValue[]): this;
-  on(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName, handler) tuple
-    eventsEngine.on.apply(eventsEngine, args);
+  on(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.on, eventsEngine, args);
     return this;
   }
 
-  off(...args: ThemeValue[]): this;
-  off(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName?, handler?) tuple
-    eventsEngine.off.apply(eventsEngine, args);
+  off(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.off, eventsEngine, args);
     return this;
   }
 
-  trigger(...args: ThemeValue[]): this;
-  trigger(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element, event,
-    // extraParameters?) tuple
-    eventsEngine.trigger.apply(eventsEngine, args);
+  trigger(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.trigger, eventsEngine, args);
     return this;
   }
 };
