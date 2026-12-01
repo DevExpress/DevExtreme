@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable new-cap */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -497,11 +496,11 @@ export let ControlBar = class ControlBar {
   }
 
   _processStart(command: string, arg: TrackerArg): void {
-    let commandType: CommandType | undefined;
+    let CommandClass: CommandType | undefined;
     if (this._isActive) {
-      commandType = COMMAND_TO_TYPE_MAP[command];
-      this._command = commandType && commandType.flags & this._flags
-        ? new commandType(this, command, arg)
+      CommandClass = COMMAND_TO_TYPE_MAP[command];
+      this._command = CommandClass && CommandClass.flags & this._flags
+        ? new CommandClass(this, command, arg)
         : null;
     }
   }
