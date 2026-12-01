@@ -6,16 +6,47 @@ import type {
   GeneratedItem,
   ItemProcessingOptions,
   ProcessedItem,
+  RowIndexByKey,
   UpdateChange,
 } from '@ts/grids/grid_core/data_controller/types';
+import { getRowKey } from '@ts/grids/grid_core/data_controller/utils/row_changes';
 import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
-import type { ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
+import type { ModuleType, OptionChanged, RowKey } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
 
 import { EDITING_EDITROWKEY_OPTION_NAME } from '../const';
 import type { EditingController } from '../editing';
 import { isCellModified } from '../editing_utils';
-import type { EditingDataControllerExtension } from '../types';
+import type { EditingDataChange, EditingDataControllerExtension } from '../types';
+
+// Keys JSON can't serialize (e.g. BigInt) can't be matched, so every row keeps its index
+const serializeKeys = <T>(values: T[], serialize: (value: T) => string): string[] | undefined => {
+  try {
+    return values.map(serialize);
+  } catch {
+    return undefined;
+  }
+};
+
+// Rows inserted or removed only shift the others, so just rows on both sides are reference points
+const countKeptRowsBeforeAffectedRows = (
+  rowKeys: string[],
+  isAffected: boolean[],
+  rowKeysOnOtherSide: Set<string>,
+): Map<string, number> => {
+  const counts = new Map<string, number>();
+  let keptRowCount = 0;
+
+  rowKeys.forEach((rowKey, index) => {
+    if (isAffected[index]) {
+      counts.set(rowKey, keptRowCount);
+    } else if (rowKeysOnOtherSide.has(rowKey)) {
+      keptRowCount += 1;
+    }
+  });
+
+  return counts;
+};
 
 export const editingDataControllerExtender = <TBase extends ModuleType<DataController>>(
   Base: TBase,
@@ -23,6 +54,8 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
   DataController & EditingDataControllerExtension
 > => class EditingDataControllerExtender extends Base {
   public _editingController!: EditingController;
+
+  private mergedSavedRowKeys?: RowKey[];
 
   public init(): void {
     this._editingController = this.getController('editing');
@@ -76,6 +109,110 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
   protected applyChangesOnly(change: DataChange): void {
     this._updateEditRow(change.items);
     super.applyChangesOnly(change);
+  }
+
+  public updateItems(
+    change: EditingDataChange = { changeType: 'refresh' },
+    isDataChanged?: boolean,
+  ): void {
+    const savedRowKeys = this._editingController.getRefreshingSavedRowKeys()
+      ?? this.mergedSavedRowKeys;
+
+    if (savedRowKeys) {
+      change.savedRowKeys ??= savedRowKeys;
+    }
+
+    super.updateItems(change, isDataChanged);
+  }
+
+  protected _endUpdateCore(): void {
+    const savedRowKeys = this.changes.flatMap(
+      (change: EditingDataChange) => change.savedRowKeys ?? [],
+    );
+
+    this.mergedSavedRowKeys = savedRowKeys.length ? savedRowKeys : undefined;
+
+    try {
+      super._endUpdateCore();
+    } finally {
+      this.mergedSavedRowKeys = undefined;
+    }
+  }
+
+  protected applyChangeFull(change: EditingDataChange): void {
+    const oldItems = this._items;
+
+    super.applyChangeFull(change);
+
+    if (change.savedRowKeys && oldItems.length) {
+      this.correctRowIndicesAfterSave(oldItems, change.savedRowKeys);
+    }
+  }
+
+  private correctRowIndicesAfterSave(oldItems: ProcessedItem[], savedRowKeys: RowKey[]): void {
+    const newIndexByKey = this.indexRowsByKeyAfterSave(oldItems, savedRowKeys);
+
+    if (newIndexByKey) {
+      this.fireRowIndicesChanged(oldItems, newIndexByKey);
+    }
+  }
+
+  // A row that moved past rows the save didn't affect keeps its index:
+  // following a moved record is focusedRowEnabled's navigation
+  private indexRowsByKeyAfterSave(
+    oldItems: ProcessedItem[],
+    savedRowKeys: RowKey[],
+  ): RowIndexByKey | undefined {
+    const oldRowKeys = serializeKeys(oldItems, getRowKey);
+    const newRowKeys = serializeKeys(this._items, getRowKey);
+    const savedKeys = serializeKeys(savedRowKeys, (key) => JSON.stringify(key));
+
+    if (!oldRowKeys || !newRowKeys || !savedKeys) {
+      return undefined;
+    }
+
+    const oldRowKeySet = new Set(oldRowKeys);
+    const newRowKeySet = new Set(newRowKeys);
+
+    // Rows that share a key can't be told apart, so every row keeps its index
+    if (oldRowKeySet.size < oldRowKeys.length || newRowKeySet.size < newRowKeys.length) {
+      return undefined;
+    }
+
+    const savedKeySet = new Set(savedKeys);
+    const isSavedKey = (key: RowKey): boolean => savedKeySet.has(JSON.stringify(key));
+    const isAffected = (item: ProcessedItem): boolean => this.isRowAffectedBySave(item, isSavedKey);
+    const oldCounts = countKeptRowsBeforeAffectedRows(
+      oldRowKeys,
+      oldItems.map(isAffected),
+      newRowKeySet,
+    );
+    const newCounts = countKeptRowsBeforeAffectedRows(
+      newRowKeys,
+      this._items.map(isAffected),
+      oldRowKeySet,
+    );
+    const indexByKey: RowIndexByKey = {};
+
+    newRowKeys.forEach((rowKey, index) => {
+      const hasMoved = newCounts.has(rowKey) && newCounts.get(rowKey) !== oldCounts.get(rowKey);
+
+      if (!hasMoved) {
+        indexByKey[rowKey] = index;
+      }
+    });
+
+    return indexByKey;
+  }
+
+  /**
+   * @extended: TreeList's editing
+   */
+  public isRowAffectedBySave(
+    item: ProcessedItem,
+    isSavedKey: (key: RowKey) => boolean,
+  ): boolean {
+    return isSavedKey(item.key);
   }
 
   protected _processItems(items: RawItemData[], change: DataChange): ProcessedItem[] {

@@ -1,9 +1,12 @@
 import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
+import { CustomStore } from '@js/common/data';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import { Deferred } from '@js/core/utils/deferred';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { DataGridInstance } from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
 import {
   afterTest,
@@ -1450,6 +1453,506 @@ describe('Keyboard Navigation', () => {
 
       expect(document.activeElement).toBe(cell);
       expect(cell.classList.contains('dx-cell-focus-disabled')).toBe(false);
+    });
+  });
+
+  describe('focused row after a save that moves rows (T1338844)', () => {
+    type Item = typeof DATA_SOURCE[number];
+
+    const resolveLater = <T>(value: T): Promise<T> => {
+      const deferred = Deferred<T>();
+      // eslint-disable-next-line no-restricted-globals -- emulates an async store
+      setTimeout(() => { deferred.resolve(value); });
+      return deferred.promise();
+    };
+
+    const createAsyncStore = (): CustomStore<Item, number> => {
+      const items = DATA_SOURCE.slice(0, 3);
+
+      return new CustomStore<Item, number>({
+        key: 'id',
+        load: (): Promise<Item[]> => resolveLater(items.slice()),
+        insert: (values): Promise<Item> => {
+          const item = { ...values, id: items.length + 1 };
+          items.push(item);
+          return resolveLater(item);
+        },
+      });
+    };
+
+    const isFocusInsideCell = (
+      instance: DataGridInstance,
+      rowIndex: number,
+      columnIndex: number,
+    ): boolean => {
+      const cell = instance.getCellElement(rowIndex, columnIndex);
+
+      return !!cell?.contains(document.activeElement);
+    };
+
+    const pressTabOnNewRowLastCell = async (
+      options: DataGridProperties,
+    ): Promise<DataGridInstance> => {
+      const { instance } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3),
+        columns: ['id', 'name'],
+        ...options,
+        editing: {
+          mode: 'cell',
+          allowAdding: true,
+          allowUpdating: true,
+          newRowPosition: 'first',
+          ...options.editing,
+        },
+      });
+
+      await instance.addRow();
+      await flushAsync();
+      instance.editCell(0, 1);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'New item');
+
+      triggerKeyDown(instance, 'tab', instance.getCellElement(0, 1)?.querySelector('input'));
+      await flushAsync();
+      jest.runAllTimers();
+
+      return instance;
+    };
+
+    it.each<{ name: string; getOptions: () => DataGridProperties }>([
+      { name: 'a full repaint', getOptions: (): DataGridProperties => ({}) },
+      {
+        name: 'a changes-only repaint',
+        getOptions: (): DataGridProperties => ({ repaintChangesOnly: true }),
+      },
+      {
+        name: 'a changes-only repaint of a row that keeps its key',
+        getOptions: (): DataGridProperties => ({
+          repaintChangesOnly: true,
+          onInitNewRow: (e): void => { e.data.id = 10; },
+        }),
+      },
+      {
+        name: 'an async store',
+        getOptions: (): DataGridProperties => ({ dataSource: createAsyncStore() }),
+      },
+    ])('should edit and focus the next row\'s first cell when the new row moves after $name', async ({ getOptions }) => {
+      const instance = await pressTabOnNewRowLastCell(getOptions());
+
+      expect(instance.getCellElement(3, 1)?.textContent).toBe('New item');
+      expect(instance.option('editing.editRowKey')).toBe(1);
+      expect(instance.option('editing.editColumnName')).toBe('id');
+      expect(isFocusInsideCell(instance, 0, 0)).toBe(true);
+    });
+
+    it('should focus the next row\'s first cell when the new row moves and the next row is not editable', async () => {
+      const instance = await pressTabOnNewRowLastCell({
+        editing: { allowUpdating: (e): boolean => !!e.row?.isNewRow },
+      });
+
+      expect(instance.getCellElement(3, 1)?.textContent).toBe('New item');
+      expect(isFocusInsideCell(instance, 0, 0)).toBe(true);
+    });
+
+    it('should edit and focus the next row\'s first cell when the edited row moves on sorting', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+        editing: { mode: 'cell', allowUpdating: true },
+      });
+
+      instance.editCell(0, 1);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'Moved item');
+
+      triggerKeyDown(instance, 'tab', instance.getCellElement(0, 1)?.querySelector('input'));
+      await flushAsync();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(1);
+      expect(instance.option('editing.editRowKey')).toBe(2);
+      expect(isFocusInsideCell(instance, 0, 0)).toBe(true);
+    });
+
+    it.each(['full', 'reshape'] as const)('should keep the focused cell on its row when a batch save moves a row above it (refreshMode: %s)', async (refreshMode) => {
+      const { instance, component } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+        editing: { mode: 'batch', allowUpdating: true, refreshMode },
+      });
+
+      triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'Moved item');
+
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(1);
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: 1, columnIndex: 1 });
+    });
+
+    it.each<{
+      name: string;
+      options: DataGridProperties;
+      changeRows: (instance: DataGridInstance) => Promise<void>;
+    }>([
+      {
+        name: 'a removed row above it',
+        options: { columns: ['id', 'name'] },
+        changeRows: async (instance): Promise<void> => { await instance.deleteRow(0); },
+      },
+      {
+        name: 'a new row above it that moves away',
+        options: {
+          columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+          onInitNewRow: (e): void => { e.data = { id: 10, name: 'Item 9' }; },
+        },
+        changeRows: async (instance): Promise<void> => { await instance.addRow(); },
+      },
+      {
+        name: 'a removed row above it and a new row that gets a new key above it',
+        options: {
+          columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+          onInitNewRow: (e): void => { e.data = { name: 'Item 0' }; },
+        },
+        changeRows: async (instance): Promise<void> => {
+          await instance.addRow();
+          await instance.deleteRow(instance.getRowIndexByKey(1));
+        },
+      },
+    ])('should keep the focused cell on its saved row when the save only shifts that row ($name)', async ({ options, changeRows }) => {
+      const { instance, component } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        ...options,
+        editing: {
+          mode: 'batch',
+          allowAdding: true,
+          allowDeleting: true,
+          allowUpdating: true,
+          newRowPosition: 'first',
+          startEditAction: 'dblClick',
+        },
+      });
+
+      await changeRows(instance);
+      await flushAsync();
+      const focusedRowIndex = instance.getRowIndexByKey(2);
+      triggerPointerDown(component.getDataCell(focusedRowIndex, 1).getElement() as HTMLElement);
+      jest.runAllTimers();
+      instance.cellValue(focusedRowIndex, 1, 'Item 2 changed');
+
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.getRowIndexByKey(2)).toBe(focusedRowIndex - 1);
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: focusedRowIndex - 1, columnIndex: 1 });
+    });
+
+    it('should keep the focused cell\'s position when Enter saves a cell whose row moves', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+        editing: { mode: 'cell', allowUpdating: true },
+      });
+
+      instance.editCell(0, 1);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'Moved item');
+
+      triggerKeyDown(instance, 'enter', instance.getCellElement(0, 1)?.querySelector('input'));
+      await flushAsync();
+      jest.runAllTimers();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(1);
+      expect(isFocusInsideCell(instance, 0, 1)).toBe(true);
+    });
+
+    it.each([false, true])('should keep the focused cell\'s position when Enter saves a row-mode row that moves (repaintChangesOnly: %s)', async (repaintChangesOnly) => {
+      const { instance, component } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+        editing: { mode: 'row', allowUpdating: true },
+        repaintChangesOnly,
+      });
+
+      triggerPointerDown(component.getDataCell(0, 1).getElement() as HTMLElement);
+      instance.editRow(0);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'Moved item');
+
+      triggerKeyDown(instance, 'enter', instance.getCellElement(0, 1)?.querySelector('input'));
+      jest.runAllTimers();
+      await flushAsync();
+      jest.runAllTimers();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(1);
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: 0, columnIndex: 1 });
+    });
+
+    it('should keep the focused cell when onEditingStart cancels editing while another row is edited', async () => {
+      const { instance, component } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3),
+        columns: ['id', 'name'],
+        editing: { mode: 'batch', allowUpdating: true, startEditAction: 'click' },
+        onEditingStart: (e): void => { e.cancel = e.key === 3; },
+      });
+      const clickCell = (rowIndex: number): void => {
+        const cell = component.getDataCell(rowIndex, 1).getElement() as HTMLElement;
+
+        triggerPointerDown(cell);
+        eventsEngine.trigger(cell, 'dxclick');
+        jest.runAllTimers();
+      };
+
+      clickCell(0);
+      clickCell(2);
+
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: 2, columnIndex: 1 });
+    });
+
+    it('should focus the cell whose editing starts when Tab saves a cell whose row moves', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3).map((item) => ({ ...item })),
+        columns: ['id', { dataField: 'name', sortOrder: 'asc' }, 'group'],
+        editing: { mode: 'cell', allowUpdating: true },
+      });
+
+      instance.editCell(0, 1);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'Moved item');
+
+      triggerKeyDown(instance, 'tab', instance.getCellElement(0, 1)?.querySelector('input'));
+      await flushAsync();
+      jest.runAllTimers();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(1);
+      expect(instance.option('editing.editRowKey')).toBe(1);
+      expect(instance.option('editing.editColumnName')).toBe('group');
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: 2, columnIndex: 2 });
+    });
+
+    it('should edit and focus the same row when editCell is called while the focused row moves', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: DATA_SOURCE.slice(0, 3),
+        columns: ['id', 'name'],
+        editing: {
+          mode: 'cell', allowAdding: true, allowUpdating: true, newRowPosition: 'first',
+        },
+        onInitNewRow: (e): void => { e.data.id = 10; },
+      });
+
+      await instance.addRow();
+      await flushAsync();
+      instance.editCell(0, 1);
+      jest.runAllTimers();
+      instance.cellValue(0, 1, 'New item');
+
+      instance.editCell(1, 1);
+      await flushAsync();
+      jest.runAllTimers();
+
+      expect(instance.getCellElement(3, 1)?.textContent).toBe('New item');
+      expect(instance.option('editing.editRowKey')).toBe(1);
+      expect(isFocusInsideCell(instance, 0, 1)).toBe(true);
+    });
+
+    const createStoreWithPendingChanges = (): {
+      store: CustomStore<Item, number>;
+      completeChanges: () => void;
+    } => {
+      const items = DATA_SOURCE.slice(0, 3).map((item) => ({ ...item }));
+      const pendingChanges: (() => void)[] = [];
+      const resolveOnComplete = <T>(value: T): Promise<T> => {
+        const deferred = Deferred<T>();
+        pendingChanges.push(() => { deferred.resolve(value); });
+        return deferred.promise();
+      };
+
+      return {
+        store: new CustomStore<Item, number>({
+          key: 'id',
+          load: (): Promise<Item[]> => resolveLater(items.slice()),
+          insert: (values): Promise<Item> => {
+            const item = { ...values, id: items.length + 1 };
+            items.push(item);
+            return resolveOnComplete(item);
+          },
+          update: (key, values): Promise<undefined> => {
+            const item = items.find(({ id }) => id === key);
+            if (item) {
+              Object.assign(item, values);
+            }
+
+            return resolveOnComplete(undefined);
+          },
+        }),
+        completeChanges: (): void => {
+          pendingChanges.splice(0).forEach((completeChange) => { completeChange(); });
+        },
+      };
+    };
+
+    it('should focus the cell whose editing starts after a pending save, even if focus moved meanwhile', async () => {
+      const { store, completeChanges } = createStoreWithPendingChanges();
+      const instance = await pressTabOnNewRowLastCell({ dataSource: store });
+
+      triggerKeyDown(instance, 'downArrow', document.activeElement);
+      jest.runAllTimers();
+      completeChanges();
+      await flushAsync();
+      jest.runAllTimers();
+
+      expect(instance.option('editing.editRowKey')).toBe(1);
+      expect(isFocusInsideCell(instance, 0, 0)).toBe(true);
+    });
+
+    describe('while a batch save is pending', () => {
+      const createGridWithPendingSave = async (): Promise<{
+        instance: DataGridInstance;
+        component: Awaited<ReturnType<typeof createDataGrid>>['component'];
+        completeSave: () => void;
+      }> => {
+        const { store, completeChanges } = createStoreWithPendingChanges();
+        const { instance, component } = await createDataGrid({
+          dataSource: store,
+          columns: ['id', { dataField: 'name', sortOrder: 'asc' }],
+          editing: { mode: 'batch', allowUpdating: true, startEditAction: 'dblClick' },
+        });
+        await flushAsync();
+
+        instance.cellValue(0, 1, 'Moved item');
+        instance.saveEditData().catch(() => {});
+        await flushAsync();
+
+        return { instance, component, completeSave: completeChanges };
+      };
+
+      it('should keep the focus moved to another row when the save moves rows', async () => {
+        const { instance, component, completeSave } = await createGridWithPendingSave();
+
+        triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
+        jest.runAllTimers();
+        completeSave();
+        await flushAsync();
+
+        expect(instance.getKeyByRowIndex(2)).toBe(1);
+        expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+          .toEqual({ rowIndex: 1, columnIndex: 1 });
+      });
+
+      it('should keep the focus moved to another row when the save\'s refresh is merged with other changes', async () => {
+        const { instance, component, completeSave } = await createGridWithPendingSave();
+
+        triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
+        jest.runAllTimers();
+        instance.beginUpdate();
+        completeSave();
+        await flushAsync();
+        instance.repaintRows([0]);
+        instance.endUpdate();
+        await flushAsync();
+
+        expect(instance.getKeyByRowIndex(2)).toBe(1);
+        expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+          .toEqual({ rowIndex: 1, columnIndex: 1 });
+      });
+
+      it.each<{
+        name: string;
+        save: (instance: DataGridInstance, completeSave: () => void) => Promise<void>;
+      }>([
+        {
+          name: 'a save',
+          save: async (instance, completeSave): Promise<void> => {
+            completeSave();
+            await flushAsync();
+          },
+        },
+        {
+          name: 'a save merged with other changes',
+          save: async (instance, completeSave): Promise<void> => {
+            instance.beginUpdate();
+            completeSave();
+            await flushAsync();
+            instance.repaintRows([0]);
+            instance.endUpdate();
+            await flushAsync();
+          },
+        },
+      ])('should not move the focused cell when a refresh follows $name', async ({ save }) => {
+        const { instance, component, completeSave } = await createGridWithPendingSave();
+
+        triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
+        jest.runAllTimers();
+        await save(instance, completeSave);
+        instance.columnOption('name', 'sortOrder', undefined);
+        await flushAsync();
+
+        expect(instance.getKeyByRowIndex(2)).toBe(3);
+        expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+          .toEqual({ rowIndex: 1, columnIndex: 1 });
+      });
+
+      it('should not move the focused cell when another refresh repaints the rows', async () => {
+        const { instance, component, completeSave } = await createGridWithPendingSave();
+
+        triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
+        jest.runAllTimers();
+        instance.columnOption('name', 'sortOrder', 'desc');
+        await flushAsync();
+
+        expect(instance.getKeyByRowIndex(1)).toBe(3);
+        expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+          .toEqual({ rowIndex: 2, columnIndex: 1 });
+
+        completeSave();
+        await flushAsync();
+      });
+    });
+
+    it('should save rows whose keys can\'t be serialized to JSON', async () => {
+      const { instance, component } = await createDataGrid({
+        dataSource: [{ id: BigInt(1), name: 'Item 1' }, { id: BigInt(2), name: 'Item 2' }],
+        columns: ['name'],
+        editing: { mode: 'batch', allowUpdating: true, startEditAction: 'dblClick' },
+      });
+
+      triggerPointerDown(component.getDataCell(1, 0).getElement() as HTMLElement);
+      jest.runAllTimers();
+      instance.cellValue(0, 0, 'Changed item');
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.hasEditData()).toBe(false);
+      expect(instance.cellValue(0, 0)).toBe('Changed item');
+    });
+
+    it('should keep the focused cell\'s position when a save refreshes rows that share a key', async () => {
+      const { instance, component } = await createDataGrid({
+        dataSource: [
+          { name: 'Item 1', value: 1 },
+          { name: 'Item 1', value: 1 },
+          { name: 'Item 2', value: 2 },
+        ],
+        keyExpr: undefined,
+        columns: ['name', 'value'],
+        editing: { mode: 'batch', allowUpdating: true, startEditAction: 'dblClick' },
+      });
+
+      triggerPointerDown(component.getDataCell(0, 1).getElement() as HTMLElement);
+      jest.runAllTimers();
+      instance.cellValue(2, 'value', 20);
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.cellValue(2, 'value')).toBe(20);
+      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
+        .toEqual({ rowIndex: 0, columnIndex: 1 });
     });
   });
 

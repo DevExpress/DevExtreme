@@ -809,7 +809,10 @@ export class DataController extends modules.Controller {
     }
   }
 
-  private applyChangeFull(change: DataChange): void {
+  /**
+   * @extended: editing
+   */
+  protected applyChangeFull(change: DataChange): void {
     this._items = (change.items ?? []).slice();
   }
 
@@ -1057,6 +1060,10 @@ export class DataController extends modules.Controller {
       change.isLiveUpdate = true;
     }
 
+    this.fireRowIndicesChanged(oldItems, newIndexByKey);
+  }
+
+  protected fireRowIndicesChanged(oldItems: ProcessedItem[], newIndexByKey: RowIndexByKey): void {
     this.rowIndicesChanged.fire(
       (rowIndex: number): number => this.getRowIndexCorrection(rowIndex, oldItems, newIndexByKey),
     );
