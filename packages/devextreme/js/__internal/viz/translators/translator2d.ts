@@ -143,7 +143,7 @@ const validateBusinessRange = function (businessRange: RangeData): ThemeValue {
 
 function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBreak[] {
   const transform = range.axisType === 'logarithmic' ? function (value: ThemeValue): number {
-    return getLog(value, range.base);
+    return getLog(value, range.base as number);
   } : function (value: ThemeValue): ThemeValue {
     return value;
   };
@@ -181,10 +181,20 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
   const isLogarithmic = range.axisType === 'logarithmic';
 
   if (isLogarithmic) {
-    maxVisible = getLog(maxVisible, range.base, range.allowNegatives, range.linearThreshold);
-    minVisible = getLog(minVisible, range.base, range.allowNegatives, range.linearThreshold);
-    min = getLog(min, range.base, range.allowNegatives, range.linearThreshold);
-    max = getLog(max, range.base, range.allowNegatives, range.linearThreshold);
+    maxVisible = getLog(
+      maxVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    minVisible = getLog(
+      minVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    min = getLog(min, range.base as number, range.allowNegatives, range.linearThreshold);
+    max = getLog(max, range.base as number, range.allowNegatives, range.linearThreshold);
   }
 
   return {
@@ -295,8 +305,7 @@ let _Translator2d = class _Translator2d {
         case 'semidiscrete':
           script = intervalTranslator;
           canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
-            // @ts-expect-error Date arithmetic: addInterval returns a Date for datetime ranges
-            / (dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval)
+            / (Number(dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval))
               - canvasOptions.rangeMinVisible);
           break;
         case 'discrete':
@@ -399,8 +408,7 @@ let _Translator2d = class _Translator2d {
   }
 
   isInverted(): boolean {
-    // @ts-expect-error boolean XOR
-    return !(this._options.isHorizontal ^ this._businessRange.invert);
+    return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
   _getDiscreteInterval(categoriesLength: number, canvasOptions: CanvasOptions): number {
@@ -432,8 +440,8 @@ let _Translator2d = class _Translator2d {
     canvasOptions.canvasLength = canvasOptions.endPoint - canvasOptions.startPoint;
     this.canvasLength = canvasOptions.canvasLength;
     canvasOptions.rangeDoubleError = 10
-      ** (getPower(canvasOptions.rangeMax - canvasOptions.rangeMin)
-        - getPower(length)
+      ** (Number(getPower(canvasOptions.rangeMax - canvasOptions.rangeMin))
+        - Number(getPower(length))
         - 2); // B253861
     canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
       / (canvasOptions.rangeMaxVisible - canvasOptions.rangeMinVisible);
@@ -505,8 +513,7 @@ let _Translator2d = class _Translator2d {
       canvas_position_default = this.translate(0, 1);
     }
     if (!isDefined(canvas_position_default)) {
-      // @ts-expect-error boolean XOR
-      const invert = range.invert ^ (minVisible < 0 && maxVisible <= 0);
+      const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
         canvas_position_default = invert ? endPoint : startPoint;
       } else {
@@ -558,6 +565,13 @@ let _Translator2d = class _Translator2d {
   checkMinBarSize(value: number, minShownValue: number): number {
     return _abs(value) < minShownValue ? value >= 0 ? minShownValue : -minShownValue : value;
   }
+
+  translate(
+    bp: ThemeValue,
+    direction?: number,
+    skipRound?: boolean,
+    interval?: ThemeValue,
+  ): ThemeValue;
 
   translate(bp: ThemeValue, direction?: number, skipRound?: boolean): ThemeValue {
     const specialValue = this.translateSpecialCase(bp);
@@ -672,14 +686,14 @@ let _Translator2d = class _Translator2d {
 
     newMin = (
       isLogarithmic
-        ? adjust(raiseToExt(newMin, canvasOptions.base))
+        ? adjust(raiseToExt(newMin, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMin)
           : newMin
     ) as number;
     newMax = (
       isLogarithmic
-        ? adjust(raiseToExt(newMax, canvasOptions.base))
+        ? adjust(raiseToExt(newMax, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMax)
           : newMax

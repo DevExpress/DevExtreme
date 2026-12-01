@@ -693,7 +693,7 @@ function prepareScaleOptions(
   incidentOccurred: ThemeValue,
   containerColor: ThemeValue,
 ): ThemeValue {
-  let valueType = correctValueType(normalizeEnum(scaleOption.valueType));
+  let valueType: string = correctValueType(normalizeEnum(scaleOption.valueType));
   const validateStartEndValues = (field: string, parser: ThemeValue): void => {
     const messageToIncidentOccurred = field === START_VALUE ? 'start' : 'end';
 
@@ -849,7 +849,7 @@ function checkShiftedLabels(
   majorTicks: ThemeValue[],
   boxes: ThemeValue[],
   minSpacing: number,
-  alignment: string,
+  alignment?: string,
 ): void {
   function checkLabelsOverlapping(nearestLabelsIndexes: number[]): void {
     if (nearestLabelsIndexes.length === 2
