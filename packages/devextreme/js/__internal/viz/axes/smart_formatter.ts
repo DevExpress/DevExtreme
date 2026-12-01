@@ -7,6 +7,7 @@
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
+import type { TimeInterval } from '@js/common/charts';
 import type { FormatObject } from '@js/common/core/localization';
 import formatHelper from '@ts/core/format_helper';
 import { getGlobalFormatByDataType } from '@ts/core/global_format_config';
@@ -306,9 +307,10 @@ function formatDateRange(startValue: Date, endValue: Date, tickInterval: ThemeVa
   return values.join(', ');
 }
 
-function processDateInterval(interval: ThemeValue): ThemeValue {
+function processDateInterval(
+  interval: Record<string, number> | TimeInterval | number | undefined,
+): Record<string, number> | string | number | undefined {
   if (isObject(interval)) {
-    // @ts-expect-error an interval object holds numbers
     const units: Record<string, number> = interval;
     const dateUnits = Object.keys(units);
     const sum = dateUnits.reduce((sum, k) => units[k] + sum, 0);
@@ -351,8 +353,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
         return formatLogarithmicNumber(tick);
       }
       let separatedTickInterval = splitDecimalNumber(tickInterval);
-      // @ts-expect-error the array is compared as a string: true only for a whole interval below 2
-      if (separatedTickInterval < 2) {
+      if (Number(separatedTickInterval) < 2) {
         separatedTickInterval = splitDecimalNumber(tick);
       }
       if (separatedTickInterval.length > 1 && !isExponential(tickInterval)) {
