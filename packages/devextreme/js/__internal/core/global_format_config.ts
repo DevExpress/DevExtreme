@@ -38,7 +38,7 @@ export const isLocaleOnlyFormat = (format: Format | undefined): format is Format
 // so datetime and time values lose their time. Attach the preset for that data type.
 export const applyDataTypePreset = (
   format: Format | undefined,
-  dataType?: string,
+  dataType?: string | null,
 ): Format | undefined => {
   const preset = dataType ? DATA_TYPE_FORMAT_PRESET[dataType] : undefined;
 

@@ -3,7 +3,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -12,6 +11,7 @@ import { getNumberFormatLocale, withFormatLocale } from '@ts/core/global_format_
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import type { BBox, Coords } from '@ts/viz/core/types';
 import {
   degreesToRadians as _degreesToRadians,
@@ -20,8 +20,11 @@ import {
   rotateBBox as _rotateBBox,
 } from '@ts/viz/core/utils';
 import { processDisplayFormat } from '@ts/viz/series/helpers/display_format_parser';
+import type { PointFormatObject } from '@ts/viz/series/points/base_point';
 
 export type LabelRect = BBox | Record<string, never>;
+
+export type LabelPointPosition = 'top' | 'bottom' | false;
 
 export interface LabelStrategy {
   isLabelInside: (bBox: LabelRect, figure: ThemeValue, isOutside: boolean) => boolean;
@@ -31,11 +34,22 @@ export interface LabelStrategy {
     isHorizontal: boolean,
     angle: number,
     figureCenter: number[],
-  ) => ThemeValue;
+  ) => number[][];
   isHorizontal: (bBox: LabelRect, figure: ThemeValue) => boolean;
   getFigureCenter: (figure: ThemeValue) => number[];
   findFigurePoint: (figure: ThemeValue, labelPoint: number[], isHorizontal: boolean) => number[];
   adjustPoints: (points: number[]) => number[];
+}
+
+type SymbolFigure = Coords & { r: number };
+
+type PieFigure = Coords & { angle: number };
+
+interface LabelTextOptions {
+  format?: ThemeValue;
+  argumentFormat?: ThemeValue;
+  customizeText?: (this: PointFormatObject, pointInfo: PointFormatObject) => string;
+  displayFormat?: string;
 }
 
 interface LabelPoint {
@@ -44,9 +58,9 @@ interface LabelPoint {
   hideInsideLabel: (label: InstanceType<typeof Label>, coords: Coords) => boolean;
 }
 
-interface LabelLayoutOptions {
+export interface LabelLayoutOptions {
   alignment: ThemeValue;
-  background: boolean;
+  background: unknown;
   horizontalOffset: number;
   verticalOffset: number;
   radialOffset: number;
@@ -96,8 +110,8 @@ function getCrossCoord(rect: number[], coord: number, indexOffset: number): numb
 // We could always conside center of label as label point (with appropriate connector path
 // clipping). In that case we do not depend neither on background nor on rotation.
 
-const barPointStrategy = {
-  isLabelInside(labelPoint, figure): boolean {
+const barPointStrategy: LabelStrategy = {
+  isLabelInside(labelPoint: LabelRect, figure: BBox): boolean {
     const xc = labelPoint.x + labelPoint.width / 2;
     const yc = labelPoint.y + labelPoint.height / 2;
     return (
@@ -108,14 +122,20 @@ const barPointStrategy = {
     );
   },
 
-  prepareLabelPoints(bBox, rotatedBBox, isHorizontal, angle, figureCenter): number[][] {
+  prepareLabelPoints(
+    bBox: LabelRect,
+    rotatedBBox: LabelRect,
+    isHorizontal: boolean,
+    angle: number,
+    figureCenter: number[],
+  ): number[][] {
     const x1 = rotatedBBox.x;
     const xc = x1 + rotatedBBox.width / 2;
     const x2 = x1 + rotatedBBox.width - 1;
     const y1 = rotatedBBox.y;
     const yc = y1 + rotatedBBox.height / 2;
     const y2 = y1 + rotatedBBox.height - 1;
-    let labelPoints;
+    let labelPoints: number[][];
     const isRectangular = (_abs(angle) % 90) === 0;
 
     if (figureCenter[0] > x1 && figureCenter[0] < x2) {
@@ -151,15 +171,15 @@ const barPointStrategy = {
     return labelPoints;
   },
 
-  isHorizontal(bBox, figure): boolean {
+  isHorizontal(bBox: LabelRect, figure: BBox): boolean {
     return (bBox.x > figure.x + figure.width) || (bBox.x + bBox.width < figure.x);
   },
 
-  getFigureCenter(figure): number[] {
+  getFigureCenter(figure: BBox): number[] {
     return [_floor(figure.x + figure.width / 2), _floor(figure.y + figure.height / 2)];
   },
 
-  findFigurePoint(figure, labelPoint): number[] {
+  findFigurePoint(figure: BBox, labelPoint: number[]): number[] {
     const figureCenter = barPointStrategy.getFigureCenter(figure);
     const point = getClosestCoord(labelPoint, [
       [figure.x, figureCenter[1]],
@@ -170,7 +190,7 @@ const barPointStrategy = {
     return point;
   },
 
-  adjustPoints(points): number[] {
+  adjustPoints(points: number[]): number[] {
     const [x1, y1, x2, y2] = points;
     const lineIsVertical = _abs(y1 - y2) <= 1;
     const lineIsHorizontal = _abs(x1 - x2) <= 1;
@@ -185,22 +205,22 @@ const barPointStrategy = {
   },
 };
 
-const symbolPointStrategy = {
+const symbolPointStrategy: LabelStrategy = {
   isLabelInside(): boolean {
     return false;
   },
 
   prepareLabelPoints: barPointStrategy.prepareLabelPoints,
 
-  isHorizontal(bBox, figure): boolean {
+  isHorizontal(bBox: LabelRect, figure: SymbolFigure): boolean {
     return (bBox.x > figure.x + figure.r) || (bBox.x + bBox.width < figure.x - figure.r);
   },
 
-  getFigureCenter(figure): number[] {
+  getFigureCenter(figure: Coords): number[] {
     return [figure.x, figure.y];
   },
 
-  findFigurePoint(figure, labelPoint): number[] {
+  findFigurePoint(figure: SymbolFigure, labelPoint: number[]): number[] {
     const angle = Math.atan2(figure.y - labelPoint[1], labelPoint[0] - figure.x);
     return [
       _round(figure.x + figure.r * Math.cos(angle)),
@@ -211,24 +231,30 @@ const symbolPointStrategy = {
   adjustPoints: barPointStrategy.adjustPoints,
 };
 
-const piePointStrategy = {
-  isLabelInside(_0, _1, isOutside): boolean {
+const piePointStrategy: LabelStrategy = {
+  isLabelInside(_0: LabelRect, _1: unknown, isOutside: boolean): boolean {
     return !isOutside;
   },
 
-  prepareLabelPoints(bBox, rotatedBBox, isHorizontal, angle): ThemeValue {
+  prepareLabelPoints(
+    bBox: LabelRect,
+    rotatedBBox: LabelRect,
+    isHorizontal: boolean,
+    angle: number,
+  ): number[][] {
     const xl = bBox.x;
     const xr = xl + bBox.width;
     const xc = xl + _round(bBox.width / 2);
     const yt = bBox.y;
     const yb = yt + bBox.height;
     const yc = yt + _round(bBox.height / 2);
-    let points = [
+    const sides = [
       [[xl, yt], [xr, yt]],
       [[xr, yt], [xr, yb]],
       [[xr, yb], [xl, yb]],
       [[xl, yb], [xl, yt]],
     ];
+    let points: number[][];
     const cosSin = _getCosAndSin(angle);
 
     if (angle === 0) {
@@ -240,11 +266,10 @@ const piePointStrategy = {
         [xc, yb],
       ];
     } else {
-      // @ts-expect-error points switches from the rectangle sides to their crossing points
-      points = points.map((pair) => pair.map((point) => [
+      points = sides.map((pair) => pair.map((point) => [
         _round(((point[0] - xc) * cosSin.cos + (point[1] - yc) * cosSin.sin) + xc),
         _round((-(point[0] - xc) * cosSin.sin + (point[1] - yc) * cosSin.cos) + yc),
-      ])).reduce((r, pair) => {
+      ])).reduce<number[][]>((r, pair) => {
         const point1x = pair[0][0];
         const point1y = pair[0][1];
         const point2x = pair[1][0];
@@ -263,13 +288,13 @@ const piePointStrategy = {
     return points;
   },
 
-  isHorizontal(bBox, figure): boolean {
+  isHorizontal(bBox: LabelRect, figure: Coords): boolean {
     return bBox.x > figure.x || figure.x > (bBox.x + bBox.width);
   },
 
   getFigureCenter: symbolPointStrategy.getFigureCenter,
 
-  findFigurePoint(figure, labelPoint, isHorizontal): number[] {
+  findFigurePoint(figure: PieFigure, labelPoint: number[], isHorizontal: boolean): number[] {
     if (!isHorizontal) {
       return [figure.x, figure.y];
     }
@@ -291,7 +316,7 @@ const piePointStrategy = {
     return points;
   },
 
-  adjustPoints(points): number[] {
+  adjustPoints(points: number[]): number[] {
     return points;
   },
 };
@@ -309,15 +334,15 @@ function disposeItem(obj: ThemeValue, field: string): void {
   obj[field] = null;
 }
 
-function checkBackground(background: ThemeValue): boolean {
+function checkBackground(background: SvgAttributes | undefined): unknown {
   return background && ((background.fill && background.fill !== 'none') || (background['stroke-width'] > 0 && background.stroke && background.stroke !== 'none'));
 }
 
-function checkConnector(connector: ThemeValue): boolean {
+function checkConnector(connector: SvgAttributes | undefined): unknown {
   return connector && connector['stroke-width'] > 0 && connector.stroke && connector.stroke !== 'none';
 }
 
-function formatText(data: ThemeValue, options: ThemeValue): string {
+function formatText(data: PointFormatObject, options: LabelTextOptions): string | undefined {
   const { format } = options;
 
   data.valueText = _format(data.value, format);
@@ -363,6 +388,8 @@ export let Label = class Label {
   declare _container: ThemeValue;
 
   declare _point?: LabelPoint;
+
+  declare pointPosition?: LabelPointPosition;
 
   declare _strategy?: LabelStrategy;
 

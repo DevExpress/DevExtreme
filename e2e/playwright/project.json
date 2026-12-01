@@ -33,6 +33,7 @@
         "^default",
         "{projectRoot}/helpers/**/*",
         "{projectRoot}/models/**/*",
+        "{projectRoot}/reporters/**/*",
         "{projectRoot}/tests/**/*",
         "{projectRoot}/fixtures.ts",
         "{projectRoot}/playwright.config.ts",
