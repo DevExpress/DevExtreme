@@ -215,10 +215,42 @@ The trace holds every action with the DOM before and after it, the network and t
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
 failure that only happens on CI can be diagnosed without reproducing it.
 
-On CI a failed test runs once more, in a new browser. A test that passes then does not fail the
-job: the log lists it under "flaky", and the traces artifact keeps its failed run. A test that
-wrote a missing etalon is the exception: its retry passes against that file, so the job fails on
-the new etalon instead.
+On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
+A test that writes a missing etalon gets no retry: Playwright fails it at once, and the job fails on
+the new etalon as well. What a retry that passes means is in [Flaky tests](#flaky-tests).
+
+## Flaky tests
+
+A test that passes only on its retry is flaky. It does not fail the job, but it is not forgotten
+either:
+
+- the job annotates it ("Flaky test"), and `reporters/flakyReporter.ts` records it;
+- the run summary lists the flaky tests of every job, and the run keeps them in its
+  `flaky-candidates` artifact;
+- `repository-check.yml` adds those up over 72 hours in the repository monitor issue, the tests that
+  flaked most often first.
+
+No number of flaky tests fails the job: a flaky test is rarely related to the PR it flaked in, and
+two of them in one job are mostly chance. Look through the annotations of your PR, though — a test
+that flaked in the area you changed may be flaky because of the change.
+
+### Quarantine
+
+A test that keeps flaking until it is fixed goes into quarantine with the `@unstable` tag — on the
+test or on a whole `test.describe`:
+
+```ts
+test('Column chooser keeps the focus (T1234567)', { tag: ['@unstable'] }, async ({ page }) => {
+```
+
+It still runs in every job that takes it — the same theme, timezone and shard — but gets three
+attempts instead of two, so it blocks a PR far less often. It fails the job only when all three
+attempts fail: then it is no longer flaky but broken. A TestCafe test marked
+`meta({ unstable: true })` or listed in its `quarantine.json` is ported with the tag.
+
+The monitor issue suggests the tests to tag and lists the quarantined ones with the runs they
+flaked in. A test that ran clean through the whole window is marked there as ready to lose the tag:
+remove it in the PR that fixes the test, or once the issue says so.
 
 ## Writing a test
 
@@ -257,6 +289,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `meta({ browserSize })`         | `test.use({ browserSize })`                   |
 | `meta({ runInTheme })`          | `test.use({ theme })`                         |
 | `meta({ themes })`              | `{ tag: ['@generic.light'] }`                 |
+| `meta({ unstable: true })`      | `{ tag: ['@unstable'] }`                      |
 
 ## Porting a TestCafe test
 

@@ -1,8 +1,8 @@
-import { AggregatedTest, FlakyTestsReport } from './types';
+import { AggregatedTest, FlakyTestsReport, QuarantinedTest } from './types';
 
 /**
- * A candidate that passed its quarantine rerun is genuinely flaky. One that failed every
- * attempt is far more likely a real regression, so the two are never summed into one number.
+ * A candidate that passed on a retry is genuinely flaky. One that failed every attempt is
+ * far more likely a real regression, so the two are never summed into one number.
  */
 function countConfirmed(report: FlakyTestsReport): number {
   return report.tests.filter((test) => test.flakyConfirmed > 0).length;
@@ -66,6 +66,35 @@ function renderTest(test: AggregatedTest): string[] {
   ];
 }
 
+function renderTagSuggestion(report: FlakyTestsReport): string[] {
+  const quarantined = new Set(report.quarantined.map((test) => test.test));
+  const untagged = report.tests.filter(
+    (test) => test.flakyConfirmed > 0 && !quarantined.has(test.test),
+  );
+
+  if (untagged.length === 0) {
+    return [];
+  }
+
+  return [
+    ``,
+    `<details>`,
+    `<summary>Suggested \`@unstable\` tags (${untagged.length})</summary>`,
+    ``,
+    ...untagged.map((test) => `- \`${test.test}\``),
+    ``,
+    `</details>`,
+  ];
+}
+
+function renderQuarantinedTest(test: QuarantinedTest): string {
+  const flakyRuns = test.runs - test.cleanRuns;
+
+  return flakyRuns > 0
+    ? `- \`${test.test}\`: flaked in ${flakyRuns} of ${test.runs} runs`
+    : `- \`${test.test}\`: no flakes in ${test.runs} runs, the tag can likely go`;
+}
+
 export function renderMarkdown(report: FlakyTestsReport): string {
   const parts = [
     `## Flaky Test Candidates`,
@@ -83,31 +112,16 @@ export function renderMarkdown(report: FlakyTestsReport): string {
   }
 
   if (report.tests.length > 0) {
-    const confirmed = report.tests.filter((test) => test.flakyConfirmed > 0);
-    if (confirmed.length > 0) {
-      // The report exists to feed this file, so hand over something ready to paste. The shape
-      // is the one `readQuarantinedTests` in e2e/testcafe-devextreme/runner.ts parses; `file`
-      // is omitted so the entry matches the test in any fixture.
-      const quarantine = JSON.stringify(
-        { tests: confirmed.map((test) => ({ test: test.test })) },
-        null,
-        2,
-      );
+    parts.push(...renderTagSuggestion(report), ...report.tests.flatMap(renderTest));
+  }
 
-      parts.push(
-        ``,
-        `<details>`,
-        `<summary>Suggested \`quarantine.json\` (${confirmed.length})</summary>`,
-        ``,
-        '```json',
-        quarantine,
-        '```',
-        ``,
-        `</details>`,
-      );
-    }
-
-    parts.push(...report.tests.flatMap(renderTest));
+  if (report.quarantined.length > 0) {
+    parts.push(
+      ``,
+      `### Quarantined (\`@unstable\`)`,
+      ``,
+      ...report.quarantined.map(renderQuarantinedTest),
+    );
   }
 
   return parts.join('\n');

@@ -4,6 +4,8 @@ import {
   FlakyCandidate,
   FlakyCandidatesFile,
   FlakyTestsReport,
+  QuarantinedRun,
+  QuarantinedTest,
   RunInfo,
 } from './types';
 import { mapWithConcurrency, warn } from './utils';
@@ -19,6 +21,8 @@ const CANDIDATES_FILENAME = 'flaky-candidates.json';
 export interface CollectedRun {
   run: RunInfo;
   candidates: FlakyCandidate[];
+  /** Names of the quarantined tests that ran, once per job. */
+  quarantined?: string[];
 }
 
 export interface AggregateInput {
@@ -58,6 +62,42 @@ export function parseCandidatesFile(content: string): FlakyCandidate[] {
       && (candidate.verdict === 'passed' || candidate.verdict === 'failed')
       // The predicate claims a whole FlakyCandidate, so every field has to hold.
       && CONTEXT_FIELDS.every((field) => typeof candidate[field] === 'string'),
+  );
+}
+
+/** A file without the `quarantined` list reads as a run without quarantined tests. */
+export function parseQuarantinedRuns(content: string): QuarantinedRun[] {
+  const parsed: unknown = JSON.parse(content);
+  const quarantined = (parsed as FlakyCandidatesFile | null)?.quarantined;
+
+  if (!Array.isArray(quarantined)) {
+    return [];
+  }
+
+  return quarantined.filter(
+    (entry): entry is QuarantinedRun =>
+      typeof entry?.test === 'string'
+      && entry.test.length > 0
+      && (entry.baseBranch === undefined || typeof entry.baseBranch === 'string'),
+  );
+}
+
+function aggregateQuarantined(collected: CollectedRun[]): QuarantinedTest[] {
+  const byTest = new Map<string, QuarantinedTest>();
+
+  for (const { candidates, quarantined = [] } of collected) {
+    const flagged = new Set(candidates.map((candidate) => candidate.test));
+
+    for (const test of new Set(quarantined)) {
+      const acc = byTest.get(test) ?? { test, runs: 0, cleanRuns: 0 };
+      acc.runs += 1;
+      if (!flagged.has(test)) acc.cleanRuns += 1;
+      byTest.set(test, acc);
+    }
+  }
+
+  return [...byTest.values()].sort(
+    (a, b) => b.runs - b.cleanRuns - (a.runs - a.cleanRuns) || a.test.localeCompare(b.test),
   );
 }
 
@@ -161,6 +201,7 @@ export function aggregate(input: AggregateInput): FlakyTestsReport {
     totalCandidates,
     truncated: tests.length > MAX_TESTS,
     tests: tests.slice(0, MAX_TESTS),
+    quarantined: aggregateQuarantined(input.collected),
   };
 }
 
@@ -178,13 +219,16 @@ export interface CollectOptions {
  * Artifacts predating `baseBranch` are kept - dropping them would empty every report until
  * each in-window run has been re-run.
  */
-function forBranch(candidates: FlakyCandidate[], branch: string, runId: number): FlakyCandidate[] {
-  const kept = candidates.filter((c) => c.baseBranch === undefined || c.baseBranch === branch);
+function forBranch<T extends { baseBranch?: string }>(
+  entries: T[],
+  branch: string,
+  runId: number,
+  label: string,
+): T[] {
+  const kept = entries.filter((e) => e.baseBranch === undefined || e.baseBranch === branch);
 
-  if (kept.length < candidates.length) {
-    warn(
-      `run ${runId}: skipped ${candidates.length - kept.length} candidate(s) from another branch`,
-    );
+  if (kept.length < entries.length) {
+    warn(`run ${runId}: skipped ${entries.length - kept.length} ${label}(s) from another branch`);
   }
 
   return kept;
@@ -220,7 +264,13 @@ export async function collect(options: CollectOptions): Promise<FlakyTestsReport
 
         return {
           run,
-          candidates: forBranch(parseCandidatesFile(content), options.branch, run.id),
+          candidates: forBranch(parseCandidatesFile(content), options.branch, run.id, 'candidate'),
+          quarantined: forBranch(
+            parseQuarantinedRuns(content),
+            options.branch,
+            run.id,
+            'quarantined test',
+          ).map((entry) => entry.test),
         };
       } catch (error) {
         runsUnreadable += 1;
@@ -270,5 +320,6 @@ export function buildFailedReport(options: CollectOptions, error: unknown): Flak
     totalCandidates: 0,
     truncated: false,
     tests: [],
+    quarantined: [],
   };
 }

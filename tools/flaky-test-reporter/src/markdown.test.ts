@@ -27,7 +27,7 @@ function makeReport(overrides: Partial<FlakyTestsReport> = {}): FlakyTestsReport
     from: '2026-09-01T00:00:00Z',
     to: '2026-09-03T00:00:00Z',
     repo: 'DevExpress/devextreme',
-    workflow: 'testcafe_tests.yml',
+    workflow: 'playwright_tests.yml',
     artifact: 'flaky-candidates',
     runsScanned: 180,
     runsWithCandidates: 4,
@@ -35,6 +35,7 @@ function makeReport(overrides: Partial<FlakyTestsReport> = {}): FlakyTestsReport
     totalCandidates: 6,
     truncated: false,
     tests: [test_()],
+    quarantined: [],
     ...overrides,
   };
 }
@@ -135,40 +136,6 @@ describe('renderMarkdown', () => {
     expect(description).toContain('**Last seen:** 2026-09-03T00:00:00Z');
   });
 
-  it('offers a ready-to-paste quarantine.json for confirmed flakes only', () => {
-    const description = renderMarkdown(
-      makeReport({
-        tests: [
-          test_({ test: 'really flaky', flakyConfirmed: 4 }),
-          test_({ test: 'just broken', flakyConfirmed: 0, failedAllAttempts: 3 }),
-        ],
-      }),
-    );
-
-    expect(description).toContain('Suggested `quarantine.json` (1)');
-    expect(description).toContain('"really flaky"');
-    expect(description).not.toContain('"just broken"');
-  });
-
-  it('emits the quarantine shape runner.ts actually parses', () => {
-    const description = renderMarkdown(
-      makeReport({ tests: [test_({ test: 'a > b' }), test_({ test: 'c > d' })] }),
-    );
-
-    const json = description.split('```json\n')[1].split('\n```')[0];
-
-    // readQuarantinedTests() reads `{ tests: [{ test, file? }] }`; a name->array map is ignored.
-    expect(JSON.parse(json)).toEqual({ tests: [{ test: 'a > b' }, { test: 'c > d' }] });
-  });
-
-  it('omits the quarantine suggestion when nothing was confirmed flaky', () => {
-    const description = renderMarkdown(
-      makeReport({ tests: [test_({ flakyConfirmed: 0, failedAllAttempts: 2 })] }),
-    );
-
-    expect(description).not.toContain('Suggested `quarantine.json`');
-  });
-
   it('does not read as a clean window when every candidate failed all attempts', () => {
     const description = renderMarkdown(
       makeReport({
@@ -233,5 +200,53 @@ describe('renderMarkdown', () => {
     expect(description).toContain(
       ['**Runs:**', '', '- [#9](https://github.com/o/r/actions/runs/9)'].join('\n'),
     );
+  });
+});
+
+describe('quarantine', () => {
+  it('suggests the @unstable tag for confirmed flakes only', () => {
+    const description = renderMarkdown(
+      makeReport({
+        tests: [
+          test_({ test: 'a.spec.ts › really flaky', flakyConfirmed: 4 }),
+          test_({ test: 'a.spec.ts › just broken', flakyConfirmed: 0, failedAllAttempts: 3 }),
+        ],
+      }),
+    );
+
+    expect(description).toContain('Suggested `@unstable` tags (1)');
+    expect(description).toContain('- `a.spec.ts › really flaky`');
+    expect(description).not.toContain('- `a.spec.ts › just broken`');
+  });
+
+  it('does not suggest tagging a test that is already quarantined', () => {
+    const description = renderMarkdown(
+      makeReport({
+        tests: [test_({ test: 'tagged', flakyConfirmed: 2 })],
+        quarantined: [{ test: 'tagged', runs: 5, cleanRuns: 3 }],
+      }),
+    );
+
+    expect(description).not.toContain('Suggested `@unstable` tags');
+  });
+
+  it('lists the quarantined tests and points at the ones that stopped flaking', () => {
+    const description = renderMarkdown(
+      makeReport({
+        tests: [],
+        quarantined: [
+          { test: 'still flaky', runs: 5, cleanRuns: 3 },
+          { test: 'calm now', runs: 7, cleanRuns: 7 },
+        ],
+      }),
+    );
+
+    expect(description).toContain('### Quarantined (`@unstable`)');
+    expect(description).toContain('- `still flaky`: flaked in 2 of 5 runs');
+    expect(description).toContain('- `calm now`: no flakes in 7 runs, the tag can likely go');
+  });
+
+  it('omits the quarantined section when nothing is quarantined', () => {
+    expect(renderMarkdown(makeReport())).not.toContain('### Quarantined');
   });
 });
