@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-loop-func */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -546,7 +545,7 @@ const splineSeries = extend({}, lineSeries, {
           p[3][coordName],
         );
 
-        ts.forEach((t) => {
+        for (const t of ts) {
           if (t >= 0 && t <= 1) {
             const tmpCoord = (1 - t) ** 3 * p[0][oppositeCoordName]
               + 3 * (1 - t) ** 2 * t * p[1][bezierOppositeCoordName]
@@ -556,7 +555,7 @@ const splineSeries = extend({}, lineSeries, {
               oppositeCoord = tmpCoord;
             }
           }
-        });
+        }
       }
 
       if (oppositeCoord !== null) {
