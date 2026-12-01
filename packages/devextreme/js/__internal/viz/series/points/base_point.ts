@@ -67,6 +67,8 @@ export type PiePoint = Override<PointInstance, {
   animate: (complete: (() => void) | undefined, duration?: number, delay?: number) => void;
 }>;
 
+export type WidgetPoint = PointInstance | PiePoint;
+
 export type DrawnPoint = PointInstance & { graphic: PointGraphic };
 
 export type PointGraphic = SvgElementInstance & {
@@ -320,6 +322,8 @@ export let Point = class Point {
   declare tag: ThemeValue;
 
   declare index?: number;
+
+  declare argumentIndex?: number;
 
   declare _dataItem: PointData;
 
@@ -1111,7 +1115,7 @@ export let Point = class Point {
 
   getTooltipFormatObject(
     tooltip: TooltipInstance,
-    stackPoints?: PointInstance[] | false,
+    stackPoints?: WidgetPoint[] | false,
   ): PointFormatObject {
     const tooltipFormatObject = this._getFormatObject(tooltip);
     const sharedTooltipValuesArray: string[] = [];

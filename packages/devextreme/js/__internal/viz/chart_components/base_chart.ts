@@ -45,10 +45,12 @@ import type {
 } from '@ts/viz/core/types';
 import { map as _map, processSeriesTemplate, setCanvasValues as _setCanvasValues } from '@ts/viz/core/utils';
 import type {
-  LegendCallback, SeriesInstance, SeriesModes, SeriesSettings,
+  LegendCallback, SeriesInstance, SeriesModes, SeriesSettings, WidgetSeries,
 } from '@ts/viz/series/base_series';
 import { Series } from '@ts/viz/series/base_series';
-import type { PointInstance, PointLabel } from '@ts/viz/series/points/base_point';
+import type {
+  PiePoint, PointInstance, PointLabel, WidgetPoint,
+} from '@ts/viz/series/points/base_point';
 import type { LabelRect } from '@ts/viz/series/points/label';
 import type { PaneBorderOptions } from '@ts/viz/utils';
 
@@ -70,6 +72,7 @@ export interface ChartDrawOptions {
   recreateCanvas?: boolean;
   hideLayoutLabels?: boolean;
   isResize?: boolean;
+  sizeGroupLayout?: object;
 }
 
 export type PreparedDrawOptions = ChartDrawOptions & {
@@ -107,7 +110,7 @@ export interface LegendTarget {
 }
 
 interface SeriesBasis {
-  series?: SeriesInstance;
+  series?: WidgetSeries;
   options: ThemeValue;
 }
 
@@ -237,7 +240,7 @@ function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
 }
 
 function resolveLabelOverlappingInOneDirection(
-  points: (PointInstance | null | undefined)[],
+  points: (PointInstance | PiePoint | null | undefined)[],
   canvas: Canvas,
   isRotated: boolean,
   isInverted: boolean,
@@ -451,17 +454,17 @@ export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers
   eventType: string;
   layoutManager: InstanceType<typeof LayoutManager>;
   needToPopulateSeries: boolean;
-  series: SeriesInstance[];
+  series: WidgetSeries[];
   seriesFamilies: InstanceType<typeof SeriesFamily>[];
 
   _adjustSeriesLabels(moveLabelsFromCenter?: boolean): void;
   _appendAdditionalSeriesGroups(): void;
   _applyClipRects(panesBorderOptions?: PanesBorderOptions): void;
-  _applyExtraSettings(series: SeriesInstance, drawOptions?: ChartDrawOptions): void;
+  _applyExtraSettings(series: WidgetSeries, drawOptions?: ChartDrawOptions): void;
   _executeAppendAfterSeries(append: () => void): void;
   _executeAppendBeforeSeries(append: () => void): void;
-  _getArgFilter(series?: SeriesInstance): ValueFilter;
-  _getValFilter(series?: SeriesInstance): ValueFilter;
+  _getArgFilter(series?: WidgetSeries): ValueFilter;
+  _getValFilter(series?: WidgetSeries): ValueFilter;
   _applyPointMarkersAutoHiding(): void;
   _change_TITLE(): void;
   _checkPaneName(seriesTheme: ThemeValue): boolean;
@@ -470,7 +473,7 @@ export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers
   _createScrollBar(): void;
   _getExtraOptions(): ThemeValue;
   _getLayoutTargets(): LayoutTarget[];
-  _getLegendCallBack(series: SeriesInstance): LegendCallback | undefined;
+  _getLegendCallBack(series: WidgetSeries): LegendCallback | undefined;
   _getLegendTargets(): LegendTarget[];
   _getValueAxis(paneName?: string, axisName?: string): SeriesSettings['valueAxis'];
   _groupSeries(): void;
@@ -478,7 +481,7 @@ export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers
   _isRotated(): boolean;
   _layoutAxes(drawAxes: (needSpace?: ThemeValue) => void): void;
   _populateBusinessRange(
-    updatedAxis?: ReturnType<SeriesInstance['getValueAxis']>,
+    updatedAxis?: ReturnType<WidgetSeries['getValueAxis']>,
     keepRange?: boolean,
   ): void;
   _populateMarginOptions(): void;
@@ -498,7 +501,7 @@ export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers
   _specialProcessSeries(): void;
   _updateLegendPosition(drawOptions?: ChartDrawOptions, legendHasInsidePosition?: boolean): void;
   _updateSeriesDimensions(drawOptions?: ChartDrawOptions): void;
-  getAllSeries(): SeriesInstance[];
+  getAllSeries(): WidgetSeries[];
   getArgumentAxis(): AxisInstance | null;
 }
 
@@ -909,7 +912,7 @@ export class BaseChart extends BaseWidget {
     this._updateSeriesDimensions(drawOptions);
   }
 
-  _getPointsToAnimation(series: SeriesInstance[]): number[] {
+  _getPointsToAnimation(series: WidgetSeries[]): number[] {
     const argViewPortFilter = this._getArgFilter();
 
     return series.map((s) => {
@@ -994,7 +997,7 @@ export class BaseChart extends BaseWidget {
     return isFunction(func) && func.call(this);
   }
 
-  _getVisibleSeries(): SeriesInstance[] {
+  _getVisibleSeries(): WidgetSeries[] {
     return grep(this.getAllSeries(), (series) => series.isVisible());
   }
 
@@ -1006,7 +1009,7 @@ export class BaseChart extends BaseWidget {
     let nextLabelRect: LabelRect;
     let i: number;
     let j: number;
-    let points: PointInstance[];
+    let points: WidgetPoint[];
     const series = this._getVisibleSeries();
 
     for (i = 0; i < series.length; i += 1) {
@@ -1318,7 +1321,7 @@ export class BaseChart extends BaseWidget {
     this._dataSpecificInit(true);
   }
 
-  _processSingleSeries(singleSeries: SeriesInstance): void {
+  _processSingleSeries(singleSeries: WidgetSeries): void {
     singleSeries.createPoints(false);
   }
 
@@ -1407,7 +1410,7 @@ export class BaseChart extends BaseWidget {
     let particularSeriesOptions: ThemeValue;
     let seriesTheme: ThemeValue;
     const seriesThemes: ThemeValue[] = [];
-    const seriesVisibilityChanged = (target?: SeriesInstance): void => {
+    const seriesVisibilityChanged = (target?: WidgetSeries): void => {
       this._specialProcessSeries();
       this._populateBusinessRange(target?.getValueAxis(), true);
       this._renderer.stopAllAnimations(true);
@@ -1438,17 +1441,17 @@ export class BaseChart extends BaseWidget {
     return seriesThemes;
   }
 
-  _populateSeries(data?: ThemeValue[]): SeriesInstance[] {
+  _populateSeries(data?: ThemeValue[]): WidgetSeries[] {
     const seriesBasis: SeriesBasis[] = [];
     const incidentOccurred = this._incidentOccurred;
     const seriesThemes: ThemeValue[] = this._populateSeriesOptions(data);
-    let particularSeries: SeriesInstance;
+    let particularSeries: WidgetSeries;
     let disposeSeriesFamilies = false;
 
     this.needToPopulateSeries = false;
 
     seriesThemes.forEach((theme) => {
-      const findSeries = (s: SeriesInstance): boolean => s.name === theme.name
+      const findSeries = (s: WidgetSeries): boolean => s.name === theme.name
         && !seriesBasis.map((sb) => sb.series).includes(s);
 
       const curSeries = this.series?.find(findSeries);
@@ -1472,7 +1475,7 @@ export class BaseChart extends BaseWidget {
     !disposeSeriesFamilies
       && (disposeSeriesFamilies = seriesBasis.some(
         (sb) => {
-          const { name, index } = sb.series as SeriesInstance;
+          const { name, index } = sb.series as WidgetSeries;
           return name !== seriesThemes[index].name;
         },
       ));
@@ -1519,9 +1522,9 @@ export class BaseChart extends BaseWidget {
     return this.series;
   }
 
-  getStackedPoints(point: PointInstance): PointInstance[] {
+  getStackedPoints(point: WidgetPoint): WidgetPoint[] {
     const stackName = point.series.getStackName();
-    return this._getVisibleSeries().reduce<PointInstance[]>((stackPoints, series) => {
+    return this._getVisibleSeries().reduce<WidgetPoint[]>((stackPoints, series) => {
       if (
         !_isDefined(series.getStackName())
         || !_isDefined(stackName)
@@ -1667,19 +1670,19 @@ setupWidgetPrototype(BaseChart, {
 
   _resetAxesAnimation: noop,
 
-  getAllSeries: function getAllSeries(this: BaseChart): SeriesInstance[] {
+  getAllSeries: function getAllSeries(this: BaseChart): WidgetSeries[] {
     return (this.series || []).slice();
   },
 
   getSeriesByName: function getSeriesByName(
     this: BaseChart,
     name: string,
-  ): SeriesInstance | null {
+  ): WidgetSeries | null {
     const found = (this.series || []).find((singleSeries) => singleSeries.name === name);
     return found || null;
   },
 
-  getSeriesByPos: function getSeriesByPos(this: BaseChart, pos: number): SeriesInstance {
+  getSeriesByPos: function getSeriesByPos(this: BaseChart, pos: number): WidgetSeries {
     return (this.series || [])[pos];
   },
 
