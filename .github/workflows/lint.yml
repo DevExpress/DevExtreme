@@ -11,6 +11,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ (github.event_name != 'pull_request' || contains( github.event.pull_request.labels.*.name, 'skip-cache')) && 'true' || 'false' }}
+  NX_REJECT_UNKNOWN_LOCAL_CACHE: 0
 
 jobs:
   TS:
