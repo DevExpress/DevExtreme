@@ -4,17 +4,12 @@ concurrency:
   group: wf-${{github.ref}}-${{github.workflow}}
   cancel-in-progress: false
 
-# Pull request and merge queue jobs only restore the pnpm store. They can read caches of the
-# default branch, so the store is saved here, once per lockfile, in the main branch scope.
+# Pull request jobs only restore the pnpm store. They can read caches of their base branch,
+# so every push to 26_2 makes sure the store of the current lockfile is saved in the 26_2 scope.
 on:
   push:
     branches:
-      - main
-    paths:
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/pnpm_store_cache.yml'
-  schedule:
-    - cron: '0 4 * * *'
+      - 26_2
   workflow_dispatch:
 
 jobs:
