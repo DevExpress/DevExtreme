@@ -13,6 +13,7 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
@@ -1156,8 +1157,7 @@ export let Point = class Point {
     const { aggregationInfo } = this;
     if (aggregationInfo) {
       const axis = this.series.getArgumentAxis();
-      // @ts-expect-error the theme manager enables aggregation for chart series only
-      const rangeText = axis.formatRange(
+      const rangeText = (axis as AxisInstance).formatRange(
         aggregationInfo.intervalStart,
         aggregationInfo.intervalEnd,
         aggregationInfo.aggregationInterval,

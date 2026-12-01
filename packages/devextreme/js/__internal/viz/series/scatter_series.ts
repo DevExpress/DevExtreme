@@ -860,8 +860,7 @@ const chart = _extend({}, baseScatterMethods, {
       }
     }
 
-    // @ts-expect-error a group of points at one coordinate is replaced by its nearest point above
-    return point;
+    return point as SeriesPoint | null;
   },
 
   _applyVisibleArea(this: ChartSeries): void {
