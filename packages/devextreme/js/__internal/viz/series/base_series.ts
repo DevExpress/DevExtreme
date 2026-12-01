@@ -139,6 +139,7 @@ export interface SeriesOptions {
   highValueField?: string;
   lowValueField?: string;
   closeValueField?: string;
+  axis?: string;
   reduction: NonNullable<dxChartSeriesTypesCommonSeries['reduction']>;
   rangeValue2Field?: string;
   hoverStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['hoverStyle']>;
@@ -222,6 +223,8 @@ export interface AreaElement extends SeriesElement {
 }
 
 export type AreaPoint = Coords & { defaultCoords?: boolean };
+
+export type BezierPoint = Coords & { angle?: number };
 
 export interface SeriesSegment<TPoint extends Coords = SeriesPoint> {
   line: TPoint[];
@@ -538,6 +541,8 @@ export let Series = class Series {
 
   declare _prevSeries?: SeriesInstance;
 
+  declare _segmentByArg?: Record<string, (Coords & { argument: ThemeValue })[]>;
+
   declare _visibleArea: VisibleArea;
 
   declare autoHidePointMarkers?: boolean;
@@ -755,7 +760,10 @@ export let Series = class Series {
 
   declare _calculateStepLinePoints: (points: SeriesPoint[]) => SeriesPoint[];
 
-  declare _calculateBezierPoints: (src: SeriesPoint[], rotated?: boolean) => SeriesPoint[];
+  declare _calculateBezierPoints: <TPoint extends BezierPoint>(
+    src: TPoint[],
+    rotated?: boolean,
+  ) => TPoint[];
 
   declare _closeSegment: (points: SeriesPoint[]) => void;
 
