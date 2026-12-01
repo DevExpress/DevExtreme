@@ -21,14 +21,7 @@ const xmlHeaders = {
   'content-type': 'text/xml',
 };
 
-const preflightHeaders = {
-  'access-control-allow-headers': 'Origin, Content-Type, Accept, SOAPAction',
-  'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'POST, OPTIONS',
-  allow: 'OPTIONS, TRACE, GET, HEAD, POST',
-};
-
-const bodyOf = (req: { body?: string | Buffer }): string => (req.body ? req.body.toString() : '');
+const bodyOf = (req: MockRequest): string => req.body ?? '';
 
 const hasMeasure = (body: string, measure: string): boolean => body.includes(`[Measures].[${measure}]`);
 
@@ -45,11 +38,6 @@ export interface XmlaRule {
 
 // The first matching rule answers the request.
 export const xmlaRules: XmlaRule[] = [
-  {
-    matches: (req) => isXmlaUrl(req.url) && req.method === 'options',
-    headers: preflightHeaders,
-  },
-
   // Structure (Discover)
   {
     matches: (req) => isXmlaUrl(req.url)

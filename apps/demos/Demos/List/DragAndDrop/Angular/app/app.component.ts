@@ -45,7 +45,7 @@ export class AppComponent {
   };
 
   onReorder: DxoItemDraggingProperties['onReorder'] = (e) => {
-    this.onRemove(e as DxSortableTypes.RemoveEvent);
+    this.onRemove(e);
     this.onAdd(e as DxSortableTypes.AddEvent);
   };
 }
