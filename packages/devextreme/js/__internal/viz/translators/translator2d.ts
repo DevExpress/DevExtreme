@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
-/* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -116,7 +115,7 @@ const dummyTranslator = {
 
 const validateCanvas = function (canvas: ThemeValue): ThemeValue {
   each(CANVAS_PROP, (_, prop) => {
-    canvas[prop] = parseInt(canvas[prop]) || 0;
+    canvas[prop] = parseInt(canvas[prop], 10) || 0;
   });
   return canvas;
 };
@@ -706,7 +705,7 @@ let _Translator2d = class _Translator2d {
     const canvasOptions = this._canvasOptions;
     let length = canvasOptions.canvasLength / canvasOptions.ratioOfCanvasRange;
     // @ts-expect-error parseInt truncates a number here
-    length += (parseInt(length * 0.1) || 1) * (zoom ? -2 : 2);
+    length += (parseInt(length * 0.1, 10) || 1) * (zoom ? -2 : 2);
 
     return canvasOptions.canvasLength / (Math.max(length, 1) * canvasOptions.ratioOfCanvasRange);
   }
