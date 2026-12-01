@@ -14,7 +14,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable no-continue */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -656,33 +655,36 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
 
   for (key in attributes) {
     value = attributes[key];
-    if (value === undefined) {
-      continue;
-    }
-    settings[key] = value;
+    if (value !== undefined) {
+      settings[key] = value;
+      // dashStyle and the transformations are applied after the loop
+      let isElementAttribute = true;
 
-    if (key === 'align') {
-      key = 'text-anchor';
-      value = { left: rtl ? 'end' : 'start', center: 'middle', right: rtl ? 'start' : 'end' }[value] || null;
-    } else if (key === 'dashStyle') {
-      recalculateDashStyle = true;
-      continue;
-    } else if (key === KEY_STROKE_WIDTH) {
-      recalculateDashStyle = true;
-    } else if (value && (key === 'fill' || key === 'clip-path' || key === 'filter') && value.indexOf('DevExpress') === 0) {
-      that._addFixIRICallback();
-      value = getFuncIri(value, renderer.pathModified);
-    } else if (/^(translate(X|Y)|rotate[XY]?|scale(X|Y)|sharp|sharpDirection)$/i.test(key)) {
-      hasTransformations = true;
-      continue;
-    } else if (/^(x|y|d)$/i.test(key)) {
-      // TODO test it
-      hasTransformations = true;
-    }
-    if (value === null) {
-      elem.removeAttribute(key);
-    } else {
-      elem.setAttribute(key, value);
+      if (key === 'align') {
+        key = 'text-anchor';
+        value = { left: rtl ? 'end' : 'start', center: 'middle', right: rtl ? 'start' : 'end' }[value] || null;
+      } else if (key === 'dashStyle') {
+        recalculateDashStyle = true;
+        isElementAttribute = false;
+      } else if (key === KEY_STROKE_WIDTH) {
+        recalculateDashStyle = true;
+      } else if (value && (key === 'fill' || key === 'clip-path' || key === 'filter') && value.indexOf('DevExpress') === 0) {
+        that._addFixIRICallback();
+        value = getFuncIri(value, renderer.pathModified);
+      } else if (/^(translate(X|Y)|rotate[XY]?|scale(X|Y)|sharp|sharpDirection)$/i.test(key)) {
+        hasTransformations = true;
+        isElementAttribute = false;
+      } else if (/^(x|y|d)$/i.test(key)) {
+        // TODO test it
+        hasTransformations = true;
+      }
+      if (isElementAttribute) {
+        if (value === null) {
+          elem.removeAttribute(key);
+        } else {
+          elem.setAttribute(key, value);
+        }
+      }
     }
   }
 
@@ -2066,16 +2068,15 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
       for (i = 0, ii = lines.length; i < ii; i += 1) {
         lineParts = lines[i].parts;
-        if (lines[i].commonLength === 1) {
-          continue;
-        }
-        for (j = 0, jj = lineParts.length; j < jj; j += 1) {
-          text = lineParts[j];
-          if (isDefined(text.endIndex)) {
-            setNewText(text, text.endIndex);
-            hasEllipsis = true;
-          } else if (text.startBox > maxWidth) {
-            removeTextSpan(text);
+        if (lines[i].commonLength !== 1) {
+          for (j = 0, jj = lineParts.length; j < jj; j += 1) {
+            text = lineParts[j];
+            if (isDefined(text.endIndex)) {
+              setNewText(text, text.endIndex);
+              hasEllipsis = true;
+            } else if (text.startBox > maxWidth) {
+              removeTextSpan(text);
+            }
           }
         }
       }

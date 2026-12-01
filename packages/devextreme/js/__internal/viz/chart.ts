@@ -8,7 +8,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-continue */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
 
@@ -451,16 +450,11 @@ const isPointOverlapped = (currentPoint, points, skipSamePointsComparing?): bool
   const radiusPoint = currentPoint.getOptions().size / 2;
 
   for (const point of points) {
-    if (!skipSamePointsComparing) {
-      const isXCoordinateSame = point.x === currentPoint.x;
-      const isYCoordinateSame = point.y === currentPoint.y;
+    const isSamePoint = !skipSamePointsComparing
+      && point.x === currentPoint.x
+      && point.y === currentPoint.y;
 
-      if (isXCoordinateSame && isYCoordinateSame) {
-        continue;
-      }
-    }
-
-    if (isOverlay(currentPoint, point, radiusPoint)) {
+    if (!isSamePoint && isOverlay(currentPoint, point, radiusPoint)) {
       return true;
     }
   }
@@ -1013,25 +1007,23 @@ class Chart extends AdvancedChart {
     for (let i = filteredSeries.length - 1; i >= 0; i -= 1) {
       const currentSeries = filteredSeries[i];
 
-      if (!currentSeries.autoHidePointMarkersEnabled()) {
-        continue;
-      }
+      if (currentSeries.autoHidePointMarkersEnabled()) {
+        currentSeries.autoHidePointMarkers = false;
+        this._hidePointsForSingleSeriesIfNeeded(currentSeries);
 
-      currentSeries.autoHidePointMarkers = false;
-      this._hidePointsForSingleSeriesIfNeeded(currentSeries);
+        if (!currentSeries.autoHidePointMarkers) {
+          const seriesPoints = currentSeries.getPoints();
+          const overlappingPointsCount = seriesPoints
+            .reduce(
+              overlappedPointsCalculator,
+              0,
+            );
 
-      if (!currentSeries.autoHidePointMarkers) {
-        const seriesPoints = currentSeries.getPoints();
-        const overlappingPointsCount = seriesPoints
-          .reduce(
-            overlappedPointsCalculator,
-            0,
-          );
-
-        if (overlappingPointsCount < seriesPoints.length) {
-          overlappingPoints = overlappingPoints.concat(seriesPoints);
-        } else {
-          currentSeries.autoHidePointMarkers = true;
+          if (overlappingPointsCount < seriesPoints.length) {
+            overlappingPoints = overlappingPoints.concat(seriesPoints);
+          } else {
+            currentSeries.autoHidePointMarkers = true;
+          }
         }
       }
     }
@@ -1429,13 +1421,13 @@ class Chart extends AdvancedChart {
       const backgroundColor = pane.backgroundColor || defaultBackgroundColor;
       if (!backgroundColor || backgroundColor === 'none') {
         rects.push(null as never);
-        continue;
+      } else {
+        const rect = renderer.rect(0, 0, 0, 0).attr({
+          fill: extractColor(backgroundColor),
+          'stroke-width': 0,
+        }).append(this._panesBackgroundGroup);
+        rects.push(rect as never);
       }
-      const rect = renderer.rect(0, 0, 0, 0).attr({
-        fill: extractColor(backgroundColor),
-        'stroke-width': 0,
-      }).append(this._panesBackgroundGroup);
-      rects.push(rect as never);
     }
     this.panesBackground = rects;
   }
