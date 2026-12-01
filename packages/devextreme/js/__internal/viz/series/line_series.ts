@@ -28,6 +28,7 @@ import {
 } from '@ts/viz/core/utils';
 
 import type {
+  BezierPoint,
   ChartSeries,
   DrawPointOptions,
   LineElement,
@@ -44,16 +45,15 @@ const {
   round, sqrt, min, max, abs,
 } = Math;
 
-function clonePoint(
-  point: SeriesPoint,
+function clonePoint<TPoint extends BezierPoint>(
+  point: TPoint,
   newX: number,
   newY: number,
   newAngle?: number,
-): SeriesPoint {
+): TPoint {
   const p = clone(point);
   p.x = newX;
   p.y = newY;
-  // @ts-expect-error the clone of a chart point gets no angle
   p.angle = newAngle;
   return p;
 }
@@ -389,8 +389,8 @@ const stepLineSeries = extend({}, lineSeries, {
 });
 const splineSeries = extend({}, lineSeries, {
 
-  _calculateBezierPoints(src: SeriesPoint[], rotated?: boolean): SeriesPoint[] {
-    const bezierPoints: SeriesPoint[] = [];
+  _calculateBezierPoints<TPoint extends BezierPoint>(src: TPoint[], rotated?: boolean): TPoint[] {
+    const bezierPoints: TPoint[] = [];
     const pointsCopy = src;
     const checkExtremum = function (
       otherPointCoord: number,
