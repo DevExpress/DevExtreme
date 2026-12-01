@@ -14,7 +14,7 @@ describeManualTest('DropDownBox', 'MultipleSelection', { width: 900, height: 600
 
     await dropDownBoxes.nth(1).click();
     // Whether the checkbox of the opened grid gets the focus style depends on the framework rendering
-    // it; the TestCafe etalon masked it. The shot is about the selection, so nothing keeps the focus.
+    // it. The shot is about the selection, so nothing keeps the focus.
     await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
 
     await testScreenshot(page, 'dropdownbox_multiple_selection_gridbox.png');

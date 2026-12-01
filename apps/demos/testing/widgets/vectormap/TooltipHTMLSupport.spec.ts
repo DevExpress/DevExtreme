@@ -5,7 +5,7 @@ describeManualTest('VectorMap', 'TooltipsCustomization', { width: 900, height: 7
   test('Tooltip', async ({ page }) => {
     const label = page.locator('#vector-map tspan').filter({ hasText: /^Canada$/ }).first();
 
-    // TestCafe moved the mouse to the point and acted on whatever was on top there (here the transparent trackers over the SVG), so the actionability check is skipped.
+    // Transparent trackers cover the SVG and take the mouse, so the actionability check is skipped.
     await label.hover({ force: true });
     await testScreenshot(page, 'vectormap_tooltip.png');
   });
