@@ -3,11 +3,7 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -16,8 +12,31 @@ import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
 import { hasProperty } from '@ts/core/utils/window';
-import type { BBox } from '@ts/viz/core/types';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { BBox, Coords } from '@ts/viz/core/types';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
+import type { VisibleArea } from '@ts/viz/series/base_series';
+import type {
+  ChartPoint,
+  CrosshairData,
+  DrawnPoint,
+  LabelConnector,
+  PiePoint,
+  PointData,
+  PointFormatObject,
+  PointGraphic,
+  PointImage,
+  PointInstance,
+  PointLabel,
+  PointOptions,
+  SymbolPoint,
+  TooltipParams,
+} from '@ts/viz/series/points/base_point';
+import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import { Label } from '@ts/viz/series/points/label';
 
 const _extend = extend;
@@ -32,7 +51,7 @@ const DEFAULT_IMAGE_HEIGHT = 20;
 const LABEL_OFFSET = 10;
 const CANVAS_POSITION_DEFAULT = 'canvas_position_default';
 
-function getSquareMarkerCoords(radius) {
+function getSquareMarkerCoords(radius: number): number[] {
   return [
     -radius, -radius,
     radius, -radius,
@@ -42,7 +61,7 @@ function getSquareMarkerCoords(radius) {
   ];
 }
 
-function getPolygonMarkerCoords(radius): number[] {
+function getPolygonMarkerCoords(radius: number): number[] {
   const r = _ceil(radius); // T100386
   return [
     -r, 0,
@@ -53,7 +72,7 @@ function getPolygonMarkerCoords(radius): number[] {
   ];
 }
 
-function getCrossMarkerCoords(radius): number[] {
+function getCrossMarkerCoords(radius: number): number[] {
   const r = _ceil(radius); // T100386
   const floorHalfRadius = _floor(r / 2);
   const ceilHalfRadius = _ceil(r / 2);
@@ -74,7 +93,7 @@ function getCrossMarkerCoords(radius): number[] {
   ];
 }
 
-function getTriangleDownMarkerCoords(radius) {
+function getTriangleDownMarkerCoords(radius: number): number[] {
   return [
     -radius, -radius,
     radius, -radius,
@@ -83,7 +102,7 @@ function getTriangleDownMarkerCoords(radius) {
   ];
 }
 
-function getTriangleUpMarkerCoords(radius) {
+function getTriangleUpMarkerCoords(radius: number): number[] {
   return [
     -radius, radius,
     radius, radius,
@@ -93,16 +112,17 @@ function getTriangleUpMarkerCoords(radius) {
 }
 
 export default {
-  deleteLabel(): void {
+  deleteLabel(this: PointInstance): void {
     this._label.dispose();
+    // @ts-expect-error deleteLabel() drops the label until _updateLabelOptions() creates a new one
     this._label = null;
   },
 
-  _hasGraphic() {
+  _hasGraphic(this: PointInstance): PointGraphic | null | undefined {
     return this.graphic;
   },
 
-  clearVisibility(): void {
+  clearVisibility(this: PointInstance): void {
     const that = this;
     const { graphic } = that;
     if (graphic && graphic.attr('visibility')) {
@@ -110,11 +130,11 @@ export default {
     }
   },
 
-  isVisible() {
+  isVisible(this: PointInstance): boolean {
     return this.inVisibleArea && this.series.isVisible();
   },
 
-  setInvisibility(): void {
+  setInvisibility(this: PointInstance): void {
     const that = this;
     const { graphic } = that;
     if (graphic && graphic.attr('visibility') !== 'hidden') {
@@ -124,12 +144,12 @@ export default {
     that._label.draw(false);
   },
 
-  clearMarker(): void {
+  clearMarker(this: PointInstance): void {
     const { graphic } = this;
     graphic && graphic.attr(this._emptySettings);
   },
 
-  _createLabel(): void {
+  _createLabel(this: PointInstance): void {
     this._label = new Label({
       renderer: this.series._renderer,
       labelsGroup: this.series._labelsGroup,
@@ -137,7 +157,7 @@ export default {
     });
   },
 
-  _calculateVisibility(x, y): void {
+  _calculateVisibility(this: PointInstance, x: number, y: number): void {
     const {
       minX, maxX, minY, maxY,
     } = this._getVisibleArea();
@@ -145,24 +165,24 @@ export default {
     this.inVisibleArea = minX <= x && maxX >= x && minY <= y && maxY >= y;
   },
 
-  _updateLabelData(): void {
+  _updateLabelData(this: PointInstance): void {
     this._label.setData(this._getLabelFormatObject());
   },
 
-  _updateLabelOptions(): void {
+  _updateLabelOptions(this: PointInstance): void {
     !this._label && this._createLabel();
     this._label.setOptions(this._options.label);
   },
 
-  _checkImage(image): boolean {
+  _checkImage(image: PointImage | undefined): image is PointImage {
     return _isDefined(image) && (typeof image === 'string' || _isDefined(image.url));
   },
 
-  _fillStyle(): void {
+  _fillStyle(this: PointInstance): void {
     this._styles = this._options.styles;
   },
 
-  _checkSymbol(oldOptions, newOptions): boolean {
+  _checkSymbol(this: PointInstance, oldOptions: PointOptions, newOptions: PointOptions): boolean {
     const oldSymbol = oldOptions.symbol;
     const newSymbol = newOptions.symbol;
     const symbolChanged = (oldSymbol === 'circle' && newSymbol !== 'circle') || (oldSymbol !== 'circle' && newSymbol === 'circle');
@@ -170,8 +190,7 @@ export default {
 
     return !!(symbolChanged || imageChanged);
   },
-  // @ts-expect-error
-  _populatePointShape(symbol, radius) {
+  _populatePointShape(symbol: string, radius: number): number[] | undefined {
     switch (symbol) {
       case 'square':
         return getSquareMarkerCoords(radius);
@@ -185,13 +204,15 @@ export default {
       case 'cross':
         return getCrossMarkerCoords(radius);
     }
+
+    return undefined;
   },
 
-  hasCoords(): boolean {
+  hasCoords(this: PointInstance): boolean {
     return this.x !== null && this.y !== null;
   },
 
-  correctValue(correction): void {
+  correctValue(this: ChartPoint, correction: number): void {
     const that = this;
     const axis = that.series.getValueAxis();
     if (that.hasValue()) {
@@ -202,12 +223,12 @@ export default {
     }
   },
 
-  resetCorrection(): void {
+  resetCorrection(this: PointInstance): void {
     this.value = this.properValue = this.initialValue;
     this.minValue = CANVAS_POSITION_DEFAULT;
   },
 
-  resetValue(): void {
+  resetValue(this: PointInstance): void {
     const that = this;
     if (that.hasValue()) {
       that.value = that.properValue = that.initialValue = 0;
@@ -217,7 +238,7 @@ export default {
     }
   },
 
-  _getTranslates(animationEnabled) {
+  _getTranslates(this: PointInstance, animationEnabled?: boolean): Coords {
     let translateX = this.x;
     let translateY = this.y;
 
@@ -231,7 +252,11 @@ export default {
     return { x: translateX, y: translateY };
   },
 
-  _createImageMarker(renderer, settings, options) {
+  _createImageMarker(
+    renderer: RendererInstance,
+    settings: SvgAttributes,
+    options: PointImage,
+  ): SvgElementInstance {
     const width = options.width || DEFAULT_IMAGE_WIDTH;
     const height = options.height || DEFAULT_IMAGE_HEIGHT;
 
@@ -251,8 +276,12 @@ export default {
       });
   },
 
-  _createSymbolMarker(renderer, pointSettings) {
-    let marker;
+  _createSymbolMarker(
+    this: PointInstance,
+    renderer: RendererInstance,
+    pointSettings: SvgAttributes,
+  ): SvgElementInstance | undefined {
+    let marker: SvgElementInstance | undefined;
     const { symbol } = this._options;
 
     if (symbol === 'circle') {
@@ -265,7 +294,13 @@ export default {
     return marker;
   },
 
-  _createMarker(renderer, group, image, settings) {
+  _createMarker(
+    this: PointInstance,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    image: PointImage | undefined,
+    settings: SvgAttributes,
+  ): SvgElementInstance | undefined {
     const that = this;
     const marker = that._checkImage(image)
       ? that._createImageMarker(renderer, settings, image)
@@ -276,7 +311,7 @@ export default {
     return marker;
   },
 
-  _getSymbolBBox(x, y, r): BBox {
+  _getSymbolBBox(x: number, y: number, r: number): BBox {
     return {
       x: x - r,
       y: y - r,
@@ -285,7 +320,7 @@ export default {
     };
   },
 
-  _getImageBBox(x, y) {
+  _getImageBBox(this: PointInstance, x: number, y: number): BBox {
     const { image } = this._options;
     const width = image.width || DEFAULT_IMAGE_WIDTH;
     const height = image.height || DEFAULT_IMAGE_HEIGHT;
@@ -298,11 +333,11 @@ export default {
     };
   },
 
-  _getGraphicBBox() {
+  _getGraphicBBox(this: SymbolPoint): BBox {
     const that = this;
     const options = that._options;
     const { x, y } = that;
-    let bBox;
+    let bBox: BBox;
 
     if (options.visible) {
       bBox = that._checkImage(options.image)
@@ -319,13 +354,13 @@ export default {
 
   hideInsideLabel: noop,
 
-  _getShiftLabelCoords(label) {
+  _getShiftLabelCoords(this: PointInstance, label: PointLabel): Coords {
     const coord = this._addLabelAlignmentAndOffset(label, this._getLabelCoords(label));
 
     return this._checkLabelPosition(label, coord);
   },
 
-  _drawLabel(): void {
+  _drawLabel(this: PointInstance): void {
     const that = this;
     const customVisibility = that._getCustomLabelVisibility();
     const label = that._label;
@@ -337,7 +372,7 @@ export default {
     label.draw(!!isVisible);
   },
 
-  correctLabelPosition(label): void {
+  correctLabelPosition(this: PointInstance, label: PointLabel): void {
     const that = this;
     const coord = that._getShiftLabelCoords(label);
     if (!that.hideInsideLabel(label, coord)) {
@@ -346,11 +381,14 @@ export default {
     }
   },
 
-  _showForZeroValues(): boolean {
+  _showForZeroValues(): unknown {
     return true;
   },
 
-  _getLabelConnector(pointPosition) {
+  _getLabelConnector(
+    this: PointInstance,
+    pointPosition?: LabelPointPosition,
+  ): LabelConnector {
     const bBox = this._getGraphicBBox(pointPosition);
     const w2 = bBox.width / 2;
     const h2 = bBox.height / 2;
@@ -360,11 +398,11 @@ export default {
     return { x: bBox.x + w2, y: bBox.y + h2, r: this._options.visible ? Math.max(w2, h2) : 0 };
   },
 
-  _getPositionFromLocation() {
+  _getPositionFromLocation(this: PointInstance): Coords {
     return { x: this.x, y: this.y };
   },
 
-  _isPointInVisibleArea(visibleArea, graphicBBox): boolean {
+  _isPointInVisibleArea(visibleArea: VisibleArea, graphicBBox: BBox): boolean {
     return (
       visibleArea.minX <= graphicBBox.x + graphicBBox.width
       && visibleArea.maxX >= graphicBBox.x
@@ -373,7 +411,7 @@ export default {
     );
   },
 
-  _checkLabelPosition(label, coord) {
+  _checkLabelPosition(this: PointInstance, label: PointLabel, coord: Coords): Coords {
     const that = this;
     const visibleArea = that._getVisibleArea();
     const labelBBox = label.getBoundingRect();
@@ -423,7 +461,11 @@ export default {
     return coord;
   },
 
-  _addLabelAlignmentAndOffset(label, coord) {
+  _addLabelAlignmentAndOffset(
+    this: PointInstance,
+    label: PointLabel,
+    coord: Coords,
+  ): Coords {
     const labelBBox = label.getBoundingRect();
     const labelOptions = label.getLayoutOptions();
 
@@ -440,11 +482,15 @@ export default {
     return coord;
   },
 
-  _getLabelCoords(label) {
+  _getLabelCoords(this: PointInstance, label: PointLabel): Coords {
     return this._getLabelCoordOfPosition(label, this._getLabelPosition(label.pointPosition));
   },
 
-  _getLabelCoordOfPosition(label, position) {
+  _getLabelCoordOfPosition(
+    this: PointInstance,
+    label: PointLabel,
+    position: string,
+  ): Coords {
     const that = this;
     const labelBBox = label.getBoundingRect();
     const graphicBBox = that._getGraphicBBox(label.pointPosition);
@@ -479,7 +525,12 @@ export default {
     return { x, y };
   },
 
-  _drawMarker(renderer, group, animationEnabled): void {
+  _drawMarker(
+    this: SymbolPoint,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    animationEnabled?: boolean,
+  ): void {
     const that = this;
     const options = that._options;
     const translates = that._getTranslates(animationEnabled);
@@ -500,15 +551,19 @@ export default {
     );
   },
 
-  _getErrorBarSettings(): { visibility: string } {
+  _getErrorBarSettings(): SvgAttributes {
     return { visibility: 'visible' };
   },
 
-  _getErrorBarBaseEdgeLength(): number {
+  _getErrorBarBaseEdgeLength(this: PointInstance): number {
     return this.getPointRadius() * 2;
   },
 
-  _drawErrorBar(renderer, group): void {
+  _drawErrorBar(
+    this: PointInstance,
+    renderer: RendererInstance,
+    group?: SvgElementInstance,
+  ): void {
     if (!this._options.errorBars) {
       return;
     }
@@ -562,7 +617,7 @@ export default {
     }
   },
 
-  getTooltipParams() {
+  getTooltipParams(this: PointInstance): TooltipParams {
     const that = this;
     const { graphic } = that;
     return {
@@ -572,7 +627,13 @@ export default {
     };
   },
 
-  setPercentValue(absTotal, total, leftHoleTotal, rightHoleTotal): void {
+  setPercentValue(
+    this: PointInstance,
+    absTotal: number,
+    total: number,
+    leftHoleTotal: number,
+    rightHoleTotal: number,
+  ): void {
     const that = this;
     const valuePercent = (that.value / absTotal) || 0;
     const minValuePercent = (that.minValue / absTotal) || 0;
@@ -584,18 +645,18 @@ export default {
     if (that.series.isFullStackedSeries() && that.hasValue()) {
       if (that.leftHole) {
         that.leftHole /= absTotal - leftHoleTotal;
-        that.minLeftHole /= absTotal - leftHoleTotal;
+        that.minLeftHole = Number(that.minLeftHole) / (absTotal - leftHoleTotal);
       }
       if (that.rightHole) {
         that.rightHole /= absTotal - rightHoleTotal;
-        that.minRightHole /= absTotal - rightHoleTotal;
+        that.minRightHole = Number(that.minRightHole) / (absTotal - rightHoleTotal);
       }
       that.value = that.properValue = valuePercent;
       that.minValue = !minValuePercent ? that.minValue : minValuePercent;
     }
   },
 
-  _storeTrackerR() {
+  _storeTrackerR(this: SymbolPoint): number {
     const that = this;
     const { r } = that._options.styles.normal;
     const minTrackerSize = hasProperty('ontouchstart') ? 20 : 6;
@@ -603,7 +664,7 @@ export default {
     return that._options.trackerR;
   },
 
-  _translateErrorBars(): void {
+  _translateErrorBars(this: ChartPoint): void {
     const that = this;
     const options = that._options;
     const { rotated, errorBars } = options;
@@ -619,7 +680,7 @@ export default {
     that._baseErrorBarPos = errorBars.type === 'stdDeviation' ? that._lowErrorCoord + (that._highErrorCoord - that._lowErrorCoord) / 2 : rotated ? that.vx : that.vy;
   },
 
-  _translate(): void {
+  _translate(this: ChartPoint): void {
     const that = this;
     const valTranslator = that._getValTranslator();
     const argTranslator = that._getArgTranslator();
@@ -639,7 +700,7 @@ export default {
     that._calculateVisibility(that.x, that.y);
   },
 
-  _updateData(data): void {
+  _updateData(this: PointInstance | PiePoint, data: PointData): void {
     const that = this;
     that.value = that.properValue = that.initialValue = that.originalValue = data.value;
     that.minValue = that.initialMinValue = that.originalMinValue = _isDefined(data.minValue)
@@ -647,7 +708,7 @@ export default {
       : CANVAS_POSITION_DEFAULT;
   },
 
-  _getImageSettings(image) {
+  _getImageSettings(image: PointImage): SvgAttributes {
     return {
       href: image.url || image.toString(),
       width: image.width || DEFAULT_IMAGE_WIDTH,
@@ -655,7 +716,7 @@ export default {
     };
   },
 
-  getCrosshairData() {
+  getCrosshairData(this: PointInstance): CrosshairData {
     const that = this;
     const r = that._options.rotated;
     const value = that.properValue;
@@ -669,11 +730,11 @@ export default {
     };
   },
 
-  getPointRadius() {
+  getPointRadius(this: SymbolPoint): number {
     const style = this._getStyle();
     const options = this._options;
     const { r } = style;
-    let extraSpace;
+    let extraSpace: number;
     const { symbol } = options;
     const isSquare = symbol === 'square';
     const isTriangle = symbol === 'triangle' || symbol === 'triangleDown' || symbol === 'triangleUp';
@@ -684,7 +745,11 @@ export default {
     return 0;
   },
 
-  _updateMarker(animationEnabled, style): void {
+  _updateMarker(
+    this: DrawnPoint,
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+  ): void {
     const that = this;
     const options = that._options;
     let settings;
@@ -712,7 +777,7 @@ export default {
     that.graphic.attr(settings).sharp();
   },
 
-  _getLabelFormatObject() {
+  _getLabelFormatObject(this: PointInstance): PointFormatObject {
     const that = this;
     return {
       argument: that.initialArgument,
@@ -726,7 +791,7 @@ export default {
     };
   },
 
-  _getLabelPosition(): 'left' | 'right' | 'top' | 'bottom' {
+  _getLabelPosition(this: PointInstance): 'left' | 'right' | 'top' | 'bottom' {
     const { rotated } = this._options;
     if (this.initialValue > 0) {
       return rotated ? 'right' : 'top';
@@ -734,9 +799,12 @@ export default {
     return rotated ? 'left' : 'bottom';
   },
 
-  _getFormatObject(tooltip) {
+  _getFormatObject(
+    this: PointInstance | PiePoint,
+    tooltip: TooltipInstance,
+  ): PointFormatObject {
     const that = this;
-    const labelFormatObject = that._label.getData();
+    const labelFormatObject: PointFormatObject = that._label.getData();
 
     return _extend(
       {},
@@ -758,11 +826,11 @@ export default {
     );
   },
 
-  getMarkerVisibility() {
+  getMarkerVisibility(this: PointInstance): boolean | undefined {
     return this._options.visible;
   },
 
-  coordsIn(x, y): boolean {
+  coordsIn(this: PointInstance, x: number, y: number): boolean {
     const trackerRadius = this._storeTrackerR();
     return (
       x >= this.x - trackerRadius
@@ -772,7 +840,7 @@ export default {
     );
   },
 
-  getMinValue(noErrorBar) {
+  getMinValue(this: PointInstance, noErrorBar?: boolean): ThemeValue {
     const errorBarOptions = this._options.errorBars;
     if (errorBarOptions && !noErrorBar) {
       const { displayMode } = errorBarOptions;
@@ -784,7 +852,7 @@ export default {
     return this.value;
   },
 
-  getMaxValue(noErrorBar) {
+  getMaxValue(this: PointInstance, noErrorBar?: boolean): ThemeValue {
     const errorBarOptions = this._options.errorBars;
     if (errorBarOptions && !noErrorBar) {
       const { displayMode } = errorBarOptions;

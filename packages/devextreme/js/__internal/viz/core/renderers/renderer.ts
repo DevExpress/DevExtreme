@@ -11,7 +11,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
@@ -26,7 +25,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { Coordinates } from '@js/core/renderer';
@@ -41,6 +39,7 @@ import eventsEngine from '@ts/events/core/events_engine';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Animation, AnimationOptions } from '@ts/viz/core/renderers/animation';
 import { AnimationController } from '@ts/viz/core/renderers/animation';
+import type { BBox } from '@ts/viz/core/types';
 import {
   getNextDefsSvgId,
   normalizeArcParams,
@@ -114,14 +113,6 @@ export interface SvgDomElement extends SVGElement {
 
 interface SvgTextDomElement extends SvgDomElement {
   textContent: string;
-}
-
-interface BBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  isEmpty?: boolean;
 }
 
 interface ElementContainer {
@@ -274,6 +265,7 @@ function restoreRoot(root: SvgElementInstance, container: Element): void {
 }
 
 function isObjectArgument(value: ThemeValue): value is SvgAttributes {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- description returned as is
   return value && (typeof value !== 'string');
 }
 
@@ -534,7 +526,7 @@ function compensateSegments(
   const oldLength = oldSegments.length;
   const newLength = newSegments.length;
   let i;
-  let originalNewSegments;
+  let originalNewSegments: PathSegment[] | undefined;
   // eslint-disable-next-line @typescript-eslint/prefer-includes
   const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
 
@@ -795,8 +787,8 @@ function removeExtraAttrs(html: string): string {
   const findTagAttrs = /(?:(<[a-z0-9]+\s*))([\s\S]*?)(>|\/>)/gi;
   const findStyleAndClassAttrs = /(style|class)\s*=\s*(["'])(?:(?!\2).)*\2\s?/gi;
 
-  return html.replace(findTagAttrs, (allTagAttrs, p1, p2, p3) => {
-    p2 = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str) => str).join(' ');
+  return html.replace(findTagAttrs, (allTagAttrs, p1: string, p2: string, p3: string) => {
+    p2 = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str: string) => str).join(' ');
 
     return p1 + p2 + p3;
   });
@@ -876,7 +868,6 @@ function getIndexForEllipsis(
   maxWidth: number,
   startBox: number,
   endBox: number,
-  // @ts-expect-error returns the index only when the text crosses maxWidth, undefined otherwise
 ): number | undefined {
   let k;
   let kk;
@@ -887,10 +878,14 @@ function getIndexForEllipsis(
       }
     }
   }
+
+  return undefined;
 }
 
 function getTextWidth(text: TextItem): number {
-  return text.value.length ? text.tspan.getSubStringLength(0, text.value.length) : 0;
+  return text.value.length
+    ? (text.tspan as SVGTextContentElement).getSubStringLength(0, text.value.length)
+    : 0;
 }
 
 function prepareLines(
@@ -950,13 +945,14 @@ function getSpaceBreakIndex(text: TextItem, maxWidth: number): number {
   return spaceIndices[spaceIndex];
 }
 
-// @ts-expect-error returns the index only when the text crosses maxWidth, undefined otherwise
 function getWordBreakIndex(text: TextItem, maxWidth: number): number | undefined {
   for (let i = 0; i < text.value.length - 1; i += 1) {
     if (text.startBox + text.tspan.getSubStringLength(0, i + 1) > maxWidth) {
       return i;
     }
   }
+
+  return undefined;
 }
 
 function getEllipsisString(
@@ -1109,7 +1105,7 @@ function setMaxHeight(
 function applyOverflowRules(
   element: SvgTextDomElement,
   texts: TextItem[] | null,
-  maxWidth: number,
+  maxWidth: number | undefined,
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
 ): TextLine[] {
@@ -1666,7 +1662,7 @@ export let SvgElement = class SvgElement {
 
   _getElementBBox(): BBox {
     const elem = this.element;
-    let bBox;
+    let bBox: BBox | undefined;
 
     try {
       bBox = elem.getBBox && elem.getBBox();
@@ -1697,8 +1693,8 @@ export let SvgElement = class SvgElement {
     return getSvgMarkup(this.element);
   }
 
-  getOffset(): Coordinates | undefined {
-    return this._getJQElement().offset();
+  getOffset(): Coordinates {
+    return this._getJQElement().offset() as Coordinates;
   }
 
   stopAnimation(disableComplete?: boolean): this {
@@ -1770,6 +1766,9 @@ export let SvgElement = class SvgElement {
 };
 
 export type SvgElementInstance = InstanceType<typeof SvgElement>;
+
+type ShadowFilterElement = SvgElementInstance
+  & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
 
 function removeFuncIriCallback(callback?: FuncIriCallback): void {
   fixFuncIriCallbacks.remove(callback);
@@ -1861,8 +1860,7 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
         delete attrs.endAngle;
         attrs.d = buildArcPath.apply(
           null,
-          // @ts-expect-error normalizeArcParams returns an untyped array of the buildArcPath
-          // arguments
+          // @ts-expect-error normalizeArcParams also returns noArc, buildArcPath does not take it
           normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
@@ -2086,14 +2084,14 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   }
 
   setMaxSize(
-    maxWidth: number,
+    maxWidth: number | undefined,
     maxHeight?: number,
     options: TextOverflowOptions = {},
   ): MaxSizeResult {
     let lines: TextLine[] = [];
     let textChanged = false;
     let textIsEmpty = false;
-    let ellipsisMaxWidth = maxWidth;
+    let ellipsisMaxWidth: number | undefined = maxWidth;
 
     this.restoreText();
     const restoreTitleElement = detachAndStoreTitleElements(this.element);
@@ -2103,11 +2101,12 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
     const { width, height } = this._getElementBBox();
 
-    if ((width || height) && (width > maxWidth || (maxHeight && height > maxHeight))) {
-      if (maxWidth - ellipsisWidth < 0) {
+    if ((width || height)
+      && ((maxWidth !== undefined && width > maxWidth) || (maxHeight && height > maxHeight))) {
+      if (maxWidth !== undefined && maxWidth - ellipsisWidth < 0) {
         ellipsisMaxWidth = 0;
       } else {
-        ellipsisMaxWidth -= ellipsisWidth;
+        ellipsisMaxWidth = Number(ellipsisMaxWidth) - ellipsisWidth;
       }
 
       lines = applyOverflowRules(this.element, this._texts, maxWidth, ellipsisMaxWidth, options);
@@ -2162,7 +2161,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   }
 };
 
-type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
+export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
 // TextSvgElement
 
 function updateIndexes(items: LinkedItem[], k: number): void {
@@ -2342,7 +2341,7 @@ export let Renderer = class Renderer {
     return this.root.markup();
   }
 
-  getRootOffset(): Coordinates | undefined {
+  getRootOffset(): Coordinates {
     return this.root.getOffset();
   }
 
@@ -2506,11 +2505,12 @@ export let Renderer = class Renderer {
     return pattern;
   }
 
-  // @ts-expect-error returns userSpaceOnUse only for a non-zero size, undefined otherwise
   _getPatternUnits(width: number, height: number): string | undefined {
     if (Number(width) && Number(height)) {
       return 'userSpaceOnUse';
     }
+
+    return undefined;
   }
 
   _getPointsWithYOffset(points: number[], offset: number): number[] {
@@ -2537,7 +2537,7 @@ export let Renderer = class Renderer {
     /// #ENDDEBUG
 
     shape.remove = function (): never { throw new Error('Not implemented'); };
-    shape.dispose = function (): SvgElementInstance {
+    shape.dispose = function (this: SvgElementInstance): SvgElementInstance {
       clipPath.dispose();
       // @ts-expect-error dispose() drops the reference
       clipPath = null;
@@ -2558,10 +2558,10 @@ export let Renderer = class Renderer {
 
   // appended automatically
   shadowFilter(
-    x?: number,
-    y?: number,
-    width?: number,
-    height?: number,
+    x?: number | string,
+    y?: number | string,
+    width?: number | string,
+    height?: number | string,
     offsetX?: number,
     offsetY?: number,
     blur?: number,
@@ -2589,7 +2589,7 @@ export let Renderer = class Renderer {
     filter.composite = composite;
     filter.finalComposite = finalComposite;
 
-    filter.attr = function (attrs: ThemeValue): SvgElementInstance {
+    filter.attr = function (this: ShadowFilterElement, attrs: ThemeValue): SvgElementInstance {
       const that = this;
       const filterAttrs: SvgAttributes = {};
       const offsetAttrs: SvgAttributes = {};
