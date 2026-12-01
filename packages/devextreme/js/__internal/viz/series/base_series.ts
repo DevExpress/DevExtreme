@@ -54,6 +54,7 @@ import type {
   FinancialPointStyles,
   MarkersGroup,
   PieCorrection,
+  PiePoint,
   PointData,
   PointGroups,
   PointInstance,
@@ -97,10 +98,26 @@ export type FinancialSeries = Override<ChartSeries, {
   _getReductionStyle: (options: ThemeValue) => PointStyles;
 }>;
 
-export type PieSeries = Omit<SeriesInstance, AxisGetters> & {
+export type PieRangeData = Pick<SeriesRangeData, 'val'>;
+
+export type PieSeries = Override<SeriesInstance, {
   getArgumentAxis: () => null;
   getValueAxis: () => PieValueAxis;
-};
+  _points: PiePoint[];
+  getPointsByArg: (arg: ThemeValue, skipPointsCreation?: boolean) => PiePoint[];
+  _rangeData: PieRangeData;
+  _pointsCount: number;
+  labelSpace: number;
+  innerRadius: number;
+  _getArrangeMinShownValue: (points: PiePoint[], total: number) => number;
+  _applyArrangeCorrection: (
+    points: PiePoint[],
+    minShownValue: number | undefined,
+    total: number,
+  ) => void;
+  _removePoint: (point: PiePoint) => void;
+  setVisibleArea: (canvas: Canvas) => void;
+}>;
 
 export interface PieValueAxis {
   name?: undefined;
@@ -129,7 +146,7 @@ export interface SeriesOptions {
   closed?: boolean;
   tagField?: string;
   aggregation?: SeriesAggregationOptions;
-  label?: SeriesLabel;
+  label: SeriesLabel;
   point: SeriesPointOptions;
   valueErrorBar: NonNullable<dxChartSeriesTypesCommonSeries['valueErrorBar']>;
   argumentField?: string;
@@ -572,7 +589,7 @@ export let Series = class Series {
 
   declare _getCreatingPointOptions: (data?: PointData, dataIndex?: number) => PointOptions;
 
-  declare _getPointOptions: (data?: PointData) => PointOptions;
+  declare _getPointOptions: (data?: PointData, dataIndex?: number) => PointOptions;
 
   declare _updateOptions: (options: SeriesOptions) => void;
 
