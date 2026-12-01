@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -16,7 +14,6 @@
 
 import { domAdapter } from '@ts/core/dom_adapter';
 import { noop as _noop } from '@ts/core/utils/common';
-import { extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined } from '@ts/core/utils/type';
 import { name as clickEventName } from '@ts/events/click';
@@ -439,6 +436,7 @@ abstract class BaseTracker {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
   _processArgumentHoveredPoint(argument: ThemeValue, argumentIndex?: number): void {
     this._releaseHoveredPoint();
   }
@@ -571,12 +569,14 @@ abstract class BaseTracker {
     that._pointerComplete(point, x, y);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
   _pointerOnPoint(point: WidgetPoint, x: number, y: number, e?: TrackerEvent): void {
     this._resetHoveredArgument();
     this._setHoveredPoint(point);
     this._pointerComplete(point, x, y);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
   _pointerComplete(point?: WidgetPoint | null, x?: number, y?: number): void {
     this.pointAtShownTooltip !== point && this._tooltip.isEnabled() && this._showTooltip(point);
   }
@@ -664,8 +664,7 @@ export class ChartTracker extends BaseTracker {
   _getCanvas(x: number, y: number): Bounds | null {
     const that = this;
     const canvases = that._canvases || [];
-    for (let i = 0; i < canvases.length; i += 1) {
-      const c = canvases[i];
+    for (const c of canvases) {
       if (inCanvas(c, x, y)) {
         return c;
       }
