@@ -6,7 +6,7 @@ describeManualTest('Form', 'ItemCustomization', { width: 900, height: 800 }, () 
     const helpedInfo = page.locator('#helpedInfo');
     const box = await helpedInfo.boundingBox();
 
-    // TestCafe hovered at { offsetX: -1, offsetY: -1 }: one pixel in from the right bottom corner.
+    // Hover one pixel in from the right bottom corner of the icon.
     await helpedInfo.hover({
       position: box ? { x: box.width - 1, y: box.height - 1 } : undefined,
     });

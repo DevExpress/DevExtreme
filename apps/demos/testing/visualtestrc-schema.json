@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/schema#",
-  "title": "IComparerOptions",
+  "title": "Demo test settings",
   "type": "object",
   "required": [],
   "properties": {
