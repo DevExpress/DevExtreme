@@ -38,7 +38,7 @@ export interface Demo {
 const DEMOS_ROOT = join(__dirname, '..', '..', '..');
 
 // Demos are selected by name with --grep, so the command line holds no demo masks.
-updateConfig({ explicitTestArgs: [], verbose: false });
+updateConfig({ verbose: false });
 
 const demoPaths = glob.sync('Demos/*/*', { cwd: DEMOS_ROOT }).sort();
 
