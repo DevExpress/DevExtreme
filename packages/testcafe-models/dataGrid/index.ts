@@ -42,7 +42,6 @@ export const CLASS = {
   adaptiveDetailRow: 'dx-adaptive-detail-row',
   adaptiveCommandCellHidden: 'dx-command-adaptive-hidden',
   adaptiveColumnButton: 'dx-datagrid-adaptive-more',
-  errorRow: 'dx-error-row',
 
   headerRow: 'dx-header-row',
   footerRow: 'dx-footer-row',
@@ -68,7 +67,6 @@ export const CLASS = {
   aiPromptEditor: 'dx-ai-prompt-editor',
   aiAssistantChat: 'dx-ai-chat',
   aiAssistantButton: 'ai-assistant-button',
-  sortableDragging: 'dx-sortable-dragging',
 };
 
 const E2E_ATTRIBUTES = {
@@ -242,10 +240,6 @@ export default class DataGrid extends GridCore {
 
   getFocusedRow(): Selector {
     return this.dataRows.filter(`.${CLASS.focusedRow}`);
-  }
-
-  getErrorRow(): Selector {
-    return this.element.find(`.${CLASS.errorRow}`);
   }
 
   getFilterCell(columnIndex: number): FilterCell {
@@ -534,45 +528,6 @@ export default class DataGrid extends GridCore {
     )();
   }
 
-  apiExpandAllGroups(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).option('grouping.autoExpandAll', true),
-      {
-        dependencies: {
-          getInstance,
-        },
-      },
-    )();
-  }
-
-  apiExpandAll(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).expandAll(),
-      {
-        dependencies: {
-          getInstance,
-        },
-      },
-    )();
-  }
-
-  apiCollapseAllGroups(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as DataGridInstance).option('grouping.autoExpandAll', false),
-      {
-        dependencies: {
-          getInstance,
-        },
-      },
-    )();
-  }
-
   apiRefresh(): Promise<void> {
     const { getInstance } = this;
     return ClientFunction(
@@ -622,15 +577,6 @@ export default class DataGrid extends GridCore {
     )();
   }
 
-  apiAddColumn(config: any): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as DataGridInstance).addColumn(config),
-      { dependencies: { getInstance, config } },
-    )();
-  }
-
   apiFocus(cellElement?: Selector): Promise<void> {
     const { getInstance } = this;
 
@@ -674,21 +620,6 @@ export default class DataGrid extends GridCore {
         },
       },
     )();
-  }
-
-  dropRow(): Promise<void> {
-    return ClientFunction((sortableDraggingClass) => {
-        const $dragElement = $(`.${sortableDraggingClass}`);
-        const dragOffset = $dragElement.offset();
-
-        triggerPointerUp($dragElement, dragOffset.left, dragOffset.top);
-      },
-      {
-        dependencies: {
-          triggerPointerUp,
-        },
-      },
-    )(CLASS.sortableDragging);
   }
 
   resizeHeader(

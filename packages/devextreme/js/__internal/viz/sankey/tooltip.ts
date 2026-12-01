@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable consistent-return */
@@ -45,7 +44,7 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
 
     tooltip && tooltip.update(_extend({}, options, {
       customizeTooltip(args: ThemeValue): ThemeValue {
-        if (!(linkTemplate && args.type === 'link' || nodeTemplate && args.type === 'node')) {
+        if (!((linkTemplate && args.type === 'link') || (nodeTemplate && args.type === 'node'))) {
           args.skipTemplate = true;
         }
         const formatter = (value: ThemeValue): string => tooltip.formatValue(value);
