@@ -18,7 +18,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable no-continue */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
@@ -710,7 +709,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
       i = value.length;
       while (i > 0) {
         i -= 1;
-        value[i] = parseInt(value[i]) * sw;
+        value[i] = parseInt(value[i], 10) * sw;
       }
       that.element.setAttribute(key, value.join(','));
     }
