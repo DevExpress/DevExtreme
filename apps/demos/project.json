@@ -18,30 +18,6 @@
         "{projectRoot}/coverage"
       ]
     },
-    "test-testcafe": {
-      "executor": "nx:run-script",
-      "options": {
-        "script": "test-testcafe"
-      },
-      "dependsOn": [
-        // NOTE: uncomment me when the NX cache is fixed to work in GHA
-        // "devextreme:build"
-      ],
-      "inputs": [
-        { "env": "CHANGEDFILEINFOSPATH" },
-        { "env": "BROWSERS" },
-        { "env": "DEBUG" },
-        { "env": "CONSTEL" },
-        { "env": "THEME" },
-        { "env": "DISABLE_DEMO_TEST_SETTINGS" },
-        { "env": "CI_ENV" },
-        "default",
-        "test"
-      ],
-      "outputs": [
-        "{projectRoot}/testing/artifacts"
-      ]
-    },
     "lint-js": {
       "executor": "nx:run-script",
       "options": {

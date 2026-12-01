@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -592,7 +591,7 @@ export default {
       edgeLength = this._getErrorBarBaseEdgeLength() * errorBarOptions.edgeLength;
     }
 
-    edgeLength = _floor(parseInt(edgeLength) / 2);
+    edgeLength = _floor(parseInt(edgeLength, 10) / 2);
 
     highErrorOnly && (low = that._baseErrorBarPos);
     lowErrorOnly && (high = that._baseErrorBarPos);
