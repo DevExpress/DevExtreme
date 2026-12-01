@@ -890,7 +890,7 @@ const polar = _extend({}, baseScatterMethods, {
     const cat = this._trackersTranslator;
     let index;
 
-    if (!this.isVisible()) {
+    if (!this.isVisible() || !cat) {
       return;
     }
     _each(cat, (i, category) => {
@@ -902,7 +902,6 @@ const polar = _extend({}, baseScatterMethods, {
       return undefined;
     });
 
-    // @ts-expect-error drawTrackers() fills the translator of a visible series
     cat[index + 360] = cat[index];
   },
 
