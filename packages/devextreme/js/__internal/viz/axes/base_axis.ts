@@ -56,6 +56,8 @@ import type {
 import type {
   BBox, Bounds, Canvas, Coords,
 } from '@ts/viz/core/types';
+import type { ChartSeries } from '@ts/viz/series/base_series';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
 
 import type { MarginOptions } from '../core/utils';
 import {
@@ -196,7 +198,7 @@ interface LabelFormatObject {
   valueText: string;
   min: ThemeValue;
   max: ThemeValue;
-  point?: ThemeValue;
+  point?: PointInstance;
 }
 
 interface OrthogonalPositions {
@@ -641,7 +643,7 @@ export let Axis = class Axis {
 
   declare _seriesData: RangeInstance;
 
-  declare _series: ThemeValue[];
+  declare _series: ChartSeries[];
 
   declare _lastVisualRangeUpdateMode?: string;
 
@@ -1312,7 +1314,7 @@ export let Axis = class Axis {
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
     range?: RangeInstance,
-    point?: ThemeValue,
+    point?: PointInstance,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): LabelFormatObject {
@@ -1348,7 +1350,7 @@ export let Axis = class Axis {
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
     range?: RangeInstance,
-    point?: ThemeValue,
+    point?: PointInstance,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): string {
@@ -2212,7 +2214,7 @@ export let Axis = class Axis {
     });
   }
 
-  setGroupSeries(series: ThemeValue[]): void {
+  setGroupSeries(series: ChartSeries[]): void {
     this._series = series;
   }
 
@@ -2229,7 +2231,7 @@ export let Axis = class Axis {
       : axisPosition + labelShift;
   }
 
-  getFormattedValue(value: ThemeValue, options: ThemeValue, point?: ThemeValue): string | null {
+  getFormattedValue(value: ThemeValue, options: ThemeValue, point?: PointInstance): string | null {
     const labelOptions = this._options.label;
 
     return isDefined(value)
@@ -3764,7 +3766,7 @@ export let Axis = class Axis {
   _getScaleBreaks(
     axisOptions: AxisOptions,
     viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
-    series: ThemeValue[],
+    series: ChartSeries[],
     isArgumentAxis?: boolean,
   ): AxisBreak[];
 

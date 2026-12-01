@@ -23,6 +23,7 @@ import {
 } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { getAdjustedLog10 as log10 } from '@ts/viz/core/utils';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
 
 interface SmartFormatterOptions {
   labelOptions: Record<string, ThemeValue>;
@@ -32,7 +33,7 @@ interface SmartFormatterOptions {
   dataType?: string;
   logarithmBase?: number;
   showTransition?: boolean;
-  point?: ThemeValue;
+  point?: PointInstance;
 }
 
 interface FormatRangeOptions {
