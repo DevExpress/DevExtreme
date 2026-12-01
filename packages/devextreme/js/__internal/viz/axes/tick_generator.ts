@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -84,7 +83,7 @@ function discreteGenerator(options) {
 
     return {
       ticks: categories,
-      tickInterval: mathCeil(categories.length * options.axisDivisionFactor / screenDelta),
+      tickInterval: mathCeil((categories.length * options.axisDivisionFactor) / screenDelta),
     };
   };
 }
