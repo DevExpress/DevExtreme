@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable no-multi-assign */
@@ -188,7 +187,7 @@ export class Animation {
     this.duration = options.partitionDuration
       ? options.duration * options.partitionDuration
       : options.duration;
-    this.delay = options.delay && options.duration * options.delay || 0;
+    this.delay = (options.delay && options.duration * options.delay) || 0;
     this._animateStep = options.animateStep || animationSvgStep;
     // @ts-expect-error an unknown or missing easing name falls back to easeOutCubic
     this._easing = easingFunctions[options.easing] || easingFunctions.easeOutCubic;

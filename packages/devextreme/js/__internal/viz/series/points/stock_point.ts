@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -53,6 +52,6 @@ export default _extend({}, candlestickPoint, {
 
   _getMinTrackerWidth() {
     const width = 2 + this._styles.normal['stroke-width'];
-    return width + width % 2;
+    return width + (width % 2);
   },
 });

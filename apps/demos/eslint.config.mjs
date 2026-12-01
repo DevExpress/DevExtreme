@@ -446,6 +446,7 @@ export default [
     files: [
       'playwright.config.ts',
       'playwright.accessibility.config.ts',
+      'playwright.csp.config.ts',
       'testing/**/*.{js,ts}',
       'utils/visual-tests/**/*.*',
     ],
