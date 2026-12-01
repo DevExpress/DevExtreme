@@ -36,7 +36,6 @@ export const stock = _extend({}, scatterSeries, {
   _createErrorBarGroup: _noop,
 
   areErrorBarsVisible: _noop,
-  // @ts-expect-error
   _createGroups: scatterSeries._createGroups,
 
   _setMarkerGroupSettings() {
@@ -58,7 +57,6 @@ export const stock = _extend({}, scatterSeries, {
   },
 
   _setGroupsSettings() {
-    // @ts-expect-error
     scatterSeries._setGroupsSettings.call(this, false);
   },
 
@@ -90,7 +88,6 @@ export const stock = _extend({}, scatterSeries, {
 
   _checkData(data, skippedFields) {
     const valueFields = this.getValueFields();
-    // @ts-expect-error
     return scatterSeries._checkData.call(this, data, skippedFields, {
       openValue: valueFields[0],
       highValue: valueFields[1],
