@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import { expect } from '@playwright/test';
 import type DataCell from '../dataGrid/data/cell';
 import GridFocusableElement from '../gridCore/focusable';
 
@@ -19,5 +20,9 @@ export default class ExpandableCell extends GridFocusableElement {
 
   public getCollapseButton(): Locator {
     return this.element.locator(`.${CLASS.actionContainer} .${CLASS.collapseButton}`);
+  }
+
+  public async expectExpanded(present = true): Promise<void> {
+    await expect(this.getCollapseButton()).toBeAttached({ attached: present });
   }
 }

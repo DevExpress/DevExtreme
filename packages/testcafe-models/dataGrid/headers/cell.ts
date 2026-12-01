@@ -1,5 +1,4 @@
 import { ClientFunction, Selector } from 'testcafe';
-import FocusableElement from '../../internal/focusable';
 import Widget from '../../internal/widget';
 import DropDownButton from '../../dropDownButton';
 
@@ -34,10 +33,6 @@ export default class HeaderCell {
 
   getFilterIcon(): Selector {
     return this.element.find('.dx-column-indicators > .dx-header-filter');
-  }
-
-  getEditor(): FocusableElement {
-    return new FocusableElement(this.element.find('.dx-texteditor-input, .dx-checkbox'));
   }
 
   getAIHeaderButton(): DropDownButton {
