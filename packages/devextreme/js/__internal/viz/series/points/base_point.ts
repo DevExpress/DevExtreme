@@ -57,9 +57,7 @@ export type SymbolPoint = Override<PointInstance, {
 
 export type BarPoint = Override<ChartPoint, { getMarkerCoords: () => BBox }>;
 
-export type FinancialPoint = ChartPoint & {
-  _options: { styles: Required<Pick<PointStyles, 'positive' | 'reduction' | 'reductionPositive'>> };
-};
+export type FinancialPoint = ChartPoint & { _options: FinancialPointOptions };
 
 export type PolarPoint = Override<PointInstance, { series: PolarSeries }>;
 
@@ -129,6 +127,16 @@ export interface PointOptions {
   visible?: boolean;
   styles: PointStyles;
   trackerR?: number;
+}
+
+export interface FinancialPointStyles extends PointStyles {
+  positive: PointStyles;
+  reduction: PointStyles;
+  reductionPositive: PointStyles;
+}
+
+export interface FinancialPointOptions extends PointOptions {
+  styles: FinancialPointStyles;
 }
 
 export interface SymbolPointStyles extends PointStyles {

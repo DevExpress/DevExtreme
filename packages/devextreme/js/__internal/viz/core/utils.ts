@@ -188,6 +188,7 @@ export interface MarginOptions {
   size?: number;
   percentStick?: boolean;
   sizePointNormalState?: number;
+  processBubbleSize?: boolean;
 }
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
