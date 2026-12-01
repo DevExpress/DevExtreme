@@ -385,7 +385,8 @@ export default _extend({}, symbolPoint, {
       settings.bottom = that._getImageSettings(settings.bottom, image.bottom);
     }
 
-    that.graphic = that.graphic || renderer?.g().append(group);
+    // @ts-expect-error _updateMarker() redraws without a renderer, the graphic exists then
+    that.graphic = that.graphic || renderer.g().append(group);
     that.visibleTopMarker && that._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
     that.visibleBottomMarker && that._drawOneMarker(renderer, 'bottomMarker', image.bottom, settings.bottom);
   },
