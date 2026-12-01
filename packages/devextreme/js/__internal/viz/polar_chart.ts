@@ -197,7 +197,7 @@ class PolarChart extends AdvancedChart {
     const wideClipRect = this._panesClipRects.wide[0];
     series.setClippingParams(
       (this._panesClipRects.base[0] as SvgElementInstance).id,
-      wideClipRect?.id,
+      wideClipRect && wideClipRect.id,
       false,
       false,
     );

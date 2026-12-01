@@ -1412,7 +1412,7 @@ export class BaseChart extends BaseWidget {
     const seriesThemes: ThemeValue[] = [];
     const seriesVisibilityChanged = (target?: WidgetSeries): void => {
       this._specialProcessSeries();
-      this._populateBusinessRange(target?.getValueAxis(), true);
+      this._populateBusinessRange(target && target.getValueAxis(), true);
       this._renderer.stopAllAnimations(true);
       this._updateLegend();
       this._requestChange(['FULL_RENDER']);
@@ -1548,7 +1548,7 @@ export class BaseChart extends BaseWidget {
 
   render(renderOptions?: ChartDrawOptions): this {
     this.__renderOptions = renderOptions;
-    this.__forceRender = renderOptions?.force;
+    this.__forceRender = renderOptions && renderOptions.force;
     super.render();
     Object.assign(this, { __renderOptions: null, __forceRender: null });
     return this;
