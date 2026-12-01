@@ -2,7 +2,6 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable no-empty */
 /* eslint-disable no-cond-assign */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -1669,7 +1668,9 @@ export let SvgElement = class SvgElement {
 
     try {
       bBox = elem.getBBox && elem.getBBox();
-    } catch (e) { }
+    } catch (e) {
+      // getBBox can throw for an element that is not rendered, the size fallback below is used
+    }
 
     return bBox || {
       x: 0, y: 0, width: elem.offsetWidth || 0, height: elem.offsetHeight || 0,
