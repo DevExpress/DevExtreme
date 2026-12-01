@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -1295,6 +1294,7 @@ export let Series = class Series {
     if (seriesType) {
       methods = seriesNS.mixins[widgetType][seriesType];
       for (methodName in methods) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
       }
     }

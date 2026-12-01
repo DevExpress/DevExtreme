@@ -11,7 +11,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -221,8 +220,8 @@ interface DefsStorageItem {
 }
 
 interface DefsStorage {
-  byHash: Record<string, DefsStorageItem>;
-  refToHash: Record<string, string>;
+  byHash: Map<string, DefsStorageItem>;
+  refToHash: Map<string, string>;
   baseId: string;
   nextId: number;
 }
@@ -1989,30 +1988,33 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
       return baseAttr(this, attrs);
     }
 
-    attrs = extend({}, attrs);
+    const {
+      [KEY_TEXT]: text,
+      [KEY_STROKE]: stroke,
+      [KEY_STROKE_WIDTH]: strokeWidth,
+      [KEY_STROKE_OPACITY]: strokeOpacity,
+      [KEY_TEXTS_ALIGNMENT]: textsAlignment,
+      ...restAttrs
+    } = extend({}, attrs);
+    attrs = restAttrs;
     const settings = this._settings;
     const wasStroked = isDefined(settings[KEY_STROKE]) && isDefined(settings[KEY_STROKE_WIDTH]);
 
-    if (attrs[KEY_TEXT] !== undefined) {
-      settings[KEY_TEXT] = attrs[KEY_TEXT];
-      delete attrs[KEY_TEXT];
+    if (text !== undefined) {
+      settings[KEY_TEXT] = text;
       isResetRequired = true;
     }
-    if (attrs[KEY_STROKE] !== undefined) {
-      settings[KEY_STROKE] = attrs[KEY_STROKE];
-      delete attrs[KEY_STROKE];
+    if (stroke !== undefined) {
+      settings[KEY_STROKE] = stroke;
     }
-    if (attrs[KEY_STROKE_WIDTH] !== undefined) {
-      settings[KEY_STROKE_WIDTH] = attrs[KEY_STROKE_WIDTH];
-      delete attrs[KEY_STROKE_WIDTH];
+    if (strokeWidth !== undefined) {
+      settings[KEY_STROKE_WIDTH] = strokeWidth;
     }
-    if (attrs[KEY_STROKE_OPACITY] !== undefined) {
-      settings[KEY_STROKE_OPACITY] = attrs[KEY_STROKE_OPACITY];
-      delete attrs[KEY_STROKE_OPACITY];
+    if (strokeOpacity !== undefined) {
+      settings[KEY_STROKE_OPACITY] = strokeOpacity;
     }
-    if (attrs[KEY_TEXTS_ALIGNMENT] !== undefined) {
-      alignTextNodes(this, attrs[KEY_TEXTS_ALIGNMENT]);
-      delete attrs[KEY_TEXTS_ALIGNMENT];
+    if (textsAlignment !== undefined) {
+      alignTextNodes(this, textsAlignment);
     }
 
     const isStroked = isDefined(settings[KEY_STROKE]) && isDefined(settings[KEY_STROKE_WIDTH]);
@@ -2667,17 +2669,15 @@ export let Renderer = class Renderer {
 
   initDefsElements(): void {
     const storage = (this._defsElementsStorage = this._defsElementsStorage || {
-      byHash: {},
+      byHash: new Map(),
       baseId: getNextDefsSvgId(),
     });
-    const { byHash } = storage;
-    let name;
 
-    for (name in byHash) {
-      byHash[name].pattern.dispose();
-    }
-    storage.byHash = {};
-    storage.refToHash = {};
+    storage.byHash.forEach((item) => {
+      item.pattern.dispose();
+    });
+    storage.byHash = new Map();
+    storage.refToHash = new Map();
     storage.nextId = 0;
   }
 
@@ -2700,19 +2700,18 @@ export let Renderer = class Renderer {
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
     let pattern;
 
-    // @ts-expect-error a missing ref reads refToHash.undefined (or .null), which never matches a
-    // hash
-    if (storage.refToHash[ref] !== hash) {
+    if (!ref || storage.refToHash.get(ref) !== hash) {
       if (ref) {
         this.releaseDefsElements(ref);
       }
-      storageItem = storage.byHash[hash];
+      storageItem = storage.byHash.get(hash);
       if (!storageItem) {
         const { nextId } = storage;
         storage.nextId += 1;
         pattern = method.call(this, attrs, storage.baseId, nextId);
-        storageItem = storage.byHash[hash] = { pattern, count: 0 };
-        storage.refToHash[pattern.id] = hash;
+        storageItem = { pattern, count: 0 };
+        storage.byHash.set(hash, storageItem);
+        storage.refToHash.set(pattern.id, hash);
       }
       storageItem.count += 1;
       ref = storageItem.pattern.id;
@@ -2724,15 +2723,18 @@ export let Renderer = class Renderer {
 
   releaseDefsElements(ref: string): void {
     const storage = this._defsElementsStorage;
-    const hash = storage.refToHash[ref];
-    const storageItem = storage.byHash[hash];
+    const hash = storage.refToHash.get(ref);
+    if (hash === undefined) {
+      return;
+    }
+    const storageItem = storage.byHash.get(hash);
 
     if (storageItem) {
       storageItem.count -= 1;
       if (storageItem.count === 0) {
         storageItem.pattern.dispose();
-        delete storage.byHash[hash];
-        delete storage.refToHash[ref];
+        storage.byHash.delete(hash);
+        storage.refToHash.delete(ref);
       }
     }
   }

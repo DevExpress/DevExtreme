@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -329,6 +328,7 @@ let _Translator2d = class _Translator2d {
       }
     }
     (this._oldMethods || []).forEach((methodName) => {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     });
     this._oldMethods = Object.keys(script);

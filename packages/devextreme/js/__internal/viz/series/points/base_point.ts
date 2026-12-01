@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -1004,6 +1003,7 @@ export let Point = class Point {
 
   _resetType(methods: PointMixin | undefined): void {
     for (const methodName in methods) {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     }
   }
