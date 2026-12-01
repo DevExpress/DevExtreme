@@ -8,7 +8,6 @@ const CLASS = {
   focusedRow: 'dx-row-focused',
   rowRemoved: 'dx-row-removed',
   selection: 'dx-selection',
-  selectCheckBox: 'dx-select-checkbox',
   groupExpanded: 'group-opened',
   stateHover: 'dx-state-hover',
 };
@@ -42,9 +41,5 @@ export default class DataRow extends FocusableElement {
 
   getCommandCell(index: number): CommandCell {
     return new CommandCell(this.element, index, this.widgetName);
-  }
-
-  getSelectCheckBox(): Selector {
-    return this.element.find(`.${CLASS.selectCheckBox}`);
   }
 }
