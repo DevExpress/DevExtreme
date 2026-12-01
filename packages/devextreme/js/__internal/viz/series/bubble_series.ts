@@ -20,9 +20,7 @@ import { chart as scatterSeries } from './scatter_series';
 
 const lineSeries = lineChart.line;
 const areaSeries = areaChart.area;
-// @ts-expect-error
 const chartBarSeries = barChart.bar;
-// @ts-expect-error
 const polarBarSeries = barPolar.bar;
 
 const _extend = extend;

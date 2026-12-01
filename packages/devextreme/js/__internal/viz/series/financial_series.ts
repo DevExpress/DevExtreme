@@ -17,7 +17,7 @@ import { extractColor, normalizeEnum as _normalizeEnum } from '@ts/viz/core/util
 
 import { chart as barChart } from './bar_series';
 import { chart as scatterSeries } from './scatter_series';
-// @ts-expect-error
+
 const barSeries = barChart.bar;
 
 const DEFAULT_FINANCIAL_POINT_SIZE = 10;

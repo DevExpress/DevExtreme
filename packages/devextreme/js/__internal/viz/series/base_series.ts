@@ -228,6 +228,8 @@ export type AggregationMethod = (
   series: ChartSeries,
 ) => ThemeValue;
 
+export type AnimatePointsFunction = (drawnPoints: SeriesPoint[], complete: () => void) => void;
+
 export interface DrawPointOptions {
   point: SeriesPoint;
   groups: PointGroups;
@@ -684,7 +686,17 @@ export let Series = class Series {
     group: SvgElementInstance,
   ) => void;
 
-  declare _areBordersVisible: () => boolean;
+  declare _areBordersVisible: () => boolean | undefined;
+
+  declare _getAffineCoordOptions: () => SvgAttributes;
+
+  declare _animatePoints: (
+    firstDrawing: boolean | undefined,
+    complete: () => void,
+    animateFunc: AnimatePointsFunction,
+  ) => void;
+
+  declare _getMainColor: (data?: PointData, point?: SeriesPoint) => ThemeValue;
 
   declare _parseLineOptions: (options: ThemeValue, defaultColor: string) => SvgAttributes;
 
