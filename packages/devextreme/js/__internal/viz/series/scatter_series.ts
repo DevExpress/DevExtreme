@@ -35,6 +35,7 @@ import type {
   AggregationMethod,
   ChartSeries,
   DrawPointOptions,
+  PieSeries,
   PolarPairParams,
   PolarSeries,
   SeriesInstance,
@@ -312,7 +313,7 @@ const baseScatterMethods = {
     }
   },
 
-  _setGroupsSettings(this: SeriesInstance, animationEnabled: boolean): void {
+  _setGroupsSettings(this: SeriesInstance | PieSeries, animationEnabled: boolean): void {
     const that = this;
     that._setMarkerGroupSettings();
     that._setLabelGroupSettings(animationEnabled);
@@ -395,7 +396,7 @@ const baseScatterMethods = {
   },
 
   _checkData(
-    this: SeriesInstance,
+    this: SeriesInstance | PieSeries,
     data: PointData,
     skippedFields?: Record<string, number>,
     fieldsToCheck?: Record<string, string>,
@@ -466,7 +467,7 @@ const baseScatterMethods = {
     );
   },
 
-  _drawPoint(this: SeriesInstance, options: DrawPointOptions): void {
+  _drawPoint(this: SeriesInstance | PieSeries, options: DrawPointOptions): void {
     const { point } = options;
 
     if (point.isInVisibleArea()) {
