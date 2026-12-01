@@ -515,7 +515,7 @@ export let Tooltip = class Tooltip {
     }
   }
 
-  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string): string {
+  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string | null): string {
     const options = _specialFormat
       ? getSpecialFormatOptions(this._options, _specialFormat)
       : this._options;
