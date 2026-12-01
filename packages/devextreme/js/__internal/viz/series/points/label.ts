@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
@@ -103,7 +102,7 @@ function getClosestCoord(point: number[], coords: number[][]): number[] {
 }
 
 function getCrossCoord(rect: number[], coord: number, indexOffset: number): number {
-  return (coord - rect[0 + indexOffset]) / (rect[2 + indexOffset] - rect[0 + indexOffset])
+  return ((coord - rect[0 + indexOffset]) / (rect[2 + indexOffset] - rect[0 + indexOffset]))
         * (rect[3 - indexOffset] - rect[1 - indexOffset])
         + rect[1 - indexOffset];
 }
@@ -278,10 +277,10 @@ const piePointStrategy: LabelStrategy = {
 
         if (isHorizontal) {
           if ((point1y >= yc && yc >= point2y) || (point1y <= yc && yc <= point2y)) {
-            r.push([(yc - point1y) * (point2x - point1x) / (point2y - point1y) + point1x, yc]);
+            r.push([((yc - point1y) * (point2x - point1x)) / (point2y - point1y) + point1x, yc]);
           }
         } else if ((point1x >= xc && xc >= point2x) || (point1x <= xc && xc <= point2x)) {
-          r.push([xc, (xc - point1x) * (point2y - point1y) / (point2x - point1x) + point1y]);
+          r.push([xc, ((xc - point1x) * (point2y - point1y)) / (point2x - point1x) + point1y]);
         }
         return r;
       }, []);

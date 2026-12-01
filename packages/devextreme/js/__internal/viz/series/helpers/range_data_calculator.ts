@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -180,7 +179,7 @@ function isLineSeries(series: SeriesInstance): boolean {
 function getViewportReducer(series: ChartSeries): ViewportReducer {
   const rangeCalculator = getRangeCalculator(series.valueAxisType);
   const argumentAxis = series.getArgumentAxis();
-  const viewport: Viewport = argumentAxis && series.getArgumentAxis().visualRange() || {};
+  const viewport: Viewport = (argumentAxis && series.getArgumentAxis().visualRange()) || {};
   const calculatePointBetweenPoints = isLineSeries(series) ? calculateRangeBetweenPoints : noop;
 
   if (argumentAxis && argumentAxis.getMarginOptions().checkInterval) {

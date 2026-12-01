@@ -3,7 +3,6 @@
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable prefer-spread */
 /* eslint-disable radix */
 /* eslint-disable no-param-reassign */
@@ -85,7 +84,7 @@ export const convertAngleToRendererSpace = function (angle: number): number {
 //  Maps angle in degrees to angle in radians
 //  Expects number, no validation
 export const degreesToRadians = function (value: number): number {
-  return PI * value / 180;
+  return (PI * value) / 180;
 };
 
 //  Calculates sin and cos for <angle> in degrees
@@ -377,7 +376,7 @@ export const convertXYToPolar = function (
   const radius = getDistance(centerCoords.x, centerCoords.y, x, y);
   const angle = atan2(y - centerCoords.y, x - centerCoords.x);
 
-  return { phi: _round(normalizeAngle(angle * 180 / PI)), r: _round(radius) };
+  return { phi: _round(normalizeAngle((angle * 180) / PI)), r: _round(radius) };
 };
 
 export const processSeriesTemplate = function (
@@ -459,8 +458,8 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
     let unit = 0;
     let parsedHeight = parseFloat(height) || undefined;
 
-    if (isString(height) && height.includes('px')
-    || isNumeric(height) && height > 1) {
+    if ((isString(height) && height.includes('px'))
+    || (isNumeric(height) && height > 1)) {
       parsedHeight = _round(Number(parsedHeight));
       unit = 1;
     }
@@ -725,7 +724,7 @@ export function adjustVisualRange(
       rangeLength = dateToMilliseconds(rangeLength);
     }
 
-    if (maxDefined && !minDefined || !maxDefined && !minDefined) {
+    if ((maxDefined && !minDefined) || (!maxDefined && !minDefined)) {
       isDefined(wholeRange.max) && (max = max > wholeRange.max ? wholeRange.max : max);
       min = add(max, rangeLength, -1);
     } else if (minDefined && !maxDefined) {

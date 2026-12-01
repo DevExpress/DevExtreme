@@ -1,6 +1,5 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -334,7 +333,7 @@ const baseScatterMethods = {
         { styles: {} },
         defaultPointOptions,
       );
-      normalStyle = defaultPointOptions.styles && defaultPointOptions.styles.normal || {};
+      normalStyle = (defaultPointOptions.styles && defaultPointOptions.styles.normal) || {};
 
       creatingPointOptions.styles = creatingPointOptions.styles || {};
       creatingPointOptions.styles.normal = {
@@ -662,7 +661,7 @@ const baseScatterMethods = {
       case PERCENT:
         processDataItem = function (_: number, item: PointData): void {
           value = item.value;
-          const error = value * floatErrorValue / 100;
+          const error = (value * floatErrorValue) / 100;
           item.lowError = value - error;
           item.highError = value + error;
         };
@@ -778,7 +777,8 @@ const chart = _extend({}, baseScatterMethods, {
     isArgument: boolean,
   ): number | null | undefined {
     let oppositeCoord: number | null | undefined = null;
-    const isOpposite = !isArgument && !this._options.rotated || isArgument && this._options.rotated;
+    const isOpposite = (!isArgument && !this._options.rotated)
+      || (isArgument && this._options.rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const points = this.getVisiblePoints();
@@ -811,7 +811,7 @@ const chart = _extend({}, baseScatterMethods, {
   ): SeriesPoint[][] {
     const that = this;
     const { rotated } = that.getOptions();
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
     const allPoints = that.getPoints();
     const bezierPoints = that._getBezierPoints();
@@ -820,8 +820,8 @@ const chart = _extend({}, baseScatterMethods, {
     if (allPoints.length > 1) {
       allPoints.forEach((point, i) => {
         const nextPoint = allPoints[i + 1];
-        if (nextPoint && (point[coordName] <= coord && nextPoint[coordName] >= coord
-                        || point[coordName] >= coord && nextPoint[coordName] <= coord)) {
+        if (nextPoint && ((point[coordName] <= coord && nextPoint[coordName] >= coord)
+                        || (point[coordName] >= coord && nextPoint[coordName] <= coord))) {
           nearestPoints.push(that._getNearestPoints(point, nextPoint, bezierPoints));
         }
       });

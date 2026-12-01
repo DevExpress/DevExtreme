@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
@@ -226,7 +225,7 @@ export const polarBarPoint = _extend({}, barPoint, {
 
   _getErrorBarBaseEdgeLength(this: PolarBarPoint): number {
     const coord = this.getMarkerCoords();
-    return _math.PI * coord.outerRadius * _math.abs(coord.startAngle - coord.endAngle) / 180;
+    return (_math.PI * coord.outerRadius * _math.abs(coord.startAngle - coord.endAngle)) / 180;
   },
 
   getMarkerCoords(this: PolarPoint): ArcCoords {
