@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/no-shadow */
 
 import type { FunnelDataItem } from './funnel';
@@ -22,7 +21,7 @@ export default {
       x = offsetX;
       y = height;
       height += value;
-      offsetX = offsetFromCorner * height / funnelHeight;
+      offsetX = (offsetFromCorner * height) / funnelHeight;
       if (y <= funnelHeight && height <= funnelHeight) {
         return [
           x, y,

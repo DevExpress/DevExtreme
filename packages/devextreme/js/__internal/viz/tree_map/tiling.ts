@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -115,7 +114,7 @@ export function calculateRectangles(
   for (i = head, ii = head + rowData.count; i < ii; i += 1) {
     rect = variedSidePart.slice();
     rect[static1] = position;
-    delta = _round(side * nodes[i].value / sum) || 0;
+    delta = _round((side * nodes[i].value) / sum) || 0;
     sum -= nodes[i].value;
     side -= delta;
     position += dir * delta;
