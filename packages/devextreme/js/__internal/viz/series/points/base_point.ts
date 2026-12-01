@@ -58,9 +58,16 @@ export type BarPoint = Override<ChartPoint, { getMarkerCoords: () => BBox }>;
 
 export type FinancialPoint = ChartPoint & { _options: FinancialPointOptions };
 
-export type PolarPoint = Override<PointInstance, { series: PolarSeries }>;
+export type PolarPoint = Override<PointInstance, {
+  series: PolarSeries;
+  vy: number | null;
+  radiusOuter: number | null;
+}>;
 
-export type PolarBarPoint = Override<PolarPoint, { getMarkerCoords: () => ArcCoords }>;
+export type PolarBarPoint = Override<PolarPoint, {
+  radiusOuter: number;
+  getMarkerCoords: () => ArcCoords;
+}>;
 
 export type PiePoint = Override<PointInstance, {
   series: PieSeries;
@@ -1077,13 +1084,13 @@ export let Point = class Point {
     return this.series.getVisibleArea();
   }
 
-  _getArgTranslator(this: ChartPoint): Translator2DInstance {
+  _getArgTranslator(this: ChartPoint | PolarPoint): Translator2DInstance {
     return this.series.getArgumentAxis().getTranslator();
   }
 
   _getValTranslator(this: PiePoint): Translator1DInstance;
 
-  _getValTranslator(this: ChartPoint): Translator2DInstance;
+  _getValTranslator(this: ChartPoint | PolarPoint): Translator2DInstance;
 
   _getValTranslator(): Translator1DInstance | Translator2DInstance;
 
