@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
@@ -273,6 +272,7 @@ export function addCacheItem(target: ThemeCacheItem): void {
 }
 
 export function removeCacheItem(target: ThemeCacheItem): void {
+  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
   delete widgetsCache[String(target._cache)];
 }
 

@@ -1,9 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -1508,6 +1505,8 @@ export let Axis = class Axis {
       case 'polarAxes':
         axisTypeMethods = polarMethods;
         break;
+      default:
+        break;
     }
 
     extend(this, axisTypeMethods[drawingType]);
@@ -2556,6 +2555,7 @@ export let Axis = class Axis {
     const majorTicks = ticks.ticks.map((v: ThemeValue) => {
       const tick = majorTicksByValues[v.valueOf()];
       if (tick && sameType) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete majorTicksByValues[v.valueOf()];
         tick.setSkippedCategory(skippedCategory);
         return tick;
@@ -3552,7 +3552,7 @@ export let Axis = class Axis {
       ticks = ticks.ticks;
     }
 
-    const maxText = ticks.reduce((prevLabel: string, tick: ThemeValue, index: number) => {
+    const maxText = ticks.reduce((prevLabel: string, tick: ThemeValue) => {
       const label = this.formatLabel(
         tick,
         options.label,
