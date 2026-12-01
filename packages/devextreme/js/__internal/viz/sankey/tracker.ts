@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-else-return */
 
 import type { TrackerParameters } from '@ts/viz/components/tracker';
 import { Tracker } from '@ts/viz/components/tracker';
@@ -50,9 +49,8 @@ export const plugin = {
       getNode(index: number): ThemeValue {
         if (index < that._nodes.length) {
           return that._nodes[index];
-        } else {
-          return that._links[index - that._nodes.length];
         }
+        return that._links[index - that._nodes.length];
       },
       click(this: TrackerParameters, e): void {
         const eventName = this.getData(e.event) < that._nodes.length ? 'nodeClick' : 'linkClick';
