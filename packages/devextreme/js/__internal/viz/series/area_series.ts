@@ -47,7 +47,6 @@ const baseAreaMethods = {
     if (this.valueAxisType !== 'logarithmic' && this.valueType !== 'datetime' && this.showZero !== false) {
       return 0;
     }
-    // @ts-expect-error
     return scatterSeries.getValueRangeInitialValue.call(this);
   },
 

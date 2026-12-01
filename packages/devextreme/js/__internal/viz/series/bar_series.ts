@@ -41,7 +41,6 @@ const baseBarSeriesMethods = {
 
   _parsePointStyle(style, defaultColor, defaultBorderColor) {
     const color = extractColor(style.color) || defaultColor;
-    // @ts-expect-error
     const base = chartSeries._parsePointStyle.call(this, style, color, defaultBorderColor);
     base.fill = color;
     base.hatching = style.hatching;
@@ -74,7 +73,6 @@ const baseBarSeriesMethods = {
   _drawPoint(options): void {
     options.hasAnimation = options.hasAnimation && !options.firstDrawing;
     options.firstDrawing = false;
-    // @ts-expect-error
     chartSeries._drawPoint.call(this, options);
   },
 
@@ -168,7 +166,6 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
   },
 
   checkSeriesViewportCoord(axis, coord) {
-    // @ts-expect-error
     if (!chartSeries.checkSeriesViewportCoord.call(this)) {
       return false;
     }
@@ -221,7 +218,6 @@ polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
   _animatePoints(firstDrawing, complete, animateFunc) {
     animateFunc(this._drawnPoints, complete);
   },
-  // @ts-expect-error
   _setGroupsSettings: chartSeries._setGroupsSettings,
 
   _drawPoint(point, groups, animationEnabled) {
@@ -235,7 +231,6 @@ polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
     base.opacity = style.opacity;
     return base;
   },
-  // @ts-expect-error
   _createGroups: chartSeries._createGroups,
 
   _setMarkerGroupSettings() {

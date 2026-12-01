@@ -37,13 +37,11 @@ const baseRangeSeries = {
 
   _checkData(data, skippedFields) {
     const valueFields = this.getValueFields();
-    // @ts-expect-error
     return scatterSeries._checkData.call(this, data, skippedFields, {
       minValue: valueFields[0],
       value: valueFields[1],
     }) && data.minValue === data.minValue;
   },
-  // @ts-expect-error
   getValueRangeInitialValue: scatterSeries.getValueRangeInitialValue,
 
   _getPointDataSelector(data) {
