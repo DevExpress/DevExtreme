@@ -1,4 +1,4 @@
-import { ClientFunction, Selector } from 'testcafe';
+import { Selector } from 'testcafe';
 import Widget from '../../internal/widget';
 
 const CLASS = {
@@ -16,12 +16,6 @@ export default class HeaderCell {
   isFocused: Promise<boolean>;
 
   isHidden: Promise<boolean>;
-
-  isHovered(): Promise<boolean> {
-    return ClientFunction((element) => {
-      return element() === document.querySelector("td:hover");
-    })(this.element);
-  }
 
   constructor(headerRow: Selector, index: number, widgetName: string) {
     this.element = headerRow.find(`td[aria-colindex='${index + 1}']`);

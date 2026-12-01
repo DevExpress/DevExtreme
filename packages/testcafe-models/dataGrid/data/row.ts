@@ -9,7 +9,6 @@ const CLASS = {
   rowRemoved: 'dx-row-removed',
   selection: 'dx-selection',
   groupExpanded: 'group-opened',
-  stateHover: 'dx-state-hover',
 };
 
 export default class DataRow extends FocusableElement {
@@ -23,8 +22,6 @@ export default class DataRow extends FocusableElement {
 
   isExpanded: Promise<boolean>;
 
-  isHovered: Promise<boolean>;
-
   constructor(element: Selector, widgetName: string) {
     super(element);
     this.widgetName = widgetName;
@@ -32,7 +29,6 @@ export default class DataRow extends FocusableElement {
     this.isFocusedRow = this.element.hasClass(CLASS.focusedRow);
     this.isSelected = this.element.hasClass(CLASS.selection);
     this.isExpanded = this.element.find(`.${CLASS.commandExpand} .${Widget.addClassPrefix(this.widgetName, CLASS.groupExpanded)}`).exists;
-    this.isHovered = this.element.hasClass(CLASS.stateHover);
   }
 
   getDataCell(index: number): DataCell {

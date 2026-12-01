@@ -34,7 +34,6 @@ export const CLASS = {
   masterDetailRow: 'dx-master-detail-row',
 
   headerRow: 'dx-header-row',
-  freeSpaceRow: 'dx-freespace-row',
 
   overlayWrapper: 'dx-overlay-wrapper',
   loadPanel: 'dx-loadpanel',
@@ -48,7 +47,6 @@ export const CLASS = {
   textEditorInput: 'dx-texteditor-input',
   commandDrag: 'dx-command-drag',
   scrollableContainer: 'dx-scrollable-container',
-  toast: 'dx-toast-wrapper',
 };
 
 const E2E_ATTRIBUTES = {
@@ -181,10 +179,6 @@ export default class DataGrid extends GridCore {
 
   getCancelDeletionButton(): Selector {
     return this.body.find('[aria-label=\'No\']');
-  }
-
-  getFreeSpaceRow(): Selector {
-    return this.element.find(`.${CLASS.freeSpaceRow}`);
   }
 
   getColumnChooser(): ColumnChooser {
@@ -334,27 +328,6 @@ export default class DataGrid extends GridCore {
         (getInstance() as any).pageIndex(pageIndex);
       },
       { dependencies: { getInstance, pageIndex } },
-    )();
-  }
-
-  moveRow(rowIndex: number, x: number, y: number, isStart = false): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => {
-        const gridInstance = getInstance() as any;
-        const $row = $(gridInstance.getRowElement(rowIndex));
-        let $dragElement = $row.children('.dx-command-drag');
-
-        $dragElement = $dragElement.length ? $dragElement : $row;
-
-        moveElement($dragElement, x, y, isStart);
-      },
-      {
-        dependencies: {
-          getInstance, rowIndex, x, y, isStart, moveElement,
-        },
-      },
     )();
   }
 
