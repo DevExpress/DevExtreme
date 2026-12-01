@@ -21,7 +21,9 @@ import { extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { sign } from '@ts/core/utils/math';
 import { isDefined, isNumeric } from '@ts/core/utils/type';
-import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { ChartSeries, SeriesHoles } from '@ts/viz/series/base_series';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
+import type { Translator2DInstance } from '@ts/viz/translators/translator2d';
 
 import { map as _map, normalizeEnum as _normalizeEnum } from './utils';
 
@@ -55,6 +57,10 @@ interface StackKeepers {
 
 type StackIndexCallback = (index: number, stackCount: number) => number;
 
+type StackValueTranslator = Pick<Translator2DInstance, 'getMinBarSize'> & {
+  checkMinBarSize: (value: number, minShownValue: number, stackValue?: number) => number;
+};
+
 type SeriesFamilyInstance = InstanceType<typeof SeriesFamily>;
 
 const {
@@ -72,17 +78,17 @@ function validateBarGroupPadding(barGroupPadding: number): number {
   return barGroupPadding < 0 || barGroupPadding > 1 ? DEFAULT_BAR_GROUP_PADDING : barGroupPadding;
 }
 
-function isStackExist(series: ThemeValue[], arg: ThemeValue): boolean {
+function isStackExist(series: ChartSeries[], arg: string): boolean {
   return series.some(
     (s) => !s.getOptions().ignoreEmptyPoints
-      || s.getPointsByArg(arg, true).some((point: { hasValue: () => boolean }) => point.hasValue()),
+      || s.getPointsByArg(arg, true).some((point) => point.hasValue()),
   );
 }
 
 function correctStackCoordinates(
-  series: ThemeValue[],
+  series: ChartSeries[],
   currentStacks: string[],
-  arg: ThemeValue,
+  arg: string,
   stack: string,
   parameters: BarParameters,
   barsArea: number,
@@ -118,18 +124,18 @@ function correctStackCoordinates(
   });
 }
 
-function getStackName(series: ThemeValue): ThemeValue {
+function getStackName(series: ChartSeries): string | undefined {
   return series.getStackName() || series.getBarOverlapGroup();
 }
 
 function adjustBarSeriesDimensionsCore(
-  series: ThemeValue[],
+  series: ChartSeries[],
   options: Pick<SeriesFamilySizeOptions, 'barGroupPadding' | 'barGroupWidth'>,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
   const commonStacks: string[] = [];
-  const allArguments: ThemeValue[] = [];
-  const seriesInStacks = {};
+  const allArguments: string[] = [];
+  const seriesInStacks: Record<string, ChartSeries[]> = {};
   const { barGroupWidth } = options;
   const argumentAxis = series[0]?.getArgumentAxis();
   let interval;
@@ -230,7 +236,7 @@ function getOffset(stackIndex: number, parameters: BarParameters): number {
   );
 }
 
-function correctPointCoordinates(points: ThemeValue[], width: number, offset: number): void {
+function correctPointCoordinates(points: PointInstance[], width: number, offset: number): void {
   _each(points, (_, point) => {
     point.correctCoordinates({
       width,
@@ -239,18 +245,18 @@ function correctPointCoordinates(points: ThemeValue[], width: number, offset: nu
   });
 }
 
-function getValueType(value: number): string {
+function getValueType(value: number): keyof StackKeepers {
   return value >= 0 ? 'positive' : 'negative';
 }
 
-function getVisibleSeries(that: SeriesFamilyInstance): ThemeValue[] {
-  return (that.series as ThemeValue[]).filter((s) => s.isVisible());
+function getVisibleSeries(that: SeriesFamilyInstance): ChartSeries[] {
+  return (that.series as ChartSeries[]).filter((s) => s.isVisible());
 }
 
 function getAbsStackSumByArg(
   stackKeepers: StackKeepers,
   stackName: string,
-  argument: ThemeValue,
+  argument: string | number,
 ): number {
   const positiveStackValue = (stackKeepers.positive[stackName] || {})[argument] || 0;
   const negativeStackValue = -(stackKeepers.negative[stackName] || {})[argument] || 0;
@@ -260,21 +266,21 @@ function getAbsStackSumByArg(
 function getStackSumByArg(
   stackKeepers: StackKeepers,
   stackName: string,
-  argument: ThemeValue,
+  argument: string | number,
 ): number {
   const positiveStackValue = (stackKeepers.positive[stackName] || {})[argument] || 0;
   const negativeStackValue = (stackKeepers.negative[stackName] || {})[argument] || 0;
   return positiveStackValue + negativeStackValue;
 }
 
-function getSeriesStackIndexCallback(inverted: boolean): StackIndexCallback {
+function getSeriesStackIndexCallback(inverted: boolean | undefined): StackIndexCallback {
   if (!inverted) {
     return function (index: number): number { return index; };
   }
   return function (index: number, stackCount: number): number { return stackCount - index - 1; };
 }
 
-function isInverted(series: ThemeValue[]): ThemeValue {
+function isInverted(series: ChartSeries[]): boolean | undefined {
   return series[0] && series[0].getArgumentAxis().getTranslator().isInverted();
 }
 
@@ -287,7 +293,7 @@ function adjustBarSeriesDimensions(this: SeriesFamilyInstance): void {
   );
 }
 
-function getFirstValueSign(series: ThemeValue): number {
+function getFirstValueSign(series: ChartSeries): number {
   const points = series.getPoints();
   let value;
   for (let i = 0; i < points.length; i += 1) {
@@ -305,19 +311,19 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const { negativesAsZeroes } = that._options;
   const series = getVisibleSeries(that);
-  const stackKeepers = {
+  const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
   };
-  const holesStack = {
+  const holesStack: SeriesHoles = {
     left: {},
     right: {},
   };
-  const lastSeriesInPositiveStack = {};
-  const lastSeriesInNegativeStack = {};
+  const lastSeriesInPositiveStack: Record<string, ChartSeries> = {};
+  const lastSeriesInNegativeStack: Record<string, ChartSeries> = {};
 
   series.forEach((singleSeries) => {
-    const stackName = getStackName(singleSeries);
+    const stackName = String(getStackName(singleSeries));
     let hole = false;
 
     const stack = getFirstValueSign(singleSeries) < 0
@@ -329,7 +335,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 
     singleSeries.holes = extend(true, {}, holesStack);
 
-    singleSeries.getPoints().forEach((point: ThemeValue, index: number, points: ThemeValue[]) => {
+    singleSeries.getPoints().forEach((point, index, points) => {
       let value = point.initialValue && point.initialValue.valueOf();
       let argument = point.argument.valueOf();
       let stacks = value >= 0 ? stackKeepers.positive : stackKeepers.negative;
@@ -371,7 +377,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   });
   series.forEach((singleSeries) => {
     const { holes } = singleSeries;
-    singleSeries.getPoints().forEach((point: ThemeValue) => {
+    singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
       !point._skipSetLeftHole && point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
@@ -383,9 +389,9 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 
   that._stackKeepers = stackKeepers;
   series.forEach((singleSeries) => {
-    singleSeries.getPoints().forEach((point: ThemeValue) => {
+    singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
-      const stackName = getStackName(singleSeries);
+      const stackName = String(getStackName(singleSeries));
       const absTotal = getAbsStackSumByArg(stackKeepers, stackName, argument);
       const total = getStackSumByArg(stackKeepers, stackName, argument);
 
@@ -398,15 +404,15 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   const that = this;
   const series = getVisibleSeries(that);
   const stack = that._stackKeepers;
-  const stackKeepers = {
+  const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
   };
   _each(series, (_, singleSeries) => {
     const { minBarSize } = singleSeries.getOptions();
-    const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();
+    const valueAxisTranslator: StackValueTranslator = singleSeries.getValueAxis().getTranslator();
     const minShownBusinessValue = minBarSize && valueAxisTranslator.getMinBarSize(minBarSize);
-    const stackName = singleSeries.getStackName();
+    const stackName = String(singleSeries.getStackName());
 
     _each(singleSeries.getPoints(), (index, point) => {
       if (!point.hasValue()) {
@@ -444,9 +450,9 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   }
 }
 
-function updateFullStackedSeriesValues(series: ThemeValue[], stackKeepers: StackKeepers): void {
+function updateFullStackedSeriesValues(series: ChartSeries[], stackKeepers: StackKeepers): void {
   _each(series, (_, singleSeries) => {
-    const stackName = singleSeries.getStackName ? singleSeries.getStackName() : 'default';
+    const stackName = String(singleSeries.getStackName ? singleSeries.getStackName() : 'default');
 
     _each(singleSeries.getPoints(), (index, point) => {
       const stackSum = getAbsStackSumByArg(stackKeepers, stackName, point.argument.valueOf());
@@ -563,7 +569,7 @@ export let SeriesFamily = class SeriesFamily {
 
   declare pane?: string;
 
-  declare series: ThemeValue[] | null;
+  declare series: ChartSeries[] | null;
 
   declare fullStacked?: boolean;
 
@@ -646,11 +652,11 @@ export let SeriesFamily = class SeriesFamily {
     this.series = null;
   }
 
-  add(series: ThemeValue[]): void {
+  add(series: ChartSeries[]): void {
     const { type } = this;
     this.series = _map(
       series,
-      (singleSeries): ThemeValue => (singleSeries.type === type ? singleSeries : null),
+      (singleSeries) => (singleSeries.type === type ? singleSeries : null),
     );
   }
 };

@@ -488,6 +488,10 @@ export let Point = class Point {
 
   declare minRightHole: number | null;
 
+  declare _skipSetLeftHole?: boolean | null;
+
+  declare _skipSetRightHole?: boolean | null;
+
   declare __debug_navigator?: Navigator;
 
   declare __debug_browserNavigator?: Navigator;

@@ -137,6 +137,11 @@ export interface PieValueAxis {
   setBusinessRange: (range: RangeInstance) => void;
 }
 
+export interface SeriesHoles {
+  left: Record<string, number>;
+  right: Record<string, number>;
+}
+
 export interface VisibleArea {
   minX: number;
   maxX: number;
@@ -572,6 +577,8 @@ export let Series = class Series {
   declare _rangeData: SeriesRangeData;
 
   declare _prevSeries?: SeriesInstance;
+
+  declare holes: SeriesHoles;
 
   declare _segmentByArg?: Record<string, (Coords & { argument: ThemeValue })[]>;
 
