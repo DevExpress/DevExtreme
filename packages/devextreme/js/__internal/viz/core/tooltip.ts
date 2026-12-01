@@ -579,6 +579,8 @@ export let Tooltip = class Tooltip {
   }
 };
 
+export type TooltipInstance = InstanceType<typeof Tooltip>;
+
 export interface TooltipPluginMembers {
   _tooltip: ThemeValue;
   _disposeTooltip: () => void;
