@@ -77,6 +77,7 @@ $(() => {
       messages,
       model: deployment,
       max_completion_tokens: 1000,
+      reasoning_effort: 'none',
       stream: true,
     };
 
