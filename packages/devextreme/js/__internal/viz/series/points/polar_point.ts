@@ -90,9 +90,8 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
     const normalizedRadius = isDefined(coord.radius) && coord.radius >= 0 ? coord.radius : null;
 
     that.vx = normalizeAngle(coord.angle);
-    // @ts-expect-error a point outside the polar range gets null coordinates, see translate()
-    that.vy = that.radiusOuter = that.radiusLabels = normalizedRadius;
-    that.radiusLabels += RADIAL_LABEL_INDENT;
+    that.vy = that.radiusOuter = normalizedRadius;
+    that.radiusLabels = Number(normalizedRadius) + RADIAL_LABEL_INDENT;
 
     that.radius = normalizedRadius;
     that.middleAngle = -coord.angle;
@@ -228,7 +227,7 @@ export const polarBarPoint = _extend({}, barPoint, {
     return (_math.PI * coord.outerRadius * _math.abs(coord.startAngle - coord.endAngle)) / 180;
   },
 
-  getMarkerCoords(this: PolarPoint): ArcCoords {
+  getMarkerCoords(this: PolarBarPoint): ArcCoords {
     return {
       x: this.centerX,
       y: this.centerY,
