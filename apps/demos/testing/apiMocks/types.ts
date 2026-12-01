@@ -1,7 +1,7 @@
 export interface MockRequest {
   url: string;
   method: string;
-  body?: string | Buffer;
+  body?: string;
   headers?: Record<string, string>;
 }
 

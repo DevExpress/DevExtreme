@@ -1,6 +1,5 @@
 import globals from 'globals';
 import spellcheckDevextreme from 'eslint-config-devextreme/spell-check';
-import testcafeConfig from 'eslint-config-devextreme/testcafe';
 import typescriptConfig from 'eslint-config-devextreme/typescript';
 import javascriptConfig from 'eslint-config-devextreme/javascript';
 import spellcheckPlugin from 'eslint-plugin-spellcheck';
@@ -434,19 +433,22 @@ export default [
     }
   },
 
-  // testcafe tests
-  ...testcafeConfig.map(config => ({
-    ...config,
-    rules: {
-      ...config.rules,
-      'require-await': 'warn',
-
-    },
+  // Playwright tests
+  {
     files: ['testing/**/*.{js,ts}', 'utils/visual-tests/**/*.*'],
-  })),
+    rules: {
+      // The steps of a test run one after another.
+      'no-await-in-loop': 'off',
+    },
+  },
 
   {
-    files: ['playwright.config.ts', 'playwright.accessibility.config.ts'],
+    files: [
+      'playwright.config.ts',
+      'playwright.accessibility.config.ts',
+      'testing/**/*.{js,ts}',
+      'utils/visual-tests/**/*.*',
+    ],
     rules: {
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
     },

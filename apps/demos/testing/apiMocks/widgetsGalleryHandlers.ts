@@ -39,19 +39,14 @@ import { remoteValidationCheckUniqueEmailAddressHandler } from './handlers/remot
 import { treeListDataHandler } from './handlers/treeListData';
 import { treeListTasksTaskEmployeesHandler } from './handlers/treeListTasks/taskEmployees';
 
-// The AI-column endpoint is a cross-origin POST with non-simple headers
-// (api-key, content-type), so the browser issues a CORS preflight. Advertise
-// the allowed methods/headers, otherwise the (mocked) request is blocked.
+// A cross-origin response needs its CORS headers; Playwright answers the preflight itself.
 // The Diagram demo sends its request with withCredentials, and a credentialed
-// response may not answer with a wildcard origin — echo the request origin back.
+// response may not answer with a wildcard origin - echo the request origin back.
 export const getCrossOriginHeaders = (req: { headers?: Record<string, string> }) => {
   const origin = req.headers?.origin;
-  const requestedHeaders = req.headers?.['access-control-request-headers'];
 
   return {
     'access-control-allow-origin': origin ?? '*',
-    'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'access-control-allow-headers': requestedHeaders ?? '*',
     ...(origin ? { 'access-control-allow-credentials': 'true' } : {}),
   };
 };
