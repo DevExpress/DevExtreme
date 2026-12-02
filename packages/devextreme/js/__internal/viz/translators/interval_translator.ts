@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-param-reassign */
 
 import { dateUtils } from '@ts/core/utils/date';
 import { adjust } from '@ts/core/utils/math';
@@ -20,25 +19,26 @@ const { floor } = Math;
 
 export default {
   _intervalize(this: IntervalTranslator, value: ThemeValue, interval: ThemeValue): ThemeValue {
-    if (!isDefined(value)) {
+    let intervalValue = value;
+    if (!isDefined(intervalValue)) {
       return undefined;
     }
     if (this._businessRange.dataType === 'datetime') {
-      if (isNumber(value)) {
-        value = new Date(value);
+      if (isNumber(intervalValue)) {
+        intervalValue = new Date(intervalValue);
       } else {
-        value = new Date(value.getTime());
+        intervalValue = new Date(intervalValue.getTime());
       }
-      value = dateUtils.correctDateWithUnitBeginning(
-        value,
+      intervalValue = dateUtils.correctDateWithUnitBeginning(
+        intervalValue,
         interval,
         null,
         this._options.firstDayOfWeek,
       );
     } else {
-      value = adjust(floor(adjust(value / interval)) * interval, interval);
+      intervalValue = adjust(floor(adjust(intervalValue / interval)) * interval, interval);
     }
-    return value;
+    return intervalValue;
   },
 
   translate(
@@ -54,14 +54,14 @@ export default {
     if (isDefined(specialValue)) {
       return Math.round(specialValue);
     }
-    interval = interval || that._options.interval;
+    const actualInterval = interval || that._options.interval;
 
     // TODO B253861
-    if (!that.isValid(bp, interval)) {
+    if (!that.isValid(bp, actualInterval)) {
       return null;
     }
 
-    return that.to(bp, direction, skipRound, interval);
+    return that.to(bp, direction, skipRound, actualInterval);
   },
 
   getInterval(this: IntervalTranslator): number {
@@ -96,21 +96,21 @@ export default {
     let { rangeMin } = co;
     let { rangeMax } = co;
 
-    interval = interval || that._options.interval;
+    const actualInterval = interval || that._options.interval;
     if (value === null || isNaN(value)) {
       return false;
     }
 
-    value = that._businessRange.dataType === 'datetime' && isNumber(value) ? new Date(value) : value;
+    const checkedValue = that._businessRange.dataType === 'datetime' && isNumber(value) ? new Date(value) : value;
 
-    if (interval !== that._options.interval) {
-      rangeMin = that._intervalize(rangeMin, interval);
-      rangeMax = that._intervalize(rangeMax, interval);
+    if (actualInterval !== that._options.interval) {
+      rangeMin = that._intervalize(rangeMin, actualInterval);
+      rangeMax = that._intervalize(rangeMax, actualInterval);
     }
 
     if (
-      value.valueOf() < rangeMin
-      || value.valueOf() >= dateUtils.addInterval(rangeMax, interval)
+      checkedValue.valueOf() < rangeMin
+      || checkedValue.valueOf() >= dateUtils.addInterval(rangeMax, actualInterval)
     ) {
       return false;
     }
@@ -127,9 +127,9 @@ export default {
   ): number {
     const that = this;
 
-    interval = interval || that._options.interval;
-    const v1 = that._intervalize(bp, interval);
-    const v2 = dateUtils.addInterval(v1, interval);
+    const actualInterval = interval || that._options.interval;
+    const v1 = that._intervalize(bp, actualInterval);
+    const v2 = dateUtils.addInterval(v1, actualInterval);
     let res = that._to(v1, skipRound);
     const p2 = that._to(v2, skipRound);
 

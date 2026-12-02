@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { dateUtils } from '@ts/core/utils/date';
@@ -125,17 +124,18 @@ const makeCategoriesToPoints = function (categories: ThemeValue[]): Record<strin
 };
 
 const validateBusinessRange = function (businessRange: RangeData): ThemeValue {
-  if (!(businessRange instanceof Range)) {
-    businessRange = new Range(businessRange);
+  let range = businessRange;
+  if (!(range instanceof Range)) {
+    range = new Range(range);
   }
   function validate(valueSelector: string, baseValueSelector: string): void {
-    if (!isDefined(businessRange[valueSelector]) && isDefined(businessRange[baseValueSelector])) {
-      businessRange[valueSelector] = businessRange[baseValueSelector];
+    if (!isDefined(range[valueSelector]) && isDefined(range[baseValueSelector])) {
+      range[valueSelector] = range[baseValueSelector];
     }
   }
   validate('minVisible', 'min');
   validate('maxVisible', 'max');
-  return businessRange;
+  return range;
 };
 
 function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBreak[] {
@@ -544,11 +544,12 @@ let _Translator2d = class _Translator2d {
   }
 
   _calculateUnProjection(distance: number): number {
+    let resultDistance = distance;
     const canvasOptions = this._canvasOptions;
-    this._businessRange.dataType === 'datetime' && (distance = Math.round(distance));
+    this._businessRange.dataType === 'datetime' && (resultDistance = Math.round(resultDistance));
     return canvasOptions.invert
-      ? canvasOptions.rangeMaxVisible.valueOf() - distance
-      : (canvasOptions.rangeMinVisible.valueOf() as number) + distance;
+      ? canvasOptions.rangeMaxVisible.valueOf() - resultDistance
+      : (canvasOptions.rangeMinVisible.valueOf() as number) + resultDistance;
   }
 
   getMinBarSize(minBarSize: number): number {
@@ -586,9 +587,9 @@ let _Translator2d = class _Translator2d {
 
   getInterval(interval?: number): number {
     const canvasOptions = this._canvasOptions;
-    interval = interval ?? this._businessRange.interval;
-    if (interval) {
-      return Math.round(canvasOptions.ratioOfCanvasRange * interval);
+    const actualInterval = interval ?? this._businessRange.interval;
+    if (actualInterval) {
+      return Math.round(canvasOptions.ratioOfCanvasRange * actualInterval);
     }
 
     return Math.round(canvasOptions.endPoint - canvasOptions.startPoint);
@@ -611,9 +612,9 @@ let _Translator2d = class _Translator2d {
     let newStart = (startPoint + translate) / scale;
     let newEnd = (endPoint + translate) / scale;
 
-    wholeRange = wholeRange || {};
-    const minPoint = this.to(isInverted ? wholeRange.endValue : wholeRange.startValue);
-    const maxPoint = this.to(isInverted ? wholeRange.startValue : wholeRange.endValue);
+    const fullRange = wholeRange || {};
+    const minPoint = this.to(isInverted ? fullRange.endValue : fullRange.startValue);
+    const maxPoint = this.to(isInverted ? fullRange.startValue : fullRange.endValue);
 
     let min;
     let max;
@@ -621,42 +622,42 @@ let _Translator2d = class _Translator2d {
     if (minPoint > newStart) {
       newEnd -= newStart - minPoint;
       newStart = minPoint;
-      min = isInverted ? wholeRange.endValue : wholeRange.startValue;
+      min = isInverted ? fullRange.endValue : fullRange.startValue;
     }
 
     if (maxPoint < newEnd) {
       newStart -= newEnd - maxPoint;
       newEnd = maxPoint;
-      max = isInverted ? wholeRange.startValue : wholeRange.endValue;
+      max = isInverted ? fullRange.startValue : fullRange.endValue;
     }
     if ((maxPoint - minPoint) < (newEnd - newStart)) {
       newStart = minPoint;
       newEnd = maxPoint;
     }
 
-    translate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
-    scale = ((startPoint + translate) / newStart) || 1;
+    const newTranslate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
+    const newScale = ((startPoint + newTranslate) / newStart) || 1;
 
     min = isDefined(min) ? min : adjust(this.from(newStart, 1));
     max = isDefined(max) ? max : adjust(this.from(newEnd, -1));
 
-    if (scale <= 1) {
-      min = this._correctValueAboutBreaks(min, scale === 1 ? translate : -1);
-      max = this._correctValueAboutBreaks(max, scale === 1 ? translate : 1);
+    if (newScale <= 1) {
+      min = this._correctValueAboutBreaks(min, newScale === 1 ? newTranslate : -1);
+      max = this._correctValueAboutBreaks(max, newScale === 1 ? newTranslate : 1);
     }
 
     if (min > max) {
-      min = min > wholeRange.endValue ? wholeRange.endValue : min;
-      max = max < wholeRange.startValue ? wholeRange.startValue : max;
+      min = min > fullRange.endValue ? fullRange.endValue : min;
+      max = max < fullRange.startValue ? fullRange.startValue : max;
     } else {
-      min = min < wholeRange.startValue ? wholeRange.startValue : min;
-      max = max > wholeRange.endValue ? wholeRange.endValue : max;
+      min = min < fullRange.startValue ? fullRange.startValue : min;
+      max = max > fullRange.endValue ? fullRange.endValue : max;
     }
     return {
       min,
       max,
-      translate: adjust(translate),
-      scale: adjust(scale),
+      translate: adjust(newTranslate),
+      scale: adjust(newScale),
     };
   }
 
@@ -727,37 +728,37 @@ let _Translator2d = class _Translator2d {
       return 1;
     }
 
-    val1 = isDefined(val1) ? this.fromValue(val1) : canvasOptions.rangeMin;
-    val2 = isDefined(val2) ? this.fromValue(val2) : canvasOptions.rangeMax;
-    return (canvasOptions.rangeMax - canvasOptions.rangeMin) / Math.abs(val1 - val2);
+    const start = isDefined(val1) ? this.fromValue(val1) : canvasOptions.rangeMin;
+    const end = isDefined(val2) ? this.fromValue(val2) : canvasOptions.rangeMax;
+    return (canvasOptions.rangeMax - canvasOptions.rangeMin) / Math.abs(start - end);
   }
 
   // dxRangeSelector
   isValid(value: ThemeValue): boolean {
     const co = this._canvasOptions;
 
-    value = this.fromValue(value);
+    const parsedValue = this.fromValue(value);
 
-    return value !== null
-            && !isNaN(value)
-            && value.valueOf() + co.rangeDoubleError >= co.rangeMin
-            && value.valueOf() - co.rangeDoubleError <= co.rangeMax;
+    return parsedValue !== null
+            && !isNaN(parsedValue)
+            && parsedValue.valueOf() + co.rangeDoubleError >= co.rangeMin
+            && parsedValue.valueOf() - co.rangeDoubleError <= co.rangeMax;
   }
 
   getCorrectValue(value: ThemeValue, direction: number): ThemeValue {
     const breaks = this._breaks;
     let prop;
 
-    value = this.fromValue(value);
+    const parsedValue = this.fromValue(value);
 
     if (breaks) {
-      prop = this._checkValueAboutBreaks(breaks, value, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);
       }
     }
 
-    return this.toValue(value);
+    return this.toValue(parsedValue);
   }
 
   to(bp: ThemeValue, direction?: ThemeValue, skipRound?: boolean): ThemeValue {
@@ -771,14 +772,14 @@ let _Translator2d = class _Translator2d {
       return this.translateSpecialCase(bp === 0 && this._options.shiftZeroValue ? 'canvas_position_default' : 'canvas_position_middle');
     }
 
-    bp = this.fromValue(bp);
+    const businessValue = this.fromValue(bp);
     const canvasOptions = this._canvasOptions;
     const breaks = this._breaks;
     let prop: BreakPosition = { length: 0 };
     let commonBreakSize = 0;
 
     if (breaks !== undefined) {
-      prop = this._checkValueAboutBreaks(breaks, bp, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      prop = this._checkValueAboutBreaks(breaks, businessValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       commonBreakSize = isDefined(prop.breaksSize) ? prop.breaksSize : 0;
     }
     if (prop.inBreak === true) {
@@ -791,7 +792,8 @@ let _Translator2d = class _Translator2d {
     }
     return this._conversionValue(
       this._calculateProjection(
-        (bp - canvasOptions.rangeMinVisible - prop.length) * canvasOptions.ratioOfCanvasRange
+        (businessValue - canvasOptions.rangeMinVisible - prop.length)
+          * canvasOptions.ratioOfCanvasRange
           + commonBreakSize,
       ),
       skipRound,

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
@@ -56,19 +55,19 @@ const CONNECTOR_INDENT = 4;
 const PREVENT_EMPTY_PIXEL_OFFSET = 1;
 
 function getLabelIndent(pos: string): 0 | 5 | 20 {
-  pos = normalizeEnum(pos);
-  if (pos === OUTSIDE_POSITION) {
+  const position = normalizeEnum(pos);
+  if (position === OUTSIDE_POSITION) {
     return OUTSIDE_LABEL_INDENT;
   }
-  if (pos === INSIDE_POSITION) {
+  if (position === INSIDE_POSITION) {
     return 0;
   }
   return COLUMNS_LABEL_INDENT;
 }
 
 function isOutsidePosition(pos: string): boolean {
-  pos = normalizeEnum(pos);
-  return pos === OUTSIDE_POSITION || pos !== INSIDE_POSITION;
+  const position = normalizeEnum(pos);
+  return position === OUTSIDE_POSITION || position !== INSIDE_POSITION;
 }
 
 function correctYForInverted(y: number, bBox: LabelRect, inverted: boolean): number {
@@ -235,22 +234,23 @@ function removeEmptySpace(
   startPoint: number,
 ): void {
   labels.reduce((requiredSpace, label, index, labels) => {
+    let remainingSpace = requiredSpace;
     const prevLabel = labels[index + 1];
-    if (requiredSpace > 0) {
+    if (remainingSpace > 0) {
       const bBox = label.getBoundingRect();
       const point = prevLabel
         ? prevLabel.getBoundingRect().y + prevLabel.getBoundingRect().height
         : startPoint;
       const emptySpace = bBox.y - point;
-      const shift = Math.min(emptySpace, requiredSpace);
+      const shift = Math.min(emptySpace, remainingSpace);
 
       labels.slice(0, index + 1).forEach((label) => {
         const bBox = label.getBoundingRect();
         label.shift(bBox.x, bBox.y - shift);
       });
-      requiredSpace -= shift;
+      remainingSpace -= shift;
     }
-    return requiredSpace;
+    return remainingSpace;
   }, requiredSpace);
 }
 
@@ -377,12 +377,13 @@ export const plugin = {
 
       if (resolveLabelOverlapping === 'hide') {
         labels.reduce((height, label) => {
-          if (label.getBoundingRect().y < height) {
+          let maxHeight = height;
+          if (label.getBoundingRect().y < maxHeight) {
             label.hide();
           } else {
-            height = label.getBoundingRect().y + label.getBoundingRect().height;
+            maxHeight = label.getBoundingRect().y + label.getBoundingRect().height;
           }
-          return height;
+          return maxHeight;
         }, 0);
       } else if (resolveLabelOverlapping === 'shift') {
         const maxHeight = this._labelRect[3];
@@ -391,36 +392,38 @@ export const plugin = {
           .filter((label) => label.isVisible())
           .reduce(
             ([height, emptySpace], label, index, labels) => {
+              let labelsHeight = height;
+              let freeSpace = emptySpace;
               const bBox = label.getBoundingRect();
               let { y } = bBox;
 
-              if (bBox.y < height) {
-                label.shift(bBox.x, height);
-                y = height;
+              if (bBox.y < labelsHeight) {
+                label.shift(bBox.x, labelsHeight);
+                y = labelsHeight;
               }
 
-              if (y - height > 0) {
-                emptySpace += y - height;
+              if (y - labelsHeight > 0) {
+                freeSpace += y - labelsHeight;
               }
 
               if (y + bBox.height > maxHeight) {
-                if (emptySpace && emptySpace > y + bBox.height - maxHeight) {
+                if (freeSpace && freeSpace > y + bBox.height - maxHeight) {
                   removeEmptySpace(
                     labels.slice(0, index).reverse(),
                     y + bBox.height - maxHeight,
                     that._labelRect[1],
                   );
-                  emptySpace -= y + bBox.height - maxHeight;
+                  freeSpace -= y + bBox.height - maxHeight;
                   label.shift(bBox.x, y - (y + bBox.height - maxHeight));
-                  height = y - (y + bBox.height - maxHeight) + bBox.height;
+                  labelsHeight = y - (y + bBox.height - maxHeight) + bBox.height;
                 } else {
                   label.hide();
                 }
               } else {
-                height = y + bBox.height;
+                labelsHeight = y + bBox.height;
               }
 
-              return [height, emptySpace];
+              return [labelsHeight, freeSpace];
             },
             [this._labelRect[1], 0],
           );

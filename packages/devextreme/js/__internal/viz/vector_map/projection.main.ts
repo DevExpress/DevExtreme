@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -559,12 +558,12 @@ const Engine = class {
   }
 
   bounds(bounds: number[] | null | undefined): EngineInstance {
-    bounds = bounds || [];
+    const projectionBounds = bounds || [];
     const parameters = this.source();
     const min = this.min();
     const max = this.max();
-    const b1 = parseAndClampArray([bounds[0], bounds[1]], min, max, min);
-    const b2 = parseAndClampArray([bounds[2], bounds[3]], min, max, max);
+    const b1 = parseAndClampArray([projectionBounds[0], projectionBounds[1]], min, max, min);
+    const b2 = parseAndClampArray([projectionBounds[2], projectionBounds[3]], min, max, max);
     const p1 = parameters.to(b1);
     const p2 = parameters.to(b2);
     const delta = _min(
@@ -630,9 +629,9 @@ projection.get = function (name: string): EngineInstance | null {
 };
 
 projection.add = function (name: string, engine: ThemeValue): typeof projection {
-  engine = (engine instanceof Engine && engine) || projection(engine);
-  if (!projectionsCache[name] && engine) {
-    projectionsCache[name] = engine;
+  const projectionEngine = (engine instanceof Engine && engine) || projection(engine);
+  if (!projectionsCache[name] && projectionEngine) {
+    projectionsCache[name] = projectionEngine;
   }
   return projection; // For chaining
 };

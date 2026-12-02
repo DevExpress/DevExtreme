@@ -7,7 +7,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -680,16 +679,17 @@ export let Legend = class Legend extends LayoutElement {
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
-    data ??= [];
-    options = parseOptions(
+    let legendData = data;
+    legendData ??= [];
+    const legendOptions = parseOptions(
       options,
       this._textField,
       this._allowInsidePosition,
     ) || {};
-    this._options = options;
-    const initMarkerSize = options.markerSize;
+    this._options = legendOptions;
+    const initMarkerSize = legendOptions.markerSize;
     this._updated = true;
-    this._data = data.map((dataItem) => {
+    this._data = legendData.map((dataItem) => {
       dataItem.size = _Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
       dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
       Object.defineProperty(dataItem.marker, 'size', {
@@ -722,10 +722,10 @@ export let Legend = class Legend extends LayoutElement {
       return dataItem;
     });
 
-    if (options.customizeItems) {
-      const restoreNames = paintFills(data, painter(this._renderer.root.element));
+    if (legendOptions.customizeItems) {
+      const restoreNames = paintFills(legendData, painter(this._renderer.root.element));
 
-      this._data = options.customizeItems(data.slice()) || data;
+      this._data = legendOptions.customizeItems(legendData.slice()) || legendData;
       restoreNames();
     }
 
@@ -748,8 +748,8 @@ export let Legend = class Legend extends LayoutElement {
     }
 
     if (this._title) {
-      const titleOptions = options.title;
-      themeManagerTitleOptions.horizontalAlignment = getTitleHorizontalAlignment(options);
+      const titleOptions = legendOptions.title;
+      themeManagerTitleOptions.horizontalAlignment = getTitleHorizontalAlignment(legendOptions);
       this._title.update(themeManagerTitleOptions, titleOptions);
     }
 
@@ -1399,13 +1399,15 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   getItemByCoord(x: number, y: number): LegendItemTracker | null {
+    let localX = x;
+    let localY = y;
     const items = this._items;
     const legendGroup = this._insideLegendGroup;
-    x -= legendGroup.attr('translateX');
-    y -= legendGroup.attr('translateY');
+    localX -= legendGroup.attr('translateX');
+    localY -= legendGroup.attr('translateY');
 
     for (const item of items) {
-      if (inRect(item.tracker, x, y)) {
+      if (inRect(item.tracker, localX, localY)) {
         return item.tracker;
       }
     }

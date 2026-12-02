@@ -5,7 +5,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -568,6 +567,7 @@ class MoveCommand {
   declare _stop: () => MoveCommand;
 
   constructor(owner: CommandOwner, command: string) {
+    let commandOwner = owner;
     this._command = command;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 100;
@@ -581,19 +581,19 @@ class MoveCommand {
       default: break;
     }
     function callback(): void {
-      owner._callbacks.move([dx, dy]);
+      commandOwner._callbacks.move([dx, dy]);
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: MoveCommand): MoveCommand {
       clearTimeout(timeout);
-      owner._callbacks.endMove();
+      commandOwner._callbacks.endMove();
       // @ts-expect-error stopping releases the method and the owner
       this._stop = null;
       // @ts-expect-error stopping releases the method and the owner
-      owner = null;
+      commandOwner = null;
       return this;
     };
-    owner._callbacks.beginMove();
+    commandOwner._callbacks.beginMove();
     callback();
   }
 
@@ -618,13 +618,14 @@ class ZoomCommand {
   declare _stop: () => ZoomCommand;
 
   constructor(owner: CommandOwner, command: string) {
-    this._owner = owner;
+    let commandOwner = owner;
+    this._owner = commandOwner;
     this._command = command;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 150;
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
     function callback(): void {
-      owner._adjustZoom(owner._zoomFactor + dZoom);
+      commandOwner._adjustZoom(commandOwner._zoomFactor + dZoom);
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: ZoomCommand): ZoomCommand {
@@ -632,7 +633,7 @@ class ZoomCommand {
       // @ts-expect-error stopping releases the method and the owner
       this._stop = null;
       // @ts-expect-error stopping releases the method and the owner
-      owner = null;
+      commandOwner = null;
       return this;
     };
     callback();

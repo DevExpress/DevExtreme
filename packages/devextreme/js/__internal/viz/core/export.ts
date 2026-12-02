@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -229,14 +228,14 @@ function validateFormat(
   incidentOccurred?: IncidentOccurred,
   validFormats?: ValidFormats,
 ): string | undefined {
-  validFormats = validFormats || getValidFormats();
-  format = String(format).toUpperCase();
+  const formats = validFormats || getValidFormats();
+  const upperFormat = String(format).toUpperCase();
 
-  if (validFormats.supported.includes(format)) {
-    return format;
+  if (formats.supported.includes(upperFormat)) {
+    return upperFormat;
   }
-  if (validFormats.unsupported.includes(format)) {
-    incidentOccurred?.('W2108', [format]);
+  if (formats.unsupported.includes(upperFormat)) {
+    incidentOccurred?.('W2108', [upperFormat]);
   }
 
   return undefined;
@@ -274,6 +273,7 @@ function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
 }
 
 function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) => void {
+  let printImageSrc = imageSrc;
   return function (this: ThemeValue): void {
     let window = this.contentWindow;
     const img = window.document.createElement('img');
@@ -282,9 +282,9 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     const widthRatio = calculatePrintPageWidth(window.document.body) / options.width;
 
     /// #DEBUG
-    const origImageSrc = imageSrc;
+    const origImageSrc = printImageSrc;
     if (options.__test) {
-      imageSrc = options.__test.imageSrc;
+      printImageSrc = options.__test.imageSrc;
       window = options.__test.mockWindow;
     }
     /// #ENDDEBUG
@@ -314,7 +314,7 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
       setTimeout(removeFrame, 0);// timeout needed for FF
     });
 
-    img.src = imageSrc;
+    img.src = printImageSrc;
   };
 }
 
@@ -467,28 +467,29 @@ export const exportWidgets = function (
   widgets: ExportWidgetsParams[0],
   options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
 ): void {
-  options = options || {};
+  const exportOptions = options || {};
   const markupInfo = combineMarkups(widgets, {
-    gridLayout: options.gridLayout,
-    verticalAlignment: options.verticalAlignment,
-    horizontalAlignment: options.horizontalAlignment,
+    gridLayout: exportOptions.gridLayout,
+    verticalAlignment: exportOptions.verticalAlignment,
+    horizontalAlignment: exportOptions.horizontalAlignment,
   });
-  options.width = markupInfo.width;
-  options.height = markupInfo.height;
-  exportFromMarkup(markupInfo.root, options);
+  exportOptions.width = markupInfo.width;
+  exportOptions.height = markupInfo.height;
+  exportFromMarkup(markupInfo.root, exportOptions);
 };
 
 export let combineMarkups = function (
   widgets: ThemeValue,
   options: CombineMarkupsOptions = { },
 ): MarkupInfo {
-  if (!Array.isArray(widgets)) {
-    widgets = [[widgets]];
-  } else if (!Array.isArray(widgets[0])) {
-    widgets = widgets.map((item: BaseWidgetInstance) => [item]);
+  let widgetRows = widgets;
+  if (!Array.isArray(widgetRows)) {
+    widgetRows = [[widgetRows]];
+  } else if (!Array.isArray(widgetRows[0])) {
+    widgetRows = widgetRows.map((item: BaseWidgetInstance) => [item]);
   }
   const compactView = !options.gridLayout;
-  const exportItems: ExportItemsInfo = widgets.reduce((
+  const exportItems: ExportItemsInfo = widgetRows.reduce((
     r: ExportItemsInfo,
     row: ThemeValue[],
     rowIndex: number,
@@ -744,8 +745,8 @@ export let ExportMenu = class ExportMenu {
 
     if (options.formats) {
       options.formats = options.formats.reduce((r: string[], format: string | undefined) => {
-        format = validateFormat(format, this._incidentOccurred, this.validFormats);
-        format && r.push(format);
+        const validFormat = validateFormat(format, this._incidentOccurred, this.validFormats);
+        validFormat && r.push(validFormat);
         return r;
       }, []);
     } else {
@@ -929,13 +930,14 @@ function getExportOptions(
   fileName?: string,
   format?: string,
 ): ExportOptions {
-  if (format || exportOptions.format) {
-    format = validateFormat(format || exportOptions.format, widget._incidentOccurred);
+  let exportFormat = format;
+  if (exportFormat || exportOptions.format) {
+    exportFormat = validateFormat(exportFormat || exportOptions.format, widget._incidentOccurred);
   }
   const { width, height } = widget.getSize();
 
   return {
-    format: format || DEFAULT_EXPORT_FORMAT,
+    format: exportFormat || DEFAULT_EXPORT_FORMAT,
     fileName: fileName || exportOptions.fileName || 'file',
     backgroundColor: resolvedInScope(exportOptions.backgroundColor, $(widget.element()).get(0)),
     width,

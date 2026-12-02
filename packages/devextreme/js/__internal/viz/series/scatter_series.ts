@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -125,22 +124,23 @@ function calculateSumErrorBars(
   data: ThemeValue[],
   series: ChartSeries,
 ): ThemeValue {
+  let errorBarsSum = result;
   const errorBarsOptions = series.getOptions().valueErrorBar;
   const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
   const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
 
   if (series.areErrorBarsVisible() && errorBarsOptions.type === undefined) {
-    result[lowValueField] = 0;
-    result[highValueField] = 0;
-    result = data.reduce((result, item): ThemeValue => {
+    errorBarsSum[lowValueField] = 0;
+    errorBarsSum[highValueField] = 0;
+    errorBarsSum = data.reduce((result, item): ThemeValue => {
       result[lowValueField] += item[lowValueField];
       result[highValueField] += item[highValueField];
 
       return result;
-    }, result);
+    }, errorBarsSum);
   }
 
-  return result;
+  return errorBarsSum;
 }
 
 function getMinMaxAggregator(
@@ -151,14 +151,15 @@ function getMinMaxAggregator(
     let targetData = data[0];
 
     targetData = data.reduce((result, item): ThemeValue => {
+      let extremum = result;
       const value = item[valueField];
-      if (result[valueField] === null) {
-        result = item;
+      if (extremum[valueField] === null) {
+        extremum = item;
       }
-      if (value !== null && compare(value, result[valueField])) {
+      if (value !== null && compare(value, extremum[valueField])) {
         return item;
       }
-      return result;
+      return extremum;
     }, targetData);
 
     return _extend({}, targetData, {
@@ -398,9 +399,9 @@ const baseScatterMethods = {
     skippedFields?: Record<string, number>,
     fieldsToCheck?: Record<string, string>,
   ): boolean {
-    fieldsToCheck = fieldsToCheck || { value: this.getValueFields()[0] };
-    fieldsToCheck.argument = this.getArgumentField();
-    return checkFields(data, fieldsToCheck, skippedFields || {}) && data.value === data.value;
+    const checkedFields = fieldsToCheck || { value: this.getValueFields()[0] };
+    checkedFields.argument = this.getArgumentField();
+    return checkFields(data, checkedFields, skippedFields || {}) && data.value === data.value;
   },
 
   getArgumentRangeInitialValue(

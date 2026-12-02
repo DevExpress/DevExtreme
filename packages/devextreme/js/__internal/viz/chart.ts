@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-param-reassign */
 
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
@@ -373,8 +372,10 @@ function shrinkCanvases(
     endMargin: MarginSide,
     oppositeMargins: MarginSide[],
   ): void {
-    paneNames = paneNames.sort((p1, p2) => canvases[p2][startMargin] - canvases[p1][startMargin]);
-    paneNames.forEach((pane) => {
+    const sortedPaneNames = paneNames.sort(
+      (p1, p2) => canvases[p2][startMargin] - canvases[p1][startMargin],
+    );
+    sortedPaneNames.forEach((pane) => {
       const canvas = canvases[pane];
       oppositeMargins.forEach((margin) => {
         canvas[margin] = Number(canvas[getOriginalField(margin)])
@@ -382,12 +383,12 @@ function shrinkCanvases(
       });
     });
 
-    const firstPane = canvases[paneNames[0]];
+    const firstPane = canvases[sortedPaneNames[0]];
     const initialEmptySpace = firstPane[sizeField]
     - Number(firstPane[getOriginalField(endMargin)])
-    - Number(canvases[String(paneNames.at(-1))][getOriginalField(startMargin)]);
+    - Number(canvases[String(sortedPaneNames.at(-1))][getOriginalField(startMargin)]);
 
-    let emptySpace = paneNames.reduce((space, paneName) => {
+    let emptySpace = sortedPaneNames.reduce((space, paneName) => {
       const maxStartMargin = getMaxMargin(
         startMargin,
         verticalMargins,
@@ -397,7 +398,7 @@ function shrinkCanvases(
       const maxEndMargin = getMaxMargin(endMargin, verticalMargins, horizontalMargins, paneName);
 
       return space - maxStartMargin - maxEndMargin;
-    }, initialEmptySpace) - PANE_PADDING * (paneNames.length - 1);
+    }, initialEmptySpace) - PANE_PADDING * (sortedPaneNames.length - 1);
 
     emptySpace -= Object.keys(sizes).reduce((prev, key) => {
       const currentHeight = !isRelativeHeightPane(sizes[key]) ? sizes[key].height : 0;
@@ -408,19 +409,21 @@ function shrinkCanvases(
      - Number(firstPane[getOriginalField(endMargin)])
      - (emptySpace < 0 ? emptySpace : 0);
 
-    paneNames.reduce((offset, pane) => {
+    sortedPaneNames.reduce((offset, pane) => {
+      let currentOffset = offset;
       const canvas = canvases[pane];
       const paneSize = sizes[pane];
 
-      offset -= getMaxMargin(endMargin, verticalMargins, horizontalMargins, pane);
-      canvas[endMargin] = firstPane[sizeField] - offset;
-      offset -= !isRelativeHeightPane(paneSize)
+      currentOffset -= getMaxMargin(endMargin, verticalMargins, horizontalMargins, pane);
+      canvas[endMargin] = firstPane[sizeField] - currentOffset;
+      currentOffset -= !isRelativeHeightPane(paneSize)
         ? paneSize.height
         : Math.floor(emptySpace * paneSize.height);
-      canvas[startMargin] = offset;
-      offset -= getMaxMargin(startMargin, verticalMargins, horizontalMargins, pane) + PANE_PADDING;
+      canvas[startMargin] = currentOffset;
+      currentOffset -= getMaxMargin(startMargin, verticalMargins, horizontalMargins, pane)
+        + PANE_PADDING;
 
-      return offset;
+      return currentOffset;
     }, initialOffset);
   }
 
@@ -858,21 +861,22 @@ class Chart extends AdvancedChart {
     let axisOptions: ThemeValue;
     let axis: XYAxis | undefined;
 
-    axisName = axisName || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
+    const valueAxisName = axisName
+      || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
 
-    axis = findAxis(paneName, axisName, valueAxes);
+    axis = findAxis(paneName, valueAxisName, valueAxes);
     if (!axis) {
-      axisOptions = findAxisOptions(valueAxes, valueAxesOptions, axisName);
+      axisOptions = findAxisOptions(valueAxes, valueAxesOptions, valueAxisName);
       if (!axisOptions) {
-        this._incidentOccurred('W2102', [axisName]);
+        this._incidentOccurred('W2102', [valueAxisName]);
         axisOptions = {
-          name: axisName,
+          name: valueAxisName,
           priority: valueAxes.length,
         };
       }
       axis = this._createAxis(false, this._populateAxesOptions('valueAxis', axisOptions, {
         pane: paneName,
-        name: axisName,
+        name: valueAxisName,
         optionPath: isArray(valueAxisOptions) ? `valueAxis[${axisOptions.priority}]` : 'valueAxis',
         crosshairMargin: rotated ? crosshairMargins.y : crosshairMargins.x,
       }, rotated));

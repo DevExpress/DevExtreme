@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -311,8 +310,8 @@ export default _extend({}, symbolPoint, {
     bBox: LabelRect,
     visibleArea: VisibleArea,
   ): Coords {
-    coord = this._checkHorizontalLabelPosition(coord, bBox, visibleArea);
-    return this._checkVerticalLabelPosition(coord, bBox, visibleArea);
+    const labelCoord = this._checkHorizontalLabelPosition(coord, bBox, visibleArea);
+    return this._checkVerticalLabelPosition(labelCoord, bBox, visibleArea);
   },
 
   _getLabelConnector(this: PointInstance): LabelConnector {
@@ -399,20 +398,21 @@ export default _extend({}, symbolPoint, {
     _: MarkersGroup | undefined,
     callback?: () => void,
   ): void {
+    let markerStyle = style;
     const that = this;
 
     if (!animationEnabled) {
-      style = _extend({
+      markerStyle = _extend({
         x: that.centerX,
         y: that.centerY,
         outerRadius: that.radiusOuter,
         innerRadius: that.radiusInner,
         startAngle: that.toAngle,
         endAngle: that.fromAngle,
-      }, style);
+      }, markerStyle);
     }
 
-    that.graphic.smartAttr(style).sharp();
+    that.graphic.smartAttr(markerStyle).sharp();
     callback && callback();
   },
 

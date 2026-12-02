@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -96,9 +95,9 @@ const lineMethods = {
     group: SvgElementInstance,
   ): void {
     const that = this;
-    settings = extend(settings, style);
-    that._applyElementsClipRect(settings);
-    group.attr(settings);
+    const groupSettings = extend(settings, style);
+    that._applyElementsClipRect(groupSettings);
+    group.attr(groupSettings);
   },
 
   _setGroupsSettings(this: ChartSeries, animationEnabled: boolean): void {
