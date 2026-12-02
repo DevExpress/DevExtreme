@@ -1,4 +1,3 @@
-/* eslint-disable prefer-rest-params */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -91,7 +90,7 @@ export interface AxisCanvas extends Canvas {
   endPadding?: number;
 }
 
-interface ConstantLinesContainer {
+export interface ConstantLinesContainer {
   above: SvgElementInstance;
   under: SvgElementInstance;
 }
@@ -602,6 +601,8 @@ export let Axis = class Axis {
 
   declare isVirtual?: boolean;
 
+  declare skipEventRising?: boolean | null;
+
   declare _hasLabelFormat: boolean;
 
   declare _textOptions: SvgAttributes;
@@ -714,7 +715,7 @@ export let Axis = class Axis {
 
   declare getAxisPosition: () => number;
 
-  declare getOrthogonalAxis: () => Axis;
+  declare getOrthogonalAxis: () => Axis | undefined;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
 
@@ -2368,7 +2369,7 @@ export let Axis = class Axis {
   }
 
   getAggregationInfo(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     range: ThemeValue,
   ): { interval: ThemeValue; ticks: ThemeValue[] } {
     const options = this._options;
@@ -2438,7 +2439,7 @@ export let Axis = class Axis {
   }
 
   _generateTick(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     businessRange: RangeInstance,
     minVisible: ThemeValue,
     maxVisible: ThemeValue,
@@ -3162,7 +3163,7 @@ export let Axis = class Axis {
     callAction(this._strips, action);
   }
 
-  applyClipRects(elementsClipID: string, canvasClipID: string): void {
+  applyClipRects(elementsClipID: string | undefined, canvasClipID: string | undefined): void {
     this._axisGroup.attr({ 'clip-path': canvasClipID });
     this._axisStripGroup.attr({ 'clip-path': elementsClipID });
     this._axisElementsGroup.attr({ 'clip-path': canvasClipID });
@@ -3308,8 +3309,11 @@ export let Axis = class Axis {
   }
 
   // API
-  visualRange(): ThemeValue {
-    const args = arguments;
+  visualRange(): ThemeValue;
+
+  visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
+
+  visualRange(...args: ThemeValue[]): ThemeValue {
     let visualRange;
 
     if (args.length === 0) {

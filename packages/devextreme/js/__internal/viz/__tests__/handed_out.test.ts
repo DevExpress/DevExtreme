@@ -42,7 +42,7 @@ const leftToTheBrowser = (value: unknown): string[] => {
 const upTo = (count: number): number[] => Array.from({ length: count }, (_, index) => index);
 
 const generatedFromLiterals = (count: number, options: object): unknown => rawPalette
-  .generateColors(LITERALS, count, options as Parameters<typeof rawPalette.generateColors>[2]);
+  .generateColors(LITERALS, count, options);
 
 beforeAll(() => {
   rawPalette.registerPalette(LITERALS, LITERAL_PALETTE);
@@ -170,13 +170,13 @@ describe('handing the Fluent Next colours out on a page that paints the names', 
   it('hands out the colour the page paints a name with', () => {
     expect((palette.getPalette('Fluent Next', undefined) as Theme).simpleSet[0]).toBe('#0b0703');
     expect(palette.getAccentColor('Fluent Next')).toBe('#0f6cbd');
-    expect((palette.generateColors('Fluent Next', 6) as string[])[0]).toBe('#0b0703');
+    expect(palette.generateColors('Fluent Next', 6)[0]).toBe('#0b0703');
     expect(palette.createPalette('Fluent Next', {}).getNextColor(undefined)).toBe('#0b0703');
     expect(getTheme('fluent-next.blue.light').bullet.color).toBe('#0b0703');
   });
 
   it('hands out what the browser mixes as a colour an application can parse', () => {
-    const extended = palette.generateColors('Fluent Next', 12, { paletteExtensionMode: 'blend' }) as string[];
+    const extended = palette.generateColors('Fluent Next', 12, { paletteExtensionMode: 'blend' });
 
     expect(extended.filter((color) => !/^#[0-9a-f]{6}$/.test(color))).toEqual([]);
     expect(extended).toContain('#336699');
