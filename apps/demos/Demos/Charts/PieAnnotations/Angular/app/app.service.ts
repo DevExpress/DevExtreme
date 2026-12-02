@@ -1,8 +1,9 @@
 import {
   Injectable,
 } from '@angular/core';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
 
-export class MedalistData {
+export interface MedalistData {
   country?: string;
 
   oldCountryName?: string;
@@ -14,14 +15,14 @@ export class MedalistData {
   bronze?: number;
 }
 
-export class AnnotationInfo {
+export interface AnnotationInfo {
   country: string;
 
   data?: MedalistData;
 
   image?: string;
 
-  location?: string;
+  location?: DxPieChartTypes.PieChartAnnotationLocation;
 
   offsetX?: number;
 

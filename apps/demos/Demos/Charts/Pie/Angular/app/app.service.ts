@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class Area {
+export interface Area {
   country: string;
 
   area: number;

@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxTreeMapModule } from 'devextreme-angular';
+import type { DxTreeMapTypes } from 'devextreme-angular/ui/tree-map';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -19,7 +20,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly citiesPopulations = inject(Service).getCitiesPopulations();
 
-  customizeTooltip(arg) {
+  customizeTooltip(arg: { node: DxTreeMapTypes.ClickEvent['node']; valueText: string }) {
     const data = arg.node.data;
     let result = null;
 

@@ -29,7 +29,7 @@ function candidate(test: string, overrides: Partial<FlakyCandidate> = {}): Flaky
 function input(collected: CollectedRun[], overrides: Partial<AggregateInput> = {}): AggregateInput {
   return {
     repo: 'o/r',
-    workflow: 'testcafe_tests.yml',
+    workflow: 'playwright_tests.yml',
     artifact: 'flaky-candidates',
     windowHours: 48,
     branch: 'main',

@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DxTreeMapModule, DxSelectBoxModule } from 'devextreme-angular';
+import type { DxTreeMapTypes } from 'devextreme-angular/ui/tree-map';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -28,10 +29,10 @@ export class AppComponent {
   readonly algorithm = signal(this.algorithms[2]);
 
   readonly layoutAlgorithm = computed(() => (
-    this.algorithm() === 'custom' ? this.customAlgorithm : this.algorithm()
+    this.algorithm() === 'custom' ? this.customAlgorithm : this.algorithm() as DxTreeMapTypes.TreeMapLayoutAlgorithm
   ));
 
-  customizeTooltip(arg) {
+  customizeTooltip(arg: { node: DxTreeMapTypes.ClickEvent['node']; valueText: string }) {
     const data = arg.node.data;
     const parentData = arg.node.getParent().data;
     let result: string;
@@ -49,7 +50,7 @@ export class AppComponent {
     };
   }
 
-  customAlgorithm(arg) {
+  customAlgorithm(arg: { rect: number[]; sum: number; items: { value: number; rect?: number[] }[] }) {
     let side = 0;
     const totalRect = arg.rect.slice();
     let totalSum = arg.sum;

@@ -82,9 +82,8 @@ function selectClosestValue(target: ThemeValue, values: ThemeValue[] | null): Th
   let end = values ? values.length - 1 : 0;
   let middle;
   let val = target;
-  while (end - start > 1) {
+  while (values && end - start > 1) {
     middle = (start + end) >> 1;
-    // @ts-expect-error values is not null here: without values end is 0 and the loop does not run
     val = values[middle];
     if (val === target) {
       return target;

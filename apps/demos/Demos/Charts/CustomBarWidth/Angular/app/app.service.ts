@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class OilProduction {
+export interface OilProduction {
   state: string;
 
   year1990: number;

@@ -73,7 +73,8 @@ export class AppComponent implements AfterViewInit {
 
   private syncSelection(treeView: DxTreeViewComponent<Employee>['instance']) {
     const selectedEmployees = treeView.getSelectedNodes()
-      .map((node) => node.itemData);
+      .map((node) => node.itemData)
+      .filter((employee) => employee !== undefined);
 
     this.selectedEmployees.set(selectedEmployees);
   }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 export const MAX_SUFFIX = ' max';
 
-export class OilProductionItem {
+export interface OilProductionItem {
   state: string;
 
   month: string;

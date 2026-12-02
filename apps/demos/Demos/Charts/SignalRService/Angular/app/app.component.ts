@@ -5,7 +5,8 @@ import {
 import { DecimalPipe, CurrencyPipe } from '@angular/common';
 import { HubConnectionBuilder, HttpTransportType } from '@aspnet/signalr';
 import { CustomStore } from 'devextreme-angular/common/data';
-import { DxChartModule, DxChartComponent, DxChartTypes } from 'devextreme-angular/ui/chart';
+import { DxChartModule, DxChartComponent } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -52,38 +53,38 @@ export class AppComponent {
       });
   }
 
-  calculateCandle(e: Record<string, Date> & { data: Record<string, unknown>[] }) {
-    const prices: unknown[] = e.data.map((d) => d.price);
+  calculateCandle(e: { intervalStart?: Date; intervalEnd?: Date; data?: { price: number }[] }) {
+    const prices = e.data?.map((d) => d.price) ?? [];
     if (prices.length) {
       return {
-        date: new Date((e.intervalStart.valueOf() + e.intervalEnd.valueOf()) / 2),
+        date: new Date((Number(e.intervalStart) + Number(e.intervalEnd)) / 2),
         open: prices[0],
         high: Math.max.apply(null, prices),
         low: Math.min.apply(null, prices),
         close: prices[prices.length - 1],
       };
     }
-    return null;
+    return [];
   }
 
-  readonly customizePoint: DxChartTypes.Properties['customizePoint'] = ({ seriesName, argument }) => {
+  readonly customizePoint: NonNullable<DxChartTypes.Properties['customizePoint']> = ({ seriesName, argument }) => {
     if (seriesName === 'Volume') {
       const point = this.component().instance.getAllSeries()[0].getPointsByArg(argument)[0].data;
       if (point.close >= point.open) {
         return { color: '#1db2f5' };
       }
     }
-    return null;
+    return {};
   };
 
   readonly formatPrice = (points: { seriesName: string, [key: string]: string }[], field: string) => {
     const pricePoint = points.find((point) => point.seriesName !== 'Volume');
-    return this.currencyPipe.transform(pricePoint[field], 'USD', 'symbol', '1.0-0');
+    return this.currencyPipe.transform(pricePoint?.[field], 'USD', 'symbol', '1.0-0');
   };
 
   readonly formatVolume = (points: { seriesName: string, [key: string]: string }[]) => {
     const volPoint = points.find((point) => point.seriesName === 'Volume');
-    return this.decimalPipe.transform(volPoint.value, '3.0-0');
+    return this.decimalPipe.transform(volPoint?.value, '3.0-0');
   };
 }
 

@@ -1,10 +1,11 @@
 import type { BBox, Coords } from '@ts/viz/core/types';
 
-interface RollingStockLabel {
+export interface RollingStockLabel {
   getBoundingRect: () => BBox;
   hideInsideLabel: (coords: Coords) => boolean;
   getData: () => { value: number | string | Date };
   shift: (x: number, y: number) => void;
+  draw: (isVisible: boolean) => unknown;
 }
 
 interface RollingStockBBox {

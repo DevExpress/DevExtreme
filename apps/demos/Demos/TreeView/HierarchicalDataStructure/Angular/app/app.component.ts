@@ -23,8 +23,10 @@ export class AppComponent {
 
   readonly currentItem = signal<Product>(this.products[0]);
 
-  selectItem(e: DxTreeViewTypes.ItemClickEvent<Product>) {
-    this.currentItem.set(e.itemData);
+  selectItem(e: DxTreeViewTypes.ItemClickEvent<Product>): void {
+    if (e.itemData) {
+      this.currentItem.set(e.itemData);
+    }
   }
 }
 

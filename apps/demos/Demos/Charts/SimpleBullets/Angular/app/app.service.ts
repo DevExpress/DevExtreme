@@ -2,18 +2,18 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class Week {
+export interface Week {
   weekCount: string;
 
   bulletsData: Bullet[];
 }
 
-export class Bullet {
+export interface Bullet {
   value: number;
 
   target: number;
 
-  color?: string;
+  color: string;
 }
 
 const weeksData: Week[] = [{

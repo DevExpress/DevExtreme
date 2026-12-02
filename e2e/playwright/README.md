@@ -33,6 +33,10 @@ as a regular expression. The static server for the test page starts on its own.
 comparer did. Etalons live in `etalons/` next to the test and carry the theme in the file name —
 `PivotGrid markup (fluent.blue.light).png` — the same convention the TestCafe run uses.
 
+A mismatch does not stop the test: `testScreenshot` compares with `expect.soft`, so the test takes
+every shot and fails at its end with each mismatch listed, as TestCafe's `compareResults.isValid()`
+at the end of a test did. A port drops that final check.
+
 An element shot takes the box of the element. The TestCafe one took its scroll size, so what
 overflowed the element — a popup rendered into it, a validation message beside it — was in the
 picture. Pass `withOverflow: true` when the test is about that content:
@@ -215,10 +219,27 @@ The trace holds every action with the DOM before and after it, the network and t
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
 failure that only happens on CI can be diagnosed without reproducing it.
 
-On CI a failed test runs once more, in a new browser. A test that passes then does not fail the
-job: the log lists it under "flaky", and the traces artifact keeps its failed run. A test that
-wrote a missing etalon is the exception: its retry passes against that file, so the job fails on
-the new etalon instead.
+On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
+A test that writes a missing etalon gets no retry: Playwright fails it at once, and the job fails on
+the new etalon as well. What a retry that passes means is in [Flaky tests](#flaky-tests).
+
+## Flaky tests
+
+A test that passes only on its retry is flaky. It does not fail the job, but it is not forgotten
+either:
+
+- the job annotates it ("Flaky test"), and `reporters/flakyReporter.ts` records it;
+- the run summary lists the flaky tests of every job, and the run keeps them in its
+  `flaky-candidates` artifact;
+- `repository-check.yml` adds those up over 72 hours in the repository monitor issue, the tests that
+  flaked most often first.
+
+No number of flaky tests fails the job: a flaky test is rarely related to the PR it flaked in, and
+two of them in one job are mostly chance. Look through the annotations of your PR, though — a test
+that flaked in the area you changed may be flaky because of the change.
+
+Every test gets the same single retry; none is marked as unstable. A TestCafe test marked
+`meta({ unstable: true })` or listed in its `quarantine.json` is ported like any other.
 
 ## Writing a test
 

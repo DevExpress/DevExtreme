@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ContextMenuItems {
+export interface ContextMenuItems {
   text: string;
 
   items?: ContextMenuItems[];

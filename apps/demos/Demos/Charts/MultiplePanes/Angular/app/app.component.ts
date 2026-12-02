@@ -19,14 +19,12 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly weatherData = inject(Service).getWeatherData();
 
-  valueText: string;
-
-  temperatureCustomizeText() {
-    return `${this.valueText} °C`;
+  temperatureCustomizeText({ valueText }: { valueText?: string }) {
+    return `${valueText} °C`;
   }
 
-  precipitationCustomizeText() {
-    return `${this.valueText} mm`;
+  precipitationCustomizeText({ valueText }: { valueText?: string }) {
+    return `${valueText} mm`;
   }
 }
 

@@ -4,6 +4,8 @@ import {
 } from '@angular/core';
 import { DxChartModule, DxButtonModule } from 'devextreme-angular';
 
+import type { SeriesPoint } from 'devextreme-angular/common/charts';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -37,10 +39,10 @@ export class AppComponent {
     }
   }
 
-  onPointClick(e) {
+  onPointClick(e: DxChartTypes.PointClickEvent) {
     if (this.isFirstLevel()) {
       this.isFirstLevel.set(false);
-      this.dataSource.set(this.service.filterData(e.target.originalArgument));
+      this.dataSource.set(this.service.filterData(String(e.target.originalArgument)));
     }
   }
 
@@ -49,7 +51,7 @@ export class AppComponent {
     ...this.isFirstLevel() ? {} : {
       hoverStyle: {
         hatching: 'none',
-      },
+      } as SeriesPoint['hoverStyle'],
     },
   });
 }

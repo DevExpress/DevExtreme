@@ -30,7 +30,11 @@ export default defineConfig<TestOptions>({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 8 : 4,
   reporter: process.env.CI
-    ? [['list'], ['blob', { outputDir: './artifacts/blob-report' }]]
+    ? [
+      ['list'],
+      ['blob', { outputDir: './artifacts/blob-report' }],
+      ['./reporters/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+    ]
     : [['list']],
   timeout: 60000,
   expect: {

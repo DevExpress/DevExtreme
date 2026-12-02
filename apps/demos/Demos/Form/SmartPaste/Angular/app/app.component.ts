@@ -152,7 +152,7 @@ export class AppComponent {
       messages,
       model: this.azureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
+      reasoning_effort: 'none' as const,
     };
 
     const response = await this.aiService.chat.completions.create(params, { signal });
