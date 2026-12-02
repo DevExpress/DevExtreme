@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import formatHelper from '@ts/core/format_helper';
@@ -371,11 +370,12 @@ function formatText(data: PointFormatObject, options: LabelTextOptions): string 
     data.reductionValueText = _format(data.reductionValue, format);
   }
 
-  return options.customizeText
-    ? options.customizeText.call(data, data)
-    : options.displayFormat
-      ? processDisplayFormat(options.displayFormat, data)
-      : data.valueText;
+  if (options.customizeText) {
+    return options.customizeText.call(data, data);
+  }
+  return options.displayFormat
+    ? processDisplayFormat(options.displayFormat, data)
+    : data.valueText;
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests

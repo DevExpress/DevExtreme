@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable guard-for-in */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable no-restricted-syntax */
 
 import type { Properties as ChartProperties } from '@js/viz/chart';
@@ -190,13 +189,13 @@ function correctAxisType(
   ) {
     incidentOccurred('E2002');
   }
-  return axisType === LOGARITHMIC
-    ? LOGARITHMIC
-    : hasCategories || axisType === DISCRETE || type === STRING
-      ? DISCRETE
-      : axisType === SEMIDISCRETE
-        ? SEMIDISCRETE
-        : CONTINUOUS;
+  if (axisType === LOGARITHMIC) {
+    return LOGARITHMIC;
+  }
+  if (hasCategories || axisType === DISCRETE || type === STRING) {
+    return DISCRETE;
+  }
+  return axisType === SEMIDISCRETE ? SEMIDISCRETE : CONTINUOUS;
 }
 
 // Do we really need this one if all it is only for logarithmic case?

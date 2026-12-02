@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
-/* eslint-disable no-nested-ternary */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -913,8 +912,12 @@ export class AdvancedChart extends BaseChart {
   _optionChanged(arg: ThemeValue): void {
     if (!this._optionChangedLocker) {
       const optionName = 'visualRange';
-      const isDirectOption = arg.fullName.split('.').indexOf(optionName) > 0 ? true
-        : this.getPartialChangeOptionsName(arg).includes(optionName) ? false : undefined;
+      let isDirectOption: boolean | undefined;
+      if (arg.fullName.split('.').indexOf(optionName) > 0) {
+        isDirectOption = true;
+      } else if (this.getPartialChangeOptionsName(arg).includes(optionName)) {
+        isDirectOption = false;
+      }
 
       if (_isDefined(isDirectOption)) {
         const axes = this._getAxesByOptionPath(arg, isDirectOption, optionName);

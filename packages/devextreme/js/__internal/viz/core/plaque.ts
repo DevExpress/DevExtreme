@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -128,8 +127,18 @@ function getCloudPoints(
   const rightBottomCorner = [xr, yb];
   const leftBottomCorner = [xl, yb];
 
-  const arrowX = anchorX <= xl ? xl : xr <= anchorX ? xr : anchorX;
-  const arrowY = anchorY <= yt ? yt : yb <= anchorY ? yb : anchorY;
+  let arrowX = anchorX;
+  if (anchorX <= xl) {
+    arrowX = xl;
+  } else if (xr <= anchorX) {
+    arrowX = xr;
+  }
+  let arrowY = anchorY;
+  if (anchorY <= yt) {
+    arrowY = yt;
+  } else if (yb <= anchorY) {
+    arrowY = yb;
+  }
 
   const arrowBaseBottom = min(arrowY + halfArrowWidth, yb);
   const arrowBaseTop = max(arrowY - halfArrowWidth, yt);

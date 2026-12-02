@@ -1,6 +1,5 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 
 import type { Coordinates } from '@js/core/renderer';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -60,16 +59,18 @@ function compileAttrs(
   const baseBorder = itemBaseOptions.border;
   const borderVisible = isDefined(border.visible) ? border.visible : baseBorder.visible;
   const borderWidth = isDefined(border.width) ? border.width : baseBorder.width;
-  const borderOpacity = isDefined(border.opacity)
-    ? border.opacity
-    : isDefined(baseBorder.opacity)
-      ? baseBorder.opacity
-      : 1;
-  const opacity = isDefined(itemOptions.opacity)
-    ? itemOptions.opacity
-    : isDefined(itemBaseOptions.opacity)
-      ? itemBaseOptions.opacity
-      : 1;
+  let borderOpacity = 1;
+  if (isDefined(border.opacity)) {
+    borderOpacity = border.opacity;
+  } else if (isDefined(baseBorder.opacity)) {
+    borderOpacity = baseBorder.opacity;
+  }
+  let opacity = 1;
+  if (isDefined(itemOptions.opacity)) {
+    opacity = itemOptions.opacity;
+  } else if (isDefined(itemBaseOptions.opacity)) {
+    opacity = itemBaseOptions.opacity;
+  }
 
   return {
     fill: itemOptions.color || color,

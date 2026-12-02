@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -592,7 +591,13 @@ function wrapItemsToElement(
     const align = options.verticalAlignment;
     const dy = exportItems.rowHeights[item.r] - item.height;
 
-    return exportItems.rowOffsets[item.r] + (align === 'bottom' ? dy : align === 'center' ? dy / 2 : 0);
+    let alignOffset = 0;
+    if (align === 'bottom') {
+      alignOffset = dy;
+    } else if (align === 'center') {
+      alignOffset = dy / 2;
+    }
+    return exportItems.rowOffsets[item.r] + alignOffset;
   };
   const getHOffset = (item: ExportItem): number => {
     if (compactView) {
@@ -603,7 +608,13 @@ function wrapItemsToElement(
     const colWidth = exportItems.itemWidth;
     const dx = colWidth - item.width;
 
-    return item.c * colWidth + (align === 'right' ? dx : align === 'center' ? dx / 2 : 0);
+    let alignOffset = 0;
+    if (align === 'right') {
+      alignOffset = dx;
+    } else if (align === 'center') {
+      alignOffset = dx / 2;
+    }
+    return item.c * colWidth + alignOffset;
   };
 
   exportItems.items.forEach((item) => {

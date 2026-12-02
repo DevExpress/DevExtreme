@@ -1,7 +1,6 @@
 /* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -693,7 +692,12 @@ export default {
       this._highErrorCoord = translator.translate(this.highError);
     }
     this._errorBarPos = _floor(rotated ? this.vy : this.vx);
-    this._baseErrorBarPos = errorBars.type === 'stdDeviation' ? this._lowErrorCoord + (this._highErrorCoord - this._lowErrorCoord) / 2 : rotated ? this.vx : this.vy;
+    if (errorBars.type === 'stdDeviation') {
+      this._baseErrorBarPos = this._lowErrorCoord
+        + (this._highErrorCoord - this._lowErrorCoord) / 2;
+    } else {
+      this._baseErrorBarPos = rotated ? this.vx : this.vy;
+    }
   },
 
   _translate(this: ChartPoint): void {

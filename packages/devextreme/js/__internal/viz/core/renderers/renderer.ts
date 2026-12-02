@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -1322,13 +1321,10 @@ function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeV
   const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
   const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
 
-  return height1 > height2
-    ? !isNaN(parsedHeight1)
-      ? fontSize1
-      : height1
-    : !isNaN(parsedHeight2)
-      ? fontSize2
-      : height2;
+  if (height1 > height2) {
+    return !isNaN(parsedHeight1) ? fontSize1 : height1;
+  }
+  return !isNaN(parsedHeight2) ? fontSize2 : height2;
 }
 
 function strokeTextNodes(wrapper: TextSvgElementInstance): void {

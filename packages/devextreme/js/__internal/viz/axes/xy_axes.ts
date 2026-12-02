@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -511,14 +510,16 @@ export default {
     getTickStartPositionShift(this: XYAxis, length: number): number {
       const { width } = this._options;
       const position = this.getResolvedBoundaryPosition();
-      return length % 2 === 1
-        ? (width % 2 === 0 && (position === LEFT || position === TOP))
+      if (length % 2 === 1) {
+        return (width % 2 === 0 && (position === LEFT || position === TOP))
           || (width % 2 === 1
             && (position === RIGHT || position === BOTTOM)
             && !this.hasNonBoundaryPosition())
           ? Math.floor(-length / 2)
-          : -Math.floor(length / 2)
-        : -length / 2 + (width % 2 === 0 ? 0 : position === BOTTOM || position === RIGHT ? -1 : 1);
+          : -Math.floor(length / 2);
+      }
+      const oddWidthShift = position === BOTTOM || position === RIGHT ? -1 : 1;
+      return -length / 2 + (width % 2 === 0 ? 0 : oddWidthShift);
     },
 
     _getTitleCoords(this: XYAxis): Coords {
@@ -530,11 +531,14 @@ export default {
       const fromStartToEnd = horizontal || this._options.position === LEFT;
       const canvasStart = fromStartToEnd ? canvas.start : canvas.end;
       const canvasEnd = fromStartToEnd ? canvas.end : canvas.start;
-      const coord = align === LEFT
-        ? canvasStart
-        : align === RIGHT
-          ? canvasEnd
-          : canvas.start + (canvas.end - canvas.start) / 2;
+      let coord;
+      if (align === LEFT) {
+        coord = canvasStart;
+      } else if (align === RIGHT) {
+        coord = canvasEnd;
+      } else {
+        coord = canvas.start + (canvas.end - canvas.start) / 2;
+      }
 
       if (horizontal) {
         x = coord;
@@ -1051,11 +1055,9 @@ export default {
           verticalAlignment = verticalAlignment === BOTTOM ? BOTTOM : TOP;
           horizontalAlignment = CENTER;
         } else {
-          verticalAlignment = verticalAlignment === CENTER
-            ? CENTER
-            : verticalAlignment === BOTTOM
-              ? BOTTOM
-              : TOP;
+          if (verticalAlignment !== CENTER && verticalAlignment !== BOTTOM) {
+            verticalAlignment = TOP;
+          }
           horizontalAlignment = horizontalAlignment === LEFT ? LEFT : RIGHT;
         }
       } else if (position === 'outside') {
@@ -1063,11 +1065,9 @@ export default {
         horizontalAlignment = horizontalAlignment === LEFT ? LEFT : RIGHT;
       } else {
         verticalAlignment = verticalAlignment === BOTTOM ? BOTTOM : TOP;
-        horizontalAlignment = horizontalAlignment === RIGHT
-          ? RIGHT
-          : horizontalAlignment === CENTER
-            ? CENTER
-            : LEFT;
+        if (horizontalAlignment !== RIGHT && horizontalAlignment !== CENTER) {
+          horizontalAlignment = LEFT;
+        }
       }
 
       labelOptions.verticalAlignment = verticalAlignment;
@@ -1211,16 +1211,10 @@ export default {
       const viewport = this._series.filter((s) => s.isVisible()).reduce((range, s): ThemeValue => {
         let axisRange = range;
         const seriesRange = s.getViewport();
-        axisRange.min = isDefined(seriesRange.min)
-          ? axisRange.min < seriesRange.min
-            ? axisRange.min
-            : seriesRange.min
-          : axisRange.min;
-        axisRange.max = isDefined(seriesRange.max)
-          ? axisRange.max > seriesRange.max
-            ? axisRange.max
-            : seriesRange.max
-          : axisRange.max;
+        const minWithSeries = axisRange.min < seriesRange.min ? axisRange.min : seriesRange.min;
+        axisRange.min = isDefined(seriesRange.min) ? minWithSeries : axisRange.min;
+        const maxWithSeries = axisRange.max > seriesRange.max ? axisRange.max : seriesRange.max;
+        axisRange.max = isDefined(seriesRange.max) ? maxWithSeries : axisRange.max;
         if (s.showZero) {
           axisRange = new Range(axisRange);
           axisRange.correctValueZeroLevel();
@@ -1408,10 +1402,11 @@ export default {
       group: SvgElementInstance,
     ): void {
       const breakStart = translatedEnd - (!this._translator.isInverted() ? width + 1 : 0);
+      const sharpDirection = options.isHorizontal ? 'h' : 'v';
       const attr = {
         'stroke-width': 1,
         stroke: options.borderColor,
-        sharp: !options.isWaved ? options.isHorizontal ? 'h' : 'v' : undefined,
+        sharp: !options.isWaved ? sharpDirection : undefined,
       };
       const spaceAttr = {
         stroke: options.color,
