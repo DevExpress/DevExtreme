@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -24,9 +24,7 @@ test.describe('Scheduler header: material theme', () => {
     await expect(toolbar.navigator.nextButton).toHaveClass(classMatcher(expectedClass));
   });
 
-  test.describe('generic theme', () => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic theme', onlyTheme('generic.light'), () => {
     test('viewSwitcher dropdown button popup should have a specified class', async ({ page, theme }) => {
       await createWidget(page, 'dxScheduler', {
         currentView: 'day',
@@ -46,9 +44,7 @@ test.describe('Scheduler header: material theme', () => {
     });
   });
 
-  test.describe('material theme', () => {
-    test.use({ theme: 'material.blue.light' });
-
+  test.describe('material theme', onlyTheme('material.blue.light'), () => {
     test('The toolbar should not display if the config is empty', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentDate: new Date(2020, 2, 2),

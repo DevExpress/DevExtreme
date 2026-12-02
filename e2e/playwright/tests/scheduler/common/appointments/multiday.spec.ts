@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
@@ -52,9 +52,7 @@ const checkRegularAppointment = async (
 };
 
 test.describe('Scheduler - Multiday appointments', () => {
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('it should render multi-day and multi-view appointments correctly if allDayPanelMode is "hidden"', async ({ page }) => {
       await createWidget(
         page,
@@ -252,9 +250,7 @@ test.describe('Scheduler - Multiday appointments', () => {
     await checkAllDayAppointment(scheduler, 'multiDay', 0, undefined, 417);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('it should correctly handle allDayPanelMode for the workspace', async ({ page }) => {
       await createWidget(
         page,

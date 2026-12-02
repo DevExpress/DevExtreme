@@ -1,4 +1,4 @@
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -10,9 +10,7 @@ const TIME_VIEW_FIELD_CLASS = 'dx-timeview-field';
 const SELECT_BOX_CONTAINER_CLASS = 'dx-selectbox-container';
 
 test.describe('DateBox', () => {
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     [[11, 12, 1925], [10, 23, 2001]].forEach(([month, day, year]) => {
       test(`Rollers should be scrolled correctly when value is changed to ${day}/${month}/${year} using kbn and valueChangeEvent=keyup (T948310)`, async ({ page }) => {
         await createWidget(page, 'dxDateBox', {

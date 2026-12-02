@@ -1,11 +1,9 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
-test.describe('Appointment dependent options', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Appointment dependent options', onlyTheme('generic.light'), () => {
   test('cellDuration (T1076138)', async ({ page }) => {
     await createWidget(page, 'dxScheduler', {
       dataSource: [{

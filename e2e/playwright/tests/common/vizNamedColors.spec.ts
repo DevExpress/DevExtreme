@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test';
-import { test } from '../../fixtures';
+import { onlyTheme, test } from '../../fixtures';
 import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
 import { startDragToOffset } from '../../helpers/dragUtils';
 import { testScreenshot } from '../../helpers/screenshots';
-import { getThemeName } from '../../helpers/themeUtils';
 import type { WidgetName } from '../../models/types';
 
 const SPARKLINE_DATA = [5.1, 6.8, 4.2, 7.6, 5.5, 3.1, 6.2, 4.8, 8.4, 5.9]
@@ -102,9 +101,7 @@ const inBothScopes = async (
 
 const shoot = (page: Page, name: string): Promise<void> => testScreenshot(page, `${name}.png`, { element: DEFAULT_SELECTOR });
 
-test.describe('Viz named colors', () => {
-  test.skip(({ theme }) => getThemeName(theme) !== 'fluent-next', 'fluent-next only');
-
+test.describe('Viz named colors', onlyTheme('fluent-next.blue.light'), () => {
   test('the sparkline line and its first and last point take the published blue', async ({ page }) => {
     await inBothScopes(page, 'dxSparkline', {
       dataSource: SPARKLINE_DATA,

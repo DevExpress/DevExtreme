@@ -1,4 +1,4 @@
-import { test } from '../../../../../fixtures';
+import { onlyTheme, test } from '../../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../../helpers/dragUtils';
@@ -95,9 +95,7 @@ test.describe('Outlook dragging base tests', () => {
     });
   });
 
-  test.describe('generic.light', () => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Basic drag-n-drop movements from tooltip in month view', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         dataSource: [{

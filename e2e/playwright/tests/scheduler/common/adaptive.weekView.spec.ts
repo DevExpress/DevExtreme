@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
@@ -86,8 +86,8 @@ test.describe('Week view in adaptive mode', () => {
   }].forEach(({
     windowWidth, name, left, bottom, top, width,
   }) => {
-    test.describe(`${windowWidth}x700`, () => {
-      test.use({ theme: 'generic.light', browserSize: [windowWidth, 700] });
+    test.describe(`${windowWidth}x700`, onlyTheme('generic.light'), () => {
+      test.use({ browserSize: [windowWidth, 700] });
 
       test(`Mobile tooltip should be ${name} screen`, async ({ page }) => {
         await createScheduler(page, sampleData, '80%');
@@ -106,8 +106,8 @@ test.describe('Week view in adaptive mode', () => {
     });
   });
 
-  test.describe('350x600', () => {
-    test.use({ theme: 'generic.light', browserSize: [350, 600] });
+  test.describe('350x600', onlyTheme('generic.light'), () => {
+    test.use({ browserSize: [350, 600] });
 
     test('Compact appointment should be center by vertical alignment', async ({ page }) => {
       await createScheduler(page, sampleDataNotRoundedMinutes);

@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getThemeName } from '../../../../helpers/themeUtils';
@@ -103,9 +103,7 @@ test.describe('Appointment overlapping in Scheduler', () => {
       .toBe(getThemeName(theme) === 'fluent-next' ? 140.828125 : 138.828125);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Crossing allDay appointments should not overlap each other (T893674)', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         ...SCHEDULER_DEFAULT_OPTIONS,

@@ -1,6 +1,6 @@
 /* eslint-disable no-multi-str */
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
@@ -35,9 +35,7 @@ const checkPopupStyles = async (
   await expect(content).toHaveCSS('overscroll-behavior', overScrollBehavior);
 };
 
-test.describe('Popup scrolling', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Popup scrolling', onlyTheme('generic.light'), () => {
   [false, true].forEach((shading) => {
     [false, true].forEach((enableBodyScroll) => {
       [false, true].forEach((fullScreen) => {

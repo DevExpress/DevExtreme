@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -75,9 +75,7 @@ const appointmentDescriptions = ['Group: Low Priority', 'Group: High Priority', 
 const appointment1Times = ['9:00 AM - 10:00 AM', '9:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '10:00 AM - 11:00 AM'];
 const appointment2Times = ['4:00 PM - 5:15 PM', '4:00 PM - 5:15 PM', '5:00 PM - 6:15 PM', '5:00 PM - 6:15 PM'];
 
-test.describe('Scheduler Drag-and-Drop inside Group', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Scheduler Drag-and-Drop inside Group', onlyTheme('generic.light'), () => {
   test('T1235433: Scheduler - Drag-n-Drop works inside the group with virtual scrolling (timelineDay)', async ({ page }) => {
     await createScheduler(page, 'timelineDay');
 

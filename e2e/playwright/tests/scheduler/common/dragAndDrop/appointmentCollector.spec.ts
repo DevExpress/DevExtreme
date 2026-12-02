@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../../helpers/dragUtils';
@@ -103,9 +103,7 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
     await expect(appointmentTooltipItem.element).toBeAttached();
   });
 
-  test.describe('generic.light', () => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Drag-n-drop to the cell below should work in month view (T1005115)', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentDate: new Date(2019, 3, 1),

@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
@@ -108,9 +108,7 @@ test.describe('Scheduler header', () => {
     await expect(toolbar.navigator.nextButton).not.toHaveClass(classMatcher('dx-item-selected'));
   });
 
-  test.describe('generic theme', () => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic theme', onlyTheme('generic.light'), () => {
     test('dateNavigator buttons should have "contained" styling mode with generic theme', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentView: 'day',

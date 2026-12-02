@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Locator } from '@playwright/test';
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage, setStyleAttribute } from '../../../helpers/domUtils';
@@ -27,9 +27,7 @@ const getRect = (locator: Locator): Promise<{ top: number; bottom: number }> => 
 );
 
 test.describe('Lookup', () => {
-  test.describe(() => {
-    test.use({ theme: 'material.blue.light' });
-
+  test.describe('material.blue.light', onlyTheme('material.blue.light'), () => {
     test('Popup should not be closed if lookup is placed at the page bottom (T1018037)', async ({ page }) => {
       await createWidget(page, 'dxLookup', {
         items: [1, 2, 3],
@@ -77,9 +75,7 @@ test.describe('Lookup', () => {
     });
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Popover should have correct vertical position (T1048128)', async ({ page }) => {
       await createWidget(page, 'dxLookup', {
         items: Array.from(Array(100).keys()),

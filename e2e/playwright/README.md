@@ -17,7 +17,7 @@ pnpm exec nx build devextreme -c testing
 cd e2e/playwright
 pnpm run test                                            # everything, fluent.blue.light
 pnpm run test --componentFolder common/pivotGrid         # one component folder
-pnpm run test --theme material.blue.light                # another theme
+pnpm run test --theme material.blue.light                # the material job: tests tagged with it
 pnpm run test --indices 1/4 --concurrency 5              # one shard, five workers
 pnpm run test --test "PivotGrid markup"                  # one test by name
 ```
@@ -158,9 +158,12 @@ macOS or Windows render must not end up among them.
 
 ## Themes
 
-A test runs in the default theme unless it says otherwise. The jobs that run the whole suite in
-another theme (`generic`, `material`, `material - compact`) take only the tests tagged with that
-theme — the same opt-in the TestCafe `meta.themes` gives:
+The job defines the theme, and an etalon is named after it. Every folder runs in `fluent.blue.light`
+and in `fluent-next.blue.light` (the `- fluent-next` jobs), so a screenshot test needs a
+`(fluent-next.blue.light)` etalon next to its `(fluent.blue.light)` one; `accessibility` also runs
+in the dark and Material themes. The jobs that run the whole suite in another theme (`generic`,
+`material`, `material - compact`) take only the tests tagged with that theme — the same opt-in the
+TestCafe `meta.themes` gives:
 
 ```ts
 test('PivotGrid renders its areas', { tag: ['@generic.light'] }, async ({ page }) => {
@@ -168,25 +171,38 @@ test('PivotGrid renders its areas', { tag: ['@generic.light'] }, async ({ page }
 
 Tag a test when its result does not depend on the theme, or when it has an etalon for that theme.
 
-Every folder job also runs in `fluent-next.blue.light` (the `- fluent-next` jobs). These take the
-whole folder like the default jobs do, so a screenshot test needs a `(fluent-next.blue.light)` etalon
-next to its `(fluent.blue.light)` one.
-
-A tag opts a test into a themed job; it does not change the theme of a run. To pin the theme of one
-test or one file, set the fixture option — the same way the browser size is set:
+A tag adds a theme to the ones a test runs in. A test or a group that belongs to one theme only
+takes `onlyTheme` from `fixtures.ts` in place of the details:
 
 ```ts
-test.use({ theme: 'material.blue.light' });          // this file runs in Material
-test.use({ browserSize: [900, 600] });               // and in a 900x600 window
+test.describe('generic.light', onlyTheme('generic.light'), () => {
+  // …
+});
+
+test('Chat suggestions in light and dark modes', onlyTheme('fluent-next.blue.light'), async ({ page }) => {
+```
+
+It tags the test with the theme, which brings it into the job of that theme, and the
+`skipOtherThemes` fixture skips it wherever the theme of the job is from another family: in the
+folder jobs for a generic or Material test, in the fluent one for a fluent-next test. The skip
+happens before the page opens. Do not write the tag and a `test.skip` by `theme` by hand, and do
+not wrap `onlyTheme` in a method on `test`: Playwright takes the location of a test from the caller
+of `test()`, so every test would point at `fixtures.ts`.
+
+Do not set the theme with `test.use({ theme })`. It overrides the job's theme, so the test runs in
+the pinned theme in both folder jobs, twice with the same result, and never in the job of that
+theme. `test.use` is for the browser size:
+
+```ts
+test.use({ browserSize: [900, 600] });               // this file runs in a 900x600 window
 
 test.describe('narrow layout', () => {
   test.use({ browserSize: [400, 800] });             // only this block
 });
 ```
 
-The options default to `fluent.blue.light` and `1200x800`, and `--theme` sets the default of the
-whole run. An etalon is named after the theme in effect, so a test that pins its own theme keeps
-its own etalons.
+The size defaults to `1200x800`. To run a test in another theme locally, pass the theme with the
+test: `pnpm run test --theme generic.light --test "<name>"`, or `THEME=generic.light docker/run.sh`.
 
 ## Run in the CI environment
 
@@ -277,7 +293,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `t.expect(widget.option('x'))`  | `expect.poll(() => widget.option('x'))`       |
 | `.before(...)` of a test        | the first lines of the test                   |
 | `meta({ browserSize })`         | `test.use({ browserSize })`                   |
-| `meta({ runInTheme })`          | `test.use({ theme })`                         |
+| `meta({ runInTheme })`          | `onlyTheme('generic.light')`                  |
 | `meta({ themes })`              | `{ tag: ['@generic.light'] }`                 |
 
 ## Porting a TestCafe test
@@ -286,11 +302,11 @@ Port a test one to one: the same steps, the same checks, the same screenshot nam
 only when it repeats in the file, which Playwright rejects: add the loop parameters to it.
 
 **`runInTheme`.** In TestCafe, it was a filter, not a setting: the test ran only in the job whose
-theme matched — usually one of the whole-suite theme jobs — and the folder jobs skipped it.
-`test.use({ theme })` instead runs the test in that theme in every job that takes its folder, the
-default and the `- fluent-next` one. That is the port: the result does not depend on the job, and a
-screenshot keeps one etalon named after the pinned theme. Do not add a theme tag on top of it: the
-test would run once more in the tagged job.
+theme matched — usually one of the whole-suite theme jobs — and the folder jobs skipped it. Port it
+as the same filter, a skip for every other theme, plus the theme's tag when no folder job runs that
+theme, as for generic and Material (see [Themes](#themes)). The test then renders the same theme as
+before, so its etalons keep their names. Not `test.use({ theme })`: that runs the test in the pinned
+theme in both folder jobs and never in the job of that theme.
 
 **Typing.** `fill` sets the value at once and sends no key events, so masked, numeric and date
 editors do not react to it. Type with `pressSequentially`, and press keys under their Playwright

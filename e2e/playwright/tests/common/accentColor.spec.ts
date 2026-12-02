@@ -1,11 +1,10 @@
 /* eslint-disable spellcheck/spell-checker */
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures';
+import { expect, onlyTheme, test } from '../../fixtures';
 import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
 import { appendElementTo } from '../../helpers/domUtils';
 import { testScreenshot } from '../../helpers/screenshots';
-import { getThemeName } from '../../helpers/themeUtils';
 
 const STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180];
 
@@ -282,9 +281,7 @@ const stepOf = (measured: MeasuredStep[], step: number): Oklch => measured
 const labOf = (measured: MeasuredStep[], step: number): Oklab => measured
   .find((entry) => entry.step === step)!.oklab!;
 
-test.describe('Custom accent color', () => {
-  test.skip(({ theme }) => getThemeName(theme) !== 'fluent-next', 'fluent-next only');
-
+test.describe('Custom accent color', onlyTheme('fluent-next.blue.light'), () => {
   test.beforeEach(async ({ page }) => {
     await installAsHex(page);
   });

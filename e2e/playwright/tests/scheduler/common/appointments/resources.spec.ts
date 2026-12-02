@@ -1,4 +1,4 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { classMatcher } from '../../../../models/internal/classMatcher';
@@ -149,9 +149,7 @@ test.describe('Appointment resources', () => {
     await expect(resourceTagBoxTags).toHaveCount(1);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Resource color should be correct for the complex resource id without grouping', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentDate: new Date(2015, 6, 10),
