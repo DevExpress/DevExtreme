@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class FileItem {
+export interface FileItem {
   name: string;
 
   isDirectory: boolean;
@@ -81,7 +81,7 @@ const fileItems: FileItem[] = [{
   size: 2048,
 }];
 
-const fileExtensions = {
+const fileExtensions: Partial<Record<string, string>> = {
   'Text Document': '.txt',
   'RTF Document': '.rtf',
   Spreadsheet: '.xls',

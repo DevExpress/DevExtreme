@@ -28,6 +28,7 @@
     "Demos/DateRangeBox/**/Angular/**/*.ts",
     "Demos/DropDownBox/**/Angular/**/*.ts",
     "Demos/DropDownButton/**/Angular/**/*.ts",
+    "Demos/FileManager/**/Angular/**/*.ts",
     "Demos/FileUploader/**/Angular/**/*.ts",
     "Demos/Gallery/**/Angular/**/*.ts",
     "Demos/HtmlEditor/**/Angular/**/*.ts",
