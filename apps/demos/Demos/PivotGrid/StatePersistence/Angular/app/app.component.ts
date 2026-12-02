@@ -2,7 +2,8 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
 import { DxButtonModule } from 'devextreme-angular';
-import { DxPivotGridModule, DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -66,14 +67,14 @@ export class AppComponent {
   prepareContextMenu(e: DxPivotGridTypes.ContextMenuPreparingEvent) {
     const dataSource = this.pivotGridDataSource;
 
-    if (e.field !== dataSource.field(4)) { return; }
+    if (e.field !== dataSource.field(4) || !e.items) { return; }
 
     for (const summaryDisplayMode of this.summaryDisplayModes) {
       const summaryDisplayModeValue = summaryDisplayMode.value;
 
       e.items.push({
         text: summaryDisplayMode.text,
-        selected: e.field.summaryDisplayMode === summaryDisplayModeValue,
+        selected: e.field?.summaryDisplayMode === summaryDisplayModeValue,
         onItemClick() {
           let format;
           const caption = summaryDisplayModeValue === 'none' ? 'Total Sales' : 'Relative Sales';

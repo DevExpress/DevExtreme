@@ -14,7 +14,7 @@ import {
 export class ProgressComponent {
   readonly value = input.required<number>();
 
-  getStatusFormat(_, value: number): string {
+  getStatusFormat(_: unknown, value: number): string {
     return `${value}%`;
   }
 }

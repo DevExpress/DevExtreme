@@ -2,7 +2,8 @@ import { Component, enableProdMode, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import type { Options as DataSourceConfig } from 'devextreme/ui/pivot_grid/data_source';
-import { DxPivotGridModule, DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
