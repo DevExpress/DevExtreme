@@ -1,3 +1,4 @@
+import type { ResizeStartEvent } from 'devextreme/ui/splitter';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToOffset } from '../../../helpers/dragUtils';
@@ -8,9 +9,8 @@ test.describe('Splitter_events', () => {
     await createWidget(page, 'dxSplitter', () => ({
       width: 408,
       height: 408,
-      onResizeStart(e: { event?: { cancel?: boolean } }) {
-        const { event } = e;
-        event!.cancel = true;
+      onResizeStart(e: ResizeStartEvent) {
+        e.cancel = true;
       },
       dataSource: [{ size: '200px' }, { size: '200px' }],
     }));
