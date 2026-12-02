@@ -1,5 +1,6 @@
 import type { HorizontalAlignment } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, insertStylesheetRulesToPage, removeStylesheetRulesFromPage,
@@ -64,7 +65,7 @@ test.describe('Form', () => {
             items,
           });
 
-          await testScreenshot(page, `${testName}.png`, { element: '#container' });
+          await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
         });
       });
     });
@@ -121,7 +122,7 @@ test.describe('Form', () => {
           ],
         });
 
-        await testScreenshot(page, `${testName}.png`, { element: '#container' });
+        await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
       });
     });
   });
@@ -139,7 +140,7 @@ test.describe('Form', () => {
       ],
     });
 
-    await testScreenshot(page, 'Item label position properties, labelMode=outside.png', { element: '#container' });
+    await testScreenshot(page, 'Item label position properties, labelMode=outside.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Color of the mark (T882067)', async ({ page }) => {
@@ -161,12 +162,12 @@ test.describe('Form', () => {
       showOptionalMark: true,
     });
 
-    await testScreenshot(page, 'Form color of the mark.png', { element: '#container' });
+    await testScreenshot(page, 'Form color of the mark.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Form labels should have correct width after render in invisible container', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'form');
-    await insertStylesheetRulesToPage(page, '#container { display: none; }');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'form');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: none; }`);
 
     await createWidget(page, 'dxForm', () => ({
       width: 1000,

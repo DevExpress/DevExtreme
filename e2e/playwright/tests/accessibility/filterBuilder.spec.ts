@@ -4,6 +4,7 @@ import FilterBuilder from '../../models/filterBuilder';
 import { createWidget } from '../../helpers/createWidget';
 import { fields, filter } from '../common/filterBuilder/data';
 import { a11yCheck } from '../../helpers/accessibility/utils';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 
 const elements: {
   name: string;
@@ -106,9 +107,9 @@ test('Filter Builder - ARIA Attributes axe test', async ({ page }) => {
     value: filter,
   });
 
-  const filterBuilder = new FilterBuilder(page, '#container');
+  const filterBuilder = new FilterBuilder(page, DEFAULT_SELECTOR);
 
   await expect.poll(() => filterBuilder.isReady()).toBe(true);
 
-  await a11yCheck(page, {}, '#container');
+  await a11yCheck(page, {}, DEFAULT_SELECTOR);
 });

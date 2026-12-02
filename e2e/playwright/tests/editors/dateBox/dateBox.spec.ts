@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
@@ -21,7 +22,7 @@ test.describe('DateBox', () => {
           valueChangeEvent: 'keyup',
         });
 
-        const dateBox = new DateBox(page, '#container');
+        const dateBox = new DateBox(page, DEFAULT_SELECTOR);
         const { dropDownEditorButton } = dateBox;
 
         await dropDownEditorButton.click();
@@ -56,14 +57,14 @@ test.describe('DateBox', () => {
       opened: true,
       width: 300,
       dropDownOptions: {
-        container: '#container',
+        container: DEFAULT_SELECTOR,
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,
       'DateBox with datetime and root element as container.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
   });
 
@@ -77,18 +78,18 @@ test.describe('DateBox', () => {
       opened: true,
       applyValueMode: 'instantly',
       dropDownOptions: {
-        container: '#container',
+        container: DEFAULT_SELECTOR,
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
-    const timeViewSelect = page.locator(`#container .${TIME_VIEW_FIELD_CLASS} .${SELECT_BOX_CONTAINER_CLASS}`);
+    const timeViewSelect = page.locator(`${DEFAULT_SELECTOR} .${TIME_VIEW_FIELD_CLASS} .${SELECT_BOX_CONTAINER_CLASS}`);
 
     await timeViewSelect.click();
 
     await testScreenshot(
       page,
       'DateBox with datetime and opened AMPM select.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
   });
 });

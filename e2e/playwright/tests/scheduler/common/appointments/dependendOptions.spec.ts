@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -22,7 +23,7 @@ test.describe('Appointment dependent options', () => {
       cellDuration: 20,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('test-appt');
     const getClientHeight = () => appointment.element.evaluate((node) => node.clientHeight);
 

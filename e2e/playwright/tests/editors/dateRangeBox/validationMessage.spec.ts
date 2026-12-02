@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -17,7 +18,7 @@ const createFormWithDateRangeBox = async (
 ): Promise<string> => {
   const id = `dx${randomUUID()}`;
 
-  await appendElementTo(page, '#container', 'div', id);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
   await createWidget(page, 'dxForm', {
     width: '100%',
@@ -53,7 +54,7 @@ test.describe('DateRangeBox validation message position', () => {
     const ids: string[] = [];
 
     await insertStylesheetRulesToPage(page, `
-    #container { width: 900px; height: 800px; display: flex; flex-direction: column; padding: 50px; }
+    ${DEFAULT_SELECTOR} { width: 900px; height: 800px; display: flex; flex-direction: column; padding: 50px; }
     .dx-form { margin: 25px 50px; }
   `);
 
@@ -68,7 +69,7 @@ test.describe('DateRangeBox validation message position', () => {
     await testScreenshot(
       page,
       'The validation message overlay position for DateRangeBox before opening.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
 
     for (const id of ids) {
@@ -84,7 +85,7 @@ test.describe('DateRangeBox validation message position', () => {
     await testScreenshot(
       page,
       'The validation message overlay position for DateRangeBox after opening.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
   });
 });

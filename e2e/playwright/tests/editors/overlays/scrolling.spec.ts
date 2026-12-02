@@ -1,6 +1,7 @@
 /* eslint-disable no-multi-str */
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo,
@@ -41,7 +42,7 @@ test.describe('Popup scrolling', () => {
     [false, true].forEach((enableBodyScroll) => {
       [false, true].forEach((fullScreen) => {
         test(`Popup native scrolling, shading: ${shading}, enableBodyScroll: ${enableBodyScroll}, fullScreen: ${fullScreen}`, async ({ page }) => {
-          await appendElementTo(page, '#container', 'div', 'scrollable-container', { height: '2000px', overflowY: 'auto' });
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollable-container', { height: '2000px', overflowY: 'auto' });
           await appendElementTo(page, '#scrollable-container', 'div', 'scrollable-content', { height: '3000px' });
           await appendElementTo(page, '#scrollable-content', 'div', 'inner-container', {
             width: '500px', height: '500px', border: '1px solid black', overflow: 'auto',

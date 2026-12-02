@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
@@ -21,7 +22,7 @@ test.describe('HtmlEditor - common', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
 
     await htmlEditor.getToolbarItem('image').element.click();
 
@@ -43,7 +44,7 @@ test.describe('HtmlEditor - common', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
 
     await htmlEditor.getToolbarItem('image').element.click();
 
@@ -62,7 +63,7 @@ test.describe('HtmlEditor - common', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();
@@ -87,7 +88,7 @@ test.describe('HtmlEditor - common', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();
@@ -119,7 +120,7 @@ test.describe('HtmlEditor - common', () => {
       toolbar: { items: ['image', 'link', 'color'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();

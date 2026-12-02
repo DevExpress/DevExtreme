@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Pagination from '../../../models/pagination';
 
@@ -10,7 +11,7 @@ test.describe('Pagination Base Properties', () => {
       itemCount: 50,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).toHaveCSS('width', '270px');
     await expect(pagination.element).toHaveCSS('height', '95px');
@@ -26,7 +27,7 @@ test.describe('Pagination Base Properties', () => {
       },
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).toHaveAttribute('aria-label', 'some description');
     await expect(pagination.element).toHaveAttribute('data-test', 'custom data');
@@ -40,7 +41,7 @@ test.describe('Pagination Base Properties', () => {
       focusStateEnabled: true,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).toHaveAttribute('accesskey', 'F');
     await expect(pagination.element).toHaveAttribute('title', 'Best Pagination');
@@ -52,7 +53,7 @@ test.describe('Pagination Base Properties', () => {
       itemCount: 50,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).toHaveAttribute('aria-disabled', 'true');
     await pagination.expectDisabled();
@@ -69,7 +70,7 @@ test.describe('Pagination Base Properties', () => {
       tabIndex: 7,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).toHaveAttribute('tabindex', '7');
 
@@ -95,7 +96,7 @@ test.describe('Pagination Base Properties', () => {
       itemCount: 50,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).not.toHaveAttribute('accesskey');
     await expect(pagination.getPageSize(0)).not.toBeFocused();
@@ -111,7 +112,7 @@ test.describe('Pagination Base Properties', () => {
       itemCount: 50,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect(pagination.element).not.toBeFocused();
 

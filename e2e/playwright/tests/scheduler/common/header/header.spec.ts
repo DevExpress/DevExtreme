@@ -1,11 +1,10 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const testData = [
   {
@@ -100,7 +99,7 @@ test.describe('Scheduler header', () => {
       height: 580,
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     await toolbar.navigator.nextButton.click();
 
@@ -119,7 +118,7 @@ test.describe('Scheduler header', () => {
         height: 580,
       });
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(toolbar.navigator.prevButton).toHaveClass(classMatcher('dx-button-mode-contained'));
       await expect(toolbar.navigator.caption).toHaveClass(classMatcher('dx-button-mode-contained'));
@@ -140,7 +139,7 @@ test.describe('Scheduler header', () => {
       width: 500,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await insertStylesheetRulesToPage(page, SCROLLBAR_STYLES);
 

@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -79,7 +80,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(4);
       let appointmentCount = await scheduler.appointments.count();
@@ -134,7 +135,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(2);
       await checkAllDayAppointment(scheduler, 'appt-00', 0, undefined, 109);
@@ -177,7 +178,7 @@ test.describe('Scheduler - Multiday appointments', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.appointments).toHaveCount(5);
 
@@ -215,7 +216,7 @@ test.describe('Scheduler - Multiday appointments', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.appointments).toHaveCount(2);
     await checkAllDayAppointment(scheduler, 'allDay', 0, undefined, 103);
@@ -285,7 +286,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(2);
 

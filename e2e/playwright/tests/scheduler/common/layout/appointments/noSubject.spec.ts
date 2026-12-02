@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
@@ -27,7 +28,7 @@ test.describe('Layout:Appointments:noSubject', () => {
         width: 600,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const appointmentDate = new Date(2021, 0, 1, 10, 30);
 

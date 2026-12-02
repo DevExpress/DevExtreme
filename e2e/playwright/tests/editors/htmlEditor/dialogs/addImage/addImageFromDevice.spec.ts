@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
@@ -18,7 +19,7 @@ test.describe('HtmlEditor - upload image from device', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
     const { fileUploader } = dialog;
 
@@ -65,7 +66,7 @@ test.describe('HtmlEditor - upload image from device', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
     const { fileUploader } = dialog;
 

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import { isMaterial } from '../../../../../helpers/themeUtils';
@@ -15,7 +16,7 @@ test.describe('HtmlEditor - add image url', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();
@@ -37,7 +38,7 @@ test.describe('HtmlEditor - add image url', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();
@@ -63,7 +64,7 @@ test.describe('HtmlEditor - add image url', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();
@@ -90,7 +91,7 @@ test.describe('HtmlEditor - add image url', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
 
     await htmlEditor.getToolbarItem('image').element.click();

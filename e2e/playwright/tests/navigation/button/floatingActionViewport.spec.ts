@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 
@@ -46,7 +47,7 @@ test.describe('FloatingAction - visible area', () => {
       initialSize.height - FAB_OFFSET + 1,
     );
 
-    await appendElementTo(page, '#container', 'div', 'tall-content', { width: '3000px', height: '3000px' });
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tall-content', { width: '3000px', height: '3000px' });
 
     const sizeWithScrollbars = await getViewportClientSize(page);
 

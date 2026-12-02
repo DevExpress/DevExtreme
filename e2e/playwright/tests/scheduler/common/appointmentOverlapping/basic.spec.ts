@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getThemeName } from '../../../../helpers/themeUtils';
 import Scheduler from '../../../../models/scheduler';
@@ -78,7 +79,7 @@ test.describe('Appointment overlapping in Scheduler', () => {
       dataSource: SIMPLE_DATA,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment 1', 1);
 
     await expect(scheduler.collectors.all).toHaveCount(3);
@@ -94,7 +95,7 @@ test.describe('Appointment overlapping in Scheduler', () => {
       dataSource: ALL_DAY_DATA,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { element } = scheduler.getAppointment('Appointment 4');
 
     await expect(scheduler.collectors.all).toHaveCount(1);
@@ -111,7 +112,7 @@ test.describe('Appointment overlapping in Scheduler', () => {
         dataSource: ALL_DAY_DATA,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const firstAppointment = scheduler.getAppointment('Appointment 1');
       const secondAppointment = scheduler.getAppointment('Appointment 2');
 

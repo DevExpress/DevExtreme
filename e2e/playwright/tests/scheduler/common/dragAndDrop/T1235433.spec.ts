@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import { textMatcher } from '../../../../models/internal/textMatcher';
@@ -80,7 +81,7 @@ test.describe('Scheduler Drag-and-Drop inside Group', () => {
   test('T1235433: Scheduler - Drag-n-Drop works inside the group with virtual scrolling (timelineDay)', async ({ page }) => {
     await createScheduler(page, 'timelineDay');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element).toBeAttached();
 
@@ -92,7 +93,7 @@ test.describe('Scheduler Drag-and-Drop inside Group', () => {
   test('T1235433: Scheduler - Drag-n-Drop works inside the group with virtual scrolling (timelineWorkWeek)', async ({ page }) => {
     await createScheduler(page, 'timelineWorkWeek');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element).toBeAttached();
 
@@ -105,7 +106,7 @@ test.describe('Scheduler Drag-and-Drop inside Group', () => {
   test('T1235433: Scheduler - Drag-n-Drop works inside the group with virtual scrolling (timelineMonth)', async ({ page }) => {
     await createScheduler(page, 'timelineMonth');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element).toBeAttached();
 

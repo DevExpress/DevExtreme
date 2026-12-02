@@ -1,6 +1,7 @@
 /* eslint-disable spellcheck/spell-checker */
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
 import { appendElementTo } from '../../helpers/domUtils';
 import { testScreenshot } from '../../helpers/screenshots';
@@ -202,7 +203,7 @@ const declareBrandColor = (page: Page, color: string): Promise<void> => page.eva
 }, color);
 
 const createAccentRange = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', ACCENT_RANGE, { marginTop: '8px' });
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', ACCENT_RANGE, { marginTop: '8px' });
   await createWidget(page, 'dxRangeSelector', {
     scale: {
       startValue: 0, endValue: 100, tickInterval: 10, minorTickInterval: 2,
@@ -346,8 +347,8 @@ test.describe('Custom accent color', () => {
   });
 
   test('the derived palette is drawn as designed', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', PALETTE_STRIP, { display: 'flex' });
-    await appendElementTo(page, '#container', 'div', ACCENT_GRID, { marginTop: '8px', width: '1080px' });
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', PALETTE_STRIP, { display: 'flex' });
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', ACCENT_GRID, { marginTop: '8px', width: '1080px' });
     await createWidget(page, 'dxDataGrid', {
       dataSource: GRID_DATA,
       keyExpr: 'field_0',
@@ -362,7 +363,7 @@ test.describe('Custom accent color', () => {
     for (const { palette, color } of SHIPPED_ACCENTS) {
       await drawPaletteStrip(page, color, STEPS);
       await testScreenshot(page, `Accent palette ${palette}.png`, {
-        element: '#container',
+        element: DEFAULT_SELECTOR,
       });
     }
   });

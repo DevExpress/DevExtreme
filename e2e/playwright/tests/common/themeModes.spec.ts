@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
 import { getThemeName } from '../../helpers/themeUtils';
 
@@ -884,7 +885,7 @@ test.describe('Theme modes', () => {
     expect(painted, 'the cloud takes --dx-viz-tooltip-bg from the scope of its chart')
       .toBe(await colorOfTheNameIn(page, '#scope', '--dx-viz-tooltip-bg'));
     expect(painted, 'not from the page around the scope')
-      .not.toBe(await colorOfTheNameIn(page, '#container', '--dx-viz-tooltip-bg'));
+      .not.toBe(await colorOfTheNameIn(page, DEFAULT_SELECTOR, '--dx-viz-tooltip-bg'));
     await expect(
       page.locator(`.dx-theme-mode-${oppositeMode}`).filter({ has: page.locator(TOOLTIP) }),
       'the tooltip is attached inside a scope of that mode',

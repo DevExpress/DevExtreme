@@ -42,7 +42,7 @@ overflowed the element — a popup rendered into it, a validation message beside
 picture. Pass `withOverflow: true` when the test is about that content:
 
 ```ts
-await testScreenshot(page, 'DateBox popup.png', { element: '#container', withOverflow: true });
+await testScreenshot(page, 'DateBox popup.png', { element: DEFAULT_SELECTOR, withOverflow: true });
 ```
 
 The pixel budget follows the renderer: the agent and the container draw the same pixels and are
@@ -245,6 +245,7 @@ Every test gets the same single retry; none is marked as unstable. A TestCafe te
 
 ```ts
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import PivotGrid from '../../../models/pivotGrid';
@@ -252,10 +253,10 @@ import PivotGrid from '../../../models/pivotGrid';
 test('PivotGrid renders', async ({ page }) => {
     await createWidget(page, 'dxPivotGrid', { dataSource: { store: [] } });
 
-    const pivotGrid = new PivotGrid(page, '#container');
+    const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
 
     await expect(pivotGrid.element).toBeVisible();
-    await testScreenshot(page, 'PivotGrid markup.png', { element: '#container' });
+    await testScreenshot(page, 'PivotGrid markup.png', { element: DEFAULT_SELECTOR });
 });
 ```
 

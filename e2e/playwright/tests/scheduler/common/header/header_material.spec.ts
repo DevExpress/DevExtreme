@@ -1,11 +1,10 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { isMaterial, isMaterialBased } from '../../../../helpers/themeUtils';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Scheduler header: material theme', () => {
   // visual: material.blue.light
@@ -16,7 +15,7 @@ test.describe('Scheduler header: material theme', () => {
       height: 580,
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     const expectedClass = isMaterialBased(theme) ? 'dx-button-mode-text' : 'dx-button-mode-contained';
 
@@ -35,7 +34,7 @@ test.describe('Scheduler header: material theme', () => {
         height: 580,
       });
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
       const dropDownButton = toolbar.viewSwitcher.getDropDownButton();
 
       const viewSwitcherDropDownButtonContent = '.dx-scheduler-view-switcher-dropdown-button-content';
@@ -59,7 +58,7 @@ test.describe('Scheduler header: material theme', () => {
         toolbar: { items: [] },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(page, 'scheduler-with-empty-toolbar-config.png');
 

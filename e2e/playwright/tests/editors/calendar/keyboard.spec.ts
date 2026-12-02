@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Calendar from '../../../models/calendar';
 import { expectClass } from '../../../models/internal/classMatcher';
@@ -25,7 +26,7 @@ test.describe('Calendar keyboard navigation', () => {
       showTodayButton: true,
     });
 
-    const calendar = new Calendar(page, '#container');
+    const calendar = new Calendar(page, DEFAULT_SELECTOR);
 
     await page.locator('body').click();
     await page.keyboard.press('Tab');
@@ -82,7 +83,7 @@ test.describe('Calendar keyboard navigation', () => {
       },
     }));
 
-    const calendar = new Calendar(page, '#container');
+    const calendar = new Calendar(page, DEFAULT_SELECTOR);
 
     await page.locator('body').click();
     await page.keyboard.press('Tab');

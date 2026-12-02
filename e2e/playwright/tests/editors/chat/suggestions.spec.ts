@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -34,6 +35,6 @@ test.describe('ChatSuggestions', () => {
     await createSuggestions(page, '#light');
     await createSuggestions(page, '#dark');
 
-    await testScreenshot(page, 'Chat suggestions outside of a chat.png', { element: '#container' });
+    await testScreenshot(page, 'Chat suggestions outside of a chat.png', { element: DEFAULT_SELECTOR });
   });
 });

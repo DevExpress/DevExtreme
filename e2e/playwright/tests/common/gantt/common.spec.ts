@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -115,7 +116,7 @@ const data = {
 
 const createGantt = async (page: Page, toolbarItem: 'showResources' | 'showDependencies'): Promise<void> => {
   await insertStylesheetRulesToPage(page, HIDDEN_SCROLLBAR_THUMB_STYLE);
-  await appendElementTo(page, '#container', 'div', 'gantt');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'gantt');
   await createWidget(page, 'dxGantt', {
     tasks: { dataSource: data.tasks },
     toolbar: { items: [toolbarItem] },
@@ -131,7 +132,7 @@ test.describe('Gantt', () => {
 
     await page.locator(TOOLBAR_ITEM_BUTTON).first().click();
 
-    await testScreenshot(page, 'Gantt show resourced.png', { element: '#container' });
+    await testScreenshot(page, 'Gantt show resourced.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Gantt - show dependencies button should not have focus state (T1264485)', async ({ page }) => {
@@ -139,6 +140,6 @@ test.describe('Gantt', () => {
 
     await page.locator(TOOLBAR_ITEM_BUTTON).first().click();
 
-    await testScreenshot(page, 'Gantt show dependencies.png', { element: '#container' });
+    await testScreenshot(page, 'Gantt show dependencies.png', { element: DEFAULT_SELECTOR });
   });
 });

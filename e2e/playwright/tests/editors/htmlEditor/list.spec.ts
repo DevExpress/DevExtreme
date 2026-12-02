@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -49,7 +50,7 @@ test.describe('HtmlEditor - lists', () => {
       value: orderedListMarkup,
     });
 
-    await testScreenshot(page, 'htmleditor-ordered-list-appearance.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ordered-list-appearance.png', { element: DEFAULT_SELECTOR });
   });
 
   test('should reset nested ordered list counters when preceded by text (T1320286)', async ({ page }) => {
@@ -59,6 +60,6 @@ test.describe('HtmlEditor - lists', () => {
       value: orderedListWithTextMarkup,
     });
 
-    await testScreenshot(page, 'htmleditor-ordered-list-text-appearance.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ordered-list-text-appearance.png', { element: DEFAULT_SELECTOR });
   });
 });

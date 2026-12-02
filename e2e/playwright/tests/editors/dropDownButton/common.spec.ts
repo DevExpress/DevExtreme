@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,8 +14,8 @@ const types = ['normal', 'default', 'danger', 'success'];
 
 test.describe('Drop Down Button', () => {
   test('Item collection should be updated after direct option changing (T817436)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'dropDownButton1');
-    await appendElementTo(page, '#container', 'div', 'dropDownButton2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dropDownButton1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dropDownButton2');
 
     await createWidget(page, 'dxDropDownButton', {
       items: [{ text: 'text1' }, { text: 'text2' }],
@@ -57,7 +58,7 @@ test.describe('Drop Down Button', () => {
           for (const stylingMode of stylingModes) {
             const captionId = `${stylingMode}-${rtlEnabled}`;
 
-            await appendElementTo(page, '#container', 'div', captionId, { fontSize: '10px' });
+            await appendElementTo(page, DEFAULT_SELECTOR, 'div', captionId, { fontSize: '10px' });
             await page.evaluate(({ id, text }) => {
               $(`#${id}`).text(text);
             }, { id: captionId, text: `StylingMode: ${stylingMode}, rtlEnabled: ${rtlEnabled}` });
@@ -68,7 +69,7 @@ test.describe('Drop Down Button', () => {
                   for (const text of ['', 'Text']) {
                     const id = `dx${randomUUID()}`;
 
-                    await appendElementTo(page, '#container', 'div', id);
+                    await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
                     await createWidget(page, 'dxDropDownButton', {
                       width,
                       rtlEnabled,
@@ -101,9 +102,9 @@ test.describe('Drop Down Button', () => {
         splitButton: split,
         width: 200,
         template: () => $('<div>Custom text<i class="dx-icon-user"></i></div>'),
-      }), '#container', { arg: splitButton });
+      }), DEFAULT_SELECTOR, { arg: splitButton });
 
-      await testScreenshot(page, `Button template, splitButton=${splitButton}.png`, { element: '#container' });
+      await testScreenshot(page, `Button template, splitButton=${splitButton}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

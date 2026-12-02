@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -16,7 +17,7 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Approve Personal Computer Upgrade Plan');
     const collector = scheduler.collectors.find('2');
     const { appointmentTooltip } = scheduler;
@@ -61,7 +62,7 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
       startDayHour: 9,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const collector = scheduler.collectors.find('1');
     const { appointmentTooltip } = scheduler;
     const appointmentTooltipItem = appointmentTooltip.getListItem('Approve Personal Computer Upgrade Plan');
@@ -86,7 +87,7 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const collector = scheduler.collectors.find('2');
     const { appointmentTooltip } = scheduler;
     const appointmentTooltipItem = appointmentTooltip.getListItem('Approve Personal Computer Upgrade Plan');
@@ -127,7 +128,7 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
         height: 800,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const collector = scheduler.collectors.find('1 more');
       const { appointmentTooltip } = scheduler;
       const appointmentTooltipItem = appointmentTooltip.getListItem('Approve Personal Computer Upgrade Plan');

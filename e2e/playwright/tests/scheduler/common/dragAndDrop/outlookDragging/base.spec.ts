@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -36,7 +37,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
@@ -75,7 +76,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.collectors.find('2').element.click();
     await scheduler.appointmentTooltip.expectVisible();
@@ -124,7 +125,7 @@ test.describe('Outlook dragging base tests', () => {
         width: 1000,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.collectors.find('2').element.click();
       await scheduler.appointmentTooltip.expectVisible();
@@ -170,7 +171,7 @@ test.describe('Outlook dragging base tests', () => {
         width: 1000,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
       await dragToOffset(page, draggableAppointment.element, 250, 0);
@@ -198,7 +199,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 100, 0);
@@ -233,7 +234,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 100, 0, { offsetX: 10, offsetY: 200 });
@@ -264,7 +265,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 200, 0);
@@ -295,7 +296,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     const blurActiveElement = (): Promise<void> => page.evaluate(() => {
@@ -331,7 +332,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 250, 0);
@@ -362,7 +363,7 @@ test.describe('Outlook dragging base tests', () => {
       width: 1000,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 150, 0);
@@ -393,7 +394,7 @@ test.describe('Outlook dragging base tests', () => {
       with: 500,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToOffset(page, scheduler.getAppointment('Test').element, -10, 0, { offsetX: 10 });
 

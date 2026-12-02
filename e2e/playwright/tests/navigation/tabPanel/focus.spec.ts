@@ -1,5 +1,6 @@
 import { test } from '../../../fixtures';
 import { clickWithOffset } from '../../../helpers/clickUtils';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import TabPanel from '../../../models/tabPanel';
@@ -7,7 +8,7 @@ import TabPanel from '../../../models/tabPanel';
 test.describe('TabPanel', () => {
   // T821726
   test('[{0: selected}, {1}] -> click to tabs[1] -> click to external button', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'tabPanel');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabPanel');
 
     await createWidget(page, 'dxTabPanel', {
       items: ['Item 1', 'Item 2'],
@@ -33,7 +34,7 @@ test.describe('TabPanel', () => {
   });
 
   test('[{0: selected}] -> click to multiView -> click to external button', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'tabPanel');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabPanel');
 
     await createWidget(page, 'dxTabPanel', {
       items: ['Item 1'],
@@ -55,7 +56,7 @@ test.describe('TabPanel', () => {
   });
 
   test('[{0: selected}, {1}, {2}] -> click to tabs[1] -> navigate to tabs[2] -> click to external button', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'tabPanel');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabPanel');
 
     await createWidget(page, 'dxTabPanel', {
       items: ['Item 1', 'Item 2', 'Item 3'],
@@ -95,7 +96,7 @@ test.describe('TabPanel', () => {
   });
 
   test('[{0: selected}, {1}] -> click to multiView -> navigate to tabs[1] -> click to external button', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'tabPanel');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabPanel');
 
     await createWidget(page, 'dxTabPanel', {
       items: ['Item 1', 'Item 2'],
@@ -133,7 +134,7 @@ test.describe('TabPanel', () => {
       items: ['Item 1'],
     });
 
-    const tabPanel = new TabPanel(page, '#container');
+    const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
 
     await tabPanel.multiView.getItem(0).element.click();
     await tabPanel.expectFocused();
@@ -155,7 +156,7 @@ test.describe('TabPanel', () => {
   });
 
   test('[{0: selected}] -> focusin by press "tab" -> press "tab"', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'tabPanel');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabPanel');
 
     await createWidget(page, 'dxTabPanel', {
       items: ['Item 1'],
