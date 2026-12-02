@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-depth */
-/* eslint-disable no-nested-ternary */
 
 import type { IncidentInfo } from '@js/viz/core/base_widget';
 import graphicObject from '@ts/common/charts';
@@ -639,7 +638,10 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
   _getOption(name: string, isScalar?: boolean): ThemeValue {
     const theme = this._themeManager.theme(name);
     const option = this.option(name);
-    return isScalar ? option !== undefined ? option : theme : extend(true, {}, theme, option);
+    if (isScalar) {
+      return option !== undefined ? option : theme;
+    }
+    return extend(true, {}, theme, option);
   }
 
   _setupResizeHandler(): void {

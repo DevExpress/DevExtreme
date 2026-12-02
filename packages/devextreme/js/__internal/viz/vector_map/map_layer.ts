@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -243,7 +242,10 @@ function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | G
 // nothing - callback is not triggered (it is because of charts).
 // So `null` or `undefined` is changed to empty array.
 function wrapToDataSource(option: ThemeValue): ThemeValue {
-  return option ? isGeoJsonObject(option) ? [option] : option : [];
+  if (!option) {
+    return [];
+  }
+  return isGeoJsonObject(option) ? [option] : option;
 }
 
 function customizeHandles(proxies, callback, widget): void {
@@ -1908,7 +1910,14 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   setOptions(options: ThemeValue): void {
-    const optionList = options ? _isArray(options) ? options : [options] : [];
+    let optionList;
+    if (!options) {
+      optionList = [];
+    } else if (_isArray(options)) {
+      optionList = options;
+    } else {
+      optionList = [options];
+    }
     let layers = this._layers;
     let readyCallbacks: ThemeValue[] = [];
     const needToCreateLayers = optionList.length !== layers.length || layers.some((l, i) => {

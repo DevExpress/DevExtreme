@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -868,7 +867,10 @@ export let Axis = class Axis {
     const canvas = this._getCanvasStartEnd();
     const maxCoord = Math.max(canvas.start, canvas.end);
 
-    return this.getRadius ? 0 : maxCoord !== coords[this._isHorizontal ? 'x' : 'y'] ? 1 : -1;
+    if (this.getRadius) {
+      return 0;
+    }
+    return maxCoord !== coords[this._isHorizontal ? 'x' : 'y'] ? 1 : -1;
   }
 
   _getGridLineDrawer(): (tick: Tick, gridStyle: SvgAttributes) => SvgElementInstance | null {
@@ -922,14 +924,14 @@ export let Axis = class Axis {
       return { points: null };
     }
 
+    if (coords[tickPositionField] === null) {
+      return { points: null };
+    }
+
     return {
       points: isHorizontal
-        ? coords[tickPositionField] !== null
-          ? [coords[tickPositionField], positionFrom, coords[tickPositionField], positionTo]
-          : null
-        : coords[tickPositionField] !== null
-          ? [positionFrom, coords[tickPositionField], positionTo, coords[tickPositionField]]
-          : null,
+        ? [coords[tickPositionField], positionFrom, coords[tickPositionField], positionTo]
+        : [positionFrom, coords[tickPositionField], positionTo, coords[tickPositionField]],
     };
   }
 
@@ -1148,11 +1150,10 @@ export let Axis = class Axis {
         offset: _max(size.offset || 0, tick.labelOffset || 0),
       };
     }, {});
-    const additionalOffset = positionsAreConsistent
-      ? this._isHorizontal
-        ? maxSize.height
-        : maxSize.width
-      : 0;
+    let additionalOffset = 0;
+    if (positionsAreConsistent) {
+      additionalOffset = this._isHorizontal ? maxSize.height : maxSize.width;
+    }
 
     this._adjustLabelsCoord(offset, maxSize.width);
 

@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -176,11 +175,12 @@ const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
       if (axisOptions.visible) {
         areaPoints.forEach((p, i) => {
           if (p) {
-            const index = points.length === 1
-              ? 0
-              : i < points.length
-                ? i
-                : areaPoints.length - 1 - i;
+            let index = areaPoints.length - 1 - i;
+            if (points.length === 1) {
+              index = 0;
+            } else if (i < points.length) {
+              index = i;
+            }
             if (rotated
               && p.x === points[index].defaultX
               && p.x === argAxisPosition - argAxis.getAxisShift()) {

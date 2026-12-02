@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -150,7 +149,11 @@ export default _extend({}, barPoint, {
     const minWidth = this._getMinTrackerWidth();
     const maxWidth = 10;
     let { width } = correctOptions;
-    width = width < minWidth ? minWidth : width > maxWidth ? maxWidth : width;
+    if (width < minWidth) {
+      width = minWidth;
+    } else if (width > maxWidth) {
+      width = maxWidth;
+    }
 
     this.width = width + (width % 2);
     this.xCorrection = correctOptions.offset;
