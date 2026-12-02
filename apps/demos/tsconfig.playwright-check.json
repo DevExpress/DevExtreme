@@ -6,8 +6,8 @@
   },
   "include": [
     "playwright*.config.ts",
-    "testing/*.spec.ts",
-    "testing/widgets/**/*.spec.ts",
-    "utils/visual-tests/playwright/**/*.ts"
+    "testing/**/*.ts",
+    "utils/axe-reporter/**/*.ts",
+    "utils/visual-tests/**/*.ts"
   ]
 }
