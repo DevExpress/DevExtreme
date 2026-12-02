@@ -2703,11 +2703,11 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
             selectBox.open();
             const input = getContent(tooltip).querySelector('.dx-texteditor-input');
             assert.ok(selectBox.option('opened'), 'the nested list is open');
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true }));
             assert.notOk(selectBox.option('opened'), 'the first Escape closes the nested list');
             assert.ok(tooltip.option('visible'), 'the tooltip remains open');
             assert.strictEqual(getActiveElement(), input, 'the editor retains focus');
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true }));
             assert.notOk(tooltip.option('visible'), 'the next Escape closes the tooltip');
         } finally {
             selectBox.dispose();
