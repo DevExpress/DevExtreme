@@ -33,7 +33,7 @@ import { getDataSourceOptions } from '@ts/data/data_converter/grouped';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
 import DropDownEditor from '@ts/ui/drop_down_editor/drop_down_editor';
-import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 import { LIST_ITEM_DATA_KEY } from '@ts/ui/list/constants';
 import type { ListBaseProperties } from '@ts/ui/list/list.base';

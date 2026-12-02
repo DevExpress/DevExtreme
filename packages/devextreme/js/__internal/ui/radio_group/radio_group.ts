@@ -11,9 +11,9 @@ import type { ItemInfo, NativeEventInfo } from '@js/events';
 import type { ItemLike } from '@js/ui/collection/ui.collection_widget.base';
 import type { Properties } from '@js/ui/radio_group';
 import type { OptionChanged } from '@ts/core/widget/types';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 import type { EditorProperties, UnresolvedEvents, ValueChangedEvent } from '@ts/ui/editor/editor';
 import Editor from '@ts/ui/editor/editor';
-import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
 import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 
 import RadioCollection from './radio_collection';
