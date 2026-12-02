@@ -27,6 +27,7 @@ const CSP_DEMO_ALLOWLIST = {
   },
   // Azure Maps SDK: inline styles, blob workers, data: images, font glyphs.
   Map: {
+    'script-src': ['https://atlas.microsoft.com'],
     'connect-src': ['https://atlas.microsoft.com'],
     'worker-src': ['blob:'],
     'img-src': ['data:'],
@@ -77,6 +78,9 @@ const CSP_DEMO_ALLOWLIST = {
     'img-src': ['data:'],
   },
   'DataGrid/LocalReordering': {
+    'img-src': ['data:'],
+  },
+  'DataGrid/Cell': {
     'img-src': ['data:'],
   },
   'DataGrid/PDFExportImages': {
@@ -207,6 +211,10 @@ const CSP_FRAMEWORK_ALLOWLIST = {
       'style-src-elem': ['https://cdn.jsdelivr.net'],
     },
     FilterBuilder: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
+    // globalize/message.js uses new Function() internally
+    'Localization/UsingGlobalize': {
+      'script-src': ["'unsafe-eval'"],
+    },
     // Inline <script type="module"> to import remark/rehype from esm.sh
     'HtmlEditor/MarkdownSupport': {
       'script-src': ["'unsafe-inline'"],
@@ -249,6 +257,8 @@ const CSP_FRAMEWORK_ALLOWLIST = {
   },
   Angular: {
     FilterBuilder: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
+    // globalize/message.js uses new Function() internally
+    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
   React: {
     'Slider/Overview': {
@@ -271,6 +281,8 @@ const CSP_FRAMEWORK_ALLOWLIST = {
     'DateRangeBox/Overview': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     Form: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'Lookup/Templates': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
+    // globalize/message.js uses new Function() internally
+    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
   Vue: {
     'SelectBox/Grouping': {
@@ -284,6 +296,8 @@ const CSP_FRAMEWORK_ALLOWLIST = {
     'Sortable/Customization': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'TagBox/Grouping': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'SelectBox/SearchAndEditing': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
+    // globalize/message.js uses new Function() internally
+    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
 };
 
