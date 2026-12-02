@@ -70,9 +70,6 @@ const getIgnoredRules = (testName: string): string[] => {
     'Gantt-ExportToPDF': ['aria-toggle-field-name'],
 
     'Localization-UsingGlobalize': ['label'],
-
-    'Map-Markers': ['image-redundant-alt'],
-    'Map-Routes': ['image-redundant-alt'],
   };
 
   return [
