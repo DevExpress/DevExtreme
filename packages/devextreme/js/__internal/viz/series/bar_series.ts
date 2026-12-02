@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -129,10 +128,10 @@ const baseBarSeriesMethods = {
     const complete = function (): void {
       that._animateComplete();
     };
-    const animateFunc = function (drawnPoints: SeriesPoint[], complete: () => void): void {
+    const animateFunc = function (drawnPoints: SeriesPoint[], onComplete: () => void): void {
       const lastPointIndex = drawnPoints.length - 1;
       _each(drawnPoints || [], (i, point) => {
-        point.animate(i === lastPointIndex ? complete : undefined, point.getMarkerCoords());
+        point.animate(i === lastPointIndex ? onComplete : undefined, point.getMarkerCoords());
       });
     };
     that._animatePoints(firstDrawing, complete, animateFunc);

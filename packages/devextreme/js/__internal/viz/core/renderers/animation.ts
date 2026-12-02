@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -48,11 +47,11 @@ type AnimationTick = (this: Animation, now: number) => unknown;
 
 export const noop = function (): void { };
 export const easingFunctions: Record<string, EasingFunction> = {
-  easeOutCubic(pos, start, end) {
-    return pos === 1 ? end : (1 - (1 - pos) ** 3) * (end - start) + +start;
+  easeOutCubic(pos, startValue, end) {
+    return pos === 1 ? end : (1 - (1 - pos) ** 3) * (end - startValue) + +startValue;
   },
-  linear(pos, start, end) {
-    return pos === 1 ? end : pos * (end - start) + +start;
+  linear(pos, startValue, end) {
+    return pos === 1 ? end : pos * (end - startValue) + +startValue;
   },
 };
 

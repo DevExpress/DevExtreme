@@ -4,7 +4,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -1073,17 +1072,17 @@ export let Series = class Series {
     const dataSelector = this._getPointDataSelector();
     let itemsWithoutArgument = 0;
 
-    this._data = seriesData.reduce<PointData[]>((data, dataItem, index) => {
+    this._data = seriesData.reduce<PointData[]>((pointsData, dataItem, index) => {
       const pointDataItem = dataSelector(dataItem);
       if (_isDefined(pointDataItem.argument)) {
         if (!nameField || dataItem[nameField] === options.nameFieldValue) {
           pointDataItem.index = index;
-          data.push(pointDataItem);
+          pointsData.push(pointDataItem);
         }
       } else {
         itemsWithoutArgument += 1;
       }
-      return data;
+      return pointsData;
     }, []);
 
     if (itemsWithoutArgument && itemsWithoutArgument === seriesData.length) {
@@ -1137,15 +1136,15 @@ export let Series = class Series {
     this._calculateErrorBars(data);
 
     const skippedFields = {};
-    const points = data.reduce<SeriesPoint[]>((points, pointDataItem) => {
+    const points = data.reduce<SeriesPoint[]>((createdPoints, pointDataItem) => {
       if (this._checkData(pointDataItem, skippedFields)) {
-        const pointIndex = points.length;
+        const pointIndex = createdPoints.length;
         const oldPoint = this._getOldPoint(pointDataItem, oldPointsByArgument, pointIndex);
         const point = this._createPoint(pointDataItem, pointIndex, oldPoint);
 
-        points.push(point);
+        createdPoints.push(point);
       }
-      return points;
+      return createdPoints;
     }, []);
 
     for (const field in skippedFields) {
@@ -1176,8 +1175,8 @@ export let Series = class Series {
   _prepareSegmentsPosition(): void {
     const points = this._points || [];
     const isCloseSegment = points[0] && points[0].hasValue() && this._options.closed;
-    const segments = points.reduce<SeriesPoint[][]>((segments, p) => {
-      const segment = segments[segments.length - 1];
+    const segments = points.reduce<SeriesPoint[][]>((segmentsAcc, p) => {
+      const segment = segmentsAcc[segmentsAcc.length - 1];
 
       if (!p.translated) {
         p.setDefaultCoords();
@@ -1186,10 +1185,10 @@ export let Series = class Series {
       if (p.hasValue() && p.hasCoords()) {
         segment.push(p);
       } else if (!p.hasValue() && segment.length) {
-        segments.push([]);
+        segmentsAcc.push([]);
       }
 
-      return segments;
+      return segmentsAcc;
     }, [[]]);
 
     this._drawSegments(segments, isCloseSegment, false);
@@ -1207,8 +1206,8 @@ export let Series = class Series {
     this._graphics = this._graphics || [];
     this._segments = [];
 
-    const segments = points.reduce<SeriesPoint[][]>((segments, p) => {
-      const segment = segments[segments.length - 1];
+    const segments = points.reduce<SeriesPoint[][]>((segmentsAcc, p) => {
+      const segment = segmentsAcc[segmentsAcc.length - 1];
 
       if (p.hasValue() && p.hasCoords()) {
         this._drawPoint({
@@ -1217,13 +1216,13 @@ export let Series = class Series {
         segment.push(p);
       } else if (!p.hasValue()) {
         if (segment.length) {
-          segments.push([]);
+          segmentsAcc.push([]);
         }
       } else {
         p.setInvisibility();
       }
 
-      return segments;
+      return segmentsAcc;
     }, [[]]);
 
     this._drawSegments(segments, isCloseSegment, animationEnabled);
@@ -1625,10 +1624,10 @@ export let Series = class Series {
     const dataSelector = this._getPointDataSelector();
     const addAggregatedData = (
       target: PointData[],
-      data: ThemeValue,
+      item: ThemeValue,
       aggregationInfo?: AggregationInfo,
     ): void => {
-      if (!data) {
+      if (!item) {
         return;
       }
       const processData = (d: ThemeValue): void => {
@@ -1639,10 +1638,10 @@ export let Series = class Series {
         }
       };
 
-      if (Array.isArray(data)) {
-        data.forEach(processData);
+      if (Array.isArray(item)) {
+        item.forEach(processData);
       } else {
-        processData(data);
+        processData(item);
       }
     };
 
@@ -1674,9 +1673,9 @@ export let Series = class Series {
     }
 
     if (isValueAxisDiscrete) {
-      return data.reduce<[PointData[], PointData[]]>((result, dataItem, index, data) => {
+      return data.reduce<[PointData[], PointData[]]>((result, dataItem, index, allData) => {
         result[1].push(dataItem);
-        if (index === data.length - 1 || (index + 1) % interval === 0) {
+        if (index === allData.length - 1 || (index + 1) % interval === 0) {
           const dataInInterval = result[1];
           const aggregationInfo = {
             aggregationInterval: interval,

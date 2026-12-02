@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
@@ -1101,12 +1100,12 @@ function setMaxHeight(
     return lines;
   }
   const result = lines.reduce<[TextLine[], number]>(
-    ([lines, commonHeight], l, index, arr) => {
+    ([keptLines, commonHeight], l, index, arr) => {
       let totalHeight = commonHeight;
       const height = calculateLineHeight(l, lineHeight);
       totalHeight += height;
       if (totalHeight < maxHeight) {
-        lines.push(l);
+        keptLines.push(l);
       } else {
         l.parts.forEach((item) => {
           removeTextSpan(item);
@@ -1125,7 +1124,7 @@ function setMaxHeight(
           }
         }
       }
-      return [lines, totalHeight];
+      return [keptLines, totalHeight];
     },
     [[], 0],
   );

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
@@ -232,9 +231,9 @@ function removeEmptySpace(
   requiredSpace: number,
   startPoint: number,
 ): void {
-  labels.reduce((requiredSpace, label, index, labels) => {
-    let remainingSpace = requiredSpace;
-    const prevLabel = labels[index + 1];
+  labels.reduce((remainingSpaceAcc, label, index, allLabels) => {
+    let remainingSpace = remainingSpaceAcc;
+    const prevLabel = allLabels[index + 1];
     if (remainingSpace > 0) {
       const bBox = label.getBoundingRect();
       const point = prevLabel
@@ -243,9 +242,9 @@ function removeEmptySpace(
       const emptySpace = bBox.y - point;
       const shift = Math.min(emptySpace, remainingSpace);
 
-      labels.slice(0, index + 1).forEach((label) => {
-        const bBox = label.getBoundingRect();
-        label.shift(bBox.x, bBox.y - shift);
+      allLabels.slice(0, index + 1).forEach((shiftedLabel) => {
+        const shiftedBBox = shiftedLabel.getBoundingRect();
+        shiftedLabel.shift(shiftedBBox.x, shiftedBBox.y - shift);
       });
       remainingSpace -= shift;
     }
@@ -284,7 +283,7 @@ export const plugin = {
       const groupWidth = this._labels.map((label) => {
         label.resetEllipsis();
         return label.getBoundingRect().width;
-      }).reduce((max, width) => Math.max(max, width), 0);
+      }).reduce((max, currentWidth) => Math.max(max, currentWidth), 0);
 
       labelWidth = groupWidth + options.horizontalOffset + getLabelIndent(options.position);
 
@@ -332,14 +331,14 @@ export const plugin = {
         const item = this._items[index];
         const borderWidth = item.getNormalStyle()['stroke-width'];
         const halfBorderWidth = inverted ? borderWidth / 2 : -borderWidth / 2;
-        const coords = halfBorderWidth ? item.coords.map((coord, index) => {
-          if (index === 1 || index === 3) {
+        const coords = halfBorderWidth ? item.coords.map((coord, coordIndex) => {
+          if (coordIndex === 1 || coordIndex === 3) {
             return coord - halfBorderWidth;
           }
-          if (index === 2) {
+          if (coordIndex === 2) {
             return coord - borderWidth;
           }
-          if (index === 0) {
+          if (coordIndex === 0) {
             return coord + borderWidth;
           }
           return coord;
@@ -388,7 +387,7 @@ export const plugin = {
         labels
           .filter((label) => label.isVisible())
           .reduce(
-            ([height, emptySpace], label, index, labels) => {
+            ([height, emptySpace], label, index, visibleLabels) => {
               let labelsHeight = height;
               let freeSpace = emptySpace;
               const bBox = label.getBoundingRect();
@@ -406,7 +405,7 @@ export const plugin = {
               if (y + bBox.height > maxHeight) {
                 if (freeSpace && freeSpace > y + bBox.height - maxHeight) {
                   removeEmptySpace(
-                    labels.slice(0, index).reverse(),
+                    visibleLabels.slice(0, index).reverse(),
                     y + bBox.height - maxHeight,
                     this._labelRect[1],
                   );

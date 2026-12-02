@@ -1,7 +1,6 @@
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import type { ArgumentAxis } from '@js/viz/chart';
 import { dateUtils } from '@ts/core/utils/date';
@@ -102,22 +101,22 @@ function generateDateBreaksForWeekend(
 ): DateBreak[] {
   let day = min.getDate();
   const breaks: DateBreak[] = [];
-  const weekends = weekendDayIndices.reduce((obj: WeekendsState, day): WeekendsState => {
+  const weekends = weekendDayIndices.reduce((obj: WeekendsState, weekDay): WeekendsState => {
     let currentWeekEnd = obj[1];
     if (currentWeekEnd.start === undefined) {
       currentWeekEnd = {
-        start: day,
-        end: getNextDayIndex(day),
+        start: weekDay,
+        end: getNextDayIndex(weekDay),
       };
       obj[0].push(currentWeekEnd);
       return [obj[0], currentWeekEnd];
-    } if (currentWeekEnd.end === day) {
-      currentWeekEnd.end = getNextDayIndex(day);
+    } if (currentWeekEnd.end === weekDay) {
+      currentWeekEnd.end = getNextDayIndex(weekDay);
       return obj;
     }
     currentWeekEnd = {
-      start: day,
-      end: getNextDayIndex(day),
+      start: weekDay,
+      end: getNextDayIndex(weekDay),
     };
     obj[0].push(currentWeekEnd);
     return [obj[0], currentWeekEnd];

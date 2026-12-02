@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -493,7 +492,7 @@ export let combineMarkups = function (
     rowIndex: number,
   ) => {
     const rowInfo = row.reduce(
-      (r: ExportRowInfo, item, colIndex) => {
+      (rowItems: ExportRowInfo, item, colIndex) => {
         const size = item.getSize();
         const container = $(item.element());
         const backgroundColor = resolvedInScope(
@@ -506,24 +505,24 @@ export let combineMarkups = function (
         copyResolvedStyles(source, node);
 
         if (backgroundColor
-          && !r.backgroundColors.includes(backgroundColor)) {
-          r.backgroundColors.push(backgroundColor);
+          && !rowItems.backgroundColors.includes(backgroundColor)) {
+          rowItems.backgroundColors.push(backgroundColor);
         }
 
-        r.hOffset = r.width;
-        r.width += size.width;
-        r.height = Math.max(r.height, size.height);
-        r.itemWidth = Math.max(r.itemWidth, size.width);
-        r.items.push({
+        rowItems.hOffset = rowItems.width;
+        rowItems.width += size.width;
+        rowItems.height = Math.max(rowItems.height, size.height);
+        rowItems.itemWidth = Math.max(rowItems.itemWidth, size.width);
+        rowItems.items.push({
           node,
           width: size.width,
           height: size.height,
           c: colIndex,
           r: rowIndex,
-          hOffset: r.hOffset,
+          hOffset: rowItems.hOffset,
         });
 
-        return r;
+        return rowItems;
       },
       {
         items: [],

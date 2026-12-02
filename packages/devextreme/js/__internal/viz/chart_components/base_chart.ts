@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -1482,9 +1481,9 @@ export class BaseChart extends BaseWidget {
       this._disposeSeriesFamilies();
     }
     this._themeManager.resetPalette();
-    const eventPipe = (data: Parameters<SeriesInstance['notify']>[0]): void => {
+    const eventPipe = (eventData: Parameters<SeriesInstance['notify']>[0]): void => {
       this.series.forEach((currentSeries) => {
-        currentSeries.notify(data);
+        currentSeries.notify(eventData);
       });
     };
 

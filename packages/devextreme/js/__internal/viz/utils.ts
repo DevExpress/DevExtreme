@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import type { CommonPaneSettings } from '@js/viz/chart';
 import { each as _each } from '@ts/core/utils/iterator';
@@ -91,7 +90,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
     }
 
     if (segmentVisibility) {
-      _each(allSegment[seg].slice(prevSegmentVisibility), (_, segment) => {
+      _each(allSegment[seg].slice(prevSegmentVisibility), (segmentIndex, segment) => {
         segments = segments.concat(segment);
       });
     }

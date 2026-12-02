@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-plusplus */
 /* eslint-disable prefer-spread */
@@ -484,9 +483,9 @@ class PieChart extends BaseChart {
     if (seriesByPosition.inside.length > 0) {
       const pointsToResolve = seriesByPosition.inside.reduce<DividedPoints>((r, singleSeries) => {
         const visiblePoints = singleSeries.getVisiblePoints();
-        return visiblePoints.reduce((r, point) => {
-          r.left.push(point);
-          return r;
+        return visiblePoints.reduce((dividedPoints, point) => {
+          dividedPoints.left.push(point);
+          return dividedPoints;
         }, r);
       }, { left: [], right: [] });
       labelsOverlapped = resolveOverlappedLabels(

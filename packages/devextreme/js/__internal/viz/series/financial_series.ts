@@ -1,6 +1,5 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -239,14 +238,14 @@ export const stock = _extend({}, scatterSeries, {
       result[highValueField] = -Infinity;
       result[lowValueField] = Infinity;
 
-      result = data.reduce<Record<string, ThemeValue>>((result, item) => {
+      result = data.reduce<Record<string, ThemeValue>>((extremes, item) => {
         if (item[highValueField] !== null) {
-          result[highValueField] = Math.max(result[highValueField], item[highValueField]);
+          extremes[highValueField] = Math.max(extremes[highValueField], item[highValueField]);
         }
         if (item[lowValueField] !== null) {
-          result[lowValueField] = Math.min(result[lowValueField], item[lowValueField]);
+          extremes[lowValueField] = Math.min(extremes[lowValueField], item[lowValueField]);
         }
-        return result;
+        return extremes;
       }, result);
       result[valueFields[0]] = data[0][valueFields[0]];
       result[valueFields[3]] = data[data.length - 1][valueFields[3]];

@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -279,8 +278,10 @@ const lineMethods = {
       return false;
     }
     const range = axis.isArgumentAxis ? this.getArgumentRange() : this.getViewport();
-    const min = axis.getTranslator().translate(range.categories ? range.categories[0] : range.min);
-    const max = axis
+    const minCoord = axis
+      .getTranslator()
+      .translate(range.categories ? range.categories[0] : range.min);
+    const maxCoord = axis
       .getTranslator()
       .translate(range.categories ? range.categories[range.categories.length - 1] : range.max);
     const { rotated } = this.getOptions();
@@ -288,7 +289,7 @@ const lineMethods = {
 
     return (axis.isArgumentAxis && ((!rotated && !inverted) || (rotated && inverted)))
             || (!axis.isArgumentAxis && ((rotated && !inverted) || (!rotated && inverted)))
-      ? coord >= min && coord <= max : coord >= max && coord <= min;
+      ? coord >= minCoord && coord <= maxCoord : coord >= maxCoord && coord <= minCoord;
   },
 };
 const lineSeries = extend({}, chartScatterSeries, lineMethods, {

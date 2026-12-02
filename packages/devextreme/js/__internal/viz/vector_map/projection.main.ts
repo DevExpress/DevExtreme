@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -646,8 +645,8 @@ function createProjectUnprojectMethods(
   const k = 2 / delta;
   return {
     to(coordinates: number[]): number[] {
-      const [p0, p1] = project(coordinates);
-      return [-1 + (p0 - x0) * k, -1 + (p1 - y0) * k];
+      const [projectedX, projectedY] = project(coordinates);
+      return [-1 + (projectedX - x0) * k, -1 + (projectedY - y0) * k];
     },
     from(coordinates: number[]): number[] {
       return unproject([x0 + (coordinates[0] + 1) / k, y0 + (coordinates[1] + 1) / k]);

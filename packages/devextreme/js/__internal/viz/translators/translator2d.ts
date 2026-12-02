@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
@@ -665,7 +664,9 @@ let _Translator2d = class _Translator2d {
   }
 
   _correctValueAboutBreaks(value: ThemeValue, direction: number): ThemeValue {
-    const br = this._userBreaks.filter((br) => value >= br.from && value <= br.to);
+    const br = this._userBreaks.filter(
+      (userBreak) => value >= userBreak.from && value <= userBreak.to,
+    );
     if (br.length) {
       return direction > 0 ? br[0].to : br[0].from;
     }
