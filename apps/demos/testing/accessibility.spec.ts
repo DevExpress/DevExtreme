@@ -64,9 +64,6 @@ const getIgnoredRules = (testName: string): string[] => {
 
     'Gantt-Appearance': ['aria-toggle-field-name'],
     'Gantt-ExportToPDF': ['aria-toggle-field-name'],
-
-    'Map-Markers': ['image-redundant-alt'],
-    'Map-Routes': ['image-redundant-alt'],
   };
 
   return [
