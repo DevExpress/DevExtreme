@@ -2,7 +2,7 @@
 /* eslint-disable no-restricted-syntax */
 
 import { noop } from '@ts/core/utils/common';
-import { DataHelperMixin } from '@ts/data/m_data_helper';
+import { DataHelperMixin } from '@ts/data/data_helper';
 import type { DataHelperMixinMembers } from '@ts/data/types';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
