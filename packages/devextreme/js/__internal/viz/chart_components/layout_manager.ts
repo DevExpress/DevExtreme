@@ -20,7 +20,7 @@ const DEFAULT_INNER_RADIUS = 0.5;
 
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
-interface PieLayout {
+export interface PieLayout {
   centerX: number;
   centerY: number;
   radiusInner: number;

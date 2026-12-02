@@ -658,8 +658,7 @@ export const circularSpider = extend({}, circularAxes, {
   },
 
   _setTickOffset(this: PolarAxis): void {
-    // @ts-expect-error the spider axis has no tick offset, false works as 0
-    this._tickOffset = false;
+    this._tickOffset = 0;
   },
 });
 

@@ -53,6 +53,7 @@ import type {
   MarkersGroup,
   PieCorrection,
   PiePoint,
+  PieRadii,
   PointData,
   PointGroups,
   PointInstance,
@@ -115,12 +116,28 @@ export type PieSeries = Override<SeriesInstance, {
   ) => void;
   _removePoint: (point: PiePoint) => void;
   setVisibleArea: (canvas: Canvas) => void;
+  adjustLabels: (moveLabelsFromCenter?: boolean) => boolean | undefined;
+  getPoints: () => PiePoint[];
+  getPointsByKeys: (arg: ThemeValue, argumentIndex?: number) => PiePoint[];
+  getVisiblePoints: () => PiePoint[];
+  arrangePoints: () => void;
+  correctRadius: (correction: PieRadii) => void;
+  drawLabelsWOPoints: () => boolean;
+  getPointsCount: () => number;
+  setMaxPointsCount: (count: number) => void;
 }>;
+
+export type WidgetSeries = SeriesInstance | PieSeries;
 
 export interface PieValueAxis {
   name?: undefined;
   getTranslator: () => Translator1DInstance;
   setBusinessRange: (range: RangeInstance) => void;
+}
+
+export interface SeriesHoles {
+  left: Record<string, number>;
+  right: Record<string, number>;
 }
 
 export interface VisibleArea {
@@ -166,7 +183,7 @@ export interface SeriesOptions {
   barOverlapGroup?: string;
 }
 
-type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
+export type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
 
 type ThemeStyleOptions<T extends { border?: unknown } | undefined> = NonNullable<T> & {
   border: NonNullable<NonNullable<T>['border']>;
@@ -183,6 +200,7 @@ type AggregatingSeries = Override<ChartSeries, {
 export interface SeriesEventTarget {
   argument?: ThemeValue;
   argumentIndex?: number;
+  fullState?: number;
   series?: SeriesInstance | null;
   getOptions: () => { [key: string]: ThemeValue; hoverMode?: string; selectionMode?: string };
 }
@@ -226,9 +244,9 @@ export interface SeriesStyles {
 }
 
 export interface SeriesElement {
-  line?: SvgElementInstance;
+  line?: SvgElementInstance | null;
   area?: SvgElementInstance;
-  bottomLine?: SvgElementInstance;
+  bottomLine?: SvgElementInstance | null;
 }
 
 export interface LineElement extends SeriesElement {
@@ -429,8 +447,11 @@ function getValueChecker(
   axisType: SeriesDataTypes['valueAxisType'],
   axis: SeriesAxis | PieValueAxis | null,
 ): ValueChecker {
-  // @ts-expect-error a logarithmic axis is always a chart axis
-  if (!axis || axisType !== 'logarithmic' || axis.getOptions().allowNegatives !== false) {
+  if (
+    !axis
+    || axisType !== 'logarithmic'
+    || (axis as AxisInstance).getOptions().allowNegatives !== false
+  ) {
     return () => true;
   }
   return (value) => value > 0;
@@ -520,7 +541,7 @@ export let Series = class Series {
 
   declare _graphics: SeriesElement[];
 
-  declare _trackers?: SvgElementInstance[];
+  declare _trackers?: SvgElementInstance[] | null;
 
   declare _markersGroup: MarkersGroup;
 
@@ -530,9 +551,9 @@ export let Series = class Series {
 
   declare _elementsGroup: SvgElementInstance;
 
-  declare _bordersGroup?: SvgElementInstance;
+  declare _bordersGroup?: SvgElementInstance | null;
 
-  declare _trackersGroup?: SvgElementInstance;
+  declare _trackersGroup?: SvgElementInstance | null;
 
   declare _isAllPointsTranslated: boolean;
 
@@ -544,9 +565,9 @@ export let Series = class Series {
 
   declare _nearestPoint: SeriesPoint | null;
 
-  declare _paneClipRectID: string | null;
+  declare _paneClipRectID: string | null | undefined;
 
-  declare _widePaneClipRectID: string | null;
+  declare _widePaneClipRectID: string | null | undefined;
 
   declare _forceClipping: boolean;
 
@@ -557,6 +578,8 @@ export let Series = class Series {
   declare _rangeData: SeriesRangeData;
 
   declare _prevSeries?: SeriesInstance;
+
+  declare holes: SeriesHoles;
 
   declare _segmentByArg?: Record<string, (Coords & { argument: ThemeValue })[]>;
 
@@ -848,8 +871,8 @@ export let Series = class Series {
   }
 
   setClippingParams(
-    baseId: string | null,
-    wideId: string | null,
+    baseId: string | null | undefined,
+    wideId: string | null | undefined,
     forceClipping: boolean,
     clipLabels = true,
   ): void {
@@ -926,7 +949,10 @@ export let Series = class Series {
     }
   }
 
-  updateOptions(newOptions: SeriesOptions, settings?: SeriesSettings): void {
+  updateOptions(
+    newOptions: SeriesOptions,
+    settings?: Pick<SeriesSettings, 'commonSeriesModes' | 'valueAxis' | 'argumentAxis'>,
+  ): void {
     const { widgetType } = newOptions;
     const oldType = this.type;
     const newType = newOptions.type;
@@ -1071,17 +1097,16 @@ export let Series = class Series {
     let data = this._data || [];
 
     if (this.useAggregation()) {
+      const aggregatingSeries = this as AggregatingSeries;
       const aggregateByCategory = this.argumentAxisType === DISCRETE;
 
-      // @ts-expect-error the theme manager enables aggregation for chart series only
-      const argumentRange = aggregateByCategory ? {} : this.getArgumentRange();
+      const argumentRange = aggregateByCategory ? {} : aggregatingSeries.getArgumentRange();
       const aggregationInfo = aggregateByCategory
         ? {}
-        // @ts-expect-error the theme manager enables aggregation for chart series only
-        : this.getArgumentAxis().getAggregationInfo(this._useAllAggregatedPoints, argumentRange);
+        : aggregatingSeries.getArgumentAxis()
+          .getAggregationInfo(this._useAllAggregatedPoints, argumentRange);
 
-      // @ts-expect-error the theme manager enables aggregation for chart series only
-      data = this._resample(aggregationInfo, data);
+      data = aggregatingSeries._resample(aggregationInfo, data);
     }
 
     return data;
@@ -1612,8 +1637,8 @@ export let Series = class Series {
     const aggregationMethod = this._getAggregationMethod(isValueAxisDiscrete);
 
     if (aggregateByCategory) {
-      const { categories } = this.getArgumentAxis().getTranslator().getBusinessRange();
-      // @ts-expect-error a discrete range always has categories
+      const categories = this.getArgumentAxis().getTranslator().getBusinessRange()
+        .categories as ThemeValue[];
       const groups = categories.reduce<Record<string, PointData[]>>((g, category) => {
         g[category.valueOf()] = [];
         return g;
@@ -1623,7 +1648,6 @@ export let Series = class Series {
         groups[dataItem.argument.valueOf()].push(dataItem);
       });
 
-      // @ts-expect-error a discrete range always has categories
       return categories.reduce<PointData[]>((result, c) => {
         addAggregatedData(result, aggregationMethod({
           aggregationInterval: null,
@@ -1942,7 +1966,6 @@ export let Series = class Series {
       tracker.remove();
     });
     this._trackersGroup && this._trackersGroup.dispose();
-    // @ts-expect-error dispose() drops the references
     this._trackers = this._trackersGroup = null;
   }
 
@@ -2032,7 +2055,6 @@ export let Series = class Series {
   removeBordersGroup(): void {
     if (this._bordersGroup) {
       this._bordersGroup.dispose();
-      // @ts-expect-error the group is dropped until _createGroups() creates a new one
       this._bordersGroup = null;
     }
   }

@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -93,14 +92,13 @@ export let createIncidentOccurred = function (
   eventTrigger: EventTrigger,
 ): IncidentOccurred {
   return function incidentOccurred(id: string, args?: ThemeValue[]): void {
+    const [template, ...values] = [ERROR_MESSAGES[id]].concat(args || []);
     eventTrigger('incidentOccurred', {
       target: {
         id,
         type: id.startsWith('E') ? 'error' : 'warning',
         args,
-        // @ts-expect-error apply() passes the collected array, the typings expect the
-        // (template, ...values) tuple
-        text: _stringFormat.apply(null, [ERROR_MESSAGES[id]].concat(args || [])),
+        text: _stringFormat(template, ...values),
         widget: widgetName,
         version,
       },

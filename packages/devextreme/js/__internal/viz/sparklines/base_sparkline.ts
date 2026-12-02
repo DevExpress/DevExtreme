@@ -60,8 +60,6 @@ function inCanvas({ width, height }: SparklineSize, x: number, y: number): boole
     top: 0,
     right: width,
     bottom: height,
-    width,
-    height,
   }, x, y);
 }
 

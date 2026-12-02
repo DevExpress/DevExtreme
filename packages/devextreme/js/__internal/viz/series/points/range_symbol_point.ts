@@ -357,8 +357,12 @@ export default _extend({}, symbolPoint, {
     if (graphic[markerType]) {
       that._updateOneMarker(markerType, settings);
     } else {
-      // @ts-expect-error _updateMarker() redraws without a renderer, a missing marker would throw
-      graphic[markerType] = that._createMarker(renderer, graphic, imageSettings, settings);
+      graphic[markerType] = that._createMarker(
+        renderer as RendererInstance,
+        graphic,
+        imageSettings,
+        settings,
+      );
     }
   },
 
