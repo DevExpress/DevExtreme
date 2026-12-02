@@ -39,7 +39,8 @@ overrides:
   "postcss@<8.5.23": ^8.5.23
   "webpack-dev-server@<5.2.6": "^5.2.6"
   "ip-address@<10.7.4": "~10.7.4"
-  "http-proxy-middleware@>=0.16.0 <3.0.7": ^3.0.7
+  "http-proxy-middleware@>=0.16.0 <3.0.11": ^3.0.11
+  "http-proxy-middleware@>=4.0.0 <4.2.2": ^4.2.2
   "brace-expansion@<3.0.0": "^2.1.7"
   "brace-expansion@>=3.0.0 <5.0.12": "^5.0.12"
   engine.io@>=6.6.0 <6.6.12: ^6.6.12
@@ -76,6 +77,7 @@ overrides:
   "vite@>=8.3.0 <=8.3.2": ^8.3.3
   zod@>=4.0.0 <4.6.6: ^4.6.6
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  "terser@>=5.0.0 <5.51.3": ^5.51.3
 catalog:
   axe-core: 4.13.0
   "@axe-core/playwright": 4.13.0
