@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
@@ -113,10 +112,17 @@ export let Title = class Title extends LayoutElement {
     if (this._titleElement) {
       this._clipRect.dispose();
       // @ts-expect-error dispose() drops the references
-      this._titleElement = this._subtitleElement = this._clipRect = null;
+      this._titleElement = null;
+      // @ts-expect-error dispose() drops the references
+      this._subtitleElement = null;
+      // @ts-expect-error dispose() drops the references
+      this._clipRect = null;
     }
     // @ts-expect-error dispose() drops the references
-    this._params = this._group = this._options = null;
+    this._params = null;
+    // @ts-expect-error dispose() drops the references
+    this._group = null;
+    this._options = null;
   }
 
   _updateOptions(options: ThemeValue): void {
@@ -346,7 +352,8 @@ export let Title = class Title extends LayoutElement {
   freeSpace(): void {
     this._params.incidentOccurred('W2103');
     this.erase();
-    this._boundingRect.width = this._boundingRect.height = 0;
+    this._boundingRect.width = 0;
+    this._boundingRect.height = 0;
   }
 
   getOptions(): ThemeValue {

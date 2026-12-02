@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { dxTreeMapNode } from '@js/viz/tree_map';
@@ -115,7 +114,8 @@ proto._createProxyType = function (this: TreeMapBase): void {
       if (settings) {
         node._custom = node._custom || {};
         _extend(true, node._custom, settings);
-        node._partialState = node._partialLabelState = null;
+        node._partialState = null;
+        node._partialLabelState = null;
       }
       change(node, ['TILES', 'LABELS']);
       return this;
@@ -124,7 +124,9 @@ proto._createProxyType = function (this: TreeMapBase): void {
     resetCustomization(): Proxy {
       const node = nodes[this._id];
 
-      node._custom = node._partialState = node._partialLabelState = null;
+      node._custom = null;
+      node._partialState = null;
+      node._partialLabelState = null;
       change(node, ['TILES', 'LABELS']);
       return this;
     }

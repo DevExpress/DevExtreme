@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
 
 import { registerComponent } from '@ts/core/component_registrator';
@@ -269,7 +268,8 @@ function getHorizontalAxesMargins(
   return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = getMarginsFunc(axis);
     const pane = String(axis.pane);
-    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
+    const paneMargins = margins.panes[pane] || {};
+    margins.panes[pane] = paneMargins;
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = accumulate('top', paneMargins, axisMargins, spacing);
@@ -303,7 +303,8 @@ function getVerticalAxesMargins(axes: AxisLikeElement[]): AxesMargins {
   return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = axis.getMargins();
     const pane = String(axis.pane);
-    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
+    const paneMargins = margins.panes[pane] || {};
+    margins.panes[pane] = paneMargins;
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = pickMax('top', paneMargins, axisMargins);
@@ -454,9 +455,10 @@ function shiftAxis(side1: MarginSide, side2: MarginSide): (axis: AxisLikeElement
       || ('customPositionEqualsToPredefined' in axis && axis.customPositionEqualsToPredefined())
     ) {
       const pane = String(axis.pane);
-      const shift = shifts[pane] = shifts[pane] || {
+      const shift = shifts[pane] || {
         top: 0, left: 0, bottom: 0, right: 0,
       };
+      shifts[pane] = shift;
       const spacing = axis.getMultipleAxesSpacing();
       const margins = axis.getMargins();
 
@@ -1626,7 +1628,8 @@ class Chart extends AdvancedChart {
 
   _calcPaneBorderCoords(pane: ThemeValue): void {
     const { canvas } = pane;
-    const bc = pane.borderCoords = pane.borderCoords || {};
+    const bc = pane.borderCoords || {};
+    pane.borderCoords = bc;
 
     bc.left = canvas.left;
     bc.top = canvas.top;

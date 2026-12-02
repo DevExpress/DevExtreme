@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-multi-assign */
 
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -178,11 +177,21 @@ export let Crosshair = class Crosshair {
   }
 
   dispose(): void {
+    this._renderer = null;
+    this._crosshairGroup = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._renderer = this._crosshairGroup = this._options = this._axes = this._canvas = null;
-    this._horizontalGroup = this._verticalGroup = this._horizontal = this._vertical = null;
+    this._options = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._circle = this._panes = null;
+    this._axes = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._canvas = null;
+    this._horizontalGroup = null;
+    this._verticalGroup = null;
+    this._horizontal = null;
+    this._vertical = null;
+    this._circle = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._panes = null;
   }
 
   _prepareOptions(options: ThemeValue, direction: Direction): void {

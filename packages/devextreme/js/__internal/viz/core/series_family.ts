@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -428,9 +427,8 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
         point.value,
       );
       const valueType = getValueType(updateValue);
-      const currentStack = (stackKeepers[valueType][
-        stackName
-      ] = stackKeepers[valueType][stackName] || {});
+      const currentStack = stackKeepers[valueType][stackName] || {};
+      stackKeepers[valueType][stackName] = currentStack;
 
       if (currentStack[argument]) {
         point.minValue = currentStack[argument];

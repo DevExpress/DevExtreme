@@ -5,7 +5,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -322,7 +321,9 @@ export default _extend({}, barPoint, {
     const valTranslator = this._getValTranslator();
     const x = this._getArgTranslator().translate(this.argument);
 
-    this.vx = this.vy = this.x = x === null ? x : x + (this.xCorrection || 0);
+    this.x = x === null ? x : x + (this.xCorrection || 0);
+    this.vx = this.x;
+    this.vy = this.x;
     this.openY = this.openValue !== null ? valTranslator.translate(this.openValue) : null;
     this.highY = valTranslator.translate(this.highValue);
     this.lowY = valTranslator.translate(this.lowValue);
@@ -390,16 +391,21 @@ export default _extend({}, barPoint, {
     const label = that._label;
     const reductionColor = this._options.reduction.color;
 
-    that.value = that.initialValue = data.reductionValue;
+    that.initialValue = data.reductionValue;
+    that.value = that.initialValue;
     that.originalValue = data.value;
 
-    that.lowValue = that.originalLowValue = data.lowValue;
+    that.originalLowValue = data.lowValue;
+    that.lowValue = that.originalLowValue;
 
-    that.highValue = that.originalHighValue = data.highValue;
+    that.originalHighValue = data.highValue;
+    that.highValue = that.originalHighValue;
 
-    that.openValue = that.originalOpenValue = data.openValue;
+    that.originalOpenValue = data.openValue;
+    that.openValue = that.originalOpenValue;
 
-    that.closeValue = that.originalCloseValue = data.closeValue;
+    that.originalCloseValue = data.closeValue;
+    that.closeValue = that.originalCloseValue;
 
     that._isPositive = data.openValue < data.closeValue;
     that._isReduction = data.isReduction;

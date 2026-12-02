@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -77,11 +76,12 @@ export const stock = _extend({}, scatterSeries, {
 
     if (!creatingPointOptions) {
       defaultPointOptions = this._getPointOptions();
-      that._predefinedPointOptions = creatingPointOptions = _extend(
+      creatingPointOptions = _extend(
         true,
         { styles: {} },
         defaultPointOptions,
       );
+      that._predefinedPointOptions = creatingPointOptions;
       const normalStyle = {
         'stroke-width': defaultPointOptions.styles
           && defaultPointOptions.styles.normal
@@ -209,9 +209,11 @@ export const stock = _extend({}, scatterSeries, {
     const reductionStyle = that._getReductionStyle(pointOptions);
     const reductionPositiveStyle = _extend(true, {}, reductionStyle);
 
-    positiveStyle.normal.fill = positiveStyle.hover.fill = innerColor;
+    positiveStyle.normal.fill = innerColor;
+    positiveStyle.hover.fill = innerColor;
     positiveStyle.selection.fill = innerColor;
-    reductionPositiveStyle.normal.fill = reductionPositiveStyle.hover.fill = innerColor;
+    reductionPositiveStyle.normal.fill = innerColor;
+    reductionPositiveStyle.hover.fill = innerColor;
     reductionPositiveStyle.selection.fill = innerColor;
 
     return Object.assign(styles, {

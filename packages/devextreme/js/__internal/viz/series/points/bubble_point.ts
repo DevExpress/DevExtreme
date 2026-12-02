@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 
 import { extend } from '@ts/core/utils/extend';
 import type {
@@ -69,7 +68,8 @@ export default _extend({}, symbolPoint, {
 
   _updateData(this: ChartPoint, data: PointData): void {
     symbolPoint._updateData.call(this, data);
-    this.size = this.initialSize = data.size;
+    this.initialSize = data.size;
+    this.size = this.initialSize;
   },
 
   _getGraphicBBox(this: ChartPoint): BBox {

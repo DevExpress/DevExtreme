@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -283,7 +282,8 @@ export let Projection = class Projection {
 
   _changeZoom(value: ThemeValue): boolean {
     const oldZoom = this._zoom;
-    const newZoom = this._zoom = parseAndClamp(value, this._minZoom, this._maxZoom, this._minZoom);
+    const newZoom = parseAndClamp(value, this._minZoom, this._maxZoom, this._minZoom);
+    this._zoom = newZoom;
     const isChanged = !floatsEqual(oldZoom, newZoom);
     if (isChanged) {
       this._adjustCenter();
@@ -349,12 +349,13 @@ export let Projection = class Projection {
   _changeCenter(value: ThemeValue[]): boolean {
     const engine = this._engine;
     const oldCenter = this._center;
-    const newCenter = (this._center = parseAndClampArray(
+    const newCenter = parseAndClampArray(
       value,
       engine.min(),
       engine.max(),
       engine.center(),
-    ));
+    );
+    this._center = newCenter;
     const isChanged = !arraysEqual(oldCenter, newCenter);
     if (isChanged) {
       this._adjustCenter();
