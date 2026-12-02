@@ -14,6 +14,8 @@ const CLASS = {
   overlay: 'dx-overlay',
   dropDownButton: 'dx-dropdownbutton',
   linkEdit: 'dx-link-edit',
+  linkSave: 'dx-link-save',
+  linkCancel: 'dx-link-cancel',
 };
 
 // The grid prefixes the class with its name, which a cell doesn't know.
@@ -59,6 +61,14 @@ export default class DataCell extends GridFocusableElement {
 
   public getLinkEdit(): Locator {
     return this.element.locator(`.${CLASS.linkEdit}`);
+  }
+
+  public getLinkSave(): Locator {
+    return this.element.locator(`.${CLASS.linkSave}`);
+  }
+
+  public getLinkCancel(): Locator {
+    return this.element.locator(`.${CLASS.linkCancel}`);
   }
 
   public getIconByTitle(title: string): Locator {
