@@ -226,12 +226,48 @@ jobs:
           useCsp: 'true'
           maxWorkers: ${{ (matrix.constel == 'ui.editors' || matrix.constel == 'ui.widgets') && '1' || '' }}
 
+  qunit-tests-jquery:
+    needs: [check-should-run-all, build]
+    if: needs.check-should-run-all.outputs.should-run == 'true'
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
+    name: ${{ matrix.constel }}-jquery
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        constel: [
+          'ui',
+          'ui.widgets',
+          'ui.editors',
+          'ui.grid',
+          'ui.scheduler',
+        ]
+
+    steps:
+      - name: Get sources
+        uses: actions/checkout@v6
+
+      - name: Setup Chrome
+        uses: ./.github/actions/setup-chrome
+        with:
+          chrome-version: '157.0.8103.78'
+
+      - name: Run QUnit tests
+        uses: ./.github/actions/run-qunit-tests
+        with:
+          name: ${{ matrix.constel }}-jquery
+          constel: ${{ matrix.constel }}
+          useJQuery: 'true'
+          useCsp: 'true'
+          maxWorkers: ${{ (matrix.constel == 'ui.editors' || matrix.constel == 'ui.widgets') && '1' || '' }}
+
   notify:
     runs-on: ubuntu-latest
     name: Send notifications
     needs: [
       build,
       qunit-tests-shadow-dom,
+      qunit-tests-jquery,
       qunit-tests,
     ]
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
