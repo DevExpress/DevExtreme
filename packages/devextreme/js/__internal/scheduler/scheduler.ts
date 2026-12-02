@@ -359,10 +359,10 @@ type AppointmentsEditingOptions = Partial<{
   allowAllDayResize: boolean;
 }>;
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 interface Scheduler extends DataHelperMixinMembers<DataSource> {}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class Scheduler extends SchedulerOptionsBaseWidget {
   // NOTE: Do not initialize variables here, because `_initMarkup` function runs before constructor,
   // and initialization in constructor will erase the data
@@ -381,8 +381,6 @@ class Scheduler extends SchedulerOptionsBaseWidget {
   _appointments!: AppointmentCollection;
 
   appointmentDataSource!: AppointmentDataSource;
-
-  declare _dataSource: DataSource | undefined;
 
   // TODO: used externally in m_subscribes.ts,
   // view_model/preparation/prepare_appointments.ts,

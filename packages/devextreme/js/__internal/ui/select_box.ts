@@ -575,7 +575,7 @@ class SelectBox<
       return false;
     }
     const value = this._displayGetter(initialSelectedItem);
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the getter returns unknown
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
     const displayValue = value ? String(value) : '';
     const inputText = this._searchValue();
     return displayValue === inputText;
@@ -896,7 +896,7 @@ class SelectBox<
     this.option('selectedItem', normalizedItem);
     this._cancelSearchIfNeed();
     this._setValue(this._valueGetter(normalizedItem));
-    // @ts-expect-error DataExpressionMixin must be typed
+    // @ts-expect-error the display getter returns unknown
     this._renderDisplayText(this._displayGetter(normalizedItem));
     this._isValueChanging = false;
   }
@@ -980,7 +980,7 @@ class SelectBox<
     }
 
     const inputElement = $input.get<HTMLInputElement>(0);
-    // @ts-expect-error DataExpressionMixin must be typed
+    // @ts-expect-error the display getter returns unknown
     const displayValue = this._displayGetter(item).toString();
     inputElement.value = displayValue;
     this._caret({ start: valueLength, end: displayValue.length });

@@ -510,7 +510,7 @@ class Menu extends MenuBase<MenuProperties> {
 
     return {
       ...menuOptions,
-      // @ts-expect-error ts-error
+      // @ts-expect-error the internal DataSource is not assignable to DataSourceLike
       dataSource: this.getDataSource(),
       animationEnabled: !!animation,
       onItemClick: this._treeviewItemClickHandler.bind(this),

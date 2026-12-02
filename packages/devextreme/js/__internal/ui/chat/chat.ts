@@ -45,6 +45,7 @@ import type {
 import MessageList from '@ts/ui/chat/messagelist';
 import Suggestions, { type SuggestionsOptions } from '@ts/ui/chat/suggestions';
 import type { DataChange } from '@ts/ui/collection/collection_widget.base';
+import type DataController from '@ts/ui/collection/data_controller';
 
 export interface Properties extends ChatProperties {
   _inputFieldPlaceholder?: string;
@@ -53,10 +54,12 @@ export interface Properties extends ChatProperties {
 const CHAT_CLASS = 'dx-chat';
 const TEXTEDITOR_INPUT_CLASS = 'dx-texteditor-input';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
-interface Chat extends DataHelperMixinMembers {}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface Chat extends DataHelperMixinMembers {
+  _dataController: DataController;
+}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class Chat extends Widget<Properties> {
   _messageBox!: MessageBox;
 

@@ -1,6 +1,6 @@
 import type { PositionConfig } from '@js/common/core/animation';
 import { normalizeKeyName } from '@js/common/core/events/utils/index';
-import type { DataSource as PublicDataSource } from '@js/common/data';
+import type { DataSource } from '@js/common/data';
 import registerComponent from '@js/core/component_registrator';
 import devices from '@js/core/devices';
 import domAdapter from '@js/core/dom_adapter';
@@ -43,10 +43,10 @@ export interface DropDownBoxProperties extends Omit<Properties,
 | 'onOptionChanged' | 'onInitialized'>, Pick<DropDownEditorInternalProperties, 'popupPosition'> {
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
-interface DropDownBox extends DataExpressionMixinMembers<PublicDataSource> {}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface DropDownBox extends DataExpressionMixinMembers<DataSource> {}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class DropDownBox<
   TProperties extends DropDownBoxProperties = DropDownBoxProperties,
 > extends DropDownEditor<TProperties> {

@@ -43,6 +43,7 @@ import Widget from '@ts/core/widget/widget';
 import DataHelperMixin from '@ts/data/m_data_helper';
 import type { DataHelperMixinMembers } from '@ts/data/types';
 import eventsEngine from '@ts/events/core/events_engine';
+import type DataController from '@ts/ui/collection/data_controller';
 import type CollectionItem from '@ts/ui/collection/item';
 import type { ClickableCollectionWidgetItem, ItemClickEvent } from '@ts/ui/collection/item';
 import CollectionWidgetItem from '@ts/ui/collection/item';
@@ -148,10 +149,12 @@ export interface CollectionWidgetBaseProperties<
   displayExpr?: string | ((item: TItem) => string);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- repeats the class type parameter
-interface CollectionWidget<TProperties> extends DataHelperMixinMembers {}
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+interface CollectionWidget<TProperties> extends DataHelperMixinMembers {
+  _dataController: DataController;
+}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class CollectionWidget<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TProperties extends CollectionWidgetBaseProperties<any, TItem, TKey>,

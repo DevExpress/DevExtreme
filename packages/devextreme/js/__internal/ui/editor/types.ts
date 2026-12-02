@@ -2,11 +2,13 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import type { DataExpressionMixinOptions } from '@js/ui/editor/ui.data_expression';
 import type { Getter } from '@ts/core/utils/data';
 import type { DataHelperMixinMembers } from '@ts/data/types';
+import type DataController from '@ts/ui/collection/data_controller';
 
-/* eslint-disable @typescript-eslint/method-signature-style -- overridden as methods */
+/* eslint-disable @typescript-eslint/method-signature-style */
 export interface DataExpressionMixinMembers<TDataSource>
   extends DataHelperMixinMembers<TDataSource> {
   _dataSource: TDataSource;
+  _dataController: DataController;
   _valueGetter: Getter;
   _displayGetter: Getter;
   _loadValueDeferred?: DeferredObj<unknown>;

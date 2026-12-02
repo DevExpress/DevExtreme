@@ -1,4 +1,4 @@
-import type { DataSource as PublicDataSource } from '@js/common/data';
+import type { DataSource } from '@js/common/data';
 import registerComponent from '@js/core/component_registrator';
 import devices from '@js/core/devices';
 import type { DefaultOptionsRule } from '@js/core/options/utils';
@@ -28,10 +28,10 @@ const RADIO_FEEDBACK_HIDE_TIMEOUT = 100;
 interface RadioGroupProperties extends Properties,
   Omit<EditorProperties<RadioGroup>, UnresolvedEvents> {}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
-interface RadioGroup extends DataExpressionMixinMembers<PublicDataSource> {}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface RadioGroup extends DataExpressionMixinMembers<DataSource> {}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class RadioGroup extends Editor<RadioGroupProperties> {
   private _radios?: RadioCollection;
 
