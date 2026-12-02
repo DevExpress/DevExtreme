@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -465,8 +464,15 @@ export let Label = class Label {
 
   dispose(): void {
     disposeItem(this, '_group');
-    this._data = this._options = this._textContent = this._visible = this._insideGroup = null;
-    this._text = this._background = this._connector = this._figure = null;
+    this._data = null;
+    this._options = null;
+    this._textContent = null;
+    this._visible = null;
+    this._insideGroup = null;
+    this._text = null;
+    this._background = null;
+    this._connector = null;
+    this._figure = null;
   }
 
   // The following method is required because we support partial visibility for labels
@@ -503,7 +509,8 @@ export let Label = class Label {
     const renderer = this._renderer;
     const container = this._container;
     const options = this._options || {};
-    const text = this._textContent = formatText(this._data, options) || null;
+    const text = formatText(this._data, options) || null;
+    this._textContent = text;
 
     if (text) {
       if (!this._group) {

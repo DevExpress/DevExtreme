@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { version } from '@js/core/version';
@@ -70,7 +69,11 @@ export function createEventTrigger(
   };
   triggerEvent.dispose = function (): void {
     // @ts-expect-error dispose() drops the references
-    eventsMap = callbackGetter = triggers = null;
+    eventsMap = null;
+    // @ts-expect-error dispose() drops the references
+    callbackGetter = null;
+    // @ts-expect-error dispose() drops the references
+    triggers = null;
   };
 
   return triggerEvent;

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -312,7 +311,8 @@ export let ScrollBar = class ScrollBar {
 
   dispose(): void {
     this._scroll.dispose();
-    this._scroll = this._translator = null;
+    this._scroll = null;
+    this._translator = null;
   }
 
   _applyPosition(x1: number, x2: number): void {

@@ -5,7 +5,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-multi-assign */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable prefer-spread */
@@ -862,7 +861,8 @@ export class BaseChart extends BaseWidget {
       argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
       if ((argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1)
                 || (argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max)) {
-        zoomMinArg = zoomMaxArg = undefined;
+        zoomMinArg = undefined;
+        zoomMaxArg = undefined;
       } else {
         zoomMinArg = argBusinessRange.minVisible;
         zoomMaxArg = argBusinessRange.maxVisible;

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
-/* eslint-disable no-multi-assign */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 
@@ -366,9 +365,11 @@ export class AdvancedChart extends BaseChart {
         }
       });
     } else if (isArgumentAxes) {
-      axes = this._argumentAxes = [];
+      axes = [];
+      this._argumentAxes = axes;
     } else {
-      axes = this._valueAxes = [];
+      axes = [];
+      this._valueAxes = axes;
     }
 
     axesBasis.forEach((basis) => {

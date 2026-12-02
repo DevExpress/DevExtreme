@@ -6,7 +6,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -658,7 +657,8 @@ export let ExportMenu = class ExportMenu {
   declare _icon: SvgElementInstance;
 
   constructor(params: ExportMenuParams) {
-    const renderer = this._renderer = params.renderer;
+    const { renderer } = params;
+    this._renderer = renderer;
     this._incidentOccurred = params.incidentOccurred;
     this._exportTo = params.exportTo;
     this._print = params.print;

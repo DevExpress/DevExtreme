@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -99,14 +98,16 @@ export const animationSvgStep: AnimationSteps = {
     const { to } = params;
     const current = {};
     for (const i in from) {
-      current[i] = currentParams[i] = easing(progress, from[i], to[i]);
+      currentParams[i] = easing(progress, from[i], to[i]);
+      current[i] = currentParams[i];
     }
     elem.attr(current);
   },
 
   base(elem, params, progress, easing, currentParams, attributeName) {
     const obj = {};
-    obj[attributeName] = currentParams[attributeName] = easing(progress, params.from, params.to);
+    currentParams[attributeName] = easing(progress, params.from, params.to);
+    obj[attributeName] = currentParams[attributeName];
     elem.attr(obj);
   },
 
@@ -201,7 +202,8 @@ export class Animation {
     const { options } = this;
     const animateStep = this._animateStep;
 
-    this.stop = this.tick = noop;
+    this.stop = noop;
+    this.tick = noop;
 
     animateStep.complete && animateStep.complete(this.element, this._currentParams);
     options.complete && !disableComplete && options.complete();

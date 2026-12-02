@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
@@ -31,7 +30,8 @@ expand(proto._handlers, 'calculateAdditionalStates', (states, options) => {
   states[2] = options.selectionStyle ? buildRectAppearance(options.selectionStyle) : {};
 });
 
-nodeProto.statesMap[2] = nodeProto.statesMap[3] = STATE_CODE;
+nodeProto.statesMap[2] = STATE_CODE;
+nodeProto.statesMap[3] = STATE_CODE;
 nodeProto.additionalStates.push(2);
 
 expand(proto, '_onNodesCreated', function (this: TreeMapBase) {

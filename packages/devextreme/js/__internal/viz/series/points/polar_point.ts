@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -90,7 +89,8 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
     const normalizedRadius = isDefined(coord.radius) && coord.radius >= 0 ? coord.radius : null;
 
     that.vx = normalizeAngle(coord.angle);
-    that.vy = that.radiusOuter = normalizedRadius;
+    that.vy = normalizedRadius;
+    that.radiusOuter = normalizedRadius;
     that.radiusLabels = Number(normalizedRadius) + RADIAL_LABEL_INDENT;
 
     that.radius = normalizedRadius;
@@ -99,8 +99,10 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
 
     that.x = coord.x;
     that.y = coord.y;
-    that.defaultX = that.centerX = center.x;
-    that.defaultY = that.centerY = center.y;
+    that.centerX = center.x;
+    that.defaultX = that.centerX;
+    that.centerY = center.y;
+    that.defaultY = that.centerY;
 
     that._translateErrorBars();
 
@@ -204,18 +206,22 @@ export const polarBarPoint = _extend({}, barPoint, {
     polarSymbolPoint._translate.call(that);
 
     if (that.radiusInner === null) {
-      that.radiusInner = that.radius = maxRadius;
+      that.radiusInner = maxRadius;
+      that.radius = maxRadius;
     } else if (that.radius === null) {
       that.radius = that.value >= businessRange.minVisible ? maxRadius : 0;
     } else if (that.radius > maxRadius) {
       that.radius = maxRadius;
     }
 
-    that.radiusOuter = that.radiusLabels = _max(that.radiusInner, that.radius);
+    that.radiusLabels = _max(that.radiusInner, that.radius);
+    that.radiusOuter = that.radiusLabels;
     that.radiusLabels += RADIAL_LABEL_INDENT;
-    that.radiusInner = that.defaultRadius = _math.min(that.radiusInner, that.radius);
+    that.defaultRadius = _math.min(that.radiusInner, that.radius);
+    that.radiusInner = that.defaultRadius;
 
-    that.middleAngle = that.angle = -normalizeAngle(that.middleAngleCorrection - that.angle);
+    that.angle = -normalizeAngle(that.middleAngleCorrection - that.angle);
+    that.middleAngle = that.angle;
   },
 
   _checkRadiusForVisibleArea(this: PolarPoint, radius: number | null): boolean {

@@ -1,7 +1,6 @@
 /* eslint-disable no-cond-assign */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { debug } from '@ts/core/utils/console';
@@ -190,7 +189,8 @@ function updateTickValues(axesInfo: AxisInfo[]): void {
     const { synchronizedValue, tickValues, tickInterval } = axisInfo;
 
     if (isDefined(synchronizedValue)) {
-      axisInfo.baseTickValue = axisInfo.invertedBaseTickValue = synchronizedValue;
+      axisInfo.baseTickValue = synchronizedValue;
+      axisInfo.invertedBaseTickValue = synchronizedValue;
       axisInfo.tickValues = [axisInfo.baseTickValue];
     } else {
       if (tickValues.length > 1 && tickInterval) {

@@ -13,7 +13,6 @@
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -311,10 +310,11 @@ const preserveAspectRatioMap = {
 export function processHatchingAttrs(element: HatchingTarget, attrs: SvgAttributes): SvgAttributes {
   if (attrs.hatching && normalizeEnum(attrs.hatching.direction) !== 'none') {
     attrs = extend({}, attrs);
-    attrs.fill = element._hatching = element.renderer.lockDefsElements({
+    element._hatching = element.renderer.lockDefsElements({
       color: attrs.fill,
       hatching: attrs.hatching,
     }, element._hatching, 'pattern');
+    attrs.fill = element._hatching;
     delete attrs.filter;
   } else if (element._hatching) {
     element.renderer.releaseDefsElements(element._hatching);
@@ -322,7 +322,8 @@ export function processHatchingAttrs(element: HatchingTarget, attrs: SvgAttribut
     delete attrs.filter;
   } else if (attrs.filter) {
     attrs = extend({}, attrs);
-    attrs.filter = element._filter = element.renderer.lockDefsElements({}, element._filter, 'filter');
+    element._filter = element.renderer.lockDefsElements({}, element._filter, 'filter');
+    attrs.filter = element._filter;
   } else if (element._filter) {
     element.renderer.releaseDefsElements(element._filter);
     element._filter = null;
@@ -557,8 +558,12 @@ function prepareConstSegment(constSeg: PathSegment, type: string): void {
     case 'bezier':
     case 'bezierarea':
       constSeg[0] = 'C';
-      constSeg[1] = constSeg[3] = constSeg[5] = x;
-      constSeg[2] = constSeg[4] = constSeg[6] = y;
+      constSeg[1] = x;
+      constSeg[3] = x;
+      constSeg[5] = x;
+      constSeg[2] = y;
+      constSeg[4] = y;
+      constSeg[6] = y;
       break;
     default:
       break;
@@ -914,7 +919,8 @@ function prepareLines(
     for (i = 0, ii = texts.length; i < ii; i += 1) {
       text = texts[i];
       if (!lines[text.line]) {
-        text.startBox = startBox = 0;
+        text.startBox = 0;
+        startBox = 0;
         lines.push({ commonLength: text.value.length, parts: [text] });
       } else {
         text.startBox = startBox;
@@ -927,7 +933,8 @@ function prepareLines(
     }
   } else {
     text = { value: element.textContent, tspan: element };
-    text.startBox = startBox = 0;
+    text.startBox = 0;
+    startBox = 0;
     endBox = startBox + getTextWidth(text);
     text.endIndex = getIndexForEllipsis(text, maxWidth, startBox, endBox);
     lines = [{ commonLength: element.textContent.length, parts: [text] }];
@@ -1135,7 +1142,8 @@ function applyOverflowRules(
         return [lines, startBox, endBox, stop];
       }
       if (!line || text.line !== lineNumber) {
-        text.startBox = startBox = 0;
+        text.startBox = 0;
+        startBox = 0;
         lines.push({ commonLength: text.value.length, parts: [text] });
       } else {
         text.startBox = startBox;
@@ -1151,7 +1159,8 @@ function applyOverflowRules(
 
         line.commonLength += text.value.length;
       }
-      text.endBox = endBox = startBox + getTextWidth(text);
+      endBox = startBox + getTextWidth(text);
+      text.endBox = endBox;
 
       startBox = endBox;
 
@@ -1173,7 +1182,8 @@ function applyOverflowRules(
 
 function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
   const newText = text.value.substr(0, index) + insertString;
-  text.value = text.tspan.textContent = newText;
+  text.value = newText;
+  text.tspan.textContent = newText;
   text.stroke && (text.stroke.textContent = newText);
   if (insertString === ELLIPSIS) {
     text.hasEllipsis = true;
@@ -1842,17 +1852,23 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
     if (isObjectArgument(attrs)) {
       attrs = extend({}, attrs);
       if ('x' in attrs || 'y' in attrs || 'innerRadius' in attrs || 'outerRadius' in attrs || 'startAngle' in attrs || 'endAngle' in attrs) {
-        settings.x = x = 'x' in attrs ? attrs.x : settings.x;
+        x = 'x' in attrs ? attrs.x : settings.x;
+        settings.x = x;
         delete attrs.x;
-        settings.y = y = 'y' in attrs ? attrs.y : settings.y;
+        y = 'y' in attrs ? attrs.y : settings.y;
+        settings.y = y;
         delete attrs.y;
-        settings.innerRadius = innerRadius = 'innerRadius' in attrs ? attrs.innerRadius : settings.innerRadius;
+        innerRadius = 'innerRadius' in attrs ? attrs.innerRadius : settings.innerRadius;
+        settings.innerRadius = innerRadius;
         delete attrs.innerRadius;
-        settings.outerRadius = outerRadius = 'outerRadius' in attrs ? attrs.outerRadius : settings.outerRadius;
+        outerRadius = 'outerRadius' in attrs ? attrs.outerRadius : settings.outerRadius;
+        settings.outerRadius = outerRadius;
         delete attrs.outerRadius;
-        settings.startAngle = startAngle = 'startAngle' in attrs ? attrs.startAngle : settings.startAngle;
+        startAngle = 'startAngle' in attrs ? attrs.startAngle : settings.startAngle;
+        settings.startAngle = startAngle;
         delete attrs.startAngle;
-        settings.endAngle = endAngle = 'endAngle' in attrs ? attrs.endAngle : settings.endAngle;
+        endAngle = 'endAngle' in attrs ? attrs.endAngle : settings.endAngle;
+        settings.endAngle = endAngle;
         delete attrs.endAngle;
         attrs.d = buildArcPath.apply(
           null,
@@ -1924,17 +1940,36 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
         || attrs.width !== undefined
         || attrs.height !== undefined
         || attrs[KEY_STROKE_WIDTH] !== undefined) {
-        attrs.x !== undefined ? x = this._originalX = attrs.x : x = this._originalX || 0;
-        attrs.y !== undefined ? y = this._originalY = attrs.y : y = this._originalY || 0;
-        attrs.width !== undefined
-          ? (width = this._originalWidth = attrs.width)
-          : (width = this._originalWidth || 0);
-        attrs.height !== undefined
-          ? (height = this._originalHeight = attrs.height)
-          : (height = this._originalHeight || 0);
-        attrs[KEY_STROKE_WIDTH] !== undefined
-          ? (sw = this._originalSW = attrs[KEY_STROKE_WIDTH])
-          : (sw = this._originalSW);
+        if (attrs.x !== undefined) {
+          x = attrs.x;
+          this._originalX = x;
+        } else {
+          x = this._originalX || 0;
+        }
+        if (attrs.y !== undefined) {
+          y = attrs.y;
+          this._originalY = y;
+        } else {
+          y = this._originalY || 0;
+        }
+        if (attrs.width !== undefined) {
+          width = attrs.width;
+          this._originalWidth = width;
+        } else {
+          width = this._originalWidth || 0;
+        }
+        if (attrs.height !== undefined) {
+          height = attrs.height;
+          this._originalHeight = height;
+        } else {
+          height = this._originalHeight || 0;
+        }
+        if (attrs[KEY_STROKE_WIDTH] !== undefined) {
+          sw = attrs[KEY_STROKE_WIDTH];
+          this._originalSW = sw;
+        } else {
+          sw = this._originalSW;
+        }
 
         maxSW = ~~((width < height ? width : height) / 2);
         newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
@@ -2169,7 +2204,8 @@ function updateIndexes(items: LinkedItem[], k: number): void {
 
 function linkItem(target: LinkedItem, container: SvgElementInstance): void {
   const items = container._links;
-  const key = target._link.after = target._link.after || container._linkAfter;
+  const key = target._link.after || container._linkAfter;
+  target._link.after = key;
   let i;
   let item;
   if (key) {
@@ -2656,10 +2692,11 @@ export let Renderer = class Renderer {
   }
 
   initDefsElements(): void {
-    const storage = (this._defsElementsStorage = this._defsElementsStorage || {
+    const storage = this._defsElementsStorage || {
       byHash: new Map(),
       baseId: getNextDefsSvgId(),
-    });
+    };
+    this._defsElementsStorage = storage;
 
     storage.byHash.forEach((item) => {
       item.pattern.dispose();

@@ -6,7 +6,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -219,7 +218,14 @@ export let ControlBar = class ControlBar {
     this._offTracker();
     // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
     // callbacks
-    this._params = this._root = this._offProjection = this._offTracker = this._callbacks = null;
+    this._params = null;
+    this._root = null;
+    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    this._offProjection = null;
+    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    this._offTracker = null;
+    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    this._callbacks = null;
   }
 
   _subscribeToProjection(projection: ControlBarProjection): void {
@@ -291,10 +297,14 @@ export let ControlBar = class ControlBar {
 
   _createElements(renderer: ThemeValue, container: ThemeValue, dataKey: string): void {
     this._root = renderer.g().attr({ class: 'dxm-control-bar' }).linkOn(container, 'control-bar');
-    const panControl = this._panControl = createVisibilityGroup(renderer, this._root, 'dxm-pan-control');
-    const zoomBar = this._zoomBar = createVisibilityGroup(renderer, this._root, 'dxm-zoom-bar');
-    const trackersPan = this._trackersPan = createTracker(renderer, this._root);
-    const trackersZoom = this._trackersZoom = createTracker(renderer, this._root);
+    const panControl = createVisibilityGroup(renderer, this._root, 'dxm-pan-control');
+    this._panControl = panControl;
+    const zoomBar = createVisibilityGroup(renderer, this._root, 'dxm-zoom-bar');
+    this._zoomBar = zoomBar;
+    const trackersPan = createTracker(renderer, this._root);
+    this._trackersPan = trackersPan;
+    const trackersZoom = createTracker(renderer, this._root);
+    this._trackersZoom = trackersZoom;
 
     this._createTrackersPan(renderer, dataKey, trackersPan);
     this._createTrackersZoom(renderer, dataKey, trackersZoom);
@@ -578,7 +588,9 @@ class MoveCommand {
       clearTimeout(timeout);
       owner._callbacks.endMove();
       // @ts-expect-error stopping releases the method and the owner
-      this._stop = owner = null;
+      this._stop = null;
+      // @ts-expect-error stopping releases the method and the owner
+      owner = null;
       return this;
     };
     owner._callbacks.beginMove();
@@ -618,7 +630,9 @@ class ZoomCommand {
     this._stop = function (this: ZoomCommand): ZoomCommand {
       clearTimeout(timeout);
       // @ts-expect-error stopping releases the method and the owner
-      this._stop = owner = null;
+      this._stop = null;
+      // @ts-expect-error stopping releases the method and the owner
+      owner = null;
       return this;
     };
     callback();
@@ -669,9 +683,12 @@ ZoomDragCommand.flags = FLAG_ZOOMING;
 let COMMAND_TO_TYPE_MAP: Record<string, CommandType> = {};
 
 COMMAND_TO_TYPE_MAP[COMMAND_RESET] = ResetCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_DOWN] = COMMAND_TO_TYPE_MAP[COMMAND_MOVE_LEFT] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_UP] = COMMAND_TO_TYPE_MAP[COMMAND_MOVE_RIGHT] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_IN] = COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_OUT] = ZoomCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_DOWN] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_LEFT] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_UP] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_RIGHT] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_IN] = ZoomCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_OUT] = ZoomCommand;
 COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_DRAG] = ZoomDragCommand;
 
 /// #DEBUG

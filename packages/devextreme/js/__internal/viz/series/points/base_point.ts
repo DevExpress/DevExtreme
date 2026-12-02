@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -810,7 +809,9 @@ export let Point = class Point {
 
   updateData(dataItem: PointData): void {
     const argumentWasChanged = this.argument !== dataItem.argument;
-    this.argument = this.initialArgument = this.originalArgument = dataItem.argument;
+    this.originalArgument = dataItem.argument;
+    this.argument = this.originalArgument;
+    this.initialArgument = this.originalArgument;
     this.tag = dataItem.tag;
     this.index = dataItem.index;
 
@@ -1128,7 +1129,13 @@ export let Point = class Point {
     this.deleteLabel();
     this._errorBar && this._errorBar.dispose();
     // @ts-expect-error dispose() drops the references
-    this._options = this._styles = this.series = this._errorBar = null;
+    this._options = null;
+    // @ts-expect-error dispose() drops the references
+    this._styles = null;
+    // @ts-expect-error dispose() drops the references
+    this.series = null;
+    // @ts-expect-error dispose() drops the references
+    this._errorBar = null;
   }
 
   getTooltipFormatObject(

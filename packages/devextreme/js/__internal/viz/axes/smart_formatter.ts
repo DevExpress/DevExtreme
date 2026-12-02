@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -233,9 +232,9 @@ function getFormatWithModifier(
   tickInterval: number,
 ): { precision: number; type: string } {
   const tickIntervalIndex = floor(log10(tickInterval));
-  let tickIndex;
   let precision = 0;
-  let actualIndex = tickIndex = floor(log10(abs(tick)));
+  const tickIndex = floor(log10(abs(tick)));
+  let actualIndex = tickIndex;
 
   if (tickIndex - tickIntervalIndex >= 2) {
     actualIndex = tickIntervalIndex;

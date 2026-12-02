@@ -3,7 +3,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
@@ -256,7 +255,8 @@ let LayoutManager = class LayoutManager {
     let minR;
 
     if (_isNumber(piePercentage)) {
-      availableRadius = minR = (piePercentage * _min(canvas.height, canvas.width)) / 2;
+      availableRadius = (piePercentage * _min(canvas.height, canvas.width)) / 2;
+      minR = availableRadius;
     } else {
       availableRadius = _min(paneSpaceWidth, paneSpaceHeight) / 2;
       minR = this._options.minPiePercentage * availableRadius;

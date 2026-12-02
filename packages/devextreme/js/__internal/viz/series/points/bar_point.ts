@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -334,7 +333,8 @@ export default _extend({}, symbolPoint, {
     let val = valTranslator.translate(that.value, 1);
     let minVal = valTranslator.translate(that.minValue, -1);
 
-    that[argAxis] = arg = arg === null ? arg : arg + (that[`${argAxis}Correction`] || 0);
+    arg = arg === null ? arg : arg + (that[`${argAxis}Correction`] || 0);
+    that[argAxis] = arg;
     that[`v${valAxis}`] = val;
     that[`v${argAxis}`] = arg + that[argIntervalName] / 2;
 

@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -401,10 +400,11 @@ export const processSeriesTemplate = function (
     if (nameField in data) {
       series = generatedSeries[data[nameField]];
       if (!series) {
-        series = generatedSeries[data[nameField]] = {
+        series = {
           name: data[nameField],
           nameFieldValue: data[nameField],
         };
+        generatedSeries[data[nameField]] = series;
         seriesOrder.push(series.name);
       }
     }

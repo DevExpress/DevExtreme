@@ -4,7 +4,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -479,7 +478,8 @@ const polarChartPlugin = {
         }
       }
       if (annotation.series && !isDefined(pointCoords)) {
-        coords.x = coords.y = undefined;
+        coords.x = undefined;
+        coords.y = undefined;
       }
 
       return coords;
@@ -674,7 +674,8 @@ const corePlugin = {
     },
     _setAnnotationTooltipOptions(this: AnnotationsHost): void {
       const tooltipOptions = extend({}, this._getOption('tooltip'));
-      tooltipOptions.contentTemplate = tooltipOptions.customizeTooltip = undefined;
+      tooltipOptions.contentTemplate = undefined;
+      tooltipOptions.customizeTooltip = undefined;
       this._annotations.tooltip.update(tooltipOptions);
     },
     _getAnnotationCoords(): AnnotationCoords { return {}; },

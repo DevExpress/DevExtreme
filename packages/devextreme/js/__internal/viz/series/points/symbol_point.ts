@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -219,22 +218,26 @@ export default {
     const that = this;
     const axis = that.series.getValueAxis();
     if (that.hasValue()) {
-      that.value = that.properValue = axis.validateUnit(
+      that.properValue = axis.validateUnit(
         that.initialValue.valueOf() + correction.valueOf(),
       );
+      that.value = that.properValue;
       that.minValue = axis.validateUnit(correction);
     }
   },
 
   resetCorrection(this: PointInstance): void {
-    this.value = this.properValue = this.initialValue;
+    this.properValue = this.initialValue;
+    this.value = this.properValue;
     this.minValue = CANVAS_POSITION_DEFAULT;
   },
 
   resetValue(this: PointInstance): void {
     const that = this;
     if (that.hasValue()) {
-      that.value = that.properValue = that.initialValue = 0;
+      that.value = 0;
+      that.properValue = 0;
+      that.initialValue = 0;
       that.minValue = 0;
 
       that._label.setDataField('value', that.value);
@@ -656,7 +659,8 @@ export default {
         that.rightHole /= absTotal - rightHoleTotal;
         that.minRightHole = Number(that.minRightHole) / (absTotal - rightHoleTotal);
       }
-      that.value = that.properValue = valuePercent;
+      that.value = valuePercent;
+      that.properValue = valuePercent;
       that.minValue = !minValuePercent ? that.minValue : minValuePercent;
     }
   },
@@ -696,13 +700,17 @@ export default {
     const argTranslator = that._getArgTranslator();
 
     if (that._options.rotated) {
-      that.vx = that.x = valTranslator.translate(that.value, undefined, true);
-      that.vy = that.y = argTranslator.translate(that.argument, undefined, true);
+      that.x = valTranslator.translate(that.value, undefined, true);
+      that.vx = that.x;
+      that.y = argTranslator.translate(that.argument, undefined, true);
+      that.vy = that.y;
       that.minX = valTranslator.translate(that.minValue, undefined, true);
       that.defaultX = valTranslator.translate(CANVAS_POSITION_DEFAULT);
     } else {
-      that.vy = that.y = valTranslator.translate(that.value, undefined, true);
-      that.vx = that.x = argTranslator.translate(that.argument, undefined, true);
+      that.y = valTranslator.translate(that.value, undefined, true);
+      that.vy = that.y;
+      that.x = argTranslator.translate(that.argument, undefined, true);
+      that.vx = that.x;
       that.minY = valTranslator.translate(that.minValue, undefined, true);
       that.defaultY = valTranslator.translate(CANVAS_POSITION_DEFAULT);
     }
@@ -712,10 +720,15 @@ export default {
 
   _updateData(this: PointInstance | PiePoint, data: PointData): void {
     const that = this;
-    that.value = that.properValue = that.initialValue = that.originalValue = data.value;
-    that.minValue = that.initialMinValue = that.originalMinValue = _isDefined(data.minValue)
+    that.originalValue = data.value;
+    that.value = that.originalValue;
+    that.properValue = that.originalValue;
+    that.initialValue = that.originalValue;
+    that.originalMinValue = _isDefined(data.minValue)
       ? data.minValue
       : CANVAS_POSITION_DEFAULT;
+    that.minValue = that.originalMinValue;
+    that.initialMinValue = that.originalMinValue;
   },
 
   _getImageSettings(image: PointImage): SvgAttributes {

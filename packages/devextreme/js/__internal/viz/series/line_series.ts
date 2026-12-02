@@ -5,7 +5,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -438,11 +437,13 @@ const splineSeries = extend({}, lineSeries, {
 
         if (curIsExtremum) {
           if (!rotated) {
-            rightControlY = leftControlY = yCur;
+            rightControlY = yCur;
+            leftControlY = yCur;
             rightControlX = (xCur + nextPoint.x) / 2;
             leftControlX = (xCur + prevPoint.x) / 2;
           } else {
-            rightControlX = leftControlX = xCur;
+            rightControlX = xCur;
+            leftControlX = xCur;
             rightControlY = (yCur + nextPoint.y) / 2;
             leftControlY = (yCur + prevPoint.y) / 2;
           }

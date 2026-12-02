@@ -1,6 +1,5 @@
 /* eslint-disable func-names */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -111,7 +110,8 @@ function createTick(
       value,
 
       updateValue(this: Tick, newValue: ThemeValue): void {
-        this.value = value = newValue;
+        this.value = newValue;
+        value = newValue;
       },
 
       initCoords(this: Tick): void {
@@ -404,7 +404,9 @@ function createTick(
         const contentContainer = this.getContentContainer();
         contentContainer && contentContainer.remove();
         this._templateDef && this._templateDef.reject();
-        this._templateDef = this.templateContainer = this.label = null;
+        this._templateDef = null;
+        this.templateContainer = null;
+        this.label = null;
       },
     } as Tick;
 
