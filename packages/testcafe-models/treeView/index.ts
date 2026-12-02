@@ -1,7 +1,6 @@
 import type { WidgetName } from '../types';
 import Widget from '../internal/widget';
 import CheckBox from '../checkBox';
-import TextBox from '../textBox';
 import Scrollable from '../scrollView/scrollable';
 import TreeViewNode from './treeViewNode';
 
@@ -11,7 +10,6 @@ const CLASS = {
   checkbox: 'dx-checkbox',
   scrollable: 'dx-scrollable',
   selectAllItem: 'dx-treeview-select-all-item',
-  searchBar: 'dx-treeview-search',
 };
 
 export default class TreeView extends Widget {
@@ -32,10 +30,6 @@ export default class TreeView extends Widget {
 
   getSelectAllCheckBox(): CheckBox {
     return new CheckBox(this.element.find(`.${CLASS.selectAllItem}`));
-  }
-
-  getSearchTextBox(): TextBox {
-    return new TextBox(this.element.find(`.${CLASS.searchBar}`));
   }
 
   getCheckBoxByNodeIndex(index = 0): CheckBox {
