@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/method-signature-style */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-depth */
 
@@ -15,7 +14,7 @@ import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { getHeight, getWidth } from '@ts/core/utils/size';
 import {
-  isDefined, isNumeric, isObject as _isObject, type,
+  isDefined, isNumeric, isObject as _isObject, type as getType,
 } from '@ts/core/utils/type';
 import { getWindow, hasWindow } from '@ts/core/utils/window';
 import type { ActionConfig } from '@ts/core/widget/component';
@@ -30,7 +29,7 @@ import {
 } from '@ts/viz/core/base_widget.utils';
 import warnings from '@ts/viz/core/errors_warnings';
 import type { ChangeSettings, Plugin } from '@ts/viz/core/helpers';
-import { changes, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
+import { changes as createChanges, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
 import _Layout from '@ts/viz/core/layout';
 import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
@@ -191,7 +190,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _canvas!: Canvas;
 
-  _changes!: ReturnType<typeof changes>;
+  _changes!: ReturnType<typeof createChanges>;
 
   _changesApplying?: boolean;
 
@@ -239,7 +238,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     this._changesLocker = 0;
     this._optionChangedLocker = 0;
     this._asyncFirstDrawing = true;
-    this._changes = changes();
+    this._changes = createChanges();
     this._suspendChanges();
     this._themeManager = this._createThemeManager();
     this._themeManager.setCallback(() => {
@@ -563,11 +562,11 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     const margin = this.option('margin') || {};
     const defaultCanvas = this._getDefaultSize() || {};
     const getSizeOfSide = (
-      size: Partial<Size>,
+      sizeOption: Partial<Size>,
       side: keyof Size,
       getter: (element: BaseWidget['_$element']) => number | undefined,
     ): number => {
-      if (sizeIsValid(size[side]) || !hasWindow()) {
+      if (sizeIsValid(sizeOption[side]) || !hasWindow()) {
         return 0;
       }
       const elementSize = getter(this._$element) as number;
@@ -743,9 +742,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
           }
         });
         if (sections.length === 1) {
-          if (type(value) === 'object') {
+          if (getType(value) === 'object') {
             this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
-          } else if (type(value) === 'array') {
+          } else if (getType(value) === 'array') {
             if (value.length > 0
               && value.every((item: object) => this._checkOptionsForPartialUpdate(item, options))
             ) {
@@ -758,7 +757,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
       }
     }
 
-    return partialChangeOptionsName.filter((value, index, self) => self.indexOf(value) === index);
+    return partialChangeOptionsName.filter(
+      (optionName, index, self) => self.indexOf(optionName) === index,
+    );
   }
 
   _checkOptionsForPartialUpdate(optionObject: object, options: string[]): boolean {

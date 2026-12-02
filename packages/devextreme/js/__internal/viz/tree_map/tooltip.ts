@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import '@ts/viz/tree_map/api';
 
@@ -13,11 +12,11 @@ import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 
 const proto = TreeMapBase.prototype;
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
   // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.showTooltip = function (this: Pick<Node, '_id'>, coords): void {
+  proxyProto.showTooltip = function (this: Pick<Node, '_id'>, coords): void {
     that._showTooltip(this._id, coords);
   };
 });

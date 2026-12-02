@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
@@ -36,14 +35,14 @@ expand(proto, '_onNodesCreated', function (this: TreeMapBase) {
   this._selectionList.length = 0;
 });
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
   // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.select = function (this: Pick<Node, '_id'>, state): void {
+  proxyProto.select = function (this: Pick<Node, '_id'>, state): void {
     that._selectNode(this._id, !!state);
   };
-  proto.isSelected = function (this: Pick<Node, '_id'>): boolean {
+  proxyProto.isSelected = function (this: Pick<Node, '_id'>): boolean {
     return that._selectionList.includes(this._id);
   };
   that._selectionList = [];

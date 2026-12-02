@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval, TimeIntervalConfig } from '@js/common/charts';
@@ -298,15 +297,15 @@ const logAbsValue = (base: number) => (
 const correctValueByInterval = (
   post: Converter<number, number>,
   round: (x: number) => number,
-  getValue: Converter<number, number>,
+  valueGetter: Converter<number, number>,
 ) => (value: number, interval: number): number => adjust(
-  post(round(adjust(getValue(value) / interval)) * interval),
+  post(round(adjust(valueGetter(value) / interval)) * interval),
 );
 
 function correctMinValueByEndOnTick<TValue extends TickValue, TInterval>(
   floorFunc: Rounding<TValue, TInterval>,
   ceilFunc: Rounding<TValue, TInterval>,
-  resolveEndOnTick: EndOnTickResolver<TValue, TInterval>,
+  endOnTickResolver: EndOnTickResolver<TValue, TInterval>,
   endOnTick?: boolean,
 ): MinValueCorrector<TValue, TInterval> {
   if (isDefined(endOnTick)) {
@@ -318,7 +317,7 @@ function correctMinValueByEndOnTick<TValue extends TickValue, TInterval>(
     if (
       Number(value) - Number(floorTickValue) === 0
       || !isDefined(businessViewInfo)
-      || resolveEndOnTick(value, floorTickValue, interval, businessViewInfo)
+      || endOnTickResolver(value, floorTickValue, interval, businessViewInfo)
       || forceEndOnTick
     ) {
       return floorTickValue;
@@ -390,13 +389,13 @@ function getBusinessDeltaLog(
   allowNegatives?: boolean,
   linearThreshold?: number,
 ): BusinessDeltaGetter<number> {
-  const getLog = getLogValue(base, allowNegatives, linearThreshold);
+  const getValueLog = getLogValue(base, allowNegatives, linearThreshold);
   return function (data, breaks): number {
     let spacing = 0;
     if (breaks) {
-      spacing = breaks.reduce((prev, item) => prev + mathAbs(getLog(item.to / item.from)), 0);
+      spacing = breaks.reduce((prev, item) => prev + mathAbs(getValueLog(item.to / item.from)), 0);
     }
-    return mathCeil(mathAbs(getLog(data.max) - getLog(data.min)) - spacing);
+    return mathCeil(mathAbs(getValueLog(data.max) - getValueLog(data.min)) - spacing);
   };
 }
 
@@ -515,11 +514,11 @@ function getCalculateTickIntervalLog(
     let adjustedMinInterval = minTickInterval;
     const interval = getIntervalByFactor(businessDelta, screenDelta, axisDivisionFactor);
     let result = 0;
-    const adjustInterval = getAdjustIntervalLog(skipCalculationLimits);
+    const adjustLogInterval = getAdjustIntervalLog(skipCalculationLimits);
 
     if (!forceTickInterval || !resultInterval) {
       if (interval > 0) {
-        result = adjustInterval(interval, multipliers);
+        result = adjustLogInterval(interval, multipliers);
       }
 
       if (!resultInterval || (!forceTickInterval && resultInterval < result)) {
@@ -528,7 +527,7 @@ function getCalculateTickIntervalLog(
     }
 
     if (!forceTickInterval && adjustedMinInterval) {
-      adjustedMinInterval = adjustInterval(adjustedMinInterval, multipliers);
+      adjustedMinInterval = adjustLogInterval(adjustedMinInterval, multipliers);
       if (adjustedMinInterval > resultInterval) {
         resultInterval = adjustedMinInterval;
       }
@@ -668,12 +667,12 @@ function calculateMinorTickIntervalDateTime(
 }
 
 function getTickIntervalByCustomTicks<TValue extends TickValue, TInterval>(
-  getValue: Converter<TValue | number, TickValue>,
+  valueGetter: Converter<TValue | number, TickValue>,
   postProcess: Converter<number>,
 ): CustomTicksIntervalGetter<TValue, TInterval> {
   return (ticks): ThemeValue => (ticks
     ? postProcess(
-      mathAbs(adjust(Number(getValue(ticks[1])) - Number(getValue(ticks[0])))),
+      mathAbs(adjust(Number(valueGetter(ticks[1])) - Number(valueGetter(ticks[0])))),
     ) || undefined
     : undefined);
 }
@@ -698,7 +697,7 @@ function addIntervalDate(value: Date, interval: DateTickInterval, isNegative?: b
 }
 
 function addIntervalWithBreaks<TValue extends TickValue, TInterval>(
-  addInterval: IntervalAdder<TValue, TInterval>,
+  intervalAdder: IntervalAdder<TValue, TInterval>,
   breaks: TickBreak[],
   correctValue: Rounding<TValue, TInterval>,
 ): IntervalAdder<TValue, TInterval> {
@@ -708,31 +707,31 @@ function addIntervalWithBreaks<TValue extends TickValue, TInterval>(
     let nextValue = value;
     let breakSize;
 
-    nextValue = addInterval(nextValue, interval, isNegative);
+    nextValue = intervalAdder(nextValue, interval, isNegative);
 
     if (!breaksWithoutGaps.every((item) => {
       if (
-        nextValue >= addInterval(item.from, interval)
-        && addInterval(nextValue, interval) < item.to
+        nextValue >= intervalAdder(item.from, interval)
+        && intervalAdder(nextValue, interval) < item.to
       ) {
         breakSize = item.to - item.from
-          - 2 * (Number(addInterval(item.from, interval)) - item.from);
+          - 2 * (Number(intervalAdder(item.from, interval)) - item.from);
       }
       return !breakSize;
     })) {
-      nextValue = correctValue(addInterval(nextValue, breakSize), interval);
+      nextValue = correctValue(intervalAdder(nextValue, breakSize), interval);
     }
     return nextValue;
   };
 }
 
 function calculateTicks<TValue extends TickValue, TInterval>(
-  addInterval: IntervalAdder<TValue, TInterval>,
+  intervalAdder: IntervalAdder<TValue, TInterval>,
   correctMinValue: MinValueCorrector<TValue, TInterval>,
-  adjustInterval: IntervalAdjuster<TInterval>,
-  resolveEndOnTick: EndOnTickResolver<TValue, TInterval>,
+  intervalAdjuster: IntervalAdjuster<TInterval>,
+  endOnTickResolver: EndOnTickResolver<TValue, TInterval>,
 ): TicksCalculator<TValue, TInterval> {
-  let addTickInterval = addInterval;
+  let addTickInterval = intervalAdder;
   return function (
     data,
     tickInterval,
@@ -762,7 +761,7 @@ function calculateTicks<TValue extends TickValue, TInterval>(
     }
 
     if (cur > max) {
-      cur = correctMinValue(min, adjustInterval(businessDelta / 2), businessViewInfo);
+      cur = correctMinValue(min, intervalAdjuster(businessDelta / 2), businessViewInfo);
       if (cur > max) {
         shouldEndOnTick = true;
         cur = correctMinValue(min, tickInterval, businessViewInfo, shouldEndOnTick);
@@ -779,7 +778,10 @@ function calculateTicks<TValue extends TickValue, TInterval>(
     if (
       shouldEndOnTick
       || Number(cur) - Number(max) === 0
-      || (!isDefined(shouldEndOnTick) && resolveEndOnTick(max, cur, tickInterval, businessViewInfo))
+      || (
+        !isDefined(shouldEndOnTick)
+        && endOnTickResolver(max, cur, tickInterval, businessViewInfo)
+      )
     ) {
       ticks.push(cur);
     }
@@ -789,12 +791,12 @@ function calculateTicks<TValue extends TickValue, TInterval>(
 
 function calculateMinorTicks<TValue extends TickValue, TInterval>(
   updateTickInterval: MinorTickIntervalUpdater<TValue, TInterval>,
-  addInterval: IntervalAdder<TValue, TInterval>,
+  intervalAdder: IntervalAdder<TValue, TInterval>,
   correctMinValue: MinorValueCorrector<TValue, TInterval>,
   correctTickValue: Rounding<TValue, TInterval>,
   ceil: MinorValueCorrector<TValue, TInterval>,
 ): MinorTicksCalculator<TValue, TInterval> {
-  let addTickInterval = addInterval;
+  let addTickInterval = intervalAdder;
   return function (
     min,
     max,
@@ -842,13 +844,13 @@ function calculateMinorTicks<TValue extends TickValue, TInterval>(
       }
 
       currentMinorInterval = updateTickInterval(currentMinorInterval, tick, r.prevTick, factor);
-      let cur = correctTickValue(r.prevTick, currentMinorInterval);
-      while (cur < tick && (!tickBalance || tickBalance > 0)) {
-        if (cur !== r.prevTick) {
-          r.minors.push(cur);
+      let middleTick = correctTickValue(r.prevTick, currentMinorInterval);
+      while (middleTick < tick && (!tickBalance || tickBalance > 0)) {
+        if (middleTick !== r.prevTick) {
+          r.minors.push(middleTick);
         }
         tickBalance -= 1;
-        cur = addTickInterval(cur, currentMinorInterval);
+        middleTick = addTickInterval(middleTick, currentMinorInterval);
       }
 
       r.prevTick = tick;
@@ -878,9 +880,9 @@ function calculateMinorTicks<TValue extends TickValue, TInterval>(
 
 function filterTicks<TValue>(ticks: TValue[], breaks: TickBreak[]): TValue[] {
   if (breaks.length) {
-    const result = breaks.reduce((result: [TValue[], number], b): [TValue[], number] => {
+    const result = breaks.reduce((acc: [TValue[], number], b): [TValue[], number] => {
       const tmpTicks: TValue[] = [];
-      let i = result[1];
+      let i = acc[1];
       for (; i < ticks.length; i += 1) {
         const tickValue = ticks[i];
 
@@ -891,7 +893,7 @@ function filterTicks<TValue>(ticks: TValue[], breaks: TickBreak[]): TValue[] {
           break;
         }
       }
-      return [result[0].concat(tmpTicks), i];
+      return [acc[0].concat(tmpTicks), i];
     }, [[], 0]);
 
     return result[0].concat(ticks.slice(result[1]));
@@ -900,7 +902,7 @@ function filterTicks<TValue>(ticks: TValue[], breaks: TickBreak[]): TValue[] {
 }
 
 function correctTickValueOnGapSize<TValue, TInterval>(
-  addInterval: IntervalAdder<TValue, TInterval>,
+  intervalAdder: IntervalAdder<TValue, TInterval>,
   breaks: TickBreak[],
 ): Converter<TValue, TValue> {
   return function (value): TValue {
@@ -913,7 +915,7 @@ function correctTickValueOnGapSize<TValue, TInterval>(
       }
       return !gapSize;
     })) {
-      nextValue = addInterval(nextValue, gapSize);
+      nextValue = intervalAdder(nextValue, gapSize);
     }
 
     return nextValue;
@@ -922,14 +924,14 @@ function correctTickValueOnGapSize<TValue, TInterval>(
 
 function generator<TValue extends TickValue, TInterval>(
   options: TickGeneratorOptions,
-  getBusinessDelta: BusinessDeltaGetter<TValue>,
-  calculateTickInterval: TickIntervalCalculator<TInterval>,
-  calculateMinorTickInterval: MinorTickIntervalCalculator<TInterval>,
+  businessDeltaGetter: BusinessDeltaGetter<TValue>,
+  tickIntervalCalculator: TickIntervalCalculator<TInterval>,
+  minorTickIntervalCalculator: MinorTickIntervalCalculator<TInterval>,
   getMajorTickIntervalByCustomTicks: CustomTicksIntervalGetter<TValue, TInterval>,
   getMinorTickIntervalByCustomTicks: CustomTicksIntervalGetter<TValue, TInterval>,
   convertTickInterval: Converter<TInterval, number>,
-  calculateTicks: TicksCalculator<TValue, TInterval>,
-  calculateMinorTicks: MinorTicksCalculator<TValue, TInterval>,
+  ticksCalculator: TicksCalculator<TValue, TInterval>,
+  minorTicksCalculator: MinorTicksCalculator<TValue, TInterval>,
   processScaleBreaks: ScaleBreaksProcessor<TValue, TInterval>,
 ): TicksGeneratorFunction<TValue, TInterval> {
   type Ticks = GeneratedTicks<TValue, TInterval>;
@@ -979,7 +981,7 @@ function generator<TValue extends TickValue, TInterval>(
     majorTickInterval = options.skipCalculationLimits
       ? majorTickInterval
       : correctUserTickInterval(majorTickInterval, businessDelta, screenDelta);
-    majorTickInterval = calculateTickInterval(
+    majorTickInterval = tickIntervalCalculator(
       businessDelta,
       screenDelta,
       majorTickInterval,
@@ -994,7 +996,7 @@ function generator<TValue extends TickValue, TInterval>(
     );
 
     if (!options.skipTickGeneration) {
-      majorTicks = calculateTicks(
+      majorTicks = ticksCalculator(
         data,
         majorTickInterval,
         options.endOnTick,
@@ -1054,7 +1056,7 @@ function generator<TValue extends TickValue, TInterval>(
       minorScreenDelta,
     );
 
-    minorInterval = calculateMinorTickInterval(
+    minorInterval = minorTickIntervalCalculator(
       minorBusinessDelta,
       minorScreenDelta,
       minorInterval,
@@ -1062,7 +1064,7 @@ function generator<TValue extends TickValue, TInterval>(
     );
     ticks.minorTicks = filterTicks(
       ticks.minorTicks.concat(
-        calculateMinorTicks(
+        minorTicksCalculator(
           data.min,
           data.max,
           ticks.ticks,
@@ -1091,7 +1093,7 @@ function generator<TValue extends TickValue, TInterval>(
   ): TicksResult<TValue, TInterval> {
     const customTicksOptions = customTicks || {};
 
-    const businessDelta = getBusinessDelta(data, breaks);
+    const businessDelta = businessDeltaGetter(data, breaks);
     let result = processCustomTicks(customTicksOptions);
 
     if (!isNaN(businessDelta)) {
@@ -1130,16 +1132,16 @@ function getBaseTick(
   breakValue: ThemeValue,
   [tick, insideTick]: ThemeValue[],
   interval: number,
-  getValue: Converter,
+  valueGetter: Converter,
 ): ThemeValue {
   let baseTick = tick;
   if (
     !isDefined(baseTick)
-    || mathAbs(getValue(breakValue) - getValue(baseTick)) / interval > 0.25
+    || mathAbs(valueGetter(breakValue) - valueGetter(baseTick)) / interval > 0.25
   ) {
     if (
       isDefined(insideTick)
-      && mathAbs(getValue(insideTick) - getValue(baseTick)) / interval < 2
+      && mathAbs(valueGetter(insideTick) - valueGetter(baseTick)) / interval < 2
     ) {
       baseTick = insideTick;
     } else if (!isDefined(baseTick)) {
@@ -1152,7 +1154,7 @@ function getBaseTick(
 
 function getScaleBreaksProcessor(
   convertTickInterval: Converter,
-  getValue: Converter,
+  valueGetter: Converter,
   addCorrection: (value: ThemeValue, correction: number) => ThemeValue,
 ): ScaleBreaksProcessor {
   return function (breaks, ticks, tickInterval): TickBreak[] {
@@ -1166,7 +1168,7 @@ function getScaleBreaksProcessor(
           b.from,
           ([] as ThemeValue[]).concat(breakTicks[breakTicks.length - 1], ticks[breakTicks.length]),
           interval,
-          getValue,
+          valueGetter,
         ),
         correction,
       );
@@ -1177,12 +1179,12 @@ function getScaleBreaksProcessor(
           b.to,
           ([] as ThemeValue[]).concat(breakTicks[0], ticks[ticks.length - breakTicks.length - 1]),
           interval,
-          getValue,
+          valueGetter,
         ),
         -correction,
       );
 
-      if (getValue(to) - getValue(from) < interval && !b.gapSize) {
+      if (valueGetter(to) - valueGetter(from) < interval && !b.gapSize) {
         return result;
       }
       if (b.gapSize) {
@@ -1231,12 +1233,12 @@ function numericGenerator(options: TickGeneratorOptions): TicksGeneratorFunction
 const correctValueByIntervalLog = (
   post: Converter,
   getRound: (value: number) => (x: number) => number,
-  getValue: Converter,
+  valueGetter: Converter,
 ) => (
   value: number,
   interval: number,
 ): number => sign(value)
-  * adjust(post(getRound(value)(adjust(getValue(value) / interval)) * interval));
+  * adjust(post(getRound(value)(adjust(valueGetter(value) / interval)) * interval));
 
 function logarithmicGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
   const base = options.logBase as number;

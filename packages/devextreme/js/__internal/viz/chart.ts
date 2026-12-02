@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -366,7 +365,7 @@ function shrinkCanvases(
   const getOriginalField = (field: MarginSide): OriginalMarginField => `original${field[0].toUpperCase()}${field.slice(1)}` as OriginalMarginField;
 
   function shrink(
-    canvases: PanesCanvases,
+    paneCanvases: PanesCanvases,
     paneNames: string[],
     sizeField: 'width' | 'height',
     startMargin: MarginSide,
@@ -374,20 +373,20 @@ function shrinkCanvases(
     oppositeMargins: MarginSide[],
   ): void {
     const sortedPaneNames = paneNames.sort(
-      (p1, p2) => canvases[p2][startMargin] - canvases[p1][startMargin],
+      (p1, p2) => paneCanvases[p2][startMargin] - paneCanvases[p1][startMargin],
     );
     sortedPaneNames.forEach((pane) => {
-      const canvas = canvases[pane];
+      const canvas = paneCanvases[pane];
       oppositeMargins.forEach((margin) => {
         canvas[margin] = Number(canvas[getOriginalField(margin)])
         + getMaxMargin(margin, verticalMargins, horizontalMargins, pane);
       });
     });
 
-    const firstPane = canvases[sortedPaneNames[0]];
+    const firstPane = paneCanvases[sortedPaneNames[0]];
     const initialEmptySpace = firstPane[sizeField]
     - Number(firstPane[getOriginalField(endMargin)])
-    - Number(canvases[String(sortedPaneNames.at(-1))][getOriginalField(startMargin)]);
+    - Number(paneCanvases[String(sortedPaneNames.at(-1))][getOriginalField(startMargin)]);
 
     let emptySpace = sortedPaneNames.reduce((space, paneName) => {
       const maxStartMargin = getMaxMargin(
@@ -412,7 +411,7 @@ function shrinkCanvases(
 
     sortedPaneNames.reduce((offset, pane) => {
       let currentOffset = offset;
-      const canvas = canvases[pane];
+      const canvas = paneCanvases[pane];
       const paneSize = sizes[pane];
 
       currentOffset -= getMaxMargin(endMargin, verticalMargins, horizontalMargins, pane);
@@ -1021,12 +1020,12 @@ class Chart extends AdvancedChart {
     this._argumentAxes.forEach((axis) => {
       axis.updateCanvas(this._canvas, true);
     });
-    series.forEach((series) => {
+    series.forEach((singleSeries) => {
       if (
-        series.useAggregation()
-        && (isCanvasChanged || zoomChanged || !series._useAllAggregatedPoints)
+        singleSeries.useAggregation()
+        && (isCanvasChanged || zoomChanged || !singleSeries._useAllAggregatedPoints)
       ) {
-        series.createPoints();
+        singleSeries.createPoints();
       }
     });
     this._processSeriesFamilies();
@@ -1798,7 +1797,7 @@ class Chart extends AdvancedChart {
     };
 
     _each(this._getStackPoints(), (_, stacks) => {
-      _each(stacks, (_, points) => {
+      _each(stacks, (stackName, points) => {
         const isInverted = points[0].series.getValueAxis().getOptions().inverted;
         overlapping.resolveLabelOverlappingInOneDirection(
           points,
@@ -1820,7 +1819,7 @@ class Chart extends AdvancedChart {
       const points = singleSeries.getPoints();
       const stackName = singleSeries.getStackName() || null;
 
-      _each(points, (_, point) => {
+      _each(points, (pointIndex, point) => {
         const { argument } = point;
 
         if (!stackPoints[argument]) {

@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -359,9 +358,9 @@ function generateAutoBreaks(
   let visibleRange = getRange(minVisible, maxVisible);
   const points = series.reduce(
     (result: number[][], s) => {
-      const points = s.getPointsInViewPort();
-      result[0] = result[0].concat(points[0]);
-      result[1] = result[1].concat(points[1]);
+      const seriesPoints = s.getPointsInViewPort();
+      result[0] = result[0].concat(seriesPoints[0]);
+      result[1] = result[1].concat(seriesPoints[1]);
       return result;
     },
     [[], []],
@@ -1412,13 +1411,13 @@ export default {
         stroke: options.color,
         'stroke-width': width,
       };
-      const getPoints = this._isHorizontal
+      const getLinePoints = this._isHorizontal
         ? rotateLine
         : function (p: number[]): number[] { return p; };
       const drawer = getLineDrawer(
         this._renderer,
         group,
-        getPoints,
+        getLinePoints,
         positionFrom,
         breakStart,
         positionTo,

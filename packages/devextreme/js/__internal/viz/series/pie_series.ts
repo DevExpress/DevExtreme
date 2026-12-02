@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -280,7 +279,7 @@ export const pie = _extend({}, barSeries, {
       p.normalInitialValue = p.initialValue / (maxValue !== 0 ? maxValue : 1);
     });
     const total = points.reduce(
-      (total, point) => total + (point.isVisible() ? point.normalInitialValue : 0),
+      (sum, point) => sum + (point.isVisible() ? point.normalInitialValue : 0),
       0,
     );
     if (minSegmentSize) {

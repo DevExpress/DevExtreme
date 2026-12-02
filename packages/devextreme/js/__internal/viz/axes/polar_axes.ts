@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -12,7 +11,7 @@ import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
 import type { AxisCanvas, AxisInstance } from '@ts/viz/axes/base_axis';
 import type { LabeledStrip } from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
-import { tick } from '@ts/viz/axes/tick';
+import { tick as createTick } from '@ts/viz/axes/tick';
 import xyAxes from '@ts/viz/axes/xy_axes';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
@@ -534,8 +533,8 @@ const circularAxes = {
       return;
     }
     const lastVisibleLabelIndex = majorTicks.reduce(
-      (lastVisibleLabelIndex: number | null, tick, index) => (
-        tick.label ? index : lastVisibleLabelIndex
+      (lastIndex: number | null, tick, index) => (
+        tick.label ? index : lastIndex
       ),
       null,
     );
@@ -595,7 +594,7 @@ export const circularSpider = extend({}, circularAxes, {
   getSpiderTicks(this: PolarAxis): ThemeValue[] {
     const ticks = this.getFullTicks();
 
-    this._spiderTicks = ticks.map(tick(
+    this._spiderTicks = ticks.map(createTick(
       this,
       this.renderer,
       {},
@@ -619,21 +618,21 @@ export const circularSpider = extend({}, circularAxes, {
     let firstTick;
     let lastTick;
     let nextTick;
-    let tick;
+    let currentTick;
     const points: number[] = [];
     let i = 0;
     const len = spiderTicks.length;
 
     while (i < len) {
-      tick = spiderTicks[i].coords;
-      if (tick.angle >= fromAngle && tick.angle <= toAngle) {
+      currentTick = spiderTicks[i].coords;
+      if (currentTick.angle >= fromAngle && currentTick.angle <= toAngle) {
         if (!firstTick) {
           firstTick = (spiderTicks[i - 1] || spiderTicks[spiderTicks.length - 1]).coords;
-          points.push((tick.x + firstTick.x) / 2, (tick.y + firstTick.y) / 2);
+          points.push((currentTick.x + firstTick.x) / 2, (currentTick.y + firstTick.y) / 2);
         }
-        points.push(tick.x, tick.y);
+        points.push(currentTick.x, currentTick.y);
         nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
-        lastTick = { x: (tick.x + nextTick.x) / 2, y: (tick.y + nextTick.y) / 2 };
+        lastTick = { x: (currentTick.x + nextTick.x) / 2, y: (currentTick.y + nextTick.y) / 2 };
       }
       i += 1;
     }

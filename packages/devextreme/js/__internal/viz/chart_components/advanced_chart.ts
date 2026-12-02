@@ -1,12 +1,11 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { reverseEach as _reverseEach } from '@ts/core/utils/iterator';
-import { isDefined as _isDefined, type } from '@ts/core/utils/type';
+import { isDefined as _isDefined, type as getType } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import { Axis } from '@ts/viz/axes/base_axis';
 import type { GroupsData, SeriesDataTypes } from '@ts/viz/components/data_validator';
@@ -556,10 +555,12 @@ export class AdvancedChart extends BaseChart {
         pane: valueAxis.pane,
         axis: valueAxis.name,
       });
-      const groupSeries = series.filter((series) => series.getValueAxis() === valueAxis);
+      const groupSeries = series.filter(
+        (singleSeries) => singleSeries.getValueAxis() === valueAxis,
+      );
 
-      groupSeries.forEach((series) => {
-        const seriesRange = series.getRangeData();
+      groupSeries.forEach((singleSeries) => {
+        const seriesRange = singleSeries.getRangeData();
 
         groupRange.addRange(seriesRange.val);
         argRanges[getPaneName(valueAxis)].addRange(seriesRange.arg);
@@ -788,11 +789,11 @@ export class AdvancedChart extends BaseChart {
     const index = _isDefined(indexMatch) ? parseInt(indexMatch[0], 10) : null;
 
     if (fullName.split('.').indexOf('visualRange') > 0) {
-      if (type(visualRange) !== 'object') {
+      if (getType(visualRange) !== 'object') {
         visualRange = wrapVisualRange(fullName, visualRange) ?? visualRange;
       }
       this._setCustomVisualRange(name, index, visualRange);
-    } else if ((type(visualRange) === 'object' || isArray(visualRange)) && name.indexOf('Axis') > 0 && JSON.stringify(visualRange).indexOf('visualRange') > 0) {
+    } else if ((getType(visualRange) === 'object' || isArray(visualRange)) && name.indexOf('Axis') > 0 && JSON.stringify(visualRange).indexOf('visualRange') > 0) {
       if (_isDefined(visualRange.visualRange)) {
         this._setCustomVisualRange(name, index, visualRange.visualRange);
       } else if (isArray(visualRange)) {
@@ -895,7 +896,7 @@ export class AdvancedChart extends BaseChart {
         axisPath = arg.fullName.slice(0, arg.fullName.indexOf('.'));
       }
       axes = sourceAxes.filter((a) => a.getOptions().optionPath === axisPath);
-    } else if (type(arg.value) === 'object') {
+    } else if (getType(arg.value) === 'object') {
       axes = sourceAxes.filter((a) => a.getOptions().optionPath === arg.name);
     } else if (isArray(arg.value)) {
       arg.value.forEach((v, index) => {

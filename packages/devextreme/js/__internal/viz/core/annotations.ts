@@ -2,7 +2,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
@@ -186,16 +185,22 @@ function coreAnnotation(
       return this.plaque.hitTest(x, y);
     },
     showTooltip(this: Annotation, tooltip: AnnotationTooltip, { x, y }: Coords): void {
-      const { options } = this;
+      const { options: annotationOptions } = this;
       if (tooltip.annotation !== this) {
-        tooltip.setTemplate(options.tooltipTemplate);
+        tooltip.setTemplate(annotationOptions.tooltipTemplate);
         const callback = (result: boolean): void => {
           if (result) {
             tooltip.annotation = this;
           }
         };
         callback(
-          tooltip.show(options, { x, y }, { target: options }, options.customizeTooltip, callback),
+          tooltip.show(
+            annotationOptions,
+            { x, y },
+            { target: annotationOptions },
+            annotationOptions.customizeTooltip,
+            callback,
+          ),
         );
       } else if (!tooltip.isCursorOnTooltip(x, y)) {
         tooltip.move(x, y);

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -320,7 +319,7 @@ function processDateInterval(
   if (isObject(interval)) {
     const units: Record<string, number> = interval;
     const dateUnits = Object.keys(units);
-    const sum = dateUnits.reduce((sum, k) => units[k] + sum, 0);
+    const sum = dateUnits.reduce((partialSum, k) => units[k] + partialSum, 0);
     if (sum === 1) {
       const dateUnit = dateUnits.filter((k) => units[k] === 1)[0];
       return dateUnit.slice(0, dateUnit.length - 1);

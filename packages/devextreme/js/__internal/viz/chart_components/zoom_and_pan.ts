@@ -1,7 +1,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -286,11 +285,11 @@ export default {
       offsetCalc: OffsetCalc<TEvent>,
       centerCalc: (e: TEvent) => Coords,
     ): boolean | undefined {
-      function zoomAxes(
+      function zoomAxesViewport(
         axes: AxisInstance[],
         criteria: boolean,
         coordField: CoordField,
-        e: TEvent,
+        zoomEvent: TEvent,
         actionData: ActionData,
       ): ViewportZoom {
         let zoom: ViewportZoom = { zoomed: false };
@@ -298,8 +297,8 @@ export default {
           getFilteredAxes(axes).forEach((axis) => {
             const options = axis.getOptions();
             const viewport = axis.visualRange();
-            const scale = axis.getTranslator().getEventScale(e);
-            const translate = -offsetCalc(e, actionData, coordField, scale);
+            const scale = axis.getTranslator().getEventScale(zoomEvent);
+            const translate = -offsetCalc(zoomEvent, actionData, coordField, scale);
             zoom = extend(
               true,
               zoom,
@@ -322,7 +321,7 @@ export default {
               axis.handleZooming(
                 stopInteraction ? null : correctedRange,
                 { start: true, end: true },
-                e,
+                zoomEvent,
                 actionField,
               );
               if (!stopInteraction) {
@@ -331,7 +330,7 @@ export default {
                 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                 zoom.deltaTranslate = translate - zoom.translate!;
               }
-            } else if (e.pointerType === 'touch' && options.type === 'discrete') {
+            } else if (zoomEvent.pointerType === 'touch' && options.type === 'discrete') {
               const isMinPosition = axis.isExtremePosition(false);
               const isMaxPosition = axis.isExtremePosition(true);
               const zoomInEnabled = scale > 1 && !stopInteraction;
@@ -353,14 +352,14 @@ export default {
       }
 
       function storeOffset(
-        e: TEvent,
+        zoomEvent: TEvent,
         actionData: ActionData,
         zoom: Partial<ViewportZoom>,
         coordField: CoordField,
       ): void {
         if (zoom.zoomed) {
-          actionData.offset[coordField] = (e.offset
-            ? e.offset[coordField]
+          actionData.offset[coordField] = (zoomEvent.offset
+            ? zoomEvent.offset[coordField]
             : actionData.offset[coordField]) + Number(zoom.deltaTranslate);
         }
       }
@@ -383,8 +382,8 @@ export default {
       let valZoom: Partial<ViewportZoom> = {};
 
       if (!actionData.fallback) {
-        argZoom = zoomAxes(chart._argumentAxes, options.argumentAxis[actionField], rotated ? 'y' : 'x', e, actionData);
-        valZoom = zoomAxes(actionData.valueAxes, options.valueAxis[actionField], rotated ? 'x' : 'y', e, actionData);
+        argZoom = zoomAxesViewport(chart._argumentAxes, options.argumentAxis[actionField], rotated ? 'y' : 'x', e, actionData);
+        valZoom = zoomAxesViewport(actionData.valueAxes, options.valueAxis[actionField], rotated ? 'x' : 'y', e, actionData);
         chart._requestChange(['VISUAL_RANGE']);
         storeOffset(e, actionData, argZoom, rotated ? 'y' : 'x');
         storeOffset(e, actionData, valZoom, rotated ? 'x' : 'y');
@@ -406,7 +405,7 @@ export default {
       e: TEvent,
       offsetCalc: OffsetCalc<TEvent>,
     ): void {
-      function zoomAxes(
+      function finishAxesZoom(
         axes: AxisInstance[],
         coordField: CoordField,
         actionData: ActionData,
@@ -446,8 +445,8 @@ export default {
       let zoomStarted: boolean | number = true;
 
       if (actionData.fallback) {
-        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && zoomAxes(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis()));
-        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && zoomAxes(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
+        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && finishAxesZoom(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis()));
+        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && finishAxesZoom(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
       } else {
         const axes = getAxesCopy(zoomAndPan, actionField);
 
@@ -644,7 +643,7 @@ export default {
 
           (actionData as ZoomActionData).rect.attr(rect);
         } else if (actionData.action === 'pan') {
-          axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (e) => e.offset);
+          axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (dragEvent) => dragEvent.offset);
           const deltaOffsetY = Math.abs(e.offset.y - actionData.offset.y);
           const deltaOffsetX = Math.abs(e.offset.x - actionData.offset.x);
           if (
@@ -734,7 +733,7 @@ export default {
           zoomAndPan,
           'zoom',
           e,
-          (e, actionData, coordField, scale) => calcCenterForPinch(e)[coordField]
+          (pinchEvent, actionData, coordField, scale) => calcCenterForPinch(pinchEvent)[coordField]
             - actionData.center[coordField]
             + (actionData.center[coordField] - actionData.center[coordField] * scale),
           calcCenterForPinch,
@@ -749,7 +748,7 @@ export default {
           zoomAndPan,
           'zoom',
           e,
-          (e, actionData, coordField, scale) => {
+          (pinchEvent, actionData, coordField, scale) => {
             const startCenter = actionData.startCenter as Coords;
             return actionData.center[coordField]
               - startCenter[coordField]
@@ -891,7 +890,7 @@ export default {
             if (e.scrollRange && options.argumentAxis.pan) {
               panArgumentAxisToThumb(e, e.scrollRange);
             } else {
-              axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (e) => e.offset);
+              axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (scrollEvent) => scrollEvent.offset);
             }
           })
           .on(SCROLL_BAR_END_EVENT_NAME, (e: DragEvent) => {

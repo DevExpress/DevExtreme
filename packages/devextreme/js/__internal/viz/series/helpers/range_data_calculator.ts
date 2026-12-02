@@ -1,7 +1,6 @@
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -76,7 +75,7 @@ function createGetLogFunction(axisType: DataType, axis: AxisInstance): GetLogFun
 function getRangeCalculator(
   axisType: DataType,
   axis?: AxisInstance | false | null,
-  getLog?: GetLogFunction | null,
+  getLogFunction?: GetLogFunction | null,
 ): RangeCalculator {
   let rangeCalculator: RangeCalculator = continuousRangeCalculator;
   if (axisType === DISCRETE) {
@@ -101,15 +100,15 @@ function getRangeCalculator(
     };
   }
 
-  if (getLog) {
+  if (getLogFunction) {
     return (range, minValue, maxValue): void => {
       const minArgs: number[] = [];
       rangeCalculator(range, minValue, maxValue);
       if (minValue !== 0) {
-        minArgs.push(getLog(minValue));
+        minArgs.push(getLogFunction(minValue));
       }
       if (maxValue !== 0) {
-        minArgs.push(getLog(maxValue));
+        minArgs.push(getLogFunction(maxValue));
       }
       const linearThreshold = min.apply(null, minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
@@ -323,18 +322,18 @@ export default {
     );
     const viewportReducer = getViewportReducer(series);
     const range = points.reduce<Required<SeriesRangeData>>(
-      (range, point, index, points) => {
+      (rangeAcc, point, index, seriesPoints) => {
         const { argument } = point;
         if (!point.isArgumentCorrect()) {
-          return range;
+          return rangeAcc;
         }
 
-        argumentCalculator(range.arg, argument, argument);
+        argumentCalculator(rangeAcc.arg, argument, argument);
         if (point.hasValue()) {
-          valueRangeCalculator(range.val, point.getMinValue(), point.getMaxValue());
-          viewportReducer(range.viewport, point, index, points);
+          valueRangeCalculator(rangeAcc.val, point.getMinValue(), point.getMaxValue());
+          viewportReducer(rangeAcc.viewport, point, index, seriesPoints);
         }
-        return range;
+        return rangeAcc;
       },
       {
         arg: getInitialRange(
@@ -425,12 +424,12 @@ export default {
     };
     const addEdgePoints = isLineSeries(series) ? function (
       result: ValuesInViewport,
-      points: PointInstance[],
+      seriesPoints: PointInstance[],
       index: number,
     ): void {
-      const point = points[index];
-      const prevPoint = points[index - 1];
-      const nextPoint = points[index + 1];
+      const point = seriesPoints[index];
+      const prevPoint = seriesPoints[index - 1];
+      const nextPoint = seriesPoints[index + 1];
 
       if (nextPoint && argumentViewPortFilter(nextPoint.argument)) {
         addValue(result[1], point, true);

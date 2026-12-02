@@ -1,7 +1,6 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -79,18 +78,18 @@ const baseRangeSeries = {
       const val1Field = valueFields[0];
       const val2Field = valueFields[1];
 
-      const result = data.reduce<Record<string, ThemeValue>>((result, item) => {
+      const result = data.reduce<Record<string, ThemeValue>>((acc, item) => {
         const val1 = item[val1Field];
         const val2 = item[val2Field];
 
         if (!_isDefined(val1) || !_isDefined(val2)) {
-          return result;
+          return acc;
         }
 
-        result[val1Field] = Math.min(result[val1Field], Math.min(val1, val2));
-        result[val2Field] = Math.max(result[val2Field], Math.max(val1, val2));
+        acc[val1Field] = Math.min(acc[val1Field], Math.min(val1, val2));
+        acc[val2Field] = Math.max(acc[val2Field], Math.max(val1, val2));
 
-        return result;
+        return acc;
       }, {
         [val1Field]: Infinity,
         [val2Field]: -Infinity,

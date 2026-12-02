@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -318,16 +317,16 @@ function getAlternateColorsStrategy(
 ): ExtensionStrategy {
   const stepHighlight = parameters.useHighlight ? HIGHLIGHTING_STEP : 0;
   const paletteSteps = new RingBuf([0, stepHighlight, -stepHighlight]);
-  let currentPalette: string[] = [];
+  let paletteColors: string[] = [];
 
   function reset(): void {
     const step = paletteSteps.next();
-    currentPalette = step ? getAlteredPalette(palette, step) : palette.slice(0);
+    paletteColors = step ? getAlteredPalette(palette, step) : palette.slice(0);
   }
 
   return {
     getColor(index): string {
-      const color = currentPalette[index % palette.length];
+      const color = paletteColors[index % palette.length];
 
       if (index % palette.length === palette.length - 1) {
         reset();
@@ -543,8 +542,8 @@ export let createPalette = function (
       return this._extensionStrategy.getColor(colorIndex, count);
     },
 
-    generateColors(this: PaletteInstance, count, parameters): string[] {
-      return this._extensionStrategy.generateColors(count, (parameters || {}).repeat);
+    generateColors(this: PaletteInstance, count, generateOptions): string[] {
+      return this._extensionStrategy.generateColors(count, (generateOptions || {}).repeat);
     },
 
     reset(this: PaletteInstance): PaletteInstance {

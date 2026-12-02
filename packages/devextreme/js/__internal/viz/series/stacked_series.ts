@@ -1,6 +1,5 @@
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -146,21 +145,21 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
       });
       this._prevSeries._segmentByArg = pointByArg;
       backwardPoints = lineSeries.spline._calculateBezierPoints(backwardPoints, rotated);
-      each(backwardPoints, (i, p) => {
+      each(backwardPoints, (pointIndex, p) => {
         const argument = p.argument.valueOf();
         let prevSeriesPoints: StackedPoint[] | undefined;
-        if (i % 3 === 0) {
+        if (pointIndex % 3 === 0) {
           prevSeriesPoints = pointByArg[argument]
             || getPointsByArgFromPrevSeries(this._prevSeries, argument);
           if (prevSeriesPoints) {
             const firstPrevSeriesPoint = prevSeriesPoints[0];
             const thirdPrevSeriesPoint = prevSeriesPoints[2];
-            if (backwardPoints[i - 1]
+            if (backwardPoints[pointIndex - 1]
               && firstPrevSeriesPoint) {
-              backwardPoints[i - 1] = firstPrevSeriesPoint;
+              backwardPoints[pointIndex - 1] = firstPrevSeriesPoint;
             }
-            if (backwardPoints[i + 1]) {
-              backwardPoints[i + 1] = thirdPrevSeriesPoint || p;
+            if (backwardPoints[pointIndex + 1]) {
+              backwardPoints[pointIndex + 1] = thirdPrevSeriesPoint || p;
             }
           }
         }

@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -1003,9 +1002,9 @@ groupByColor = function (context: LayerContext): void {
   });
 };
 
-groupBySize = function (context: LayerContext, valueCallback?: GroupingValueCallback): void {
+groupBySize = function (context: LayerContext, customValueCallback?: GroupingValueCallback): void {
   const { settings } = context;
-  performGrouping(context, settings.sizeGroups, 'size', valueCallback || settings.sizeGroupingField, (count) => {
+  performGrouping(context, settings.sizeGroups, 'size', customValueCallback || settings.sizeGroupingField, (count) => {
     const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
     const maxSize = settings.maxSize >= minSize ? _Number(settings.maxSize) : 0;
     let i = 0;
@@ -1343,9 +1342,9 @@ let MapLayer = class MapLayer {
       handle.transform();
     }
     if (context.selection) {
-      _each(context.selection.state, (_, handle) => {
-        if (handle) {
-          handle.restoreSelected();
+      _each(context.selection.state, (_, selectedHandle) => {
+        if (selectedHandle) {
+          selectedHandle.restoreSelected();
         }
       });
     }
