@@ -198,17 +198,8 @@ $generic-grid-base-cell-input-height: math.round($generic-base-line-height * $ge
         .dx-link.dx-link-icon {
           @include dx-icon-target-sizing(
             $generic-command-edit-icon-size,
-            $generic-command-edit-icon-margin,
             $generic-command-edit-icon-target-size
           );
-
-          &:has(+ .dx-link.dx-link-icon) {
-            margin-inline-end: 0;
-          }
-
-          & + .dx-link.dx-link-icon {
-            margin-inline-start: 0;
-          }
         }
       }
 
@@ -216,16 +207,10 @@ $generic-grid-base-cell-input-height: math.round($generic-base-line-height * $ge
         .dx-link:not(.dx-link-icon) {
           @include dx-command-text-target-sizing(
             $generic-command-edit-icon-target-size,
-            $generic-button-horizontal-padding,
-            $generic-command-edit-text-margin
+            $generic-button-horizontal-padding
           );
         }
       }
-    }
-
-    .dx-#{$widget-name}-rowsview.dx-state-focused .dx-data-row > td.dx-command-edit > a.dx-link.dx-link-icon:focus,
-    .dx-#{$widget-name}-rowsview.dx-state-focused .dx-data-row > td.dx-command-edit > a.dx-link:not(.dx-link-icon):focus {
-      outline-offset: -2px;
     }
 
     .dx-command-drag {

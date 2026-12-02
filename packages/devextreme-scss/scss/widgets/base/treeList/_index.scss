@@ -184,12 +184,11 @@ $treelist-button-margin-right: 10px !default;
     & > td.dx-command-edit > a.dx-link:focus {
       outline: $treelist-header-filter-outline;
       outline-color: $datagrid-focused-border-color;
-      outline-offset: $treelist-header-filter-outline-offset;
+      outline-offset: -2px;
     }
 
     &.dx-row-focused > td.dx-command-edit > a.dx-link:focus {
       outline-color: $base-focus-color;
-      outline-offset: 0;
     }
   }
 

@@ -256,7 +256,7 @@ $material-grid-base-group-panel-message-line-height: $material-button-text-line-
             }
 
             .dx-link.dx-link-icon {
-              @include dx-icon-target-sizing($material-command-edit-icon-size, $material-command-edit-icon-margin, $material-button-height);
+              @include dx-icon-target-sizing($material-command-edit-icon-size, $material-button-height);
             }
           }
 
@@ -264,7 +264,6 @@ $material-grid-base-group-panel-message-line-height: $material-button-text-line-
             @include dx-command-text-target-sizing(
               $material-button-height,
               $material-button-horizontal-padding,
-              max(4px, $material-command-edit-text-margin),
               $material-button-min-width
             );
           }

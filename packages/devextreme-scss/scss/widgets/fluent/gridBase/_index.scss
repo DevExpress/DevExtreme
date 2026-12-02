@@ -270,15 +270,14 @@ $fluent-grid-base-group-panel-message-line-height: $fluent-button-text-line-heig
             }
 
             .dx-link.dx-link-icon {
-              @include dx-icon-target-sizing($fluent-command-edit-icon-size, $fluent-command-edit-icon-margin, $fluent-button-height);
+              @include dx-icon-target-sizing($fluent-command-edit-icon-size, $fluent-button-height);
             }
           }
 
           .dx-link:not(.dx-link-icon) {
             @include dx-command-text-target-sizing(
               $fluent-button-height,
-              $fluent-button-horizontal-padding,
-              max(4px, $fluent-command-edit-text-margin)
+              $fluent-button-horizontal-padding
             );
           }
 
