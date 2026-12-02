@@ -136,9 +136,3 @@ export const addFocusableElementBefore = ClientFunction((
   target?.parentElement?.insertBefore(button, target);
   return button.id;
 });
-
-export const hasHorizontalScroll = ClientFunction((selector) => {
-  const element = selector();
-
-  return element.scrollWidth > element.clientWidth;
-});

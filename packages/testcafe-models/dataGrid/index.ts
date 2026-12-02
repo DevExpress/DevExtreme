@@ -35,7 +35,6 @@ export const CLASS = {
   columnChooser: 'column-chooser',
   focusedRow: 'dx-row-focused',
   filterRow: 'filter-row',
-  focusOverlay: 'focus-overlay',
   button: 'dx-button',
   masterDetailRow: 'dx-master-detail-row',
   adaptiveDetailRow: 'dx-adaptive-detail-row',
@@ -43,7 +42,6 @@ export const CLASS = {
   adaptiveColumnButton: 'dx-datagrid-adaptive-more',
 
   headerRow: 'dx-header-row',
-  groupFooterRow: 'group-footer',
   freeSpaceRow: 'dx-freespace-row',
 
   overlayWrapper: 'dx-overlay-wrapper',
@@ -58,7 +56,6 @@ export const CLASS = {
   textEditorInput: 'dx-texteditor-input',
   commandDrag: 'dx-command-drag',
   scrollableContainer: 'dx-scrollable-container',
-  columnsSeparator: 'dx-datagrid-columns-separator',
   toast: 'dx-toast-wrapper',
   aiPromptEditor: 'dx-ai-prompt-editor',
   aiAssistantChat: 'dx-ai-chat',
@@ -218,16 +215,8 @@ export default class DataGrid extends GridCore {
     return this.getHeaders().getFilterRow().getFilterCell(columnIndex);
   }
 
-  getFocusOverlay() {
-    return this.body.find(`.${this.addWidgetPrefix(CLASS.focusOverlay)}`);
-  }
-
   getSearchBox(): TextBox {
     return new TextBox(this.element.find(`.${CLASS.searchBox}`));
-  }
-
-  getColumnsSeparator(): TextBox {
-    return new TextBox(this.element.find(`.${CLASS.columnsSeparator}`));
   }
 
   getLoadPanel(): LoadPanel {
@@ -240,10 +229,6 @@ export default class DataGrid extends GridCore {
 
   getCancelDeletionButton(): Selector {
     return this.body.find('[aria-label=\'No\']');
-  }
-
-  getGroupFooterRow(): Selector {
-    return this.element.find(`.${CLASS.dataGrid}-${CLASS.groupFooterRow}`);
   }
 
   getFreeSpaceRow(): Selector {
