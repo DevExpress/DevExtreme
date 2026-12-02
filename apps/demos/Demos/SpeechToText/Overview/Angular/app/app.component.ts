@@ -20,6 +20,10 @@ declare global {
   }
 }
 
+interface RecognitionResultEvent extends Event {
+  readonly results: ArrayLike<ArrayLike<{ readonly transcript: string }>>;
+}
+
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
@@ -103,7 +107,7 @@ export class AppComponent {
   }
 
   onResult({ event }: DxSpeechToTextTypes.ResultEvent): void {
-    const { results } = event as SpeechRecognitionEvent;
+    const { results } = event as RecognitionResultEvent;
     const resultText = Object.values(results)
       .map((resultItem) => resultItem[0].transcript.trim())
       .join(' ');
