@@ -684,7 +684,7 @@ importers:
         specifier: 4.21.2
         version: 4.21.2
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       globals:
         specifier: 'catalog:'
@@ -1125,7 +1125,7 @@ importers:
         specifier: 'catalog:'
         version: 3.3.0
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       minimist:
         specifier: 1.2.8
@@ -1478,7 +1478,7 @@ importers:
         specifier: 2.0.5
         version: 2.0.5
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       globalize:
         specifier: 1.7.1
@@ -2195,7 +2195,7 @@ importers:
         specifier: ^11.2.0
         version: 11.2.0
       glob:
-        specifier: ^14.0.6
+        specifier: 14.0.7
         version: 14.0.7
       karma:
         specifier: '>=6.0.0'
