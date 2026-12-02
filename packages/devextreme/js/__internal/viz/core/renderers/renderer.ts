@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable no-cond-assign */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -1597,7 +1596,12 @@ export let SvgElement = class SvgElement {
     const items = link.to._links;
     let i;
     let next;
-    for (i = Number(link.i) + 1; (next = items[i]) && !next._link.is; i += 1);
+    i = Number(link.i) + 1;
+    next = items[i];
+    while (next && !next._link.is) {
+      i += 1;
+      next = items[i];
+    }
     this._insert(link.to, next);
     link.is = true;
     return this;
@@ -2261,8 +2265,12 @@ export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
 function updateIndexes(items: LinkedItem[], k: number): void {
   let i;
   let item;
-  for (i = k; item = items[i]; i += 1) {
+  i = k;
+  item = items[i];
+  while (item) {
     item._link.i = i;
+    i += 1;
+    item = items[i];
   }
 }
 
@@ -2273,9 +2281,19 @@ function linkItem(target: LinkedItem, container: SvgElementInstance): void {
   let i;
   let item;
   if (key) {
-    for (i = 0; (item = items[i]) && item._link.name !== key; i += 1);
+    i = 0;
+    item = items[i];
+    while (item && item._link.name !== key) {
+      i += 1;
+      item = items[i];
+    }
     if (item) {
-      for (i += 1; (item = items[i]) && item._link.after === key; i += 1);
+      i += 1;
+      item = items[i];
+      while (item && item._link.after === key) {
+        i += 1;
+        item = items[i];
+      }
     }
   } else {
     i = items.length;
