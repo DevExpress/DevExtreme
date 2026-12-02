@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -80,6 +79,7 @@ export let GestureHandler = class GestureHandler {
   }
 
   _subscribeToTracker(tracker: GestureTracker): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     let isActive = false;
     that._offTracker = tracker.on({

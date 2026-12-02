@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -99,14 +98,12 @@ export const pie = _extend({}, barSeries, {
   areErrorBarsVisible: _noop,
 
   drawLabelsWOPoints(this: PieSeries): boolean {
-    const that = this;
-
-    if (that._options.label.position === INSIDE) {
+    if (this._options.label.position === INSIDE) {
       return false;
     }
 
-    that._labelsGroup.append(that._extGroups.labelsGroup);
-    (that._points || []).forEach((point) => {
+    this._labelsGroup.append(this._extGroups.labelsGroup);
+    (this._points || []).forEach((point) => {
       point.drawLabel();
     });
 
@@ -167,25 +164,24 @@ export const pie = _extend({}, barSeries, {
     data?: PointData,
     point?: SeriesPoint,
   ): PointStyles {
-    const that = this;
-    const mainColor = extractColor(pointOptions.color, true) || that._getMainColor(data, point);
+    const mainColor = extractColor(pointOptions.color, true) || this._getMainColor(data, point);
     const colorId = pointOptions.color?.fillId;
     const hoverStyle = pointOptions.hoverStyle || {};
     const selectionStyle = pointOptions.selectionStyle || {};
 
     if (colorId) {
-      that._turnOffHatching(hoverStyle, selectionStyle);
+      this._turnOffHatching(hoverStyle, selectionStyle);
     }
 
     return {
       labelColor: mainColor,
-      normal: that._parsePointStyle(pointOptions, mainColor, mainColor),
-      hover: that._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
-      selection: that._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
+      normal: this._parsePointStyle(pointOptions, mainColor, mainColor),
+      hover: this._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
+      selection: this._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
       legendStyles: {
-        normal: that._createLegendState(pointOptions, mainColor),
-        hover: that._createLegendState(hoverStyle, colorId || mainColor),
-        selection: that._createLegendState(selectionStyle, colorId || mainColor),
+        normal: this._createLegendState(pointOptions, mainColor),
+        hover: this._createLegendState(hoverStyle, colorId || mainColor),
+        selection: this._createLegendState(selectionStyle, colorId || mainColor),
       },
     };
   },
@@ -259,9 +255,8 @@ export const pie = _extend({}, barSeries, {
   },
 
   arrangePoints(this: PieSeries): void {
-    const that = this;
-    const originalPoints = that._points || [];
-    const { minSegmentSize } = that._options;
+    const originalPoints = this._points || [];
+    const { minSegmentSize } = this._options;
     let minShownValue: number | undefined;
     let isAllPointsNegative = true;
     let i = 0;
@@ -274,12 +269,12 @@ export const pie = _extend({}, barSeries, {
 
     const points = _map(originalPoints, (point) => {
       if (point.value === null || (!isAllPointsNegative && point.value < 0)) {
-        that._removePoint(point);
+        this._removePoint(point);
         return null;
       }
       return point;
     });
-    that._points = points;
+    this._points = points;
     const maxValue = points.reduce((max, p) => _max(max, Math.abs(p.initialValue)), 0);
     points.forEach((p) => {
       p.normalInitialValue = p.initialValue / (maxValue !== 0 ? maxValue : 1);
@@ -291,7 +286,7 @@ export const pie = _extend({}, barSeries, {
     if (minSegmentSize) {
       minShownValue = this._getArrangeMinShownValue(points, total);
     }
-    that._applyArrangeCorrection(points, minShownValue, total);
+    this._applyArrangeCorrection(points, minShownValue, total);
   },
 
   correctPosition(this: PieSeries, correction: PieCorrection, canvas: Canvas): void {
@@ -333,6 +328,7 @@ export const pie = _extend({}, barSeries, {
   _applyVisibleArea: _noop,
 
   _animate(this: PieSeries, firstDrawing?: boolean): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const points = that._points;
     const pointsCount = points && points.length;

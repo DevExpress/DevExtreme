@@ -1,5 +1,4 @@
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -192,20 +191,19 @@ const circularAxes = {
   },
 
   _validateOptions(this: PolarAxis, options: ThemeValue): void {
-    const that = this;
     let { originValue } = options;
     const wholeRange: { startValue?: ThemeValue; endValue?: ThemeValue } = {};
     options.wholeRange = wholeRange;
     const { period } = options;
 
     if (isDefined(originValue)) {
-      originValue = that.validateUnit(originValue);
+      originValue = this.validateUnit(originValue);
     }
 
     if (period > 0 && options.argumentType === constants.numeric) {
       originValue = originValue || 0;
       wholeRange.endValue = originValue + period;
-      that._viewport = getVizRangeObject([originValue, wholeRange.endValue]);
+      this._viewport = getVizRangeObject([originValue, wholeRange.endValue]);
     }
 
     if (isDefined(originValue)) {
@@ -241,12 +239,10 @@ const circularAxes = {
   },
 
   _updateLabelsPosition(this: PolarAxis): void {
-    const that = this;
+    measureLabels(this._majorTicks);
+    this._adjustLabelsCoord(0, 0, true);
 
-    measureLabels(that._majorTicks);
-    that._adjustLabelsCoord(0, 0, true);
-
-    that._checkBoundedLabelsOverlapping(
+    this._checkBoundedLabelsOverlapping(
       this._majorTicks,
       this._majorTicks.map((t): ThemeValue => t.labelBBox),
     );
@@ -307,12 +303,11 @@ const circularAxes = {
     from: number,
     to: number,
   ): { x: number; y: number; align: string } {
-    const that = this;
-    const coords = that._getStripGraphicAttributes(from, to);
+    const coords = this._getStripGraphicAttributes(from, to);
     const angle = coords.startAngle + (coords.endAngle - coords.startAngle) / 2;
     const cosSin = getCosAndSin(angle);
-    const halfRad = that.getRadius() / 2;
-    const center = that.getCenter();
+    const halfRad = this.getRadius() / 2;
+    const center = this.getCenter();
     const x = round(center.x + halfRad * cosSin.cos);
     const y = round(center.y - halfRad * cosSin.sin);
 
@@ -338,10 +333,9 @@ const circularAxes = {
   },
 
   _getConstantLineLabelsCoords(this: PolarAxis, value: number): Coords {
-    const that = this;
-    const cosSin = getCosAndSin(-value - that.getAngles()[0]);
-    const halfRad = that.getRadius() / 2;
-    const center = that.getCenter();
+    const cosSin = getCosAndSin(-value - this.getAngles()[0]);
+    const halfRad = this.getRadius() / 2;
+    const center = this.getCenter();
     const x = round(center.x + halfRad * cosSin.cos);
     const y = round(center.y - halfRad * cosSin.sin);
 
@@ -387,7 +381,6 @@ const circularAxes = {
     _maxWidth?: number,
     checkCanvas?: boolean,
   ): Coords {
-    const that = this;
     const { labelCoords } = tick;
     const labelY = labelCoords.y;
     const labelAngle = labelCoords.angle;
@@ -396,7 +389,7 @@ const circularAxes = {
     const box = tick.labelBBox;
     const halfWidth = box.width / 2;
     const halfHeight = box.height / 2;
-    const indentFromAxis = that._options.label.indentFromAxis || 0;
+    const indentFromAxis = this._options.label.indentFromAxis || 0;
     const x = labelCoords.x + indentFromAxis * cos;
     const y = labelY + (labelY - box.y - halfHeight) + indentFromAxis * sin;
 
@@ -425,7 +418,7 @@ const circularAxes = {
     }
 
     if (checkCanvas) {
-      const canvas = that._canvas;
+      const canvas = this._canvas;
       const boxShiftX = (x - labelCoords.x) + shiftX;
       const boxShiftY = (y - labelCoords.y) + shiftY;
 
@@ -453,6 +446,7 @@ const circularAxes = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
@@ -506,8 +500,7 @@ const circularAxes = {
   },
 
   _getStep(this: PolarAxis, boxes: BBox[]): number {
-    const that = this;
-    const radius: number = that.getRadius() + (that._options.label.indentFromAxis || 0);
+    const radius: number = this.getRadius() + (this._options.label.indentFromAxis || 0);
     const maxLabelBox = boxes.reduce((prevValue: Size, box) => {
       const curValue = prevValue;
       if (prevValue.width < box.width) {
@@ -525,7 +518,7 @@ const circularAxes = {
       (2 * atan(maxLabelBox.width / (2 * radius - maxLabelBox.height)) * 180) / PI,
     );
 
-    return constants.getTicksCountInRange(that._majorTicks, 'angle', _max(angle1, angle2));
+    return constants.getTicksCountInRange(this._majorTicks, 'angle', _max(angle1, angle2));
   },
 
   _checkBoundedLabelsOverlapping(
@@ -599,21 +592,20 @@ export const circularSpider = extend({}, circularAxes, {
   },
 
   getSpiderTicks(this: PolarAxis): ThemeValue[] {
-    const that = this;
-    const ticks = that.getFullTicks();
+    const ticks = this.getFullTicks();
 
-    that._spiderTicks = ticks.map(tick(
-      that,
-      that.renderer,
+    this._spiderTicks = ticks.map(tick(
+      this,
+      this.renderer,
       {},
       {},
-      that._getSkippedCategory(ticks),
+      this._getSkippedCategory(ticks),
       true,
     ));
 
-    that._spiderTicks.forEach((tick) => { tick.initCoords(); });
+    this._spiderTicks.forEach((tick) => { tick.initCoords(); });
 
-    return that._spiderTicks;
+    return this._spiderTicks;
   },
 
   _getStripGraphicAttributes(
@@ -722,11 +714,10 @@ export const linear = {
   },
 
   _getLabelAdjustedCoord(this: PolarAxis, tick: PolarTick): Coords {
-    const that = this;
     const { labelCoords } = tick;
     const labelY = labelCoords.y;
     const cosSin = getCosAndSin(labelCoords.angle);
-    const indentFromAxis = that._options.label.indentFromAxis || 0;
+    const indentFromAxis = this._options.label.indentFromAxis || 0;
     const box = tick.labelBBox;
     const x = labelCoords.x
       - abs(indentFromAxis * cosSin.sin)
@@ -741,6 +732,7 @@ export const linear = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
@@ -817,9 +809,8 @@ export const linear = {
     from: number,
     to: number,
   ): { x: number; y: number; align: string } {
-    const that = this;
     const labelPos = from + (to - from) / 2;
-    const center = that.getCenter();
+    const center = this.getCenter();
     const y = round(center.y - labelPos);
 
     return { x: center.x, y, align: constants.center };
@@ -842,8 +833,7 @@ export const linear = {
   },
 
   _getConstantLineLabelsCoords(this: PolarAxis, value: number): Coords {
-    const that = this;
-    const center = that.getCenter();
+    const center = this.getCenter();
     const y = round(center.y - value);
 
     return { x: center.x, y };
@@ -887,6 +877,7 @@ export const linearSpider = extend({}, linear, {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {

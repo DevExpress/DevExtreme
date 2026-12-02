@@ -1,5 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -525,22 +524,21 @@ const Engine = class {
   declare center: () => number[];
 
   constructor(parameters: EngineParameters) {
-    const that = this;
     const project = createProjectMethod(parameters.to);
     const unproject = parameters.from
       ? createUnprojectMethod(parameters.from)
       : returnValue(DEFAULT_CENTER);
 
-    that.project = project;
-    that.unproject = unproject;
-    that.original = returnValue(that);
-    that.source = function (): EngineParameters {
+    this.project = project;
+    this.unproject = unproject;
+    this.original = returnValue(this);
+    this.source = function (): EngineParameters {
       return extend({}, parameters);
     };
-    that.isInvertible = returnValue(!!parameters.from);
-    that.ar = returnValue(parameters.aspectRatio > 0 ? _Number(parameters.aspectRatio) : 1);
-    that.center = returnArray(unproject([0, 0]));
-    setMinMax(that, [
+    this.isInvertible = returnValue(!!parameters.from);
+    this.ar = returnValue(parameters.aspectRatio > 0 ? _Number(parameters.aspectRatio) : 1);
+    this.center = returnArray(unproject([0, 0]));
+    setMinMax(this, [
       unproject([-1, 0])[0],
       unproject([0, +1])[1],
     ], [

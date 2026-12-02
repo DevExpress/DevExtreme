@@ -1,5 +1,4 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
@@ -204,17 +203,15 @@ const rangeAreaSeries = _extend({}, areaSeries, {
     this: ChartSeries,
     segment: RangeAreaSegment,
   ): AreaElement {
-    const that = this;
-    const drawnElement = areaSeries._drawElement.call(that, segment);
-    drawnElement.bottomLine = that._bordersGroup && that._createBorderElement(segment.bottomLine, { 'stroke-width': that._styles.normal.border['stroke-width'] }).append(that._bordersGroup);
+    const drawnElement = areaSeries._drawElement.call(this, segment);
+    drawnElement.bottomLine = this._bordersGroup && this._createBorderElement(segment.bottomLine, { 'stroke-width': this._styles.normal.border['stroke-width'] }).append(this._bordersGroup);
 
     return drawnElement;
   },
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
-    const that = this;
-    const elementsGroup = that._elementsGroup;
-    const bordersGroup = that._bordersGroup;
+    const elementsGroup = this._elementsGroup;
+    const bordersGroup = this._bordersGroup;
 
     if (elementsGroup) {
       elementsGroup.smartAttr(style.elements);
@@ -222,7 +219,7 @@ const rangeAreaSeries = _extend({}, areaSeries, {
     if (bordersGroup) {
       bordersGroup.attr(style.border);
     }
-    (that._graphics || []).forEach((graphic) => {
+    (this._graphics || []).forEach((graphic) => {
       if (graphic.line) {
         graphic.line.attr({ 'stroke-width': style.border['stroke-width'] });
       }

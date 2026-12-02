@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -163,6 +162,7 @@ type LoadingIndicatorHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'loading_indicator',
   init(this: LoadingIndicatorHost): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     that._loadingIndicator = new LoadingIndicator({

@@ -1,5 +1,4 @@
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -113,10 +112,9 @@ function getPointsByArgFromPrevSeries(
 }
 const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSeries, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
-    const that = this;
     let areaSegment: AreaSegment;
     const stackedPoints = preparePointsForStackedAreaSegment(points);
-    if (!that._prevSeries || stackedPoints.length === 1) {
+    if (!this._prevSeries || stackedPoints.length === 1) {
       areaSegment = areaSeries.splinearea._prepareSegment.call(this, stackedPoints, rotated);
     } else {
       const forwardPoints = lineSeries.spline._calculateBezierPoints(stackedPoints, rotated);
@@ -127,11 +125,11 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
       let prevSeriesForwardPoints: SeriesPoint[] = [];
       const pointByArg: Record<string, StackedPoint[]> = {};
       let i = 0;
-      const len = that._prevSeries._segments.length;
+      const len = this._prevSeries._segments.length;
 
       while (i < len) {
         prevSeriesForwardPoints = prevSeriesForwardPoints.concat(
-          that._prevSeries._segments[i].line,
+          this._prevSeries._segments[i].line,
         );
         i += 1;
       }
@@ -146,14 +144,14 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
           }
         }
       });
-      that._prevSeries._segmentByArg = pointByArg;
+      this._prevSeries._segmentByArg = pointByArg;
       backwardPoints = lineSeries.spline._calculateBezierPoints(backwardPoints, rotated);
       each(backwardPoints, (i, p) => {
         const argument = p.argument.valueOf();
         let prevSeriesPoints: StackedPoint[] | undefined;
         if (i % 3 === 0) {
           prevSeriesPoints = pointByArg[argument]
-            || getPointsByArgFromPrevSeries(that._prevSeries, argument);
+            || getPointsByArgFromPrevSeries(this._prevSeries, argument);
           if (prevSeriesPoints) {
             const firstPrevSeriesPoint = prevSeriesPoints[0];
             const thirdPrevSeriesPoint = prevSeriesPoints[2];
@@ -171,7 +169,7 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
         line: forwardPoints,
         area: [...forwardPoints, ...backwardPoints.reverse()],
       };
-      that._areaPointsToSplineAreaPoints(areaSegment.area);
+      this._areaPointsToSplineAreaPoints(areaSegment.area);
     }
     return areaSegment;
   },

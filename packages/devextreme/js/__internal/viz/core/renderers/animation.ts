@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -117,28 +116,27 @@ export const animationSvgStep: AnimationSteps = {
 };
 
 function step(this: Animation, now: number): unknown {
-  const that = this;
-  const animateStep = that._animateStep;
+  const animateStep = this._animateStep;
   let attrName;
-  that._progress = that._calcProgress(now);
+  this._progress = this._calcProgress(now);
 
-  for (attrName in that.params) {
+  for (attrName in this.params) {
     const anim = animateStep[attrName] || animateStep.base;
     anim(
-      that.element,
-      that.params[attrName],
-      that._progress,
-      that._easing,
-      that._currentParams,
+      this.element,
+      this.params[attrName],
+      this._progress,
+      this._easing,
+      this._currentParams,
       attrName,
     );
   }
 
-  if (that.options.step) {
-    that.options.step(that._easing(that._progress, 0, 1), that._progress);
+  if (this.options.step) {
+    this.options.step(this._easing(this._progress, 0, 1), this._progress);
   }
 
-  if (that._progress === 1) return that.stop();
+  if (this._progress === 1) return this.stop();
 
   return true;
 }
