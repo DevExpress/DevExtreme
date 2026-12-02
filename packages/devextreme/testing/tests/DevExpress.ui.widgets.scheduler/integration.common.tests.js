@@ -90,7 +90,7 @@ if(isDesktopEnvironment()) {
 
             dateTable.scrollTo({ top: 100 });
 
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 assert.equal(header.scrollLeft(), 0, 'header wasn\'t scrolled');
                 assert.equal(dateTable.scrollTop(), 100, 'date table was scrolled vertically');
                 assert.equal(dateTable.scrollLeft(), 0, 'date table wasn\'t scrolled horizontally');
@@ -108,7 +108,7 @@ if(isDesktopEnvironment()) {
 
             dateTable.scrollTo({ left: 100 });
 
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 assert.equal(header.scrollLeft(), 100, 'header was scrolled');
                 assert.equal(dateTable.scrollTop(), 0, 'date table wasn\'t scrolled vertically');
                 assert.equal(dateTable.scrollLeft(), 100, 'date table was scrolled horizontally');
@@ -126,7 +126,7 @@ if(isDesktopEnvironment()) {
 
             dateTable.scrollTo({ left: 100, top: 100 });
 
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 assert.equal(header.scrollLeft(), 100, 'header was scrolled');
                 assert.equal(dateTable.scrollTop(), 100, 'date table was scrolled vertically');
                 assert.equal(dateTable.scrollLeft(), 100, 'date table was scrolled horizontally');
