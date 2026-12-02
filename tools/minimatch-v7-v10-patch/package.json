@@ -13,7 +13,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "minimatch": "^11.0.4",
+    "minimatch": "^11.0.8",
     "picomatch": "^4.0.7"
   }
 }
