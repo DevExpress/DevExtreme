@@ -16,6 +16,9 @@ const CSP_BASE_DIRECTIVES = {
   'frame-ancestors': ["'none'"],
 };
 
+// The material themes import their fonts from Google Fonts, as the Security Considerations guide says.
+const MATERIAL_STYLE_SRC = ['https://fonts.googleapis.com'];
+
 const DEMO_OPENAI_CONNECT_SRC = ['https://public-api.devexpress.com'];
 
 const CSP_DEMO_ALLOWLIST = {
@@ -24,7 +27,6 @@ const CSP_DEMO_ALLOWLIST = {
   },
   // Azure Maps SDK: inline styles, blob workers, data: images, font glyphs.
   Map: {
-    'script-src': ['https://atlas.microsoft.com'],
     'connect-src': ['https://atlas.microsoft.com'],
     'worker-src': ['blob:'],
     'img-src': ['data:'],
@@ -77,9 +79,6 @@ const CSP_DEMO_ALLOWLIST = {
   'DataGrid/LocalReordering': {
     'img-src': ['data:'],
   },
-  'DataGrid/Cell': {
-    'img-src': ['data:'],
-  },
   'DataGrid/PDFExportImages': {
     'img-src': ['data:'],
   },
@@ -105,6 +104,10 @@ const CSP_DEMO_ALLOWLIST = {
     'img-src': ['data:'],
   },
   'TreeList/FocusedRow': {
+    'img-src': ['data:'],
+  },
+  // The screenshot test reloads the data, and the grid shows a data: image while it loads.
+  'TreeList/LoadDataOnDemand': {
     'img-src': ['data:'],
   },
   'TreeList/WebAPIService': {
@@ -204,10 +207,6 @@ const CSP_FRAMEWORK_ALLOWLIST = {
       'style-src-elem': ['https://cdn.jsdelivr.net'],
     },
     FilterBuilder: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
-    // globalize/message.js uses new Function() internally
-    'Localization/UsingGlobalize': {
-      'script-src': ["'unsafe-eval'"],
-    },
     // Inline <script type="module"> to import remark/rehype from esm.sh
     'HtmlEditor/MarkdownSupport': {
       'script-src': ["'unsafe-inline'"],
@@ -250,8 +249,6 @@ const CSP_FRAMEWORK_ALLOWLIST = {
   },
   Angular: {
     FilterBuilder: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
-    // globalize/message.js uses new Function() internally
-    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
   React: {
     'Slider/Overview': {
@@ -274,8 +271,6 @@ const CSP_FRAMEWORK_ALLOWLIST = {
     'DateRangeBox/Overview': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     Form: { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'Lookup/Templates': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
-    // globalize/message.js uses new Function() internally
-    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
   Vue: {
     'SelectBox/Grouping': {
@@ -289,14 +284,11 @@ const CSP_FRAMEWORK_ALLOWLIST = {
     'Sortable/Customization': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'TagBox/Grouping': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
     'SelectBox/SearchAndEditing': { 'font-src': ['https://maxcdn.bootstrapcdn.com'] },
-    // globalize/message.js uses new Function() internally
-    'Localization/UsingGlobalize': { 'script-src': ["'unsafe-eval'"] },
   },
 };
 
 // The nonce allows the <style> elements that Angular (via ngCspNonce) and the screenshot tests add.
 // The theme is the one the screenshot tests apply to the page; null leaves the theme of the demo.
-// eslint-disable-next-line no-unused-vars -- TEMP negative control: the theme rule is removed
 function buildCspHeader(demoKey, { nonce = null, framework = null, theme = null } = {}) {
   const directives = {};
   for (const [key, values] of Object.entries(CSP_BASE_DIRECTIVES)) {
@@ -325,6 +317,10 @@ function buildCspHeader(demoKey, { nonce = null, framework = null, theme = null 
 
   // style-src-elem, where a demo sets it, replaces style-src for stylesheets and <style> elements.
   ['style-src', 'style-src-elem'].filter((key) => directives[key]).forEach((key) => {
+    if (theme && theme.startsWith('material')) {
+      directives[key].push(...MATERIAL_STYLE_SRC);
+    }
+
     // A nonce turns 'unsafe-inline' off, so a directive that allows any inline style does not get it.
     if (nonce && !directives[key].includes("'unsafe-inline'")) {
       directives[key].push(`'nonce-${nonce}'`);
