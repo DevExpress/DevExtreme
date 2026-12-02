@@ -29,10 +29,7 @@
       <div class="option">
         <span>Custom position:</span>
         <dx-number-box
-          [value]="argumentCustomPosition()"
-          (valueChange)="
-            argumentCustomPosition.set($event ?? argumentCustomPosition())
-          "
+          [(value)]="argumentCustomPosition"
           [showSpinButtons]="true"
           [inputAttr]="{ 'aria-label': 'Custom Position' }"
         >
@@ -41,8 +38,7 @@
       <div class="option">
         <span>Offset:</span>
         <dx-number-box
-          [value]="argumentOffset()"
-          (valueChange)="argumentOffset.set($event ?? argumentOffset())"
+          [(value)]="argumentOffset"
           [showSpinButtons]="true"
           [inputAttr]="{ 'aria-label': 'Offset' }"
         >
@@ -54,10 +50,7 @@
       <div class="option">
         <span>Custom position:</span>
         <dx-number-box
-          [value]="valueCustomPosition()"
-          (valueChange)="
-            valueCustomPosition.set($event ?? valueCustomPosition())
-          "
+          [(value)]="valueCustomPosition"
           [showSpinButtons]="true"
           [inputAttr]="{ 'aria-label': 'Custom Position' }"
         >
@@ -66,8 +59,7 @@
       <div class="option">
         <span>Offset:</span>
         <dx-number-box
-          [value]="valueOffset()"
-          (valueChange)="valueOffset.set($event ?? valueOffset())"
+          [(value)]="valueOffset"
           [showSpinButtons]="true"
           [inputAttr]="{ 'aria-label': 'Offset' }"
         >
