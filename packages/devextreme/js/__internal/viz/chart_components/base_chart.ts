@@ -10,7 +10,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-continue */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
@@ -494,7 +493,7 @@ export class BaseChart extends BaseWidget {
     this._scaleBreaksGroup = renderer.g().attr({ class: 'dxc-scale-breaks' }).linkOn(root, 'scale-breaks');
     this._labelsGroup = renderer.g().attr({ class: 'dxc-labels-group' }).linkOn(root, 'labels');
     this._crosshairCursorGroup = renderer.g().attr({ class: 'dxc-crosshair-cursor' }).linkOn(root, 'crosshair');
-    this._legendGroup = renderer.g().attr({ class: 'dxc-legend', 'clip-path': this._getCanvasClipRectID() }).linkOn(root, 'legend').linkAppend(root)
+    this._legendGroup = renderer.g().attr({ class: 'dxc-legend', 'clip-path': this._getCanvasClipRectID() }).linkOn(root, 'legend').linkAppend()
       .enableLinks();
     this._scrollBarGroup = renderer.g().attr({ class: 'dxc-scroll-bar' }).linkOn(root, 'scroll-bar');
   }
@@ -895,17 +894,15 @@ export class BaseChart extends BaseWidget {
 
     for (i = 0; i < labels.length; i += 1) {
       currentLabel = labels[i];
-      if (!currentLabel.isVisible()) {
-        continue;
-      }
+      if (currentLabel.isVisible()) {
+        currentLabelRect = currentLabel.getBoundingRect();
 
-      currentLabelRect = currentLabel.getBoundingRect();
-
-      for (j = i + 1; j < labels.length; j += 1) {
-        nextLabel = labels[j];
-        nextLabelRect = nextLabel.getBoundingRect();
-        if (checkOverlapping(currentLabelRect, nextLabelRect)) {
-          nextLabel.draw(false);
+        for (j = i + 1; j < labels.length; j += 1) {
+          nextLabel = labels[j];
+          nextLabelRect = nextLabel.getBoundingRect();
+          if (checkOverlapping(currentLabelRect, nextLabelRect)) {
+            nextLabel.draw(false);
+          }
         }
       }
     }

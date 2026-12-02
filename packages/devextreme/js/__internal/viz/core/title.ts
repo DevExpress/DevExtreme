@@ -6,16 +6,23 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect } from '@ts/viz/core/layout_element';
 import { LayoutElement } from '@ts/viz/core/layout_element';
+import type {
+  RendererInstance,
+  SvgElementInstance,
+  TextSvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds } from '@ts/viz/core/types';
 
 import { enumParser, patchFontOptions as _patchFontOptions } from './utils';
@@ -27,10 +34,10 @@ const parseVerticalAlignment = enumParser(['top', 'bottom']);
 const DEFAULT_MARGIN = 10;
 
 interface TitleParams {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   cssClass?: string;
-  root?: ThemeValue;
-  incidentOccurred: (id: string) => void;
+  root?: SvgElementInstance;
+  incidentOccurred: IncidentOccurred;
 }
 
 function hasText(text: ThemeValue): boolean {
@@ -38,8 +45,8 @@ function hasText(text: ThemeValue): boolean {
 }
 
 function processTitleLength(
-  elem: ThemeValue,
-  text: ThemeValue,
+  elem: TextSvgElementInstance,
+  text: string,
   width: number,
   options: ThemeValue,
   placeholderSize: ThemeValue,
@@ -77,15 +84,15 @@ function checkRect(rect: number[], boundingRect: BBox): boolean {
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
   declare _hasText: boolean;
 
-  declare _titleElement: ThemeValue;
+  declare _titleElement: TextSvgElementInstance;
 
-  declare _subtitleElement: ThemeValue;
+  declare _subtitleElement: TextSvgElementInstance;
 
-  declare _clipRect: ThemeValue;
+  declare _clipRect: ReturnType<RendererInstance['clipRect']>;
 
   declare _baseLineCorrection: number;
 
@@ -105,6 +112,7 @@ export let Title = class Title extends LayoutElement {
     this._group.linkOff();
     if (this._titleElement) {
       this._clipRect.dispose();
+      // @ts-expect-error dispose() drops the references
       this._titleElement = this._subtitleElement = this._clipRect = null;
     }
     // @ts-expect-error dispose() drops the references
@@ -345,7 +353,7 @@ export let Title = class Title extends LayoutElement {
     return this._options;
   }
 
-  changeLink(root: ThemeValue): void {
+  changeLink(root: SvgElementInstance): void {
     this._group.linkRemove();
     this._group.linkOn(root, 'title');
   }
@@ -353,7 +361,9 @@ export let Title = class Title extends LayoutElement {
 };
 
 /// #DEBUG
-Title.prototype.DEBUG_getOptions = function (): ThemeValue { return this._options; };
+Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
+  return this._options;
+};
 /// #ENDDEBUG
 
 function processTitleOptions(options: ThemeValue): ThemeValue {
@@ -364,9 +374,13 @@ function processTitleOptions(options: ThemeValue): ThemeValue {
   return newOptions;
 }
 
+export type TitleInstance = InstanceType<typeof Title>;
+
+type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
+
 export const plugin = {
   name: 'title',
-  init(): void {
+  init(this: TitleHost): void {
     const that = this;
 
     that._title = new Title({
@@ -376,14 +390,15 @@ export const plugin = {
     });
     that._layout.add(that._title);
   },
-  dispose(): void {
+  dispose(this: TitleHost): void {
     this._title.dispose();
+    // @ts-expect-error dispose() drops the reference
     this._title = null;
   },
-  customize(constructor: ThemeValue): void {
+  customize(constructor: typeof BaseWidget): void {
     constructor.addChange({
       code: 'TITLE',
-      handler(): void {
+      handler(this: TitleHost): void {
         if (this._title.update(this._themeManager.theme('title'), this.option('title'))) {
           this._change(['LAYOUT']);
         }
@@ -397,7 +412,7 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_title = function (value): void {
+exports.DEBUG_set_title = function (value: typeof Title): void {
   Title = value;
 };
 /// #ENDDEBUG
