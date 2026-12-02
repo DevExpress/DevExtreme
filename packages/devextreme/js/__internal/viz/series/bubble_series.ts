@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable consistent-return */
@@ -106,6 +105,7 @@ const bubbleSeries = _extend({}, scatterSeries, {
   },
 
   _animate(this: ChartSeries): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const lastPointIndex = that._drawnPoints.length - 1;
     const labelsGroup = that._labelsGroup;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -98,6 +97,7 @@ export let Range = class Range {
   }
 
   addRange(otherRange: RangeData): this {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const { categories } = that;
     const otherCategories = otherRange.categories;
@@ -187,6 +187,7 @@ export let Range = class Range {
   }
 
   correctValueZeroLevel(): this {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     if (_isDate(that[maxSelector]) || _isDate(that[minSelector])) {

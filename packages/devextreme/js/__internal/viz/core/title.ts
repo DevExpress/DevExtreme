@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -392,14 +391,12 @@ type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
 export const plugin = {
   name: 'title',
   init(this: TitleHost): void {
-    const that = this;
-
-    that._title = new Title({
-      renderer: that._renderer,
-      cssClass: `${that._rootClassPrefix}-title`,
-      incidentOccurred: that._incidentOccurred,
+    this._title = new Title({
+      renderer: this._renderer,
+      cssClass: `${this._rootClassPrefix}-title`,
+      incidentOccurred: this._incidentOccurred,
     });
-    that._layout.add(that._title);
+    this._layout.add(this._title);
   },
   dispose(this: TitleHost): void {
     this._title.dispose();

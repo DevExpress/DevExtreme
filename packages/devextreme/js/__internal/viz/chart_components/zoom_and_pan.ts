@@ -1,5 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
@@ -248,6 +247,7 @@ function cancelEvent(e: CancelableEvent): void {
 export default {
   name: 'zoom_and_pan',
   init(this: ZoomAndPanHost): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const chart = this;
     const renderer = this._renderer;
     let lastWheelTimer: number | undefined;

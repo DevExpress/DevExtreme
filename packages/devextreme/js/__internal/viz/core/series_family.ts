@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
@@ -303,9 +302,8 @@ function getFirstValueSign(series: ChartSeries): number {
 }
 
 function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const { negativesAsZeroes } = that._options;
-  const series = getVisibleSeries(that);
+  const { negativesAsZeroes } = this._options;
+  const series = getVisibleSeries(this);
   const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
@@ -386,7 +384,7 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
     });
   });
 
-  that._stackKeepers = stackKeepers;
+  this._stackKeepers = stackKeepers;
   series.forEach((singleSeries) => {
     singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
@@ -400,9 +398,8 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 }
 
 function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const series = getVisibleSeries(that);
-  const stack = that._stackKeepers;
+  const series = getVisibleSeries(this);
+  const stack = this._stackKeepers;
   const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
@@ -420,7 +417,7 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
       let value = point.initialValue && point.initialValue.valueOf();
       const argument = point.argument.valueOf();
 
-      if (that.fullStacked) {
+      if (this.fullStacked) {
         value = (value / getAbsStackSumByArg(stack, stackName, argument)) || 0;
       }
 
@@ -443,7 +440,7 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
     });
   });
 
-  if (that.fullStacked) {
+  if (this.fullStacked) {
     updateFullStackedSeriesValues(series, stackKeepers);
   }
 }
@@ -465,8 +462,7 @@ function updateFullStackedSeriesValues(series: ChartSeries[], stackKeepers: Stac
 }
 
 function updateRangeSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const series = getVisibleSeries(that);
+  const series = getVisibleSeries(this);
   _each(series, (_, singleSeries) => {
     const { minBarSize } = singleSeries.getOptions();
     const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();

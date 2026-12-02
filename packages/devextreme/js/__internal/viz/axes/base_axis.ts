@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -876,6 +875,7 @@ export let Axis = class Axis {
   }
 
   _getGridLineDrawer(): (tick: Tick, gridStyle: SvgAttributes) => SvgElementInstance | null {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     return function (tick, gridStyle): SvgElementInstance | null {
@@ -1425,6 +1425,7 @@ export let Axis = class Axis {
   }
 
   getMargins(): Bounds {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const {
       position, offset, customPosition, placeholderSize, grid, tick, crosshairMargin,
