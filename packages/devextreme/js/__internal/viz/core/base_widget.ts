@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/method-signature-style */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-depth */
 /* eslint-disable no-nested-ternary */
@@ -690,6 +689,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     } else {
       return baseOptionMethod.apply(this, args);
     }
+    return undefined;
   }
 
   _getActionForUpdating(args: ThemeValue[]): () => void {

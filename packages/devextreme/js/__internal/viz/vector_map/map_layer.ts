@@ -6,7 +6,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -1284,7 +1283,7 @@ let MapLayer = class MapLayer {
       coords: ThemeValue,
     ): number[] | undefined => {
       if (!_isArray(coords)) {
-        return;
+        return undefined;
       }
 
       const coordsToBoundsSearch: number[][] = _isArray(coords[0][0])
