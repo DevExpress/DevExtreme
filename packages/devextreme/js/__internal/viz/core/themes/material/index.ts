@@ -1,3 +1,4 @@
+import type { ThemeRegistration } from '@ts/viz/core/base_theme_manager';
 import { getAccentColorScheme } from '@ts/viz/core/themes/shared/accent_color_scheme';
 
 const FONT_FAMILY = 'roboto, \'roboto fallback\', helvetica, arial, sans-serif';
@@ -19,7 +20,7 @@ const POSITIVE_COLOR = '#b8b8b8';
 const LABEL_BORDER_COLOR = '#494949';
 const BREAK_STYLE_COLOR = '#818181';
 
-const themes: Record<string, string | object>[] = [{
+const themes: ThemeRegistration[] = [{
   baseThemeName: 'generic.light',
   theme: {
     name: 'material',
@@ -427,7 +428,7 @@ function getMaterialColorScheme(
   accentName: string,
   themeName: string,
   accentColor: string,
-): Record<string, string | object> {
+): ThemeRegistration {
   return {
     theme: {
       name: `material.${accentName}.${themeName}`,

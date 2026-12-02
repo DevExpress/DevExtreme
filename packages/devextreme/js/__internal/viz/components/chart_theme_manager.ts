@@ -8,6 +8,7 @@ import {
 } from '@ts/core/utils/type';
 import type { BaseThemeManagerOptions, Palette, ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { BaseThemeManager } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import { extractColor, normalizeEnum } from '@ts/viz/core/utils';
 
 export interface ChartThemeManagerOptions extends BaseThemeManagerOptions {
@@ -15,10 +16,20 @@ export interface ChartThemeManagerOptions extends BaseThemeManagerOptions {
   options?: ThemeValue;
 }
 
-interface ZoomAndPanMode {
+export interface ZoomAndPanMode {
   pan: boolean;
   zoom: boolean;
   none: boolean;
+}
+
+export interface ZoomAndPanOptions {
+  valueAxis: ZoomAndPanMode;
+  argumentAxis: ZoomAndPanMode;
+  dragToZoom: boolean;
+  dragBoxStyle: SvgAttributes;
+  panKey?: string;
+  allowMouseWheel: boolean;
+  allowTouchGestures: boolean;
 }
 
 function processTitleOptions(options: ThemeValue): ThemeValue {
@@ -272,7 +283,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
     return value;
   }
 
-  _getZoomAndPanOptions(): ThemeValue {
+  _getZoomAndPanOptions(): ZoomAndPanOptions {
     const options = this._mergeOptions('zoomAndPan');
 
     return {

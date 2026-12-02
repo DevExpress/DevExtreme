@@ -16,12 +16,16 @@ const defaultCustomizeLinkTooltip = (formatter) => function (info): { html: stri
 const defaultCustomizeNodeTooltip = (formatter) => function (info): { html: string } {
   return { html: `<strong>${info.label}</strong><br/>Incoming weight: ${formatter(info.weightIn)}<br/>Outgoing weight: ${formatter(info.weightOut)}` };
 };
-const generateCustomCallback = function (customCallback, defaultCallback) {
+type CustomizeCallback = (this: unknown, info: unknown) => object;
+
+const generateCustomCallback = function (
+  customCallback: CustomizeCallback | undefined,
+  defaultCallback: CustomizeCallback,
+) {
   return function (objectInfo: ThemeValue): ThemeValue {
     let res = isFunction(customCallback) ? customCallback.call(objectInfo, objectInfo) : {};
     const hasOwnProperty = Object.prototype.hasOwnProperty.bind(res);
     if (!hasOwnProperty('html') && !hasOwnProperty('text')) {
-      // @ts-expect-error a customize callback returns an object
       res = _extend(res, defaultCallback.call(objectInfo, objectInfo));
     }
     return res;

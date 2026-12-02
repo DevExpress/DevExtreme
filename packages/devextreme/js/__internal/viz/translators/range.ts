@@ -29,8 +29,8 @@ export interface RangeData {
   minVisible?: ThemeValue;
   maxVisible?: ThemeValue;
   categories?: ThemeValue[];
-  axisType?: string;
-  dataType?: string;
+  axisType?: string | null;
+  dataType?: string | null;
   interval?: number;
 }
 

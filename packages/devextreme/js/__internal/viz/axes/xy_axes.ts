@@ -38,6 +38,7 @@ import type {
   BBox, Bounds, Canvas, Coords, Size,
 } from '@ts/viz/core/types';
 import { getCosAndSin, getLog, patchFontOptions } from '@ts/viz/core/utils';
+import type { ChartSeries } from '@ts/viz/series/base_series';
 import type { RangeInstance } from '@ts/viz/translators/range';
 import { Range } from '@ts/viz/translators/range';
 
@@ -99,7 +100,7 @@ export interface DateMarker {
 
 type LineDrawer = (offset: number, attr: SvgAttributes) => void;
 
-type XYAxis = AxisInstance & {
+export type XYAxis = AxisInstance & {
   _breaksElements?: SvgElementInstance[] | null;
   _customBoundaryPosition?: ThemeValue;
   _markerLabelOptions?: ThemeValue;
@@ -143,6 +144,15 @@ type XYAxis = AxisInstance & {
     label: SvgElementInstance,
     orthogonalAxis: XYAxis,
   ) => void;
+  adjust: () => void;
+  customPositionEqualsToPredefined: () => boolean;
+  customPositionIsBoundary: () => boolean;
+  estimateMargins: (canvas: Canvas) => Bounds;
+  getAxisPosition: () => number;
+  getCustomPosition: (position?: ThemeValue) => number;
+  hasNonBoundaryPosition: () => boolean;
+  hasWrap: () => boolean | undefined;
+  resolveOverlappingForCustomPositioning: (oppositeAxes: XYAxis[]) => void;
   getPredefinedPosition: (position: string) => number;
   getResolvedPositionOption: () => ThemeValue;
   getTickStartPositionShift: (length: number) => number;
@@ -344,7 +354,7 @@ function generateAutoBreaks(
   {
     logarithmBase, type, maxAutoBreakCount,
   }: Pick<AxisOptions, 'logarithmBase' | 'type' | 'maxAutoBreakCount'>,
-  series: ThemeValue[],
+  series: ChartSeries[],
   { minVisible, maxVisible }: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
 ): AxisBreak[] {
   const breaks: AxisBreak[] = [];
@@ -1367,7 +1377,7 @@ export default {
       this: XYAxis,
       axisOptions: AxisOptions,
       viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
-      series: ThemeValue[],
+      series: ChartSeries[],
       isArgumentAxis?: boolean,
     ): AxisBreak[] {
       const that = this;
@@ -1571,7 +1581,7 @@ export default {
 
     getCustomPosition(this: XYAxis, position?: ThemeValue): number {
       const that = this;
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const resolvedPosition = position ?? that.getResolvedPositionOption();
       const { offset } = that.getOptions();
       const orthogonalTranslator = orthogonalAxis.getTranslator();
@@ -1604,7 +1614,7 @@ export default {
       const that = this;
       const { customPosition, offset } = that.getOptions();
       const resolvedPosition = position ?? that.getResolvedPositionOption();
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const visibleArea = orthogonalTranslator.getCanvasVisibleArea();
 

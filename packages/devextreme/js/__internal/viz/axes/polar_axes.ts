@@ -54,7 +54,7 @@ interface CircleAttributes {
 
 type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => SvgElementInstance;
 
-type PolarAxis = AxisInstance & {
+export type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
   _canvas: Required<Canvas>;
   _center: Coords;
@@ -659,8 +659,7 @@ export const circularSpider = extend({}, circularAxes, {
   },
 
   _setTickOffset(this: PolarAxis): void {
-    // @ts-expect-error the spider axis has no tick offset, false works as 0
-    this._tickOffset = false;
+    this._tickOffset = 0;
   },
 });
 

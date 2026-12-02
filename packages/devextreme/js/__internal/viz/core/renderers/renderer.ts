@@ -40,6 +40,7 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Animation, AnimationOptions } from '@ts/viz/core/renderers/animation';
 import { AnimationController } from '@ts/viz/core/renderers/animation';
 import type { BBox } from '@ts/viz/core/types';
+import type { ArcParams } from '@ts/viz/core/utils';
 import {
   getNextDefsSvgId,
   normalizeArcParams,
@@ -119,17 +120,24 @@ interface ElementContainer {
   element: Node;
 }
 
-interface ElementLink {
+interface LinkState {
   is: boolean;
   name: string;
   after?: string;
-  virtual?: boolean;
+  i?: number;
+}
+
+interface ElementLink extends LinkState {
   to: SvgElementInstance;
-  i: number;
+  virtual?: undefined;
+}
+
+interface VirtualLink extends LinkState {
+  virtual: true;
 }
 
 interface LinkedItem {
-  _link: ElementLink;
+  _link: ElementLink | VirtualLink;
 }
 
 interface CssTarget {
@@ -219,7 +227,7 @@ interface PatternTemplate {
 }
 
 interface DefsStorageItem {
-  pattern: SvgElementInstance;
+  pattern: SvgElementWithId;
   count: number;
 }
 
@@ -334,7 +342,7 @@ export function processHatchingAttrs(element: HatchingTarget, attrs: SvgAttribut
 // Build path segments
 //
 
-const buildArcPath = function (
+const buildArcPath: (...args: ArcParams) => string = function (
   x: number,
   y: number,
   innerR: number,
@@ -343,7 +351,7 @@ const buildArcPath = function (
   startAngleSin: number,
   endAngleCos: number,
   endAngleSin: number,
-  isCircle: boolean,
+  isCircle: boolean | undefined,
   longFlag: string,
 ): string {
   return [
@@ -1054,11 +1062,11 @@ function setMaxHeight(
   lines: TextLine[],
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
-  maxHeight: number,
+  maxHeight: number | undefined,
   lineHeight: number,
 ): TextLine[] {
   const { textOverflow } = options;
-  if (!isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
+  if (maxHeight === undefined || !isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
     return lines;
   }
   const result = lines.reduce<[TextLine[], number]>(
@@ -1334,8 +1342,7 @@ function baseAnimate<T extends SvgElementInstance>(
         animationParams[key] = value;
       } else {
         animationParams[key] = {
-          // @ts-expect-error a missing attribute animates from parseFloat(0), that is 0
-          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || 0),
+          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || '0'),
           to: value,
         };
       }
@@ -1354,20 +1361,22 @@ function baseAnimate<T extends SvgElementInstance>(
   return that;
 }
 
-function buildLink(target: SvgElementInstance | null, parameters: ThemeValue): ElementLink {
-  // @ts-expect-error `to` is set below for a real link (a virtual link has no container), `i` once
-  // linkItem() inserts the item
-  const obj: ElementLink = {
-    is: false,
-    name: parameters.name || parameters,
-    after: parameters.after,
-  };
+function buildLink(target: SvgElementInstance, parameters: ThemeValue): ElementLink;
+function buildLink(target: null, parameters: ThemeValue): VirtualLink;
+function buildLink(
+  target: SvgElementInstance | null,
+  parameters: ThemeValue,
+): ElementLink | VirtualLink {
+  const name = parameters.name || parameters;
+  const { after } = parameters;
   if (target) {
-    obj.to = target;
-  } else {
-    obj.virtual = true;
+    return {
+      is: false, name, after, to: target,
+    };
   }
-  return obj;
+  return {
+    is: false, name, after, virtual: true,
+  };
 }
 
 // SvgElement
@@ -1530,7 +1539,7 @@ export let SvgElement = class SvgElement {
     const items = link.to._links;
     let i;
     let next;
-    for (i = link.i + 1; (next = items[i]) && !next._link.is; i += 1);
+    for (i = Number(link.i) + 1; (next = items[i]) && !next._link.is; i += 1);
     this._insert(link.to, next);
     link.is = true;
     return this;
@@ -1728,39 +1737,21 @@ export let SvgElement = class SvgElement {
     return this;
   }
 
-  on(...args: ThemeValue[]): this;
-  on(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName, handler) tuple
-    eventsEngine.on.apply(eventsEngine, args);
+  on(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.on, eventsEngine, args);
     return this;
   }
 
-  off(...args: ThemeValue[]): this;
-  off(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName?, handler?) tuple
-    eventsEngine.off.apply(eventsEngine, args);
+  off(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.off, eventsEngine, args);
     return this;
   }
 
-  trigger(...args: ThemeValue[]): this;
-  trigger(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element, event,
-    // extraParameters?) tuple
-    eventsEngine.trigger.apply(eventsEngine, args);
+  trigger(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.trigger, eventsEngine, args);
     return this;
   }
 };
@@ -1769,6 +1760,8 @@ export type SvgElementInstance = InstanceType<typeof SvgElement>;
 
 type ShadowFilterElement = SvgElementInstance
   & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
+
+type SvgElementWithId = SvgElementInstance & Required<Pick<SvgElementInstance, 'id'>>;
 
 function removeFuncIriCallback(callback?: FuncIriCallback): void {
   fixFuncIriCallbacks.remove(callback);
@@ -1860,7 +1853,6 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
         delete attrs.endAngle;
         attrs.d = buildArcPath.apply(
           null,
-          // @ts-expect-error normalizeArcParams also returns noArc, buildArcPath does not take it
           normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
@@ -2114,8 +2106,6 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
         lines,
         ellipsisMaxWidth,
         options,
-        // @ts-expect-error setMaxHeight() keeps every line for a non-finite maxHeight, undefined
-        // included
         maxHeight,
         parseFloat(this._getLineHeight()),
       );
@@ -2455,7 +2445,7 @@ export let Renderer = class Renderer {
   }
 
   // appended automatically
-  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementInstance {
+  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementWithId {
     hatching = hatching || {};
 
     const step = hatching.step || 6;
@@ -2467,10 +2457,9 @@ export let Renderer = class Renderer {
       ? `M ${stepTo2} ${-stepTo2} L ${-stepTo2} ${stepTo2} M 0 ${step} L ${step} 0 M ${stepBy15} ${stepTo2} L ${stepTo2} ${stepBy15}`
       : `M 0 0 L ${step} ${step} M ${-stepTo2} ${stepTo2} L ${stepTo2} ${stepBy15} M ${stepTo2} ${-stepTo2} L ${stepBy15} ${stepTo2}`;
 
-    const pattern = this._createElement('pattern', {
+    const pattern = Object.assign(this._createElement('pattern', {
       id, width: step, height: step, patternUnits: 'userSpaceOnUse',
-    }).append(this._defs);
-    pattern.id = id;
+    }).append(this._defs), { id });
 
     const rect = this.rect(0, 0, step, step)
       .attr({ fill: color, opacity: hatching.opacity })
@@ -2649,7 +2638,7 @@ export let Renderer = class Renderer {
     return filter;
   }
 
-  lightenFilter(id: string): SvgElementInstance {
+  lightenFilter(id: string): SvgElementWithId {
     const coef = 1.3;
     const filter = this._createElement('filter', { id }).append(this._defs);
 
@@ -2658,9 +2647,7 @@ export let Renderer = class Renderer {
       values: `${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 1 0`,
     }).append(filter);
 
-    filter.id = id;
-
-    return filter;
+    return Object.assign(filter, { id });
   }
 
   initDefsElements(): void {
@@ -2683,24 +2670,22 @@ export let Renderer = class Renderer {
     { color, hatching }: SvgAttributes,
     storageId: string,
     nextId: number,
-  ): SvgElementInstance {
+  ): SvgElementWithId {
     return this.pattern(color, hatching, `${storageId}-hatching-${nextId}`);
   }
 
-  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementInstance {
+  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementWithId {
     return this.lightenFilter(`${storageId}-lightening-${nextId}`);
   }
 
   lockDefsElements(attrs: SvgAttributes, ref: string | null | undefined, type: string): string {
     const storage = this._defsElementsStorage;
-    let storageItem;
+    let storageItem: DefsStorageItem | undefined;
     const hash = type === 'pattern' ? getHatchingHash(attrs) : LIGHTENING_HASH;
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
-    let pattern;
+    let pattern: SvgElementWithId;
 
-    // @ts-expect-error a missing ref reads refToHash.undefined (or .null), which never matches a
-    // hash
-    if (storage.refToHash[ref] !== hash) {
+    if (typeof ref !== 'string' || storage.refToHash[ref] !== hash) {
       if (ref) {
         this.releaseDefsElements(ref);
       }
@@ -2715,8 +2700,6 @@ export let Renderer = class Renderer {
       storageItem.count += 1;
       ref = storageItem.pattern.id;
     }
-    // @ts-expect-error ref is a stored id here: it already maps to the hash or has just been
-    // replaced
     return ref;
   }
 
