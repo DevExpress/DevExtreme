@@ -12,8 +12,6 @@ const CLASS = {
   invalidCell: 'dx-datagrid-invalid',
   cellModified: 'dx-cell-modified',
   checkbox: 'dx-checkbox',
-  linkEdit: 'dx-link-edit',
-  linkCancel: 'dx-link-cancel',
 };
 
 export default class DataCell extends FocusableElement {
@@ -43,13 +41,5 @@ export default class DataCell extends FocusableElement {
 
   getCheckbox(): Selector {
     return this.element.find(`.${CLASS.checkbox}`);
-  }
-
-  getLinkEdit(): Selector {
-    return this.element.find(`.${CLASS.linkEdit}`);
-  }
-
-  getLinkCancel(): Selector {
-    return this.element.find(`.${CLASS.linkCancel}`);
   }
 }
