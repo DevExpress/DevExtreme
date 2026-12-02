@@ -548,6 +548,34 @@ const rowsView = (
       GridCoreStickyColumnsDom
         .addStickyColumnBorderRightClass($groupCell, this.addWidgetPrefix.bind(this));
     }
+
+    $groupCell.toggleClass(
+      this.addWidgetPrefix(CLASSES.transparentGroupCell),
+      this.needTransparentGroupCell(options, groupCellColSpan, alignByColumnCellCount),
+    );
+  }
+
+  private needTransparentGroupCell(
+    options: RowRenderOptions,
+    groupCellColSpan: number,
+    alignByColumnCellCount: number,
+  ): boolean {
+    if (!this.hasStickyColumns() || alignByColumnCellCount === 0) {
+      return false;
+    }
+
+    const { columns } = options;
+    const groupCellStartIndex = columns.length - groupCellColSpan;
+    const hasAlignedSummaryItems = columns.some(
+      (column, columnIndex) => columnIndex > groupCellStartIndex
+        && column.command !== 'virtual'
+        && this.hasAlignByColumnSummaryItems(columnIndex, options),
+    );
+    const hasFixedDataColumn = columns
+      .slice(groupCellStartIndex, columns.length - alignByColumnCellCount)
+      .some((column) => !column.command && Boolean(column.fixed));
+
+    return hasAlignedSummaryItems && !hasFixedDataColumn;
   }
 
   protected _handleScroll(e: RowsViewScrollEvent): void {
