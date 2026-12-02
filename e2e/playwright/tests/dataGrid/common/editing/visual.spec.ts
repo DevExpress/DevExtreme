@@ -337,7 +337,7 @@ test.describe('Editing.Visual', () => {
         },
         columns: ['Id', 'name', {
           type: 'buttons',
-          width: 255,
+          width: 200,
           buttons: [
             {
               name: 'delete',
