@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 
-export class MedalsInfo {
+export interface MedalsInfo {
   year: number;
 
-  gold: number;
+  gold: number | null;
 
-  silver: number;
+  silver: number | null;
 }
 
 const medalsInfo: MedalsInfo[] = [{

@@ -23,6 +23,7 @@
     "Demos/ContextMenu/**/Angular/**/*.ts",
     "Demos/DataGrid/**/Angular/**/*.ts",
     "Demos/Calendar/**/Angular/**/*.ts",
+    "Demos/Charts/**/Angular/**/*.ts",
     "Demos/Chat/**/Angular/**/*.ts",
     "Demos/CheckBox/**/Angular/**/*.ts",
     "Demos/ColorBox/**/Angular/**/*.ts",
