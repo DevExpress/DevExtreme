@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -1050,6 +1048,7 @@ export let Series = class Series {
   _getOldPoint(
     data: ThemeValue,
     oldPointsByArgument: Record<string, SeriesPoint[]>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
     index: number,
   ): SeriesPoint | undefined {
     const arg = data.argument && data.argument.valueOf();
@@ -1320,6 +1319,7 @@ export let Series = class Series {
     if (seriesType) {
       methods = seriesNS.mixins[widgetType][seriesType];
       for (methodName in methods) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
       }
     }
