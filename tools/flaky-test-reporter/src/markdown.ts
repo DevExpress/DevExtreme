@@ -1,4 +1,4 @@
-import { AggregatedTest, FlakyTestsReport, QuarantinedTest } from './types';
+import { AggregatedTest, FlakyTestsReport } from './types';
 
 /**
  * A candidate that passed on a retry is genuinely flaky. One that failed every attempt is
@@ -66,38 +66,6 @@ function renderTest(test: AggregatedTest): string[] {
   ];
 }
 
-function renderTagSuggestion(report: FlakyTestsReport): string[] {
-  const quarantined = new Set(report.quarantined.map((test) => test.test));
-  const untagged = report.tests.filter(
-    (test) => test.flakyConfirmed > 0 && !quarantined.has(test.test),
-  );
-
-  if (untagged.length === 0) {
-    return [];
-  }
-
-  return [
-    ``,
-    `<details>`,
-    `<summary>Suggested \`@unstable\` tags (${untagged.length})</summary>`,
-    ``,
-    ...untagged.map((test) => `- \`${test.test}\``),
-    ``,
-    `</details>`,
-  ];
-}
-
-function renderQuarantinedTest(test: QuarantinedTest): string {
-  const outcomes = [
-    test.failedRuns > 0 ? `failed all attempts in ${test.failedRuns}` : '',
-    test.flakyRuns > 0 ? `flaked in ${test.flakyRuns}` : '',
-  ].filter(Boolean);
-
-  return outcomes.length > 0
-    ? `- \`${test.test}\`: ${outcomes.join(' and ')} of ${test.runs} runs`
-    : `- \`${test.test}\`: no flakes or failures in ${test.runs} runs, the tag can likely go`;
-}
-
 export function renderMarkdown(report: FlakyTestsReport): string {
   const parts = [
     `## Flaky Test Candidates`,
@@ -115,16 +83,7 @@ export function renderMarkdown(report: FlakyTestsReport): string {
   }
 
   if (report.tests.length > 0) {
-    parts.push(...renderTagSuggestion(report), ...report.tests.flatMap(renderTest));
-  }
-
-  if (report.quarantined.length > 0) {
-    parts.push(
-      ``,
-      `### Quarantined (\`@unstable\`)`,
-      ``,
-      ...report.quarantined.map(renderQuarantinedTest),
-    );
+    parts.push(...report.tests.flatMap(renderTest));
   }
 
   return parts.join('\n');

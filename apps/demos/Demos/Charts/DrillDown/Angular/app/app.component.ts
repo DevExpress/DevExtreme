@@ -3,11 +3,12 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxTreeMapModule } from 'devextreme-angular';
+import type { DxTreeMapTypes } from 'devextreme-angular/ui/tree-map';
 import { Service } from './app.service';
 
 interface DrillInfo {
   text: string;
-  node?: Element;
+  node?: DxTreeMapTypes.DrillEvent['node'];
 }
 
 if (!/localhost/.test(document.location.host)) {
@@ -28,11 +29,11 @@ export class AppComponent {
 
   readonly drillInfos = signal<DrillInfo[]>([]);
 
-  nodeClick(e) {
+  nodeClick(e: DxTreeMapTypes.ClickEvent) {
     e.node.drillDown();
   }
 
-  drill(e) {
+  drill(e: DxTreeMapTypes.DrillEvent) {
     const drillInfos: DrillInfo[] = [];
     for (let node = e.node.getParent(); node; node = node.getParent()) {
       drillInfos.unshift({
@@ -48,7 +49,7 @@ export class AppComponent {
     this.drillInfos.set(drillInfos);
   }
 
-  drillInfoClick(node) {
+  drillInfoClick(node: DrillInfo['node']) {
     if (node) {
       node.drillDown();
     }

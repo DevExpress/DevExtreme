@@ -19,7 +19,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly data = inject(Service).getData();
 
-  readonly customizeText = ({ percentText, item: { argument } }) => `<span style='font-size: 28px'>${percentText}</span><br/>${argument}`;
+  readonly customizeText = ({ percentText, item: { argument } }: { percentText: string; item: { argument?: string | number | Date } }) => `<span style='font-size: 28px'>${percentText}</span><br/>${argument}`;
 }
 
 bootstrapApplication(AppComponent);

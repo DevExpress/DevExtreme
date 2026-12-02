@@ -527,6 +527,7 @@ jobs:
         CONSTEL: ${{ matrix.CONSTEL }}
         THEME: ${{ matrix.THEME }}
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        DISPLAY: ''
       run: pnpm run test-playwright:accessibility
 
     - name: Upload Playwright blob report
