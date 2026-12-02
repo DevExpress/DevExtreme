@@ -1,5 +1,4 @@
 /* eslint-disable no-cond-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-multi-assign */
@@ -58,8 +57,8 @@ const logConverter = (br) => ({
   getTicks(interval, tickValues, base) {
     const ticks = [];
     let tick;
-    for (let i = 0; i < tickValues.length; i += 1) {
-      tick = this.transform(tickValues[i], base);
+    for (const tickValue of tickValues) {
+      tick = this.transform(tickValue, base);
       // @ts-expect-error
       ticks.push(tick);
     }

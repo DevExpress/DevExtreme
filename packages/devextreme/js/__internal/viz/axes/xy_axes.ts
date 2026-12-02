@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
@@ -736,7 +734,7 @@ export default {
       }
 
       let prevDateMarker: DateMarker | undefined;
-      dateMarkers.forEach((marker, i, markers) => {
+      dateMarkers.forEach((marker) => {
         if (marker.cropped) {
           return;
         }
@@ -1716,8 +1714,7 @@ export default {
                 that._shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis);
               }
 
-              for (let j = 0; j < orthogonalAxis._majorTicks.length; j += 1) {
-                const oppositeTick = orthogonalAxis._majorTicks[j];
+              for (const oppositeTick of orthogonalAxis._majorTicks) {
                 const oppositeLabel = oppositeTick.label;
                 if (oppositeLabel && that._detectElementsOverlapping(label, oppositeLabel)) {
                   overlappingObj.ticks.push(tick);
