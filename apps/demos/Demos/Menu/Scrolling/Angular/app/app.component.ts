@@ -29,14 +29,16 @@ export class AppComponent {
 
   readonly limitSubmenuHeight = signal(false);
 
-  itemClick(e: DxMenuTypes.ItemClickEvent<Product>) {
-    if (!e.itemData.items) {
+  itemClick(e: DxMenuTypes.ItemClickEvent<Product>): void {
+    if (e.itemData && !e.itemData.items) {
       notify(`The "${e.itemData.text}" item was clicked`, 'success', 1500);
     }
   }
 
-  onSubmenuShowing({ submenuContainer }: DxMenuTypes.SubmenuShowingEvent) {
-    submenuContainer.style.maxHeight = this.limitSubmenuHeight() ? `${this.SUBMENU_HEIGHT}px` : '';
+  onSubmenuShowing({ submenuContainer }: DxMenuTypes.SubmenuShowingEvent): void {
+    if (submenuContainer) {
+      submenuContainer.style.maxHeight = this.limitSubmenuHeight() ? `${this.SUBMENU_HEIGHT}px` : '';
+    }
   }
 }
 
