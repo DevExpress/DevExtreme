@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 
-export class Product {
+export interface Product {
   ID: number;
 
   Name: string;
 
   Category: string;
 }
-export class ProductGrouped {
+export interface ProductGrouped {
   ID: number;
 
   Name: string;
 }
-export class CategoryGrouped {
+export interface CategoryGrouped {
   Category: string;
 
   Products: ProductGrouped[];

@@ -3,9 +3,11 @@ import {
   Component, computed, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxSpeechToTextModule } from 'devextreme-angular/ui/speech-to-text';
+import type { DxSpeechToTextTypes } from 'devextreme-angular/ui/speech-to-text';
 import { DxTextAreaModule } from 'devextreme-angular/ui/text-area';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DxSwitchModule } from 'devextreme-angular/ui/switch';
 import notify from 'devextreme/ui/notify';
 
@@ -100,8 +102,8 @@ export class AppComponent {
     this.type.set('danger');
   }
 
-  onResult({ event }) {
-    const { results } = event;
+  onResult({ event }: DxSpeechToTextTypes.ResultEvent): void {
+    const { results } = event as SpeechRecognitionEvent;
     const resultText = Object.values(results)
       .map((resultItem) => resultItem[0].transcript.trim())
       .join(' ');
@@ -123,7 +125,7 @@ export class AppComponent {
     this.textAreaValue.set('');
   }
 
-  onDisplayModeChanged({ value }) {
+  onDisplayModeChanged({ value }: DxSelectBoxTypes.ValueChangedEvent): void {
     if (value === 'Text and Icon') {
       this.startText.set('Dictate');
       this.stopText.set('Stop');
