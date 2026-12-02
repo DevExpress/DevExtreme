@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -140,13 +139,17 @@ export default {
     if (graphic && graphic.attr('visibility') !== 'hidden') {
       graphic.attr({ visibility: 'hidden' });
     }
-    that._errorBar && that._errorBar.attr({ visibility: 'hidden' });
+    if (that._errorBar) {
+      that._errorBar.attr({ visibility: 'hidden' });
+    }
     that._label.draw(false);
   },
 
   clearMarker(this: PointInstance): void {
     const { graphic } = this;
-    graphic && graphic.attr(this._emptySettings);
+    if (graphic) {
+      graphic.attr(this._emptySettings);
+    }
   },
 
   _createLabel(this: PointInstance): void {
@@ -170,7 +173,9 @@ export default {
   },
 
   _updateLabelOptions(this: PointInstance): void {
-    !this._label && this._createLabel();
+    if (!this._label) {
+      this._createLabel();
+    }
     this._label.setOptions(this._options.label);
   },
 
@@ -601,17 +606,27 @@ export default {
 
     edgeLength = _floor(parseInt(edgeLength, 10) / 2);
 
-    highErrorOnly && (low = that._baseErrorBarPos);
-    lowErrorOnly && (high = that._baseErrorBarPos);
+    if (highErrorOnly) {
+      low = that._baseErrorBarPos;
+    }
+    if (lowErrorOnly) {
+      high = that._baseErrorBarPos;
+    }
 
     if (displayMode !== 'none' && _isDefined(high) && _isDefined(low) && _isDefined(pos)) {
-      !lowErrorOnly && points.push([pos - edgeLength, high, pos + edgeLength, high]);
+      if (!lowErrorOnly) {
+        points.push([pos - edgeLength, high, pos + edgeLength, high]);
+      }
       points.push([pos, high, pos, low]);
-      !highErrorOnly && points.push([pos + edgeLength, low, pos - edgeLength, low]);
+      if (!highErrorOnly) {
+        points.push([pos + edgeLength, low, pos - edgeLength, low]);
+      }
 
-      options.rotated && each(points, (_, p) => {
-        p.reverse();
-      });
+      if (options.rotated) {
+        each(points, (_, p) => {
+          p.reverse();
+        });
+      }
 
       settings = that._getErrorBarSettings(errorBarOptions);
       if (!that._errorBar) {
@@ -620,8 +635,8 @@ export default {
         settings.points = points;
         that._errorBar.attr(settings);
       }
-    } else {
-      that._errorBar && that._errorBar.attr({ visibility: 'hidden' });
+    } else if (that._errorBar) {
+      that._errorBar.attr({ visibility: 'hidden' });
     }
   },
 
@@ -688,8 +703,12 @@ export default {
       return;
     }
 
-    _isDefined(that.lowError) && (that._lowErrorCoord = translator.translate(that.lowError));
-    _isDefined(that.highError) && (that._highErrorCoord = translator.translate(that.highError));
+    if (_isDefined(that.lowError)) {
+      that._lowErrorCoord = translator.translate(that.lowError);
+    }
+    if (_isDefined(that.highError)) {
+      that._highErrorCoord = translator.translate(that.highError);
+    }
     that._errorBarPos = _floor(rotated ? that.vy : that.vx);
     that._baseErrorBarPos = errorBars.type === 'stdDeviation' ? that._lowErrorCoord + (that._highErrorCoord - that._lowErrorCoord) / 2 : rotated ? that.vx : that.vy;
   },

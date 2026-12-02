@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -132,12 +131,18 @@ export const getAppropriateFormat = function (
   if (!_isNaN(order) && !_isNaN(precision)) {
     if (abs(order) <= 4) {
       format = 'fixedPoint';
-      precision < 0 && (precision = 0);
-      precision > 4 && (precision = 4);
+      if (precision < 0) {
+        precision = 0;
+      }
+      if (precision > 4) {
+        precision = 4;
+      }
     } else {
       format = 'exponential';
       precision += order - 1;
-      precision > 3 && (precision = 3);
+      if (precision > 3) {
+        precision = 3;
+      }
     }
     return { type: format, precision };
   }
@@ -439,8 +444,12 @@ export const getCategoriesInfo = function (
   let swapBuf: number;
   let inverted = false;
 
-  indexStartValue < 0 && (indexStartValue = 0);
-  indexEndValue < 0 && (indexEndValue = categories.length - 1);
+  if (indexStartValue < 0) {
+    indexStartValue = 0;
+  }
+  if (indexEndValue < 0) {
+    indexEndValue = categories.length - 1;
+  }
   if (indexEndValue < indexStartValue) {
     swapBuf = indexEndValue;
     indexEndValue = indexStartValue;
@@ -735,10 +744,14 @@ export function adjustVisualRange(
     }
 
     if ((maxDefined && !minDefined) || (!maxDefined && !minDefined)) {
-      isDefined(wholeRange.max) && (max = max > wholeRange.max ? wholeRange.max : max);
+      if (isDefined(wholeRange.max)) {
+        max = max > wholeRange.max ? wholeRange.max : max;
+      }
       min = add(max, rangeLength, -1);
     } else if (minDefined && !maxDefined) {
-      isDefined(wholeRange.min) && (min = min < wholeRange.min ? wholeRange.min : min);
+      if (isDefined(wholeRange.min)) {
+        min = min < wholeRange.min ? wholeRange.min : min;
+      }
       max = add(min, rangeLength);
     }
   } else if (isDefined(rangeLength)) {

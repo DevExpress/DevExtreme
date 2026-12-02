@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
 
@@ -107,7 +105,9 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
     },
 
     removeLabel(this: ConstantLine): void {
-      this.label && this.label.remove();
+      if (this.label) {
+        this.label.remove();
+      }
     },
 
     updatePosition(this: ConstantLine, animate?: boolean): void {
@@ -121,17 +121,26 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
 
       this.coord = coord;
       if (animate && storedCoord) {
-        this.label
-          && this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        }
 
-        this.label
-          && this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        }
       } else {
-        this.label
-          && this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        }
         axis._rotateConstantLine(this.line, this.coord);
       }
     },

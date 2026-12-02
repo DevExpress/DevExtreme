@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDate, isDefined, isFunction } from '@ts/core/utils/type';
@@ -93,7 +92,9 @@ export let Range = class Range {
   declare userBreaks?: ThemeValue[];
 
   constructor(range?: RangeData) {
-    range && extend(this, range);
+    if (range) {
+      extend(this, range);
+    }
   }
 
   addRange(otherRange: RangeData): this {
@@ -122,7 +123,9 @@ export let Range = class Range {
         that[valueField],
         that[visibleValueField],
         (value) => {
-          _isDefined(that[valueField]) && (that[valueField] = value);
+          if (_isDefined(that[valueField])) {
+            that[valueField] = value;
+          }
         },
         compare,
       );
@@ -191,8 +194,12 @@ export let Range = class Range {
     }
 
     function setZeroLevel(min: string, max: string): void {
-      (that[min] < 0 && that[max] < 0) && (that[max] = 0);
-      (that[min] > 0 && that[max] > 0) && (that[min] = 0);
+      if (that[min] < 0 && that[max] < 0) {
+        that[max] = 0;
+      }
+      if (that[min] > 0 && that[max] > 0) {
+        that[min] = 0;
+      }
     }
 
     setZeroLevel(minSelector, maxSelector);
@@ -220,7 +227,9 @@ export let Range = class Range {
       } else if (notAFunction) {
         sortFunction = false;
       }
-      sortFunction && this.categories.sort(sortFunction);
+      if (sortFunction) {
+        this.categories.sort(sortFunction);
+      }
     }
   }
 };

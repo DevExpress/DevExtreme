@@ -4,7 +4,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval, TimeIntervalConfig } from '@js/common/charts';
@@ -827,7 +826,9 @@ function calculateMinorTicks<TValue extends TickValue, TInterval>(
     let ticks: TValue[] = [];
 
     while (cur < firstMajor && (!tickBalance || tickBalance > 0)) {
-      cur >= min && ticks.push(cur);
+      if (cur >= min) {
+        ticks.push(cur);
+      }
       tickBalance -= 1;
       cur = addTickInterval(cur, currentMinorInterval);
     }
@@ -843,7 +844,9 @@ function calculateMinorTicks<TValue extends TickValue, TInterval>(
       currentMinorInterval = updateTickInterval(currentMinorInterval, tick, r.prevTick, factor);
       let cur = correctTickValue(r.prevTick, currentMinorInterval);
       while (cur < tick && (!tickBalance || tickBalance > 0)) {
-        cur !== r.prevTick && r.minors.push(cur);
+        if (cur !== r.prevTick) {
+          r.minors.push(cur);
+        }
         tickBalance -= 1;
         cur = addTickInterval(cur, currentMinorInterval);
       }

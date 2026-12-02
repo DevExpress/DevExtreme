@@ -7,7 +7,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
@@ -350,7 +349,9 @@ abstract class BaseTracker {
       coords.x += rootOffset.left;
       coords.y += rootOffset.top;
       const callback = (result: boolean): void => {
-        result && (that.pointAtShownTooltip = point);
+        if (result) {
+          that.pointAtShownTooltip = point;
+        }
       };
       callback(that._tooltip.show(tooltipFormatObject, coords, eventData, undefined, callback));
     }
@@ -394,8 +395,9 @@ abstract class BaseTracker {
   }
 
   _disableOutHandler(): void {
-    this._outHandler
-      && eventsEngine.off(domAdapter.getDocument(), POINTER_ACTION, this._outHandler);
+    if (this._outHandler) {
+      eventsEngine.off(domAdapter.getDocument(), POINTER_ACTION, this._outHandler);
+    }
     this._outHandler = null;
   }
 
@@ -405,8 +407,9 @@ abstract class BaseTracker {
 
   _pointerOut(force?: boolean): void {
     this.clearHover(true);
-    (force || this._tooltip.isEnabled())
-      && this._hideTooltip(this.pointAtShownTooltip, false, true);
+    if (force || this._tooltip.isEnabled()) {
+      this._hideTooltip(this.pointAtShownTooltip, false, true);
+    }
   }
 
   _triggerLegendClick(
@@ -416,7 +419,9 @@ abstract class BaseTracker {
     const eventTrigger = this._eventTrigger;
 
     eventTrigger(LEGEND_CLICK, eventArgs, () => {
-      !eventCanceled(eventArgs, eventArgs.target) && eventTrigger(elementClick, eventArgs);
+      if (!eventCanceled(eventArgs, eventArgs.target)) {
+        eventTrigger(elementClick, eventArgs);
+      }
     });
   }
 
@@ -431,7 +436,9 @@ abstract class BaseTracker {
       if (!series.isHovered() || series.lastHoverMode !== legendHoverMode) {
         that._setHoveredSeries(series, legendHoverMode);
       }
-      that._tooltip.isEnabled() && that._hideTooltip(that.pointAtShownTooltip);
+      if (that._tooltip.isEnabled()) {
+        that._hideTooltip(that.pointAtShownTooltip);
+      }
     } else {
       that.clearHover();
     }
@@ -562,7 +569,9 @@ abstract class BaseTracker {
       series = that._stuckSeries;
       point = series.getNeighborPoint(x, y);
       that._releaseHoveredSeries();
-      point?.getMarkerVisibility() && that._setHoveredPoint(point);
+      if (point?.getMarkerVisibility()) {
+        that._setHoveredPoint(point);
+      }
     } else if (!that._stickyHovering) {
       that._pointerOut();
     }
@@ -579,7 +588,9 @@ abstract class BaseTracker {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
   _pointerComplete(point?: WidgetPoint | null, x?: number, y?: number): void {
-    this.pointAtShownTooltip !== point && this._tooltip.isEnabled() && this._showTooltip(point);
+    if (this.pointAtShownTooltip !== point && this._tooltip.isEnabled()) {
+      this._showTooltip(point);
+    }
   }
 
   _clickHandler(e: TrackerEvent): void {
@@ -610,8 +621,8 @@ abstract class BaseTracker {
       point = point || series.getPointByCoord(x, y);
       if (point?.getMarkerVisibility()) {
         that._pointClick(point, e);
-      } else {
-        getData(e, SERIES_DATA) && that._eventTrigger(SERIES_CLICK, { target: series, event: e });
+      } else if (getData(e, SERIES_DATA)) {
+        that._eventTrigger(SERIES_CLICK, { target: series, event: e });
       }
     }
   }
@@ -647,7 +658,9 @@ export class ChartTracker extends BaseTracker {
     };
 
     eventTrigger(POINT_CLICK, eventArgs, () => {
-      !eventCanceled(eventArgs, series) && eventTrigger(SERIES_CLICK, { target: series, event });
+      if (!eventCanceled(eventArgs, series)) {
+        eventTrigger(SERIES_CLICK, { target: series, event });
+      }
     });
   }
 
@@ -703,7 +716,9 @@ export class ChartTracker extends BaseTracker {
     if (that._tooltip.isShared() && !that.hoveredSeries) {
       _each(that._storedSeries, (_, series) => {
         const point = series.getNeighborPoint(x, y);
-        point && points.push(point);
+        if (point) {
+          points.push(point);
+        }
       });
       _each(points, (_, p) => {
         const coords = p.getCrosshairData(x, y);
@@ -776,7 +791,9 @@ export class ChartTracker extends BaseTracker {
 
   _pointerComplete(point: WidgetPoint | null | undefined, x: number, y: number): void {
     const that = this;
-    that.hoveredSeries && that.hoveredSeries.updateHover(x, y);
+    if (that.hoveredSeries) {
+      that.hoveredSeries.updateHover(x, y);
+    }
     that._resetTimer();
     that._moveCrosshair(point, x, y);
     super._pointerComplete(point);

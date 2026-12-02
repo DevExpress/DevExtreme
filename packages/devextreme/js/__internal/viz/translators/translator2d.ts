@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
@@ -546,7 +545,9 @@ let _Translator2d = class _Translator2d {
   _calculateUnProjection(distance: number): number {
     let resultDistance = distance;
     const canvasOptions = this._canvasOptions;
-    this._businessRange.dataType === 'datetime' && (resultDistance = Math.round(resultDistance));
+    if (this._businessRange.dataType === 'datetime') {
+      resultDistance = Math.round(resultDistance);
+    }
     return canvasOptions.invert
       ? canvasOptions.rangeMaxVisible.valueOf() - resultDistance
       : (canvasOptions.rangeMinVisible.valueOf() as number) + resultDistance;

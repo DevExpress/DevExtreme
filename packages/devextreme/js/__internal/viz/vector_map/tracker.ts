@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
@@ -370,7 +369,9 @@ export let Tracker = class Tracker {
     if (isTouchEvent(event) !== isTouch) { return; }
 
     this._focus.turnOff();
-    data && this._focus.turnOn(data, getEventCoords(event));
+    if (data) {
+      this._focus.turnOn(data, getEventCoords(event));
+    }
   }
 
   _cancelFocus(): void {
@@ -495,7 +496,9 @@ export let Tracker = class Tracker {
           event.preventDefault();
         })
         .on(_addNamespace('contextmenu', _NAME), (event) => {
-          isTouchEvent(event) && event.preventDefault();
+          if (isTouchEvent(event)) {
+            event.preventDefault();
+          }
         });
     }
     eventsEngine.on(domAdapter.getDocument(), this._docHandlers);

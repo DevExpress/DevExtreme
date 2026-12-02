@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -233,8 +232,12 @@ const baseScatterMethods = {
   ): void {
     const group = parent[groupName] || this._renderer.g();
     parent[groupName] = group;
-    target && group.append(target);
-    settings && group.attr(settings);
+    if (target) {
+      group.append(target);
+    }
+    if (settings) {
+      group.attr(settings);
+    }
   },
 
   _applyClearingSettings(this: SeriesInstance, settings: SvgAttributes): void {
@@ -281,10 +284,10 @@ const baseScatterMethods = {
       const pointCoord = parseInt(String(rotated ? p.vy : p.vx), 10);
       if (!cat[pointCoord]) {
         cat[pointCoord] = p;
+      } else if (Array.isArray(cat[pointCoord])) {
+        cat[pointCoord].push(p);
       } else {
-        Array.isArray(cat[pointCoord])
-          ? cat[pointCoord].push(p)
-          : (cat[pointCoord] = [cat[pointCoord], p]);
+        cat[pointCoord] = [cat[pointCoord], p];
       }
     });
 
@@ -481,12 +484,15 @@ const baseScatterMethods = {
     const that = this;
     const animationSettings = { duration: that._defaultDuration };
 
-    that._labelsGroup && that._labelsGroup.animate({ opacity: 1 }, animationSettings);
-    that._errorBarGroup
-      && that._errorBarGroup.animate(
+    if (that._labelsGroup) {
+      that._labelsGroup.animate({ opacity: 1 }, animationSettings);
+    }
+    if (that._errorBarGroup) {
+      that._errorBarGroup.animate(
         { opacity: that._options.valueErrorBar.opacity || 1 },
         animationSettings,
       );
+    }
   },
 
   _animate(this: SeriesInstance): void {
@@ -621,8 +627,12 @@ const baseScatterMethods = {
     if (errorBarsOptions) {
       lowValueField = errorBarsOptions.lowValueField;
       highValueField = errorBarsOptions.highValueField;
-      _isString(lowValueField) && valueFields.push(lowValueField);
-      _isString(highValueField) && valueFields.push(highValueField);
+      if (_isString(lowValueField)) {
+        valueFields.push(lowValueField);
+      }
+      if (_isString(highValueField)) {
+        valueFields.push(highValueField);
+      }
     }
     return valueFields;
   },
@@ -700,7 +710,9 @@ const baseScatterMethods = {
         }
     }
 
-    processDataItem && _each(data, processDataItem);
+    if (processDataItem) {
+      _each(data, processDataItem);
+    }
   },
 
   _patchMarginOptions(this: SeriesInstance, options: MarginOptions): MarginOptions {

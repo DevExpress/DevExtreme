@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -559,9 +558,11 @@ const circularAxes = {
         constants.center,
       )
     ) {
-      labelOpt.hideFirstOrLast === 'first'
-        ? majorTicks[0].removeLabel()
-        : majorTicks[lastVisibleLabelIndex].removeLabel();
+      if (labelOpt.hideFirstOrLast === 'first') {
+        majorTicks[0].removeLabel();
+      } else {
+        majorTicks[lastVisibleLabelIndex].removeLabel();
+      }
     }
   },
 
@@ -784,7 +785,9 @@ export const linear = {
     const { invert } = this.getTranslator().getBusinessRange();
     const coords = [0, this.getRadius()];
 
-    invert && coords.reverse();
+    if (invert) {
+      coords.reverse();
+    }
 
     return {
       start: coords[0],
@@ -849,7 +852,9 @@ export const linear = {
   _checkAlignmentConstantLineLabels: _noop,
 
   _rotateTick(element: SvgElementInstance, coords: PolarCoords, isGridLine?: boolean): void {
-    !isGridLine && element.rotate(coords.angle + HALF_PI_ANGLE, coords.x, coords.y);
+    if (!isGridLine) {
+      element.rotate(coords.angle + HALF_PI_ANGLE, coords.x, coords.y);
+    }
   },
 
   _validateOverlappingMode: circularAxes._validateOverlappingMode,

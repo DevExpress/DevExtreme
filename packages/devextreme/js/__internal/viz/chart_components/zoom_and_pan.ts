@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -201,7 +200,9 @@ function axisZoom(
     e,
     actionField,
   );
-  stopInteraction && axis.handleZoomEnd();
+  if (stopInteraction) {
+    axis.handleZoomEnd();
+  }
   return { stopInteraction, result };
 }
 
@@ -271,9 +272,11 @@ export default {
     ): void {
       const axes = getAxesCopy(zoomAndPan, actionField);
 
-      getFilteredAxes(axes).some(
+      if (getFilteredAxes(axes).some(
         (axis) => axis.handleZooming(null, { end: true }, e, actionField).isPrevented,
-      ) && cancelEvent(e);
+      )) {
+        cancelEvent(e);
+      }
     }
 
     function axesViewportChanging<TEvent extends ZoomEvent>(
@@ -291,57 +294,61 @@ export default {
         actionData: ActionData,
       ): ViewportZoom {
         let zoom: ViewportZoom = { zoomed: false };
-        criteria && getFilteredAxes(axes).forEach((axis) => {
-          const options = axis.getOptions();
-          const viewport = axis.visualRange();
-          const scale = axis.getTranslator().getEventScale(e);
-          const translate = -offsetCalc(e, actionData, coordField, scale);
-          zoom = extend(
-            true,
-            zoom,
-            axis.getTranslator().zoom(translate, scale, axis.getZoomBounds()),
-          );
-          let pannedRange = getVizRangeObject([zoom.min, zoom.max]);
-          if (actionField === 'pan' && scale === 1) {
-            pannedRange = axis.adjustPannedRange(pannedRange);
-          }
-          const range = axis.adjustRange(pannedRange);
-          const { stopInteraction, correctedRange } = axis.checkZoomingLowerLimitOvercome(
-            actionField,
-            scale,
-            range,
-          );
-
-          if (!isDefined(viewport)
-                        || viewport.startValue.valueOf() !== correctedRange.startValue.valueOf()
-                        || viewport.endValue.valueOf() !== correctedRange.endValue.valueOf()) {
-            axis.handleZooming(
-              stopInteraction ? null : correctedRange,
-              { start: true, end: true },
-              e,
-              actionField,
+        if (criteria) {
+          getFilteredAxes(axes).forEach((axis) => {
+            const options = axis.getOptions();
+            const viewport = axis.visualRange();
+            const scale = axis.getTranslator().getEventScale(e);
+            const translate = -offsetCalc(e, actionData, coordField, scale);
+            zoom = extend(
+              true,
+              zoom,
+              axis.getTranslator().zoom(translate, scale, axis.getZoomBounds()),
             );
-            if (!stopInteraction) {
-              zoom.zoomed = true;
-              // extend() above has copied the translator's zoom result into zoom
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-              zoom.deltaTranslate = translate - zoom.translate!;
+            let pannedRange = getVizRangeObject([zoom.min, zoom.max]);
+            if (actionField === 'pan' && scale === 1) {
+              pannedRange = axis.adjustPannedRange(pannedRange);
             }
-          } else if (e.pointerType === 'touch' && options.type === 'discrete') {
-            const isMinPosition = axis.isExtremePosition(false);
-            const isMaxPosition = axis.isExtremePosition(true);
-            const zoomInEnabled = scale > 1 && !stopInteraction;
-            const zoomOutEnabled = scale < 1 && (!isMinPosition || !isMaxPosition);
-            const panningEnabled = scale === 1
-              && !(
-                (isMinPosition
-                  && ((translate < 0 && !options.inverted) || (translate > 0 && options.inverted)))
-                || (isMaxPosition
-                  && ((translate > 0 && !options.inverted) || (translate < 0 && options.inverted)))
+            const range = axis.adjustRange(pannedRange);
+            const { stopInteraction, correctedRange } = axis.checkZoomingLowerLimitOvercome(
+              actionField,
+              scale,
+              range,
+            );
+
+            if (!isDefined(viewport)
+                          || viewport.startValue.valueOf() !== correctedRange.startValue.valueOf()
+                          || viewport.endValue.valueOf() !== correctedRange.endValue.valueOf()) {
+              axis.handleZooming(
+                stopInteraction ? null : correctedRange,
+                { start: true, end: true },
+                e,
+                actionField,
               );
-            zoom.enabled = zoomInEnabled || zoomOutEnabled || panningEnabled;
-          }
-        });
+              if (!stopInteraction) {
+                zoom.zoomed = true;
+                // extend() above has copied the translator's zoom result into zoom
+                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                zoom.deltaTranslate = translate - zoom.translate!;
+              }
+            } else if (e.pointerType === 'touch' && options.type === 'discrete') {
+              const isMinPosition = axis.isExtremePosition(false);
+              const isMaxPosition = axis.isExtremePosition(true);
+              const zoomInEnabled = scale > 1 && !stopInteraction;
+              const zoomOutEnabled = scale < 1 && (!isMinPosition || !isMaxPosition);
+              const panningEnabled = scale === 1
+                && !(
+                  (isMinPosition
+                    && ((translate < 0 && !options.inverted)
+                      || (translate > 0 && options.inverted)))
+                  || (isMaxPosition
+                    && ((translate > 0 && !options.inverted)
+                      || (translate < 0 && options.inverted)))
+                );
+              zoom.enabled = zoomInEnabled || zoomOutEnabled || panningEnabled;
+            }
+          });
+        }
         return zoom;
       }
 
@@ -449,7 +456,9 @@ export default {
         });
         zoomStarted = axes.length;
       }
-      zoomStarted && chart._requestChange(['VISUAL_RANGE']);
+      if (zoomStarted) {
+        chart._requestChange(['VISUAL_RANGE']);
+      }
     }
 
     function panArgumentAxisToThumb(
@@ -473,7 +482,9 @@ export default {
 
       axes.forEach((axis) => axisZoom(axis, null, getRange, () => ({ start: true, end: true }), 'pan', 1, e));
 
-      axes.length && chart._requestChange(['VISUAL_RANGE']);
+      if (axes.length) {
+        chart._requestChange(['VISUAL_RANGE']);
+      }
     }
 
     function prepareActionData(coords: Coords, action?: ZoomAction | null): ActionData {
@@ -676,7 +687,9 @@ export default {
         if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled()) || panIsEmpty) {
           return;
         }
-        !isTouch && preventDefaults(e);
+        if (!isTouch) {
+          preventDefaults(e);
+        }
         if (actionData.action === 'zoom') {
           const zoomData = actionData as ZoomActionData;
           const curCoords = getPointerCoord(zoomData.curAxisRect, e);

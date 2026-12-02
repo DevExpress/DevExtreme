@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -158,10 +157,13 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
           if (prevSeriesPoints) {
             const firstPrevSeriesPoint = prevSeriesPoints[0];
             const thirdPrevSeriesPoint = prevSeriesPoints[2];
-            backwardPoints[i - 1]
-              && firstPrevSeriesPoint
-              && (backwardPoints[i - 1] = firstPrevSeriesPoint);
-            backwardPoints[i + 1] && (backwardPoints[i + 1] = thirdPrevSeriesPoint || p);
+            if (backwardPoints[i - 1]
+              && firstPrevSeriesPoint) {
+              backwardPoints[i - 1] = firstPrevSeriesPoint;
+            }
+            if (backwardPoints[i + 1]) {
+              backwardPoints[i + 1] = thirdPrevSeriesPoint || p;
+            }
           }
         }
       });
