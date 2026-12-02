@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -487,9 +486,9 @@ function getLines(
 }
 
 function setMaxInLine(line: (LegendLineItem | undefined)[], measure: 'width' | 'height'): void {
-  const maxLineSize = line.reduce((maxLineSize, item) => {
-    const itemMeasure = item ? item[measure] : maxLineSize;
-    return _max(maxLineSize, itemMeasure);
+  const maxLineSize = line.reduce((currentMax, item) => {
+    const itemMeasure = item ? item[measure] : currentMax;
+    return _max(currentMax, itemMeasure);
   }, 0);
 
   line.forEach((item) => {

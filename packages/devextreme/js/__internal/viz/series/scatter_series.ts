@@ -5,7 +5,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -93,17 +92,17 @@ function calculateAvgErrorBars(
   const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
 
   if (series.areErrorBarsVisible() && errorBarsOptions.type === undefined) {
-    const fusionData = data.reduce<number[]>((result, item) => {
+    const fusionData = data.reduce<number[]>((sums, item) => {
       if (_isDefined(item[lowValueField])) {
-        result[0] += item[valueField] - item[lowValueField];
-        result[1] += 1;
+        sums[0] += item[valueField] - item[lowValueField];
+        sums[1] += 1;
       }
       if (_isDefined(item[highValueField])) {
-        result[2] += item[highValueField] - item[valueField];
-        result[3] += 1;
+        sums[2] += item[highValueField] - item[valueField];
+        sums[3] += 1;
       }
 
-      return result;
+      return sums;
     }, [0, 0, 0, 0]);
 
     if (fusionData[1]) {
@@ -129,11 +128,11 @@ function calculateSumErrorBars(
   if (series.areErrorBarsVisible() && errorBarsOptions.type === undefined) {
     errorBarsSum[lowValueField] = 0;
     errorBarsSum[highValueField] = 0;
-    errorBarsSum = data.reduce((result, item): ThemeValue => {
-      result[lowValueField] += item[lowValueField];
-      result[highValueField] += item[highValueField];
+    errorBarsSum = data.reduce((sums, item): ThemeValue => {
+      sums[lowValueField] += item[lowValueField];
+      sums[highValueField] += item[highValueField];
 
-      return result;
+      return sums;
     }, errorBarsSum);
   }
 

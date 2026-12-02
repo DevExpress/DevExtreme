@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { FunnelDataItem } from './funnel';
@@ -22,7 +21,7 @@ export default {
 
   normalizeValues(items: FunnelDataItem[]): number[] {
     const max = items.reduce(
-      (max, item) => Math.max(item.value, max),
+      (currentMax, item) => Math.max(item.value, currentMax),
       (items[0] && items[0].value) || 0,
     );
 

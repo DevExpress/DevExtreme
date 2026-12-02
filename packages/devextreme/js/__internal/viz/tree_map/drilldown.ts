@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/init-declarations */
 
 import '@ts/viz/tree_map/api';
@@ -13,11 +12,11 @@ const proto = TreeMapBase.prototype;
 
 proto._eventsMap.onDrill = { name: 'drill' };
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
   // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.drillDown = function (this: Pick<Node, '_id'>): void {
+  proxyProto.drillDown = function (this: Pick<Node, '_id'>): void {
     that._drillToNode(this._id);
   };
 });

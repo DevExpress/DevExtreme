@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -13,7 +12,7 @@ import { noop } from '@ts/core/utils/common';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
-import { adjust, sign } from '@ts/core/utils/math';
+import { adjust, sign as mathSign } from '@ts/core/utils/math';
 import {
   isDefined, isExponential, isFunction, isNumeric, isString,
 } from '@ts/core/utils/type';
@@ -712,8 +711,8 @@ export function getAddFunction(
 
   if (range.axisType === 'logarithmic') {
     return function (rangeValue: number, marginValue: number, sign = 1): number {
-      const log = getLogExt(rangeValue, range.base as number) + sign * marginValue;
-      return raiseToExt(log, range.base as number);
+      const logValue = getLogExt(rangeValue, range.base as number) + sign * marginValue;
+      return raiseToExt(logValue, range.base as number);
     };
   }
 
@@ -814,7 +813,7 @@ export function getLogExt(
     return 0;
   }
   return adjust(
-    sign(value) * transformValue,
+    mathSign(value) * transformValue,
     Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
   );
 }
@@ -840,7 +839,7 @@ export function raiseToExt(
   }
 
   return adjust(
-    sign(value) * transformValue,
+    mathSign(value) * transformValue,
     Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
   );
 }

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { extend as _extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -41,11 +40,11 @@ export default _extend({}, barPoint, {
   ): (number | null)[] {
     const { x } = this;
     const createPoint = this._options.rotated
-      ? function (x: number, y: number | null): (number | null)[] {
-        return [y, x];
+      ? function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointY, pointX];
       }
-      : function (x: number, y: number | null): (number | null)[] {
-        return [x, y];
+      : function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointX, pointY];
       };
     const { width } = this;
     const highCoord = this.highY;
@@ -79,11 +78,11 @@ export default _extend({}, barPoint, {
   _getCrockPoints(this: ChartPoint, y: number | null): (number | null)[] {
     const { x } = this;
     const createPoint = this._options.rotated
-      ? function (x: number, y: number | null): (number | null)[] {
-        return [y, x];
+      ? function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointY, pointX];
       }
-      : function (x: number, y: number | null): (number | null)[] {
-        return [x, y];
+      : function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointX, pointY];
       };
     return createPoint(x, this.highY)
       .concat(createPoint(x, this.lowY))

@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -17,7 +16,7 @@ import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { adjust, multiplyInExponentialForm } from '@ts/core/utils/math';
 import {
-  isDate, isDefined, isFunction, isPlainObject, type,
+  isDate, isDefined, isFunction, isPlainObject, type as getType,
 } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
@@ -28,7 +27,7 @@ import { formatRange, smartFormatter as _format } from '@ts/viz/axes/smart_forma
 import type { LabeledStrip, Strip } from '@ts/viz/axes/strip';
 import createStrip from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
-import { tick } from '@ts/viz/axes/tick';
+import { tick as createTick } from '@ts/viz/axes/tick';
 import { tickGenerator } from '@ts/viz/axes/tick_generator';
 import type { AxisBreak, DateMarker } from '@ts/viz/axes/xy_axes';
 import xyMethods from '@ts/viz/axes/xy_axes';
@@ -307,7 +306,7 @@ function createMajorTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(axis, renderer, options.tick, options.grid, skippedCategory, false);
+  return createTick(axis, renderer, options.tick, options.grid, skippedCategory, false);
 }
 
 function createMinorTick(
@@ -316,7 +315,7 @@ function createMinorTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(
+  return createTick(
     axis,
     renderer,
     options.minorTick,
@@ -331,7 +330,7 @@ function createBoundaryTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(
+  return createTick(
     axis,
     renderer,
     extend({}, options.tick, { visible: options.showCustomBoundaryTicks }),
@@ -1327,7 +1326,7 @@ export let Axis = class Axis {
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): LabelFormatObject {
-    const formatRange = range || this._getViewportRange();
+    const rangeToFormat = range || this._getViewportRange();
 
     const formatObject: LabelFormatObject = {
       value,
@@ -1343,8 +1342,8 @@ export let Axis = class Axis {
       }) || '',
 
       // B252346
-      min: formatRange.minVisible,
-      max: formatRange.maxVisible,
+      min: rangeToFormat.minVisible,
+      max: rangeToFormat.maxVisible,
     };
 
     // for crosshair's customizeText
@@ -1865,10 +1864,10 @@ export let Axis = class Axis {
     }
 
     if (!this.isArgumentAxis) {
-      const viewport = this.getViewport();
-      const isViewportNotDefined = !isDefined(viewport.startValue)
-        && !isDefined(viewport.endValue)
-        && !isDefined(viewport.length);
+      const currentViewport = this.getViewport();
+      const isViewportNotDefined = !isDefined(currentViewport.startValue)
+        && !isDefined(currentViewport.endValue)
+        && !isDefined(currentViewport.length);
 
       if (isViewportNotDefined) {
         const visualRange = this.visualRange();
@@ -2603,7 +2602,8 @@ export let Axis = class Axis {
       return r;
     }, {});
 
-    const sameType = type(ticks.ticks[0]) === type(oldMajorTicks[0] && oldMajorTicks[0].value);
+    const sameType = getType(ticks.ticks[0])
+      === getType(oldMajorTicks[0] && oldMajorTicks[0].value);
     const skippedCategory = this._getSkippedCategory(ticks.ticks);
     const majorTicks = ticks.ticks.map((v: ThemeValue) => {
       const tick = majorTicksByValues[v.valueOf()];

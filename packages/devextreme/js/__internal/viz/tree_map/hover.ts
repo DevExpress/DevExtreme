@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
@@ -40,14 +39,14 @@ TreeMapBase.addChange({
 nodeProto.statesMap[1] = 1;
 nodeProto.additionalStates.push(1);
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
   // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.setHover = function (this: Pick<Node, '_id'>): void {
+  proxyProto.setHover = function (this: Pick<Node, '_id'>): void {
     that._hoverNode(this._id);
   };
-  proto.isHovered = function (this: Pick<Node, '_id'>): boolean {
+  proxyProto.isHovered = function (this: Pick<Node, '_id'>): boolean {
     return that._hoverIndex === this._id;
   };
 });

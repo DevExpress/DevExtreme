@@ -3,7 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -702,9 +701,9 @@ export class ChartTracker extends BaseTracker {
 
     if (this._tooltip.isShared() && !this.hoveredSeries) {
       _each(this._storedSeries, (_, series) => {
-        const point = series.getNeighborPoint(x, y);
-        if (point) {
-          points.push(point);
+        const neighborPoint = series.getNeighborPoint(x, y);
+        if (neighborPoint) {
+          points.push(neighborPoint);
         }
       });
       _each(points, (_, p) => {

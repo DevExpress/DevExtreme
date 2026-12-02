@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
@@ -433,7 +432,7 @@ function sortData(
   const userCategories = isDiscrete
     && groupsData.argumentOptions
     && groupsData.argumentOptions.categories;
-  let sortFunction: DataSorter = function (data) { return data; };
+  let sortFunction: DataSorter = function (unsortedData) { return unsortedData; };
   const sortingMethodOption = options.sortingMethod;
   let reSortCategories: boolean | undefined;
 

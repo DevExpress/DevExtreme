@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -88,11 +87,11 @@ function correctStackCoordinates(
   barsArea: number,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
-  series.forEach((series) => {
+  series.forEach((singleSeries) => {
     const stackIndex = seriesStackIndexCallback(currentStacks.indexOf(stack), currentStacks.length);
-    const points = series.getPointsByArg(arg, true);
-    const barPadding = validateBarPadding(series.getOptions().barPadding);
-    const { barWidth } = series.getOptions();
+    const points = singleSeries.getPointsByArg(arg, true);
+    const barPadding = validateBarPadding(singleSeries.getOptions().barPadding);
+    const { barWidth } = singleSeries.getOptions();
     let offset = getOffset(stackIndex, parameters);
     let { width } = parameters;
     let extraParameters;
@@ -109,7 +108,7 @@ function correctStackCoordinates(
         barWidth,
       );
       width = extraParameters.width;
-      if (!series.getBarOverlapGroup()) {
+      if (!singleSeries.getBarOverlapGroup()) {
         offset = getOffset(stackIndex, extraParameters);
       }
     }
@@ -468,7 +467,7 @@ function updateRangeSeriesValues(this: SeriesFamilyInstance): void {
     const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();
     const minShownBusinessValue = minBarSize && valueAxisTranslator.getMinBarSize(minBarSize);
     if (minShownBusinessValue) {
-      _each(singleSeries.getPoints(), (_, point) => {
+      _each(singleSeries.getPoints(), (pointIndex, point) => {
         if (!point.hasValue()) {
           return;
         }
@@ -535,7 +534,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   let sizeProportion;
 
   _each(series, (_, seriesItem) => {
-    _each(seriesItem.getPoints(), (_, point) => {
+    _each(seriesItem.getPoints(), (pointIndex, point) => {
       maxPointSize = maxPointSize > point.size ? maxPointSize : point.size;
       minPointSize = minPointSize < point.size ? minPointSize : point.size;
     });
@@ -544,7 +543,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const areaDispersion = abs(maxBubbleArea - minBubbleArea);
 
   _each(series, (_, seriesItem) => {
-    _each(seriesItem.getPoints(), (_, point) => {
+    _each(seriesItem.getPoints(), (pointIndex, point) => {
       if (maxPointSize === minPointSize) {
         pointSize = round(equalBubbleSize);
       } else {
