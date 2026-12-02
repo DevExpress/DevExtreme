@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "fs-extra": "11.2.0",
-    "glob": "14.0.3",
+    "glob": "14.0.7",
     "js-beautify": "1.15.4",
     "minimatch": "11.0.10",
     "lodash": "4.18.1",
