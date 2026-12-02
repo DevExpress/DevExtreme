@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
@@ -500,9 +499,9 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
   const emptyHeightCount = emptyHeightPanes.length;
 
   if (weightSum < 1 && emptyHeightCount) {
-    emptyHeightPanes.forEach(
-      (pane) => (pane.height = (1 - weightSum) / emptyHeightCount),
-    );
+    emptyHeightPanes.forEach((pane) => {
+      pane.height = (1 - weightSum) / emptyHeightCount;
+    });
   } else if (
     weightSum > 1
     || (weightSum < 1 && !emptyHeightCount)
@@ -513,10 +512,16 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
       const emptyWeightSum = emptyHeightCount * weightForEmpty;
       relativeHeightPanes
         .filter((pane) => pane.height)
-        .forEach((pane) => (pane.height *= (weightSum - emptyWeightSum) / weightSum));
-      emptyHeightPanes.forEach((pane) => pane.height = weightForEmpty);
+        .forEach((pane) => {
+          pane.height *= (weightSum - emptyWeightSum) / weightSum;
+        });
+      emptyHeightPanes.forEach((pane) => {
+        pane.height = weightForEmpty;
+      });
     }
-    relativeHeightPanes.forEach((pane) => pane.height *= 1 / weightSum);
+    relativeHeightPanes.forEach((pane) => {
+      pane.height *= 1 / weightSum;
+    });
   }
 }
 

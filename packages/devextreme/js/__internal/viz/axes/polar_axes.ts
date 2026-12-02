@@ -1,4 +1,3 @@
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -232,7 +231,9 @@ const circularAxes = {
 
     const margins = calculateCanvasMargins(labelBoxes, canvas);
     (Object.keys(margins) as (keyof Bounds)[]).forEach(
-      (k) => (margins[k] = margins[k] < tickOuterLength ? tickOuterLength : margins[k]),
+      (k) => {
+        margins[k] = margins[k] < tickOuterLength ? tickOuterLength : margins[k];
+      },
     );
 
     return margins;
