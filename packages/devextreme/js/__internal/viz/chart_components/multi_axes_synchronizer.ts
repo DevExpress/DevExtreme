@@ -1,4 +1,3 @@
-/* eslint-disable no-cond-assign */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -299,12 +298,16 @@ function updateTickValuesIfSynchronizedValueUsed(axesInfo: AxisInfo[]): void {
     let tick: number;
 
     if (hasSynchronizedValue && tickInterval) {
-      while ((tick = adjust(tickValues[0] - tickInterval)) >= minValue) {
+      tick = adjust(tickValues[0] - tickInterval);
+      while (tick >= minValue) {
         tickValues.unshift(tick);
+        tick = adjust(tickValues[0] - tickInterval);
       }
       tick = tickValues[tickValues.length - 1];
-      while ((tick = adjust(tick + tickInterval)) <= maxValue) {
+      tick = adjust(tick + tickInterval);
+      while (tick <= maxValue) {
         tickValues.push(tick);
+        tick = adjust(tick + tickInterval);
       }
     }
     while (tickValues[0] + tickInterval / 10 < minValue) {
