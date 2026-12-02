@@ -15,6 +15,8 @@ import 'ui/map';
 
 let openLayersMock;
 let resizeObserverCallbacks;
+const getTestRoot = () => $('#qunit-fixture').get(0).getRootNode();
+const getActiveElement = () => getTestRoot().activeElement;
 const triggerResize = (element) => {
     const callback = resizeObserverCallbacks.get(element);
 
@@ -1876,11 +1878,13 @@ QUnit.module('OSM: markers', moduleConfig, () => {
                 const markerPointerEvent = new PointerEvent('pointerup', {
                     bubbles: true
                 });
+                element.addEventListener('pointerup', () => {
+                    openLayersMock.mapInstance.trigger('click', {
+                        coordinate: [-73980, 40740],
+                        originalEvent: markerPointerEvent
+                    });
+                }, { once: true });
                 element.dispatchEvent(markerPointerEvent);
-                openLayersMock.mapInstance.trigger('click', {
-                    coordinate: [-73980, 40740],
-                    originalEvent: markerPointerEvent
-                });
                 assert.ok(onMapClick.notCalled, 'marker pointer event does not fire the map click action');
                 element.dispatchEvent(new KeyboardEvent('keydown', {
                     key: 'Enter',
@@ -2391,7 +2395,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
             onReady: ({ component }) => resolve(component)
         });
     });
-    const getPopovers = (root = document) => Array.from(root.querySelectorAll('.dx-map-marker-popover.dx-popover'))
+    const getPopovers = (root = getTestRoot()) => Array.from(root.querySelectorAll('.dx-map-marker-popover.dx-popover'))
         .map(element => Popover.getInstance(element));
     const getTooltip = () => getPopovers()[0];
     const getContent = popover => $(popover.content())[0];
@@ -2473,13 +2477,13 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
 
     [false, true].forEach(rtlEnabled => {
         QUnit.test(`initial visibility preserves HTML and focus (RTL: ${rtlEnabled})`, async function(assert) {
-            const activeElement = document.activeElement;
+            const activeElement = getActiveElement();
             await createMap({ rtlEnabled, markers: [{ location, tooltip: { text: '<b>Start</b>', isShown: true } }] });
             const tooltip = getTooltip();
             assert.ok(tooltip.option('visible'), 'isShown is respected');
             assert.strictEqual(tooltip.option('rtlEnabled'), rtlEnabled, 'direction is inherited');
             assert.strictEqual(getContent(tooltip).querySelector('b').textContent, 'Start', 'HTML is preserved');
-            assert.strictEqual(document.activeElement, activeElement, 'no focus is stolen');
+            assert.strictEqual(getActiveElement(), activeElement, 'no focus is stolen');
         });
     });
 
@@ -2496,9 +2500,9 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
                 assert.strictEqual(getTooltip().option('visible'), visible, 'keyboard toggles the tooltip');
                 assert.strictEqual(onClick.callCount, index + 1, 'each activation calls the marker handler once');
                 assert.strictEqual(onClick.lastCall.args[0].tooltip, getTooltip(), 'keyboard activation exposes the same Popover');
-                assert.strictEqual(document.activeElement, marker, 'focus remains on the marker');
+                assert.strictEqual(getActiveElement(), marker, 'focus remains on the marker');
             });
-            marker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            marker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
             assert.notOk(getTooltip().option('visible'), 'native Popover handles Escape');
         });
     });
@@ -2591,10 +2595,10 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
                 const popup = getContent(tooltip).parentElement;
                 const close = popup.querySelector('.dx-closebutton');
                 assert.notOk(popup.inert, 'the visible popup is not inert');
-                assert.strictEqual(document.activeElement, focusStateEnabled ? close : input, 'native autofocus respects the map');
+                assert.strictEqual(getActiveElement(), focusStateEnabled ? close : input, 'native autofocus respects the map');
                 assert.strictEqual(tooltip.option('tabFocusLoopEnabled'), focusStateEnabled, 'the focus loop respects the map');
                 await tooltip.hide();
-                assert.strictEqual(document.activeElement, focusStateEnabled ? getMarker() : input, 'hiding respects the map focus setting');
+                assert.strictEqual(getActiveElement(), focusStateEnabled ? getMarker() : input, 'hiding respects the map focus setting');
             }
         });
     });
@@ -2636,7 +2640,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
         assert.ok(tooltip.option('tabFocusLoopEnabled'), 'native focus loop is enabled');
         await tooltip.hide();
         getMarker().click();
-        assert.strictEqual(document.activeElement, close, 'native autofocus works after enabling');
+        assert.strictEqual(getActiveElement(), close, 'native autofocus works after enabling');
     });
 
     ['focusStateEnabled', 'disabled'].forEach(optionName => {
@@ -2661,9 +2665,9 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
             await tooltip.hide();
             getMarker().click();
             const button = getContent(tooltip).parentElement.querySelector('.dx-button');
-            assert.strictEqual(document.activeElement, button, 'native autofocus works after restoring focus');
+            assert.strictEqual(getActiveElement(), button, 'native autofocus works after restoring focus');
             await tooltip.hide();
-            assert.strictEqual(document.activeElement, getMarker(), 'native focus restoration works');
+            assert.strictEqual(getActiveElement(), getMarker(), 'native focus restoration works');
         });
     });
 
@@ -2699,11 +2703,11 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
             selectBox.open();
             const input = getContent(tooltip).querySelector('.dx-texteditor-input');
             assert.ok(selectBox.option('opened'), 'the nested list is open');
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true }));
             assert.notOk(selectBox.option('opened'), 'the first Escape closes the nested list');
             assert.ok(tooltip.option('visible'), 'the tooltip remains open');
-            assert.strictEqual(document.activeElement, input, 'the editor retains focus');
-            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            assert.strictEqual(getActiveElement(), input, 'the editor retains focus');
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true }));
             assert.notOk(tooltip.option('visible'), 'the next Escape closes the tooltip');
         } finally {
             selectBox.dispose();
@@ -2866,7 +2870,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
         openLayersMock.mapInstance.trigger('postrender');
         assert.ok(tooltip.option('visible'), 'remains logically open');
         assert.ok(popup.inert, 'offscreen popup is inert');
-        assert.strictEqual(document.activeElement, getOpenLayersMapTarget(), 'focus moves to the map without scrolling');
+        assert.strictEqual(getActiveElement(), getOpenLayersMapTarget(), 'focus moves to the map without scrolling');
         positionMarker();
         openLayersMock.mapInstance.trigger('postrender');
         assert.notOk(popup.inert, 'returning content can receive focus');
@@ -2892,7 +2896,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
         assert.notOk(marker.inert, 'marker accessibility is restored at the end of movement');
         assert.strictEqual(marker.tabIndex, 0, 'marker returns to the tab order');
         marker.focus();
-        assert.strictEqual(document.activeElement, marker, 'marker can receive focus');
+        assert.strictEqual(getActiveElement(), marker, 'marker can receive focus');
         marker.click();
         assert.ok(tooltip.option('visible'), 'tooltip can be reopened');
         assert.notOk(getContent(tooltip).parentElement.inert, 'reopened content is interactive');
@@ -2949,7 +2953,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
     [false, true].forEach(rtlEnabled => {
         QUnit.test(`tooltip keyboard activation and cleanup work in Shadow DOM (RTL: ${rtlEnabled})`, function(assert) {
             const host = document.createElement('div');
-            document.getElementById('qunit-fixture').appendChild(host);
+            $('#qunit-fixture').append(host);
             const shadow = host.attachShadow({ mode: 'open' });
             const container = document.createElement('div');
             Object.assign(container.style, { width: '600px', height: '400px' });
@@ -2986,7 +2990,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
                     const map = await createMap({ focusStateEnabled, tabIndex: 5, markers: [options] });
                     positionMarker();
                     getMarker().focus();
-                    assert.strictEqual(document.activeElement, getMarker(), 'marker is initially focused');
+                    assert.strictEqual(getActiveElement(), getMarker(), 'marker is initially focused');
                     const target = getOpenLayersMapTarget();
                     assert.strictEqual(target.getAttribute('tabindex'), focusStateEnabled ? '5' : null, 'initial container tab index respects the focus setting');
                     const focus = sinon.spy(target, 'focus');
@@ -2998,7 +3002,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
                         await map._lastAsyncAction;
                     }
 
-                    assert.strictEqual(document.activeElement, target, 'focus moves to the map');
+                    assert.strictEqual(getActiveElement(), target, 'focus moves to the map');
                     assert.strictEqual(target.getAttribute('tabindex'), focusStateEnabled ? '5' : '-1', 'restoring focus preserves the configured tab order');
                     assert.ok(focus.calledOnceWithExactly({ preventScroll: true }), 'focus is restored once without scrolling');
                 });
@@ -3014,12 +3018,12 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
             positionMarker(otherMarker);
             const focusTarget = focusOutsideMap ? $('<button>').appendTo('#qunit-fixture')[0] : otherMarker;
             focusTarget.focus();
-            assert.strictEqual(document.activeElement, focusTarget, 'another element is initially focused');
+            assert.strictEqual(getActiveElement(), focusTarget, 'another element is initially focused');
             const focus = sinon.spy(getOpenLayersMapTarget(), 'focus');
 
             await map.removeMarker(options);
 
-            assert.strictEqual(document.activeElement, focusTarget, 'existing focus is preserved');
+            assert.strictEqual(getActiveElement(), focusTarget, 'existing focus is preserved');
             assert.ok(focus.notCalled, 'map does not take focus');
         });
     });
@@ -3028,7 +3032,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
         const map = await createMap({ markers: [{ location, tooltip: 'Start' }] });
         positionMarker();
         getMarker().focus();
-        assert.strictEqual(document.activeElement, getMarker(), 'marker is initially focused');
+        assert.strictEqual(getActiveElement(), getMarker(), 'marker is initially focused');
         const focus = sinon.spy(getOpenLayersMapTarget(), 'focus');
 
         map.dispose();
@@ -3039,7 +3043,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
     [false, true].forEach(restoreFocus => {
         QUnit.test(`marker removal in Shadow DOM with disabled focus respects restoreFocus: ${restoreFocus}`, function(assert) {
             const host = document.createElement('div');
-            document.getElementById('qunit-fixture').appendChild(host);
+            $('#qunit-fixture').append(host);
             const shadow = host.attachShadow({ mode: 'open' });
             const container = document.createElement('div');
             Object.assign(container.style, { width: '600px', height: '400px' });
@@ -3082,7 +3086,7 @@ QUnit.module('OSM: marker tooltips', moduleConfig, () => {
         await map.removeMarker(options);
         position.resetHistory();
         openLayersMock.mapInstance.trigger('postrender');
-        assert.strictEqual(document.activeElement, getOpenLayersMapTarget(), 'removal restores focus');
+        assert.strictEqual(getActiveElement(), getOpenLayersMapTarget(), 'removal restores focus');
         assert.ok(position.notCalled, 'render subscription is removed');
         assert.strictEqual(getPopovers().length, 0, 'widget host is removed');
     });
@@ -3781,7 +3785,7 @@ QUnit.module('OSM: viewport and interactions', moduleConfig, () => {
 
                 assert.strictEqual(visibleMarker.getAttribute('tabindex'), '-1', 'marker leaving the viewport is excluded from the tab order');
                 assert.strictEqual(hiddenMarker.getAttribute('tabindex'), '0', 'marker entering the viewport returns to the tab order');
-                assert.strictEqual(document.activeElement, getOpenLayersMapTarget(), 'focus returns to the map without panning');
+                assert.strictEqual(getActiveElement(), getOpenLayersMapTarget(), 'focus returns to the map without panning');
                 done();
             }
         });
