@@ -509,7 +509,9 @@ const rowsView = (
     );
     const hasFixedDataColumn = columns
       .slice(groupCellStartIndex, columns.length - alignByColumnCellCount)
-      .some((column) => !column.command && Boolean(column.fixed));
+      .some((column) => !column.command
+        && Boolean(column.fixed)
+        && !needToDisableStickyColumn(this._columnsController, column));
 
     return hasAlignedSummaryItems && !hasFixedDataColumn;
   }

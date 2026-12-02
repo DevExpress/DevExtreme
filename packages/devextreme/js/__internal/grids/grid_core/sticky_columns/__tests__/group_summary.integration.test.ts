@@ -84,6 +84,20 @@ describe('Sticky columns: group row with aligned group summaries', () => {
     });
   });
 
+  describe('when columns are rendered virtually and a sticky column is inside the group cell', () => {
+    it('should make the group cell transparent because the sticky column is not fixed (T1338898)', async () => {
+      const { component } = await createGrid({
+        width: 2000,
+        columns: getColumns({ phone: { fixed: true, fixedPosition: 'sticky' } }),
+        scrolling: { columnRenderingMode: 'virtual' },
+      });
+
+      const groupCell = component.getGroupRow(0).getGroupCell();
+
+      expect(groupCell.classList.contains(TRANSPARENT_GROUP_CELL_CLASS)).toBe(true);
+    });
+  });
+
   describe('when a data column is fixed inside the group cell', () => {
     it('should keep the group cell background (T1338898)', async () => {
       const { component } = await createGrid({
