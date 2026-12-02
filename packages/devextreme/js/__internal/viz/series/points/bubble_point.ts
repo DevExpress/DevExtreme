@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 
 import { extend } from '@ts/core/utils/extend';
 import type {
@@ -82,11 +81,15 @@ export default _extend({}, symbolPoint, {
     animationEnabled: boolean | undefined,
     style: SvgAttributes,
   ): void {
+    let markerStyle = style;
     const that = this;
     if (!animationEnabled) {
-      style = _extend({ r: that.bubbleSize, translateX: that.x, translateY: that.y }, style);
+      markerStyle = _extend(
+        { r: that.bubbleSize, translateX: that.x, translateY: that.y },
+        markerStyle,
+      );
     }
-    that.graphic.smartAttr(style);
+    that.graphic.smartAttr(markerStyle);
   },
 
   _getFormatObject(this: ChartPoint, tooltip: TooltipInstance): PointFormatObject {

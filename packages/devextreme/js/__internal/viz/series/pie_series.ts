@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -79,11 +78,12 @@ export const pie = _extend({}, barSeries, {
 
   adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean | undefined {
     return (this._points || []).reduce<boolean | undefined>((r, p) => {
+      let wrapped = r;
       if (p._label.isVisible()) {
         p.setLabelTrackerData();
-        r = p.applyWordWrap(moveLabelsFromCenter) || r;
+        wrapped = p.applyWordWrap(moveLabelsFromCenter) || wrapped;
         p.updateLabelCoord(moveLabelsFromCenter);
-        return r;
+        return wrapped;
       }
       return undefined;
     }, false);
@@ -192,11 +192,11 @@ export const pie = _extend({}, barSeries, {
     let totalMinSegmentSize = 0;
     let totalNotMinValues = 0;
 
-    total = total || points.length;
+    const pointsCount = total || points.length;
 
     _each(points, (_, point) => {
       if (point.isVisible()) {
-        if (point.normalInitialValue < (minSegmentSize * total) / 360) {
+        if (point.normalInitialValue < (minSegmentSize * pointsCount) / 360) {
           totalMinSegmentSize += minSegmentSize;
         } else {
           totalNotMinValues += point.normalInitialValue;
@@ -215,6 +215,7 @@ export const pie = _extend({}, barSeries, {
     minShownValue: number | undefined,
     total: number,
   ): void {
+    let pointsCount = total;
     const options = this._options;
     const isClockWise = options.segmentsDirection !== 'anticlockwise';
     const shiftedAngle = _isFinite(options.startAngle) ? normalizeAngle(options.startAngle) : 0;
@@ -223,8 +224,8 @@ export const pie = _extend({}, barSeries, {
     let correction = 0;
     let zeroTotalCorrection = 0;
 
-    if (total === 0) {
-      total = points.filter((el) => el.isVisible()).length;
+    if (pointsCount === 0) {
+      pointsCount = points.filter((el) => el.isVisible()).length;
       zeroTotalCorrection = 1;
     }
 
@@ -240,7 +241,7 @@ export const pie = _extend({}, barSeries, {
       ) {
         updatedZeroValue = minShownValue;
       }
-      percent = val / total;
+      percent = val / pointsCount;
       point.correctValue(correction, percent, zeroTotalCorrection + (updatedZeroValue || 0));
       point.shiftedAngle = shiftedAngle;
       correction += updatedZeroValue || val;

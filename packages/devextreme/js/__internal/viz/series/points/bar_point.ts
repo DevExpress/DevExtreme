@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -86,12 +85,12 @@ export default _extend({}, symbolPoint, {
     rotated?: boolean,
   ): void {
     const size = Math.abs(y - minY);
-    y = Math.min(y, minY);
+    const clampedY = Math.min(y, minY);
 
     if (rotated) {
-      this._calculateVisibility(y, x, size, this.height);
+      this._calculateVisibility(clampedY, x, size, this.height);
     } else {
-      this._calculateVisibility(x, y, this.width, size);
+      this._calculateVisibility(x, clampedY, this.width, size);
     }
   },
 

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { dxTreeMapNode } from '@js/viz/tree_map';
@@ -168,11 +167,12 @@ function collectNodes(node, list): void {
 }
 
 function updateValue(node, value): void {
-  const delta = value - node.value;
+  let currentNode = node;
+  const delta = value - currentNode.value;
 
-  while (node) {
-    node.value += delta;
-    node = node.parent;
+  while (currentNode) {
+    currentNode.value += delta;
+    currentNode = currentNode.parent;
   }
 }
 

@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -76,6 +75,7 @@ function createTick(
   skipLabels?: boolean,
   offset?: number,
 ): (value: ThemeValue) => Tick {
+  let currentSkippedCategory = skippedCategory;
   const tickOffset = offset || axis._tickOffset;
   const lineGroup = axis._axisLineGroup;
   const elementsGroup = axis._axisElementsGroup;
@@ -106,17 +106,18 @@ function createTick(
   }
 
   return function (value: ThemeValue): Tick {
+    let currentValue = value;
     const tick: Tick = {
-      value,
+      value: currentValue,
 
       updateValue(this: Tick, newValue: ThemeValue): void {
         this.value = newValue;
-        value = newValue;
+        currentValue = newValue;
       },
 
       initCoords(this: Tick): void {
-        this.coords = axis._getTranslatedValue(value, tickOffset);
-        this.labelCoords = axis._getTranslatedValue(value);
+        this.coords = axis._getTranslatedValue(currentValue, tickOffset);
+        this.labelCoords = axis._getTranslatedValue(currentValue);
       },
       saveCoords(this: Tick): void {
         when(this._templateDef).done(() => {
@@ -137,7 +138,7 @@ function createTick(
         }
       },
       drawMark(this: Tick, options?: AxisTickOptions): void {
-        if (!tickOptions.visible || skippedCategory === value) {
+        if (!tickOptions.visible || currentSkippedCategory === currentValue) {
           return;
         }
 
@@ -158,7 +159,7 @@ function createTick(
       },
 
       setSkippedCategory(category: ThemeValue): void {
-        skippedCategory = category;
+        currentSkippedCategory = category;
       },
 
       _updateLine(
@@ -225,7 +226,7 @@ function createTick(
         }
 
         const templateOption = labelOptions.template;
-        const text = axis.formatLabel(value, labelOptions, range);
+        const text = axis.formatLabel(currentValue, labelOptions, range);
 
         if (this.label) {
           this.label.attr({ text, rotate: 0 }).append(elementsGroup);
@@ -378,7 +379,7 @@ function createTick(
       },
 
       drawGrid(this: Tick, drawLine: (tick: Tick, gridStyle: SvgAttributes) => ThemeValue): void {
-        if (gridOptions.visible && skippedCategory !== this.value) {
+        if (gridOptions.visible && currentSkippedCategory !== this.value) {
           if (this.grid) {
             this.grid.append(axis._axisGridGroup);
             axis.sharp(this.grid, axis.getSharpDirectionByCoords(this.coords));

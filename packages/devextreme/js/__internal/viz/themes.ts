@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -152,7 +151,7 @@ function mergeObject(
 
 // TODO: Font initialization should be done here
 function patchTheme(theme: Theme): Theme {
-  theme = _extend(
+  const patchedTheme: Theme = _extend(
     true,
     {
       loadingIndicator: { font: {} },
@@ -189,48 +188,48 @@ function patchTheme(theme: Theme): Theme {
     theme,
   );
 
-  mergeScalar(theme.loadingIndicator, 'backgroundColor', theme);
-  mergeScalar(theme.chart.commonSeriesSettings.candlestick, 'innerColor', null, theme.backgroundColor);
-  mergeScalar(theme.map.background, 'color', null, theme.backgroundColor);
-  mergeScalar(theme.title.font, 'color', null, theme.primaryTitleColor);
-  mergeObject(theme.title, 'subtitle', null, theme.title);
-  mergeScalar(theme.legend.font, 'color', null, theme.secondaryTitleColor);
-  mergeScalar(theme.legend.border, 'color', null, theme.gridColor);
-  patchAxes(theme);
+  mergeScalar(patchedTheme.loadingIndicator, 'backgroundColor', patchedTheme);
+  mergeScalar(patchedTheme.chart.commonSeriesSettings.candlestick, 'innerColor', null, patchedTheme.backgroundColor);
+  mergeScalar(patchedTheme.map.background, 'color', null, patchedTheme.backgroundColor);
+  mergeScalar(patchedTheme.title.font, 'color', null, patchedTheme.primaryTitleColor);
+  mergeObject(patchedTheme.title, 'subtitle', null, patchedTheme.title);
+  mergeScalar(patchedTheme.legend.font, 'color', null, patchedTheme.secondaryTitleColor);
+  mergeScalar(patchedTheme.legend.border, 'color', null, patchedTheme.gridColor);
+  patchAxes(patchedTheme);
   ['chart', 'pie', 'polar', 'gauge', 'barGauge', 'map', 'treeMap', 'funnel', 'rangeSelector', 'sparkline', 'bullet', 'sankey'].forEach((section) => {
-    mergeScalar(theme[section], 'redrawOnResize', theme);
-    mergeScalar(theme[section], 'containerBackgroundColor', null, theme.backgroundColor);
-    mergeObject(theme[section], 'tooltip', theme);
-    mergeObject(theme[section], 'export', theme);
+    mergeScalar(patchedTheme[section], 'redrawOnResize', patchedTheme);
+    mergeScalar(patchedTheme[section], 'containerBackgroundColor', null, patchedTheme.backgroundColor);
+    mergeObject(patchedTheme[section], 'tooltip', patchedTheme);
+    mergeObject(patchedTheme[section], 'export', patchedTheme);
   });
   ['chart', 'pie', 'polar', 'gauge', 'barGauge', 'map', 'treeMap', 'funnel', 'rangeSelector', 'sankey'].forEach((section) => {
-    mergeObject(theme[section], 'loadingIndicator', theme);
-    mergeObject(theme[section], 'legend', theme);
-    mergeObject(theme[section], 'title', theme);
+    mergeObject(patchedTheme[section], 'loadingIndicator', patchedTheme);
+    mergeObject(patchedTheme[section], 'legend', patchedTheme);
+    mergeObject(patchedTheme[section], 'title', patchedTheme);
   });
 
   ['chart', 'pie', 'polar'].forEach((section) => {
-    mergeObject(theme, section, null, theme['chart:common']);
+    mergeObject(patchedTheme, section, null, patchedTheme['chart:common']);
   });
   ['chart', 'polar'].forEach((section) => {
-    theme[section] = theme[section] || {};
-    mergeObject(theme[section], 'commonAxisSettings', null, theme['chart:common:axis']);
+    patchedTheme[section] = patchedTheme[section] || {};
+    mergeObject(patchedTheme[section], 'commonAxisSettings', null, patchedTheme['chart:common:axis']);
   });
   ['chart', 'polar', 'map', 'pie'].forEach((section) => {
-    theme[section] = theme[section] || {};
-    mergeObject(theme[section], 'commonAnnotationSettings', null, theme['chart:common:annotation']);
+    patchedTheme[section] = patchedTheme[section] || {};
+    mergeObject(patchedTheme[section], 'commonAnnotationSettings', null, patchedTheme['chart:common:annotation']);
   });
-  mergeObject(theme.rangeSelector.chart, 'commonSeriesSettings', theme.chart);
-  mergeObject(theme.rangeSelector.chart, 'dataPrepareSettings', theme.chart);
+  mergeObject(patchedTheme.rangeSelector.chart, 'commonSeriesSettings', patchedTheme.chart);
+  mergeObject(patchedTheme.rangeSelector.chart, 'dataPrepareSettings', patchedTheme.chart);
 
-  mergeScalar(theme.treeMap.group.border, 'color', null, theme.gridColor);
-  mergeScalar(theme.treeMap.tile.selectionStyle.border, 'color', null, theme.primaryTitleColor);
-  mergeScalar(theme.treeMap.group.selectionStyle.border, 'color', null, theme.primaryTitleColor);
+  mergeScalar(patchedTheme.treeMap.group.border, 'color', null, patchedTheme.gridColor);
+  mergeScalar(patchedTheme.treeMap.tile.selectionStyle.border, 'color', null, patchedTheme.primaryTitleColor);
+  mergeScalar(patchedTheme.treeMap.group.selectionStyle.border, 'color', null, patchedTheme.primaryTitleColor);
 
-  mergeScalar(theme.map.legend, 'backgroundColor', theme);
-  patchMapLayers(theme);
+  mergeScalar(patchedTheme.map.legend, 'backgroundColor', patchedTheme);
+  patchMapLayers(patchedTheme);
 
-  return theme;
+  return patchedTheme;
 }
 
 function patchAxes(theme: Theme): void {

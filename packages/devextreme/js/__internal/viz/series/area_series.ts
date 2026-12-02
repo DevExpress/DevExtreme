@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -229,10 +228,10 @@ const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
 const stepAreaSeries = _extend({}, areaSeries, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const stepLineSeries = lineSeriesChart.stepline;
-    points = areaSeries._processSinglePointsAreaSegment(points, rotated);
+    const segmentPoints = areaSeries._processSinglePointsAreaSegment(points, rotated);
     return areaSeries._prepareSegment.call(
       this,
-      stepLineSeries._calculateStepLinePoints.call(this, points),
+      stepLineSeries._calculateStepLinePoints.call(this, segmentPoints),
       rotated,
     );
   },

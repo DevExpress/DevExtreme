@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -146,14 +145,15 @@ export const getAppropriateFormat = function (
   return null;
 };
 export const roundValue = function (value: number, precision: number): number | undefined {
-  if (precision > 20) {
-    precision = 20;
+  let roundPrecision = precision;
+  if (roundPrecision > 20) {
+    roundPrecision = 20;
   }
   if (isNumeric(value)) {
     if (isExponential(value)) {
-      return _Number(value.toExponential(precision));
+      return _Number(value.toExponential(roundPrecision));
     }
-    return _Number(value.toFixed(precision));
+    return _Number(value.toFixed(roundPrecision));
   }
 
   return undefined;
@@ -305,13 +305,19 @@ export const decreaseGaps = function (
   keys: string[],
   decrease: number,
 ): number {
+  let remainingDecrease = decrease;
   let arrayGaps: number[];
   do {
     arrayGaps = selectByKeys(object, keys);
-    arrayGaps.push(ceil(decrease / arrayGaps.length));
-    decrease = decreaseFields(object, keys, _min.apply(null, arrayGaps), decrease);
-  } while (decrease > 0 && arrayGaps.length > 1);
-  return decrease;
+    arrayGaps.push(ceil(remainingDecrease / arrayGaps.length));
+    remainingDecrease = decreaseFields(
+      object,
+      keys,
+      _min.apply(null, arrayGaps),
+      remainingDecrease,
+    );
+  } while (remainingDecrease > 0 && arrayGaps.length > 1);
+  return remainingDecrease;
 };
 
 export const parseScalar = function <T>(value: T | undefined, defaultValue?: T): T | undefined {
@@ -337,20 +343,22 @@ export const enumParser = function <T extends string>(
 export let patchFontOptions = function (options?: Font | null): SvgAttributes {
   const fontOptions: SvgAttributes = {};
   each(options || {}, (key: string, value: ThemeValue) => {
-    if (/^(cursor)$/i.test(key)) {
+    let styleKey = key;
+    let styleValue = value;
+    if (/^(cursor)$/i.test(styleKey)) {
       // TODO check other properties, add tests
-    } else if (key === 'opacity') {
-      value = null;
-    } else if (key === 'color') {
-      key = 'fill';
+    } else if (styleKey === 'opacity') {
+      styleValue = null;
+    } else if (styleKey === 'color') {
+      styleKey = 'fill';
       if ('opacity' in (options as Font)) {
-        const color = new Color(value);
-        value = `rgba(${color.r},${color.g},${color.b},${(options as Font).opacity})`;
+        const color = new Color(styleValue);
+        styleValue = `rgba(${color.r},${color.g},${color.b},${(options as Font).opacity})`;
       }
     } else {
-      key = `font-${key}`;
+      styleKey = `font-${styleKey}`;
     }
-    fontOptions[key] = value;
+    fontOptions[styleKey] = styleValue;
   });
   return fontOptions;
 };
@@ -364,8 +372,8 @@ export function convertPolarToXY(
   const shiftAngle = 90;
   const normalizedRadius = radius > 0 ? radius : 0;
 
-  angle = isDefined(angle) ? angle + startAngle - shiftAngle : 0;
-  const cosSin = getCosAndSin(angle);
+  const pointAngle = isDefined(angle) ? angle + startAngle - shiftAngle : 0;
+  const cosSin = getCosAndSin(pointAngle);
 
   return {
     x: _round(centerCoords.x + normalizedRadius * cosSin.cos),
@@ -399,9 +407,9 @@ export const processSeriesTemplate = function (
   let length: number;
   let data: Record<string, ThemeValue>;
 
-  items = items || [];
-  for (length = items.length; i < length; i += 1) {
-    data = items[i];
+  const templateItems = items || [];
+  for (length = templateItems.length; i < length; i += 1) {
+    data = templateItems[i];
     if (nameField in data) {
       series = generatedSeries[data[nameField]];
       if (!series) {
@@ -428,12 +436,12 @@ export const getCategoriesInfo = function (
   if (categories.length === 0) {
     return { categories: [] };
   }
-  startValue = isDefined(startValue) ? startValue : categories[0];
-  endValue = isDefined(endValue) ? endValue : categories[categories.length - 1];
+  const start = isDefined(startValue) ? startValue : categories[0];
+  const end = isDefined(endValue) ? endValue : categories[categories.length - 1];
 
   const categoriesValue = map(categories, (category): string | number => category?.valueOf());
-  let indexStartValue = categoriesValue.indexOf(startValue.valueOf());
-  let indexEndValue = categoriesValue.indexOf(endValue.valueOf());
+  let indexStartValue = categoriesValue.indexOf(start.valueOf());
+  let indexEndValue = categoriesValue.indexOf(end.valueOf());
   let swapBuf: number;
   let inverted = false;
 
@@ -598,45 +606,47 @@ export function normalizeArcParams(
   startAngle: number,
   endAngle: number,
 ): ArcParams {
+  let start = startAngle;
+  let end = endAngle;
   let isCircle: boolean | undefined;
   let noArc = true;
-  const angleDiff = Number(roundValue(endAngle, 3)) - Number(roundValue(startAngle, 3));
+  const angleDiff = Number(roundValue(end, 3)) - Number(roundValue(start, 3));
   if (angleDiff) {
     if ((abs(angleDiff) % 360) === 0) {
-      startAngle = 0;
-      endAngle = 360;
+      start = 0;
+      end = 360;
       isCircle = true;
-      endAngle -= 0.01;
+      end -= 0.01;
     }
 
-    if (startAngle > 360) {
-      startAngle %= 360;
+    if (start > 360) {
+      start %= 360;
     }
 
-    if (endAngle > 360) {
-      endAngle %= 360;
+    if (end > 360) {
+      end %= 360;
     }
 
-    if (startAngle > endAngle) {
-      startAngle -= 360;
+    if (start > end) {
+      start -= 360;
     }
     noArc = false;
   }
 
-  startAngle *= PI_DIV_180;
-  endAngle *= PI_DIV_180;
+  start *= PI_DIV_180;
+  end *= PI_DIV_180;
 
   return [
     x,
     y,
     Math.min(outerRadius, innerRadius),
     Math.max(outerRadius, innerRadius),
-    Math.cos(startAngle),
-    Math.sin(startAngle),
-    Math.cos(endAngle),
-    Math.sin(endAngle),
+    Math.cos(start),
+    Math.sin(start),
+    Math.cos(end),
+    Math.sin(end),
     isCircle,
-    floor(abs(endAngle - startAngle) / PI) % 2 ? '1' : '0',
+    floor(abs(end - start) / PI) % 2 ? '1' : '0',
     noArc,
   ];
 }
@@ -709,14 +719,14 @@ export function adjustVisualRange(
   const maxDefined = isDefined(visualRange.endValue);
   const nonDiscrete = options.axisType !== 'discrete';
 
-  dataRange = dataRange || wholeRange;
+  const range = dataRange || wholeRange;
 
   const add = getAddFunction(options, false);
 
-  let min = minDefined ? visualRange.startValue : dataRange.min;
-  let max = maxDefined ? visualRange.endValue : dataRange.max;
+  let min = minDefined ? visualRange.startValue : range.min;
+  let max = maxDefined ? visualRange.endValue : range.max;
   let rangeLength: ThemeValue = visualRange.length;
-  const { categories } = dataRange as { categories: ThemeValue[] };
+  const { categories } = range as { categories: ThemeValue[] };
 
   if (nonDiscrete && !isDefined(min) && !isDefined(max)) {
     return {

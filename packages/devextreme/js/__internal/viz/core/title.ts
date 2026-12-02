@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
@@ -60,18 +59,22 @@ function pickMarginValue(value: ThemeValue): number {
 }
 
 function validateMargin(margin: ThemeValue): Bounds {
+  let validMargin = margin;
   let result: Bounds;
-  if (margin >= 0) {
+  if (validMargin >= 0) {
     result = {
-      left: _Number(margin), top: _Number(margin), right: _Number(margin), bottom: _Number(margin),
+      left: _Number(validMargin),
+      top: _Number(validMargin),
+      right: _Number(validMargin),
+      bottom: _Number(validMargin),
     };
   } else {
-    margin = margin || {};
+    validMargin = validMargin || {};
     result = {
-      left: pickMarginValue(margin.left),
-      top: pickMarginValue(margin.top),
-      right: pickMarginValue(margin.right),
-      bottom: pickMarginValue(margin.bottom),
+      left: pickMarginValue(validMargin.left),
+      top: pickMarginValue(validMargin.top),
+      right: pickMarginValue(validMargin.right),
+      bottom: pickMarginValue(validMargin.bottom),
     };
   }
   return result;

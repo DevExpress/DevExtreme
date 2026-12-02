@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { version } from '@js/core/version';
@@ -44,16 +43,18 @@ export function createEventTrigger(
   eventsMap: EventsMap,
   callbackGetter: (name: string, actionSettings?: ActionConfig) => EventCallback,
 ): EventTrigger {
+  let events = eventsMap;
+  let getCallback = callbackGetter;
   let triggers: Record<string, EventCallback> = {};
 
-  each(eventsMap, (name, info) => {
+  each(events, (name, info) => {
     if (info.name) {
       createEvent(name);
     }
   });
   let changes: EventsMap | null | undefined;
   triggerEvent.change = function (name: string): boolean {
-    const eventInfo = eventsMap[name];
+    const eventInfo = events[name];
     if (eventInfo) {
       (changes = changes || {})[name] = eventInfo;
     }
@@ -69,9 +70,9 @@ export function createEventTrigger(
   };
   triggerEvent.dispose = function (): void {
     // @ts-expect-error dispose() drops the references
-    eventsMap = null;
+    events = null;
     // @ts-expect-error dispose() drops the references
-    callbackGetter = null;
+    getCallback = null;
     // @ts-expect-error dispose() drops the references
     triggers = null;
   };
@@ -79,9 +80,9 @@ export function createEventTrigger(
   return triggerEvent;
 
   function createEvent(name: string): void {
-    const eventInfo = eventsMap[name];
+    const eventInfo = events[name];
 
-    triggers[eventInfo.name] = callbackGetter(name, eventInfo.actionSettings);
+    triggers[eventInfo.name] = getCallback(name, eventInfo.actionSettings);
   }
 
   function triggerEvent(name: string, arg?: ThemeValue, complete?: () => void): void {

@@ -8,7 +8,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -1024,12 +1023,13 @@ groupBySize = function (context: LayerContext, valueCallback?: GroupingValueCall
 };
 
 function setFlag(flags: number, flag: number, state: boolean): number {
+  let newFlags = flags;
   if (state) {
-    flags |= flag;
+    newFlags |= flag;
   } else {
-    flags &= ~flag;
+    newFlags &= ~flag;
   }
-  return flags;
+  return newFlags;
 }
 
 function hasFlag(flags, flag): boolean {
@@ -1203,20 +1203,20 @@ let MapLayer = class MapLayer {
   /// #ENDDEBUG
 
   setOptions(options: ThemeValue): void {
-    options = options || {};
-    this._options = options;
+    const layerOptions = options || {};
+    this._options = layerOptions;
     this._dataSourceLoaded = Deferred();
-    if ('dataSource' in options && options.dataSource !== this._options_dataSource) {
-      this._options_dataSource = options.dataSource;
+    if ('dataSource' in layerOptions && layerOptions.dataSource !== this._options_dataSource) {
+      this._options_dataSource = layerOptions.dataSource;
       this._params.notifyDirty();
-      this._specificDataSourceOption = wrapToDataSource(options.dataSource);
+      this._specificDataSourceOption = wrapToDataSource(layerOptions.dataSource);
       this._refreshDataSource();
     } else if (this._data.count() > 0) {
       this._params.notifyDirty();
       this._update(
-        (options.type !== undefined && options.type !== this._context.str.type)
-          || (options.elementType !== undefined
-            && options.elementType !== this._context.str.elementType),
+        (layerOptions.type !== undefined && layerOptions.type !== this._context.str.type)
+          || (layerOptions.elementType !== undefined
+            && layerOptions.elementType !== this._context.str.elementType),
       );
     }
     this._transformCore();

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -202,25 +201,26 @@ export let Range = class Range {
   }
 
   sortCategories(sort?: ThemeValue): void {
-    if (sort === false || !this.categories) {
+    let sortFunction = sort;
+    if (sortFunction === false || !this.categories) {
       return;
     }
 
-    if (Array.isArray(sort)) {
-      const sortValues = sort.map((item): ThemeValue => item.valueOf());
+    if (Array.isArray(sortFunction)) {
+      const sortValues = sortFunction.map((item): ThemeValue => item.valueOf());
       const filteredSeriesCategories = this.categories.filter(
         (item) => !sortValues.includes(item.valueOf()),
       );
-      this.categories = sort.concat(filteredSeriesCategories);
+      this.categories = sortFunction.concat(filteredSeriesCategories);
     } else {
-      const notAFunction = !_isFunction(sort);
+      const notAFunction = !_isFunction(sortFunction);
 
       if (notAFunction && this.dataType !== 'string') {
-        sort = (a, b): number => a.valueOf() - b.valueOf();
+        sortFunction = (a, b): number => a.valueOf() - b.valueOf();
       } else if (notAFunction) {
-        sort = false;
+        sortFunction = false;
       }
-      sort && this.categories.sort(sort);
+      sortFunction && this.categories.sort(sortFunction);
     }
   }
 };
