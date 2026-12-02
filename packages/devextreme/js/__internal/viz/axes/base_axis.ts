@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
@@ -56,6 +55,8 @@ import type {
 import type {
   BBox, Bounds, Canvas, Coords,
 } from '@ts/viz/core/types';
+import type { ChartSeries } from '@ts/viz/series/base_series';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
 
 import type { MarginOptions } from '../core/utils';
 import {
@@ -92,7 +93,7 @@ export interface AxisCanvas extends Canvas {
   endPadding?: number;
 }
 
-interface ConstantLinesContainer {
+export interface ConstantLinesContainer {
   above: SvgElementInstance;
   under: SvgElementInstance;
 }
@@ -196,7 +197,7 @@ interface LabelFormatObject {
   valueText: string;
   min: ThemeValue;
   max: ThemeValue;
-  point?: ThemeValue;
+  point?: PointInstance;
 }
 
 interface OrthogonalPositions {
@@ -603,6 +604,8 @@ export let Axis = class Axis {
 
   declare isVirtual?: boolean;
 
+  declare skipEventRising?: boolean | null;
+
   declare _hasLabelFormat: boolean;
 
   declare _textOptions: SvgAttributes;
@@ -641,7 +644,7 @@ export let Axis = class Axis {
 
   declare _seriesData: RangeInstance;
 
-  declare _series: ThemeValue[];
+  declare _series: ChartSeries[];
 
   declare _lastVisualRangeUpdateMode?: string;
 
@@ -715,7 +718,7 @@ export let Axis = class Axis {
 
   declare getAxisPosition: () => number;
 
-  declare getOrthogonalAxis: () => Axis;
+  declare getOrthogonalAxis: () => Axis | undefined;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
 
@@ -1312,7 +1315,7 @@ export let Axis = class Axis {
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
     range?: RangeInstance,
-    point?: ThemeValue,
+    point?: PointInstance,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): LabelFormatObject {
@@ -1348,7 +1351,7 @@ export let Axis = class Axis {
     value: ThemeValue,
     labelOptions: AxisLabelOptions,
     range?: RangeInstance,
-    point?: ThemeValue,
+    point?: PointInstance,
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): string {
@@ -2212,7 +2215,7 @@ export let Axis = class Axis {
     });
   }
 
-  setGroupSeries(series: ThemeValue[]): void {
+  setGroupSeries(series: ChartSeries[]): void {
     this._series = series;
   }
 
@@ -2229,7 +2232,7 @@ export let Axis = class Axis {
       : axisPosition + labelShift;
   }
 
-  getFormattedValue(value: ThemeValue, options: ThemeValue, point?: ThemeValue): string | null {
+  getFormattedValue(value: ThemeValue, options: ThemeValue, point?: PointInstance): string | null {
     const labelOptions = this._options.label;
 
     return isDefined(value)
@@ -2367,7 +2370,7 @@ export let Axis = class Axis {
   }
 
   getAggregationInfo(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     range: ThemeValue,
   ): { interval: ThemeValue; ticks: ThemeValue[] } {
     const options = this._options;
@@ -2437,7 +2440,7 @@ export let Axis = class Axis {
   }
 
   _generateTick(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     businessRange: RangeInstance,
     minVisible: ThemeValue,
     maxVisible: ThemeValue,
@@ -3160,7 +3163,7 @@ export let Axis = class Axis {
     callAction(this._strips, action);
   }
 
-  applyClipRects(elementsClipID: string, canvasClipID: string): void {
+  applyClipRects(elementsClipID: string | undefined, canvasClipID: string | undefined): void {
     this._axisGroup.attr({ 'clip-path': canvasClipID });
     this._axisStripGroup.attr({ 'clip-path': elementsClipID });
     this._axisElementsGroup.attr({ 'clip-path': canvasClipID });
@@ -3306,8 +3309,11 @@ export let Axis = class Axis {
   }
 
   // API
-  visualRange(): ThemeValue {
-    const args = arguments;
+  visualRange(): ThemeValue;
+
+  visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
+
+  visualRange(...args: ThemeValue[]): ThemeValue {
     let visualRange;
 
     if (args.length === 0) {
@@ -3764,7 +3770,7 @@ export let Axis = class Axis {
   _getScaleBreaks(
     axisOptions: AxisOptions,
     viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
-    series: ThemeValue[],
+    series: ChartSeries[],
     isArgumentAxis?: boolean,
   ): AxisBreak[];
 

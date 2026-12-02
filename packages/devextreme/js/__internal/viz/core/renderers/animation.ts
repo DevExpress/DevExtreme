@@ -189,8 +189,7 @@ export class Animation {
       : options.duration;
     this.delay = (options.delay && options.duration * options.delay) || 0;
     this._animateStep = options.animateStep || animationSvgStep;
-    // @ts-expect-error an unknown or missing easing name falls back to easeOutCubic
-    this._easing = easingFunctions[options.easing] || easingFunctions.easeOutCubic;
+    this._easing = easingFunctions[String(options.easing)] || easingFunctions.easeOutCubic;
     this._currentParams = {};
     this.tick = start;
   }
@@ -264,9 +263,7 @@ export let AnimationController = class AnimationController {
   addAnimation(animation: Animation): void {
     this._animations[this._animationCount] = animation;
     this._animationCount += 1;
-    // @ts-expect-error the handle is null when _loop() had no end callback, clearTimeout(null) is a
-    // no-op
-    clearTimeout(this._endAnimationTimer);
+    clearTimeout(this._endAnimationTimer ?? undefined);
     if (!this._timerId) {
       clearTimeout(this._startDelay);
       this._startDelay = setTimeout(() => {
@@ -299,9 +296,7 @@ export let AnimationController = class AnimationController {
     // cancelAnimationFrame(null) is a no-op
     cancelAnimationFrame(this._timerId);
     clearTimeout(this._startDelay);
-    // @ts-expect-error the handle is null when _loop() had no end callback, clearTimeout(null) is a
-    // no-op
-    clearTimeout(this._endAnimationTimer);
+    clearTimeout(this._endAnimationTimer ?? undefined);
     this._timerId = null;
   }
 

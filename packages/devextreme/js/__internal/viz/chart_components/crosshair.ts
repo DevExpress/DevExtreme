@@ -30,9 +30,9 @@ type LabelSide = 'left' | 'right' | 'top' | 'bottom';
 type CoordName = 'x' | 'y';
 type SizeName = 'width' | 'height';
 
-interface CrosshairPane {
+export interface CrosshairPane {
   coords: Bounds;
-  clipRect: { id: string | null };
+  clipRect: { id?: string | null };
 }
 
 interface CrosshairParams {
@@ -390,7 +390,7 @@ export let Crosshair = class Crosshair {
     };
   }
 
-  _getClipRectForPane(x: number, y: number): { id: string | null } {
+  _getClipRectForPane(x: number, y: number): CrosshairPane['clipRect'] {
     const panes = this._panes;
     let i;
     let coords;

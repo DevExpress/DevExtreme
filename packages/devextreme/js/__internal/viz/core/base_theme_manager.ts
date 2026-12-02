@@ -25,6 +25,11 @@ export interface Theme {
 
 export type ThemeSetting = string | Theme;
 
+export interface ThemeRegistration {
+  theme: Theme;
+  baseThemeName?: string;
+}
+
 export type Palette = ReturnType<typeof getPalette>;
 
 export interface BaseThemeManagerOptions {
