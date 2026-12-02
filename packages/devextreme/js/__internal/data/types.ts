@@ -24,11 +24,11 @@ declare module '@js/data/store' {
   }
 }
 
-/* eslint-disable @typescript-eslint/method-signature-style -- overridden as methods */
+/* eslint-disable @typescript-eslint/method-signature-style */
 export interface DataHelperMixinMembers<TDataSource = DataSource> {
   _dataSource?: TDataSource;
   _isSharedDataSource?: boolean;
-  _dataController: DataController;
+  _dataController?: DataController;
   readyWatcher?: (isLoading: boolean) => void;
   _proxiedDataSourceChangedHandler?: (e?: unknown) => void;
   _proxiedDataSourceLoadErrorHandler?: (error: unknown) => void;

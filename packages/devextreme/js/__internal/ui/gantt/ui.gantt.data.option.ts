@@ -3,6 +3,7 @@ import { DataHelperMixin } from '__internal/data/m_data_helper';
 import type { ComponentProperties } from '@ts/core/widget/component';
 import { Component } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
+import type { DataSource } from '@ts/data/data_source/data_source';
 import type { DataHelperMixinMembers } from '@ts/data/types';
 
 interface DataOptionProperties extends ComponentProperties<DataOption> {
@@ -10,10 +11,12 @@ interface DataOptionProperties extends ComponentProperties<DataOption> {
   dataSource?: any;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
-interface DataOption extends DataHelperMixinMembers {}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface DataOption extends DataHelperMixinMembers {
+  _dataSource: DataSource;
+}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class DataOption extends Component<DataOption, DataOptionProperties> {
   _optionName: string;
 
@@ -102,7 +105,6 @@ class DataOption extends Component<DataOption, DataOptionProperties> {
   }
 
   _dataSourceLoadingChangedHandler(isLoading: boolean): void {
-    // @ts-expect-error ts-error
     if (isLoading && !this._dataSource.isLoaded()) {
       this._showLoadPanel();
     } else {
@@ -120,20 +122,18 @@ class DataOption extends Component<DataOption, DataOptionProperties> {
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _getStore() {
-    // @ts-expect-error ts-error
     return this._dataSource.store();
   }
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _getItems() {
-    // @ts-expect-error ts-error
+    // @ts-expect-error _array exists only on ArrayStore
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return this._getStore()._array || this._dataSource.items();
   }
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _reloadDataSource() {
-    // @ts-expect-error ts-error
     return this._dataSource.load();
   }
 

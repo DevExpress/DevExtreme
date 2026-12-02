@@ -31,7 +31,6 @@ import errors from '@js/ui/widget/ui.errors';
 import type { OptionChanged } from '@ts/core/widget/types';
 import { getDataSourceOptions } from '@ts/data/data_converter/grouped';
 import eventsEngine from '@ts/events/core/events_engine';
-import type DataController from '@ts/ui/collection/data_controller';
 import type { DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
 import DropDownEditor from '@ts/ui/drop_down_editor/drop_down_editor';
 import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
@@ -64,10 +63,10 @@ interface DropDownListProperties extends Omit<dxDropDownListOptions<DropDownList
   items?: Item[];
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 interface DropDownList extends DataExpressionMixinMembers<DataSource> {}
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- mixin members
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class DropDownList<
   TProperties extends DropDownListProperties = DropDownListProperties,
 > extends DropDownEditor<TProperties> {
@@ -88,10 +87,6 @@ class DropDownList<
   _$customBoundaryContainer?: dxElementWrapper;
 
   _pageIndex?: number;
-
-  _dataController!: DataController;
-
-  _dataSource!: DataSource;
 
   _isTextComposition?: boolean;
 
@@ -125,7 +120,7 @@ class DropDownList<
   }
 
   _setSelectedElement($element: dxElementWrapper): void {
-    // @ts-expect-error refactor DataExpressionMixin
+    // @ts-expect-error _list may be undefined
     const value = this._valueGetter(this._list._getItemData($element));
     this._setValue(value);
   }
@@ -355,7 +350,7 @@ class DropDownList<
         plainItems = this._getPlainItems();
         const { itemByValue } = cache;
         plainItems.forEach((item) => {
-          // @ts-expect-error refactor DataExpressionMixin
+          // @ts-expect-error the value getter returns unknown
           itemByValue[this._valueGetter(item)] = item;
         }, this);
       }
@@ -863,7 +858,6 @@ class DropDownList<
     this._clearSearchTimer();
 
     const dataController = this._dataController;
-    // @ts-expect-error refactor DataExpressionMixin
     dataController.searchExpr(searchExpr ?? this._displayGetterExpr());
     dataController.searchOperation(this.option('searchMode'));
     dataController.searchValue(searchValue);

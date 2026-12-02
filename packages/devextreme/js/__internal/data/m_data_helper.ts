@@ -27,20 +27,22 @@ interface DataHelperHostBase extends DataHelperMixinMembers, Partial<DataHelperH
   _dataSourceType?: () => typeof DataSource;
 }
 
+interface DataHelperOption {
+  (name: 'dataSource'): unknown;
+  (name: '_dataController'): DataController | null | undefined;
+}
+
 interface ComponentDataHelperHost extends DataHelperHostBase {
-  option: {
-    (name: 'dataSource'): unknown;
-    (name: '_dataController'): DataController | null | undefined;
-  };
+  option: DataHelperOption;
   on: (eventName: 'disposing', eventHandler: () => void) => unknown;
 }
 
-interface LayerDataHelperHost extends DataHelperHostBase {
-  option?: undefined;
+interface SpecificOptionDataHelperHost extends DataHelperHostBase {
+  option?: DataHelperOption;
   _getSpecificDataSourceOption: () => unknown;
 }
 
-type DataHelperHost = ComponentDataHelperHost | LayerDataHelperHost;
+type DataHelperHost = ComponentDataHelperHost | SpecificOptionDataHelperHost;
 
 type DataHelperHostWithSource = DataHelperHost & Required<Pick<DataHelperMixinMembers, '_dataSource'>>;
 
@@ -84,8 +86,7 @@ export const DataHelperMixin = {
 
         dataSourceOptions = normalizeDataSourceOptions(dataSourceOptions, {
           fromUrlLoadMode: hasHook(this, DATA_SOURCE_FROM_URL_LOAD_MODE_METHOD)
-            ? this[DATA_SOURCE_FROM_URL_LOAD_MODE_METHOD]()
-            : undefined,
+            && this[DATA_SOURCE_FROM_URL_LOAD_MODE_METHOD](),
         });
 
         // eslint-disable-next-line new-cap
