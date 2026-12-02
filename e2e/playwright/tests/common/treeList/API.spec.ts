@@ -32,7 +32,7 @@ test.describe('Public methods', () => {
           renderAsync: isRenderAsync,
           scrolling: {
             mode: 'virtual',
-            useNaive: useNative,
+            useNative,
           },
           templatesRenderAsynchronously: true,
           columns: [{
