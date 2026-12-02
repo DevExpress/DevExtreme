@@ -320,7 +320,7 @@
             }
 
             .dx-link.dx-link-icon {
-              @include dx-icon-target-sizing(var(--dx-grid-command-edit-icon-size), buttonSizes.$button-height);
+              @include dx-icon-target-sizing(var(--dx-grid-command-edit-icon-size), buttonSizes.$button-height, var(--dx-grid-command-edit-icon-margin));
             }
           }
 
@@ -328,6 +328,7 @@
             @include dx-command-text-target-sizing(
               buttonSizes.$button-height,
               buttonSizes.$button-padding-inline,
+              var(--dx-grid-command-edit-text-margin),
               var(--dx-grid-link-icon-min-width)
             );
           }

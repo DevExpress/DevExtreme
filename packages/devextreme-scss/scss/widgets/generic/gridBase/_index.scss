@@ -198,7 +198,8 @@ $generic-grid-base-cell-input-height: math.round($generic-base-line-height * $ge
         .dx-link.dx-link-icon {
           @include dx-icon-target-sizing(
             $generic-command-edit-icon-size,
-            $generic-command-edit-icon-target-size
+            $generic-command-edit-icon-target-size,
+            $generic-command-edit-icon-margin
           );
         }
       }
@@ -207,7 +208,8 @@ $generic-grid-base-cell-input-height: math.round($generic-base-line-height * $ge
         .dx-link:not(.dx-link-icon) {
           @include dx-command-text-target-sizing(
             $generic-command-edit-icon-target-size,
-            $generic-button-horizontal-padding
+            $generic-button-horizontal-padding,
+            $generic-command-edit-text-margin
           );
         }
       }
