@@ -3,14 +3,14 @@ import '../../helpers/noIntl.js';
 
 import $ from 'jquery';
 import { isFunction } from 'core/utils/type';
-import { PivotGridDataSource } from '__internal/grids/pivot_grid/data_source/m_data_source';
+import { PivotGridDataSource } from '__internal/grids/pivot_grid/data_source/data_source';
 
 import executeAsyncMock from '../../helpers/executeAsyncMock.js';
 
 /* global orders */
 import '../../content/orders.js';
 
-import '__internal/grids/pivot_grid/field_chooser/m_field_chooser';
+import '__internal/grids/pivot_grid/field_chooser/field_chooser';
 import 'ui/pivot_grid/ui.pivot_grid';
 
 import 'viz/chart';

@@ -1,0 +1,26 @@
+{
+  "name": "devextreme-playwright-tests",
+  "version": "26.1.7",
+  "scripts": {
+    "test": "node ./runner.mjs",
+    "lint": "eslint",
+    "type-check": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/jquery": "catalog:",
+    "axe-core": "catalog:",
+    "devextreme": "workspace:*",
+    "eslint": "catalog:",
+    "@eslint/js": "catalog:",
+    "@stylistic/eslint-plugin": "catalog:",
+    "@typescript-eslint/eslint-plugin": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "eslint-config-devextreme": "catalog:",
+    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-no-only-tests": "catalog:",
+    "typescript": "5.8.3",
+    "@types/node": "catalog:tools"
+  }
+}

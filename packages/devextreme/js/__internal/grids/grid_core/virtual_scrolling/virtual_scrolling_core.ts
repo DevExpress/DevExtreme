@@ -19,17 +19,14 @@ import type {
 import type {
   ChangedCallback,
   ItemSizes,
+  LoaderChangedCallback,
   VirtualItemsCount,
 } from '@ts/grids/grid_core/virtual_data_loader/types';
 import type Scrollable from '@ts/ui/scroll_view/scrollable';
 
 import gridCoreUtils from '../utils';
 import { VirtualDataLoader } from '../virtual_data_loader/virtual_data_loader';
-import {
-  LEGACY_SCROLLING_MODE,
-  SCROLLING_MODE_INFINITE,
-  SCROLLING_MODE_VIRTUAL,
-} from './const';
+import { LEGACY_SCROLLING_MODE } from './const';
 import type {
   ContentOffsetType,
   ExternalScrollable,
@@ -37,8 +34,9 @@ import type {
   ViewportParams,
   VirtualScrollDataOptions,
 } from './types';
+import { isInfiniteMode, isVirtualMode } from './utils/scrolling_mode';
 
-// @ts-expect-error scrollTop() is typed as a setter only
+// @ts-expect-error scrollTop can't be called through the Scrollable | dxElementWrapper union
 const getScrollTop = (scrollable: ExternalScrollable): number => scrollable.scrollTop();
 
 function subscribeToExternalScrollers(
@@ -140,10 +138,8 @@ function subscribeToExternalScrollers(
   };
 }
 
-class VirtualScrollController<
-  TDataOptions extends VirtualScrollDataOptions = VirtualScrollDataOptions,
-> {
-  private readonly _dataOptions: TDataOptions;
+class VirtualScrollController<TItem = unknown> {
+  private readonly _dataOptions: VirtualScrollDataOptions<TItem>;
 
   private readonly component: InternalGrid;
 
@@ -167,13 +163,17 @@ class VirtualScrollController<
 
   public positionChanged: Callback;
 
-  private readonly _dataLoader: VirtualDataLoader;
+  private readonly _dataLoader: VirtualDataLoader<TItem>;
 
   private _scrollTimeoutID?: ReturnType<typeof setTimeout>;
 
   private _windowScroll?: ExternalScrollers | null;
 
-  constructor(component: InternalGrid, dataOptions: TDataOptions, isVirtual = false) {
+  constructor(
+    component: InternalGrid,
+    dataOptions: VirtualScrollDataOptions<TItem>,
+    isVirtual = false,
+  ) {
     this._dataOptions = dataOptions;
     this.component = component;
     this._viewportSize = component.option(LEGACY_SCROLLING_MODE) === false ? 15 : 0;
@@ -187,6 +187,11 @@ class VirtualScrollController<
     this._isVirtual = isVirtual;
     this.positionChanged = Callbacks();
     this._dataLoader = new VirtualDataLoader(this, this._dataOptions);
+  }
+
+  private clearScrollTimeout(): void {
+    clearTimeout(this._scrollTimeoutID);
+    this._scrollTimeoutID = undefined;
   }
 
   public getItemSizes(): ItemSizes {
@@ -250,10 +255,12 @@ class VirtualScrollController<
     const result = Deferred<unknown>();
     const scrollingTimeout = this.getScrollingTimeout();
 
-    clearTimeout(this._scrollTimeoutID);
+    this.clearScrollTimeout();
+
     if (scrollingTimeout > 0) {
       // eslint-disable-next-line no-restricted-globals -- delays rendering by scrolling.timeout
       this._scrollTimeoutID = setTimeout(() => {
+        this._scrollTimeoutID = undefined;
         this._setViewportPositionCore(position);
         result.resolve();
       }, scrollingTimeout);
@@ -263,6 +270,10 @@ class VirtualScrollController<
     }
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
     return result.promise();
+  }
+
+  public isViewportPositionPending(): boolean {
+    return isDefined(this._scrollTimeoutID);
   }
 
   public getViewportPosition(): number {
@@ -439,7 +450,7 @@ class VirtualScrollController<
   }
 
   public dispose(): void {
-    clearTimeout(this._scrollTimeoutID);
+    this.clearScrollTimeout();
     this._windowScroll?.dispose();
     this._windowScroll = null;
   }
@@ -449,15 +460,15 @@ class VirtualScrollController<
   }
 
   public isVirtualMode(): boolean {
-    return this.option('scrolling.mode') === SCROLLING_MODE_VIRTUAL || this.isVirtual();
+    return isVirtualMode(this.option('scrolling')) || this.isVirtual();
   }
 
   public isAppendMode(): boolean {
-    return this.option('scrolling.mode') === SCROLLING_MODE_INFINITE && !this.isVirtual();
+    return isInfiniteMode(this.option('scrolling')) && !this.isVirtual();
   }
 
   public getViewportParams(): ViewportParams {
-    const virtualMode = this.option('scrolling.mode') === SCROLLING_MODE_VIRTUAL;
+    const virtualMode = isVirtualMode(this.option('scrolling'));
     const totalItemsCount = this._dataOptions.totalItemsCount();
     const hasKnownLastPage = this._dataOptions.hasKnownLastPage();
     const topIndex = hasKnownLastPage && this._viewportItemIndex > totalItemsCount
@@ -519,8 +530,14 @@ class VirtualScrollController<
     this._dataLoader.loadIfNeed();
   }
 
-  public handleDataChanged(callBase: ChangedCallback, e?: ChangedEvent): void {
-    this._dataLoader.handleDataChanged(callBase, e);
+  public handleDataChanged(changedCallback: LoaderChangedCallback<TItem>): void;
+  public handleDataChanged(changedCallback: ChangedCallback<TItem>, e?: ChangedEvent): void;
+  public handleDataChanged(
+    changedCallback: ChangedCallback<TItem> | LoaderChangedCallback<TItem>,
+    e?: ChangedEvent,
+  ): void {
+    // @ts-expect-error only the ChangedCallback overload passes e, which the loader passes on
+    this._dataLoader.handleDataChanged(changedCallback, e);
   }
 
   public getDelayDeferred(): DeferredObj<unknown> | undefined {

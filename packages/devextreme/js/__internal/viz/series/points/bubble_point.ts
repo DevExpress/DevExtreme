@@ -4,21 +4,37 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable prefer-destructuring */
 
 import { extend } from '@ts/core/utils/extend';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { BBox, Coords } from '@ts/viz/core/types';
+import type {
+  ChartPoint,
+  DrawnPoint,
+  PointData,
+  PointFormatObject,
+  PointLabel,
+  TooltipParams,
+} from '@ts/viz/series/points/base_point';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
 const _extend = extend;
 const MIN_BUBBLE_HEIGHT = 20;
 
 export default _extend({}, symbolPoint, {
-  correctCoordinates(diameter) {
+  correctCoordinates(this: ChartPoint, diameter: number): void {
     this.bubbleSize = diameter / 2;
   },
 
-  _drawMarker(renderer, group, animationEnabled) {
+  _drawMarker(
+    this: ChartPoint,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    animationEnabled?: boolean,
+  ): void {
     const that = this;
     const attr = _extend({ translateX: that.x, translateY: that.y }, that._getStyle());
 
@@ -28,15 +44,15 @@ export default _extend({}, symbolPoint, {
       .append(group);
   },
 
-  getTooltipParams(location) {
+  getTooltipParams(this: ChartPoint, location?: string): TooltipParams | undefined {
     const that = this;
-    const graphic = that.graphic;
+    const { graphic } = that;
 
     if (!graphic) {
       return;
     }
 
-    const height = graphic.getBBox().height;
+    const { height } = graphic.getBBox();
     return {
       x: that.x,
       y: that.y,
@@ -44,25 +60,28 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  _getLabelFormatObject() {
+  _getLabelFormatObject(this: ChartPoint): PointFormatObject {
     const formatObject = symbolPoint._getLabelFormatObject.call(this);
-    // @ts-expect-error
     formatObject.size = this.initialSize;
 
     return formatObject;
   },
 
-  _updateData(data) {
+  _updateData(this: ChartPoint, data: PointData): void {
     symbolPoint._updateData.call(this, data);
     this.size = this.initialSize = data.size;
   },
 
-  _getGraphicBBox() {
+  _getGraphicBBox(this: ChartPoint): BBox {
     const that = this;
     return that._getSymbolBBox(that.x, that.y, that.bubbleSize);
   },
 
-  _updateMarker(animationEnabled, style) {
+  _updateMarker(
+    this: DrawnPoint,
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+  ): void {
     const that = this;
     if (!animationEnabled) {
       style = _extend({ r: that.bubbleSize, translateX: that.x, translateY: that.y }, style);
@@ -70,7 +89,7 @@ export default _extend({}, symbolPoint, {
     that.graphic.smartAttr(style);
   },
 
-  _getFormatObject(tooltip) {
+  _getFormatObject(this: ChartPoint, tooltip: TooltipInstance): PointFormatObject {
     const formatObject = symbolPoint._getFormatObject.call(this, tooltip);
 
     formatObject.sizeText = tooltip.formatValue(this.initialSize);
@@ -78,12 +97,12 @@ export default _extend({}, symbolPoint, {
     return formatObject;
   },
 
-  _storeTrackerR() {
+  _storeTrackerR(this: ChartPoint): number {
     return this.bubbleSize;
   },
 
-  _getLabelCoords(label) {
-    let coords;
+  _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
+    let coords: Coords;
 
     if (label.getLayoutOptions().position === 'inside') {
       coords = this._getLabelCoordOfPosition(label, 'inside');

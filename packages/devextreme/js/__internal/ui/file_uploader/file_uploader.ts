@@ -87,9 +87,6 @@ let renderFileUploaderInput = (): dxElementWrapper => $('<input>').attr('type', 
 const isFormDataSupported = (): boolean => !!window.FormData;
 
 class FileUploader extends Editor<FileUploaderProperties> {
-  // Temporary solution. Move to component level
-  public NAME!: string;
-
   _activeDropZone?: Element | null;
 
   _selectButton!: Button;
@@ -381,8 +378,7 @@ class FileUploader extends Editor<FileUploaderProperties> {
     }
 
     const fileName = this._$fileInput.val().replace(/^.*\\/, '');
-    // @ts-expect-error dxElementWrapper should be extdened
-    const files = this._$fileInput.prop('files');
+    const files = this._$fileInput.prop<FileList | null>('files');
 
     const { uploadMode } = this.option();
 
@@ -395,7 +391,6 @@ class FileUploader extends Editor<FileUploaderProperties> {
       return;
     }
 
-    // @ts-expect-error dxElementWrapper should be extdened
     const value = files ? this._getFiles(files) : [{ name: fileName }];
 
     this._changeValue(value as File[]);
@@ -1268,7 +1263,7 @@ class FileUploader extends Editor<FileUploaderProperties> {
       return;
     }
 
-    if (this._isFileLimitReached(files as unknown as File[])) {
+    if (this._isFileLimitReached(files)) {
       this._fileLimitReachedAction?.();
       return;
     }

@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable prefer-destructuring */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import barPoint from '@ts/viz/series/points/bar_point';
+import type { ChartPoint, TooltipParams } from '@ts/viz/series/points/base_point';
 import rangeSymbolPointMethods from '@ts/viz/series/points/range_symbol_point';
 
 const _extend = extend;
@@ -16,16 +16,16 @@ export default _extend({}, barPoint, {
 
   _getFormatObject: rangeSymbolPointMethods._getFormatObject,
 
-  clearVisibility() {
-    const graphic = this.graphic;
+  clearVisibility(this: ChartPoint): void {
+    const { graphic } = this;
 
     if (graphic && graphic.attr('visibility')) {
       graphic.attr({ visibility: null });
     }
   },
 
-  setInvisibility() {
-    const graphic = this.graphic;
+  setInvisibility(this: ChartPoint): void {
+    const { graphic } = this;
 
     if (graphic && graphic.attr('visibility') !== 'hidden') {
       graphic.attr({ visibility: 'hidden' });
@@ -34,7 +34,7 @@ export default _extend({}, barPoint, {
     this._bottomLabel.draw(false);
   },
 
-  getTooltipParams(location) {
+  getTooltipParams(this: ChartPoint, location?: string): TooltipParams {
     const that = this;
     const edgeLocation = location === 'edge';
     let x;
@@ -51,7 +51,7 @@ export default _extend({}, barPoint, {
     return { x, y, offset: 0 };
   },
 
-  _translate() {
+  _translate(this: ChartPoint): void {
     const that = this;
     const barMethods = barPoint;
     barMethods._translate.call(that);

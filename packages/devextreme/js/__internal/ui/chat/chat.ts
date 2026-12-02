@@ -27,6 +27,7 @@ import { getGlobalFormatByDataType } from '@ts/core/global_format_config';
 import { invokeConditionally } from '@ts/core/utils/conditional_invoke';
 import type { OptionChanged } from '@ts/core/widget/types';
 import Widget from '@ts/core/widget/widget';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import AlertList from '@ts/ui/chat/alertlist';
 import ConfirmationPopup from '@ts/ui/chat/confirmationpopup';
 import type {
@@ -44,6 +45,7 @@ import type {
 import MessageList from '@ts/ui/chat/messagelist';
 import Suggestions, { type SuggestionsOptions } from '@ts/ui/chat/suggestions';
 import type { DataChange } from '@ts/ui/collection/collection_widget.base';
+import type DataController from '@ts/ui/collection/data_controller';
 
 export interface Properties extends ChatProperties {
   _inputFieldPlaceholder?: string;
@@ -52,6 +54,12 @@ export interface Properties extends ChatProperties {
 const CHAT_CLASS = 'dx-chat';
 const TEXTEDITOR_INPUT_CLASS = 'dx-texteditor-input';
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface Chat extends DataHelperMixinMembers {
+  _dataController: DataController;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class Chat extends Widget<Properties> {
   _messageBox!: MessageBox;
 
@@ -141,9 +149,7 @@ class Chat extends Widget<Properties> {
   _init(): void {
     super._init();
 
-    // @ts-expect-error
     this._initDataController();
-    // @ts-expect-error
     this._refreshDataSource();
 
     this._createMessageEnteredAction();
@@ -227,7 +233,6 @@ class Chat extends Widget<Properties> {
       typingUsers = [],
     } = this.option();
 
-    // @ts-expect-error
     const isLoading = this._dataController.isLoading();
     const currentUserId = user?.id;
     const onAttachmentDownloadClick = this._getAttachmentDownloadHandler();
@@ -690,7 +695,6 @@ class Chat extends Widget<Properties> {
       message.attachments = attachments;
     }
 
-    // @ts-expect-error
     const dataSource = this.getDataSource();
 
     if (isDefined(dataSource)) {
@@ -760,7 +764,6 @@ class Chat extends Widget<Properties> {
         this._updateMessageBoxAria();
         break;
       case 'dataSource':
-        // @ts-expect-error
         this._refreshDataSource();
         break;
       case 'alerts':
@@ -853,8 +856,7 @@ class Chat extends Widget<Properties> {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(Chat as any).include(DataHelperMixin);
+Chat.include(DataHelperMixin);
 
 registerComponent('dxChat', Chat);
 

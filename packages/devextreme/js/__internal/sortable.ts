@@ -14,15 +14,18 @@ import { getWindow } from '@js/core/utils/window';
 import fx from '@ts/common/core/animation/fx';
 import type { Quad } from '@ts/core/utils/string';
 import type { OptionChanged } from '@ts/core/widget/types';
-import Draggable from '@ts/draggable';
+import Draggable, { getScrollableInstance } from '@ts/draggable';
 import type { EngineEvent } from '@ts/events/core/events_engine';
 import eventsEngine from '@ts/events/core/events_engine';
 
 import { isDefined } from '../core/utils/type';
-import type { DragEvent, DragEventArgs, DragTemplateArgs } from './draggable.types';
 import type {
-  AnimateConfig, ItemPoint, OptionChangedToIndexArgs, PlaceholderPreparedArgs,
-  SortableDragStartArgs, SortableEventArgs, SortableProperties, SourceScrollableInfo,
+  DragAction, DragEvent, DragEventArgs, DragTemplateArgs,
+} from './draggable.types';
+import type {
+  AnimateConfig, AnyItemPoint, ItemPoint, OptionChangedToIndexArgs, PlaceholderPreparedArgs,
+  SortableActionArgs, SortableDragStartArgs, SortableEventArgs, SortableProperties,
+  SourceScrollableInfo,
 } from './sortable.types';
 
 const window = getWindow();
@@ -51,8 +54,13 @@ const stopAnimation = (element: HTMLElement | undefined): void => {
   element.style.transition = '';
 };
 
-function getScrollableBoundary($scrollable: dxElementWrapper): Quad {
+function getScrollableBoundary($scrollable: dxElementWrapper): Quad | undefined {
   const offset = $scrollable.offset();
+
+  if (!offset) {
+    return undefined;
+  }
+
   const { style } = $scrollable[0] as HTMLElement;
   const paddingLeft = parseFloat(style.paddingLeft) || 0;
   const paddingRight = parseFloat(style.paddingRight) || 0;
@@ -60,9 +68,7 @@ function getScrollableBoundary($scrollable: dxElementWrapper): Quad {
   // use clientWidth, because vertical scrollbar reduces content width
   const width = ($scrollable[0] as HTMLElement).clientWidth - (paddingLeft + paddingRight);
   const height = Number(getHeight($scrollable));
-  // @ts-expect-error offset can be undefined
   const left = offset.left + paddingLeft;
-  // @ts-expect-error offset can be undefined
   const top = offset.top + paddingTop;
   return {
     left,
@@ -72,7 +78,7 @@ function getScrollableBoundary($scrollable: dxElementWrapper): Quad {
   };
 }
 
-class Sortable extends Draggable<SortableProperties> {
+class Sortable extends Draggable<SortableProperties, SortableActionArgs> {
   _$placeholderElement?: dxElementWrapper | null;
 
   _$scrollable?: dxElementWrapper;
@@ -84,6 +90,16 @@ class Sortable extends Draggable<SortableProperties> {
   _sourceScrollHandler!: (e: EngineEvent) => void;
 
   _modifiedItemMargin?: string;
+
+  _onAddAction?: DragAction<SortableEventArgs>;
+
+  _onDragChangeAction?: DragAction<SortableEventArgs>;
+
+  _onPlaceholderPreparedAction?: DragAction<PlaceholderPreparedArgs>;
+
+  _onRemoveAction?: DragAction<SortableEventArgs>;
+
+  _onReorderAction?: DragAction<SortableEventArgs>;
 
   _init(): void {
     super._init();
@@ -176,10 +192,8 @@ class Sortable extends Draggable<SortableProperties> {
     if ($scrollable) {
       this._sourceScrollableInfo = {
         element: $scrollable,
-        // @ts-expect-error scrollLeft is declared to return the wrapper
-        scrollLeft: $scrollable.scrollLeft(),
-        // @ts-expect-error scrollTop is declared to return the wrapper
-        scrollTop: $scrollable.scrollTop(),
+        scrollLeft: $scrollable.scrollLeft<number>(),
+        scrollTop: $scrollable.scrollTop<number>(),
       };
 
       eventsEngine.off($scrollable, 'scroll', this._sourceScrollHandler);
@@ -226,8 +240,14 @@ class Sortable extends Draggable<SortableProperties> {
       // @ts-expect-error itemPoints are set by _updateItemPoints
       const lastItemPoint = itemPoints[itemPoints.length - 1];
 
-      if (lastItemPoint) {
+      if (lastItemPoint?.top !== undefined) {
         const $element = this.$element();
+        const elementOffset = $element.offset();
+
+        if (!elementOffset) {
+          return;
+        }
+
         const $sourceElement = this._getSourceElement();
         const isVertical = this._isVerticalOrientation();
         const sourceElementSize = Number(isVertical
@@ -237,8 +257,7 @@ class Sortable extends Draggable<SortableProperties> {
         const scrollPosition = $element.get(0)[isVertical ? 'scrollTop' : 'scrollLeft'];
         const positionProp = isVertical ? 'top' : 'left';
         const lastPointPosition = lastItemPoint[positionProp];
-        // @ts-expect-error offset can be undefined
-        const elementPosition = $element.offset()[positionProp];
+        const elementPosition = elementOffset[positionProp];
         const freeSize = elementPosition + scrollSize - scrollPosition - lastPointPosition;
 
         if (freeSize < sourceElementSize && isVertical) {
@@ -246,14 +265,12 @@ class Sortable extends Draggable<SortableProperties> {
           const $lastItem = $(this._getPrevVisibleItem(items));
 
           this._$modifiedItem = $lastItem;
-          this._modifiedItemMargin = ($lastItem.get(0) as HTMLElement).style.marginBottom;
+          this._modifiedItemMargin = $lastItem.get<HTMLElement>(0).style.marginBottom;
 
           $lastItem.css('marginBottom', sourceElementSize - freeSize);
 
           const $sortable = $lastItem.closest('.dx-sortable');
-          type SortableScrollable = { update: () => void } | undefined;
-          const sortable = $sortable.data<SortableScrollable>('dxScrollable')
-            || $sortable.data<SortableScrollable>('dxScrollView');
+          const sortable = getScrollableInstance($sortable);
 
           sortable?.update();
         }
@@ -286,11 +303,12 @@ class Sortable extends Draggable<SortableProperties> {
     const targetDraggable = this._getTargetDraggable();
     const $targetDraggable = targetDraggable.$element();
     const $scrollable = this._getScrollable($targetDraggable);
+    const boundary = $scrollable ? getScrollableBoundary($scrollable) : undefined;
 
-    if ($scrollable) {
+    if (boundary) {
       const {
         left, right, top, bottom,
-      } = getScrollableBoundary($scrollable);
+      } = boundary;
       const toIndex = this.option('toIndex');
       const itemPoints = this.option('itemPoints');
       const itemPoint = itemPoints?.filter((item) => item.index === toIndex)[0];
@@ -360,18 +378,21 @@ class Sortable extends Draggable<SortableProperties> {
     const rtlEnabled = this.option('rtlEnabled');
 
     // eslint-disable-next-line @typescript-eslint/init-declarations
-    let itemPoint: ItemPoint | undefined;
+    let itemPoint: AnyItemPoint | undefined;
     for (let i = itemPoints.length - 1; i >= 0; i -= 1) {
-      const centerPosition = itemPoints[i + 1]
-        && (itemPoints[i][axisName] + itemPoints[i + 1][axisName]) / 2;
+      const point = itemPoints[i];
+      const nextPoint = itemPoints[i + 1];
+      const centerPosition = point.top !== undefined && nextPoint?.top !== undefined
+        ? (point[axisName] + nextPoint[axisName]) / 2
+        : undefined;
 
       if (
-        (!isVertical && rtlEnabled
+        centerPosition === undefined
+        || (!isVertical && rtlEnabled
           ? cursorPosition > centerPosition
           : centerPosition > cursorPosition)
-        || centerPosition === undefined
       ) {
-        itemPoint = itemPoints[i];
+        itemPoint = point;
       } else {
         break;
       }
@@ -444,12 +465,7 @@ class Sortable extends Draggable<SortableProperties> {
     );
   }
 
-  _getItemPoints(): ItemPoint[] {
-    let result: ItemPoint[] = [];
-    /* eslint-disable @typescript-eslint/init-declarations */
-    let offset: Coordinates | undefined;
-    let itemWidth: number | undefined;
-    /* eslint-enable @typescript-eslint/init-declarations */
+  _getItemPoints(): AnyItemPoint[] {
     const { rtlEnabled } = this.option();
     const isVertical = this._isVerticalOrientation();
     const itemElements = this._getItems();
@@ -458,60 +474,56 @@ class Sortable extends Draggable<SortableProperties> {
     const $draggableItem = this._getDraggableElement();
     const draggableVisibleIndex = visibleItemElements.indexOf($draggableItem.get(0));
 
-    if (visibleItemCount) {
-      let $item = $(visibleItemElements[0]);
-
-      for (let i = 0; i <= visibleItemCount; i += 1) {
-        const needCorrectLeftPosition = !isVertical
-          && Boolean(rtlEnabled) !== (i === visibleItemCount);
-        const needCorrectTopPosition = isVertical && i === visibleItemCount;
-
-        if (i < visibleItemCount) {
-          $item = $(visibleItemElements[i]);
-          offset = $item.offset();
-          itemWidth = getOuterWidth($item);
-        }
-
-        result.push({
-          dropInsideItem: false,
-          // @ts-expect-error offset can be undefined
-          left: offset.left + (needCorrectLeftPosition ? itemWidth : 0),
-          // @ts-expect-error offset can be undefined
-          top: offset.top + (needCorrectTopPosition ? result[i - 1].height : 0),
-          index: i === visibleItemCount ? itemElements.length : itemElements.indexOf($item.get(0)),
-          $item,
-          width: getOuterWidth($item.get(0)),
-          height: getOuterHeight($item.get(0)),
-          isValid: this._isValidPoint(i, draggableVisibleIndex),
-        });
-      }
-
-      if (this.option('allowDropInsideItem')) {
-        const points = result;
-        result = [];
-        for (let i = 0; i < points.length; i += 1) {
-          result.push(points[i]);
-          // eslint-disable-next-line max-depth
-          if (points[i + 1]) {
-            result.push(extend({}, points[i], {
-              dropInsideItem: true,
-              top: Math.floor((points[i].top + points[i + 1].top) / 2),
-              left: Math.floor((points[i].left + points[i + 1].left) / 2),
-              isValid: this._isValidPoint(i, draggableVisibleIndex, true),
-            }));
-          }
-        }
-      }
-    } else {
-      // @ts-expect-error the empty list point has no position and size
-      result.push({
+    if (!visibleItemCount) {
+      return [{
         dropInsideItem: false,
         index: 0,
         isValid: true,
-      });
+      }];
     }
 
-    return result;
+    const createPoint = (visibleIndex: number): ItemPoint => {
+      const isEndPoint = visibleIndex === visibleItemCount;
+      const itemElement = visibleItemElements[isEndPoint ? visibleIndex - 1 : visibleIndex];
+      const $item = $(itemElement);
+      const offset = $item.offset();
+      const width = getOuterWidth(itemElement);
+      const height = getOuterHeight(itemElement);
+      const needCorrectLeftPosition = !isVertical && Boolean(rtlEnabled) !== isEndPoint;
+      const needCorrectTopPosition = isVertical && isEndPoint;
+
+      return {
+        dropInsideItem: false,
+        left: (offset?.left ?? 0) + (needCorrectLeftPosition ? width : 0),
+        top: (offset?.top ?? 0) + (needCorrectTopPosition ? height : 0),
+        index: isEndPoint ? itemElements.length : itemElements.indexOf(itemElement),
+        $item,
+        width,
+        height,
+        isValid: this._isValidPoint(visibleIndex, draggableVisibleIndex),
+      };
+    };
+    const points = Array.from({ length: visibleItemCount + 1 }, (_, i) => createPoint(i));
+
+    if (!this.option('allowDropInsideItem')) {
+      return points;
+    }
+
+    return points.flatMap((point, i) => {
+      const nextPoint = points[i + 1];
+
+      if (!nextPoint) {
+        return [point];
+      }
+
+      return [point, {
+        ...point,
+        dropInsideItem: true,
+        top: Math.floor((point.top + nextPoint.top) / 2),
+        left: Math.floor((point.left + nextPoint.left) / 2),
+        isValid: this._isValidPoint(i, draggableVisibleIndex, true),
+      }];
+    });
   }
 
   _updateItemPoints(forceUpdate?: boolean): void {
@@ -526,6 +538,7 @@ class Sortable extends Draggable<SortableProperties> {
       const isVertical = this._isVerticalOrientation();
       const positionPropName = isVertical ? 'top' : 'left';
       itemPoints.forEach((itemPoint) => {
+        // @ts-expect-error the point of an empty list has no position
         itemPoint[positionPropName] -= scrollBy;
       });
     }
@@ -567,7 +580,7 @@ class Sortable extends Draggable<SortableProperties> {
     );
   }
 
-  _updatePlaceholderPosition(e: DragEvent, itemPoint: ItemPoint): void {
+  _updatePlaceholderPosition(e: DragEvent, itemPoint: AnyItemPoint): void {
     const sourceDraggable = this._getSourceDraggable();
     const toIndex = this._normalizeToIndex(itemPoint.index, itemPoint.dropInsideItem);
 
@@ -609,22 +622,29 @@ class Sortable extends Draggable<SortableProperties> {
     width: number | string | undefined,
   ): number | string | undefined {
     this._$scrollable = this._getScrollable($item);
+
+    if (typeof width !== 'number' || !this._$scrollable) {
+      return width;
+    }
+
+    const scrollableOffset = this._$scrollable.offset();
+    const itemOffset = $item.offset();
+
+    if (!scrollableOffset || !itemOffset) {
+      return width;
+    }
+
     let correctedWidth = width;
-    if (this._$scrollable) {
-      const scrollableWidth = Number(getWidth(this._$scrollable));
-      // @ts-expect-error offset can be undefined
-      const overflowLeft = this._$scrollable.offset().left - $item.offset().left;
-      const overflowRight = Number(getOuterWidth($item)) - overflowLeft - scrollableWidth;
+    const scrollableWidth = Number(getWidth(this._$scrollable));
+    const overflowLeft = scrollableOffset.left - itemOffset.left;
+    const overflowRight = Number(getOuterWidth($item)) - overflowLeft - scrollableWidth;
 
-      if (overflowLeft > 0) {
-        // @ts-expect-error width is an empty string when it was not measured
-        correctedWidth -= overflowLeft;
-      }
+    if (overflowLeft > 0) {
+      correctedWidth -= overflowLeft;
+    }
 
-      if (overflowRight > 0) {
-        // @ts-expect-error width is an empty string when it was not measured
-        correctedWidth -= overflowRight;
-      }
+    if (overflowRight > 0) {
+      correctedWidth -= overflowRight;
     }
 
     return correctedWidth;
@@ -840,17 +860,20 @@ class Sortable extends Draggable<SortableProperties> {
 
   _makeLeftCorrection(left: number): number {
     const $scrollable = this._$scrollable;
-    let correctedLeft = left;
 
-    if ($scrollable && this._isVerticalOrientation()) {
-      // @ts-expect-error offset can be undefined
-      const overflowLeft = $scrollable.offset().left - correctedLeft;
-      if (overflowLeft > 0) {
-        correctedLeft += overflowLeft;
-      }
+    if (!$scrollable || !this._isVerticalOrientation()) {
+      return left;
     }
 
-    return correctedLeft;
+    const scrollableOffset = $scrollable.offset();
+
+    if (!scrollableOffset) {
+      return left;
+    }
+
+    const overflowLeft = scrollableOffset.left - left;
+
+    return overflowLeft > 0 ? left + overflowLeft : left;
   }
 
   _movePlaceholder(): void {
@@ -874,8 +897,7 @@ class Sortable extends Draggable<SortableProperties> {
 
       position = $itemElement.offset();
 
-      if (!isVerticalOrientation && rtlEnabled && !dropInsideItem) {
-        // @ts-expect-error offset can be undefined
+      if (position && !isVerticalOrientation && rtlEnabled && !dropInsideItem) {
         position.left += getOuterWidth($itemElement.get(0), true);
       }
     } else {
@@ -885,11 +907,9 @@ class Sortable extends Draggable<SortableProperties> {
       if (prevVisibleItemElement) {
         position = $(prevVisibleItemElement).offset();
 
-        if (isVerticalOrientation) {
-          // @ts-expect-error offset can be undefined
+        if (position && isVerticalOrientation) {
           position.top += getOuterHeight(prevVisibleItemElement, true);
-        } else if (!rtlEnabled) {
-          // @ts-expect-error offset can be undefined
+        } else if (position && !rtlEnabled) {
           position.left += getOuterWidth(prevVisibleItemElement, true);
         }
       }
@@ -920,14 +940,14 @@ class Sortable extends Draggable<SortableProperties> {
     items: Element[],
     elementSize: number,
     fromIndex: number | null,
-    toIndex: number | null,
+    toIndex: number | null | undefined,
   ): number[] {
     const positions: number[] = [];
 
     for (let i = 0; i < items.length; i += 1) {
       let position = 0;
 
-      if (toIndex === null || fromIndex === null) {
+      if (toIndex === null || toIndex === undefined || fromIndex === null) {
         positions.push(position);
         // eslint-disable-next-line no-continue
         continue;
@@ -987,7 +1007,6 @@ class Sortable extends Draggable<SortableProperties> {
     const positionPropName = isVerticalOrientation ? 'top' : 'left';
     const elementSize = this._getDraggableElementSize(isVerticalOrientation);
     const items = this._getItems();
-    // @ts-expect-error prevToIndex is undefined when update() is called
     const prevPositions = this._getPositions(items, elementSize, fromIndex, prevToIndex);
     const positions = this._getPositions(items, elementSize, fromIndex, toIndex);
     const animationConfig = this.option('animation');

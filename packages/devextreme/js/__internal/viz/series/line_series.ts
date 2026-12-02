@@ -1,19 +1,11 @@
-/* eslint-disable @typescript-eslint/no-loop-func */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -21,6 +13,10 @@ import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { solveCubicEquation, trunc } from '@ts/core/utils/math';
 import { clone } from '@ts/core/utils/object';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { Coords } from '@ts/viz/core/types';
 import {
   extractColor,
   getCosAndSin,
@@ -28,6 +24,16 @@ import {
   normalizeAngle,
 } from '@ts/viz/core/utils';
 
+import type {
+  BezierPoint,
+  ChartSeries,
+  DrawPointOptions,
+  LineElement,
+  PolarPairParams,
+  PolarSeries,
+  SeriesSegment,
+} from './base_series';
+import type { PointInstance as SeriesPoint } from './points/base_point';
 import { chart as chartScatterSeries, polar as polarScatterSeries } from './scatter_series';
 
 const DISCRETE = 'discrete';
@@ -36,10 +42,12 @@ const {
   round, sqrt, min, max, abs,
 } = Math;
 
-const chart = {};
-const polar = {};
-
-function clonePoint(point, newX, newY, newAngle?) {
+function clonePoint<TPoint extends BezierPoint>(
+  point: TPoint,
+  newX: number,
+  newY: number,
+  newAngle?: number,
+): TPoint {
   const p = clone(point);
   p.x = newX;
   p.y = newY;
@@ -47,16 +55,28 @@ function clonePoint(point, newX, newY, newAngle?) {
   return p;
 }
 
-function getTangentPoint(point, prevPoint, centerPoint, tan, nextStepAngle) {
+function getTangentPoint(
+  point: SeriesPoint,
+  prevPoint: SeriesPoint,
+  centerPoint: Coords,
+  tan: number,
+  nextStepAngle: number,
+): SeriesPoint {
   const correctAngle = point.angle + nextStepAngle;
   const cosSin = getCosAndSin(correctAngle);
-  const x = centerPoint.x + (point.radius + tan * nextStepAngle) * cosSin.cos;
-  const y = centerPoint.y - (point.radius + tan * nextStepAngle) * cosSin.sin;
+  const x = centerPoint.x + (Number(point.radius) + tan * nextStepAngle) * cosSin.cos;
+  const y = centerPoint.y - (Number(point.radius) + tan * nextStepAngle) * cosSin.sin;
 
   return clonePoint(prevPoint, x, y, correctAngle);
 }
 
-function obtainCubicBezierTCoef(p, p0, p1, p2, p3) {
+function obtainCubicBezierTCoef(
+  p: number,
+  p0: number,
+  p1: number,
+  p2: number,
+  p3: number,
+): number[] {
   const d = p0 - p;
   const c = 3 * p1 - 3 * p0;
   const b = 3 * p2 - 6 * p1 + 3 * p0;
@@ -66,51 +86,54 @@ function obtainCubicBezierTCoef(p, p0, p1, p2, p3) {
 }
 
 const lineMethods = {
-  autoHidePointMarkersEnabled() {
+  autoHidePointMarkersEnabled(): boolean {
     return true;
   },
 
-  _applyGroupSettings(style, settings, group) {
+  _applyGroupSettings(
+    this: ChartSeries,
+    style: SvgAttributes,
+    settings: SvgAttributes,
+    group: SvgElementInstance,
+  ): void {
     const that = this;
     settings = extend(settings, style);
     that._applyElementsClipRect(settings);
     group.attr(settings);
   },
 
-  _setGroupsSettings(animationEnabled) {
+  _setGroupsSettings(this: ChartSeries, animationEnabled: boolean): void {
     const that = this;
     const style = that._styles.normal;
 
     that._applyGroupSettings(style.elements, { class: 'dxc-elements' }, that._elementsGroup);
     that._bordersGroup && that._applyGroupSettings(style.border, { class: 'dxc-borders' }, that._bordersGroup);
-    // @ts-expect-error
     chartScatterSeries._setGroupsSettings.call(that, animationEnabled);
     animationEnabled && that._markersGroup && that._markersGroup.attr({ opacity: 0.001 });
   },
 
-  _createGroups() {
+  _createGroups(this: ChartSeries): void {
     const that = this;
     that._createGroup('_elementsGroup', that, that._group);
     that._areBordersVisible() && that._createGroup('_bordersGroup', that, that._group);
-    // @ts-expect-error
     chartScatterSeries._createGroups.call(that);
   },
 
-  _areBordersVisible() {
+  _areBordersVisible(): boolean {
     return false;
   },
 
-  _getDefaultSegment(segment) {
+  _getDefaultSegment(segment: SeriesSegment): SeriesSegment<Coords> {
     return {
       line: map(segment.line || [], (pt) => pt.getDefaultCoords()),
     };
   },
 
-  _prepareSegment(points) {
+  _prepareSegment(points: SeriesPoint[]): SeriesSegment {
     return { line: points };
   },
 
-  _parseLineOptions(options, defaultColor) {
+  _parseLineOptions(options: ThemeValue, defaultColor: string): SvgAttributes {
     return {
       stroke: extractColor(options.color, true) || defaultColor,
       'stroke-width': options.width,
@@ -118,11 +141,11 @@ const lineMethods = {
     };
   },
 
-  _parseStyle(options, defaultColor) {
+  _parseStyle(this: ChartSeries, options: ThemeValue, defaultColor: string): SvgAttributes {
     return { elements: this._parseLineOptions(options, defaultColor) };
   },
 
-  _applyStyle(style) {
+  _applyStyle(this: ChartSeries, style: SvgAttributes): void {
     const that = this;
     that._elementsGroup && that._elementsGroup.attr(style.elements);
     each(that._graphics || [], (_, graphic) => {
@@ -130,35 +153,44 @@ const lineMethods = {
     });
   },
 
-  _drawElement(segment, group) {
+  _drawElement(
+    this: ChartSeries,
+    segment: SeriesSegment<Coords>,
+    group: SvgElementInstance,
+  ): LineElement {
     return { line: this._createMainElement(segment.line, { 'stroke-width': this._styles.normal.elements['stroke-width'] }).append(group) };
   },
 
-  _removeElement(element) {
+  _removeElement(element: LineElement): void {
     element.line.remove();
   },
 
-  _updateElement(element, segment, animate, animationComplete) {
+  _updateElement(
+    element: LineElement,
+    segment: SeriesSegment<Coords>,
+    animate?: boolean,
+    animationComplete?: () => void,
+  ): void {
     const params = { points: segment.line };
     const lineElement = element.line;
 
     animate ? lineElement.animate(params, {}, animationComplete) : lineElement.attr(params);
   },
 
-  _animateComplete() {
+  _animateComplete(this: ChartSeries): void {
     const that = this;
-    // @ts-expect-error
     chartScatterSeries._animateComplete.call(that);
-    that._markersGroup && that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+    that._markersGroup
+      && that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
   },
 
-  _animate() {
+  _animate(this: ChartSeries): void {
     const that = this;
     const lastIndex = that._graphics.length - 1;
     each(that._graphics || [], (i, elem) => {
       let complete;
       if (i === lastIndex) {
-        complete = function () {
+        complete = function (): void {
           that._animateComplete();
         };
       }
@@ -166,33 +198,45 @@ const lineMethods = {
     });
   },
 
-  _drawPoint(options) {
-    // @ts-expect-error
+  _drawPoint(this: ChartSeries, options: DrawPointOptions): void {
     chartScatterSeries._drawPoint.call(this, { point: options.point, groups: options.groups });
   },
 
-  _createMainElement(points, settings) {
+  _createMainElement(
+    this: ChartSeries,
+    points: Coords[],
+    settings: SvgAttributes,
+  ): SvgElementInstance {
     return this._renderer.path(points, 'line').attr(settings);
   },
 
-  _sortPoints(points, rotated) {
+  _sortPoints(points: SeriesPoint[], rotated?: boolean): SeriesPoint[] {
     return rotated ? points.sort((p1, p2) => p2.y - p1.y) : points.sort((p1, p2) => p1.x - p2.x);
   },
 
-  _drawSegment(points, animationEnabled, segmentCount, lastSegment) {
+  _drawSegment(
+    this: ChartSeries,
+    points: SeriesPoint[],
+    animationEnabled: boolean,
+    segmentCount: number,
+    lastSegment?: boolean,
+  ): void {
     const that = this;
-    const rotated = that._options.rotated;
+    const { rotated } = that._options;
     const segment = that._prepareSegment(points, rotated, lastSegment);
 
     that._segments.push(segment);
     if (!that._graphics[segmentCount]) {
-      that._graphics[segmentCount] = that._drawElement(animationEnabled ? that._getDefaultSegment(segment) : segment, that._elementsGroup);
+      that._graphics[segmentCount] = that._drawElement(
+        animationEnabled ? that._getDefaultSegment(segment) : segment,
+        that._elementsGroup,
+      );
     } else if (!animationEnabled) {
       that._updateElement(that._graphics[segmentCount], segment);
     }
   },
 
-  _getTrackerSettings() {
+  _getTrackerSettings(this: ChartSeries): SvgAttributes {
     const that = this;
     const defaultTrackerWidth = that._defaultTrackerWidth;
     const strokeWidthFromElements = that._styles.normal.elements['stroke-width'];
@@ -202,51 +246,66 @@ const lineMethods = {
     };
   },
 
-  _getMainPointsFromSegment(segment) {
+  _getMainPointsFromSegment(segment: SeriesSegment): SeriesPoint[] {
     return segment.line;
   },
 
-  _drawTrackerElement(segment) {
-    return this._createMainElement(this._getMainPointsFromSegment(segment), this._getTrackerSettings(segment));
+  _drawTrackerElement(this: ChartSeries, segment: SeriesSegment): SvgElementInstance {
+    return this._createMainElement(
+      this._getMainPointsFromSegment(segment),
+      this._getTrackerSettings(segment),
+    );
   },
 
-  _updateTrackerElement(segment, element) {
+  _updateTrackerElement(
+    this: ChartSeries,
+    segment: SeriesSegment,
+    element: SvgElementInstance,
+  ): void {
     const settings = this._getTrackerSettings(segment);
     settings.points = this._getMainPointsFromSegment(segment);
     element.attr(settings);
   },
 
-  checkSeriesViewportCoord(axis, coord) {
-    // @ts-expect-error
+  checkSeriesViewportCoord(
+    this: ChartSeries,
+    axis: AxisInstance,
+    coord: number,
+  ): boolean {
     if (!chartScatterSeries.checkSeriesViewportCoord.call(this)) {
       return false;
     }
     const range = axis.isArgumentAxis ? this.getArgumentRange() : this.getViewport();
     const min = axis.getTranslator().translate(range.categories ? range.categories[0] : range.min);
-    const max = axis.getTranslator().translate(range.categories ? range.categories[range.categories.length - 1] : range.max);
-    const rotated = this.getOptions().rotated;
-    const inverted = axis.getOptions().inverted;
+    const max = axis
+      .getTranslator()
+      .translate(range.categories ? range.categories[range.categories.length - 1] : range.max);
+    const { rotated } = this.getOptions();
+    const { inverted } = axis.getOptions();
 
-    return axis.isArgumentAxis && (!rotated && !inverted || rotated && inverted)
-            || !axis.isArgumentAxis && (rotated && !inverted || !rotated && inverted)
+    return (axis.isArgumentAxis && ((!rotated && !inverted) || (rotated && inverted)))
+            || (!axis.isArgumentAxis && ((rotated && !inverted) || (!rotated && inverted)))
       ? coord >= min && coord <= max : coord >= max && coord <= min;
   },
 };
-// @ts-expect-error
-const lineSeries = chart.line = extend({}, chartScatterSeries, lineMethods, {
-  getPointCenterByArg(arg) {
+const lineSeries = extend({}, chartScatterSeries, lineMethods, {
+  getPointCenterByArg(this: ChartSeries, arg: ThemeValue): Coords {
     const value = this.getArgumentAxis().getTranslator().translate(arg);
     return { x: value, y: value };
   },
 
-  getSeriesPairCoord(coord, isArgument) {
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | null {
     const that = this;
     let oppositeCoord = null;
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
-    const needValueCoord = isArgument && !that._options.rotated || !isArgument && that._options.rotated;
+    const needValueCoord = (isArgument && !that._options.rotated)
+      || (!isArgument && that._options.rotated);
 
-    for (let i = 0; i < nearestPoints.length; i++) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       const k = (p[1].vy - p[0].vy) / (p[1].vx - p[0].vx);
       const b = p[0].vy - p[0].vx * k;
       let tmpCoord;
@@ -266,17 +325,15 @@ const lineSeries = chart.line = extend({}, chartScatterSeries, lineMethods, {
     return oppositeCoord;
   },
 });
-// @ts-expect-error
-chart.stepline = extend({}, lineSeries, {
-  _calculateStepLinePoints(points) {
-    const segment = [];
+const stepLineSeries = extend({}, lineSeries, {
+  _calculateStepLinePoints(this: ChartSeries, points: SeriesPoint[]): SeriesPoint[] {
+    const segment: SeriesPoint[] = [];
     const coordName = this._options.rotated ? 'x' : 'y';
 
     each(points, (i, pt) => {
       let point;
 
       if (!i) {
-        // @ts-expect-error
         segment.push(pt);
         return;
       }
@@ -284,29 +341,30 @@ chart.stepline = extend({}, lineSeries, {
       if (step !== pt[coordName]) {
         point = clone(pt);
         point[coordName] = step;
-        // @ts-expect-error
         segment.push(point);
       }
-      // @ts-expect-error
       segment.push(pt);
     });
     return segment;
   },
 
-  _prepareSegment(points) {
+  _prepareSegment(this: ChartSeries, points: SeriesPoint[]): SeriesSegment {
     return lineSeries._prepareSegment(this._calculateStepLinePoints(points));
   },
 
-  getSeriesPairCoord(coord, isArgument) {
-    let oppositeCoord;
-    const rotated = this._options.rotated;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | undefined {
+    let oppositeCoord: number | undefined;
+    const { rotated } = this._options;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
-    for (let i = 0; i < nearestPoints.length; i++) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       let tmpCoord;
 
       if (isArgument) {
@@ -324,14 +382,20 @@ chart.stepline = extend({}, lineSeries, {
     return oppositeCoord;
   },
 });
-// @ts-expect-error
-chart.spline = extend({}, lineSeries, {
+const splineSeries = extend({}, lineSeries, {
 
-  _calculateBezierPoints(src, rotated) {
-    const bezierPoints = [];
+  _calculateBezierPoints<TPoint extends BezierPoint>(src: TPoint[], rotated?: boolean): TPoint[] {
+    const bezierPoints: TPoint[] = [];
     const pointsCopy = src;
-    const checkExtremum = function (otherPointCoord, pointCoord, controlCoord) {
-      return (otherPointCoord > pointCoord && controlCoord > otherPointCoord) || (otherPointCoord < pointCoord && controlCoord < otherPointCoord) ? otherPointCoord : controlCoord;
+    const checkExtremum = function (
+      otherPointCoord: number,
+      pointCoord: number,
+      controlCoord: number,
+    ): number {
+      return (otherPointCoord > pointCoord && controlCoord > otherPointCoord)
+        || (otherPointCoord < pointCoord && controlCoord < otherPointCoord)
+        ? otherPointCoord
+        : controlCoord;
     };
 
     if (pointsCopy.length !== 1) {
@@ -355,7 +419,6 @@ chart.spline = extend({}, lineSeries, {
         let shift;
 
         if (!i || i === pointsCopy.length - 1) {
-          // @ts-expect-error
           bezierPoints.push(curPoint, curPoint);
           return;
         }
@@ -390,23 +453,21 @@ chart.spline = extend({}, lineSeries, {
 
           if (!rotated) {
             if (!b) {
-              // @ts-expect-error
               bezierPoints.push(curPoint, curPoint, curPoint);
               return;
             }
             xc = xCur;
-            yc = -1 * (a * xc + c) / b;
+            yc = (-1 * (a * xc + c)) / b;
             shift = yc - yCur;
             y1 -= shift;
             y2 -= shift;
           } else {
             if (!a) {
-              // @ts-expect-error
               bezierPoints.push(curPoint, curPoint, curPoint);
               return;
             }
             yc = yCur;
-            xc = -1 * (b * yc + c) / a;
+            xc = (-1 * (b * yc + c)) / a;
             shift = xc - xCur;
             x1 -= shift;
             x2 -= shift;
@@ -429,28 +490,39 @@ chart.spline = extend({}, lineSeries, {
 
         const leftPoint = clonePoint(curPoint, leftControlX, leftControlY);
         const rightPoint = clonePoint(curPoint, rightControlX, rightControlY);
-        // @ts-expect-error
         bezierPoints.push(leftPoint, curPoint, rightPoint);
       });
     } else {
-      // @ts-expect-error
       bezierPoints.push(pointsCopy[0]);
     }
     return bezierPoints;
   },
 
-  _prepareSegment(points, rotated) {
+  _prepareSegment(
+    this: ChartSeries,
+    points: SeriesPoint[],
+    rotated?: boolean,
+  ): SeriesSegment {
     return lineSeries._prepareSegment(this._calculateBezierPoints(points, rotated));
   },
 
-  _createMainElement(points, settings) {
+  _createMainElement(
+    this: ChartSeries,
+    points: Coords[],
+    settings: SvgAttributes,
+  ): SvgElementInstance {
     return this._renderer.path(points, 'bezier').attr(settings);
   },
 
-  getSeriesPairCoord(coord, isArgument) {
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | null {
     const that = this;
-    let oppositeCoord = null;
-    const isOpposite = !isArgument && !this._options.rotated || isArgument && this._options.rotated;
+    let oppositeCoord: number | null = null;
+    const isOpposite = (!isArgument && !this._options.rotated)
+      || (isArgument && this._options.rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const bezierCoordName = !isOpposite ? 'x' : 'y';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
@@ -459,23 +531,31 @@ chart.spline = extend({}, lineSeries, {
     const visibleArea = axis.getVisibleArea();
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
-    for (let i = 0; i < nearestPoints.length; i++) {
-      const p = nearestPoints[i];
+    for (const p of nearestPoints) {
       if (p.length === 1) {
-        (visibleArea[0] <= p[0][oppositeCoordName] && visibleArea[1] >= p[0][oppositeCoordName]) && (oppositeCoord = p[0][oppositeCoordName]);
+        visibleArea[0] <= p[0][oppositeCoordName]
+          && visibleArea[1] >= p[0][oppositeCoordName]
+          && (oppositeCoord = p[0][oppositeCoordName]);
       } else {
-        const ts = obtainCubicBezierTCoef(coord, p[0][coordName], p[1][bezierCoordName], p[2][bezierCoordName], p[3][coordName]);
+        const ts = obtainCubicBezierTCoef(
+          coord,
+          p[0][coordName],
+          p[1][bezierCoordName],
+          p[2][bezierCoordName],
+          p[3][coordName],
+        );
 
-        ts.forEach((t) => {
+        for (const t of ts) {
           if (t >= 0 && t <= 1) {
-            const tmpCoord = (1 - t) ** 3 * p[0][oppositeCoordName] + 3 * (1 - t) ** 2 * t * p[1][bezierOppositeCoordName]
-              + 3 * (1 - t) * t * t * p[2][bezierOppositeCoordName] + t * t * t * p[3][oppositeCoordName];
+            const tmpCoord = (1 - t) ** 3 * p[0][oppositeCoordName]
+              + 3 * (1 - t) ** 2 * t * p[1][bezierOppositeCoordName]
+              + 3 * (1 - t) * t * t * p[2][bezierOppositeCoordName]
+              + t * t * t * p[3][oppositeCoordName];
             if (visibleArea[0] <= tmpCoord && visibleArea[1] >= tmpCoord) {
-              // @ts-expect-error
               oppositeCoord = tmpCoord;
             }
           }
-        });
+        }
       }
 
       if (oppositeCoord !== null) {
@@ -486,30 +566,42 @@ chart.spline = extend({}, lineSeries, {
     return oppositeCoord;
   },
 
-  _getNearestPoints(point, nextPoint, bezierPoints) {
+  _getNearestPoints(
+    point: SeriesPoint,
+    nextPoint: SeriesPoint,
+    bezierPoints: SeriesPoint[],
+  ): SeriesPoint[] {
     const index = bezierPoints.indexOf(point);
     return [point, bezierPoints[index + 1], bezierPoints[index + 2], nextPoint];
   },
 
-  _getBezierPoints() {
-    return this._segments.length > 0 ? this._segments.reduce((a, seg) => a.concat(seg.line), []) : [];
+  _getBezierPoints(this: ChartSeries): SeriesPoint[] {
+    return this._segments.length > 0
+      ? this._segments.reduce<SeriesPoint[]>((a, seg) => a.concat(seg.line), [])
+      : [];
   },
 });
-// @ts-expect-error
-polar.line = extend({}, polarScatterSeries, lineMethods, {
-  _sortPoints(points) {
+const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
+  _sortPoints(points: SeriesPoint[]): SeriesPoint[] {
     return points;
   },
 
-  _prepareSegment(points, rotated, lastSegment) {
-    let preparedPoints = [];
+  _prepareSegment(
+    this: PolarSeries,
+    points: SeriesPoint[],
+    rotated?: boolean,
+    lastSegment?: boolean,
+  ): SeriesSegment {
+    let preparedPoints: SeriesPoint[] = [];
     const centerPoint = this.getValueAxis().getCenter();
     let i;
     lastSegment && this._closeSegment(points);
 
     if (this.argumentAxisType !== DISCRETE && this.valueAxisType !== DISCRETE) {
-      for (i = 1; i < points.length; i++) {
-        preparedPoints = preparedPoints.concat(this._getTangentPoints(points[i], points[i - 1], centerPoint, i === points.length - 1));
+      for (i = 1; i < points.length; i += 1) {
+        preparedPoints = preparedPoints.concat(
+          this._getTangentPoints(points[i], points[i - 1], centerPoint, i === points.length - 1),
+        );
       }
       if (!preparedPoints.length) { // T174220
         preparedPoints = points;
@@ -521,21 +613,25 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
     return { line: preparedPoints };
   },
 
-  _getRemainingAngle(angle) {
+  _getRemainingAngle(angle: number): number {
     const normAngle = normalizeAngle(angle);
     return angle >= 0 ? 360 - normAngle : -normAngle;
   },
 
-  _closeSegment(points) {
+  _closeSegment(this: PolarSeries, points: SeriesPoint[]): void {
     const point = this._segments.length ? this._segments[0].line[0] : points[0];
-    let newPoint = clonePoint(point, point.x, point.y, point.angle);
-    newPoint = this._modifyReflectedPoint(newPoint, points.at(-1));
+    let newPoint: SeriesPoint | undefined = clonePoint(point, point.x, point.y, point.angle);
+    newPoint = this._modifyReflectedPoint(newPoint, points[points.length - 1]);
     if (newPoint) {
       points.push(newPoint);
     }
   },
 
-  _modifyReflectedPoint(point, lastPoint) {
+  _modifyReflectedPoint(
+    this: PolarSeries,
+    point: SeriesPoint,
+    lastPoint: SeriesPoint,
+  ): SeriesPoint | undefined {
     if (lastPoint.angle === point.angle) {
       return undefined;
     }
@@ -549,65 +645,78 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
     return point;
   },
 
-  _getTangentPoints(point, prevPoint, centerPoint, isLastSegment) {
-    let tangentPoints = [];
+  _getTangentPoints(
+    this: PolarSeries,
+    point: SeriesPoint,
+    prevPoint: SeriesPoint,
+    centerPoint: Coords,
+    isLastSegment: boolean,
+  ): SeriesPoint[] {
+    let tangentPoints: SeriesPoint[] = [];
     const betweenAngle = Math.round(prevPoint.angle - point.angle);
-    const tan = (prevPoint.radius - point.radius) / betweenAngle;
+    const tan = (Number(prevPoint.radius) - Number(point.radius)) / betweenAngle;
     let i;
 
     if (betweenAngle === 0) {
-      // @ts-expect-error
       tangentPoints = [prevPoint, point];
     } else if (betweenAngle > 0) {
       const angle = isLastSegment ? betweenAngle : betweenAngle - 1;
-      for (i = angle; i >= 0; i--) {
-        // @ts-expect-error
+      for (i = angle; i >= 0; i -= 1) {
         tangentPoints.push(getTangentPoint(point, prevPoint, centerPoint, tan, i));
       }
     } else {
       const angle = isLastSegment ? betweenAngle : betweenAngle + 1;
-      for (i = 0; i >= angle; i--) {
-        // @ts-expect-error
+      for (i = 0; i >= angle; i -= 1) {
         tangentPoints.push(getTangentPoint(point, prevPoint, centerPoint, tan, betweenAngle - i));
       }
     }
     return tangentPoints;
   },
 
-  getSeriesPairCoord(params, isArgument) {
+  getSeriesPairCoord(
+    this: PolarSeries,
+    params: PolarPairParams,
+    isArgument: boolean,
+  ): Coords | undefined {
     const that = this;
     const argAxis = that.getArgumentAxis();
     const paramName = isArgument ? 'angle' : 'radius';
     const coordParam = params[paramName];
     const centerPoint = argAxis.getCenter();
-    const getLengthByCoords = (p1, p2) => sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
-    const isInsideInterval = (prevPoint, point, { x, y }) => getLengthByCoords({ x, y }, centerPoint) <= argAxis.getRadius()
-                && min(prevPoint.x, point.x) <= x && max(prevPoint.x, point.x) >= x
-                && min(prevPoint.y, point.y) <= y && max(prevPoint.y, point.y) >= y;
-    let coords;
+    const getLengthByCoords = (p1: Coords, p2: Coords): number => sqrt(
+      (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2,
+    );
+    const isInsideInterval = (prevPoint: Coords, point: Coords, { x, y }: Coords): boolean => (
+      getLengthByCoords({ x, y }, centerPoint) <= argAxis.getRadius()
+      && min(prevPoint.x, point.x) <= x
+      && max(prevPoint.x, point.x) >= x
+      && min(prevPoint.y, point.y) <= y
+      && max(prevPoint.y, point.y) >= y
+    );
+    let coords: Coords | undefined;
 
     const neighborPoints = that.getNeighborPoints(coordParam, paramName);
 
     if (neighborPoints.length === 1) {
-      coords = neighborPoints[0];
+      [coords] = neighborPoints;
     } else if (neighborPoints.length > 1) {
       const prevPoint = neighborPoints[0];
       const point = neighborPoints[1];
 
       if (that.argumentAxisType !== DISCRETE && that.valueAxisType !== DISCRETE) {
-        let tan;
-        let stepAngle;
+        let tan: number;
+        let stepAngle: number;
 
         if (isArgument) {
-          tan = (prevPoint.radius - point.radius) / (prevPoint.angle - point.angle);
-          stepAngle = coordParam - point.angle;
+          tan = (Number(prevPoint.radius) - Number(point.radius)) / (prevPoint.angle - point.angle);
+          stepAngle = Number(coordParam) - point.angle;
         } else {
-          tan = (prevPoint.radius - point.radius) / (prevPoint.angle - point.angle);
-          stepAngle = (coordParam - point.radius) / tan;
+          tan = (Number(prevPoint.radius) - Number(point.radius)) / (prevPoint.angle - point.angle);
+          stepAngle = (Number(coordParam) - Number(point.radius)) / tan;
         }
         coords = getTangentPoint(point, prevPoint, centerPoint, tan, stepAngle);
       } else if (isArgument) {
-        const cosSin = getCosAndSin(-coordParam);
+        const cosSin = getCosAndSin(-Number(coordParam));
         const k1 = (point.y - prevPoint.y) / (point.x - prevPoint.x);
         const b1 = prevPoint.y - prevPoint.x * k1;
         const k2 = cosSin.sin / cosSin.cos;
@@ -616,11 +725,11 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
         const x = (b2 - b1) / (k1 - k2);
         const y = k1 * x + b1;
         if (isInsideInterval(prevPoint, point, { x, y })) {
-          const quarter = abs(trunc((360 + coordParam) / 90) % 4);
-          if (quarter === 0 && x >= centerPoint.x && y <= centerPoint.y
-                            || quarter === 1 && x <= centerPoint.x && y <= centerPoint.y
-                            || quarter === 2 && x <= centerPoint.x && y >= centerPoint.y
-                            || quarter === 3 && x >= centerPoint.x && y >= centerPoint.y) {
+          const quarter = abs(trunc((360 + Number(coordParam)) / 90) % 4);
+          if ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
+                            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
+                            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
+                            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y)) {
             coords = { x, y };
           }
         }
@@ -630,7 +739,7 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
 
         const a = 1 + k * k;
         const b = -2 * centerPoint.x + 2 * k * y0 - 2 * k * centerPoint.y;
-        const c = -(coordParam ** 2) + (y0 - centerPoint.y) ** 2 + centerPoint.x ** 2;
+        const c = -(Number(coordParam) ** 2) + (y0 - centerPoint.y) ** 2 + centerPoint.x ** 2;
         const d = b * b - 4 * a * c;
         if (d >= 0) {
           const x1 = (-b - sqrt(d)) / (2 * a);
@@ -646,9 +755,13 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
     return coords;
   },
 
-  getNeighborPoints(param, paramName) {
+  getNeighborPoints(
+    this: PolarSeries,
+    param: number | undefined,
+    paramName: 'angle' | 'radius',
+  ): SeriesPoint[] {
     let points = this.getPoints();
-    const neighborPoints = [];
+    const neighborPoints: SeriesPoint[] = [];
 
     if (this.getOptions().closed) {
       points = extend(true, [], points);
@@ -665,18 +778,18 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
       }
     }
 
-    for (let i = 1; i < points.length; i++) {
+    for (let i = 1; i < points.length; i += 1) {
       if (points[i - 1][paramName] === param) {
-        // @ts-expect-error
         neighborPoints.push(points[i - 1]);
       } else if (points[i][paramName] === param) {
-        // @ts-expect-error
         neighborPoints.push(points[i]);
-      } else if (points[i][paramName] > param && points[i - 1][paramName] < param
-                || points[i - 1][paramName] > param && points[i][paramName] < param) {
-        // @ts-expect-error
+      } else if (
+        (Number(points[i][paramName]) > Number(param)
+        && Number(points[i - 1][paramName]) < Number(param))
+        || (Number(points[i - 1][paramName]) > Number(param)
+        && Number(points[i][paramName]) < Number(param))
+      ) {
         neighborPoints.push(points[i - 1]);
-        // @ts-expect-error
         neighborPoints.push(points[i]);
       }
       if (neighborPoints.length > 0) {
@@ -687,6 +800,9 @@ polar.line = extend({}, polarScatterSeries, lineMethods, {
     return neighborPoints;
   },
 });
+
+const chart = { line: lineSeries, stepline: stepLineSeries, spline: splineSeries };
+const polar = { line: polarLineSeries };
 
 export {
   chart,

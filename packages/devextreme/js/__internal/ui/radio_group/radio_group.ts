@@ -1,3 +1,4 @@
+import type { DataSource } from '@js/common/data';
 import registerComponent from '@js/core/component_registrator';
 import devices from '@js/core/devices';
 import type { DefaultOptionsRule } from '@js/core/options/utils';
@@ -8,11 +9,12 @@ import { Deferred } from '@js/core/utils/deferred';
 import { isDefined } from '@js/core/utils/type';
 import type { ItemInfo, NativeEventInfo } from '@js/events';
 import type { ItemLike } from '@js/ui/collection/ui.collection_widget.base';
-import DataExpressionMixin from '@js/ui/editor/ui.data_expression';
 import type { Properties } from '@js/ui/radio_group';
 import type { OptionChanged } from '@ts/core/widget/types';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 import type { EditorProperties, UnresolvedEvents, ValueChangedEvent } from '@ts/ui/editor/editor';
 import Editor from '@ts/ui/editor/editor';
+import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 
 import RadioCollection from './radio_collection';
 
@@ -26,6 +28,10 @@ const RADIO_FEEDBACK_HIDE_TIMEOUT = 100;
 interface RadioGroupProperties extends Properties,
   Omit<EditorProperties<RadioGroup>, UnresolvedEvents> {}
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface RadioGroup extends DataExpressionMixinMembers<DataSource> {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class RadioGroup extends Editor<RadioGroupProperties> {
   private _radios?: RadioCollection;
 
@@ -61,8 +67,7 @@ class RadioGroup extends Editor<RadioGroupProperties> {
     }]);
   }
 
-  // @ts-expect-error widget.ts _fireContentReadyAction should accept an optional `force` parameter
-  _fireContentReadyAction(force: boolean): void {
+  _fireContentReadyAction(force?: boolean): void {
     if (!force) {
       return;
     }
@@ -82,17 +87,14 @@ class RadioGroup extends Editor<RadioGroupProperties> {
   _getDefaultOptions(): RadioGroupProperties {
     return {
       ...super._getDefaultOptions(),
-      // @ts-expect-error DataExpressionMixin should expose _dataExpressionDefaultOptions as a
-      // typed static method
       ...DataExpressionMixin._dataExpressionDefaultOptions(),
       hoverStateEnabled: true,
       activeStateEnabled: true,
       layout: 'vertical',
-    } as RadioGroupProperties;
+    };
   }
 
   _getItemValue(item: ItemLike): unknown {
-    // @ts-expect-error valueGetter is injected by DataExpressionMixin
     return this._valueGetter ? this._valueGetter(item) : item.text;
   }
 
@@ -103,7 +105,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
   _init(): void {
     super._init();
 
-    // @ts-expect-error _initDataExpressions is injected by DataExpressionMixin
     this._initDataExpressions();
   }
 
@@ -138,7 +139,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
   }
 
   _setSelection(currentValue: unknown): void {
-    // @ts-expect-error _unwrappedValue is injected by DataExpressionMixin
     const value = this._unwrappedValue(currentValue);
     this._setCollectionWidgetOption('selectedItemKeys', this._getSelectedItemKeys(value));
   }
@@ -157,7 +157,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
 
   _optionChanged(args: OptionChanged<RadioGroupProperties>): void {
     const { name, value } = args;
-    // @ts-expect-error _dataExpressionOptionChanged is injected by DataExpressionMixin
     this._dataExpressionOptionChanged(args);
 
     switch (name) {
@@ -174,7 +173,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
         this._setCollectionWidgetOption(name, value);
         break;
       case 'valueExpr':
-        // @ts-expect-error _getCollectionKeyExpr is injected by DataExpressionMixin
         this._setCollectionWidgetOption('keyExpr', this._getCollectionKeyExpr());
         break;
       case 'value':
@@ -231,11 +229,9 @@ class RadioGroup extends Editor<RadioGroupProperties> {
       onItemClick: this._itemClickHandler.bind(this),
       displayExpr,
       accessKey,
-      // @ts-expect-error _dataSource is injected by DataExpressionMixin
       dataSource: this._dataSource,
       focusStateEnabled,
       itemTemplate,
-      // @ts-expect-error _getCollectionKeyExpr is injected by DataExpressionMixin
       keyExpr: this._getCollectionKeyExpr(),
       noDataText: '',
       selectByClick: false,
@@ -264,7 +260,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
     const resolvedValue = value ?? optionValue;
 
     const submitValue = valueExpr === 'this'
-      // @ts-expect-error _displayGetter is injected by DataExpressionMixin
       ? this._displayGetter(resolvedValue)
       : resolvedValue;
 
@@ -295,7 +290,6 @@ class RadioGroup extends Editor<RadioGroupProperties> {
     return this._radios?._itemElements();
   }
 }
-// @ts-expect-error Widget base class should define a typed static include() method
 RadioGroup.include(DataExpressionMixin);
 
 registerComponent('dxRadioGroup', RadioGroup);

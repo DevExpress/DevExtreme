@@ -1,5 +1,6 @@
 import type { PositionConfig } from '@js/common/core/animation';
 import { normalizeKeyName } from '@js/common/core/events/utils/index';
+import type { DataSource } from '@js/common/data';
 import registerComponent from '@js/core/component_registrator';
 import devices from '@js/core/devices';
 import domAdapter from '@js/core/dom_adapter';
@@ -12,12 +13,13 @@ import { extend } from '@js/core/utils/extend';
 import { map } from '@js/core/utils/iterator';
 import { isDefined, isObject } from '@js/core/utils/type';
 import type { Properties } from '@js/ui/drop_down_box';
-import DataExpressionMixin from '@js/ui/editor/ui.data_expression';
 import { grep } from '@ts/core/utils/common';
 import { tabbable } from '@ts/core/utils/selectors';
 import type { OptionChanged } from '@ts/core/widget/types';
 import eventsEngine from '@ts/events/core/events_engine';
 import DropDownEditor, { type DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
+import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 import type { PositioningEvent } from '@ts/ui/overlay/overlay';
 import { getElementMaxHeightByWindow } from '@ts/ui/overlay/utils';
 import type { PopupProperties as InternalPopupProperties } from '@ts/ui/popup/popup';
@@ -41,6 +43,10 @@ export interface DropDownBoxProperties extends Omit<Properties,
 | 'onOptionChanged' | 'onInitialized'>, Pick<DropDownEditorInternalProperties, 'popupPosition'> {
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface DropDownBox extends DataExpressionMixinMembers<DataSource> {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class DropDownBox<
   TProperties extends DropDownBoxProperties = DropDownBoxProperties,
 > extends DropDownEditor<TProperties> {
@@ -98,7 +104,6 @@ class DropDownBox<
   }
 
   _initMarkup(): void {
-    // @ts-expect-error DataExpressionMixin must be typed
     this._initDataExpressions();
     this.$element().addClass(DROP_DOWN_BOX_CLASS);
 
@@ -108,7 +113,6 @@ class DropDownBox<
   _setSubmitValue(): void {
     const { value } = this.option();
     const submitValue = this._shouldUseDisplayValue(value)
-    // @ts-expect-error DataExpressionMixin must be typed
       ? this._displayGetter(value)
       : value;
 
@@ -130,16 +134,13 @@ class DropDownBox<
   }
 
   _renderInputValue({ renderOnly }: { renderOnly?: boolean } = {}): DeferredObj<unknown> {
-    // @ts-expect-error DataExpressionMixin must be typed
     this._rejectValueLoading();
     const values: ItemWithKey[] = [];
-    // @ts-expect-error DataExpressionMixin must be typed
     if (!this._dataSource) {
       super._renderInputValue({ renderOnly, value: values });
 
       return Deferred().resolve();
     }
-    // @ts-expect-error DataExpressionMixin must be typed
     const rawValue = this._getCurrentValue() ?? [];
     const keys: unknown[] = Array.isArray(rawValue) ? rawValue : [rawValue];
 
@@ -148,7 +149,6 @@ class DropDownBox<
       this
         ._loadItem(key)
         .always((item) => {
-          // @ts-expect-error DataExpressionMixin must be typed
           const displayValue = this._displayGetter(item);
           const { acceptCustomValue } = this.option();
           if (isDefined(displayValue)) {
@@ -177,18 +177,16 @@ class DropDownBox<
   _loadItem(value: unknown): DeferredObj<unknown> {
     const deferred = Deferred();
     const selectedItem = grep<unknown>(
-      // @ts-expect-error the items option is an array
       this.option('items') || [],
-      // @ts-expect-error DataExpressionMixin must be typed
-      (item) => this._isValueEquals(this._valueGetter(item), value) as boolean,
+      (item) => this._isValueEquals(this._valueGetter(item), value),
       false,
     )[0];
 
     if (selectedItem !== undefined) {
       deferred.resolve(selectedItem);
     } else {
-      // @ts-expect-error DataExpressionMixin must be typed
       this._loadValue(value)
+        // @ts-expect-error DeferredObj.promise() is typed as a Promise
         .done((item) => {
           deferred.resolve(item);
         })
@@ -337,7 +335,6 @@ class DropDownBox<
   }
 
   _optionChanged(args: OptionChanged<TProperties>): void {
-    // @ts-expect-error DataExpressionMixin must be typed
     this._dataExpressionOptionChanged(args);
     switch (args.name) {
       case 'dataSource':
@@ -358,7 +355,6 @@ class DropDownBox<
   }
 }
 
-// @ts-expect-error DataExpressionMixin is not typed
 DropDownBox.include(DataExpressionMixin);
 
 registerComponent('dxDropDownBox', DropDownBox);

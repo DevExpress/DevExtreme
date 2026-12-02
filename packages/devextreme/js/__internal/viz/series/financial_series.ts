@@ -1,27 +1,33 @@
-/* eslint-disable spellcheck/spell-checker */
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
+import type { MarginOptions } from '@ts/viz/core/utils';
 import { extractColor, normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
 
 import { chart as barChart } from './bar_series';
+import type {
+  AggregationInfo, ChartSeries, FinancialSeries,
+} from './base_series';
+import type {
+  FinancialPointOptions,
+  FinancialPointStyles,
+  PointData,
+  PointOptions,
+  PointStyle,
+  PointStyles,
+} from './points/base_point';
 import { chart as scatterSeries } from './scatter_series';
-// @ts-expect-error
+
 const barSeries = barChart.bar;
 
 const DEFAULT_FINANCIAL_POINT_SIZE = 10;
@@ -29,7 +35,7 @@ const DEFAULT_FINANCIAL_POINT_SIZE = 10;
 export const stock = _extend({}, scatterSeries, {
   _animate: _noop,
 
-  _applyMarkerClipRect(settings) {
+  _applyMarkerClipRect(this: ChartSeries, settings: SvgAttributes): void {
     settings['clip-path'] = this._forceClipping ? this._paneClipRectID : this._widePaneClipRectID;
   },
 
@@ -40,10 +46,9 @@ export const stock = _extend({}, scatterSeries, {
   _createErrorBarGroup: _noop,
 
   areErrorBarsVisible: _noop,
-  // @ts-expect-error
   _createGroups: scatterSeries._createGroups,
 
-  _setMarkerGroupSettings() {
+  _setMarkerGroupSettings(this: FinancialSeries): void {
     const that = this;
     const markersGroup = that._markersGroup;
     const styles = that._createPointStyles(that._getMarkerGroupOptions());
@@ -61,30 +66,42 @@ export const stock = _extend({}, scatterSeries, {
     that._createGroup('reductionPositiveMarkersGroup', markersGroup, markersGroup, reductionPositiveStyle);
   },
 
-  _setGroupsSettings() {
-    // @ts-expect-error
+  _setGroupsSettings(this: ChartSeries): void {
     scatterSeries._setGroupsSettings.call(this, false);
   },
 
-  _getCreatingPointOptions() {
+  _getCreatingPointOptions(this: FinancialSeries): PointOptions {
     const that = this;
-    let defaultPointOptions;
+    let defaultPointOptions: FinancialPointOptions;
     let creatingPointOptions = that._predefinedPointOptions;
 
     if (!creatingPointOptions) {
       defaultPointOptions = this._getPointOptions();
-      that._predefinedPointOptions = creatingPointOptions = _extend(true, { styles: {} }, defaultPointOptions);
-      creatingPointOptions.styles.normal = creatingPointOptions.styles.positive.normal = creatingPointOptions.styles.reduction.normal = creatingPointOptions.styles.reductionPositive.normal = {
-        'stroke-width': defaultPointOptions.styles && defaultPointOptions.styles.normal && defaultPointOptions.styles.normal['stroke-width'],
+      that._predefinedPointOptions = creatingPointOptions = _extend(
+        true,
+        { styles: {} },
+        defaultPointOptions,
+      );
+      const normalStyle = {
+        'stroke-width': defaultPointOptions.styles
+          && defaultPointOptions.styles.normal
+          && defaultPointOptions.styles.normal['stroke-width'],
       };
+      creatingPointOptions.styles.normal = normalStyle;
+      creatingPointOptions.styles.positive.normal = normalStyle;
+      creatingPointOptions.styles.reduction.normal = normalStyle;
+      creatingPointOptions.styles.reductionPositive.normal = normalStyle;
     }
 
     return creatingPointOptions;
   },
 
-  _checkData(data, skippedFields) {
+  _checkData(
+    this: ChartSeries,
+    data: PointData,
+    skippedFields?: Record<string, number>,
+  ): boolean {
     const valueFields = this.getValueFields();
-    // @ts-expect-error
     return scatterSeries._checkData.call(this, data, skippedFields, {
       openValue: valueFields[0],
       highValue: valueFields[1],
@@ -94,9 +111,9 @@ export const stock = _extend({}, scatterSeries, {
       && data.lowValue === data.lowValue;
   },
 
-  _getPointDataSelector(data, options) {
+  _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
     const that = this;
-    let level;
+    let level: string;
     const valueFields = that.getValueFields();
     const argumentField = that.getArgumentField();
     const openValueField = valueFields[0];
@@ -122,7 +139,7 @@ export const stock = _extend({}, scatterSeries, {
         break;
     }
 
-    let prevLevelValue;
+    let prevLevelValue: ThemeValue;
 
     return (data) => {
       const reductionValue = data[level];
@@ -150,7 +167,7 @@ export const stock = _extend({}, scatterSeries, {
     };
   },
 
-  _parsePointStyle(style, defaultColor, innerColor) {
+  _parsePointStyle(style: ThemeValue, defaultColor: string, innerColor: string): PointStyle {
     const color = extractColor(style.color, true);
     return {
       stroke: color || defaultColor,
@@ -159,7 +176,7 @@ export const stock = _extend({}, scatterSeries, {
     };
   },
 
-  _getDefaultStyle(options) {
+  _getDefaultStyle(this: ChartSeries, options: ThemeValue): PointStyles {
     const that = this;
     const mainPointColor = extractColor(options.color, true) || that._options.mainSeriesColor;
     return {
@@ -169,48 +186,58 @@ export const stock = _extend({}, scatterSeries, {
     };
   },
 
-  _getReductionStyle(options) {
+  _getReductionStyle(this: ChartSeries, options: ThemeValue): PointStyles {
     const that = this;
     const reductionColor = options.reduction.color;
     return {
-      normal: that._parsePointStyle({ color: reductionColor, width: options.width, hatching: options.hatching }, reductionColor, reductionColor),
+      normal: that._parsePointStyle(
+        { color: reductionColor, width: options.width, hatching: options.hatching },
+        reductionColor,
+        reductionColor,
+      ),
       hover: that._parsePointStyle(options.hoverStyle, reductionColor, reductionColor),
       selection: that._parsePointStyle(options.selectionStyle, reductionColor, reductionColor),
     };
   },
 
-  _createPointStyles(pointOptions) {
+  _createPointStyles(this: FinancialSeries, pointOptions: ThemeValue): FinancialPointStyles {
     const that = this;
-    const innerColor = that._options.innerColor;
+    const { innerColor } = that._options;
     const styles = that._getDefaultStyle(pointOptions);
 
     const positiveStyle = _extend(true, {}, styles);
     const reductionStyle = that._getReductionStyle(pointOptions);
     const reductionPositiveStyle = _extend(true, {}, reductionStyle);
 
-    positiveStyle.normal.fill = positiveStyle.hover.fill = positiveStyle.selection.fill = innerColor;
-    reductionPositiveStyle.normal.fill = reductionPositiveStyle.hover.fill = reductionPositiveStyle.selection.fill = innerColor;
+    positiveStyle.normal.fill = positiveStyle.hover.fill = innerColor;
+    positiveStyle.selection.fill = innerColor;
+    reductionPositiveStyle.normal.fill = reductionPositiveStyle.hover.fill = innerColor;
+    reductionPositiveStyle.selection.fill = innerColor;
 
-    styles.positive = positiveStyle;
-    styles.reduction = reductionStyle;
-    styles.reductionPositive = reductionPositiveStyle;
-    styles.labelColor = that._options.mainSeriesColor;
-
-    return styles;
+    return Object.assign(styles, {
+      positive: positiveStyle,
+      reduction: reductionStyle,
+      reductionPositive: reductionPositiveStyle,
+      labelColor: that._options.mainSeriesColor,
+    });
   },
 
-  _endUpdateData() {
+  _endUpdateData(this: ChartSeries): void {
     delete this._predefinedPointOptions;
   },
 
   _defaultAggregator: 'ohlc',
 
   _aggregators: {
-    ohlc: ({ intervalStart, intervalEnd, data }, series) => {
+    // eslint-disable-next-line spellcheck/spell-checker
+    ohlc: (
+      { intervalStart, intervalEnd, data }: AggregationInfo,
+      series: ChartSeries,
+    ): ThemeValue => {
       if (!data.length) {
         return;
       }
-      let result = {};
+      let result: Record<string, ThemeValue> = {};
       const valueFields = series.getValueFields();
       const highValueField = valueFields[1];
       const lowValueField = valueFields[2];
@@ -218,7 +245,7 @@ export const stock = _extend({}, scatterSeries, {
       result[highValueField] = -Infinity;
       result[lowValueField] = Infinity;
 
-      result = data.reduce((result, item) => {
+      result = data.reduce<Record<string, ThemeValue>>((result, item) => {
         if (item[highValueField] !== null) {
           result[highValueField] = Math.max(result[highValueField], item[highValueField]);
         }
@@ -241,18 +268,18 @@ export const stock = _extend({}, scatterSeries, {
     },
   },
 
-  getValueFields() {
+  getValueFields(this: ChartSeries): string[] {
     const options = this._options;
     return [options.openValueField || 'open', options.highValueField || 'high', options.lowValueField || 'low', options.closeValueField || 'close'];
   },
 
-  getArgumentField() {
+  getArgumentField(this: ChartSeries): string {
     return this._options.argumentField || 'date';
   },
 
-  _patchMarginOptions(options) {
+  _patchMarginOptions(this: ChartSeries, options: MarginOptions): MarginOptions {
     const pointOptions = this._getCreatingPointOptions();
-    const styles = pointOptions.styles;
+    const { styles } = pointOptions;
     const border = [styles.normal, styles.hover, styles.selection]
       .reduce((max, style) => Math.max(max, style['stroke-width']), 0);
 
@@ -262,16 +289,19 @@ export const stock = _extend({}, scatterSeries, {
     return options;
   },
 
-  getSeriesPairCoord(coord, isArgument) {
-    let oppositeCoord = null;
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | null | undefined {
+    let oppositeCoord: number | null | undefined = null;
     const points = this.getVisiblePoints();
 
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
+    for (const p of points) {
       let tmpCoord;
 
       if (isArgument) {
-        tmpCoord = p.vx === coord ? (p.openY + p.closeY) / 2 : undefined;
+        tmpCoord = p.vx === coord ? (Number(p.openY) + Number(p.closeY)) / 2 : undefined;
       } else {
         const coords = [Math.min(p.lowY, p.highY), Math.max(p.lowY, p.highY)];
         tmpCoord = coord >= coords[0] && coord <= coords[1] ? p.vx : undefined;
@@ -286,14 +316,19 @@ export const stock = _extend({}, scatterSeries, {
     return oppositeCoord;
   },
 
-  usePointsToDefineAutoHiding() {
+  usePointsToDefineAutoHiding(): boolean {
     return false;
   },
 });
 
 export const candlestick = _extend({}, stock, {
 
-  _parsePointStyle(style, defaultColor, innerColor) {
+  _parsePointStyle(
+    this: ChartSeries,
+    style: ThemeValue,
+    defaultColor: string,
+    innerColor: string,
+  ): PointStyle {
     const color = extractColor(style.color, true) || innerColor;
     const base: ReturnType<typeof stock._parsePointStyle> & { hatching?: unknown } = stock
       ._parsePointStyle.call(this, style, defaultColor, color);

@@ -1,54 +1,80 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-else-return */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type {
+  RendererInstance,
+  SvgAttributes,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { BBox, Size } from '@ts/viz/core/types';
+
+interface PlaqueWidget {
+  _renderer: RendererInstance;
+}
+
+interface PlaqueSize extends Size {
+  offset: number;
+}
+
+interface PlaqueMargins {
+  lm: number;
+  rm: number;
+  tm: number;
+  bm: number;
+}
+
+type MeasureContent = (widget: ThemeValue, group: SvgElementInstance) => BBox;
+
+type MoveContentGroup = (
+  widget: ThemeValue,
+  group: SvgElementInstance,
+  x: number,
+  y: number,
+) => void;
 
 const math = Math;
-const round = math.round;
-const max = math.max;
-const min = math.min;
-const sin = math.sin;
-const cos = math.cos;
-const asin = math.asin;
-const PI = math.PI;
+const {
+  round, max, min, sin, cos, asin, PI,
+} = math;
 
-const buildPath = (...points) => points.join('');
+const buildPath = (...points: (string | number[] | undefined)[]): string => points.join('');
 
-function getArc(cornerRadius, xDirection, yDirection) {
+function getArc(cornerRadius: number, xDirection: number, yDirection: number): string {
   return `a ${cornerRadius} ${cornerRadius} 0 0 1 ${xDirection * cornerRadius} ${yDirection * cornerRadius}`;
 }
 
-function getAbsoluteArc(cornerRadius, x, y) {
+function getAbsoluteArc(cornerRadius: number, x: number, y: number): string {
   return `A ${cornerRadius} ${cornerRadius} 0 0 1 ${x} ${y}`;
 }
 
-function rotateX(x, y, angle, x0, y0) {
+function rotateX(x: number, y: number, angle: number, x0: number, y0: number): number {
   return (x - x0) * round(cos(angle)) + (y - y0) * round(sin(angle)) + x0;
 }
 
-function rotateY(x, y, angle, x0, y0) {
+function rotateY(x: number, y: number, angle: number, x0: number, y0: number): number {
   return -(x - x0) * round(sin(angle)) + (y - y0) * round(cos(angle)) + y0;
 }
 
-function rotateSize(options, angle) {
+function rotateSize(options: Size, angle: number): Size {
   if (angle % 90 === 0 && angle % 180 !== 0) {
     return { width: options.height, height: options.width };
   }
   return options;
 }
 
-function getCloudAngle({ width, height }, x, y, anchorX, anchorY) {
+function getCloudAngle(
+  { width, height }: Size,
+  x: number,
+  y: number,
+  anchorX: number,
+  anchorY: number,
+): 0 | 90 | 180 | 270 {
   const halfWidth = width / 2;
   const halfHeight = height / 2;
 
@@ -71,7 +97,8 @@ function getCloudAngle({ width, height }, x, y, anchorX, anchorY) {
         || (anchorX >= xl && anchorX <= xr && anchorY > yb) // 6
   ) {
     return 90;
-  } else if (
+  }
+  if (
     (anchorX < xl && anchorY > yb) // 7
         || (anchorX < xl && anchorY >= yt && anchorY <= yb) // 8
   ) {
@@ -81,7 +108,15 @@ function getCloudAngle({ width, height }, x, y, anchorX, anchorY) {
   return 0; // 0, 3, 4
 }
 
-function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth, cornerRadius = 0 }, bounded) {
+function getCloudPoints(
+  { width, height }: Size,
+  x: number,
+  y: number,
+  anchorX: number,
+  anchorY: number,
+  { arrowWidth, cornerRadius = 0 }: { arrowWidth: number; cornerRadius?: number },
+  bounded: boolean,
+): string {
   const halfArrowWidth = arrowWidth / 2;
   const halfWidth = width / 2;
   const halfHeight = height / 2;
@@ -104,7 +139,7 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
 
   cornerRadius = Math.min(width / 2, height / 2, cornerRadius);
 
-  let points;
+  let points: string | undefined;
 
   leftTopCorner[1] += cornerRadius;
   rightTopCorner[0] -= cornerRadius;
@@ -113,7 +148,7 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
   // 1 | 2 | 3
   // 8 | 0 | 4
   // 7 | 6 | 5
-  if (!bounded || xl <= anchorX && anchorX <= xr && yt <= anchorY && anchorY <= yb) { // 0
+  if (!bounded || (xl <= anchorX && anchorX <= xr && yt <= anchorY && anchorY <= yb)) { // 0
     points = buildPath(leftTopCorner, getArc(cornerRadius, 1, -1), 'L', rightTopCorner, getArc(cornerRadius, 1, 1), 'L', rightBottomCorner, getArc(cornerRadius, -1, 1), 'L', leftBottomCorner, getArc(cornerRadius, -1, -1));
   } else if (anchorX > xr && anchorY < yt) { // 3
     const arrowAngle = (arrowWidth / cornerRadius) || 0;
@@ -129,7 +164,11 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
       getArc(cornerRadius, cos(angle), 1 - sin(angle)),
       'L',
       [anchorX, anchorY, arrowEndPointX, arrowEndPointY],
-      getAbsoluteArc(cornerRadius, rightTopCorner[0] + cornerRadius, rightTopCorner[1] + cornerRadius),
+      getAbsoluteArc(
+        cornerRadius,
+        rightTopCorner[0] + cornerRadius,
+        rightTopCorner[1] + cornerRadius,
+      ),
     );
 
     if (Math.abs(angle) > PI / 2) {
@@ -138,18 +177,56 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
 
     points = buildPath(leftTopCorner, getArc(cornerRadius, 1, -1), arrowArc, 'L', rightBottomCorner, getArc(cornerRadius, -1, 1), 'L', leftBottomCorner, getArc(cornerRadius, -1, -1));
   } else if (anchorX > xr && anchorY >= yt && anchorY <= yb) { // 4
-    let arrowArc;
+    let arrowArc: string | undefined;
 
-    if (arrowBaseTop >= rightTopCorner[1] + cornerRadius && arrowBaseBottom <= rightBottomCorner[1]) {
-      arrowArc = buildPath(getArc(cornerRadius, 1, 1), 'L', [xr, arrowBaseTop, anchorX, anchorY, xr, arrowBaseBottom], 'L', rightBottomCorner, getArc(cornerRadius, -1, 1));
-    } else if (arrowBaseTop < rightTopCorner[1] + cornerRadius && arrowBaseBottom >= rightTopCorner[1] + cornerRadius && arrowBaseBottom <= rightBottomCorner[1]) {
+    if (
+      arrowBaseTop >= rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom <= rightBottomCorner[1]
+    ) {
+      arrowArc = buildPath(
+        getArc(cornerRadius, 1, 1),
+        'L',
+        [
+          xr,
+          arrowBaseTop,
+          anchorX,
+          anchorY,
+          xr,
+          arrowBaseBottom,
+        ],
+        'L',
+        rightBottomCorner,
+        getArc(cornerRadius, -1, 1),
+      );
+    } else if (
+      arrowBaseTop < rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom >= rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom <= rightBottomCorner[1]
+    ) {
       const arrowWidthRest = rightTopCorner[1] + cornerRadius - arrowBaseTop;
       const angle = arrowWidthRest / cornerRadius;
 
       const arrowBaseTopX = rightTopCorner[0] + cos(angle) * cornerRadius;
       const arrowBaseTopY = rightTopCorner[1] + (1 - sin(angle)) * cornerRadius;
-      arrowArc = buildPath(getArc(cornerRadius, cos(angle), 1 - sin(angle)), 'L', [arrowBaseTopX, arrowBaseTopY, anchorX, anchorY, xr, arrowBaseBottom], 'L', rightBottomCorner, getArc(cornerRadius, -1, 1));
-    } else if (arrowBaseTop < rightTopCorner[1] + cornerRadius && arrowBaseBottom < rightTopCorner[1] + cornerRadius) {
+      arrowArc = buildPath(
+        getArc(cornerRadius, cos(angle), 1 - sin(angle)),
+        'L',
+        [
+          arrowBaseTopX,
+          arrowBaseTopY,
+          anchorX,
+          anchorY,
+          xr,
+          arrowBaseBottom,
+        ],
+        'L',
+        rightBottomCorner,
+        getArc(cornerRadius, -1, 1),
+      );
+    } else if (
+      arrowBaseTop < rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom < rightTopCorner[1] + cornerRadius
+    ) {
       const arrowWidthRest = rightTopCorner[1] + cornerRadius - arrowBaseTop;
       const arrowAngle = arrowWidthRest / cornerRadius;
       const angle = arrowAngle;
@@ -157,47 +234,114 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
       const arrowBaseTopX = rightTopCorner[0] + cos(angle) * cornerRadius;
       const arrowBaseTopY = rightTopCorner[1] + (1 - sin(angle)) * cornerRadius;
 
-      const bottomAngle = Math.sin((rightTopCorner[1] + cornerRadius - arrowBaseBottom) / cornerRadius);
+      const bottomAngle = Math.sin(
+        (rightTopCorner[1]
+          + cornerRadius
+          - arrowBaseBottom)
+          / cornerRadius,
+      );
 
       const arrowBaseBottomX = rightTopCorner[0] + cornerRadius * cos(bottomAngle);
-      const arrowBaseBottomY = rightTopCorner[1] + cornerRadius * (1 - sin(bottomAngle));
+      const arrowBaseBottomY = rightTopCorner[1]
+        + cornerRadius * (1 - sin(bottomAngle));
 
       arrowArc = buildPath(
         getArc(cornerRadius, cos(angle), 1 - sin(angle)),
         'L',
-        [arrowBaseTopX, arrowBaseTopY, anchorX, anchorY, arrowBaseBottomX, arrowBaseBottomY],
-        getAbsoluteArc(cornerRadius, rightTopCorner[0] + cornerRadius, rightTopCorner[1] + cornerRadius),
+        [
+          arrowBaseTopX,
+          arrowBaseTopY,
+          anchorX,
+          anchorY,
+          arrowBaseBottomX,
+          arrowBaseBottomY,
+        ],
+        getAbsoluteArc(
+          cornerRadius,
+          rightTopCorner[0] + cornerRadius,
+          rightTopCorner[1] + cornerRadius,
+        ),
         'L',
         rightBottomCorner,
         getArc(cornerRadius, -1, 1),
       );
-    } else if (arrowBaseTop <= rightTopCorner[1] + cornerRadius && arrowBaseBottom >= rightBottomCorner[1]) {
-      const topAngle = asin((rightTopCorner[1] + cornerRadius - arrowBaseTop) / cornerRadius);
+    } else if (
+      arrowBaseTop <= rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom >= rightBottomCorner[1]
+    ) {
+      const topAngle = asin(
+        (rightTopCorner[1] + cornerRadius - arrowBaseTop)
+          / cornerRadius,
+      );
       const arrowBaseTopX = rightTopCorner[0] + cornerRadius * cos(topAngle);
-      const arrowBaseTopY = rightTopCorner[1] + cornerRadius * (1 - sin(topAngle));
+      const arrowBaseTopY = rightTopCorner[1]
+        + cornerRadius * (1 - sin(topAngle));
 
-      const bottomAngle = asin((arrowBaseBottom - rightBottomCorner[1]) / cornerRadius);
-      const arrowBaseBottomX = rightBottomCorner[0] + cornerRadius * (cos(bottomAngle) - 1);
-      const arrowBaseBottomY = rightBottomCorner[1] + cornerRadius * sin(bottomAngle);
+      const bottomAngle = asin(
+        (arrowBaseBottom - rightBottomCorner[1])
+          / cornerRadius,
+      );
+      const arrowBaseBottomX = rightBottomCorner[0]
+        + cornerRadius * (cos(bottomAngle) - 1);
+      const arrowBaseBottomY = rightBottomCorner[1]
+        + cornerRadius * sin(bottomAngle);
 
       arrowArc = buildPath(
-        getArc(cornerRadius, cos(topAngle), 1 - sin(topAngle)),
+        getArc(
+          cornerRadius,
+          cos(topAngle),
+          1 - sin(topAngle),
+        ),
         'L',
-        [arrowBaseTopX, arrowBaseTopY, anchorX, anchorY, arrowBaseBottomX, arrowBaseBottomY],
-        getAbsoluteArc(cornerRadius, rightBottomCorner[0] - cornerRadius, rightBottomCorner[1] + cornerRadius),
+        [
+          arrowBaseTopX,
+          arrowBaseTopY,
+          anchorX,
+          anchorY,
+          arrowBaseBottomX,
+          arrowBaseBottomY,
+        ],
+        getAbsoluteArc(
+          cornerRadius,
+          rightBottomCorner[0] - cornerRadius,
+          rightBottomCorner[1] + cornerRadius,
+        ),
       );
-    } else if (arrowBaseTop > rightTopCorner[1] + cornerRadius && arrowBaseTop <= rightBottomCorner[1] && arrowBaseBottom > rightBottomCorner[1]) {
-      const bottomAngle = asin((arrowBaseBottom - rightBottomCorner[1]) / cornerRadius);
-      const arrowBaseBottomX = rightBottomCorner[0] + cornerRadius * (cos(bottomAngle) - 1);
-      const arrowBaseBottomY = rightBottomCorner[1] + cornerRadius * sin(bottomAngle);
+    } else if (
+      arrowBaseTop > rightTopCorner[1] + cornerRadius
+      && arrowBaseTop <= rightBottomCorner[1]
+      && arrowBaseBottom > rightBottomCorner[1]
+    ) {
+      const bottomAngle = asin(
+        (arrowBaseBottom - rightBottomCorner[1])
+          / cornerRadius,
+      );
+      const arrowBaseBottomX = rightBottomCorner[0]
+        + cornerRadius * (cos(bottomAngle) - 1);
+      const arrowBaseBottomY = rightBottomCorner[1]
+        + cornerRadius * sin(bottomAngle);
 
       arrowArc = buildPath(
         getArc(cornerRadius, 1, 1),
         'L',
-        [xr, arrowBaseTop, anchorX, anchorY, arrowBaseBottomX, arrowBaseBottomY],
-        getAbsoluteArc(cornerRadius, rightBottomCorner[0] - cornerRadius, rightBottomCorner[1] + cornerRadius),
+        [
+          xr,
+          arrowBaseTop,
+          anchorX,
+          anchorY,
+          arrowBaseBottomX,
+          arrowBaseBottomY,
+        ],
+        getAbsoluteArc(
+          cornerRadius,
+          rightBottomCorner[0] - cornerRadius,
+          rightBottomCorner[1] + cornerRadius,
+        ),
       );
-    } else if (arrowBaseTop > rightTopCorner[1] + cornerRadius && arrowBaseBottom > rightBottomCorner[1]) {
+    } else if (
+      arrowBaseTop > rightTopCorner[1] + cornerRadius
+      && arrowBaseBottom > rightBottomCorner[1]
+    ) {
       const bottomAngle = asin((arrowBaseBottom - rightBottomCorner[1]) / cornerRadius);
       const arrowBaseBottomX = rightBottomCorner[0] + cornerRadius * (cos(bottomAngle) - 1);
       const arrowBaseBottomY = rightBottomCorner[1] + cornerRadius * sin(bottomAngle);
@@ -213,7 +357,11 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
         getArc(cornerRadius, cos(topAngle) - 1, sin(topAngle)),
         'L',
         [arrowBaseTopX, arrowBaseTopY, anchorX, anchorY, arrowBaseBottomX, arrowBaseBottomY],
-        getAbsoluteArc(cornerRadius, rightBottomCorner[0] - cornerRadius, rightBottomCorner[1] + cornerRadius),
+        getAbsoluteArc(
+          cornerRadius,
+          rightBottomCorner[0] - cornerRadius,
+          rightBottomCorner[1] + cornerRadius,
+        ),
       );
     }
 
@@ -225,43 +373,51 @@ function getCloudPoints({ width, height }, x, y, anchorX, anchorY, { arrowWidth,
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
 export let Plaque = class {
-  widget;
+  widget: PlaqueWidget;
 
-  options;
+  options: ThemeValue;
 
-  root;
+  root: SvgElementInstance;
 
-  contentTemplate;
+  contentTemplate: ThemeValue;
 
-  bonded;
+  bonded: boolean;
 
-  measureContent;
+  measureContent: MeasureContent;
 
-  moveContentGroup;
+  moveContentGroup: MoveContentGroup;
 
-  margins;
+  margins?: PlaqueMargins;
 
-  anchorX;
+  anchorX!: number;
 
-  anchorY;
+  anchorY!: number;
 
-  _size;
+  _size!: PlaqueSize;
 
-  _root;
+  _root?: SvgElementInstance | null;
 
-  _contentBBox;
+  _contentBBox!: BBox;
 
-  _contentGroup;
+  _contentGroup!: SvgElementInstance;
 
-  _shadow;
+  _shadow!: SvgElementInstance;
 
-  _cloud;
+  _cloud!: SvgElementInstance;
 
-  x;
+  x!: number;
 
-  y;
+  y!: number;
 
-  constructor(options, widget, root, contentTemplate, bounded = true, measureContent = (_, g) => g.getBBox(), moveContentGroup = (_, g, x, y) => g.move(x, y)) {
+  constructor(
+    options: ThemeValue,
+    widget: PlaqueWidget,
+    root: SvgElementInstance,
+    contentTemplate: ThemeValue,
+    bounded = true,
+    measureContent: MeasureContent = (_, g) => g.getBBox(),
+    moveContentGroup: MoveContentGroup = (_, g, x, y) => g.move(x, y),
+  ) {
     this.widget = widget;
     this.options = options;
     this.root = root;
@@ -273,22 +429,16 @@ export let Plaque = class {
 
   draw({
     x: anchorX, y: anchorY, canvas = {}, offsetX, offsetY, offset = 0, ...restProps
-  }) {
-    const options = this.options;
+  }: ThemeValue): boolean {
+    const { options } = this;
     let { x, y } = options;
 
     const bounds = {
-      // @ts-expect-error
       xl: canvas.left,
-      // @ts-expect-error
       xr: canvas.width - canvas.right,
-      // @ts-expect-error
       width: canvas.width - canvas.right - canvas.left,
-      // @ts-expect-error
       yt: canvas.top,
-      // @ts-expect-error
       yb: canvas.height - canvas.bottom,
-      // @ts-expect-error
       height: canvas.height - canvas.bottom - canvas.top,
     };
 
@@ -296,7 +446,10 @@ export let Plaque = class {
       return false;
     }
 
-    if (isDefined(anchorX) && (anchorX < bounds.xl || bounds.xr < anchorX || anchorY < bounds.yt || bounds.yb < anchorY)) {
+    if (
+      isDefined(anchorX)
+      && (anchorX < bounds.xl || bounds.xr < anchorX || anchorY < bounds.yt || bounds.yb < anchorY)
+    ) {
       return false;
     }
 
@@ -311,7 +464,7 @@ export let Plaque = class {
     const contentWidth = options.width > 0 ? options.width : null;
     const contentHeight = options.height > 0 ? options.height : null;
 
-    const onRender = () => {
+    const onRender = (): void => {
       const bBox = this._contentBBox = this.measureContent(this.widget, this._contentGroup);
 
       const size = this._size = {
@@ -338,7 +491,10 @@ export let Plaque = class {
         } else if (bounds.width < size.width) {
           x = round(bounds.xl + bounds.width / 2);
         } else {
-          x = min(max(anchorX, Math.ceil(bounds.xl + size.width / 2 + lm)), Math.floor(bounds.xr - size.width / 2 - rm));
+          x = min(
+            max(anchorX, Math.ceil(bounds.xl + size.width / 2 + lm)),
+            Math.floor(bounds.xr - size.width / 2 - rm),
+          );
         }
       } else {
         x += offsetX || 0;
@@ -380,16 +536,20 @@ export let Plaque = class {
     };
 
     if (this.contentTemplate.render) {
-      this.contentTemplate.render({ model: options, container: this._contentGroup.element, onRendered: onRender });
+      this.contentTemplate.render({
+        model: options,
+        container: this._contentGroup.element,
+        onRendered: onRender,
+      });
     } else {
       this.contentTemplate({ group: this._contentGroup, onRender, ...restProps });
     }
     return true;
   }
 
-  _draw() {
+  _draw(): void {
     const renderer = this.widget._renderer;
-    const options = this.options;
+    const { options } = this;
 
     const shadowSettings = extend({
       x: '-50%', y: '-50%', width: '200%', height: '200%',
@@ -418,19 +578,28 @@ export let Plaque = class {
     this._contentGroup = renderer.g().append(group);
   }
 
-  getBBox() {
-    const size = this._size || {};
-    const margins = this.margins || {};
+  getBBox(): BBox {
+    const size = this._size || {} as PlaqueSize;
+    const margins = this.margins || {} as PlaqueMargins;
     const rotationAngle = getCloudAngle(size, this.x, this.y, this.anchorX, this.anchorY);
     return {
       x: Math.floor(this.x - size.width / 2 - margins.lm),
-      y: Math.floor(this.y - size.height / 2 - margins.tm - (rotationAngle === 270 ? this.options.arrowLength : 0)),
+      y: Math.floor(
+        this.y
+          - size.height / 2
+          - margins.tm
+          - (rotationAngle === 270 ? this.options.arrowLength : 0),
+      ),
       width: size.width + margins.lm + margins.rm,
-      height: size.height + margins.tm + margins.bm + (rotationAngle === 90 || rotationAngle === 270 ? this.options.arrowLength : 0),
+      height:
+        size.height
+        + margins.tm
+        + margins.bm
+        + (rotationAngle === 90 || rotationAngle === 270 ? this.options.arrowLength : 0),
     };
   }
 
-  clear() {
+  clear(): this {
     if (this._root) {
       this._root.remove();
       this._shadow.remove();
@@ -439,26 +608,26 @@ export let Plaque = class {
     return this;
   }
 
-  customizeCloud(attr) {
+  customizeCloud(attr: SvgAttributes): void {
     if (this._cloud) {
       this._cloud.attr(attr);
     }
   }
 
-  moveRoot(x, y) {
+  moveRoot(x: number, y: number): void {
     if (this._root) {
       this._root.move(x, y);
     }
   }
 
-  move(x, y) {
+  move(x: number, y: number): void {
     x = round(x);
     y = round(y);
     this.x = x;
     this.y = y;
 
     const rotationAngle = getCloudAngle(this._size, x, y, this.anchorX, this.anchorY);
-    const radRotationAngle = rotationAngle * PI / 180;
+    const radRotationAngle = (rotationAngle * PI) / 180;
 
     this._cloud.attr({
       d: getCloudPoints(
@@ -473,14 +642,21 @@ export let Plaque = class {
     })
       .rotate(rotationAngle, x, y);
 
-    this.moveContentGroup(this.widget, this._contentGroup, x - this._contentBBox.x - this._contentBBox.width / 2, y - this._contentBBox.y - this._contentBBox.height / 2);
+    this.moveContentGroup(
+      this.widget,
+      this._contentGroup,
+      x - this._contentBBox.x - this._contentBBox.width / 2,
+      y - this._contentBBox.y - this._contentBBox.height / 2,
+    );
   }
 
-  hitTest(x, y) {
-    const { width, height } = this._size || {};
+  hitTest(x: number, y: number): boolean {
+    const { width, height } = this._size || {} as PlaqueSize;
     return Math.abs(x - this.x) <= width / 2 && Math.abs(y - this.y) <= height / 2;
   }
 };
+
+export type PlaqueInstance = InstanceType<typeof Plaque>;
 
 /// #DEBUG
 export function DEBUG_set_Plaque(value: typeof Plaque): void {

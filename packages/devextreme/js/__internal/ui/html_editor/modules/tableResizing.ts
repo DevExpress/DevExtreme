@@ -96,8 +96,6 @@ export default class TableResizingModule extends BaseModule {
 
   _quillContainer: dxElementWrapper;
 
-  _tableData: unknown[];
-
   enabled: boolean;
 
   _tableResizeFrames: TableResizeFrame[];
@@ -126,8 +124,6 @@ export default class TableResizingModule extends BaseModule {
 
   _nextColumnOffsetLimit?: number;
 
-  _attachResizerTimeout?: ReturnType<typeof setTimeout>;
-
   _startTableWidth?: number;
 
   _startLineSeparatorPosition!: number;
@@ -139,7 +135,6 @@ export default class TableResizingModule extends BaseModule {
     this._minColumnWidth = this._minSizeLimit('minColumnWidth', options.minColumnWidth);
     this._minRowHeight = this._minSizeLimit('minRowHeight', options.minRowHeight);
     this._quillContainer = this.editorInstance._getQuillContainer();
-    this._tableData = [];
 
     if (this.enabled) {
       this._applyResizing();
@@ -300,7 +295,7 @@ export default class TableResizingModule extends BaseModule {
       const $lastTable = this._tableResizeFrames[index]?.$table;
       const $tableLastWidth = this._tableResizeFrames[index].lastWidth;
       this._tableResizeFrames[index] = {
-        $frame: this._createTableResizeFrame(table),
+        $frame: this._createTableResizeFrame(),
         $table,
         index,
         lastWidth: $lastTable && table === $lastTable.get(0) ? $tableLastWidth : undefined,
@@ -357,13 +352,12 @@ export default class TableResizingModule extends BaseModule {
   }
 
   _detachSeparatorEvents($lineSeparators: dxElementWrapper): void {
-    $lineSeparators.each((i, $lineSeparator) => {
-      eventsEngine.off($lineSeparator, POINTERDOWN_EVENT);
+    $lineSeparators.each((i, lineSeparator) => {
+      eventsEngine.off(lineSeparator, POINTERDOWN_EVENT);
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _createTableResizeFrame(table?: Element): dxElementWrapper {
+  _createTableResizeFrame(): dxElementWrapper {
     return $('<div>')
       .addClass(DX_COLUMN_RESIZE_FRAME_CLASS)
       .appendTo(this._quillContainer);
@@ -685,8 +679,9 @@ export default class TableResizingModule extends BaseModule {
     if (options.direction === 'vertical') {
       result.boundary = options.frame.$table;
       result.boundOffset = {
-        // @ts-expect-error boundOffset is typed {h, v} only; quadToObject also takes four sides
-        bottom: hasWindow() ? -getHeight(getWindow()) : -getOuterHeight(this._quillContainer),
+        bottom: hasWindow()
+          ? -getHeight(getWindow())
+          : -Number(getOuterHeight(this._quillContainer)),
         top: 0,
         left: 0,
         right: 0,
@@ -697,7 +692,6 @@ export default class TableResizingModule extends BaseModule {
       const $content = this.editorInstance._getContent();
       result.boundary = $content;
       result.boundOffset = {
-        // @ts-expect-error boundOffset is typed {h, v} only; quadToObject also takes four sides
         bottom: 0,
         top: 0,
         left: $content.css('paddingLeft'),
@@ -724,8 +718,7 @@ export default class TableResizingModule extends BaseModule {
       contentTemplate: null,
       allowMoveByClick: false,
       dragDirection: options.direction,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      onDragMove: ({ component, event }): void => {
+      onDragMove: ({ event }): void => {
         this._dragMoveHandler(event, options);
       },
       onDragStart: (): void => {
@@ -872,7 +865,5 @@ export default class TableResizingModule extends BaseModule {
     this._resizeHandlerWithContext = undefined;
     this._isDragging = undefined;
     this._startTableWidth = undefined;
-
-    clearTimeout(this._attachResizerTimeout);
   }
 }

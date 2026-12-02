@@ -1,12 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
@@ -14,28 +9,155 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { TimeInterval } from '@js/common/charts';
 import formatHelper from '@ts/core/format_helper';
 import { noop } from '@ts/core/utils/common';
+import type { DatesDifferences } from '@ts/core/utils/date';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
+import type {
+  AxisInstance, AxisLabelOptions, AxisOptions, AxisTickOptions, ConstantLineGroups,
+} from '@ts/viz/axes/base_axis';
+import type { ConstantLine } from '@ts/viz/axes/constant_line';
 import { generateDateBreaks } from '@ts/viz/axes/datetime_breaks';
+import type { LabeledStrip } from '@ts/viz/axes/strip';
+import type { Tick } from '@ts/viz/axes/tick';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance, TextSvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type {
+  BBox, Bounds, Canvas, Coords, Size,
+} from '@ts/viz/core/types';
 import { getCosAndSin, getLog, patchFontOptions } from '@ts/viz/core/utils';
+import type { ChartSeries } from '@ts/viz/series/base_series';
+import type { RangeInstance } from '@ts/viz/translators/range';
 import { Range } from '@ts/viz/translators/range';
 
-const getNextDateUnit = dateUtils.getNextDateUnit;
-const correctDateWithUnitBeginning = dateUtils.correctDateWithUnitBeginning;
+export interface AxisBreak {
+  from: ThemeValue;
+  to: ThemeValue;
+  gapSize?: ThemeValue;
+}
+
+export interface VisibleAxisBreak extends AxisBreak {
+  cumulativeWidth: number;
+}
+
+interface PointsRange {
+  start: number;
+  end: number;
+  length: number;
+}
+
+interface BreakOptions {
+  color: string;
+  borderColor: string;
+  isHorizontal: boolean;
+  isWaved: boolean;
+}
+
+interface DateMarkerSettings {
+  [key: string]: ThemeValue;
+  width: number;
+  textLeftIndent: number;
+  textTopIndent: number;
+  topIndent: number;
+  separatorHeight: number;
+}
+
+interface DateMarkerOptions {
+  x: number | null;
+  y: number;
+  labelOptions: ThemeValue;
+  withoutStick?: boolean;
+}
+
+export interface DateMarker {
+  date: Date;
+  x: number;
+  y: number;
+  cropped?: boolean;
+  label: TextSvgElementInstance | null;
+  line?: SvgElementInstance | null;
+  labelBBox: BBox;
+  title?: string;
+  hidden?: boolean;
+  getContentContainer: () => TextSvgElementInstance | null;
+  getEnd: () => number;
+  setTitle: () => void;
+  hideLabel: () => void;
+  hide: () => void;
+}
+
+type LineDrawer = (offset: number, attr: SvgAttributes) => void;
+
+export type XYAxis = AxisInstance & {
+  _breaksElements?: SvgElementInstance[] | null;
+  _customBoundaryPosition?: ThemeValue;
+  _markerLabelOptions?: ThemeValue;
+  _markerTrackers: SvgElementInstance[];
+  _wrapped?: boolean;
+  _checkMarkersPosition: (
+    invert: boolean | undefined,
+    dateMarker: DateMarker,
+    prevDateMarker?: DateMarker,
+  ) => boolean;
+  _createBreakClipRect: (from: number, to: number) => string | undefined;
+  _createBreaksGroup: (clipFrom: number, clipTo: number) => SvgElementInstance;
+  _detectElementsOverlapping: (
+    element1?: SvgElementInstance | null,
+    element2?: SvgElementInstance | null,
+  ) => boolean;
+  _drawBreak: (
+    translatedEnd: number,
+    positionFrom: number,
+    positionTo: number,
+    width: number,
+    options: BreakOptions,
+    group: SvgElementInstance,
+  ) => void;
+  _drawConstantLinesForEstimating: (constantLines: ThemeValue[]) => SvgElementInstance;
+  _drawDateMarker: (
+    date: Date,
+    options: DateMarkerOptions,
+    range: RangeInstance,
+  ) => DateMarker | undefined;
+  _drawTitleText: (
+    group: SvgElementInstance,
+    coords?: Coords,
+  ) => TextSvgElementInstance | undefined;
+  _estimateLabelHeight: (bBox: BBox, labelOptions: AxisLabelOptions) => number;
+  _getLabelFormatOptions: (formatString: ThemeValue) => ThemeValue;
+  _getTitleCoords: () => Coords;
+  _initializeMarkersTrackers: (offset: number) => void;
+  _shiftThroughAxisOverlappedTick: (tick: Tick) => void;
+  _shiftThroughOrthogonalAxisOverlappedTick: (
+    label: SvgElementInstance,
+    orthogonalAxis: XYAxis,
+  ) => void;
+  adjust: () => void;
+  customPositionEqualsToPredefined: () => boolean;
+  customPositionIsBoundary: () => boolean;
+  estimateMargins: (canvas: Canvas) => Bounds;
+  getAxisPosition: () => number;
+  getCustomPosition: (position?: ThemeValue) => number;
+  hasNonBoundaryPosition: () => boolean;
+  hasWrap: () => boolean | undefined;
+  resolveOverlappingForCustomPositioning: (oppositeAxes: XYAxis[]) => void;
+  getPredefinedPosition: (position: string) => number;
+  getResolvedPositionOption: () => ThemeValue;
+  getTickStartPositionShift: (length: number) => number;
+  positionIsBoundary: (position: string) => boolean;
+};
+
+const { getNextDateUnit, correctDateWithUnitBeginning } = dateUtils;
 const _math = Math;
 const _max = _math.max;
 const TOP = constants.top;
@@ -58,7 +180,7 @@ const TICKS_CORRECTIONS = {
   center: -0.5,
 };
 
-function prepareDatesDifferences(datesDifferences, tickInterval) {
+function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterval: string): void {
   let dateUnitInterval;
   let i;
 
@@ -69,11 +191,11 @@ function prepareDatesDifferences(datesDifferences, tickInterval) {
     tickInterval = 'month';
   }
   if (datesDifferences[tickInterval]) {
-    for (i = 0; i < dateUtils.dateUnitIntervals.length; i++) {
+    for (i = 0; i < dateUtils.dateUnitIntervals.length; i += 1) {
       dateUnitInterval = dateUtils.dateUnitIntervals[i];
       if (datesDifferences[dateUnitInterval]) {
         datesDifferences[dateUnitInterval] = false;
-        datesDifferences.count--;
+        datesDifferences.count -= 1;
       }
       if (dateUnitInterval === tickInterval) {
         break;
@@ -82,25 +204,25 @@ function prepareDatesDifferences(datesDifferences, tickInterval) {
   }
 }
 
-function sortingBreaks(breaks) {
+function sortingBreaks(breaks: AxisBreak[]): AxisBreak[] {
   return breaks.sort((a, b) => a.from - b.from);
 }
 
-function getMarkerDates(min, max, markerInterval) {
+function getMarkerDates(min: Date, max: Date, markerInterval: 0 | TimeInterval): Date[] {
   const origMin = min;
-  let dates;
+  let dates: Date[];
 
   min = correctDateWithUnitBeginning(min, markerInterval);
   max = correctDateWithUnitBeginning(max, markerInterval);
 
-  dates = dateUtils.getSequenceByInterval(min, max, markerInterval);
+  dates = dateUtils.getSequenceByInterval(min, max, markerInterval) as Date[];
   if (dates.length && origMin > dates[0]) {
     dates = dates.slice(1);
   }
   return dates;
 }
 
-function getStripHorizontalAlignmentPosition(alignment) {
+function getStripHorizontalAlignmentPosition(alignment: string): string {
   let position = 'start';
   if (alignment === 'center') {
     position = 'center';
@@ -111,7 +233,7 @@ function getStripHorizontalAlignmentPosition(alignment) {
   return position;
 }
 
-function getStripVerticalAlignmentPosition(alignment) {
+function getStripVerticalAlignmentPosition(alignment: string): string {
   let position = 'start';
   if (alignment === 'center') {
     position = 'center';
@@ -122,7 +244,7 @@ function getStripVerticalAlignmentPosition(alignment) {
   return position;
 }
 
-function getMarkerInterval(tickInterval) {
+function getMarkerInterval(tickInterval: ThemeValue): 0 | TimeInterval {
   let markerInterval = getNextDateUnit(tickInterval);
   if (markerInterval === 'quarter') {
     markerInterval = getNextDateUnit(markerInterval);
@@ -130,7 +252,12 @@ function getMarkerInterval(tickInterval) {
   return markerInterval;
 }
 
-function getMarkerFormat(curDate, prevDate, tickInterval, markerInterval) {
+function getMarkerFormat(
+  curDate: Date,
+  prevDate: ThemeValue,
+  tickInterval: ThemeValue,
+  markerInterval: ThemeValue,
+): ThemeValue {
   let format = markerInterval;
   const datesDifferences = prevDate && dateUtils.getDatesDifferences(prevDate, curDate);
   if (prevDate && tickInterval !== 'year') {
@@ -140,64 +267,76 @@ function getMarkerFormat(curDate, prevDate, tickInterval, markerInterval) {
   return format;
 }
 
-function getMaxSide(act, boxes) {
+function getMaxSide(act: (box: BBox) => number, boxes: BBox[]): number {
   return boxes.reduce((prevValue, box) => _max(prevValue, act(box)), 0);
 }
 
-function getDistanceByAngle(bBox, rotationAngle) {
+function getDistanceByAngle(bBox: Size, rotationAngle: number): number {
   rotationAngle = _math.abs(rotationAngle);
   rotationAngle = (rotationAngle % 180) >= 90 ? 90 - (rotationAngle % 90) : rotationAngle % 90;
   const a = rotationAngle * (_math.PI / 180);
 
   if (a >= _math.atan(bBox.height / bBox.width)) {
     return bBox.height / _math.abs(_math.sin(a));
-  } else {
-    return bBox.width;
   }
+  return bBox.width;
 }
 
-function getMaxConstantLinePadding(constantLines) {
-  return constantLines.reduce((padding, options) => _max(padding, options.paddingTopBottom), 0);
+function getMaxConstantLinePadding(constantLines: ThemeValue[]): number {
+  return constantLines.reduce(
+    (padding: number, options) => _max(padding, options.paddingTopBottom),
+    0,
+  );
 }
 
-function getConstantLineLabelMarginForVerticalAlignment(constantLines, alignment, labelHeight) {
-  return constantLines.some((options) => options.label.verticalAlignment === alignment) && labelHeight || 0;
+function getConstantLineLabelMarginForVerticalAlignment(
+  constantLines: ThemeValue[],
+  alignment: string,
+  labelHeight: number,
+): number {
+  return (
+    (constantLines.some((options) => options.label.verticalAlignment === alignment)
+      && labelHeight)
+    || 0
+  );
 }
 
-function getLeftMargin(bBox) {
+function getLeftMargin(bBox: BBox): number {
   return _math.abs(bBox.x) || 0;
 }
 
-function getRightMargin(bBox) {
+function getRightMargin(bBox: BBox): number {
   return _math.abs(bBox.width - _math.abs(bBox.x)) || 0;
 }
 
-function generateRangesOnPoints(points, edgePoints, getRange) {
+function generateRangesOnPoints(
+  points: number[],
+  edgePoints: number[],
+  getRange: (a: number, b: number) => number,
+): PointsRange[] {
   let i;
   let length;
-  let maxRange = null;
-  const ranges = [];
-  let curValue;
-  let prevValue;
-  let curRange;
+  let maxRange: PointsRange | null = null;
+  const ranges: PointsRange[] = [];
+  let curValue: number;
+  let prevValue: number;
+  let curRange: number;
 
-  for (i = 1, length = points.length; i < length; i++) {
+  for (i = 1, length = points.length; i < length; i += 1) {
     curValue = points[i];
     prevValue = points[i - 1];
     curRange = getRange(curValue, prevValue);
 
+    /* eslint-disable-next-line @typescript-eslint/prefer-includes --
+    description indexOf never matches NaN, includes would */
     if (edgePoints.indexOf(curValue) >= 0) {
-      // @ts-expect-error
       if (!maxRange || curRange > maxRange.length) {
-        // @ts-expect-error
         maxRange = { start: curValue, end: prevValue, length: curRange };
       }
     } else {
-      // @ts-expect-error
       if (maxRange && curRange < maxRange.length) {
         ranges.push(maxRange);
       } else {
-        // @ts-expect-error
         ranges.push({ start: curValue, end: prevValue, length: curRange });
       }
       maxRange = null;
@@ -209,44 +348,54 @@ function generateRangesOnPoints(points, edgePoints, getRange) {
   return ranges;
 }
 
-function generateAutoBreaks({ logarithmBase, type, maxAutoBreakCount }, series, { minVisible, maxVisible }) {
-  const breaks = [];
+function generateAutoBreaks(
+  {
+    logarithmBase, type, maxAutoBreakCount,
+  }: Pick<AxisOptions, 'logarithmBase' | 'type' | 'maxAutoBreakCount'>,
+  series: ChartSeries[],
+  { minVisible, maxVisible }: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
+): AxisBreak[] {
+  const breaks: AxisBreak[] = [];
   const getRange = type === 'logarithmic'
-    ? (min, max) => getLog(max / min, logarithmBase)
-    : (min, max) => max - min;
+    ? (min: number, max: number): number => getLog(max / min, logarithmBase)
+    : (min: number, max: number): number => max - min;
 
   let visibleRange = getRange(minVisible, maxVisible);
-  const points = series.reduce((result, s) => {
-    const points = s.getPointsInViewPort();
-    result[0] = result[0].concat(points[0]);
-    result[1] = result[1].concat(points[1]);
-    return result;
-  }, [[], []]);
+  const points = series.reduce(
+    (result: number[][], s) => {
+      const points = s.getPointsInViewPort();
+      result[0] = result[0].concat(points[0]);
+      result[1] = result[1].concat(points[1]);
+      return result;
+    },
+    [[], []],
+  );
 
   const sortedAllPoints = points[0].concat(points[1]).sort((a, b) => b - a);
+  /* eslint-disable-next-line @typescript-eslint/prefer-includes --
+  description indexOf never matches NaN, includes would */
   const edgePoints = points[1].filter((p) => points[0].indexOf(p) < 0);
 
   let minDiff = RANGE_RATIO * visibleRange;
 
   const ranges = generateRangesOnPoints(sortedAllPoints, edgePoints, getRange)
     .filter(({ length }) => !!length)
-    // @ts-expect-error
     .sort((a, b) => b.length - a.length);
-    // @ts-expect-error
-  const epsilon = _math.min.apply(null, ranges.map((r) => r.length)) / 1000;
-  const _maxAutoBreakCount = isDefined(maxAutoBreakCount) ? _math.min(maxAutoBreakCount, ranges.length) : ranges.length;
+  const epsilon = _math.min.apply(
+    null,
+    ranges.map((r) => r.length),
+  ) / 1000;
+  const _maxAutoBreakCount = isDefined(maxAutoBreakCount)
+    ? _math.min(maxAutoBreakCount, ranges.length)
+    : ranges.length;
 
-  for (let i = 0; i < _maxAutoBreakCount; i++) {
-    // @ts-expect-error
+  for (let i = 0; i < _maxAutoBreakCount; i += 1) {
     if (ranges[i].length >= minDiff) {
-      // @ts-expect-error
       if (visibleRange <= ranges[i].length) {
         break;
       }
-      // @ts-expect-error
       visibleRange -= ranges[i].length;
       if (visibleRange > epsilon || visibleRange < -epsilon) {
-        // @ts-expect-error
         breaks.push({ from: ranges[i].start, to: ranges[i].end });
         minDiff = RANGE_RATIO * visibleRange;
       }
@@ -262,61 +411,66 @@ function generateAutoBreaks({ logarithmBase, type, maxAutoBreakCount }, series, 
 
 export default {
   linear: {
-    _getStep(boxes, rotationAngle) {
-      const spacing = this._options.label.minSpacing;
+    _getStep(this: XYAxis, boxes: BBox[], rotationAngle?: number): number {
+      const spacing: number = this._options.label.minSpacing;
       const func = this._isHorizontal
-        ? function (box) { return box.width + spacing; }
-        : function (box) { return box.height; };
+        ? function (box: BBox): number { return box.width + spacing; }
+        : function (box: BBox): number { return box.height; };
       let maxLabelLength = getMaxSide(func, boxes);
 
       if (rotationAngle) {
-        maxLabelLength = getDistanceByAngle({ width: maxLabelLength, height: this._getMaxLabelHeight(boxes, 0) }, rotationAngle);
+        maxLabelLength = getDistanceByAngle(
+          { width: maxLabelLength, height: this._getMaxLabelHeight(boxes, 0) },
+          rotationAngle,
+        );
       }
 
       return constants.getTicksCountInRange(this._majorTicks, this._isHorizontal ? 'x' : 'y', maxLabelLength);
     },
 
-    _getMaxLabelHeight(boxes, spacing) {
+    _getMaxLabelHeight(boxes: BBox[], spacing: number): number {
       return getMaxSide((box) => box.height, boxes) + spacing;
     },
 
-    _validateOverlappingMode(mode, displayMode) {
-      if (this._isHorizontal && (displayMode === 'rotate' || displayMode === 'stagger') || !this._isHorizontal) {
+    _validateOverlappingMode(this: XYAxis, mode: string, displayMode?: string): string {
+      if ((this._isHorizontal && (displayMode === 'rotate' || displayMode === 'stagger')) || !this._isHorizontal) {
         return constants.validateOverlappingMode(mode);
       }
       return mode;
     },
 
-    _validateDisplayMode(mode) {
+    _validateDisplayMode(this: XYAxis, mode?: string): string | undefined {
       return this._isHorizontal ? mode : 'standard';
     },
 
-    getMarkerTrackers() {
+    getMarkerTrackers(this: XYAxis): SvgElementInstance[] {
       return this._markerTrackers;
     },
 
-    _getSharpParam(opposite) {
-      return this._isHorizontal ^ opposite ? 'h' : 'v';
+    _getSharpParam(this: XYAxis, opposite?: boolean): 'h' | 'v' {
+      return Number(this._isHorizontal) ^ Number(opposite) ? 'h' : 'v';
     },
 
-    _createAxisElement() {
+    _createAxisElement(this: XYAxis): SvgElementInstance {
       return this._renderer.path([], 'line');
     },
 
-    _updateAxisElementPosition() {
+    _updateAxisElementPosition(this: XYAxis): void {
       const axisCoord = this._axisPosition;
       const canvas = this._getCanvasStartEnd();
 
       this._axisElement.attr({
-        points: this._isHorizontal ? [canvas.start, axisCoord, canvas.end, axisCoord] : [axisCoord, canvas.start, axisCoord, canvas.end],
+        points: this._isHorizontal
+          ? [canvas.start, axisCoord, canvas.end, axisCoord]
+          : [axisCoord, canvas.start, axisCoord, canvas.end],
       });
     },
 
-    _getTranslatedCoord(value, offset) {
-      return this._translator.translate(value, offset);
+    _getTranslatedCoord(this: XYAxis, value: ThemeValue, offset?: number): number | null {
+      return this._translator.translate(value, offset) as number | null;
     },
 
-    _initAxisPositions() {
+    _initAxisPositions(this: XYAxis): void {
       const that = this;
 
       if (that.customPositionIsAvailable()) {
@@ -330,17 +484,23 @@ export default {
       }
     },
 
-    _getTickMarkPoints(coords, length, tickOptions) {
+    _getTickMarkPoints(
+      this: XYAxis,
+      coords: Coords,
+      length: number,
+      tickOptions: AxisTickOptions,
+    ): number[] {
       const isHorizontal = this._isHorizontal;
-      const tickOrientation = this._options.tickOrientation;
+      const { tickOrientation } = this._options;
       const labelPosition = this._options.label.position;
-      let tickStartCoord;
+      let tickStartCoord: number;
 
       if (isDefined(tickOrientation)) {
         tickStartCoord = TICKS_CORRECTIONS[tickOrientation] * length;
       } else {
         let shift = tickOptions.shift || 0;
-        if (!isHorizontal && labelPosition === LEFT || isHorizontal && labelPosition !== BOTTOM) {
+        if ((!isHorizontal && labelPosition === LEFT)
+          || (isHorizontal && labelPosition !== BOTTOM)) {
           shift = -shift;
         }
         tickStartCoord = shift + this.getTickStartPositionShift(length);
@@ -353,16 +513,20 @@ export default {
       ];
     },
 
-    getTickStartPositionShift(length) {
-      const width = this._options.width;
+    getTickStartPositionShift(this: XYAxis, length: number): number {
+      const { width } = this._options;
       const position = this.getResolvedBoundaryPosition();
       return length % 2 === 1
-        ? width % 2 === 0 && (position === LEFT || position === TOP)
-                || width % 2 === 1 && ((position === RIGHT || position === BOTTOM) && !this.hasNonBoundaryPosition()) ? Math.floor(-length / 2) : -Math.floor(length / 2)
+        ? (width % 2 === 0 && (position === LEFT || position === TOP))
+          || (width % 2 === 1
+            && (position === RIGHT || position === BOTTOM)
+            && !this.hasNonBoundaryPosition())
+          ? Math.floor(-length / 2)
+          : -Math.floor(length / 2)
         : -length / 2 + (width % 2 === 0 ? 0 : position === BOTTOM || position === RIGHT ? -1 : 1);
     },
 
-    _getTitleCoords() {
+    _getTitleCoords(this: XYAxis): Coords {
       const that = this;
       const horizontal = that._isHorizontal;
       let x = that._axisPosition;
@@ -372,7 +536,11 @@ export default {
       const fromStartToEnd = horizontal || that._options.position === LEFT;
       const canvasStart = fromStartToEnd ? canvas.start : canvas.end;
       const canvasEnd = fromStartToEnd ? canvas.end : canvas.start;
-      const coord = align === LEFT ? canvasStart : align === RIGHT ? canvasEnd : canvas.start + (canvas.end - canvas.start) / 2;
+      const coord = align === LEFT
+        ? canvasStart
+        : align === RIGHT
+          ? canvasEnd
+          : canvas.start + (canvas.end - canvas.start) / 2;
 
       if (horizontal) {
         x = coord;
@@ -382,10 +550,18 @@ export default {
       return { x, y };
     },
 
-    _drawTitleText(group, coords) {
+    _drawTitleText(
+      this: XYAxis,
+      group: SvgElementInstance,
+      coords?: Coords,
+    ): TextSvgElementInstance | undefined {
       const options = this._options;
       const titleOptions = options.title;
-      const attrs = { opacity: titleOptions.opacity, align: titleOptions.alignment, class: titleOptions.cssClass };
+      const attrs: SvgAttributes = {
+        opacity: titleOptions.opacity,
+        align: titleOptions.alignment,
+        class: titleOptions.cssClass,
+      };
 
       if (!titleOptions.text || !group) {
         return;
@@ -393,7 +569,6 @@ export default {
 
       coords = coords || this._getTitleCoords();
       if (!this._isHorizontal) {
-        // @ts-expect-error
         attrs.rotate = options.position === LEFT ? 270 : 90;
       }
       const text = this._renderer
@@ -407,11 +582,11 @@ export default {
       return text;
     },
 
-    _updateTitleCoords() {
+    _updateTitleCoords(this: XYAxis): void {
       this._title && this._title.element.attr(this._getTitleCoords());
     },
 
-    _drawTitle() {
+    _drawTitle(this: XYAxis): void {
       const title = this._drawTitleText(this._axisTitleGroup);
       if (title) {
         this._title = {
@@ -420,7 +595,7 @@ export default {
       }
     },
 
-    _measureTitle() {
+    _measureTitle(this: XYAxis): void {
       if (this._title) {
         if (this._title.bBox && !this._title.originalSize) {
           this._title.originalSize = this._title.bBox;
@@ -429,12 +604,17 @@ export default {
       }
     },
 
-    _drawDateMarker(date, options, range) {
+    _drawDateMarker(
+      this: XYAxis,
+      date: Date,
+      options: DateMarkerOptions,
+      range: RangeInstance,
+    ): DateMarker | undefined {
       const that = this;
-      const markerOptions = that._options.marker;
-      const invert = that._translator.getBusinessRange().invert;
+      const markerOptions: DateMarkerSettings = that._options.marker;
+      const { invert } = that._translator.getBusinessRange();
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
-      let pathElement;
+      let pathElement: SvgElementInstance | null | undefined;
 
       if (options.x === null) return;
 
@@ -457,42 +637,46 @@ export default {
           .css(patchFontOptions(markerOptions.label.font))
           .append(that._axisElementsGroup),
         line: pathElement,
-        getContentContainer() {
+        getContentContainer(this: DateMarker): TextSvgElementInstance | null {
           return this.label;
         },
-        getEnd() {
+        getEnd(this: DateMarker): number {
           return this.x + (invert ? -1 : 1) * (textIndent + this.labelBBox.width);
         },
-        setTitle() {
+        setTitle(this: DateMarker): void {
           this.title = text;
         },
-        hideLabel() {
-          this.label.dispose();
+        hideLabel(this: DateMarker): void {
+          (this.label as TextSvgElementInstance).dispose();
           this.label = null;
           this.title = text;
         },
-        hide() {
+        hide(this: DateMarker): void {
           if (pathElement) {
             pathElement.dispose();
             pathElement = null;
           }
-          this.label.dispose();
+          (this.label as TextSvgElementInstance).dispose();
           this.label = null;
           this.hidden = true;
         },
-      };
+      } as DateMarker;
     },
 
-    _drawDateMarkers() {
+    _drawDateMarkers(this: XYAxis): DateMarker[] {
       const that = this;
       const options = that._options;
       const translator = that._translator;
       const viewport = that._getViewportRange();
       const minBound = viewport.minVisible;
-      let dateMarkers = [];
-      let dateMarker;
+      let dateMarkers: DateMarker[] = [];
+      let dateMarker: DateMarker | undefined;
 
-      function draw(markerDate, format, withoutStick) {
+      function draw(
+        markerDate: Date,
+        format: ThemeValue,
+        withoutStick?: boolean,
+      ): DateMarker | undefined {
         return that._drawDateMarker(markerDate, {
           x: translator.translate(markerDate),
           y: markersAreaTop,
@@ -513,28 +697,38 @@ export default {
 
       if (markerDates.length > 1
                 || (markerDates.length === 1 && minBound < markerDates[0])) {
-        dateMarkers = markerDates.reduce((markers, curDate, i, dates) => {
-          // @ts-expect-error
-          const marker = draw(curDate, getMarkerFormat(curDate, dates[i - 1] || (minBound < curDate && minBound), tickInterval, markerInterval));
+        dateMarkers = markerDates.reduce((markers: DateMarker[], curDate, i, dates) => {
+          const marker = draw(
+            curDate,
+            getMarkerFormat(
+              curDate,
+              dates[i - 1] || (minBound < curDate && minBound),
+              tickInterval,
+              markerInterval,
+            ),
+          );
           marker && markers.push(marker);
           return markers;
         }, []);
 
         if (minBound < markerDates[0]) {
-          dateMarker = draw(minBound, getMarkerFormat(minBound, markerDates[0], tickInterval, markerInterval), true);
-          // @ts-expect-error
+          dateMarker = draw(
+            minBound,
+            getMarkerFormat(minBound, markerDates[0], tickInterval, markerInterval),
+            true,
+          );
           dateMarker && dateMarkers.unshift(dateMarker);
         }
       }
       return dateMarkers;
     },
 
-    _adjustDateMarkers(offset) {
+    _adjustDateMarkers(this: XYAxis, offset: number): number {
       offset = offset || 0;
       const that = this;
-      const markerOptions = this._options.marker;
+      const markerOptions: DateMarkerSettings = this._options.marker;
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
-      const invert = this._translator.getBusinessRange().invert;
+      const { invert } = this._translator.getBusinessRange();
       const canvas = that._getCanvasStartEnd();
       const dateMarkers = this._dateMarkers;
 
@@ -548,8 +742,8 @@ export default {
         }
       }
 
-      let prevDateMarker;
-      dateMarkers.forEach((marker, i, markers) => {
+      let prevDateMarker: DateMarker | undefined;
+      dateMarkers.forEach((marker) => {
         if (marker.cropped) {
           return;
         }
@@ -565,11 +759,13 @@ export default {
 
       this._dateMarkers.forEach((marker) => {
         if (marker.label) {
-          const labelBBox = marker.labelBBox;
+          const { labelBBox } = marker;
           const dy = marker.y + markerOptions.textTopIndent - labelBBox.y;
 
           marker.label.attr({
-            translateX: invert ? marker.x - textIndent - labelBBox.x - labelBBox.width : marker.x + textIndent - labelBBox.x,
+            translateX: invert
+              ? marker.x - textIndent - labelBBox.x - labelBBox.width
+              : marker.x + textIndent - labelBBox.x,
             translateY: dy + offset,
           });
         }
@@ -586,16 +782,22 @@ export default {
       return offset + markerOptions.topIndent + markerOptions.separatorHeight;
     },
 
-    _checkMarkersPosition(invert, dateMarker, prevDateMarker) {
+    _checkMarkersPosition(
+      invert: boolean | undefined,
+      dateMarker: DateMarker,
+      prevDateMarker?: DateMarker,
+    ): boolean {
       if (prevDateMarker === undefined) {
         return true;
       }
-      return invert ? dateMarker.x < prevDateMarker.getEnd() : dateMarker.x > prevDateMarker.getEnd();
+      return invert
+        ? dateMarker.x < prevDateMarker.getEnd()
+        : dateMarker.x > prevDateMarker.getEnd();
     },
 
-    _initializeMarkersTrackers(offset) {
+    _initializeMarkersTrackers(this: XYAxis, offset: number): void {
       const that = this;
-      const separatorHeight = that._options.marker.separatorHeight;
+      const { separatorHeight } = that._options.marker;
       const renderer = that._renderer;
       const businessRange = this._translator.getBusinessRange();
       const canvas = that._getCanvasStartEnd();
@@ -609,7 +811,7 @@ export default {
                           x: canvas.end,
                           date: businessRange.max,
                         };
-          const x = marker.x;
+          const { x } = marker;
           const y = marker.y + offset;
           const markerTracker = renderer.path([
             x, y,
@@ -633,12 +835,16 @@ export default {
         });
     },
 
-    _getLabelFormatOptions(formatString) {
+    _getLabelFormatOptions(this: XYAxis, formatString: ThemeValue): ThemeValue {
       const that = this;
       let markerLabelOptions = that._markerLabelOptions;
 
       if (!markerLabelOptions) {
-        that._markerLabelOptions = markerLabelOptions = extend(true, {}, that._options.marker.label);
+        that._markerLabelOptions = markerLabelOptions = extend(
+          true,
+          {},
+          that._options.marker.label,
+        );
       }
 
       if (!isDefined(that._options.marker.label.format)) {
@@ -648,7 +854,7 @@ export default {
       return markerLabelOptions;
     },
 
-    _adjustConstantLineLabels(constantLines) {
+    _adjustConstantLineLabels(this: XYAxis, constantLines: ConstantLine[]): number {
       const that = this;
       const axisPosition = that._options.position;
       const canvas = that.getCanvas();
@@ -663,13 +869,12 @@ export default {
       constantLines.forEach((item) => {
         const isHorizontal = that._isHorizontal;
         const linesOptions = item.options;
-        const paddingTopBottom = linesOptions.paddingTopBottom;
-        const paddingLeftRight = linesOptions.paddingLeftRight;
+        const { paddingTopBottom, paddingLeftRight } = linesOptions;
         const labelOptions = linesOptions.label;
         const labelVerticalAlignment = labelOptions.verticalAlignment;
         const labelHorizontalAlignment = labelOptions.horizontalAlignment;
         const labelIsInside = labelOptions.position === 'inside';
-        const label = item.label;
+        const { label } = item;
         const box = item.labelBBox;
         let translateX;
         let translateY;
@@ -746,7 +951,7 @@ export default {
       return maxLabel;
     },
 
-    _drawConstantLinesForEstimating(constantLines) {
+    _drawConstantLinesForEstimating(this: XYAxis, constantLines: ThemeValue[]): SvgElementInstance {
       const that = this;
       const renderer = this._renderer;
       const group = renderer.g();
@@ -758,9 +963,9 @@ export default {
       return group.append(renderer.root);
     },
 
-    _estimateLabelHeight(bBox, labelOptions) {
-      let height = bBox.height;
-      const drawingType = labelOptions.drawingType;
+    _estimateLabelHeight(this: XYAxis, bBox: BBox, labelOptions: AxisLabelOptions): number {
+      let { height } = bBox;
+      const { drawingType } = labelOptions;
 
       if (this._validateDisplayMode(drawingType) === 'stagger' || this._validateOverlappingMode(labelOptions.overlappingBehavior, drawingType) === 'stagger') {
         height = height * 2 + labelOptions.staggeringSpacing;
@@ -771,10 +976,10 @@ export default {
         height = height * sinCos.cos + bBox.width * sinCos.sin;
       }
 
-      return height && (height + labelOptions.indentFromAxis || 0) || 0;
+      return (height && (height + labelOptions.indentFromAxis || 0)) || 0;
     },
 
-    estimateMargins(canvas) {
+    estimateMargins(this: XYAxis, canvas: Canvas): Bounds {
       this.updateCanvas(canvas);
 
       const { position, placeholderSize } = this._options;
@@ -782,31 +987,42 @@ export default {
       const that = this;
       const range = that._getViewportRange();
       const ticksData = this._createTicksAndLabelFormat(range);
-      const ticks = ticksData.ticks;
-      const tickInterval = ticksData.tickInterval;
+      const { ticks, tickInterval } = ticksData;
       const options = this._options;
-      const constantLineOptions = that._outsideConstantLines.filter((l) => l.labelOptions.visible).map((l) => l.options);
+      const constantLineOptions = that._outsideConstantLines
+        .filter((l) => l.labelOptions.visible)
+        .map((l): ThemeValue => l.options);
       const rootElement = that._renderer.root;
       const labelIsVisible = options.label.visible && !range.isEmpty() && ticks.length;
-      const labelValue = labelIsVisible && that.formatLabel(ticks[ticks.length - 1], options.label, undefined, undefined, tickInterval, ticks);
+      const labelValue = labelIsVisible
+        && that.formatLabel(
+          ticks[ticks.length - 1],
+          options.label,
+          undefined,
+          undefined,
+          tickInterval,
+          ticks,
+        );
       const labelElement = labelIsVisible && that._renderer.text(labelValue, 0, 0)
         .css(that._textFontStyles)
         .attr(that._textOptions)
         .append(rootElement);
       const titleElement = that._drawTitleText(rootElement, { x: 0, y: 0 });
       const constantLinesLabelsElement = that._drawConstantLinesForEstimating(constantLineOptions);
-      const labelBox = !options.label.template && labelElement && labelElement.getBBox() || {
+      const labelBox = (!options.label.template && labelElement && labelElement.getBBox()) || {
         x: 0, y: 0, width: 0, height: 0,
       };
-      const titleBox = titleElement && titleElement.getBBox() || {
+      const titleBox = (titleElement && titleElement.getBBox()) || {
         x: 0, y: 0, width: 0, height: 0,
       };
       const constantLinesBox = constantLinesLabelsElement.getBBox();
       const titleHeight = titleBox.height ? titleBox.height + options.title.margin : 0;
       const labelHeight = that._estimateLabelHeight(labelBox, options.label);
-      const constantLinesHeight = constantLinesBox.height ? constantLinesBox.height + getMaxConstantLinePadding(constantLineOptions) : 0;
+      const constantLinesHeight = constantLinesBox.height
+        ? constantLinesBox.height + getMaxConstantLinePadding(constantLineOptions)
+        : 0;
       const height = labelHeight + titleHeight;
-      const margins = {
+      const margins: Bounds = {
         left: _max(getLeftMargin(labelBox), getLeftMargin(constantLinesBox)),
         right: _max(getRightMargin(labelBox), getRightMargin(constantLinesBox)),
         top: (options.position === 'top' ? height : 0) + getConstantLineLabelMarginForVerticalAlignment(constantLineOptions, 'top', constantLinesHeight),
@@ -824,8 +1040,8 @@ export default {
       return margins;
     },
 
-    _checkAlignmentConstantLineLabels(labelOptions) {
-      const position = labelOptions.position;
+    _checkAlignmentConstantLineLabels(this: XYAxis, labelOptions: ThemeValue): void {
+      const { position } = labelOptions;
       let verticalAlignment = (labelOptions.verticalAlignment || '').toLowerCase();
       let horizontalAlignment = (labelOptions.horizontalAlignment || '').toLowerCase();
 
@@ -834,7 +1050,11 @@ export default {
           verticalAlignment = verticalAlignment === BOTTOM ? BOTTOM : TOP;
           horizontalAlignment = CENTER;
         } else {
-          verticalAlignment = verticalAlignment === CENTER ? CENTER : verticalAlignment === BOTTOM ? BOTTOM : TOP;
+          verticalAlignment = verticalAlignment === CENTER
+            ? CENTER
+            : verticalAlignment === BOTTOM
+              ? BOTTOM
+              : TOP;
           horizontalAlignment = horizontalAlignment === LEFT ? LEFT : RIGHT;
         }
       } else if (position === 'outside') {
@@ -842,14 +1062,22 @@ export default {
         horizontalAlignment = horizontalAlignment === LEFT ? LEFT : RIGHT;
       } else {
         verticalAlignment = verticalAlignment === BOTTOM ? BOTTOM : TOP;
-        horizontalAlignment = horizontalAlignment === RIGHT ? RIGHT : horizontalAlignment === CENTER ? CENTER : LEFT;
+        horizontalAlignment = horizontalAlignment === RIGHT
+          ? RIGHT
+          : horizontalAlignment === CENTER
+            ? CENTER
+            : LEFT;
       }
 
       labelOptions.verticalAlignment = verticalAlignment;
       labelOptions.horizontalAlignment = horizontalAlignment;
     },
 
-    _getConstantLineLabelsCoords(value, lineLabelOptions) {
+    _getConstantLineLabelsCoords(
+      this: XYAxis,
+      value: number,
+      lineLabelOptions: ThemeValue,
+    ): Coords {
       const that = this;
       let x = value;
       let y = value;
@@ -862,16 +1090,16 @@ export default {
       return { x, y };
     },
 
-    _getAdjustedStripLabelCoords(strip) {
+    _getAdjustedStripLabelCoords(
+      strip: LabeledStrip,
+    ): { translateX: number; translateY: number } {
       const stripOptions = strip.options;
-      const paddingTopBottom = stripOptions.paddingTopBottom;
-      const paddingLeftRight = stripOptions.paddingLeftRight;
-      const horizontalAlignment = stripOptions.label.horizontalAlignment;
-      const verticalAlignment = stripOptions.label.verticalAlignment;
+      const { paddingTopBottom, paddingLeftRight } = stripOptions;
+      const { horizontalAlignment, verticalAlignment } = stripOptions.label;
       const box = strip.labelBBox;
       const labelHeight = box.height;
       const labelWidth = box.width;
-      const labelCoords = strip.labelCoords;
+      const { labelCoords } = strip;
       let y = labelCoords.y - box.y;
       let x = labelCoords.x - box.x;
 
@@ -894,7 +1122,7 @@ export default {
       return { translateX: x, translateY: y };
     },
 
-    _adjustTitle(offset) {
+    _adjustTitle(this: XYAxis, offset: number): void {
       offset = offset || 0;
       if (!this._title) {
         return;
@@ -902,44 +1130,41 @@ export default {
 
       const that = this;
       const options = that._options;
-      const position = options.position;
-      const margin = options.title.margin;
+      const { position } = options;
+      const { margin } = options.title;
       const title = that._title;
       const boxTitle = title.bBox;
-      const x = boxTitle.x;
-      const y = boxTitle.y;
-      const width = boxTitle.width;
-      const height = boxTitle.height;
+      const {
+        x, y, width, height,
+      } = boxTitle;
       const axisPosition = that._axisPosition;
       const loCoord = axisPosition - margin - offset;
       const hiCoord = axisPosition + margin + offset;
-      const params = {};
+      const params: SvgAttributes = {};
 
       if (that._isHorizontal) {
         if (position === TOP) {
-          // @ts-expect-error
           params.translateY = loCoord - (y + height);
         } else {
-          // @ts-expect-error
           params.translateY = hiCoord - y;
         }
       } else if (position === LEFT) {
-        // @ts-expect-error
         params.translateX = loCoord - (x + width);
       } else {
-        // @ts-expect-error
         params.translateX = hiCoord - x;
       }
       title.element.attr(params);
     },
 
-    _checkTitleOverflow(titleElement) {
+    _checkTitleOverflow(this: XYAxis, titleElement?: TextSvgElementInstance): void {
       if (!this._title && !titleElement) {
         return;
       }
 
       const canvasLength = this._getScreenDelta();
-      const title = titleElement ? { bBox: titleElement.getBBox(), element: titleElement } : this._title;
+      const title = titleElement
+        ? { bBox: titleElement.getBBox(), element: titleElement }
+        : this._title;
       const titleOptions = this._options.title;
       const boxTitle = title.bBox;
 
@@ -950,22 +1175,26 @@ export default {
         });
         this._wrapped = titleOptions.wordWrap && titleOptions.wordWrap !== 'none';
       } else {
-        const moreThanOriginalSize = title.originalSize && canvasLength > (this._isHorizontal ? title.originalSize.width : title.originalSize.height);
+        const moreThanOriginalSize = title.originalSize
+          && canvasLength
+            > (this._isHorizontal ? title.originalSize.width : title.originalSize.height);
         !this._wrapped && moreThanOriginalSize && title.element.restoreText();
       }
     },
 
-    coordsIn(x, y) {
+    coordsIn(this: XYAxis, x: number, y: number): boolean {
       const canvas = this.getCanvas();
-      const isHorizontal = this._options.isHorizontal;
-      const position = this._options.position;
+      const { isHorizontal, position } = this._options;
       const coord = isHorizontal ? y : x;
 
-      if (isHorizontal && (x < canvas.left || x > (canvas.width - canvas.right))
-                || !isHorizontal && (y < canvas.top || y > (canvas.height - canvas.bottom))) {
+      if ((isHorizontal && (x < canvas.left || x > (canvas.width - canvas.right)))
+                || (!isHorizontal && (y < canvas.top || y > (canvas.height - canvas.bottom)))) {
         return false;
       }
-      if (isHorizontal && position === constants.top || !isHorizontal && position === constants.left) {
+      if (
+        (isHorizontal && position === constants.top)
+        || (!isHorizontal && position === constants.left)
+      ) {
         return coord < canvas[position];
       }
       return coord > canvas[isHorizontal ? 'height' : 'width'] - canvas[position];
@@ -976,13 +1205,21 @@ export default {
       max: true,
     },
 
-    adjust() {
+    adjust(this: XYAxis): void {
       const that = this;
       const seriesData = that._seriesData;
-      const viewport = that._series.filter((s) => s.isVisible()).reduce((range, s) => {
+      const viewport = that._series.filter((s) => s.isVisible()).reduce((range, s): ThemeValue => {
         const seriesRange = s.getViewport();
-        range.min = isDefined(seriesRange.min) ? range.min < seriesRange.min ? range.min : seriesRange.min : range.min;
-        range.max = isDefined(seriesRange.max) ? range.max > seriesRange.max ? range.max : seriesRange.max : range.max;
+        range.min = isDefined(seriesRange.min)
+          ? range.min < seriesRange.min
+            ? range.min
+            : seriesRange.min
+          : range.min;
+        range.max = isDefined(seriesRange.max)
+          ? range.max > seriesRange.max
+            ? range.max
+            : seriesRange.max
+          : range.max;
         if (s.showZero) {
           range = new Range(range);
           range.correctValueZeroLevel();
@@ -1003,23 +1240,27 @@ export default {
       that._translator.updateBusinessRange(that._getViewportRange());
     },
 
-    hasWrap() {
+    hasWrap(this: XYAxis): boolean | undefined {
       return this._wrapped;
     },
-    getAxisPosition() {
+    getAxisPosition(this: XYAxis): number {
       return this._axisPosition;
     },
 
-    _getStick() {
+    _getStick(this: XYAxis): boolean {
       return !this._options.valueMarginsEnabled;
     },
 
-    _getStripLabelCoords(from, to, stripLabelOptions) {
+    _getStripLabelCoords(
+      this: XYAxis,
+      from: number,
+      to: number,
+      stripLabelOptions: ThemeValue,
+    ): { x: ThemeValue; y: ThemeValue } {
       const that = this;
       const orthogonalPositions = that._orthogonalPositions;
       const isHorizontal = that._isHorizontal;
-      const horizontalAlignment = stripLabelOptions.horizontalAlignment;
-      const verticalAlignment = stripLabelOptions.verticalAlignment;
+      const { horizontalAlignment, verticalAlignment } = stripLabelOptions;
       let x;
       let y;
 
@@ -1046,7 +1287,7 @@ export default {
       return { x, y };
     },
 
-    _getTranslatedValue(value, offset) {
+    _getTranslatedValue(this: XYAxis, value: ThemeValue, offset?: number): Coords {
       let interval;
       if (this._options.type === 'semidiscrete') {
         interval = this._options.tickInterval;
@@ -1060,7 +1301,7 @@ export default {
       };
     },
 
-    areCoordsOutsideAxis(coords) {
+    areCoordsOutsideAxis(this: XYAxis, coords: Coords): boolean {
       const coord = this._isHorizontal ? coords.x : coords.y;
 
       const visibleArea = this.getVisibleArea();
@@ -1070,7 +1311,7 @@ export default {
       return false;
     },
 
-    _getSkippedCategory(ticks) {
+    _getSkippedCategory(this: XYAxis, ticks: Tick[]): ThemeValue {
       let skippedCategory;
 
       if (this._options.type === constants.discrete && this._tickOffset && ticks.length !== 0) {
@@ -1080,22 +1321,24 @@ export default {
       return skippedCategory;
     },
 
-    _filterBreaks(breaks, viewport, breakStyle) {
-      const minVisible = viewport.minVisible;
-      const maxVisible = viewport.maxVisible;
-      const breakSize = breakStyle ? breakStyle.width : 0;
+    _filterBreaks(
+      breaks: AxisBreak[],
+      viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
+      breakStyle: AxisOptions['breakStyle'],
+    ): VisibleAxisBreak[] {
+      const { minVisible, maxVisible } = viewport;
+      const breakSize: number = breakStyle ? breakStyle.width : 0;
 
-      return breaks.reduce((result, currentBreak) => {
-        let from = currentBreak.from;
-        let to = currentBreak.to;
+      return breaks.reduce((result: VisibleAxisBreak[], currentBreak) => {
+        let { from, to } = currentBreak;
         const lastResult = result[result.length - 1];
-        let newBreak;
+        let newBreak: VisibleAxisBreak;
 
         if (!isDefined(from) || !isDefined(to)) {
           return result;
         }
         if (from > to) {
-          to = [from, from = to][0];
+          [from, to] = [to, from];
         }
         if (result.length && from < lastResult.to) {
           if (to > lastResult.to) {
@@ -1105,7 +1348,10 @@ export default {
               lastResult.cumulativeWidth += breakSize;
             }
           }
-        } else if ((from >= minVisible && from < maxVisible) || (to <= maxVisible && to > minVisible)) {
+        } else if (
+          (from >= minVisible && from < maxVisible)
+          || (to <= maxVisible && to > minVisible)
+        ) {
           from = from >= minVisible ? from : minVisible;
           to = to <= maxVisible ? to : maxVisible;
           if (to - from < maxVisible - minVisible) {
@@ -1125,9 +1371,15 @@ export default {
       }, []);
     },
 
-    _getScaleBreaks(axisOptions, viewport, series, isArgumentAxis) {
+    _getScaleBreaks(
+      this: XYAxis,
+      axisOptions: AxisOptions,
+      viewport: Pick<RangeInstance, 'minVisible' | 'maxVisible'>,
+      series: ChartSeries[],
+      isArgumentAxis?: boolean,
+    ): AxisBreak[] {
       const that = this;
-      let breaks = (axisOptions.breaks || []).map((b) => ({
+      let breaks: AxisBreak[] = (axisOptions.breaks || []).map((b: ThemeValue) => ({
         from: that.parser(b.startValue),
         to: that.parser(b.endValue),
       }));
@@ -1147,7 +1399,15 @@ export default {
       return sortingBreaks(breaks);
     },
 
-    _drawBreak(translatedEnd, positionFrom, positionTo, width, options, group) {
+    _drawBreak(
+      this: XYAxis,
+      translatedEnd: number,
+      positionFrom: number,
+      positionTo: number,
+      width: number,
+      options: BreakOptions,
+      group: SvgElementInstance,
+    ): void {
       const that = this;
       const breakStart = translatedEnd - (!that._translator.isInverted() ? width + 1 : 0);
       const attr = {
@@ -1159,19 +1419,29 @@ export default {
         stroke: options.color,
         'stroke-width': width,
       };
-      const getPoints = that._isHorizontal ? rotateLine : function (p) { return p; };
-      const drawer = getLineDrawer(that._renderer, group, getPoints, positionFrom, breakStart, positionTo, options.isWaved);
+      const getPoints = that._isHorizontal
+        ? rotateLine
+        : function (p: number[]): number[] { return p; };
+      const drawer = getLineDrawer(
+        that._renderer,
+        group,
+        getPoints,
+        positionFrom,
+        breakStart,
+        positionTo,
+        options.isWaved,
+      );
 
       drawer(width / 2, spaceAttr);
       drawer(0, attr);
       drawer(width, attr);
     },
 
-    _createBreakClipRect(from, to) {
+    _createBreakClipRect(this: XYAxis, from: number, to: number): string | undefined {
       const that = this;
       const canvas = that._canvas;
       const clipWidth = to - from;
-      let clipRect;
+      let clipRect: SvgElementInstance;
 
       if (that._isHorizontal) {
         clipRect = that._renderer.clipRect(canvas.left, from, canvas.width, clipWidth);
@@ -1185,7 +1455,7 @@ export default {
       return clipRect.id;
     },
 
-    _createBreaksGroup(clipFrom, clipTo) {
+    _createBreaksGroup(this: XYAxis, clipFrom: number, clipTo: number): SvgElementInstance {
       const that = this;
       const group = that._renderer.g().attr({
         class: `${that._axisCssPrefix}breaks`,
@@ -1197,7 +1467,7 @@ export default {
       return group;
     },
 
-    _disposeBreaksGroup() {
+    _disposeBreaksGroup(this: XYAxis): void {
       (this._breaksElements || []).forEach((clipRect) => {
         clipRect.dispose();
       });
@@ -1205,17 +1475,16 @@ export default {
       this._breaksElements = null;
     },
 
-    drawScaleBreaks(customCanvas) {
+    drawScaleBreaks(this: XYAxis, customCanvas?: { start: number; end: number }): void {
       const that = this;
       const options = that._options;
-      const breakStyle = options.breakStyle;
-      const position = options.position;
-      let positionFrom;
-      let positionTo;
+      const { breakStyle, position } = options;
+      let positionFrom: number;
+      let positionTo: number;
       const breaks = that._translator.getBusinessRange().breaks || [];
-      let additionGroup;
-      let additionBreakFrom;
-      let additionBreakTo;
+      let additionGroup: SvgElementInstance;
+      let additionBreakFrom: number;
+      let additionBreakTo: number;
 
       that._disposeBreaksGroup();
 
@@ -1223,7 +1492,7 @@ export default {
         return;
       }
 
-      const breakOptions = {
+      const breakOptions: BreakOptions = {
         color: that._options.containerColor,
         borderColor: breakStyle.color,
         isHorizontal: that._isHorizontal,
@@ -1234,8 +1503,14 @@ export default {
         positionFrom = customCanvas.start;
         positionTo = customCanvas.end;
       } else {
-        positionFrom = that._orthogonalPositions.start - (options.visible && !that._axisShift && (position === LEFT || position === TOP) ? SCALE_BREAK_OFFSET : 0);
-        positionTo = that._orthogonalPositions.end + (options.visible && (position === RIGHT || position === BOTTOM) ? SCALE_BREAK_OFFSET : 0);
+        positionFrom = that._orthogonalPositions.start
+          - (options.visible && !that._axisShift && (position === LEFT || position === TOP)
+            ? SCALE_BREAK_OFFSET
+            : 0);
+        positionTo = that._orthogonalPositions.end
+          + (options.visible && (position === RIGHT || position === BOTTOM)
+            ? SCALE_BREAK_OFFSET
+            : 0);
       }
 
       const mainGroup = that._createBreaksGroup(positionFrom, positionTo);
@@ -1248,10 +1523,24 @@ export default {
 
       breaks.forEach((br) => {
         if (!br.gapSize) {
-          const breakCoord = that._getTranslatedCoord(br.to);
-          that._drawBreak(breakCoord, positionFrom, positionTo, breakStyle.width, breakOptions, mainGroup);
+          const breakCoord = that._getTranslatedCoord(br.to) as number;
+          that._drawBreak(
+            breakCoord,
+            positionFrom,
+            positionTo,
+            breakStyle.width,
+            breakOptions,
+            mainGroup,
+          );
           if (that._axisShift && options.visible) {
-            that._drawBreak(breakCoord, additionBreakFrom, additionBreakTo, breakStyle.width, breakOptions, additionGroup);
+            that._drawBreak(
+              breakCoord,
+              additionBreakFrom,
+              additionBreakTo,
+              breakStyle.width,
+              breakOptions,
+              additionGroup,
+            );
           }
         }
       });
@@ -1259,19 +1548,19 @@ export default {
 
     _getSpiderCategoryOption: noop,
 
-    shift(margins) {
+    shift(this: XYAxis, margins: ThemeValue): void {
       const that = this;
       const options = that._options;
-      const isHorizontal = options.isHorizontal;
+      const { isHorizontal } = options;
       const axesSpacing = that.getMultipleAxesSpacing();
       const constantLinesGroups = that._axisConstantLineGroups;
 
-      function shiftGroup(side, group) {
+      function shiftGroup(side: string, group: SvgElementInstance | ConstantLineGroups): number {
         const attr = {
           translateX: 0,
           translateY: 0,
         };
-        const shift = margins[side] ? margins[side] + axesSpacing : 0;
+        const shift: number = margins[side] ? margins[side] + axesSpacing : 0;
 
         attr[isHorizontal ? 'translateY' : 'translateX'] = (side === LEFT || side === TOP ? -1 : 1) * shift;
 
@@ -1288,16 +1577,18 @@ export default {
       });
     },
 
-    getCustomPosition(position) {
+    getCustomPosition(this: XYAxis, position?: ThemeValue): number {
       const that = this;
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const resolvedPosition = position ?? that.getResolvedPositionOption();
-      const offset = that.getOptions().offset;
+      const { offset } = that.getOptions();
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const orthogonalAxisType = orthogonalAxis.getOptions().type;
       let validPosition = orthogonalAxis.validateUnit(resolvedPosition);
-      let currentPosition;
+      let currentPosition: number;
 
+      /* eslint-disable-next-line @typescript-eslint/prefer-includes --
+      description indexOf never matches NaN, includes would */
       if (orthogonalAxisType === 'discrete' && (!orthogonalTranslator._categories || orthogonalTranslator._categories.indexOf(validPosition) < 0)) {
         validPosition = undefined;
       }
@@ -1310,22 +1601,25 @@ export default {
         currentPosition = orthogonalTranslator.to(validPosition, -1);
       }
 
-      if (isFinite(currentPosition) && isFinite(offset)) {
+      if (isFinite(currentPosition) && offset !== undefined && isFinite(offset)) {
         currentPosition += offset;
       }
 
       return currentPosition;
     },
 
-    getCustomBoundaryPosition(position) {
+    getCustomBoundaryPosition(this: XYAxis, position?: ThemeValue): ThemeValue {
       const that = this;
       const { customPosition, offset } = that.getOptions();
       const resolvedPosition = position ?? that.getResolvedPositionOption();
-      const orthogonalAxis = that.getOrthogonalAxis();
+      const orthogonalAxis = that.getOrthogonalAxis() as AxisInstance;
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const visibleArea = orthogonalTranslator.getCanvasVisibleArea();
 
-      if (!isDefined(orthogonalAxis._orthogonalPositions) || orthogonalTranslator.canvasLength === 0) {
+      if (
+        !isDefined(orthogonalAxis._orthogonalPositions)
+        || orthogonalTranslator.canvasLength === 0
+      ) {
         return undefined;
       }
 
@@ -1333,16 +1627,19 @@ export default {
 
       if (!isDefined(currentPosition)) {
         return that.getResolvedBoundaryPosition();
-      } else if (isDefined(customPosition)) {
+      }
+      if (isDefined(customPosition)) {
         if (currentPosition <= visibleArea.min) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= visibleArea.max) {
+        }
+        if (currentPosition >= visibleArea.max) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       } else if (isDefined(offset)) {
         if (currentPosition <= that._orthogonalPositions.start) {
           return that._isHorizontal ? TOP : LEFT;
-        } else if (currentPosition >= that._orthogonalPositions.end) {
+        }
+        if (currentPosition >= that._orthogonalPositions.end) {
           return that._isHorizontal ? BOTTOM : RIGHT;
         }
       }
@@ -1350,89 +1647,108 @@ export default {
       return currentPosition;
     },
 
-    getResolvedPositionOption() {
+    getResolvedPositionOption(this: XYAxis): ThemeValue {
       const options = this.getOptions();
       return options.customPosition ?? options.position;
     },
 
-    customPositionIsAvailable() {
+    customPositionIsAvailable(this: XYAxis): boolean {
       const options = this.getOptions();
-      return isDefined(this.getOrthogonalAxis()) && (isDefined(options.customPosition) || isFinite(options.offset));
+      return (
+        isDefined(this.getOrthogonalAxis())
+        && (isDefined(options.customPosition)
+          || (options.offset !== undefined && isFinite(options.offset)))
+      );
     },
 
-    hasNonBoundaryPosition() {
+    hasNonBoundaryPosition(this: XYAxis): boolean {
       return this.customPositionIsAvailable() && !this.customPositionIsBoundary();
     },
 
-    getResolvedBoundaryPosition() {
-      return this.customPositionIsBoundary() ? this._customBoundaryPosition : this.getOptions().position;
+    getResolvedBoundaryPosition(this: XYAxis): string {
+      return this.customPositionIsBoundary()
+        ? this._customBoundaryPosition as string
+        : this.getOptions().position;
     },
 
-    customPositionEqualsToPredefined() {
-      return this.customPositionIsBoundary() && this._customBoundaryPosition === this.getOptions().position;
+    customPositionEqualsToPredefined(this: XYAxis): boolean {
+      return (
+        this.customPositionIsBoundary()
+        && this._customBoundaryPosition === this.getOptions().position
+      );
     },
 
-    customPositionIsBoundary() {
+    customPositionIsBoundary(this: XYAxis): boolean {
       return this.positionIsBoundary(this._customBoundaryPosition);
     },
 
-    positionIsBoundary(position) {
+    positionIsBoundary(position: string): boolean {
       return [TOP, LEFT, BOTTOM, RIGHT].includes(position);
     },
 
-    getPredefinedPosition(position) {
-      return this._orthogonalPositions?.[position === TOP || position === LEFT ? 'start' : 'end'];
+    getPredefinedPosition(this: XYAxis, position: string): number {
+      return this._orthogonalPositions?.[
+        position === TOP || position === LEFT ? 'start' : 'end'
+      ] as number;
     },
 
-    resolveOverlappingForCustomPositioning(oppositeAxes) {
+    resolveOverlappingForCustomPositioning(this: XYAxis, oppositeAxes: XYAxis[]): void {
       const that = this;
 
-      if (!that.hasNonBoundaryPosition() && !that.customPositionIsBoundary() && !oppositeAxes.some((a) => a.hasNonBoundaryPosition())) {
+      if (
+        !that.hasNonBoundaryPosition()
+        && !that.customPositionIsBoundary()
+        && !oppositeAxes.some((a) => a.hasNonBoundaryPosition())
+      ) {
         return;
       }
 
-      const overlappingObj = {
+      const overlappingObj: { axes: XYAxis[]; ticks: Tick[] } = {
         axes: [],
         ticks: [],
       };
 
-      oppositeAxes.filter((orthogonalAxis) => orthogonalAxis.pane === that.pane).forEach((orthogonalAxis) => {
-        for (let i = 0; i < that._majorTicks.length; i++) {
-          const tick = that._majorTicks[i];
-          const label = tick.label;
-          if (label) {
-            // @ts-expect-error
-            if (!overlappingObj.axes.includes(orthogonalAxis) && that._detectElementsOverlapping(label, orthogonalAxis._axisElement)) {
-              // @ts-expect-error
-              overlappingObj.axes.push(orthogonalAxis);
-              that._shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis);
-            }
+      oppositeAxes
+        .filter((orthogonalAxis) => orthogonalAxis.pane === that.pane)
+        .forEach((orthogonalAxis) => {
+          for (let i = 0; i < that._majorTicks.length; i += 1) {
+            const tick = that._majorTicks[i];
+            const { label } = tick;
+            if (label) {
+              if (
+                !overlappingObj.axes.includes(orthogonalAxis)
+                && that._detectElementsOverlapping(label, orthogonalAxis._axisElement)
+              ) {
+                overlappingObj.axes.push(orthogonalAxis);
+                that._shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis);
+              }
 
-            for (let j = 0; j < orthogonalAxis._majorTicks.length; j++) {
-              const oppositeTick = orthogonalAxis._majorTicks[j];
-              const oppositeLabel = oppositeTick.label;
-              if (oppositeLabel && that._detectElementsOverlapping(label, oppositeLabel)) {
-                // @ts-expect-error
-                overlappingObj.ticks.push(tick);
-                that._shiftThroughAxisOverlappedTick(tick);
-                i = that._majorTicks.length;
-                break;
+              for (const oppositeTick of orthogonalAxis._majorTicks) {
+                const oppositeLabel = oppositeTick.label;
+                if (oppositeLabel && that._detectElementsOverlapping(label, oppositeLabel)) {
+                  overlappingObj.ticks.push(tick);
+                  that._shiftThroughAxisOverlappedTick(tick);
+                  i = that._majorTicks.length;
+                  break;
+                }
+              }
+            }
+            if (tick.mark && !overlappingObj.ticks.includes(tick)) {
+              if (that._isHorizontal && tick.mark.attr('translateY')) {
+                tick.mark.attr({ translateY: 0 });
+              } else if (!that._isHorizontal && tick.mark.attr('translateX')) {
+                tick.mark.attr({ translateX: 0 });
               }
             }
           }
-          // @ts-expect-error
-          if (tick.mark && !overlappingObj.ticks.includes(tick)) {
-            if (that._isHorizontal && tick.mark.attr('translateY')) {
-              tick.mark.attr({ translateY: 0 });
-            } else if (!that._isHorizontal && tick.mark.attr('translateX')) {
-              tick.mark.attr({ translateX: 0 });
-            }
-          }
-        }
-      });
+        });
     },
 
-    _shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis) {
+    _shiftThroughOrthogonalAxisOverlappedTick(
+      this: XYAxis,
+      label: SvgElementInstance,
+      orthogonalAxis: XYAxis,
+    ): void {
       const that = this;
       const labelBBox = label.getBBox();
       const orthogonalAxisPosition = orthogonalAxis.getAxisPosition();
@@ -1446,7 +1762,7 @@ export default {
       const labelSize = that._isHorizontal ? labelBBox.width : labelBBox.height;
       const outsidePart = orthogonalAxisPosition - labelCoord;
       const insidePart = labelCoord + labelSize - orthogonalAxisPosition;
-      const attr = {};
+      const attr: SvgAttributes = {};
 
       attr[translateCoordName] = translate;
 
@@ -1456,18 +1772,19 @@ export default {
         } else if (outsidePart - insidePart > 1) {
           attr[translateCoordName] -= insidePart + orthogonalAxisLabelIndent;
         } else {
-          attr[translateCoordName] += orthogonalAxisLabelPosition === defaultOrthogonalAxisLabelPosition
-            ? outsidePart + orthogonalAxisLabelIndent
-            : -(insidePart + orthogonalAxisLabelIndent);
+          attr[translateCoordName]
+            += orthogonalAxisLabelPosition === defaultOrthogonalAxisLabelPosition
+              ? outsidePart + orthogonalAxisLabelIndent
+              : -(insidePart + orthogonalAxisLabelIndent);
         }
 
         label.attr(attr);
       }
     },
 
-    _shiftThroughAxisOverlappedTick(tick) {
+    _shiftThroughAxisOverlappedTick(this: XYAxis, tick: Tick): void {
       const that = this;
-      const label = tick.label;
+      const { label } = tick;
 
       if (!label) {
         return;
@@ -1484,14 +1801,14 @@ export default {
       const translate = label.attr(translateCoordName);
       const labelCoord = (that._isHorizontal ? labelBBox.y : labelBBox.x) + translate;
       const labelSize = that._isHorizontal ? labelBBox.height : labelBBox.width;
-      const attr = {};
+      const attr: SvgAttributes = {};
 
       attr[translateCoordName] = translate + (labelPosition === defaultLabelPosition
         ? axisPosition - labelCoord + labelIndent
         : -(labelCoord - axisPosition + labelSize + labelIndent));
       label.attr(attr);
 
-      if (tick.mark) {
+      if (tick.mark && tickMarkBBox) {
         const markerSize = that._isHorizontal ? tickMarkBBox.height : tickMarkBBox.width;
         const dir = labelPosition === defaultLabelPosition ? 1 : -1;
         attr[translateCoordName] = dir * (markerSize - 1);
@@ -1499,7 +1816,10 @@ export default {
       }
     },
 
-    _detectElementsOverlapping(element1, element2) {
+    _detectElementsOverlapping(
+      element1?: SvgElementInstance | null,
+      element2?: SvgElementInstance | null,
+    ): boolean {
       if (!element1 || !element2) {
         return false;
       }
@@ -1512,56 +1832,83 @@ export default {
       const x2 = bBox2.x + element2.attr('translateX');
       const y2 = bBox2.y + element2.attr('translateY');
 
-      return (x2 >= x1 && x2 <= x1 + bBox1.width || x1 >= x2 && x1 <= x2 + bBox2.width)
-                && (y2 >= y1 && y2 <= y1 + bBox1.height || y1 >= y2 && y1 <= y2 + bBox2.height);
+      return ((x2 >= x1 && x2 <= x1 + bBox1.width) || (x1 >= x2 && x1 <= x2 + bBox2.width))
+                && ((y2 >= y1 && y2 <= y1 + bBox1.height) || (y1 >= y2 && y1 <= y2 + bBox2.height));
     },
   },
 };
 
-function getLineDrawer(renderer, root, rotatePoints, positionFrom, breakStart, positionTo, isWaved) {
+function getLineDrawer(
+  renderer: RendererInstance,
+  root: SvgElementInstance,
+  rotatePoints: (points: number[]) => number[],
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  isWaved: boolean,
+): LineDrawer {
   const elementType = isWaved ? 'bezier' : 'line';
   const group = renderer.g().append(root);
 
-  return function (offset, attr) {
-    renderer.path(rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)), elementType).attr(attr).append(group);
+  return function (offset: number, attr: SvgAttributes): void {
+    renderer
+      .path(
+        rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)),
+        elementType,
+      )
+      .attr(attr)
+      .append(group);
   };
 }
 
-function getPoints(positionFrom, breakStart, positionTo, offset, isWaved) {
+function getPoints(
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  offset: number,
+  isWaved: boolean,
+): number[] {
   if (!isWaved) {
     return [positionFrom, breakStart + offset, positionTo, breakStart + offset];
   }
 
   breakStart += offset;
 
-  let currentPosition;
+  let currentPosition: number;
   const topPoint = breakStart + WAVED_LINE_TOP;
   const centerPoint = breakStart + WAVED_LINE_CENTER;
   const bottomPoint = breakStart + WAVED_LINE_BOTTOM;
   const points = [[positionFrom, centerPoint]];
 
-  for (currentPosition = positionFrom; currentPosition < positionTo + WAVED_LINE_LENGTH; currentPosition += WAVED_LINE_LENGTH) {
+  for (
+    currentPosition = positionFrom;
+    currentPosition < positionTo + WAVED_LINE_LENGTH;
+    currentPosition += WAVED_LINE_LENGTH
+  ) {
     points.push([
-      currentPosition + 6, topPoint,
-      currentPosition + 6, topPoint,
-      currentPosition + 12, centerPoint,
-      currentPosition + 18, bottomPoint,
-      currentPosition + 18, bottomPoint,
-      currentPosition + 24, centerPoint,
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 12,
+      centerPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 24,
+      centerPoint,
     ]);
   }
-  // @ts-expect-error
-  return [].concat.apply([], points);
+  return ([] as number[]).concat.apply([], points);
 }
 
-function rotateLine(lineCoords) {
-  const points = [];
+function rotateLine(lineCoords: number[]): number[] {
+  const points: number[] = [];
   let i;
 
   for (i = 0; i < lineCoords.length; i += 2) {
-    // @ts-expect-error
     points.push(lineCoords[i + 1]);
-    // @ts-expect-error
     points.push(lineCoords[i]);
   }
   return points;

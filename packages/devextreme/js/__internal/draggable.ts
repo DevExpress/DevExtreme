@@ -31,6 +31,8 @@ import { value as viewPort } from '@js/core/utils/view_port';
 import { getWindow } from '@js/core/utils/window';
 import type { Properties } from '@js/ui/draggable';
 import { domAdapter } from '@ts/core/dom_adapter';
+import type { DataKey } from '@ts/core/element_data';
+import { getData } from '@ts/core/element_data';
 import { splitPair } from '@ts/core/utils/common';
 import { fromPromise } from '@ts/core/utils/deferred';
 import type { Quad } from '@ts/core/utils/string';
@@ -41,9 +43,9 @@ import eventsEngine from '@ts/events/core/events_engine';
 import type Scrollable from '@ts/ui/scroll_view/scrollable';
 
 import type {
-  ActionFn, CursorOffset, CursorOffsetCallback, DragEvent, DragEventArgs,
-  DraggableBaseProperties, DraggableProperties, DragStartArgs, DragTemplateArgs,
-  ElementOffsetOptions, MousePosition, ScrollHelperOwner,
+  CursorOffset, CursorOffsetCallback, DragAction, DragElementShownArgs, DragEvent, DragEventArgs,
+  DraggableActionArgs, DraggableBaseProperties, DraggableProperties, DragStartArgs,
+  DragTemplateArgs, ElementOffsetOptions, MousePosition, ScrollHelperOwner,
 } from './draggable.types';
 import Animator from './ui/scroll_view/animator';
 
@@ -62,18 +64,25 @@ const KEYDOWN_EVENT_NAME = addNamespace(KEYDOWN_EVENT, DRAGGABLE);
 const CLONE_CLASS = 'clone';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyDraggable = Draggable<any>;
+type AnyDraggable = Draggable<any, any>;
 
 let activeTargetDraggable: AnyDraggable | null = null;
 let activeSourceDraggable: AnyDraggable | null = null;
 
 const ANONYMOUS_TEMPLATE_NAME = 'content';
 
+// Registered names: importing the classes would add ScrollView to the Draggable dependencies
+const SCROLLABLE_INSTANCE_KEY: DataKey<Scrollable> = 'dxScrollable';
+const SCROLL_VIEW_INSTANCE_KEY: DataKey<Scrollable> = 'dxScrollView';
+
+export const getScrollableInstance = (
+  $element: dxElementWrapper,
+): Scrollable | undefined => getData($element, SCROLLABLE_INSTANCE_KEY)
+  ?? getData($element, SCROLL_VIEW_INSTANCE_KEY);
+
 const getMousePosition = (event: Pick<DragEvent, 'pageX' | 'pageY'>): MousePosition => ({
-  // @ts-expect-error scrollLeft is declared to return the wrapper
-  x: event.pageX - $(window).scrollLeft(),
-  // @ts-expect-error scrollTop is declared to return the wrapper
-  y: event.pageY - $(window).scrollTop(),
+  x: event.pageX - $(window).scrollLeft<number>(),
+  y: event.pageY - $(window).scrollTop<number>(),
 });
 
 const GESTURE_COVER_CLASS = 'dx-gesture-cover';
@@ -156,8 +165,9 @@ class ScrollHelper {
 
   isScrollable($element: dxElementWrapper): boolean {
     return ($element.css(this._overFlowAttr) === 'auto' || $element.hasClass('dx-scrollable-container'))
-            // @ts-expect-error prop is declared without the getter form
-            && $element.prop(this._scrollSizeProp) > Math.ceil(this._sizeAttr === 'width' ? getWidth($element) : getHeight($element));
+            // getWidth()/getHeight() return a number for an element
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            && $element.prop<number>(this._scrollSizeProp) > Math.ceil((this._sizeAttr === 'width' ? getWidth($element) : getHeight($element))!);
   }
 
   _trySetScrollable(element: Element, mousePosition: MousePosition): boolean {
@@ -217,9 +227,7 @@ class ScrollHelper {
     if (this._$scrollableAtPointer && this._scrollSpeed) {
       if (this._$scrollableAtPointer.hasClass('dx-scrollable-container')) {
         const $scrollable = this._$scrollableAtPointer.closest('.dx-scrollable');
-        type ScrollableAtPointer = Pick<Scrollable, 'scrollOffset' | 'scrollTo'> | undefined;
-        const scrollableInstance = $scrollable.data<ScrollableAtPointer>('dxScrollable')
-          || $scrollable.data<ScrollableAtPointer>('dxScrollView');
+        const scrollableInstance = getScrollableInstance($scrollable);
 
         if (scrollableInstance) {
           const nextScrollPosition = scrollableInstance
@@ -228,9 +236,7 @@ class ScrollHelper {
           scrollableInstance.scrollTo({ [this._limitProps.start]: nextScrollPosition });
         }
       } else {
-        // @ts-expect-error scrollTop and scrollLeft are declared to return the wrapper
-        // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
-        const nextScrollPosition = this._$scrollableAtPointer[this._scrollValue]()
+        const nextScrollPosition = this._$scrollableAtPointer[this._scrollValue]<number>()
           + this._scrollSpeed;
 
         this._$scrollableAtPointer[this._scrollValue](nextScrollPosition);
@@ -288,8 +294,9 @@ class ScrollAnimator extends Animator {
 }
 
 class Draggable<
-  TProperties extends DraggableBaseProperties = DraggableProperties,
-> extends DOMComponent<Draggable<TProperties>, TProperties> {
+  TProperties extends DraggableBaseProperties<TActionArgs> = DraggableProperties,
+  TActionArgs extends DraggableActionArgs = DraggableActionArgs,
+> extends DOMComponent<Draggable<TProperties, TActionArgs>, TProperties> {
   _$sourceElement?: dxElementWrapper | null;
 
   _initScrollTop!: number;
@@ -311,6 +318,22 @@ class Draggable<
   _initialLocate?: Coordinates;
 
   _startPosition?: Coordinates;
+
+  _onDragCancelAction?: DragAction<DragEventArgs>;
+
+  _onDragEndAction?: DragAction<DragEventArgs>;
+
+  _onDragEnterAction?: DragAction<DragEventArgs>;
+
+  _onDragLeaveAction?: DragAction<DragEventArgs>;
+
+  _onDragMoveAction?: DragAction<DragEventArgs>;
+
+  _onDragStartAction?: DragAction<DragStartArgs>;
+
+  _onDraggableElementShownAction?: DragAction<DragElementShownArgs>;
+
+  _onDropAction?: DragAction<DragEventArgs>;
 
   reset(): void {}
 
@@ -890,8 +913,7 @@ class Draggable<
       const allObjects = domAdapter.elementsFromPoint(
         mousePosition.x,
         mousePosition.y,
-        // @ts-expect-error get is declared to return Element
-        this.$element().get(0),
+        this.$element().get<HTMLElement>(0),
       );
 
       this._verticalScrollHelper.updateScrollable(allObjects, mousePosition);
@@ -922,13 +944,11 @@ class Draggable<
   }
 
   _getScrollableScrollTop(): number {
-    // @ts-expect-error scrollTop is declared to return the wrapper
-    return this._getScrollable($(this.element()))?.scrollTop() ?? 0;
+    return this._getScrollable($(this.element()))?.scrollTop<number | undefined>() ?? 0;
   }
 
   _getScrollableScrollLeft(): number {
-    // @ts-expect-error scrollLeft is declared to return the wrapper
-    return this._getScrollable($(this.element()))?.scrollLeft() ?? 0;
+    return this._getScrollable($(this.element()))?.scrollLeft<number | undefined>() ?? 0;
   }
 
   _defaultActionArgs(): DefaultActionArgs<unknown> {
@@ -1105,8 +1125,15 @@ class Draggable<
     this._attachEventHandlers();
   }
 
-  _getAction(name: string): ActionFn {
-    const action: ActionFn | undefined = this[`_${name}Action`];
+  // The base passes the arguments it builds itself; the second overload is for a subclass action
+  _getAction<TName extends keyof DraggableActionArgs>(
+    name: TName,
+  ): DragAction<DraggableActionArgs[TName]>;
+  _getAction<TName extends keyof TActionArgs & string>(
+    name: TName,
+  ): DragAction<TActionArgs[TName]>;
+  _getAction(name: string): DragAction<unknown> {
+    const action: DragAction<unknown> | undefined = this[`_${name}Action`];
 
     return action || this._createActionByOption(name);
   }
@@ -1144,15 +1171,28 @@ class Draggable<
 
     switch (name) {
       case 'onDragStart':
+        this._onDragStartAction = this._createActionByOption(name);
+        break;
       case 'onDragMove':
+        this._onDragMoveAction = this._createActionByOption(name);
+        break;
       case 'onDragEnd':
+        this._onDragEndAction = this._createActionByOption(name);
+        break;
       case 'onDrop':
+        this._onDropAction = this._createActionByOption(name);
+        break;
       case 'onDragEnter':
+        this._onDragEnterAction = this._createActionByOption(name);
+        break;
       case 'onDragLeave':
+        this._onDragLeaveAction = this._createActionByOption(name);
+        break;
       case 'onDragCancel':
+        this._onDragCancelAction = this._createActionByOption(name);
+        break;
       case 'onDraggableElementShown':
-        // @ts-expect-error the action properties are not declared
-        this[`_${name}Action`] = this._createActionByOption(name);
+        this._onDraggableElementShownAction = this._createActionByOption(name);
         break;
       case 'dragTemplate':
       case 'contentTemplate':

@@ -15,7 +15,7 @@ on:
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
   RUN_TESTS: true
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   check-should-run:
@@ -667,7 +667,7 @@ jobs:
           exit 1
         fi
 
-  testcafe-jquery:
+  playwright-jquery:
     needs: [check-should-run, build-devextreme, determine-framework-tests-scope, determine-jquery-test-matrix]
     if: |
       !cancelled() &&
@@ -678,8 +678,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.determine-jquery-test-matrix.outputs.matrix) }}
-    env:
-      ACCESSIBILITY_TESTCAFE_REPORT_PATH: "accessibility_testcafe_report"
 
     runs-on: devextreme-shr2
     name: ${{ matrix.CONSTEL }}-${{ matrix.STRATEGY }}-${{ matrix.THEME }}
@@ -702,7 +700,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -761,72 +759,93 @@ jobs:
       if: contains(matrix.THEME, 'material')
       run: fc-cache -f > /dev/null 2>&1
 
-    - name: Run Web Server
-      run: python -m http.server 8080 &
+    - name: Set Playwright artifact name
+      if: ${{ !cancelled() }}
+      run: echo "PLAYWRIGHT_JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.STRATEGY }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
 
-    - name: Set Chrome flags
-      id: chrome-flags
-      run: |
-        BASE_FLAGS="chrome:headless --window-size=1200,800 --disable-gpu --no-sandbox --disable-dev-shm-usage --disable-partial-raster --disable-skia-runtime-opts --run-all-compositor-stages-before-draw --disable-new-content-rendering-timeout --disable-threaded-animation --disable-threaded-scrolling --disable-checker-imaging --disable-image-animation-resync --use-gl=swiftshader --disable-features=PaintHolding --js-flags=--random-seed=2147483647"
-
-        # For Material theme, enable better font rendering to avoid instability
-        if [[ "${{ matrix.THEME }}" != *"material"* ]]; then
-          BASE_FLAGS="$BASE_FLAGS --font-render-hinting=none --disable-font-subpixel-positioning"
-        fi
-
-        echo "flags=$BASE_FLAGS" >> $GITHUB_OUTPUT
-
-    - name: Run TestCafe tests (jQuery)
+    - name: Run Playwright tests (jQuery)
+      if: ${{ !cancelled() && matrix.STRATEGY == 'screenshots' }}
       timeout-minutes: 12
-      shell: bash
       working-directory: apps/demos
       env:
         NODE_OPTIONS: --max-old-space-size=8192
-        STRATEGY: ${{ matrix.STRATEGY }}
         CHANGEDFILEINFOSPATH: changed-files.json
-        BROWSERS: ${{ steps.chrome-flags.outputs.flags }}
-        #DEBUG: hammerhead:*,testcafe:*
         CONCURRENCY: 4
         CONSTEL: ${{ matrix.CONSTEL }}
         THEME: ${{ matrix.THEME }}
-        # DISABLE_DEMO_TEST_SETTINGS: all # Uncomment to ignore all the visualtestrc.json settings
-        # DISABLE_DEMO_TEST_SETTINGS: ignore # Uncomment to ignore the `ignore` field
-        # DISABLE_DEMO_TEST_SETTINGS: comparison-options # Uncomment to ignore the `comparison-options` field
-        CI_ENV: true # The `ignore` field in the visualtestrc.json should be disabled when running test locally
-      run: pnpm exec nx test-testcafe
+        # The default blob name is built from the test paths only, so jobs that differ by theme or
+        # shard alone would write the same zip and overwrite each other once merged.
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+      run: pnpm run test-playwright
 
-    - name: Show accessibility warnings
+    - name: Run Playwright accessibility tests (jQuery)
       if: matrix.STRATEGY == 'accessibility'
+      timeout-minutes: 10
       working-directory: apps/demos
+      env:
+        NODE_OPTIONS: --max-old-space-size=8192
+        CONCURRENCY: 4
+        CONSTEL: ${{ matrix.CONSTEL }}
+        THEME: ${{ matrix.THEME }}
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        DISPLAY: ''
+      run: pnpm run test-playwright:accessibility
+
+    - name: Upload Playwright blob report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-blob-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/blob-report
+        if-no-files-found: ignore
+
+    - name: Upload Playwright traces and screenshot diffs
+      if: always() && matrix.STRATEGY == 'screenshots'
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
+        if-no-files-found: ignore
+
+    - name: Collect new etalons
+      if: always() && matrix.STRATEGY == 'screenshots'
       run: |
-        if [ -f "$ACCESSIBILITY_TESTCAFE_REPORT_PATH" ]; then
-          message=$(cat $ACCESSIBILITY_TESTCAFE_REPORT_PATH)
-          echo "::warning ::$message"
-        else
-          echo "Accessibility report not found. Skipping warning generation."
+        mkdir -p "$RUNNER_TEMP/new-etalons"
+        git ls-files --others --exclude-standard -z -- 'apps/demos/testing/*etalons/*.png' \
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+
+    - name: Upload new etalons
+      if: always() && matrix.STRATEGY == 'screenshots'
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-etalons-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ runner.temp }}/new-etalons
+        if-no-files-found: ignore
+
+    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
+    - name: Fail on new etalons
+      if: always() && matrix.STRATEGY == 'screenshots'
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+          echo "$new_etalons"
+          exit 1
         fi
 
     - name: Sanitize job name
       if: ${{ failure() }}
       run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
 
-    - name: Copy screenshots artifacts
-      if: failure() && matrix.STRATEGY == 'screenshots'
-      uses: actions/upload-artifact@v7
-      with:
-        name: screenshots-${{ env.JOB_NAME }}
-        path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
-        if-no-files-found: ignore
-
     - name: Copy accessibility report
-      if: matrix.STRATEGY == 'accessibility'
+      if: always() && matrix.STRATEGY == 'accessibility'
       uses: actions/upload-artifact@v7
       with:
         name: accessibility-reports-${{ env.JOB_NAME }}-${{ matrix.THEME }}
         path: apps/demos/testing/artifacts/axe-reports/*
         if-no-files-found: ignore
 
-  testcafe-frameworks-all:
+  playwright-frameworks-all:
     needs: [check-should-run, determine-framework-tests-scope, build-demos]
     if: |
       !cancelled() &&
@@ -862,7 +881,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -939,10 +958,6 @@ jobs:
         rm -rf apps/demos/.demo-bundles
         echo "Unpacked $(find apps/demos/Demos -name 'bundle.js' | wc -l) demo bundle(s)"
 
-    - name: Run Web Server
-      run: |
-        python -m http.server 8080 &
-
     - name: Check runner resources
       run: |
         echo "CPU cores: $(nproc)"
@@ -962,36 +977,67 @@ jobs:
           echo "concurrency=2" >> $GITHUB_OUTPUT
         fi
 
-    - name: Run TestCafe tests
+    - name: Set Playwright artifact name
+      if: ${{ !cancelled() }}
+      run: echo "PLAYWRIGHT_JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
+
+    - name: Run Playwright tests
+      if: ${{ !cancelled() }}
       timeout-minutes: 15
-      shell: bash
       working-directory: apps/demos
       env:
         NODE_OPTIONS: --max-old-space-size=8192
-        BROWSERS: chrome:headless --window-size=1200,800 --disable-gpu --no-sandbox --disable-dev-shm-usage --disable-partial-raster --disable-skia-runtime-opts --run-all-compositor-stages-before-draw --disable-new-content-rendering-timeout --disable-threaded-animation --disable-threaded-scrolling --disable-checker-imaging --disable-image-animation-resync --use-gl=swiftshader --disable-features=PaintHolding --js-flags=--random-seed=2147483647 --font-render-hinting=none --disable-font-subpixel-positioning
-        # DEBUG: hammerhead:*,testcafe:*
         CONCURRENCY: ${{ steps.set-concurrency.outputs.concurrency }}
         CONSTEL: ${{ matrix.CONSTEL }}
         THEME: ${{ matrix.THEME }}
-        # DISABLE_DEMO_TEST_SETTINGS: all # Uncomment to ignore all the visualtestrc.json settings
-        # DISABLE_DEMO_TEST_SETTINGS: ignore # Uncomment to ignore the `ignore` field
-        # DISABLE_DEMO_TEST_SETTINGS: comparison-options # Uncomment to ignore the `comparison-options` field
-        CI_ENV: true # The `ignore` field in the visualtestrc.json should be disabled when running test locally
-      run: pnpm exec nx test-testcafe
+        # The default blob name is built from the test paths only, so jobs that differ by theme or
+        # shard alone would write the same zip and overwrite each other once merged.
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+      run: pnpm run test-playwright
 
-    - name: Sanitize job name
-      if: ${{ failure() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
-
-    - name: Copy screenshots artifacts
-      if: ${{ failure() }}
+    - name: Upload Playwright blob report
+      if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: screenshots-${{ env.JOB_NAME }}
-        path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
+        name: playwright-blob-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/blob-report
         if-no-files-found: ignore
 
-  testcafe-frameworks-changed:
+    - name: Upload Playwright traces and screenshot diffs
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
+        if-no-files-found: ignore
+
+    - name: Collect new etalons
+      if: always()
+      run: |
+        mkdir -p "$RUNNER_TEMP/new-etalons"
+        git ls-files --others --exclude-standard -z -- 'apps/demos/testing/*etalons/*.png' \
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+
+    - name: Upload new etalons
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-etalons-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ runner.temp }}/new-etalons
+        if-no-files-found: ignore
+
+    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
+    - name: Fail on new etalons
+      if: always()
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
+
+  playwright-frameworks-changed:
     needs: [check-should-run, determine-framework-tests-scope, build-demos]
     if: |
       !cancelled() &&
@@ -1016,7 +1062,7 @@ jobs:
       - name: Setup Chrome
         uses: ./.github/actions/setup-chrome
         with:
-          chrome-version: '155.0.8059.39'
+          chrome-version: '157.0.8103.78'
 
       - name: Use Node.js
         uses: actions/setup-node@v7
@@ -1107,86 +1153,164 @@ jobs:
           rm -rf apps/demos/.demo-bundles
           echo "Unpacked $(find apps/demos/Demos -name 'bundle.js' | wc -l) demo bundle(s)"
 
-      - name: Run Web Server
-        run: |
-          python -m http.server 8080 &
-          python -m http.server 8081 &
-          python -m http.server 8082 &
-          python -m http.server 8083 &
+      - name: Set Playwright artifact name
+        if: ${{ !cancelled() }}
+        run: echo "PLAYWRIGHT_JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
 
-      - name: Run TestCafe tests
-        shell: bash
+      - name: Run Playwright tests
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
         working-directory: apps/demos
         env:
+          NODE_OPTIONS: --max-old-space-size=8192
           CHANGEDFILEINFOSPATH: changed-files.json
-          BROWSERS: chrome:headless --window-size=1200,800 --disable-gpu --no-sandbox --disable-dev-shm-usage --disable-partial-raster --disable-skia-runtime-opts --run-all-compositor-stages-before-draw --disable-new-content-rendering-timeout --disable-threaded-animation --disable-threaded-scrolling --disable-checker-imaging --disable-image-animation-resync --use-gl=swiftshader --disable-features=PaintHolding --js-flags=--random-seed=2147483647 --font-render-hinting=none --disable-font-subpixel-positioning
-          # DEBUG: hammerhead:*,testcafe:*
-          CONCURRENCY: 1
           CONSTEL: ${{ matrix.CONSTEL }}
           THEME: ${{ matrix.THEME }}
-          # DISABLE_DEMO_TEST_SETTINGS: all # Uncomment to ignore all the visualtestrc.json settings
-          # DISABLE_DEMO_TEST_SETTINGS: ignore # Uncomment to ignore the `ignore` field
-          # DISABLE_DEMO_TEST_SETTINGS: comparison-options # Uncomment to ignore the `comparison-options` field
-          CI_ENV: true # The `ignore` field in the visualtestrc.json should be disabled when running test locally
-        run: pnpm exec nx test-testcafe
+          # The default blob name is built from the test paths only, so jobs that differ by theme or
+          # shard alone would write the same zip and overwrite each other once merged.
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # The changed demos may have no version in this framework.
+        run: pnpm run test-playwright --pass-with-no-tests
 
-      - name: Sanitize job name
-        if: ${{ failure() }}
-        run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
-
-      - name: Copy screenshots artifacts
-        if: ${{ failure() }}
+      - name: Upload Playwright blob report
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots-${{ env.JOB_NAME }}
-          path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
+          name: playwright-blob-${{ env.PLAYWRIGHT_JOB_NAME }}
+          path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/blob-report
           if-no-files-found: ignore
+
+      - name: Upload Playwright traces and screenshot diffs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
+          path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
+          if-no-files-found: ignore
+
+      - name: Collect new etalons
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/new-etalons"
+          git ls-files --others --exclude-standard -z -- 'apps/demos/testing/*etalons/*.png' \
+            | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+
+      - name: Upload new etalons
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-etalons-${{ env.PLAYWRIGHT_JOB_NAME }}
+          path: ${{ runner.temp }}/new-etalons
+          if-no-files-found: ignore
+
+      # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
+      - name: Fail on new etalons
+        if: always()
+        run: |
+          new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
+          if [ -n "$new_etalons" ]; then
+            echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+            echo "$new_etalons"
+            exit 1
+          fi
 
   merge-artifacts:
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    needs: [testcafe-jquery, testcafe-frameworks-all, testcafe-frameworks-changed]
-    if: ${{ !cancelled() && (needs.testcafe-jquery.result == 'failure' || needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure') }}
+    needs: [playwright-jquery, playwright-frameworks-all, playwright-frameworks-changed, csp-check-jquery, csp-check-frameworks]
+    if: ${{ !cancelled() }}
 
     steps:
-      - name: Merge jQuery screenshot artifacts
-        if: needs.testcafe-jquery.result == 'failure'
+      - name: Detect Playwright artifacts
+        id: playwright-artifacts
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: context.runId,
+              per_page: 100,
+            });
+
+            const artifactGroups = {
+              blobs: /^playwright-blob-/,
+              traces: /^playwright-traces-/,
+              etalons: /^playwright-etalons-/,
+            };
+
+            for (const [outputName, pattern] of Object.entries(artifactGroups)) {
+              const names = artifacts
+                .map((artifact) => artifact.name)
+                .filter((name) => pattern.test(name));
+
+              core.setOutput(outputName, names.length > 0 ? 'true' : 'false');
+              core.info(`${outputName}: ${names.length ? names.join(', ') : '(none)'}`);
+            }
+
+      - name: Get sources
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        uses: actions/checkout@v6
+
+      - name: Use Node.js
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+
+      - uses: pnpm/action-setup@v6
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Download Playwright blob reports
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-blob-*
+          path: ${{ github.workspace }}/blob-reports
+          merge-multiple: true
+
+      - name: Merge Playwright blob reports into one report
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        working-directory: apps/demos
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ github.workspace }}/playwright-report
+        run: pnpm exec playwright merge-reports --reporter html ${{ github.workspace }}/blob-reports
+
+      - name: Upload merged Playwright report
+        if: steps.playwright-artifacts.outputs.blobs == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: ${{ github.workspace }}/playwright-report
+          if-no-files-found: error
+
+      - name: Merge Playwright traces
+        if: steps.playwright-artifacts.outputs.traces == 'true'
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
-          name: screenshots-jquery
-          pattern: screenshots-jquery*
+          name: playwright-traces
+          pattern: playwright-traces-*
+          separate-directories: true
           delete-merged: true
 
-      - name: Merge React screenshot artifacts
-        if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
+      - name: Merge new etalons
+        if: steps.playwright-artifacts.outputs.etalons == 'true'
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
-          name: screenshots-react
-          pattern: screenshots-react*
-          delete-merged: true
-
-      - name: Merge Vue screenshot artifacts
-        if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
-        continue-on-error: true
-        with:
-          name: screenshots-vue
-          pattern: screenshots-vue*
-          delete-merged: true
-
-      - name: Merge Angular screenshot artifacts
-        if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
-        continue-on-error: true
-        with:
-          name: screenshots-angular
-          pattern: screenshots-angular*
+          name: playwright-etalons
+          pattern: playwright-etalons-*
           delete-merged: true
 
       - name: Merge jQuery accessibility reports
-        if: needs.testcafe-jquery.result == 'failure'
+        if: needs.playwright-jquery.result == 'failure'
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1227,7 +1351,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -1253,24 +1377,33 @@ jobs:
     - name: Install dependencies
       run: pnpm install --frozen-lockfile
 
-    - name: Start CSP Server
-      run: node apps/demos/utils/server/csp-server.js 8080 &
+    - name: Set Playwright artifact name
+      run: echo "PLAYWRIGHT_JOB_NAME=csp-jquery-${{ matrix.SHARD_INDEX }}-${{ matrix.SHARD_TOTAL }}" >> $GITHUB_ENV
 
-    - name: Run CSP Check
+    - name: Run Playwright CSP tests
+      timeout-minutes: 10
       working-directory: apps/demos
       env:
-        CSP_FRAMEWORKS: jQuery
-        CHROME_PATH: google-chrome-stable
-        DEMO_SHARD_INDEX: ${{ matrix.SHARD_INDEX }}
-        DEMO_SHARD_TOTAL: ${{ matrix.SHARD_TOTAL }}
-      run: node utils/server/csp-check.js
+        NODE_OPTIONS: --max-old-space-size=8192
+        CONCURRENCY: 4
+        CONSTEL: jquery(${{ matrix.SHARD_INDEX }}/${{ matrix.SHARD_TOTAL }})
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+      run: pnpm run csp-check
 
-    - name: Upload CSP report
+    - name: Upload Playwright blob report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-blob-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/blob-report
+        if-no-files-found: ignore
+
+    - name: Upload Playwright traces
       if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: csp-violations-jquery-shard${{ matrix.SHARD_INDEX }}
-        path: apps/demos/csp-reports/
+        name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
         if-no-files-found: ignore
 
   csp-check-frameworks:
@@ -1311,7 +1444,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -1362,93 +1495,31 @@ jobs:
         rm -rf apps/demos/.demo-bundles
         echo "Unpacked $(find apps/demos/Demos -name 'bundle.js' | wc -l) demo bundle(s)"
 
-    - name: Start CSP Server
-      run: node apps/demos/utils/server/csp-server.js 8080 &
+    - name: Set Playwright artifact name
+      run: echo "PLAYWRIGHT_JOB_NAME=csp-${{ matrix.FRAMEWORK }}-${{ matrix.SHARD_INDEX }}-${{ matrix.SHARD_TOTAL }}" >> $GITHUB_ENV
 
-    - name: Run CSP Check
+    - name: Run Playwright CSP tests
+      timeout-minutes: 10
       working-directory: apps/demos
       env:
-        CSP_FRAMEWORKS: ${{ matrix.FRAMEWORK }}
-        CHROME_PATH: google-chrome-stable
-        DEMO_SHARD_INDEX: ${{ matrix.SHARD_INDEX }}
-        DEMO_SHARD_TOTAL: ${{ matrix.SHARD_TOTAL }}
-      run: node utils/server/csp-check.js
+        NODE_OPTIONS: --max-old-space-size=8192
+        CONCURRENCY: 4
+        CONSTEL: ${{ matrix.FRAMEWORK }}(${{ matrix.SHARD_INDEX }}/${{ matrix.SHARD_TOTAL }})
+        PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+      run: pnpm run csp-check
 
-    - name: Upload CSP report
+    - name: Upload Playwright blob report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-blob-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/blob-report
+        if-no-files-found: ignore
+
+    - name: Upload Playwright traces
       if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: csp-violations-${{ matrix.FRAMEWORK }}${{ matrix.SHARD_TOTAL != 1 && format('-shard{0}', matrix.SHARD_INDEX) || '' }}
-        path: apps/demos/csp-reports/
+        name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
         if-no-files-found: ignore
-
-  csp-report-summary:
-    name: CSP Violations Summary
-    runs-on: ubuntu-latest
-    needs: [check-should-run, csp-check-jquery, csp-check-frameworks]
-    if: ${{ !cancelled() && needs.check-should-run.outputs.should-run == 'true' }}
-    timeout-minutes: 6
-
-    steps:
-      - name: Get sources
-        uses: actions/checkout@v6
-
-      - name: Use Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.node-version'
-
-      - name: Download all CSP reports
-        uses: actions/download-artifact@v8
-        with:
-          pattern: csp-violations-*
-          path: csp-reports-all
-          merge-multiple: true
-        continue-on-error: true
-
-      - name: Summarize CSP violations
-        run: |
-          mkdir -p apps/demos/csp-reports
-
-          echo "## CSP Violations Report" >> $GITHUB_STEP_SUMMARY
-          echo '' >> $GITHUB_STEP_SUMMARY
-
-          GRAND_TOTAL=0
-          for report in csp-reports-all/csp-violations-*.jsonl; do
-            [ -f "$report" ] || continue
-            FRAMEWORK=$(basename "$report" | sed 's/csp-violations-//;s/\.jsonl//')
-            cp "$report" "apps/demos/csp-reports/"
-
-            if [ -s "$report" ]; then
-              COUNT=$(wc -l < "$report" | tr -d ' ')
-              GRAND_TOTAL=$((GRAND_TOTAL + COUNT))
-              echo "### ⚠️ ${FRAMEWORK}: ${COUNT} violation(s)" >> $GITHUB_STEP_SUMMARY
-              echo '' >> $GITHUB_STEP_SUMMARY
-              echo '<details>' >> $GITHUB_STEP_SUMMARY
-              echo '<summary>Show detailed report</summary>' >> $GITHUB_STEP_SUMMARY
-              echo '' >> $GITHUB_STEP_SUMMARY
-              echo '```' >> $GITHUB_STEP_SUMMARY
-              CSP_REPORT_FILE="$report" node apps/demos/utils/server/csp-report-summary.js >> $GITHUB_STEP_SUMMARY
-              echo '```' >> $GITHUB_STEP_SUMMARY
-              echo '' >> $GITHUB_STEP_SUMMARY
-              echo '</details>' >> $GITHUB_STEP_SUMMARY
-              echo '' >> $GITHUB_STEP_SUMMARY
-            else
-              echo "### ✅ ${FRAMEWORK}: No violations" >> $GITHUB_STEP_SUMMARY
-              echo '' >> $GITHUB_STEP_SUMMARY
-            fi
-          done
-
-          if [ "$GRAND_TOTAL" -eq 0 ]; then
-            echo "✅ No CSP violations detected across all frameworks."
-          else
-            echo "⚠️  Total: $GRAND_TOTAL CSP violation(s)"
-          fi
-
-      - name: Upload merged CSP reports
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: csp-violations-report
-          path: apps/demos/csp-reports/
-          if-no-files-found: ignore

@@ -1,20 +1,11 @@
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-for-of */
-/* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-continue */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-plusplus */
 
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
@@ -24,6 +15,11 @@ import { getPrecision } from '@ts/core/utils/math';
 import { getHeight } from '@ts/core/utils/size';
 import { isDefined as _isDefined, type } from '@ts/core/utils/type';
 import { hasWindow } from '@ts/core/utils/window';
+import type { XYAxis } from '@ts/viz/axes/xy_axes';
+import type {
+  ChartDrawOptions, PanesBorderOptions, PreparedDrawOptions,
+} from '@ts/viz/chart_components/base_chart';
+import type { CrosshairPane } from '@ts/viz/chart_components/crosshair';
 import { Crosshair, getMargins } from '@ts/viz/chart_components/crosshair';
 import { LayoutManager } from '@ts/viz/chart_components/layout_manager';
 import multiAxesSynchronizer from '@ts/viz/chart_components/multi_axes_synchronizer';
@@ -33,6 +29,11 @@ import zoomAndPan from '@ts/viz/chart_components/zoom_and_pan';
 import { plugins } from '@ts/viz/core/annotations';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type {
+  BBox, Bounds, Canvas, Coords, Size,
+} from '@ts/viz/core/types';
+import type { Pane as PaneSize } from '@ts/viz/core/utils';
 import {
   convertVisualRangeObject, extractColor,
   getCategoriesInfo,
@@ -42,10 +43,13 @@ import {
   rangesAreEqual,
   updatePanesCanvases,
 } from '@ts/viz/core/utils';
+import type { ChartSeries } from '@ts/viz/series/base_series';
 import rangeDataCalculator from '@ts/viz/series/helpers/range_data_calculator';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
 import { Range } from '@ts/viz/translators/range';
 import { prepareSegmentRectPoints } from '@ts/viz/utils';
 
+import type { Pane } from './chart_components/advanced_chart';
 import { AdvancedChart } from './chart_components/advanced_chart';
 import { overlapping } from './chart_components/base_chart';
 
@@ -58,11 +62,65 @@ const DISCRETE = 'discrete';
 
 const { isArray } = Array;
 
-function getFirstAxisNameForPane(axes, paneName, defaultPane) {
-  let result;
-  for (let i = 0; i < axes.length; i += 1) {
-    if (axes[i].pane === paneName || (axes[i].pane === undefined && paneName === defaultPane)) {
-      result = axes[i].name;
+type MarginSide = keyof Bounds;
+
+type SideMargins = Partial<Bounds>;
+
+interface AxesMargins extends SideMargins {
+  panes: Record<string, SideMargins>;
+}
+
+type PanesCanvases = Record<string, Canvas>;
+
+type ScrollBarInstance = InstanceType<typeof ScrollBar>;
+
+type AxisLikeElement = XYAxis | ScrollBarInstance;
+
+type MarginsGetter = (axis: AxisLikeElement) => Bounds;
+
+interface MarkerPoint {
+  seriesIndex: number;
+  argument: ThemeValue;
+  value: ThemeValue;
+  size: number;
+  x?: number;
+  y?: number;
+}
+
+interface MarkersSeriesInfo {
+  name: string;
+  index: number;
+  points: MarkerPoint[];
+}
+
+interface OverloadInfo {
+  [seriesIndex: number]: number;
+  pointsCount: number;
+  total: number;
+  continuousSeries: number;
+}
+
+type OverloadedSeries = Record<number, OverloadInfo | null>;
+
+interface MarkersInfo {
+  series: MarkersSeriesInfo[];
+  overloadedSeries: OverloadedSeries;
+}
+
+interface OverlayCoords {
+  x?: number;
+  y?: number;
+}
+
+function getFirstAxisNameForPane(
+  axes: XYAxis[],
+  paneName: string,
+  defaultPane: string,
+): string | undefined {
+  let result: string | undefined;
+  for (const axis of axes) {
+    if (axis.pane === paneName || (axis.pane === undefined && paneName === defaultPane)) {
+      result = axis.name;
       break;
     }
   }
@@ -72,7 +130,11 @@ function getFirstAxisNameForPane(axes, paneName, defaultPane) {
   return result;
 }
 
-function changeVisibilityAxisGrids(axis, gridVisibility, minorGridVisibility) {
+function changeVisibilityAxisGrids(
+  axis: XYAxis,
+  gridVisibility: boolean,
+  minorGridVisibility: boolean,
+): void {
   const gridOpt = axis.getOptions().grid;
   const minorGridOpt = axis.getOptions().minorGrid;
 
@@ -80,16 +142,16 @@ function changeVisibilityAxisGrids(axis, gridVisibility, minorGridVisibility) {
   minorGridOpt && (minorGridOpt.visible = minorGridVisibility);
 }
 
-function hideGridsOnNonFirstValueAxisForPane(axesForPane) {
+function hideGridsOnNonFirstValueAxisForPane(axesForPane: XYAxis[]): void {
   let axisShown = false;
-  const hiddenStubAxis = [];
+  const hiddenStubAxis: XYAxis[] = [];
   const minorGridVisibility = axesForPane.some((axis) => {
     const minorGridOptions = axis.getOptions().minorGrid;
-    return minorGridOptions?.visible;
+    return !!minorGridOptions?.visible;
   });
   const gridVisibility = axesForPane.some((axis) => {
     const gridOptions = axis.getOptions().grid;
-    return gridOptions?.visible;
+    return !!gridOptions?.visible;
   });
 
   if (axesForPane.length > 1) {
@@ -101,7 +163,7 @@ function hideGridsOnNonFirstValueAxisForPane(axesForPane) {
       } else if (gridOpt?.visible) {
         if (axis.getTranslator().getBusinessRange().isEmpty()) {
           changeVisibilityAxisGrids(axis, false, false);
-          hiddenStubAxis.push(axis as never);
+          hiddenStubAxis.push(axis);
         } else {
           axisShown = true;
           changeVisibilityAxisGrids(axis, gridVisibility, minorGridVisibility);
@@ -115,9 +177,13 @@ function hideGridsOnNonFirstValueAxisForPane(axesForPane) {
   }
 }
 
-function findAxisOptions(valueAxes, valueAxesOptions, axisName) {
-  let result;
-  let axInd;
+function findAxisOptions(
+  valueAxes: XYAxis[],
+  valueAxesOptions: ThemeValue[],
+  axisName: string | undefined,
+): ThemeValue {
+  let result: ThemeValue;
+  let axInd: number;
 
   for (axInd = 0; axInd < valueAxesOptions.length; axInd += 1) {
     if (valueAxesOptions[axInd].name === axisName) {
@@ -139,7 +205,11 @@ function findAxisOptions(valueAxes, valueAxesOptions, axisName) {
   return result;
 }
 
-function findAxis(paneName, axisName, axes) {
+function findAxis(
+  paneName: string | undefined,
+  axisName: string | undefined,
+  axes: XYAxis[],
+): XYAxis | undefined {
   const axisByName = axes.find((axis) => axis.name === axisName && axis.pane === paneName);
 
   if (axisByName) {
@@ -148,14 +218,15 @@ function findAxis(paneName, axisName, axes) {
   if (paneName) {
     return findAxis(undefined, axisName, axes);
   }
+  return undefined;
 }
 
-function compareAxes(a, b) {
-  return a.priority - b.priority;
+function compareAxes(a: XYAxis, b: XYAxis): number {
+  return Number(a.priority) - Number(b.priority);
 }
 
 // checks if pane with provided name exists in this panes array
-function doesPaneExist(panes, paneName) {
+function doesPaneExist(panes: Pane[], paneName: string | undefined): boolean {
   let found = false;
   _each(panes, (_, pane) => {
     if (pane.name === paneName) {
@@ -168,28 +239,37 @@ function doesPaneExist(panes, paneName) {
 }
 
 // utilities used in axes rendering
-function accumulate(field, src1, src2, auxSpacing) {
+function accumulate(
+  field: MarginSide,
+  src1: SideMargins,
+  src2: SideMargins,
+  auxSpacing: number,
+): number {
   const val1 = src1[field] || 0;
   const val2 = src2[field] || 0;
   return val1 + val2 + (val1 && val2 ? auxSpacing : 0);
 }
 
-function pickMax(field, src1, src2) {
+function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
   return pickMaxValue(src1[field], src2[field]);
 }
 
-function pickMaxValue(val1, val2) {
+function pickMaxValue(val1?: number, val2?: number): number {
   return Math.max(val1 || 0, val2 || 0);
 }
 
-function getAxisMargins(axis) {
+function getAxisMargins(axis: AxisLikeElement): Bounds {
   return axis.getMargins();
 }
 
-function getHorizontalAxesMargins(axes, getMarginsFunc) {
-  return axes.reduce((margins, axis) => {
+function getHorizontalAxesMargins(
+  axes: AxisLikeElement[],
+  getMarginsFunc: MarginsGetter,
+): AxesMargins {
+  return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = getMarginsFunc(axis);
-    const paneMargins = margins.panes[axis.pane] = margins.panes[axis.pane] || {};
+    const pane = String(axis.pane);
+    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = accumulate('top', paneMargins, axisMargins, spacing);
@@ -202,25 +282,28 @@ function getHorizontalAxesMargins(axes, getMarginsFunc) {
     margins.left = pickMax('left', paneMargins, margins);
     margins.right = pickMax('right', paneMargins, margins);
 
-    const orthogonalAxis = axis.getOrthogonalAxis?.();
-    const shouldResetPositionMargin = orthogonalAxis?.customPositionIsAvailable()
-        && (
-          !axis.customPositionIsBoundaryOrthogonalAxis()
-        || !orthogonalAxis.customPositionEqualsToPredefined()
-        );
+    if ('getOrthogonalAxis' in axis) {
+      const orthogonalAxis = axis.getOrthogonalAxis() as XYAxis | undefined;
+      const shouldResetPositionMargin = orthogonalAxis?.customPositionIsAvailable()
+          && (
+            !axis.customPositionIsBoundaryOrthogonalAxis()
+          || !orthogonalAxis.customPositionEqualsToPredefined()
+          );
 
-    if (shouldResetPositionMargin) {
-      margins[orthogonalAxis.getResolvedBoundaryPosition()] = 0;
+      if (orthogonalAxis && shouldResetPositionMargin) {
+        margins[orthogonalAxis.getResolvedBoundaryPosition() as MarginSide] = 0;
+      }
     }
 
     return margins;
   }, { panes: {} });
 }
 
-function getVerticalAxesMargins(axes) {
-  return axes.reduce((margins, axis) => {
+function getVerticalAxesMargins(axes: AxisLikeElement[]): AxesMargins {
+  return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = axis.getMargins();
-    const paneMargins = margins.panes[axis.pane] = margins.panes[axis.pane] || {};
+    const pane = String(axis.pane);
+    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = pickMax('top', paneMargins, axisMargins);
@@ -237,42 +320,71 @@ function getVerticalAxesMargins(axes) {
   }, { panes: {} });
 }
 
-function performActionOnAxes(axes, action, actionArgument1?, actionArgument2?, actionArgument3?) {
+function performActionOnAxes<
+  TAction extends string,
+  TTarget extends { pane?: string } & Record<TAction, (...args: ThemeValue[]) => unknown>,
+>(
+  axes: TTarget[],
+  action: TAction,
+  actionArgument1?: ThemeValue,
+  actionArgument2?: ThemeValue,
+  actionArgument3?: ThemeValue,
+): void {
   axes.forEach((axis) => {
     axis[action](
-      actionArgument1?.[axis.pane],
-      actionArgument2?.[axis.pane] || actionArgument2,
+      actionArgument1?.[String(axis.pane)],
+      actionArgument2?.[String(axis.pane)] || actionArgument2,
       actionArgument3,
     );
   });
 }
 
-function shrinkCanvases(isRotated, canvases, sizes, verticalMargins, horizontalMargins) {
-  function getMargin(side, margins, pane) {
-    const m = !(isRotated ? ['left', 'right'] : ['top', 'bottom']).includes(side) ? margins : margins.panes[pane] || {};
+type OriginalMarginField = `original${Capitalize<MarginSide>}`;
+
+function shrinkCanvases(
+  isRotated: boolean,
+  canvases: PanesCanvases,
+  sizes: Record<string, PaneSize>,
+  verticalMargins: AxesMargins,
+  horizontalMargins: AxesMargins,
+): PanesCanvases {
+  function getMargin(side: MarginSide, margins: AxesMargins, pane: string): number | undefined {
+    const m: SideMargins = !(isRotated ? ['left', 'right'] : ['top', 'bottom']).includes(side) ? margins : margins.panes[pane] || {};
     return m[side];
   }
 
-  function getMaxMargin(side, margins1, margins2, pane) {
+  function getMaxMargin(
+    side: MarginSide,
+    margins1: AxesMargins,
+    margins2: AxesMargins,
+    pane: string,
+  ): number {
     return pickMaxValue(getMargin(side, margins1, pane), getMargin(side, margins2, pane));
   }
 
-  const getOriginalField = (field) => `original${field[0].toUpperCase()}${field.slice(1)}`;
+  const getOriginalField = (field: MarginSide): OriginalMarginField => `original${field[0].toUpperCase()}${field.slice(1)}` as OriginalMarginField;
 
-  function shrink(canvases, paneNames, sizeField, startMargin, endMargin, oppositeMargins) {
+  function shrink(
+    canvases: PanesCanvases,
+    paneNames: string[],
+    sizeField: 'width' | 'height',
+    startMargin: MarginSide,
+    endMargin: MarginSide,
+    oppositeMargins: MarginSide[],
+  ): void {
     paneNames = paneNames.sort((p1, p2) => canvases[p2][startMargin] - canvases[p1][startMargin]);
     paneNames.forEach((pane) => {
       const canvas = canvases[pane];
       oppositeMargins.forEach((margin) => {
-        canvas[margin] = canvas[getOriginalField(margin)]
+        canvas[margin] = Number(canvas[getOriginalField(margin)])
         + getMaxMargin(margin, verticalMargins, horizontalMargins, pane);
       });
     });
 
     const firstPane = canvases[paneNames[0]];
     const initialEmptySpace = firstPane[sizeField]
-    - firstPane[getOriginalField(endMargin)]
-    - canvases[paneNames.at(-1)][getOriginalField(startMargin)];
+    - Number(firstPane[getOriginalField(endMargin)])
+    - Number(canvases[String(paneNames.at(-1))][getOriginalField(startMargin)]);
 
     let emptySpace = paneNames.reduce((space, paneName) => {
       const maxStartMargin = getMaxMargin(
@@ -292,7 +404,7 @@ function shrinkCanvases(isRotated, canvases, sizes, verticalMargins, horizontalM
     }, 0);
 
     const initialOffset = firstPane[sizeField]
-     - firstPane[getOriginalField(endMargin)]
+     - Number(firstPane[getOriginalField(endMargin)])
      - (emptySpace < 0 ? emptySpace : 0);
 
     paneNames.reduce((offset, pane) => {
@@ -321,7 +433,12 @@ function shrinkCanvases(isRotated, canvases, sizes, verticalMargins, horizontalM
   return canvases;
 }
 
-function drawAxesWithTicks(axes, condition, canvases, panesBorderOptions) {
+function drawAxesWithTicks(
+  axes: XYAxis[],
+  condition: boolean,
+  canvases: PanesCanvases,
+  panesBorderOptions?: PanesBorderOptions,
+): void {
   if (condition) {
     performActionOnAxes(axes, 'createTicks', canvases);
     multiAxesSynchronizer.synchronize(axes);
@@ -329,11 +446,15 @@ function drawAxesWithTicks(axes, condition, canvases, panesBorderOptions) {
   performActionOnAxes(axes, 'draw', !condition && canvases, panesBorderOptions);
 }
 
-function shiftAxis(side1, side2) {
-  const shifts = {};
-  return function (axis) {
-    if (!axis.customPositionIsAvailable() || axis.customPositionEqualsToPredefined()) {
-      const shift = shifts[axis.pane] = shifts[axis.pane] || {
+function shiftAxis(side1: MarginSide, side2: MarginSide): (axis: AxisLikeElement) => void {
+  const shifts: Record<string, Bounds> = {};
+  return function (axis): void {
+    if (
+      !axis.customPositionIsAvailable()
+      || ('customPositionEqualsToPredefined' in axis && axis.customPositionEqualsToPredefined())
+    ) {
+      const pane = String(axis.pane);
+      const shift = shifts[pane] = shifts[pane] || {
         top: 0, left: 0, bottom: 0, right: 0,
       };
       const spacing = axis.getMultipleAxesSpacing();
@@ -351,19 +472,26 @@ function shiftAxis(side1, side2) {
   };
 }
 
-function getCommonSize(side, margins) {
+function getCommonSize(side: 'width' | 'height', margins: AxesMargins): number {
   let size = 0;
-  let paneMargins;
+  let paneMargins: SideMargins;
 
   Object.keys(margins.panes).forEach((pane) => {
     paneMargins = margins.panes[pane];
-    size += side === 'height' ? paneMargins.top + paneMargins.bottom : paneMargins.left + paneMargins.right;
+    size += side === 'height'
+      ? Number(paneMargins.top) + Number(paneMargins.bottom)
+      : Number(paneMargins.left) + Number(paneMargins.right);
   });
 
   return size;
 }
 
-function checkUsedSpace(sizeShortage, side, axes, getMarginFunc) {
+function checkUsedSpace(
+  sizeShortage: Size,
+  side: 'width' | 'height',
+  axes: AxisLikeElement[],
+  getMarginFunc: (axes: AxisLikeElement[], getMarginsFunc: MarginsGetter) => AxesMargins,
+): void {
   let size = 0;
   if (sizeShortage[side] > 0) {
     size = getCommonSize(side, getMarginFunc(axes, getAxisMargins));
@@ -377,15 +505,23 @@ function checkUsedSpace(sizeShortage, side, axes, getMarginFunc) {
   }
 }
 
-function axisAnimationEnabled(drawOptions, pointsToAnimation) {
-  const pointsCount = pointsToAnimation.reduce((sum, count) => sum + count, 0) / pointsToAnimation.length;
+function axisAnimationEnabled(
+  drawOptions: PreparedDrawOptions,
+  pointsToAnimation: number[],
+): boolean {
+  const pointsCount = pointsToAnimation.reduce((sum, count) => sum + count, 0)
+    / pointsToAnimation.length;
 
   return drawOptions.animate && pointsCount <= drawOptions.animationPointsLimit;
 }
 
-function collectMarkersInfoBySeries(allSeries, filteredSeries, argAxis) {
-  const series = [];
-  const overloadedSeries = {};
+function collectMarkersInfoBySeries(
+  allSeries: ChartSeries[],
+  filteredSeries: ChartSeries[],
+  argAxis: XYAxis,
+): MarkersInfo {
+  const series: MarkersSeriesInfo[] = [];
+  const overloadedSeries: Record<number, OverloadInfo> = {};
   const argVisualRange = argAxis.visualRange();
   const argTranslator = argAxis.getTranslator();
   const argViewPortFilter = rangeDataCalculator.getViewPortFilter(argVisualRange || {});
@@ -396,16 +532,16 @@ function collectMarkersInfoBySeries(allSeries, filteredSeries, argAxis) {
     const seriesIndex = allSeries.indexOf(s);
     const valViewPortFilter = rangeDataCalculator.getViewPortFilter(valVisualRange || {});
 
-    overloadedSeries[seriesIndex] = {};
+    overloadedSeries[seriesIndex] = {} as OverloadInfo;
     filteredSeries.forEach((sr) => { overloadedSeries[seriesIndex][allSeries.indexOf(sr)] = 0; });
-    const seriesPoints = [];
+    const seriesPoints: MarkerPoint[] = [];
 
     const pointsInViewport = s.getPoints().filter((p) => p.getOptions().visible
       && argViewPortFilter(p.argument)
       && (valViewPortFilter(p.getMinValue(true)) || valViewPortFilter(p.getMaxValue(true))));
 
     pointsInViewport.forEach((p) => {
-      const tp = {
+      const tp: MarkerPoint = {
         seriesIndex,
         argument: p.argument,
         value: p.getMaxValue(true),
@@ -418,53 +554,60 @@ function collectMarkersInfoBySeries(allSeries, filteredSeries, argAxis) {
         mp.value = p.getMinValue(true);
         mp.x = argTranslator.to(mp.argument, 1);
         mp.y = valTranslator.to(mp.value, 1);
-        seriesPoints.push(mp as never);
+        seriesPoints.push(mp);
       }
       tp.x = argTranslator.to(tp.argument, 1);
       tp.y = valTranslator.to(tp.value, 1);
-      seriesPoints.push(tp as never);
+      seriesPoints.push(tp);
     });
 
     overloadedSeries[seriesIndex].pointsCount = seriesPoints.length;
     overloadedSeries[seriesIndex].total = 0;
     overloadedSeries[seriesIndex].continuousSeries = 0;
-    series.push({ name: s.name, index: seriesIndex, points: seriesPoints } as never);
+    series.push({ name: s.name, index: seriesIndex, points: seriesPoints });
   });
   return { series, overloadedSeries };
 }
 
-const isOverlay = (currentPoint, overlayPoint, pointRadius) => {
-  const pointHitsLeftBorder = overlayPoint.x - pointRadius <= currentPoint.x;
-  const pointHitsRightBorder = overlayPoint.x + pointRadius >= currentPoint.x;
-  const pointHitsTopBorder = overlayPoint.y - pointRadius <= currentPoint.y;
-  const pointHitsBottomBorder = overlayPoint.y + pointRadius >= currentPoint.y;
+const isOverlay = (
+  currentPoint: OverlayCoords,
+  overlayPoint: OverlayCoords,
+  pointRadius: number,
+): boolean => {
+  const pointHitsLeftBorder = Number(overlayPoint.x) - pointRadius <= Number(currentPoint.x);
+  const pointHitsRightBorder = Number(overlayPoint.x) + pointRadius >= Number(currentPoint.x);
+  const pointHitsTopBorder = Number(overlayPoint.y) - pointRadius <= Number(currentPoint.y);
+  const pointHitsBottomBorder = Number(overlayPoint.y) + pointRadius >= Number(currentPoint.y);
   const isPointOverlappedHorizontally = pointHitsLeftBorder && pointHitsRightBorder;
   const isPointOverlappedVertically = pointHitsTopBorder && pointHitsBottomBorder;
 
   return isPointOverlappedHorizontally && isPointOverlappedVertically;
 };
 
-const isPointOverlapped = (currentPoint, points, skipSamePointsComparing?) => {
+const isPointOverlapped = (
+  currentPoint: ThemeValue,
+  points: OverlayCoords[],
+  skipSamePointsComparing?: boolean,
+): boolean => {
   const radiusPoint = currentPoint.getOptions().size / 2;
 
-  for (let i = 0; i < points.length; i += 1) {
-    if (!skipSamePointsComparing) {
-      const isXCoordinateSame = points[i].x === currentPoint.x;
-      const isYCoordinateSame = points[i].y === currentPoint.y;
+  for (const point of points) {
+    const isSamePoint = !skipSamePointsComparing
+      && point.x === currentPoint.x
+      && point.y === currentPoint.y;
 
-      if (isXCoordinateSame && isYCoordinateSame) {
-        continue;
-      }
-    }
-
-    if (isOverlay(currentPoint, points[i], radiusPoint)) {
+    if (!isSamePoint && isOverlay(currentPoint, point, radiusPoint)) {
       return true;
     }
   }
   return false;
 };
 
-function fastHidingPointMarkersByArea(canvas, markersInfo, series) {
+function fastHidingPointMarkersByArea(
+  canvas: Canvas,
+  markersInfo: MarkersInfo,
+  series: ChartSeries[],
+): void {
   const area = canvas.width * canvas.height;
   const seriesPoints = markersInfo.series;
 
@@ -483,7 +626,7 @@ function fastHidingPointMarkersByArea(canvas, markersInfo, series) {
   }
 }
 
-function updateMarkersInfo(points, overloadedSeries) {
+function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSeries): void {
   let isContinuousSeries = false;
   for (let i = 0; i < points.length - 1; i += 1) {
     const curPoint = points[i];
@@ -503,10 +646,11 @@ function updateMarkersInfo(points, overloadedSeries) {
           && Math.sqrt((curPoint.x - nextX) ** 2 + (curPoint.y - nextY) ** 2);
 
           if (distance && distance < size) {
-            overloadedSeries[curPoint.seriesIndex][nextPoint.seriesIndex] += 1;
-            overloadedSeries[curPoint.seriesIndex].total += 1;
+            const overloadInfo = overloadedSeries[curPoint.seriesIndex] as OverloadInfo;
+            overloadInfo[nextPoint.seriesIndex] += 1;
+            overloadInfo.total += 1;
             if (!isContinuousSeries) {
-              overloadedSeries[curPoint.seriesIndex].continuousSeries += 1;
+              overloadInfo.continuousSeries += 1;
               isContinuousSeries = true;
             }
           }
@@ -518,16 +662,32 @@ function updateMarkersInfo(points, overloadedSeries) {
 
 // utilities used in axes rendering
 
+/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the chart narrows the axis types it inherits */
+interface Chart {
+  _createAxis(isArgumentAxes: boolean, options: ThemeValue, virtual?: boolean): XYAxis;
+  getArgumentAxis(): XYAxis;
+  getValueAxis(name?: string): XYAxis | undefined;
+}
+/* eslint-enable @typescript-eslint/method-signature-style */
+
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the chart narrows the axis types it inherits */
 class Chart extends AdvancedChart {
+  declare _argumentAxes: XYAxis[];
+
+  declare _valueAxes: XYAxis[];
+
   _containerInitialHeight!: number;
 
-  _crosshair;
+  _crosshair?: InstanceType<typeof Crosshair> | null;
 
   _zoomLength!: number;
 
-  paneAxis!: ThemeValue;
+  paneAxis!: Record<string, Record<string, boolean>>;
 
-  panesBackground!: ThemeValue[];
+  panesBackground!: SvgElementInstance[];
 
   _initCore(): void {
     this.paneAxis = {};
@@ -543,10 +703,10 @@ class Chart extends AdvancedChart {
     this._correctValueAxes(true);
   }
 
-  _createPanes(): ThemeValue {
+  _createPanes(): Pane[] {
     let panes = this.option('panes');
     let panesNameCounter = 0;
-    let defaultPane;
+    let defaultPane: string;
 
     if (!panes || (isArray(panes) && !panes.length)) {
       panes = DEFAULT_PANES;
@@ -557,7 +717,10 @@ class Chart extends AdvancedChart {
     defaultPane = this.option('defaultPane');
     panes = _extend(true, [], isArray(panes) ? panes : [panes]);
     _each(panes, (_, pane) => {
-      pane.name = !_isDefined(pane.name) ? DEFAULT_PANE_NAME + panesNameCounter++ : pane.name;
+      if (!_isDefined(pane.name)) {
+        pane.name = DEFAULT_PANE_NAME + panesNameCounter;
+        panesNameCounter += 1;
+      }
     });
 
     if (_isDefined(defaultPane)) {
@@ -570,25 +733,29 @@ class Chart extends AdvancedChart {
     }
     this.defaultPane = defaultPane;
 
-    panes = this._isRotated() ? panes.reverse() : panes;
+    const preparedPanes: Pane[] = this._isRotated() ? panes.reverse() : panes;
 
-    return panes;
+    return preparedPanes;
   }
 
-  _getAxisRenderingOptions(): ThemeValue {
+  _getAxisRenderingOptions(): { axisType: string; drawingType: string } {
     return {
       axisType: 'xyAxes', drawingType: 'linear',
     };
   }
 
-  _prepareAxisOptions(typeSelector: string, userOptions: ThemeValue, rotated: boolean): ThemeValue {
+  _prepareAxisOptions(
+    typeSelector: string,
+    userOptions: ThemeValue,
+    rotated: boolean,
+  ): { isHorizontal: boolean; containerColor: ThemeValue } {
     return {
       isHorizontal: (typeSelector === 'argumentAxis') !== rotated,
       containerColor: this._themeManager.getOptions('containerBackgroundColor'),
     };
   }
 
-  _checkPaneName(seriesTheme: ThemeValue): ThemeValue {
+  _checkPaneName(seriesTheme: ThemeValue): boolean {
     const paneList = _map(this.panes, (pane) => pane.name);
     seriesTheme.pane = seriesTheme.pane || this.defaultPane;
     return paneList.includes(seriesTheme.pane);
@@ -602,35 +769,38 @@ class Chart extends AdvancedChart {
 
     this._valueAxes.forEach((v) => {
       if (argumentAxis !== v.getOrthogonalAxis()) {
-        v.getOrthogonalAxis = () => argumentAxis;
-        v.customPositionIsBoundaryOrthogonalAxis = () => argumentAxis.customPositionIsBoundary();
+        v.getOrthogonalAxis = (): XYAxis => argumentAxis;
+        v.customPositionIsBoundaryOrthogonalAxis = (): boolean => argumentAxis
+          .customPositionIsBoundary();
       }
     });
 
     if (_isDefined(valueAxis) && valueAxis !== argumentAxis.getOrthogonalAxis()) {
-      argumentAxis.getOrthogonalAxis = () => valueAxis;
-      argumentAxis.customPositionIsBoundaryOrthogonalAxis = () => this._valueAxes
+      argumentAxis.getOrthogonalAxis = (): XYAxis => valueAxis;
+      argumentAxis.customPositionIsBoundaryOrthogonalAxis = (): boolean => this._valueAxes
         .some((v) => v.customPositionIsBoundary());
     } else if (_isDefined(argumentAxis.getOrthogonalAxis()) && !_isDefined(valueAxis)) {
-      argumentAxis.getOrthogonalAxis = noop;
+      argumentAxis.getOrthogonalAxis = (): undefined => undefined;
     }
   }
 
-  _getAllAxes(): ThemeValue {
+  _getAllAxes(): XYAxis[] {
     return this._argumentAxes.concat(this._valueAxes);
   }
 
-  _resetAxesAnimation(isFirstDrawing: boolean, isHorizontal: boolean): void {
-    let axes;
+  _resetAxesAnimation(isFirstDrawing?: boolean, isHorizontal?: boolean): void {
+    let axes: XYAxis[];
     if (_isDefined(isHorizontal)) {
-      axes = Number(isHorizontal) ^ Number(this._isRotated()) ? this._argumentAxes : this._valueAxes;
+      axes = Number(isHorizontal) ^ Number(this._isRotated())
+        ? this._argumentAxes
+        : this._valueAxes;
     } else {
       axes = this._getAllAxes();
     }
     axes.forEach((a) => { a.resetApplyingAnimation(isFirstDrawing); });
   }
 
-  _axesBoundaryPositioning(): ThemeValue {
+  _axesBoundaryPositioning(): boolean {
     const allAxes = this._getAllAxes();
     let boundaryStateChanged = false;
 
@@ -647,7 +817,7 @@ class Chart extends AdvancedChart {
     return boundaryStateChanged;
   }
 
-  _getCrosshairMargins(): ThemeValue {
+  _getCrosshairMargins(): Coords {
     const crosshairOptions = this._getCrosshairOptions() || {};
     const crosshairEnabled = crosshairOptions.enabled;
     const margins = getMargins();
@@ -666,19 +836,25 @@ class Chart extends AdvancedChart {
     );
 
     return {
-      x: crosshairEnabled && crosshairOptions.horizontalLine.visible && horizontalLabel.visible ? margins.x : 0,
-      y: crosshairEnabled && crosshairOptions.verticalLine.visible && verticalLabel.visible ? margins.y : 0,
+      x:
+        crosshairEnabled && crosshairOptions.horizontalLine.visible && horizontalLabel.visible
+          ? margins.x
+          : 0,
+      y:
+        crosshairEnabled && crosshairOptions.verticalLine.visible && verticalLabel.visible
+          ? margins.y
+          : 0,
     };
   }
 
-  _getValueAxis(paneName: string, axisName?: string): ThemeValue {
+  _getValueAxis(paneName: string, axisName?: string): XYAxis {
     const valueAxes = this._valueAxes;
     const valueAxisOptions = this.option('valueAxis') || {};
     const valueAxesOptions = isArray(valueAxisOptions) ? valueAxisOptions : [valueAxisOptions];
     const rotated = this._isRotated();
     const crosshairMargins = this._getCrosshairMargins();
-    let axisOptions;
-    let axis;
+    let axisOptions: ThemeValue;
+    let axis: XYAxis | undefined;
 
     axisName = axisName || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
 
@@ -710,11 +886,11 @@ class Chart extends AdvancedChart {
   _correctValueAxes(needHideGrids: boolean): void {
     const synchronizeMultiAxes = this._themeManager.getOptions('synchronizeMultiAxes');
     const valueAxes = this._valueAxes;
-    const paneWithAxis = {};
+    const paneWithAxis: Record<string, boolean> = {};
 
     this.series.forEach((series) => {
       const axis = series.getValueAxis();
-      paneWithAxis[axis.pane] = true;
+      paneWithAxis[String(axis.pane)] = true;
     });
 
     this.panes.forEach((pane) => {
@@ -734,7 +910,6 @@ class Chart extends AdvancedChart {
       const paneExists = doesPaneExist(this.panes, axis.pane);
       if (!paneExists) {
         axis.dispose();
-        axis = null;
       }
       return paneExists;
     }).sort(compareAxes);
@@ -744,7 +919,9 @@ class Chart extends AdvancedChart {
     this._valueAxes.forEach((axis) => {
       const { optionPath } = axis.getOptions();
       if (optionPath) {
-        const axesWithSamePath = this._valueAxes.filter((a) => a.getOptions().optionPath === optionPath);
+        const axesWithSamePath = this._valueAxes.filter(
+          (a) => a.getOptions().optionPath === optionPath,
+        );
         if (axesWithSamePath.length > 1) {
           if (axesWithSamePath.some((a) => a === defaultAxis)) {
             axesWithSamePath.forEach((a) => {
@@ -764,19 +941,19 @@ class Chart extends AdvancedChart {
     });
   }
 
-  _getSeriesForPane(paneName: string): ThemeValue {
-    const paneSeries = [];
+  _getSeriesForPane(paneName: string): ChartSeries[] {
+    const paneSeries: ChartSeries[] = [];
     _each(this.series, (_, oneSeries) => {
       if (oneSeries.pane === paneName) {
-        paneSeries.push(oneSeries as never);
+        paneSeries.push(oneSeries);
       }
     });
     return paneSeries;
   }
 
-  _createPanesBorderOptions(): ThemeValue {
+  _createPanesBorderOptions(): PanesBorderOptions {
     const commonBorderOptions = this._themeManager.getOptions('commonPaneSettings').border;
-    const panesBorderOptions = {};
+    const panesBorderOptions: PanesBorderOptions = {};
     this.panes.forEach((pane) => {
       panesBorderOptions[pane.name] = _extend(true, {}, commonBorderOptions, pane.border);
     });
@@ -800,11 +977,11 @@ class Chart extends AdvancedChart {
     }
   }
 
-  _executeAppendAfterSeries(append: ThemeValue): void {
+  _executeAppendAfterSeries(append: () => void): void {
     append();
   }
 
-  _prepareToRender(): ThemeValue {
+  _prepareToRender(): PanesBorderOptions {
     const panesBorderOptions = this._createPanesBorderOptions();
 
     this._createPanesBackground();
@@ -838,14 +1015,17 @@ class Chart extends AdvancedChart {
       axis.updateCanvas(this._canvas, true);
     });
     series.forEach((series) => {
-      if (series.useAggregation() && (isCanvasChanged || zoomChanged || !series._useAllAggregatedPoints)) {
+      if (
+        series.useAggregation()
+        && (isCanvasChanged || zoomChanged || !series._useAllAggregatedPoints)
+      ) {
         series.createPoints();
       }
     });
     this._processSeriesFamilies();
   }
 
-  _isZooming(): ThemeValue {
+  _isZooming(): boolean {
     const argumentAxis = this.getArgumentAxis();
 
     if (!argumentAxis?.getTranslator()) {
@@ -858,15 +1038,17 @@ class Chart extends AdvancedChart {
     let max = zoomRange ? zoomRange.max : 0;
 
     if (businessRange.axisType === 'logarithmic') {
-      min = getLog(min, businessRange.base);
-      max = getLog(max, businessRange.base);
+      min = getLog(min, Number(businessRange.base));
+      max = getLog(max, Number(businessRange.base));
     }
     const viewportDistance = businessRange.axisType === DISCRETE
-      ? getCategoriesInfo(businessRange.categories, min, max).categories.length
+      ? getCategoriesInfo(businessRange.categories as ThemeValue[], min, max).categories.length
       : Math.abs(max - min);
     let precision = getPrecision(viewportDistance);
     precision = precision > 1 ? 10 ** (precision - 2) : 1;
-    const zoomChanged = Math.round((this._zoomLength - viewportDistance) * precision) / precision !== 0;
+    const zoomChanged = Math.round((this._zoomLength - viewportDistance) * precision)
+        / precision
+      !== 0;
     this._zoomLength = viewportDistance;
 
     return zoomChanged;
@@ -896,26 +1078,27 @@ class Chart extends AdvancedChart {
     super._handleSeriesDataUpdated();
   }
 
-  _isLegendInside(): ThemeValue {
+  _isLegendInside(): boolean {
     return this._legend && this._legend.getPosition() === 'inside';
   }
 
-  _isRotated(): ThemeValue {
-    return this._themeManager.getOptions('rotated');
+  _isRotated(): boolean {
+    const rotated: boolean = this._themeManager.getOptions('rotated');
+    return rotated;
   }
 
-  _getLayoutTargets(): ThemeValue {
+  _getLayoutTargets(): Pane[] {
     return this.panes;
   }
 
-  _applyClipRects(panesBorderOptions: ThemeValue): void {
+  _applyClipRects(panesBorderOptions: PanesBorderOptions): void {
     this._drawPanesBorders(panesBorderOptions);
     this._createClipRectsForPanes();
     this._applyClipRectsForAxes();
     this._fillPanesBackground();
   }
 
-  _updateLegendPosition(drawOptions: ThemeValue, legendHasInsidePosition: ThemeValue): void {
+  _updateLegendPosition(drawOptions: ChartDrawOptions, legendHasInsidePosition: boolean): void {
     if (drawOptions.drawLegend && this._legend && legendHasInsidePosition) {
       const { panes } = this;
       const newCanvas = _extend({}, panes[0].canvas);
@@ -930,18 +1113,22 @@ class Chart extends AdvancedChart {
     }
   }
 
-  _allowLegendInsidePosition(): ThemeValue {
+  _allowLegendInsidePosition(): boolean {
     return true;
   }
 
-  _applyExtraSettings(series: ThemeValue): void {
+  _applyExtraSettings(series: ChartSeries): void {
     const paneIndex = this._getPaneIndex(series.pane);
     const panesClipRects = this._panesClipRects;
     const wideClipRect = panesClipRects.wide[paneIndex];
-    series.setClippingParams(panesClipRects.base[paneIndex].id, wideClipRect?.id, this._getPaneBorderVisibility(paneIndex));
+    series.setClippingParams(
+      (panesClipRects.base[paneIndex] as SvgElementInstance).id,
+      wideClipRect?.id,
+      this._getPaneBorderVisibility(paneIndex),
+    );
   }
 
-  _updatePanesCanvases(drawOptions: ThemeValue): void {
+  _updatePanesCanvases(drawOptions: ChartDrawOptions): void {
     if (!drawOptions.recreateCanvas) {
       return;
     }
@@ -959,11 +1146,11 @@ class Chart extends AdvancedChart {
     });
   }
 
-  _getArgFilter(): ThemeValue {
+  _getArgFilter(): (value?: ThemeValue) => boolean {
     return rangeDataCalculator.getViewPortFilter(this.getArgumentAxis().visualRange() || {});
   }
 
-  _hidePointsForSingleSeriesIfNeeded(series: ThemeValue): void {
+  _hidePointsForSingleSeriesIfNeeded(series: ChartSeries): void {
     const seriesPoints = series.getPoints();
     let overlappedPointsCount = 0;
 
@@ -979,33 +1166,35 @@ class Chart extends AdvancedChart {
     }
   }
 
-  _applyAutoHidePointMarkers(filteredSeries: ThemeValue): void {
-    let overlappingPoints = [];
+  _applyAutoHidePointMarkers(filteredSeries: ChartSeries[]): void {
+    let overlappingPoints: PointInstance[] = [];
 
-    const overlappedPointsCalculator = (pointsCount, currentPoint) => pointsCount + isPointOverlapped(currentPoint, overlappingPoints, true);
+    const overlappedPointsCalculator = (
+      pointsCount: number,
+      currentPoint: PointInstance,
+    ): number => pointsCount
+      + Number(isPointOverlapped(currentPoint, overlappingPoints, true));
 
     for (let i = filteredSeries.length - 1; i >= 0; i -= 1) {
       const currentSeries = filteredSeries[i];
 
-      if (!currentSeries.autoHidePointMarkersEnabled()) {
-        continue;
-      }
+      if (currentSeries.autoHidePointMarkersEnabled()) {
+        currentSeries.autoHidePointMarkers = false;
+        this._hidePointsForSingleSeriesIfNeeded(currentSeries);
 
-      currentSeries.autoHidePointMarkers = false;
-      this._hidePointsForSingleSeriesIfNeeded(currentSeries);
+        if (!currentSeries.autoHidePointMarkers) {
+          const seriesPoints = currentSeries.getPoints();
+          const overlappingPointsCount = seriesPoints
+            .reduce(
+              overlappedPointsCalculator,
+              0,
+            );
 
-      if (!currentSeries.autoHidePointMarkers) {
-        const seriesPoints = currentSeries.getPoints();
-        const overlappingPointsCount = seriesPoints
-          .reduce(
-            overlappedPointsCalculator,
-            0,
-          );
-
-        if (overlappingPointsCount < seriesPoints.length) {
-          overlappingPoints = overlappingPoints.concat(seriesPoints);
-        } else {
-          currentSeries.autoHidePointMarkers = true;
+          if (overlappingPointsCount < seriesPoints.length) {
+            overlappingPoints = overlappingPoints.concat(seriesPoints);
+          } else {
+            currentSeries.autoHidePointMarkers = true;
+          }
         }
       }
     }
@@ -1031,11 +1220,12 @@ class Chart extends AdvancedChart {
         const argVisualRange = argAxis.visualRange();
         const argAxisIsDiscrete = argAxis.getOptions().type === DISCRETE;
         const sortingCallback = argAxisIsDiscrete
-          ? (p1, p2) => argVisualRange.categories.indexOf(p1.argument) - argVisualRange.categories.indexOf(p2.argument)
-          : (p1, p2) => p1.argument - p2.argument;
-        let points = [];
+          ? (p1: MarkerPoint, p2: MarkerPoint): number => argVisualRange.categories
+            .indexOf(p1.argument) - argVisualRange.categories.indexOf(p2.argument)
+          : (p1: MarkerPoint, p2: MarkerPoint): number => p1.argument - p2.argument;
+        let points: MarkerPoint[] = [];
 
-        markersInfo.series.forEach((s) => { points = points.concat((s as any).points); });
+        markersInfo.series.forEach((s) => { points = points.concat(s.points); });
         points.sort(sortingCallback);
         updateMarkersInfo(points, markersInfo.overloadedSeries);
         this._applyAutoHidePointMarkers(series);
@@ -1043,51 +1233,67 @@ class Chart extends AdvancedChart {
     });
   }
 
-  _renderAxes(drawOptions: ThemeValue, panesBorderOptions: ThemeValue): ThemeValue {
-    function calculateTitlesWidth(axes): number {
+  _renderAxes(
+    drawOptions: PreparedDrawOptions,
+    panesBorderOptions?: PanesBorderOptions,
+  ): PanesCanvases | false {
+    function calculateTitlesWidth(axes: XYAxis[]): number[] {
       return axes.map((axis) => {
         if (!axis.getTitle) return 0;
 
         const title = axis.getTitle();
-        return title ? title.bBox.width : 0;
+        const width: number = title ? title.bBox.width : 0;
+        return width;
       });
     }
     const rotated = this._isRotated();
     const synchronizeMultiAxes = this._themeManager.getOptions('synchronizeMultiAxes');
-    const scrollBar = this._scrollBar ? [this._scrollBar] : [];
+    const scrollBar: AxisLikeElement[] = this._scrollBar ? [this._scrollBar] : [];
+    const argumentAxes: AxisLikeElement[] = this._argumentAxes;
     const extendedArgAxes = this._isArgumentAxisBeforeScrollBar()
-      ? this._argumentAxes.concat(scrollBar)
+      ? argumentAxes.concat(scrollBar)
       : scrollBar.concat(this._argumentAxes);
     const verticalAxes = rotated ? this._argumentAxes : this._valueAxes;
-    const verticalElements = rotated ? extendedArgAxes : this._valueAxes;
+    const verticalElements: AxisLikeElement[] = rotated ? extendedArgAxes : this._valueAxes;
     const horizontalAxes = rotated ? this._valueAxes : this._argumentAxes;
-    const horizontalElements = rotated ? this._valueAxes : extendedArgAxes;
+    const horizontalElements: AxisLikeElement[] = rotated ? this._valueAxes : extendedArgAxes;
     const allAxes = verticalAxes.concat(horizontalAxes);
-    const allElements = allAxes.concat(scrollBar);
+    const allAxesElements: AxisLikeElement[] = allAxes;
+    const allElements = allAxesElements.concat(scrollBar);
     const verticalAxesFirstDrawing = verticalAxes.some((v) => v.isFirstDrawing());
 
     this._normalizePanesHeight();
     this._updatePanesCanvases(drawOptions);
 
-    let panesCanvases = this.panes.reduce((canvases, pane) => {
+    let panesCanvases = this.panes.reduce<PanesCanvases>((canvases, pane) => {
       canvases[pane.name] = _extend({}, pane.canvas);
       return canvases;
     }, {});
-    const paneSizes = this.panes.reduce((sizes, pane) => {
+    const paneSizes = this.panes.reduce<Record<string, PaneSize>>((sizes, pane) => {
       sizes[pane.name] = {
         height: pane.height,
         unit: pane.unit,
       };
       return sizes;
     }, {});
-    const cleanPanesCanvases = _extend(true, {}, panesCanvases);
+    const cleanPanesCanvases: PanesCanvases = _extend(true, {}, panesCanvases);
 
     this._initCustomPositioningAxes();
     const needCustomAdjustAxes = this._axesBoundaryPositioning();
 
     if (!drawOptions.adjustAxes && !needCustomAdjustAxes) {
-      drawAxesWithTicks(verticalAxes, !rotated && synchronizeMultiAxes, panesCanvases, panesBorderOptions);
-      drawAxesWithTicks(horizontalAxes, rotated && synchronizeMultiAxes, panesCanvases, panesBorderOptions);
+      drawAxesWithTicks(
+        verticalAxes,
+        !rotated && synchronizeMultiAxes,
+        panesCanvases,
+        panesBorderOptions,
+      );
+      drawAxesWithTicks(
+        horizontalAxes,
+        rotated && synchronizeMultiAxes,
+        panesCanvases,
+        panesBorderOptions,
+      );
       performActionOnAxes(allAxes, 'prepareAnimation');
       this._renderScaleBreaks();
       horizontalAxes.forEach((a) => a.resolveOverlappingForCustomPositioning(verticalAxes));
@@ -1104,10 +1310,10 @@ class Chart extends AdvancedChart {
       this._scrollBar.setPane(this.panes);
     }
 
-    let vAxesMargins = { panes: {}, left: 0, right: 0 };
+    let vAxesMargins: AxesMargins = { panes: {}, left: 0, right: 0 };
     let hAxesMargins = getHorizontalAxesMargins(
       horizontalElements,
-      (axis) => axis.estimateMargins(panesCanvases[axis.pane]),
+      (axis) => axis.estimateMargins(panesCanvases[String(axis.pane)]),
     );
     panesCanvases = shrinkCanvases(rotated, panesCanvases, paneSizes, vAxesMargins, hAxesMargins);
 
@@ -1156,20 +1362,32 @@ class Chart extends AdvancedChart {
         const newTitleWidth = title ? title.bBox.width : 0;
         const offset = newTitleWidth - oldTitlesWidth[i];
         if (axis.getOptions().position === 'right') {
-          vAxesMargins.right += offset;
+          vAxesMargins.right = Number(vAxesMargins.right) + offset;
         } else {
-          vAxesMargins.left += offset;
-          this.panes.forEach(({ name }) => { vAxesMargins.panes[name].left += offset; });
+          vAxesMargins.left = Number(vAxesMargins.left) + offset;
+          this.panes.forEach(({ name }) => {
+            vAxesMargins.panes[name].left = Number(vAxesMargins.panes[name].left) + offset;
+          });
         }
 
-        panesCanvases = shrinkCanvases(rotated, panesCanvases, paneSizes, vAxesMargins, hAxesMargins);
+        panesCanvases = shrinkCanvases(
+          rotated,
+          panesCanvases,
+          paneSizes,
+          vAxesMargins,
+          hAxesMargins,
+        );
 
         performActionOnAxes(allElements, 'updateSize', panesCanvases, false, false);
         oldTitlesWidth = calculateTitlesWidth(verticalAxes);
       }
     });
 
-    if (verticalAxes.some((v) => v.customPositionIsAvailable() && v.getCustomPosition() !== v._axisPosition)) {
+    if (
+      verticalAxes.some(
+        (v) => v.customPositionIsAvailable() && v.getCustomPosition() !== v._axisPosition,
+      )
+    ) {
       axesIsAnimated && this._resetAxesAnimation(verticalAxesFirstDrawing, false);
       performActionOnAxes(verticalAxes, 'updateSize', panesCanvases, axesIsAnimated);
     }
@@ -1201,14 +1419,14 @@ class Chart extends AdvancedChart {
     };
   }
 
-  _estimateTickIntervals(axes: ThemeValue, canvases: ThemeValue): ThemeValue {
-    return axes.some((axis) => axis.estimateTickInterval(canvases[axis.pane]));
+  _estimateTickIntervals(axes: XYAxis[], canvases: PanesCanvases): boolean {
+    return axes.some((axis) => axis.estimateTickInterval(canvases[String(axis.pane)]));
   }
 
-  checkForMoreSpaceForPanesCanvas(): ThemeValue {
+  checkForMoreSpaceForPanesCanvas(): Size | false {
     const rotated = this._isRotated();
     const panesAreCustomSized = this.panes.filter((p) => p.unit).length === this.panes.length;
-    let needSpace = false as any;
+    let needSpace: Size | false = false;
 
     if (panesAreCustomSized) {
       let needHorizontalSpace = 0;
@@ -1251,7 +1469,7 @@ class Chart extends AdvancedChart {
     return needSpace;
   }
 
-  _forceResize(width: ThemeValue, height: ThemeValue): void {
+  _forceResize(width: number, height: number): void {
     this._renderer.resize(width, height);
     this._updateSize(true);
     this._setContentSize();
@@ -1259,18 +1477,19 @@ class Chart extends AdvancedChart {
     this._updateCanvasClipRect(this._canvas);
   }
 
-  _shrinkAxes(sizeShortage: ThemeValue, panesCanvases: ThemeValue): void {
+  _shrinkAxes(sizeShortage?: Size, panesCanvases?: PanesCanvases): void {
     if (!sizeShortage || !panesCanvases) {
       return;
     }
     this._renderer.stopAllAnimations(true);
     const rotated = this._isRotated();
-    const scrollBar = this._scrollBar ? [this._scrollBar] : [];
+    const scrollBar: AxisLikeElement[] = this._scrollBar ? [this._scrollBar] : [];
+    const argumentAxes: AxisLikeElement[] = this._argumentAxes;
     const extendedArgAxes = this._isArgumentAxisBeforeScrollBar()
-      ? this._argumentAxes.concat(scrollBar)
+      ? argumentAxes.concat(scrollBar)
       : scrollBar.concat(this._argumentAxes);
-    const verticalAxes = rotated ? extendedArgAxes : this._valueAxes;
-    const horizontalAxes = rotated ? this._valueAxes : extendedArgAxes;
+    const verticalAxes: AxisLikeElement[] = rotated ? extendedArgAxes : this._valueAxes;
+    const horizontalAxes: AxisLikeElement[] = rotated ? this._valueAxes : extendedArgAxes;
     const allAxes = verticalAxes.concat(horizontalAxes);
 
     if (sizeShortage.width || sizeShortage.height) {
@@ -1279,7 +1498,7 @@ class Chart extends AdvancedChart {
 
       performActionOnAxes(allAxes, 'updateSize', panesCanvases);
 
-      const paneSizes = this.panes.reduce((sizes, pane) => {
+      const paneSizes = this.panes.reduce<Record<string, PaneSize>>((sizes, pane) => {
         sizes[pane.name] = {
           height: pane.height,
           unit: pane.unit,
@@ -1287,22 +1506,22 @@ class Chart extends AdvancedChart {
         return sizes;
       }, {});
 
-      panesCanvases = shrinkCanvases(
+      const shrunkCanvases = shrinkCanvases(
         rotated,
         panesCanvases,
         paneSizes,
         getVerticalAxesMargins(verticalAxes),
         getHorizontalAxesMargins(horizontalAxes, getAxisMargins),
       );
-      performActionOnAxes(allAxes, 'updateSize', panesCanvases);
+      performActionOnAxes(allAxes, 'updateSize', shrunkCanvases);
       horizontalAxes.forEach(shiftAxis('top', 'bottom'));
       verticalAxes.forEach(shiftAxis('left', 'right'));
 
-      this.panes.forEach((pane) => _extend(pane.canvas, panesCanvases[pane.name]));
+      this.panes.forEach((pane) => { _extend(pane.canvas, shrunkCanvases[pane.name]); });
     }
   }
 
-  _isArgumentAxisBeforeScrollBar(): ThemeValue {
+  _isArgumentAxisBeforeScrollBar(): boolean {
     const argumentAxis = this.getArgumentAxis();
 
     if (this._scrollBar) {
@@ -1318,15 +1537,15 @@ class Chart extends AdvancedChart {
     return false;
   }
 
-  _getPanesParameters(): ThemeValue {
+  _getPanesParameters(): CrosshairPane[] {
     const { panes } = this;
-    const params = [];
+    const params: CrosshairPane[] = [];
     for (let i = 0; i < panes.length; i += 1) {
       if (this._getPaneBorderVisibility(i)) {
         params.push({
           coords: panes[i].borderCoords,
-          clipRect: this._panesClipRects.fixed[i],
-        } as never);
+          clipRect: this._panesClipRects.fixed[i] as SvgElementInstance,
+        });
       }
     }
     return params;
@@ -1360,8 +1579,8 @@ class Chart extends AdvancedChart {
     let commonCanvas;
     const { panes } = this;
 
-    for (let i = 0; i < panes.length; i += 1) {
-      const { canvas } = panes[i];
+    for (const pane of panes) {
+      const { canvas } = pane;
       if (!commonCanvas) { // TODO
         commonCanvas = _extend({}, canvas);
       } else {
@@ -1378,17 +1597,17 @@ class Chart extends AdvancedChart {
     const rects = [];
     this._panesBackgroundGroup.clear();
 
-    for (let i = 0; i < this.panes.length; i += 1) {
-      const backgroundColor = this.panes[i].backgroundColor || defaultBackgroundColor;
+    for (const pane of this.panes) {
+      const backgroundColor = pane.backgroundColor || defaultBackgroundColor;
       if (!backgroundColor || backgroundColor === 'none') {
         rects.push(null as never);
-        continue;
+      } else {
+        const rect = renderer.rect(0, 0, 0, 0).attr({
+          fill: extractColor(backgroundColor),
+          'stroke-width': 0,
+        }).append(this._panesBackgroundGroup);
+        rects.push(rect as never);
       }
-      const rect = renderer.rect(0, 0, 0, 0).attr({
-        fill: extractColor(backgroundColor),
-        'stroke-width': 0,
-      }).append(this._panesBackgroundGroup);
-      rects.push(rect as never);
     }
     this.panesBackground = rects;
   }
@@ -1438,14 +1657,30 @@ class Chart extends AdvancedChart {
       }
       const bc = pane.borderCoords;
 
-      const segmentRectParams = prepareSegmentRectPoints(bc.left, bc.top, bc.width, bc.height, borderOptions);
-      this._renderer.path(segmentRectParams.points, segmentRectParams.pathType).attr(attr).append(this._panesBorderGroup);
+      const segmentRectParams = prepareSegmentRectPoints(
+        bc.left,
+        bc.top,
+        bc.width,
+        bc.height,
+        borderOptions,
+      );
+      this._renderer
+        .path(segmentRectParams.points, segmentRectParams.pathType)
+        .attr(attr)
+        .append(this._panesBorderGroup);
     });
 
     this._panesBorderGroup.linkAppend();
   }
 
-  _createClipRect(clipArray: ThemeValue, index: number, left: ThemeValue, top: ThemeValue, width: ThemeValue, height: ThemeValue): void {
+  _createClipRect(
+    clipArray: ThemeValue,
+    index: number,
+    left: ThemeValue,
+    top: ThemeValue,
+    width: ThemeValue,
+    height: ThemeValue,
+  ): void {
     let clipRect = clipArray[index];
 
     if (!clipRect) {
@@ -1474,7 +1709,10 @@ class Chart extends AdvancedChart {
       this._createClipRect(panesClipRects.base, i, left, top, width, height);
 
       _each(this.series, (_, series) => {
-        if (series.pane === pane.name && (series.isFinancialSeries() || series.areErrorBarsVisible())) {
+        if (
+          series.pane === pane.name
+          && (series.isFinancialSeries() || series.areErrorBarsVisible())
+        ) {
           needWideClipRect = true;
         }
       });
@@ -1498,9 +1736,9 @@ class Chart extends AdvancedChart {
     const axes = this._getAllAxes();
     const chartCanvasClipRectID = this._getCanvasClipRectID();
 
-    for (let i = 0; i < axes.length; i += 1) {
-      const elementsClipRectID = this._getElementsClipRectID(axes[i].pane);
-      axes[i].applyClipRects(elementsClipRectID, chartCanvasClipRectID);
+    for (const axis of axes) {
+      const elementsClipRectID = this._getElementsClipRectID(axis.pane);
+      axis.applyClipRects(elementsClipRectID, chartCanvasClipRectID);
     }
   }
 
@@ -1529,10 +1767,10 @@ class Chart extends AdvancedChart {
   _resolveLabelOverlappingStack(): void {
     const isRotated = this._isRotated();
     const shiftDirection = isRotated
-      ? (box, length) => ({ x: box.x - length, y: box.y })
-      : (box, length) => ({ x: box.x, y: box.y - length });
+      ? (box: BBox, length: number): Coords => ({ x: box.x - length, y: box.y })
+      : (box: BBox, length: number): Coords => ({ x: box.x, y: box.y - length });
 
-    const processor = (a, b) => {
+    const processor = (a, b): number => {
       const coordPosition = isRotated ? 1 : 0;
       const figureCenter1 = a.labels[0].getFigureCenter()[coordPosition];
       const figureCenter12 = b.labels[0].getFigureCenter()[coordPosition];
@@ -1595,7 +1833,7 @@ class Chart extends AdvancedChart {
   // API
 
   zoomArgument(min: ThemeValue, max: ThemeValue): void {
-    if (!this._initialized || !_isDefined(min) && !_isDefined(max)) {
+    if (!this._initialized || (!_isDefined(min) && !_isDefined(max))) {
       return;
     }
 
@@ -1615,15 +1853,17 @@ class Chart extends AdvancedChart {
 
   // T218011 for dashboards
 
-  getVisibleArgumentBounds(): ThemeValue {
+  getVisibleArgumentBounds(): { minVisible: ThemeValue; maxVisible: ThemeValue } {
     const translator = this._argumentAxes[0].getTranslator();
     const range = translator.getBusinessRange();
     const isDiscrete = range.axisType === DISCRETE;
-    const { categories } = range;
+    const categories = range.categories as ThemeValue[];
 
     return {
       minVisible: isDiscrete ? range.minVisible || categories[0] : range.minVisible,
-      maxVisible: isDiscrete ? range.maxVisible || categories[categories.length - 1] : range.maxVisible,
+      maxVisible: isDiscrete
+        ? range.maxVisible || categories[categories.length - 1]
+        : range.maxVisible,
     };
   }
 
@@ -1636,7 +1876,9 @@ class Chart extends AdvancedChart {
       if (axis !== this.getArgumentAxis()) {
         return true;
       }
-      this._argumentAxes.filter((a) => a !== axis).forEach((a) => a.visualRange(range, { start: true, end: true }));
+      this._argumentAxes
+        .filter((a) => a !== axis)
+        .forEach((a) => a.visualRange(range, { start: true, end: true }));
     }
     return false;
   }

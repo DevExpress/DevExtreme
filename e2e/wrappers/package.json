@@ -1,6 +1,6 @@
 {
   "name": "wrappers-testing",
-  "version": "26.1.6",
+  "version": "26.1.7",
   "description": "DevExtreme wrappers for e2e tests in components & frameworks",
   "scripts": {
     "dev:react19": "vite builders/react19",
@@ -43,7 +43,7 @@
     "minimist": "1.2.8",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router": "^8.3.0",
+    "react-router": "^8.5.3",
     "rrule": "2.6.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

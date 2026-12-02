@@ -40,8 +40,10 @@ import type { ActionConfig } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys, WidgetProperties } from '@ts/core/widget/widget';
 import Widget from '@ts/core/widget/widget';
-import DataHelperMixin from '@ts/data/m_data_helper';
+import DataHelperMixin from '@ts/data/data_helper';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import eventsEngine from '@ts/events/core/events_engine';
+import type DataController from '@ts/ui/collection/data_controller';
 import type CollectionItem from '@ts/ui/collection/item';
 import type { ClickableCollectionWidgetItem, ItemClickEvent } from '@ts/ui/collection/item';
 import CollectionWidgetItem from '@ts/ui/collection/item';
@@ -147,10 +149,16 @@ export interface CollectionWidgetBaseProperties<
   displayExpr?: string | ((item: TItem) => string);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+interface CollectionWidget<TProperties> extends DataHelperMixinMembers {
+  _dataController: DataController;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class CollectionWidget<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TProperties extends CollectionWidgetBaseProperties<any, TItem, TKey>,
-  TItem extends ItemLike = CollectionWidgetItemProperties,
+  TItem = CollectionWidgetItemProperties,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TKey extends CollectionItemKey = any,
 > extends Widget<TProperties> {
@@ -285,12 +293,10 @@ class CollectionWidget<
 
   _init(): void {
     this._compileDisplayGetter();
-    // @ts-expect-error ts-error
     this._initDataController();
     super._init();
 
     this._cleanRenderedItems();
-    // @ts-expect-error ts-error
     this._refreshDataSource();
   }
 
@@ -562,8 +568,8 @@ class CollectionWidget<
     const $target = $(target);
 
     if ($target.length) {
-      this._refreshActiveDescendant();
       this._refreshItemId($target, needCleanItemId);
+      this._refreshActiveDescendant();
 
       const { focusStateEnabled } = this.option();
 
@@ -593,6 +599,7 @@ class CollectionWidget<
       const shouldSetExistingId = this._shouldSkipRefreshId(focusedElement);
       const id = shouldSetExistingId ? $(focusedElement).attr('id') : this.getFocusedItemId();
 
+      this.setAria('activedescendant', '', $target);
       this.setAria('activedescendant', id, $target);
 
       return;
@@ -745,7 +752,6 @@ class CollectionWidget<
         this._invalidate();
         break;
       case 'dataSource':
-        // @ts-expect-error ts-error
         this._refreshDataSource();
         this._renderEmptyMessage();
         break;
@@ -801,8 +807,6 @@ class CollectionWidget<
 
   _loadNextPage(): DeferredObj<unknown> {
     this._expectNextPageLoading();
-    // @ts-expect-error ts-error
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return this._dataController.loadNextPage();
   }
 
@@ -826,7 +830,6 @@ class CollectionWidget<
     const { items } = this.option();
     if (this._initialized && items && this._shouldAppendItems()) {
       this._renderedItemsCount = items.length;
-      // @ts-expect-error ts-error
       if (!this._isLastPage() || this._startIndexForAppendedItems !== -1) {
         // @ts-expect-error ts-error
         this.option().items = items.concat(newItems.slice(this._startIndexForAppendedItems));
@@ -960,11 +963,8 @@ class CollectionWidget<
     const itemSelector = this._itemSelector();
     const pointerDownEvent = pointerEvents.down;
     const pointerUpEvent = pointerEvents.up;
-    // @ts-expect-error ts-error
     const clickEventNamespace = addNamespace(clickEventName, this.NAME);
-    // @ts-expect-error ts-error
     const pointerDownEventNamespace = addNamespace(pointerDownEvent, this.NAME);
-    // @ts-expect-error ts-error
     const pointerUpEventNamespace = addNamespace(pointerUpEvent, this.NAME);
 
     const pointerDownAction = new Action((args) => {
@@ -1095,7 +1095,6 @@ class CollectionWidget<
   _attachHoldEvent(): void {
     const $itemContainer = this._itemContainer();
     const itemSelector = this._itemSelector();
-    // @ts-expect-error ts-error
     const eventName = addNamespace(holdEvent.name, this.NAME);
 
     eventsEngine.off($itemContainer, eventName, itemSelector);
@@ -1129,7 +1128,6 @@ class CollectionWidget<
   _attachContextMenuEvent(): void {
     const $itemContainer = this._itemContainer();
     const itemSelector = this._itemSelector();
-    // @ts-expect-error ts-error
     const eventName = addNamespace(contextMenuEventName, this.NAME);
 
     eventsEngine.off($itemContainer, eventName, itemSelector);
@@ -1438,7 +1436,6 @@ class CollectionWidget<
     const { items: userItems = [], noDataText } = this.option();
 
     const items = rootNodes ?? userItems;
-    // @ts-expect-error ts-error
     const hideNoData = !noDataText || items?.length || this._dataController.isLoading();
 
     if (hideNoData && this._$noData) {
@@ -1569,7 +1566,6 @@ class CollectionWidget<
 // @ts-expect-error ts-error
 CollectionWidget.ItemClass = CollectionWidgetItem;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(CollectionWidget as any).include(DataHelperMixin);
+CollectionWidget.include(DataHelperMixin);
 
 export default CollectionWidget;

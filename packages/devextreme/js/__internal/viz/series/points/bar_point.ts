@@ -1,16 +1,25 @@
-/* eslint-disable operator-assignment */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { BBox, Coords } from '@ts/viz/core/types';
+import type {
+  BarPoint,
+  ChartPoint,
+  CorrectOptions,
+  DrawnPoint,
+  PointGraphic,
+  PointLabel,
+  TooltipParams,
+} from '@ts/viz/series/points/base_point';
+import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
 const _extend = extend;
@@ -27,9 +36,9 @@ const LEFT = 'left';
 const TOP = 'top';
 const BOTTOM = 'bottom';
 
-function getLabelOrientation(point) {
-  const initialValue = point.initialValue;
-  const invert = point._getValTranslator().getBusinessRange().invert;
+function getLabelOrientation(point: ChartPoint): 'top' | 'bottom' {
+  const { initialValue } = point;
+  const { invert } = point._getValTranslator().getBusinessRange();
   const isDiscreteValue = point.series.valueAxisType === 'discrete';
   const isFullStacked = point.series.isFullStackedSeries();
   const notAxisInverted = (!isDiscreteValue && ((initialValue >= 0 && !invert)
@@ -41,7 +50,7 @@ function getLabelOrientation(point) {
 
 export default _extend({}, symbolPoint, {
 
-  correctCoordinates(correctOptions) {
+  correctCoordinates(this: ChartPoint, correctOptions: CorrectOptions): void {
     const that = this;
     const correction = _floor(correctOptions.offset - (correctOptions.width / 2));
 
@@ -56,7 +65,13 @@ export default _extend({}, symbolPoint, {
     }
   },
 
-  _calculateVisibility(x, y, width, height) {
+  _calculateVisibility(
+    this: ChartPoint,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void {
     const {
       minX, maxX, minY, maxY,
     } = this._getVisibleArea();
@@ -64,7 +79,13 @@ export default _extend({}, symbolPoint, {
     this.inVisibleArea = minX <= x + width && maxX >= x && minY <= y + height && maxY >= y;
   },
 
-  _cacheVisibility(x, y, minY, rotated) {
+  _cacheVisibility(
+    this: ChartPoint,
+    x: number,
+    y: number,
+    minY: number,
+    rotated?: boolean,
+  ): void {
     const size = Math.abs(y - minY);
     y = Math.min(y, minY);
 
@@ -75,7 +96,7 @@ export default _extend({}, symbolPoint, {
     }
   },
 
-  _getGraphicBBox(location) {
+  _getGraphicBBox(this: ChartPoint, location?: LabelPointPosition): BBox {
     const bBox = {
       x: this.x,
       y: this.y,
@@ -96,21 +117,21 @@ export default _extend({}, symbolPoint, {
     return bBox;
   },
 
-  _getLabelConnector(location) {
+  _getLabelConnector(this: ChartPoint, location?: LabelPointPosition): BBox {
     return this._getGraphicBBox(location);
   },
 
-  _getLabelPosition() {
-    let position = getLabelOrientation(this);
+  _getLabelPosition(this: ChartPoint): string {
+    let position: string = getLabelOrientation(this);
     if (this._options.rotated) {
       position = position === TOP ? RIGHT : LEFT;
     }
     return position;
   },
 
-  _getLabelCoords(label) {
+  _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
     const that = this;
-    let coords;
+    let coords: Coords;
 
     if (that.initialValue === 0 && that.series.isFullStackedSeries()) {
       if (!this._options.rotated) {
@@ -126,20 +147,28 @@ export default _extend({}, symbolPoint, {
     return coords;
   },
 
-  _drawLabel() {
+  _drawLabel(this: ChartPoint): void {
     this._label.pointPosition = this._label.getLayoutOptions().position !== 'inside' && getLabelOrientation(this);
     symbolPoint._drawLabel.call(this);
   },
 
-  hideInsideLabel(label, coord) {
+  hideInsideLabel(this: ChartPoint, label: PointLabel, coord: Coords): boolean {
     const graphicBBox = this._getGraphicBBox();
     const labelBBox = label.getBoundingRect();
 
     if (this._options.resolveLabelsOverlapping) {
-      if (((coord.y <= graphicBBox.y && coord.y + labelBBox.height >= graphicBBox.y + graphicBBox.height)
-                || (coord.x <= graphicBBox.x && coord.x + labelBBox.width >= graphicBBox.x + graphicBBox.width))
-                && !(coord.y > graphicBBox.y + graphicBBox.height || coord.y + labelBBox.height < graphicBBox.y
-                || coord.x > graphicBBox.x + graphicBBox.width || coord.x + labelBBox.width < graphicBBox.x)) {
+      if (
+        ((coord.y <= graphicBBox.y
+          && coord.y + labelBBox.height >= graphicBBox.y + graphicBBox.height)
+          || (coord.x <= graphicBBox.x
+            && coord.x + labelBBox.width >= graphicBBox.x + graphicBBox.width))
+        && !(
+          coord.y > graphicBBox.y + graphicBBox.height
+          || coord.y + labelBBox.height < graphicBBox.y
+          || coord.x > graphicBBox.x + graphicBBox.width
+          || coord.x + labelBBox.width < graphicBBox.x
+        )
+      ) {
         label.draw(false);
         return true;
       }
@@ -148,15 +177,20 @@ export default _extend({}, symbolPoint, {
     return false;
   },
 
-  _showForZeroValues() {
+  _showForZeroValues(this: ChartPoint): unknown {
     return this._options.label.showForZeroValues || this.initialValue;
   },
 
-  _drawMarker(renderer, group, animationEnabled) {
+  _drawMarker(
+    this: BarPoint,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    animationEnabled?: boolean,
+  ): void {
     const that = this;
     const style = that._getStyle();
     const r = that._options.cornerRadius;
-    const rotated = that._options.rotated;
+    const { rotated } = that._options;
     let {
       x, y, width, height,
     } = that.getMarkerCoords();
@@ -178,12 +212,11 @@ export default _extend({}, symbolPoint, {
       .append(group);
   },
 
-  _getSettingsForTracker() {
+  _getSettingsForTracker(this: ChartPoint): BBox {
     const that = this;
-    let y = that.y;
-    let height = that.height;
-    let x = that.x;
-    let width = that.width;
+    let {
+      y, height, x, width,
+    } = that;
 
     if (that._options.rotated) {
       if (width === 1) {
@@ -203,8 +236,8 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  getGraphicSettings() {
-    const graphic = this.graphic;
+  getGraphicSettings(this: DrawnPoint): BBox {
+    const { graphic } = this;
     return {
       x: graphic.attr('x'),
       y: graphic.attr('y'),
@@ -213,7 +246,7 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  _getEdgeTooltipParams() {
+  _getEdgeTooltipParams(this: ChartPoint): TooltipParams {
     const isPositive = this.value >= 0;
     let xCoord;
     let yCoord;
@@ -241,16 +274,16 @@ export default _extend({}, symbolPoint, {
     return { x: xCoord, y: yCoord, offset: 0 };
   },
 
-  getTooltipParams(location) {
+  getTooltipParams(this: ChartPoint, location?: string): TooltipParams {
     if (location === 'edge') {
       return this._getEdgeTooltipParams();
     }
-    const center = this.getCenterCoord();
+    const center: TooltipParams = this.getCenterCoord();
     center.offset = 0;
     return center;
   },
 
-  getCenterCoord() {
+  getCenterCoord(this: ChartPoint): Coords {
     const {
       width, height, x, y,
     } = this;
@@ -258,7 +291,7 @@ export default _extend({}, symbolPoint, {
     return { x: x + width / 2, y: y + height / 2 };
   },
 
-  _truncateCoord(coord, bounds) {
+  _truncateCoord(coord: number | null, bounds: number[]): number | null {
     if (coord === null) {
       return coord;
     }
@@ -271,21 +304,24 @@ export default _extend({}, symbolPoint, {
     return coord;
   },
 
-  _getErrorBarBaseEdgeLength() {
+  _getErrorBarBaseEdgeLength(this: ChartPoint): number {
     return this._options.rotated ? this.height : this.width;
   },
 
-  _translateErrorBars(argVisibleArea) {
+  _translateErrorBars(this: ChartPoint, argVisibleArea: number[]): void {
     symbolPoint._translateErrorBars.call(this);
-    if (this._errorBarPos < argVisibleArea[0] || this._errorBarPos > argVisibleArea[1]) {
+    if (
+      this._errorBarPos !== undefined
+      && (this._errorBarPos < argVisibleArea[0] || this._errorBarPos > argVisibleArea[1])
+    ) {
       this._errorBarPos = undefined;
     }
   },
 
   // TODO check & rework
-  _translate() {
+  _translate(this: ChartPoint): void {
     const that = this;
-    const rotated = that._options.rotated;
+    const { rotated } = that._options;
     const valAxis = rotated ? 'x' : 'y';
     const argAxis = rotated ? 'y' : 'x';
     const valIntervalName = rotated ? 'width' : 'height';
@@ -317,29 +353,33 @@ export default _extend({}, symbolPoint, {
     that._translateErrorBars(argVisibleArea);
 
     if (that.inVisibleArea && that[argAxis] !== null) {
-      if (that[argAxis] < argVisibleArea[0]) {
-        that[argIntervalName] = that[argIntervalName] - (argVisibleArea[0] - that[argAxis]);
-        that[argAxis] = argVisibleArea[0];
+      const [minArg, maxArg] = argVisibleArea;
+      if (that[argAxis] < minArg) {
+        that[argIntervalName] -= minArg - that[argAxis];
+        that[argAxis] = minArg;
       }
 
-      if (that[argAxis] + that[argIntervalName] > argVisibleArea[1]) {
-        that[argIntervalName] = argVisibleArea[1] - that[argAxis];
+      if (that[argAxis] + that[argIntervalName] > maxArg) {
+        that[argIntervalName] = maxArg - that[argAxis];
       }
     }
   },
 
-  _updateMarker(animationEnabled, style) {
+  _updateMarker(
+    this: BarPoint & { graphic: PointGraphic },
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+  ): void {
     this.graphic.smartAttr(_extend({}, style, !animationEnabled ? this.getMarkerCoords() : {}));
   },
 
-  getMarkerCoords() {
+  getMarkerCoords(this: ChartPoint): BBox {
     const that = this;
-    let x = that.x;
-    const y = that.y;
-    let width = that.width;
-    let height = that.height;
+    let { x } = that;
+    const { y } = that;
+    let { width, height } = that;
     const argAxis = that.series.getArgumentAxis();
-    const rotated = that._options.rotated;
+    const { rotated } = that._options;
 
     if (argAxis.getAxisPosition) {
       const axisOptions = argAxis.getOptions();
@@ -347,10 +387,14 @@ export default _extend({}, symbolPoint, {
       const argAxisPosition = argAxis.getAxisPosition();
       if (axisOptions.visible) {
         if (!rotated) {
-          height -= that.minY === that.defaultY && that.minY === argAxisPosition - argAxis.getAxisShift() ? edgeOffset : 0;
+          height
+            -= that.minY === that.defaultY && that.minY === argAxisPosition - argAxis.getAxisShift()
+              ? edgeOffset
+              : 0;
           height < 0 && (height = 0);
         } else {
-          const isStartFromAxis = that.minX === that.defaultX && that.minX === argAxisPosition - argAxis.getAxisShift();
+          const isStartFromAxis = that.minX === that.defaultX
+            && that.minX === argAxisPosition - argAxis.getAxisShift();
           x += isStartFromAxis ? edgeOffset : 0;
           width -= isStartFromAxis ? edgeOffset : 0;
           width < 0 && (width = 0);
@@ -363,8 +407,8 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  coordsIn(x, y) {
+  coordsIn(this: ChartPoint, x: number, y: number): boolean {
     const that = this;
-    return (x >= that.x) && (x <= that.x + that.width) && (y >= that.y) && (y <= that.y + that.height);
+    return x >= that.x && x <= that.x + that.width && y >= that.y && y <= that.y + that.height;
   },
 });

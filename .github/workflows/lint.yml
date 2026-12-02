@@ -13,7 +13,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   TS:
@@ -114,6 +114,16 @@ jobs:
       env:
         DEBUG: eslint:cli-engine
       run: pnpm exec nx lint
+
+    - name: Lint Playwright tests
+      working-directory: ./e2e/playwright
+      env:
+        DEBUG: eslint:cli-engine
+      run: pnpm exec nx lint
+
+    - name: Type-check Playwright tests
+      working-directory: ./e2e/playwright
+      run: pnpm exec nx type-check
 
     - name: Save nx cache
       if: github.event_name != 'pull_request' && github.event_name != 'merge_group'

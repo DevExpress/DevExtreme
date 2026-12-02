@@ -1,9 +1,6 @@
-/* eslint-disable no-plusplus */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { Tick } from '@ts/viz/axes/tick';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BBox } from '@ts/viz/core/types';
 import { map as _map } from '@ts/viz/core/utils';
 
 export default {
@@ -20,19 +17,23 @@ export default {
   horizontal: 'horizontal',
   vertical: 'vertical',
 
-  convertTicksToValues(ticks) {
-    return _map(ticks || [], (item) => item.value);
+  convertTicksToValues(ticks?: { value: ThemeValue }[] | null): ThemeValue[] {
+    return _map(ticks || [], (item): ThemeValue => item.value);
   },
 
-  validateOverlappingMode(mode) {
+  validateOverlappingMode(mode: string): string {
     return mode === 'ignore' || mode === 'none' ? mode : 'hide';
   },
 
-  getTicksCountInRange(ticks, valueKey, range) {
+  getTicksCountInRange(
+    ticks: Pick<Tick, 'coords'>[],
+    valueKey: string,
+    range: number,
+  ): number {
     let i = 1;
 
     if (ticks.length > 1) {
-      for (; i < ticks.length; i++) {
+      for (; i < ticks.length; i += 1) {
         if (Math.abs(ticks[i].coords[valueKey] - ticks[0].coords[valueKey]) >= range) {
           break;
         }
@@ -41,7 +42,7 @@ export default {
     return i;
   },
 
-  areLabelsOverlap(bBox1, bBox2, spacing, alignment) {
+  areLabelsOverlap(bBox1: BBox, bBox2: BBox, spacing: number, alignment?: string): boolean {
     const horizontalInverted = bBox1.x > bBox2.x;
     const verticalInverted = bBox1.y > bBox2.y;
     let x1 = bBox1.x;
@@ -57,8 +58,12 @@ export default {
       x2 -= width2 / 2;
     }
 
-    const hasHorizontalOverlapping = horizontalInverted ? (x2 + width2 + spacing) > x1 : (x1 + width1 + spacing) > x2;
-    const hasVerticalOverlapping = verticalInverted ? (bBox2.y + bBox2.height) > bBox1.y : (bBox1.y + bBox1.height) > bBox2.y;
+    const hasHorizontalOverlapping = horizontalInverted
+      ? x2 + width2 + spacing > x1
+      : x1 + width1 + spacing > x2;
+    const hasVerticalOverlapping = verticalInverted
+      ? bBox2.y + bBox2.height > bBox1.y
+      : bBox1.y + bBox1.height > bBox2.y;
 
     return hasHorizontalOverlapping && hasVerticalOverlapping;
   },

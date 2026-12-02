@@ -8,7 +8,7 @@ import { getWindow } from '@js/core/utils/window';
 import errors from '@js/ui/widget/ui.errors';
 import { fromPromise } from '@ts/core/utils/deferred';
 import eventsEngine from '@ts/events/core/events_engine';
-import type { ExportController } from '@ts/grids/data_grid/export/m_export';
+import type { ExportController } from '@ts/grids/data_grid/export/export';
 import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
 import type { DataController } from '@ts/grids/grid_core/data_controller/data_controller';
 import modules from '@ts/grids/grid_core/modules/modules';
@@ -187,9 +187,9 @@ export class StateStoringController<
     return loadResult;
   }
 
-  protected state(): TState;
-  protected state(state: TState | undefined): void;
-  protected state(...args: [state?: TState]): TState | void {
+  public state(): TState;
+  public state(state: TState | undefined): void;
+  public state(...args: [state?: TState]): TState | void {
     if (!args.length) {
       return extend(true, {}, this._state);
     }
@@ -200,7 +200,7 @@ export class StateStoringController<
     return undefined;
   }
 
-  protected save(): void {
+  public save(): void {
     clearTimeout(this._savingTimeoutID);
 
     // eslint-disable-next-line no-restricted-globals

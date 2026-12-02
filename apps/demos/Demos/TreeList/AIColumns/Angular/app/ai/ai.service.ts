@@ -29,7 +29,7 @@ async function getAIResponse(messages: AIMessage[], signal: AbortSignal) {
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
-    temperature: 0.7,
+    reasoning_effort: 'none' as const,
   };
 
   const response = await service.chat.completions.create(params, { signal });
