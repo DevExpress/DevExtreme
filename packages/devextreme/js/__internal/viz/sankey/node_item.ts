@@ -1,8 +1,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Coordinates } from '@js/core/renderer';
 import { isDefined } from '@ts/core/utils/type';
@@ -185,7 +183,9 @@ class Node {
       });
     } else {
       this.widget._links.forEach((link) => {
-        link.isAdjacentNodeHovered() && link.adjacentNodeHover(false);
+        if (link.isAdjacentNodeHovered()) {
+          link.adjacentNodeHover(false);
+        }
       });
       this.hideTooltip();
     }
@@ -200,7 +200,9 @@ class Node {
     }
 
     this.widget._suspend();
-    state && this.widget.clearHover();
+    if (state) {
+      this.widget.clearHover();
+    }
     this.setState(1, state);
     this.widget._eventTrigger('nodeHoverChanged', { target: this });
     this.widget._resume();
@@ -211,9 +213,9 @@ class Node {
   }
 
   showTooltip(coords?: number[]): void {
-    this.widget._getOption('hoverEnabled', true)
-      && this.widget._tooltip
-      && this.widget._tooltip.show(
+    if (this.widget._getOption('hoverEnabled', true)
+      && this.widget._tooltip) {
+      this.widget._tooltip.show(
         {
           type: 'node',
           info: {
@@ -231,10 +233,13 @@ class Node {
         },
         typeof coords !== 'undefined' ? { x: coords[0], y: coords[1] } : this.coords,
       );
+    }
   }
 
   hideTooltip(): void {
-    this.widget._tooltip && this.widget._tooltip.hide();
+    if (this.widget._tooltip) {
+      this.widget._tooltip.hide();
+    }
   }
 
   getLabelAttributes(

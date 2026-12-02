@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -821,7 +820,9 @@ export let Point = class Point {
 
     this._updateData(dataItem, argumentWasChanged);
 
-    !this.hasValue() && this.setInvisibility();
+    if (!this.hasValue()) {
+      this.setInvisibility();
+    }
 
     this._fillStyle();
     this._updateLabelData();
@@ -850,9 +851,10 @@ export let Point = class Point {
     }
 
     if (!this._hasGraphic()) {
-      this.getMarkerVisibility()
-        && !this.series.autoHidePointMarkers
-        && this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      if (this.getMarkerVisibility()
+        && !this.series.autoHidePointMarkers) {
+        this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      }
     } else {
       this._updateMarker(animationEnabled, this._getStyle(), groups.markers);
     }
@@ -982,7 +984,9 @@ export let Point = class Point {
       this._needClearingOnDraw = false;
 
       if (oldType) {
-        this._checkLabelsChanging(oldType, newType) && this.deleteLabel();
+        if (this._checkLabelsChanging(oldType, newType)) {
+          this.deleteLabel();
+        }
         this._resetType(mixins[pointTypes[widgetType][oldType]]);
       }
       this._setType(mixins[newPointTypeMixin]);
@@ -1052,7 +1056,9 @@ export let Point = class Point {
     partitionDuration?: number,
   ): void {
     if (!this.graphic) {
-      complete && complete();
+      if (complete) {
+        complete();
+      }
       return;
     }
     this.graphic.animate(settings, { partitionDuration }, complete);
@@ -1122,7 +1128,9 @@ export let Point = class Point {
   dispose(): void {
     this.deleteMarker();
     this.deleteLabel();
-    this._errorBar && this._errorBar.dispose();
+    if (this._errorBar) {
+      this._errorBar.dispose();
+    }
     // @ts-expect-error dispose() drops the references
     this._options = null;
     // @ts-expect-error dispose() drops the references

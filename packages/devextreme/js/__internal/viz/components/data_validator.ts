@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
@@ -104,7 +103,9 @@ function processGroups(groups: ValueGroup[]): void {
     group.series.forEach((series) => {
       series.updateDataType({});
     });
-    group.valueAxis && group.valueAxis.resetTypes(VALUE_TYPE);
+    if (group.valueAxis) {
+      group.valueAxis.resetTypes(VALUE_TYPE);
+    }
   });
 }
 
@@ -127,9 +128,11 @@ function sortValues<T>(data: T[], asc: boolean, selector: (item: T) => ThemeValu
 }
 
 function resetArgumentAxes(axes?: AxisInstance[]): void {
-  axes && axes.forEach((axis) => {
-    axis.resetTypes(ARGUMENT_TYPE);
-  });
+  if (axes) {
+    axes.forEach((axis) => {
+      axis.resetTypes(ARGUMENT_TYPE);
+    });
+  }
 }
 
 function parseCategories(categories: ThemeValue[], parser: UnitParser): ThemeValue[] {
@@ -137,7 +140,9 @@ function parseCategories(categories: ThemeValue[], parser: UnitParser): ThemeVal
 
   categories.forEach((category) => {
     const parsedCategory = parser(category);
-    parsedCategory !== undefined && newArray.push(parsedCategory);
+    if (parsedCategory !== undefined) {
+      newArray.push(parsedCategory);
+    }
   });
   return newArray;
 }
@@ -259,7 +264,9 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
     list.push([field, cache[field]]);
   }
 
-  list.length && parseAxisCategories(groupsData, categoryParsers);
+  if (list.length) {
+    parseAxisCategories(groupsData, categoryParsers);
+  }
 
   return list;
 }
@@ -322,7 +329,9 @@ function groupMinSlices(
 
   groupingValues(data, others, valueField, mode === 'smallValueThreshold' ? findIndexByThreshold(data, valueField, groupingOptions.threshold) : groupingOptions.topCount);
 
-  others[valueField] && originalData.push(others);
+  if (others[valueField]) {
+    originalData.push(others);
+  }
 }
 
 function groupPieData(data: DataItem[], groupsData: GroupsData): void {
@@ -518,8 +527,12 @@ function checkType(
 
     group.valueType = valueTypeGroup;
     groupsData.argumentType = argumentTypeGroup;
-    !valueTypeGroup && groupsWithUndefinedValueType.push(group);
-    !argumentTypeGroup && groupsWithUndefinedArgumentType.push(group);
+    if (!valueTypeGroup) {
+      groupsWithUndefinedValueType.push(group);
+    }
+    if (!argumentTypeGroup) {
+      groupsWithUndefinedArgumentType.push(group);
+    }
   });
 
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {

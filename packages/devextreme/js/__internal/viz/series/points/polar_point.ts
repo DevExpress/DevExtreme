@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -121,10 +120,12 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
       return;
     }
 
-    isDefined(that.lowError)
-      && (that._lowErrorCoord = that.centerY - translator.translate(that.lowError));
-    isDefined(that.highError)
-      && (that._highErrorCoord = that.centerY - translator.translate(that.highError));
+    if (isDefined(that.lowError)) {
+      that._lowErrorCoord = that.centerY - translator.translate(that.lowError);
+    }
+    if (isDefined(that.highError)) {
+      that._highErrorCoord = that.centerY - translator.translate(that.highError);
+    }
     that._errorBarPos = that.centerX;
 
     that._baseErrorBarPos = errorBars.type === 'stdDeviation' ? that._lowErrorCoord + (that._highErrorCoord - that._lowErrorCoord) / 2 : that.centerY - Number(that.radius);

@@ -9,7 +9,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
@@ -1183,7 +1182,9 @@ let MapLayer = class MapLayer {
     this._destroyHandles();
     dropGrouping(this._context);
     this._context.root.linkRemove().linkOff();
-    this._context.labelRoot && this._context.labelRoot.linkRemove().linkOff();
+    if (this._context.labelRoot) {
+      this._context.labelRoot.linkRemove().linkOff();
+    }
     this._context.str.reset(this._context);
     this._offProjection();
     // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
@@ -1227,7 +1228,9 @@ let MapLayer = class MapLayer {
     if (isContextChanged) {
       context.str.reset(context);
       context.root.clear();
-      context.labelRoot && context.labelRoot.clear();
+      if (context.labelRoot) {
+        context.labelRoot.clear();
+      }
       // T173037; TODO: There is no need to reset the entire tracker - only its memory about items
       this._params.tracker.reset();
       this._destroyHandles();
@@ -1244,7 +1247,9 @@ let MapLayer = class MapLayer {
     // Let's not complicate
     if (context.selection) {
       _each(context.selection.state, (_, handle) => {
-        handle && handle.resetSelected();
+        if (handle) {
+          handle.resetSelected();
+        }
       });
     }
     context.selection = getSelection(context.settings.selectionMode);
@@ -1326,8 +1331,9 @@ let MapLayer = class MapLayer {
     }
     // Customization must be performed before anything else happens to element (that is the idea of
     // customization)
-    _isFunction(this._options.customize)
-      && customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    if (_isFunction(this._options.customize)) {
+      customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    }
 
     for (i = 0; i < ii; i += 1) {
       handle = handles[i];
@@ -1337,7 +1343,9 @@ let MapLayer = class MapLayer {
     }
     if (context.selection) {
       _each(context.selection.state, (_, handle) => {
-        handle && handle.restoreSelected();
+        if (handle) {
+          handle.restoreSelected();
+        }
       });
     }
   }
@@ -1362,7 +1370,9 @@ let MapLayer = class MapLayer {
   _transformCore(): void {
     const transform = this._params.projection.getTransform();
     this._context.root.attr(transform);
-    this._context.labelRoot && this._context.labelRoot.attr(transform);
+    if (this._context.labelRoot) {
+      this._context.labelRoot.attr(transform);
+    }
   }
 
   _project(): void {
@@ -1411,7 +1421,9 @@ let MapLayer = class MapLayer {
     const { selection } = this._context;
     if (selection) {
       _each(selection.state, (_, handle) => {
-        handle && handle.setSelected(false);
+        if (handle) {
+          handle.setSelected(false);
+        }
       });
       selection.state = {};
     }
@@ -1637,7 +1649,11 @@ let MapLayerElement = class MapLayerElement {
   _setForeground(): void {
     const { root } = this._fig;
 
-    this._state ? root.toForeground() : root.toBackground();
+    if (this._state) {
+      root.toForeground();
+    } else {
+      root.toBackground();
+    }
   }
 
   setHovered(state: boolean): this {
@@ -1919,7 +1935,9 @@ export let MapLayerCollection = class MapLayerCollection {
       l.setOptions(optionList[i]);
     });
     readyCallbacks = layers.map((l) => l.getDataReadyCallback());
-    readyCallbacks.length && when.apply(undefined, readyCallbacks).done(this._dataReady);
+    if (readyCallbacks.length) {
+      when.apply(undefined, readyCallbacks).done(this._dataReady);
+    }
   }
 
   _updateClip(): void {

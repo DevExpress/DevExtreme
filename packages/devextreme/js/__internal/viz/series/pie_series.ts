@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -57,8 +56,12 @@ export const pie = _extend({}, barSeries, {
     const { point } = options;
     const legendCallback = this._legendCallback;
     chartScatterSeries._drawPoint.call(this, options);
-    !point.isVisible() && point.setInvisibility();
-    point.isSelected() && legendCallback();
+    if (!point.isVisible()) {
+      point.setInvisibility();
+    }
+    if (point.isSelected()) {
+      legendCallback();
+    }
   },
 
   _getOldPoint(

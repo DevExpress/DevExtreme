@@ -5,7 +5,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -320,7 +319,9 @@ function triggerEvent(
   event: string,
   point?: SeriesPoint,
 ): void {
-  element && element.trigger(event, point);
+  if (element) {
+    element.trigger(event, point);
+  }
 }
 seriesNS.mixins = {
   chart: {},
@@ -1213,7 +1214,9 @@ export let Series = class Series {
         });
         segment.push(p);
       } else if (!p.hasValue()) {
-        segment.length && segments.push([]);
+        if (segment.length) {
+          segments.push([]);
+        }
       } else {
         p.setInvisibility();
       }
@@ -1224,7 +1227,9 @@ export let Series = class Series {
     this._drawSegments(segments, isCloseSegment, animationEnabled);
     this._firstDrawing = !points.length;
     this._removeOldSegments();
-    animationEnabled && this._animate(firstDrawing);
+    if (animationEnabled) {
+      this._animate(firstDrawing);
+    }
   }
 
   _drawSegments(
@@ -1262,9 +1267,13 @@ export let Series = class Series {
     }
 
     this._setGroupsSettings(animationEnabled, firstDrawing);
-    !firstDrawing && !this._resetApplyingAnimation && this._prepareSegmentsPosition();
+    if (!firstDrawing && !this._resetApplyingAnimation) {
+      this._prepareSegmentsPosition();
+    }
     this._drawElements(animationEnabled, firstDrawing);
-    hideLayoutLabels && this.hideLabels();
+    if (hideLayoutLabels) {
+      this.hideLabels();
+    }
 
     if (this.isSelected()) {
       this._changeStyle(this.lastSelectionMode, undefined, true);
@@ -1293,9 +1302,13 @@ export let Series = class Series {
 
   _setLabelGroupSettings(animationEnabled: boolean): void {
     const settings: Record<string, ThemeValue> = { class: 'dxc-labels', 'pointer-events': 'none' };
-    this._clipLabels && this._applyElementsClipRect(settings);
+    if (this._clipLabels) {
+      this._applyElementsClipRect(settings);
+    }
     this._applyClearingSettings(settings);
-    animationEnabled && (settings.opacity = 0.001);
+    if (animationEnabled) {
+      settings.opacity = 0.001;
+    }
     this._labelsGroup.attr(settings).append(this._extGroups.labelsGroup);
   }
 
@@ -1347,7 +1360,9 @@ export let Series = class Series {
   }
 
   _resetNearestPoint(): void {
-    this._nearestPoint && this._nearestPoint.series !== null && this._nearestPoint.resetView(HOVER);
+    if (this._nearestPoint && this._nearestPoint.series !== null) {
+      this._nearestPoint.resetView(HOVER);
+    }
     this._nearestPoint = null;
   }
 
@@ -1799,7 +1814,9 @@ export let Series = class Series {
     if (!point.isHovered()) {
       point.clearHover();
       setPointHoverState(point, this._legendCallback);
-      this._canChangeView() && this._applyStyle(this._styles.hover);
+      if (this._canChangeView()) {
+        this._applyStyle(this._styles.hover);
+      }
       this._eventPipe({ action: POINT_HOVER, target: point });
       this._eventTrigger(POINT_HOVER_CHANGED, { target: point });
     }
@@ -1809,7 +1826,9 @@ export let Series = class Series {
     this.getPoints().some((currentPoint) => {
       if (currentPoint.isHovered()) {
         releasePointHoverState(currentPoint, this._legendCallback);
-        this._canChangeView() && this._applyStyle(this._styles.normal);
+        if (this._canChangeView()) {
+          this._applyStyle(this._styles.normal);
+        }
         this._eventPipe({ action: CLEAR_POINT_HOVER, target: currentPoint });
         this._eventTrigger(POINT_HOVER_CHANGED, { target: currentPoint });
         return true;
@@ -1879,7 +1898,9 @@ export let Series = class Series {
     } else if (action === CLEAR_POINT_HOVER) {
       this._clearPointHoverHandler(target, pointHoverMode, data.notifyLegend);
     } else if (action === SERIES_SELECT) {
-      (target !== this) && (seriesModes.seriesSelectionMode === 'single') && this.clearSelection();
+      if ((target !== this) && (seriesModes.seriesSelectionMode === 'single')) {
+        this.clearSelection();
+      }
     } else if (action === POINT_SELECT) {
       if (seriesModes.pointSelectionMode === 'single') {
         this.getPoints().some((currentPoint) => {
@@ -1898,20 +1919,28 @@ export let Series = class Series {
 
   _selectPointHandler(target: SeriesEventTarget, mode: string): void {
     if (mode === ALL_SERIES_POINTS) {
-      (target.series === this) && this._setPointsView(SELECTION, target);
+      if (target.series === this) {
+        this._setPointsView(SELECTION, target);
+      }
     } else if (mode === ALL_ARGUMENT_POINTS) {
       this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
-        (currentPoint !== target) && currentPoint.setView(SELECTION);
+        if (currentPoint !== target) {
+          currentPoint.setView(SELECTION);
+        }
       });
     }
   }
 
   _deselectPointHandler(target: SeriesEventTarget, mode: string): void {
     if (mode === ALL_SERIES_POINTS) {
-      (target.series === this) && this._resetPointsView(SELECTION, target);
+      if (target.series === this) {
+        this._resetPointsView(SELECTION, target);
+      }
     } else if (mode === ALL_ARGUMENT_POINTS) {
       this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
-        (currentPoint !== target) && currentPoint.resetView(SELECTION);
+        if (currentPoint !== target) {
+          currentPoint.resetView(SELECTION);
+        }
       });
     }
   }
@@ -1925,7 +1954,9 @@ export let Series = class Series {
       this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
         currentPoint.setView(HOVER);
       });
-      notifyLegend && this._legendCallback(target);
+      if (notifyLegend) {
+        this._legendCallback(target);
+      }
     } else if (mode === ALL_SERIES_POINTS && target.series === this) {
       this._setPointsView(HOVER, target);
     }
@@ -1937,11 +1968,14 @@ export let Series = class Series {
     notifyLegend?: boolean,
   ): void {
     if (mode === ALL_ARGUMENT_POINTS) {
-      target.series !== this
-        && this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
+      if (target.series !== this) {
+        this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
           currentPoint.resetView(HOVER);
         });
-      notifyLegend && this._legendCallback(target);
+      }
+      if (notifyLegend) {
+        this._legendCallback(target);
+      }
     } else if (mode === ALL_SERIES_POINTS && target.series === this) {
       this._resetPointsView(HOVER, target);
     }
@@ -1959,7 +1993,9 @@ export let Series = class Series {
     _each(this._trackers || [], (_, tracker) => {
       tracker.remove();
     });
-    this._trackersGroup && this._trackersGroup.dispose();
+    if (this._trackersGroup) {
+      this._trackersGroup.dispose();
+    }
     this._trackers = null;
     this._trackersGroup = null;
   }
@@ -1967,8 +2003,12 @@ export let Series = class Series {
   dispose(): void {
     this._deletePoints();
     this._group.dispose();
-    this._labelsGroup && this._labelsGroup.dispose();
-    this._errorBarGroup && this._errorBarGroup.dispose();
+    if (this._labelsGroup) {
+      this._labelsGroup.dispose();
+    }
+    if (this._errorBarGroup) {
+      this._errorBarGroup.dispose();
+    }
 
     this._deleteTrackers();
 

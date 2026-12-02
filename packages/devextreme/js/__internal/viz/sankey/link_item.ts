@@ -1,6 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Coordinates } from '@js/core/renderer';
 import { isDefined } from '@ts/core/utils/type';
@@ -183,7 +181,9 @@ class Link {
     }
 
     this.widget._suspend();
-    state && this.widget.clearHover();
+    if (state) {
+      this.widget.clearHover();
+    }
     this.setState(2, state);
     this.widget._eventTrigger('linkHoverChanged', { target: this });
     this.widget._resume();
@@ -204,18 +204,22 @@ class Link {
   }
 
   showTooltip(coords?: number[]): void {
-    this.widget._getOption('hoverEnabled', true) && this.widget._tooltip && this.widget._tooltip.show({
-      type: 'link',
-      info: {
-        source: this.connection.source,
-        target: this.connection.target,
-        weight: this.connection.weight,
-      },
-    }, typeof coords !== 'undefined' ? { x: coords[0], y: coords[1] } : this.coords);
+    if (this.widget._getOption('hoverEnabled', true) && this.widget._tooltip) {
+      this.widget._tooltip.show({
+        type: 'link',
+        info: {
+          source: this.connection.source,
+          target: this.connection.target,
+          weight: this.connection.weight,
+        },
+      }, typeof coords !== 'undefined' ? { x: coords[0], y: coords[1] } : this.coords);
+    }
   }
 
   hideTooltip(): void {
-    this.widget._tooltip && this.widget._tooltip.hide();
+    if (this.widget._tooltip) {
+      this.widget._tooltip.hide();
+    }
   }
 }
 

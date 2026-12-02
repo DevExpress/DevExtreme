@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { VisualRange } from '@js/common/charts';
@@ -106,8 +105,12 @@ function getRangeCalculator(
     return (range, minValue, maxValue): void => {
       const minArgs: number[] = [];
       rangeCalculator(range, minValue, maxValue);
-      minValue !== 0 && minArgs.push(getLog(minValue));
-      maxValue !== 0 && minArgs.push(getLog(maxValue));
+      if (minValue !== 0) {
+        minArgs.push(getLog(minValue));
+      }
+      if (maxValue !== 0) {
+        minArgs.push(getLog(maxValue));
+      }
       const linearThreshold = min.apply(null, minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
         ? range.linearThreshold

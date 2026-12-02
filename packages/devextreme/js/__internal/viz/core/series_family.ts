@@ -6,7 +6,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -376,8 +375,12 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
     singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
-      !point._skipSetLeftHole && point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
-      !point._skipSetRightHole && point.setHole(holes.right[argument] || (holesStack.right[argument] && 0), 'right');
+      if (!point._skipSetLeftHole) {
+        point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
+      }
+      if (!point._skipSetRightHole) {
+        point.setHole(holes.right[argument] || (holesStack.right[argument] && 0), 'right');
+      }
       point._skipSetLeftHole = null;
       point._skipSetRightHole = null;
     });

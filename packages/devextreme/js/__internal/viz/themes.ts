@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -115,7 +114,9 @@ function registerThemeName(themeName: string, targetThemeName: string): void {
 export function registerTheme(theme: Theme, baseThemeName?: string): void {
   const themeName = normalizeEnum(theme && theme.name);
   if (themeName) {
-    theme.isDefault && (defaultTheme = themeName);
+    if (theme.isDefault) {
+      defaultTheme = themeName;
+    }
     registerThemeName(themeName, themeName);
     themes[themeName] = _extend(true, {}, getTheme(baseThemeName), patchTheme(theme));
   }

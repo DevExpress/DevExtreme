@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
@@ -154,9 +153,11 @@ export let Title = class Title extends LayoutElement {
     this._subtitleElement.attr({ align, class: options.subtitle.cssClass });
 
     group.linkAppend();
-    hasText(options.subtitle.text)
-      ? this._subtitleElement.append(group)
-      : this._subtitleElement.remove();
+    if (hasText(options.subtitle.text)) {
+      this._subtitleElement.append(group);
+    } else {
+      this._subtitleElement.remove();
+    }
   }
 
   _updateTexts(): void {

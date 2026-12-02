@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -186,15 +185,19 @@ function createTick(
 
           lineElement.attr(settings);
 
-          animate && lineElement.animate({
-            opacity: 1,
-          }, {
-            delay: 0.5,
-            partitionDuration: 0.5,
-          });
+          if (animate) {
+            lineElement.animate({
+              opacity: 1,
+            }, {
+              delay: 0.5,
+              partitionDuration: 0.5,
+            });
+          }
         }
 
-        this.coords.angle && axis._rotateTick(lineElement, this.coords, isGridLine);
+        if (this.coords.angle) {
+          axis._rotateTick(lineElement, this.coords, isGridLine);
+        }
       },
 
       updateTickPosition(this: Tick, options?: AxisTickOptions, animate?: boolean): void {
@@ -237,7 +240,9 @@ function createTick(
 
         if (templateOption) {
           this.templateContainer = renderer.g().append(elementsGroup);
-          this._templateDef && this._templateDef.reject();
+          if (this._templateDef) {
+            this._templateDef.reject();
+          }
           this._templateDef = Deferred();
           template.render({
             model: {
@@ -249,7 +254,9 @@ function createTick(
             container: this.templateContainer.element,
             onRendered: () => {
               this.updateLabelPosition();
-              this._templateDef && this._templateDef.resolve();
+              if (this._templateDef) {
+                this._templateDef.resolve();
+              }
             },
           });
         } else if (isDefined(text) && text !== '' && !emptyStrRegExp.test(text)) {
@@ -265,8 +272,12 @@ function createTick(
           createLabelHint(this, range);
         }
         const containerForData = this.getContentContainer();
-        containerForData && containerForData.data('chart-data-argument', this.value);
-        this.templateContainer && createLabelHint(this, range);
+        if (containerForData) {
+          containerForData.data('chart-data-argument', this.value);
+        }
+        if (this.templateContainer) {
+          createLabelHint(this, range);
+        }
       },
 
       getTemplateDeferred(this: Tick): DeferredObj<unknown> | null | undefined {
@@ -386,7 +397,9 @@ function createTick(
             this.updateGridPosition();
           } else {
             this.grid = drawLine(this, gridStyle);
-            this.grid && this.grid.append(axis._axisGridGroup);
+            if (this.grid) {
+              this.grid.append(axis._axisGridGroup);
+            }
           }
         }
       },
@@ -403,8 +416,12 @@ function createTick(
 
       removeLabel(this: Tick): void {
         const contentContainer = this.getContentContainer();
-        contentContainer && contentContainer.remove();
-        this._templateDef && this._templateDef.reject();
+        if (contentContainer) {
+          contentContainer.remove();
+        }
+        if (this._templateDef) {
+          this._templateDef.reject();
+        }
         this._templateDef = null;
         this.templateContainer = null;
         this.label = null;

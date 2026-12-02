@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isNumeric } from '@ts/core/utils/type';
@@ -28,12 +27,24 @@ export default _extend({}, candlestickPoint, {
     const closeYExist = _isNumeric(that.closeY);
     const { x, width } = that;
     let points = createPoint(x, that.highY);
-    openYExist && (points = points.concat(createPoint(x, that.openY)));
-    openYExist && (points = points.concat(createPoint(x - width / 2, that.openY)));
-    openYExist && (points = points.concat(createPoint(x, that.openY)));
-    closeYExist && (points = points.concat(createPoint(x, that.closeY)));
-    closeYExist && (points = points.concat(createPoint(x + width / 2, that.closeY)));
-    closeYExist && (points = points.concat(createPoint(x, that.closeY)));
+    if (openYExist) {
+      points = points.concat(createPoint(x, that.openY));
+    }
+    if (openYExist) {
+      points = points.concat(createPoint(x - width / 2, that.openY));
+    }
+    if (openYExist) {
+      points = points.concat(createPoint(x, that.openY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x, that.closeY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x + width / 2, that.closeY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x, that.closeY));
+    }
     points = points.concat(createPoint(x, that.lowY));
     return points;
   },

@@ -1,5 +1,4 @@
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { Callbacks } from '@ts/core/utils/callbacks';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -40,7 +39,9 @@ export let DataExchanger = class DataExchanger {
   bind(category: string, name: string, callback: DataCallback): this {
     const item = this._get(category, name);
     item.callbacks.add(callback);
-    item.data && callback(item.data);
+    if (item.data) {
+      callback(item.data);
+    }
     return this;
   }
 

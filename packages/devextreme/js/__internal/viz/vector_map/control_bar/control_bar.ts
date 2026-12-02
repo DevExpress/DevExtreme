@@ -6,8 +6,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -515,11 +513,15 @@ export let ControlBar = class ControlBar {
   }
 
   _processMove(command: string, arg: TrackerArg): void {
-    this._command && this._command.update(command, arg);
+    if (this._command) {
+      this._command.update(command, arg);
+    }
   }
 
   _processEnd(): void {
-    this._command && this._command.finish();
+    if (this._command) {
+      this._command.finish();
+    }
     this._command = null;
   }
 };
@@ -547,7 +549,9 @@ class ResetCommand {
   }
 
   update(command: string): void {
-    (command !== this._command) && disposeCommand(this);
+    if (command !== this._command) {
+      disposeCommand(this);
+    }
   }
 
   finish(): void {
@@ -598,7 +602,9 @@ class MoveCommand {
   }
 
   update(command: string): void {
-    (this._command !== command) && this.finish();
+    if (this._command !== command) {
+      this.finish();
+    }
   }
 
   finish(): void {
@@ -640,7 +646,9 @@ class ZoomCommand {
   }
 
   update(command: string): void {
-    (this._command !== command) && this.finish();
+    if (this._command !== command) {
+      this.finish();
+    }
   }
 
   finish(): void {

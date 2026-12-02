@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable consistent-return */
 /* eslint-disable max-depth */
@@ -791,7 +790,9 @@ export class BaseChart extends BaseWidget {
     this.DEBUG_canvas = _setCanvasValues(this._canvas);
     /// #ENDDEBUG
 
-    recreateCanvas && this._updateCanvasClipRect(this._canvas);
+    if (recreateCanvas) {
+      this._updateCanvasClipRect(this._canvas);
+    }
 
     this._canvas = this._createCanvasFromRect(this._rect);
 
@@ -1459,7 +1460,9 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    (this.series?.length !== 0) && this._tracker.clearHover();
+    if (this.series?.length !== 0) {
+      this._tracker.clearHover();
+    }
 
     _reverseEach(this.series, (index, series) => {
       if (!seriesBasis.some((s) => series === s.series)) {
@@ -1468,16 +1471,19 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    !disposeSeriesFamilies
-      && (disposeSeriesFamilies = seriesBasis.some(
+    if (!disposeSeriesFamilies) {
+      disposeSeriesFamilies = seriesBasis.some(
         (sb) => {
           const { name, index } = sb.series as WidgetSeries;
           return name !== seriesThemes[index].name;
         },
-      ));
+      );
+    }
 
     this.series = [];
-    disposeSeriesFamilies && this._disposeSeriesFamilies();
+    if (disposeSeriesFamilies) {
+      this._disposeSeriesFamilies();
+    }
     this._themeManager.resetPalette();
     const eventPipe = (data: Parameters<SeriesInstance['notify']>[0]): void => {
       this.series.forEach((currentSeries) => {

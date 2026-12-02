@@ -1,10 +1,8 @@
 /* eslint-disable max-classes-per-file */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -136,7 +134,9 @@ function step(this: Animation, now: number): unknown {
     );
   }
 
-  that.options.step && that.options.step(that._easing(that._progress, 0, 1), that._progress);
+  if (that.options.step) {
+    that.options.step(that._easing(that._progress, 0, 1), that._progress);
+  }
 
   if (that._progress === 1) return that.stop();
 
@@ -205,8 +205,12 @@ export class Animation {
     this.stop = noop;
     this.tick = noop;
 
-    animateStep.complete && animateStep.complete(this.element, this._currentParams);
-    options.complete && !disableComplete && options.complete();
+    if (animateStep.complete) {
+      animateStep.complete(this.element, this._currentParams);
+    }
+    if (options.complete && !disableComplete) {
+      options.complete();
+    }
   }
 }
 
@@ -277,13 +281,19 @@ export let AnimationController = class AnimationController {
 
   animateElement(elem: AnimatedElement, params: AnimationParams, options: AnimationOptions): void {
     if (elem && params && options) {
-      elem.animation && elem.animation.stop();
+      if (elem.animation) {
+        elem.animation.stop();
+      }
       this.addAnimation(elem.animation = new Animation(elem, params, options));
     }
   }
 
   onEndAnimation(endAnimation: () => void): void {
-    this._animationCount ? this._endAnimation = endAnimation : endAnimation();
+    if (this._animationCount) {
+      this._endAnimation = endAnimation;
+    } else {
+      endAnimation();
+    }
   }
 
   dispose(): void {
@@ -317,7 +327,9 @@ export let AnimationController = class AnimationController {
         delete animations[an];
       }
     }
-    !hasUnstoppableInAnimations && this.stop();
+    if (!hasUnstoppableInAnimations) {
+      this.stop();
+    }
   }
 };
 

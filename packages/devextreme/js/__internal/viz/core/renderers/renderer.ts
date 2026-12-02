@@ -12,7 +12,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -452,7 +451,9 @@ function buildSimpleLineSegment(
   } else {
     list[k] = ['M', 0, 0];
   }
-  close && list.push(['Z']);
+  if (close) {
+    list.push(['Z']);
+  }
   return list;
 }
 
@@ -500,7 +501,9 @@ function buildSimpleCurveSegment(
   } else {
     list[k] = ['M', 0, 0];
   }
-  close && list.push(['Z']);
+  if (close) {
+    list.push(['Z']);
+  }
   return list;
 }
 
@@ -769,11 +772,21 @@ function orderHtmlTree(
         break;
     }
     realStyle = node.style;
-    realStyle.color && (style.fill = realStyle.color);
-    realStyle.fontSize && (style[KEY_FONT_SIZE] = realStyle.fontSize);
-    realStyle.fontStyle && (style[KEY_FONT_STYLE] = realStyle.fontStyle);
-    realStyle.fontWeight && (style[KEY_FONT_WEIGHT] = realStyle.fontWeight);
-    realStyle.textDecoration && (style[KEY_TEXT_DECORATION] = realStyle.textDecoration);
+    if (realStyle.color) {
+      style.fill = realStyle.color;
+    }
+    if (realStyle.fontSize) {
+      style[KEY_FONT_SIZE] = realStyle.fontSize;
+    }
+    if (realStyle.fontStyle) {
+      style[KEY_FONT_STYLE] = realStyle.fontStyle;
+    }
+    if (realStyle.fontWeight) {
+      style[KEY_FONT_WEIGHT] = realStyle.fontWeight;
+    }
+    if (realStyle.textDecoration) {
+      style[KEY_TEXT_DECORATION] = realStyle.textDecoration;
+    }
     for (i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
       lineIndex = orderHtmlTree(
         list,
@@ -849,8 +862,12 @@ function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'st
     item = items[i];
     item[fieldName] = createElement('tspan');
     item[fieldName].appendChild(domAdapter.createTextNode(item.value));
-    item.style && baseCss({ element: item[fieldName], _styles: {} }, item.style);
-    item.className && item[fieldName].setAttribute('class', item.className); // EXPERIMENTAL
+    if (item.style) {
+      baseCss({ element: item[fieldName], _styles: {} }, item.style);
+    }
+    if (item.className) {
+      item[fieldName].setAttribute('class', item.className);
+    } // EXPERIMENTAL
     element.appendChild(item[fieldName]);
   }
 }
@@ -1038,7 +1055,9 @@ function wordWrap(
         endBox: restTspan.getSubStringLength(0, restString.length),
       });
 
-      restText.stroke && (restText.stroke.textContent = restString);
+      if (restText.stroke) {
+        restText.stroke.textContent = restString;
+      }
 
       if (restText.endBox > maxWidth) {
         restLines = wordWrap(restText, maxWidth, ellipsisMaxWidth, options, breakIndex);
@@ -1196,15 +1215,21 @@ function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): voi
   const newText = text.value.substr(0, index) + insertString;
   text.value = newText;
   text.tspan.textContent = newText;
-  text.stroke && (text.stroke.textContent = newText);
+  if (text.stroke) {
+    text.stroke.textContent = newText;
+  }
   if (insertString === ELLIPSIS) {
     text.hasEllipsis = true;
   }
 }
 
 function removeTextSpan(text: TextItem): void {
-  text.tspan.parentNode && text.tspan.parentNode.removeChild(text.tspan);
-  text.stroke && text.stroke.parentNode && text.stroke.parentNode.removeChild(text.stroke);
+  if (text.tspan.parentNode) {
+    text.tspan.parentNode.removeChild(text.tspan);
+  }
+  if (text.stroke && text.stroke.parentNode) {
+    text.stroke.parentNode.removeChild(text.stroke);
+  }
 }
 
 function createTextNodes(
@@ -1248,7 +1273,9 @@ function createTextNodes(
 
 function setTextNodeAttribute(item: TextItem, name: string, value: ThemeValue): void {
   item.tspan.setAttribute(name, value);
-  item.stroke && item.stroke.setAttribute(name, value);
+  if (item.stroke) {
+    item.stroke.setAttribute(name, value);
+  }
 }
 
 function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
@@ -1376,8 +1403,12 @@ function baseAnimate<T extends SvgElementInstance>(
       extend(extend({}, renderer._animation), animationOptions),
     );
   } else {
-    animationOptions.step && animationOptions.step.call(that, 1, 1);
-    animationOptions.complete && animationOptions.complete.call(that);
+    if (animationOptions.step) {
+      animationOptions.step.call(that, 1, 1);
+    }
+    if (animationOptions.complete) {
+      animationOptions.complete.call(that);
+    }
 
     that.attr(params);
   }
@@ -1504,7 +1535,9 @@ export let SvgElement = class SvgElement {
 
   remove(): this {
     const { element } = this;
-    element.parentNode && element.parentNode.removeChild(element);
+    if (element.parentNode) {
+      element.parentNode.removeChild(element);
+    }
     return this;
   }
 
@@ -1660,8 +1693,12 @@ export let SvgElement = class SvgElement {
 
   move(x?: number, y?: number, animate?: boolean, animOptions?: ElementAnimationOptions): this {
     const obj: SvgAttributes = {};
-    isDefined(x) && (obj.translateX = x);
-    isDefined(y) && (obj.translateY = y);
+    if (isDefined(x)) {
+      obj.translateX = x;
+    }
+    if (isDefined(y)) {
+      obj.translateY = y;
+    }
 
     if (!animate) {
       this.attr(obj);
@@ -1681,8 +1718,12 @@ export let SvgElement = class SvgElement {
     const obj: SvgAttributes = {
       rotate: angle || 0,
     };
-    isDefined(x) && (obj.rotateX = x);
-    isDefined(y) && (obj.rotateY = y);
+    if (isDefined(x)) {
+      obj.rotateX = x;
+    }
+    if (isDefined(y)) {
+      obj.rotateY = y;
+    }
 
     if (!animate) {
       this.attr(obj);
@@ -1993,8 +2034,9 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
         newAttrs.y = y + newSW / 2;
         newAttrs.width = width - newSW;
         newAttrs.height = height - newSW;
-        ((sw || 0) !== newSW || !(newSW === 0 && sw === undefined))
-          && (newAttrs[KEY_STROKE_WIDTH] = newSW);
+        if ((sw || 0) !== newSW || !(newSW === 0 && sw === undefined)) {
+          newAttrs[KEY_STROKE_WIDTH] = newSW;
+        }
       }
 
       if ('sharp' in newAttrs) {
@@ -2169,7 +2211,9 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
         .reduce((texts: TextItem[], line) => texts.concat(line.parts), [])
         .filter((t) => t.value !== '')
         .map((t) => {
-          t.stroke && t.tspan.parentNode.appendChild(t.stroke);
+          if (t.stroke) {
+            t.tspan.parentNode.appendChild(t.stroke);
+          }
           return t;
         })
         .map((t) => {
@@ -2177,7 +2221,9 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
           return t;
         });
 
-      !this._texts.length && (this._texts = null);
+      if (!this._texts.length) {
+        this._texts = null;
+      }
 
       textChanged = true;
       if (this._texts) {
@@ -2314,7 +2360,9 @@ export let Renderer = class Renderer {
 
   _createElement(tagName: string, attr?: SvgAttributes, type?: string): SvgElementInstance {
     const elem = new SvgElement(this, tagName, type);
-    attr && elem.attr(attr);
+    if (attr) {
+      elem.attr(attr);
+    }
     return elem;
   }
 
@@ -2640,19 +2688,37 @@ export let Renderer = class Renderer {
       const filterAttrs: SvgAttributes = {};
       const offsetAttrs: SvgAttributes = {};
       const floodAttrs: SvgAttributes = {};
-      ('x' in attrs) && (filterAttrs.x = attrs.x);
-      ('y' in attrs) && (filterAttrs.y = attrs.y);
-      ('width' in attrs) && (filterAttrs.width = attrs.width);
-      ('height' in attrs) && (filterAttrs.height = attrs.height);
+      if ('x' in attrs) {
+        filterAttrs.x = attrs.x;
+      }
+      if ('y' in attrs) {
+        filterAttrs.y = attrs.y;
+      }
+      if ('width' in attrs) {
+        filterAttrs.width = attrs.width;
+      }
+      if ('height' in attrs) {
+        filterAttrs.height = attrs.height;
+      }
       baseAttr(that, filterAttrs);
 
-      ('blur' in attrs) && that.gaussianBlur.attr({ stdDeviation: attrs.blur });
-      ('offsetX' in attrs) && (offsetAttrs.dx = attrs.offsetX);
-      ('offsetY' in attrs) && (offsetAttrs.dy = attrs.offsetY);
+      if ('blur' in attrs) {
+        that.gaussianBlur.attr({ stdDeviation: attrs.blur });
+      }
+      if ('offsetX' in attrs) {
+        offsetAttrs.dx = attrs.offsetX;
+      }
+      if ('offsetY' in attrs) {
+        offsetAttrs.dy = attrs.offsetY;
+      }
       that.offset.attr(offsetAttrs);
 
-      ('color' in attrs) && (floodAttrs['flood-color'] = attrs.color);
-      ('opacity' in attrs) && (floodAttrs['flood-opacity'] = attrs.opacity);
+      if ('color' in attrs) {
+        floodAttrs['flood-color'] = attrs.color;
+      }
+      if ('opacity' in attrs) {
+        floodAttrs['flood-opacity'] = attrs.opacity;
+      }
       that.flood.attr(floodAttrs);
 
       return that;
