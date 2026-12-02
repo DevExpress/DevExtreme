@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable max-depth */
 /* eslint-disable no-multi-assign */
 /* eslint-disable no-nested-ternary */
@@ -430,8 +429,8 @@ export class AdvancedChart extends BaseChart {
   }
 
   _renderTrackers(): void {
-    for (let i = 0; i < this.series.length; i += 1) {
-      this.series[i].drawTrackers();
+    for (const series of this.series) {
+      series.drawTrackers();
     }
     // TODO we don't need it
     // if (that._legend) {
@@ -498,9 +497,7 @@ export class AdvancedChart extends BaseChart {
   _updateSeriesDimensions(): void {
     const seriesFamilies = this.seriesFamilies || [];
 
-    for (let i = 0; i < seriesFamilies.length; i += 1) {
-      const family = seriesFamilies[i];
-
+    for (const family of seriesFamilies) {
       family.updateSeriesValues();
       family.adjustSeriesDimensions();
     }

@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 
@@ -48,11 +47,9 @@ const members = {
 };
 
 for (name in DataHelperMixin) {
-  if (name === 'postCtor') {
-    continue;
+  if (name !== 'postCtor') {
+    members[name] = DataHelperMixin[name];
   }
-
-  members[name] = DataHelperMixin[name];
 }
 
 export const plugin = {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -319,7 +318,7 @@ const circularAxes = {
     return { x, y, align: constants.center };
   },
 
-  _getConstantLineGraphicAttributes(this: PolarAxis, value: number): { points: number[] } {
+  _getConstantLineGraphicAttributes(this: PolarAxis): { points: number[] } {
     const center = this.getCenter();
     const r = this.getRadius();
 

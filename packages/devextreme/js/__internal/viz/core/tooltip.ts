@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable default-case */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
@@ -98,6 +97,8 @@ function getSpecialFormatOptions(options: ThemeValue, specialFormat: string): Th
       break;
     case 'percent':
       result = { format: { type: 'percent', precision: options.format && options.format.percentPrecision } };
+      break;
+    default:
       break;
   }
   return result;

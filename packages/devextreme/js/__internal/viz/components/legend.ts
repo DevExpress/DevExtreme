@@ -1,10 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -270,6 +266,8 @@ function getSizeItem(
       width = _max(markerBBox.width, labelBBox.width);
       height = markerBBox.height + defaultTopMargin + labelBBox.height;
       break;
+    default:
+      break;
   }
 
   return { width, height };
@@ -375,7 +373,7 @@ function checkLinesSize(
     margin = margins.left + margins.right;
   }
 
-  lines.forEach((line, i) => {
+  lines.forEach((line) => {
     const firstItem = line[0];
     const lineLength = line.length;
 
@@ -463,6 +461,7 @@ function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
         horizontal: LEFT,
         vertical: CENTER,
       };
+    // no default
   }
 }
 
@@ -529,6 +528,7 @@ function getAlign(position: Position): string {
       return RIGHT;
     case RIGHT:
       return LEFT;
+    // no default
   }
 }
 
@@ -622,10 +622,11 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   update(
-    data: LegendDataItem[] = [],
+    data: LegendDataItem[] | undefined,
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
+    data ??= [];
     options = this._options = parseOptions(
       options,
       this._textField,
@@ -1322,9 +1323,9 @@ export let Legend = class Legend extends LayoutElement {
     x -= legendGroup.attr('translateX');
     y -= legendGroup.attr('translateY');
 
-    for (let i = 0; i < items.length; i += 1) {
-      if (inRect(items[i].tracker, x, y)) {
-        return items[i].tracker;
+    for (const item of items) {
+      if (inRect(item.tracker, x, y)) {
+        return item.tracker;
       }
     }
     return null;

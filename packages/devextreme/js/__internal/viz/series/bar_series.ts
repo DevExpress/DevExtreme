@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -219,8 +218,7 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     const oppositeCoordName = isOpposite ? 'vx' : 'vy';
     const points = this.getPoints();
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       let tmpCoord;
 
       if (isArgument) {
@@ -292,8 +290,7 @@ const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
     const argAxis = this.getArgumentAxis();
     const startAngle = argAxis.getAngles()[0];
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       const tmpPoint = _isDefined(p[paramName])
         && _isDefined(params[paramName])
         && p[paramName].valueOf() === params[paramName].valueOf()
