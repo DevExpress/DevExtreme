@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -743,7 +742,9 @@ export let Legend = class Legend extends LayoutElement {
       maxBBoxHeight = _max(maxBBoxHeight, bBox.height);
     });
     if (options.equalRowHeight) {
-      this._items.forEach((item) => item.bBox.height = maxBBoxHeight);
+      this._items.forEach((item) => {
+        item.bBox.height = maxBBoxHeight;
+      });
     }
   }
 

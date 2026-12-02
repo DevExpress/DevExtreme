@@ -4,7 +4,6 @@
 /* eslint-disable no-cond-assign */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
@@ -1490,7 +1489,10 @@ export let SvgElement = class SvgElement {
   }
 
   _getJQElement(): CoreRenderer {
-    return (this._$element || (this._$element = $(this.element)));
+    if (!this._$element) {
+      this._$element = $(this.element);
+    }
+    return this._$element;
   }
 
   _addFixIRICallback(): void {
