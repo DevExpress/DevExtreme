@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -187,13 +186,12 @@ function coreAnnotation(
       return this.plaque.hitTest(x, y);
     },
     showTooltip(this: Annotation, tooltip: AnnotationTooltip, { x, y }: Coords): void {
-      const that = this;
-      const { options } = that;
-      if (tooltip.annotation !== that) {
+      const { options } = this;
+      if (tooltip.annotation !== this) {
         tooltip.setTemplate(options.tooltipTemplate);
         const callback = (result: boolean): void => {
           if (result) {
-            tooltip.annotation = that;
+            tooltip.annotation = this;
           }
         };
         callback(
@@ -558,11 +556,10 @@ const vectorMapPlugin = {
   },
   extenders: {
     _prepareExtraElements(this: VectorMapAnnotationsHost): void {
-      const that = this;
       const renderElements = (): void => {
-        that._renderExtraElements();
+        this._renderExtraElements();
       };
-      that._annotations._offTracker = that._tracker.on({
+      this._annotations._offTracker = this._tracker.on({
         move: renderElements,
         zoom: renderElements,
         end: renderElements,

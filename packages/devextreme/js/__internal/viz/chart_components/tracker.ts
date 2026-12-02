@@ -1,6 +1,5 @@
 /* eslint-disable no-return-assign */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -196,23 +195,22 @@ abstract class BaseTracker {
   pointAtShownTooltip?: WidgetPoint | null;
 
   constructor(options: TrackerOptions) {
-    const that = this;
-    const data = { tracker: that };
+    const data = { tracker: this };
 
-    that._renderer = options.renderer;
-    that._legend = options.legend;
-    that._tooltip = options.tooltip;
-    that._eventTrigger = options.eventTrigger;
-    that._seriesGroup = options.seriesGroup;
+    this._renderer = options.renderer;
+    this._legend = options.legend;
+    this._tooltip = options.tooltip;
+    this._eventTrigger = options.eventTrigger;
+    this._seriesGroup = options.seriesGroup;
 
     options.seriesGroup.off(DOT_EVENT_NS)
-      .on(addNamespace(eventsConsts.showPointTooltip, EVENT_NS), data, that._showPointTooltip)
-      .on(addNamespace(eventsConsts.hidePointTooltip, EVENT_NS), data, that._hidePointTooltip);
+      .on(addNamespace(eventsConsts.showPointTooltip, EVENT_NS), data, this._showPointTooltip)
+      .on(addNamespace(eventsConsts.hidePointTooltip, EVENT_NS), data, this._hidePointTooltip);
 
-    that._renderer.root.off(DOT_EVENT_NS)
-      .on(POINTER_ACTION, data, that._pointerHandler)
-      .on(addNamespace(pointerEvents.up, EVENT_NS), () => clearTimeout(that._holdTimer))
-      .on(addNamespace(clickEventName, EVENT_NS), data, that._clickHandler);
+    this._renderer.root.off(DOT_EVENT_NS)
+      .on(POINTER_ACTION, data, this._pointerHandler)
+      .on(addNamespace(pointerEvents.up, EVENT_NS), () => clearTimeout(this._holdTimer))
+      .on(addNamespace(clickEventName, EVENT_NS), data, this._clickHandler);
   }
 
   abstract _getArgumentHoverMode(): string;
@@ -222,26 +220,25 @@ abstract class BaseTracker {
   }
 
   updateSeries(series: WidgetSeries[] | null | undefined, resetDecorations: boolean): void {
-    const that = this;
     const noHoveredSeries = !(
-      series?.some((s) => s === that.hoveredSeries)
-      || (that._hoveredPoint && that._hoveredPoint.series)
+      series?.some((s) => s === this.hoveredSeries)
+      || (this._hoveredPoint && this._hoveredPoint.series)
     );
 
-    if (that._storedSeries !== series) {
-      that._storedSeries = series || [];
+    if (this._storedSeries !== series) {
+      this._storedSeries = series || [];
     }
 
     if (noHoveredSeries) {
-      that._clean();
-      that._renderer.initDefsElements();
+      this._clean();
+      this._renderer.initDefsElements();
     }
 
     if (resetDecorations) {
-      that.clearSelection();
+      this.clearSelection();
       if (!noHoveredSeries) {
-        that._hideTooltip(that.pointAtShownTooltip);
-        that.clearHover();
+        this._hideTooltip(this.pointAtShownTooltip);
+        this.clearHover();
       }
     }
   }
@@ -303,11 +300,10 @@ abstract class BaseTracker {
   }
 
   _clean(): void {
-    const that = this;
-    that.hoveredPoint = null;
-    that.hoveredSeries = null;
-    that._hoveredArgumentPoints = null;
-    that._hideTooltip(that.pointAtShownTooltip);
+    this.hoveredPoint = null;
+    this.hoveredSeries = null;
+    this._hoveredArgumentPoints = null;
+    this._hideTooltip(this.pointAtShownTooltip);
   }
 
   clearHover(isPointerOut?: boolean): void {
@@ -317,25 +313,23 @@ abstract class BaseTracker {
   }
 
   _hideTooltip(point?: WidgetPoint | null, silent?: boolean, isPointerOut?: boolean): void {
-    const that = this;
-    if (!that._tooltip || (point && that.pointAtShownTooltip !== point)) {
+    if (!this._tooltip || (point && this.pointAtShownTooltip !== point)) {
       return;
     }
-    if (!silent && that.pointAtShownTooltip) {
-      that.pointAtShownTooltip = null;
+    if (!silent && this.pointAtShownTooltip) {
+      this.pointAtShownTooltip = null;
     }
-    that._tooltip.hide(!!isPointerOut);
+    this._tooltip.hide(!!isPointerOut);
   }
 
   _showTooltip(point?: WidgetPoint | null): void {
-    const that = this;
     let tooltipFormatObject: ThemeValue;
     const eventData = { target: point };
 
     if (point?.getOptions()) {
       tooltipFormatObject = point.getTooltipFormatObject(
-        that._tooltip,
-        that._tooltip.isShared() && that._chart.getStackedPoints(point),
+        this._tooltip,
+        this._tooltip.isShared() && this._chart.getStackedPoints(point),
       );
       if (
         (!isDefined(tooltipFormatObject.valueText) && !tooltipFormatObject.points)
@@ -344,16 +338,16 @@ abstract class BaseTracker {
         return;
       }
 
-      const coords = point.getTooltipParams(that._tooltip.getLocation()) as TooltipParams;
-      const rootOffset = that._renderer.getRootOffset();
+      const coords = point.getTooltipParams(this._tooltip.getLocation()) as TooltipParams;
+      const rootOffset = this._renderer.getRootOffset();
       coords.x += rootOffset.left;
       coords.y += rootOffset.top;
       const callback = (result: boolean): void => {
         if (result) {
-          that.pointAtShownTooltip = point;
+          this.pointAtShownTooltip = point;
         }
       };
-      callback(that._tooltip.show(tooltipFormatObject, coords, eventData, undefined, callback));
+      callback(this._tooltip.show(tooltipFormatObject, coords, eventData, undefined, callback));
     }
   }
 
@@ -375,6 +369,7 @@ abstract class BaseTracker {
     if (this._outHandler) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const handler = function (e: EmitterEvent): void {
       const rootOffset = that._renderer.getRootOffset();
@@ -426,21 +421,20 @@ abstract class BaseTracker {
   }
 
   _hoverLegendItem(x: number, y: number): void {
-    const that = this;
-    const item = that._legend.getItemByCoord(x, y);
+    const item = this._legend.getItemByCoord(x, y);
     let series: WidgetSeries;
-    const legendHoverMode = correctLegendHoverMode(that._legend.getOptions().hoverMode);
+    const legendHoverMode = correctLegendHoverMode(this._legend.getOptions().hoverMode);
 
     if (item) {
-      series = that._storedSeries[Number(item.id)];
+      series = this._storedSeries[Number(item.id)];
       if (!series.isHovered() || series.lastHoverMode !== legendHoverMode) {
-        that._setHoveredSeries(series, legendHoverMode);
+        this._setHoveredSeries(series, legendHoverMode);
       }
-      if (that._tooltip.isEnabled()) {
-        that._hideTooltip(that.pointAtShownTooltip);
+      if (this._tooltip.isEnabled()) {
+        this._hideTooltip(this.pointAtShownTooltip);
       }
     } else {
-      that.clearHover();
+      this.clearHover();
     }
   }
 
@@ -450,17 +444,16 @@ abstract class BaseTracker {
   }
 
   _hoverArgument(argument: ThemeValue, argumentIndex?: number): void {
-    const that = this;
-    const hoverMode = that._getArgumentHoverMode();
+    const hoverMode = this._getArgumentHoverMode();
 
     if (isDefined(argument)) {
       this._processArgumentHoveredPoint(argument, argumentIndex);
 
-      that._hoveredArgument = argument;
-      that._argumentIndex = argumentIndex;
-      that._notifySeries({
+      this._hoveredArgument = argument;
+      this._argumentIndex = argumentIndex;
+      this._notifySeries({
         action: 'pointHover',
-        notifyLegend: that._notifyLegendOnHoverArgument,
+        notifyLegend: this._notifyLegendOnHoverArgument,
         target: {
           argument,
           fullState: HOVER_STATE,
@@ -474,24 +467,23 @@ abstract class BaseTracker {
   }
 
   _resetHoveredArgument(): void {
-    const that = this;
     let hoverMode: string;
 
-    if (isDefined(that._hoveredArgument)) {
-      hoverMode = that._getArgumentHoverMode();
-      that._notifySeries({
+    if (isDefined(this._hoveredArgument)) {
+      hoverMode = this._getArgumentHoverMode();
+      this._notifySeries({
         action: 'clearPointHover',
-        notifyLegend: that._notifyLegendOnHoverArgument,
+        notifyLegend: this._notifyLegendOnHoverArgument,
         target: {
           fullState: NORMAL_STATE,
-          argumentIndex: that._argumentIndex,
-          argument: that._hoveredArgument,
+          argumentIndex: this._argumentIndex,
+          argument: this._hoveredArgument,
           getOptions(): { hoverMode: string } {
             return { hoverMode };
           },
         },
       });
-      that._hoveredArgument = null;
+      this._hoveredArgument = null;
     }
   }
 
@@ -628,10 +620,9 @@ abstract class BaseTracker {
   }
 
   dispose(): void {
-    const that = this;
-    that._disableOutHandler();
-    that._renderer.root.off(DOT_EVENT_NS);
-    that._seriesGroup.off(DOT_EVENT_NS);
+    this._disableOutHandler();
+    this._renderer.root.off(DOT_EVENT_NS);
+    this._seriesGroup.off(DOT_EVENT_NS);
   }
 }
 
@@ -649,8 +640,7 @@ export class ChartTracker extends BaseTracker {
   _timeoutKeeper: unknown;
 
   _pointClick(point: WidgetPoint, event: TrackerEvent): void {
-    const that = this;
-    const eventTrigger = that._eventTrigger;
+    const eventTrigger = this._eventTrigger;
     const { series } = point;
     const eventArgs: { target: WidgetPoint; event: TrackerEvent; cancel?: boolean } = {
       target: point,
@@ -665,19 +655,17 @@ export class ChartTracker extends BaseTracker {
   }
 
   update(options: TrackerSettings): void {
-    const that = this;
     super.update(options);
-    that._argumentAxis = options.argumentAxis || ({} as AxisInstance);
-    that._axisHoverEnabled = that._argumentAxis
-      && _normalizeEnum(that._argumentAxis.getOptions().hoverMode) === ALL_ARGUMENT_POINTS_MODE;
-    that._rotated = options.rotated;
-    that._crosshair = options.crosshair;
-    that._stickyHovering = options.stickyHovering;
+    this._argumentAxis = options.argumentAxis || ({} as AxisInstance);
+    this._axisHoverEnabled = this._argumentAxis
+      && _normalizeEnum(this._argumentAxis.getOptions().hoverMode) === ALL_ARGUMENT_POINTS_MODE;
+    this._rotated = options.rotated;
+    this._crosshair = options.crosshair;
+    this._stickyHovering = options.stickyHovering;
   }
 
   _getCanvas(x: number, y: number): Bounds | null {
-    const that = this;
-    const canvases = that._canvases || [];
+    const canvases = this._canvases || [];
     for (const c of canvases) {
       if (inCanvas(c, x, y)) {
         return c;
@@ -701,20 +689,18 @@ export class ChartTracker extends BaseTracker {
   }
 
   _clean(): void {
-    const that = this;
     super._clean();
-    that._resetTimer();
-    that._stuckSeries = null;
+    this._resetTimer();
+    this._stuckSeries = null;
   }
 
   _getSeriesForShared(x: number, y: number): WidgetSeries | undefined {
-    const that = this;
     const points: WidgetPoint[] = [];
     let point = null as WidgetPoint | null;
     let distance = Infinity;
 
-    if (that._tooltip.isShared() && !that.hoveredSeries) {
-      _each(that._storedSeries, (_, series) => {
+    if (this._tooltip.isShared() && !this.hoveredSeries) {
+      _each(this._storedSeries, (_, series) => {
         const point = series.getNeighborPoint(x, y);
         if (point) {
           points.push(point);
@@ -733,14 +719,13 @@ export class ChartTracker extends BaseTracker {
   }
 
   _setTimeout(callback: () => void, keeper: unknown): void {
-    const that = this;
-    if (that._timeoutKeeper !== keeper) {
-      that._resetTimer();
-      that._hoverTimeout = setTimeout(() => {
+    if (this._timeoutKeeper !== keeper) {
+      this._resetTimer();
+      this._hoverTimeout = setTimeout(() => {
         callback();
-        that._timeoutKeeper = null;
+        this._timeoutKeeper = null;
       }, DELAY);
-      that._timeoutKeeper = keeper;
+      this._timeoutKeeper = keeper;
     }
   }
 
@@ -772,30 +757,27 @@ export class ChartTracker extends BaseTracker {
   }
 
   _pointerOut(force?: boolean): void {
-    const that = this;
-    that._stuckSeries = null;
-    that._hideCrosshair();
-    that._resetTimer();
+    this._stuckSeries = null;
+    this._hideCrosshair();
+    this._resetTimer();
     super._pointerOut(force);
   }
 
   _hoverArgumentAxis(x: number, y: number, e: TrackerEvent): true | undefined {
-    const that = this;
-    that._resetHoveredArgument();
-    if (that._axisHoverEnabled && that._argumentAxis.coordsIn(x, y)) {
-      that._hoverArgument(getData(e, ARG_DATA, true));
+    this._resetHoveredArgument();
+    if (this._axisHoverEnabled && this._argumentAxis.coordsIn(x, y)) {
+      this._hoverArgument(getData(e, ARG_DATA, true));
       return true;
     }
     return undefined;
   }
 
   _pointerComplete(point: WidgetPoint | null | undefined, x: number, y: number): void {
-    const that = this;
-    if (that.hoveredSeries) {
-      that.hoveredSeries.updateHover(x, y);
+    if (this.hoveredSeries) {
+      this.hoveredSeries.updateHover(x, y);
     }
-    that._resetTimer();
-    that._moveCrosshair(point, x, y);
+    this._resetTimer();
+    this._moveCrosshair(point, x, y);
     super._pointerComplete(point);
   }
 
@@ -840,14 +822,13 @@ export class PieTracker extends BaseTracker {
   }
 
   _legendClick(item: ThemeValue, e: TrackerEvent): void {
-    const that = this;
     const points: WidgetPoint[] = [];
 
-    that._storedSeries.forEach((s) => points.push.apply(
+    this._storedSeries.forEach((s) => points.push.apply(
       points,
       s.getPointsByKeys(item.argument, item.argumentIndex),
     ));
-    that._eventTrigger(LEGEND_CLICK, { target: item.argument, points, event: e });
+    this._eventTrigger(LEGEND_CLICK, { target: item.argument, points, event: e });
   }
 
   _pointClick(point: WidgetPoint, e: TrackerEvent): void {
@@ -855,14 +836,13 @@ export class PieTracker extends BaseTracker {
   }
 
   _hoverLegendItem(x: number, y: number): void {
-    const that = this;
-    const item = that._legend.getItemByCoord(x, y);
+    const item = this._legend.getItemByCoord(x, y);
 
-    if (item && that._hoveredArgument !== item.argument) {
-      that._resetHoveredArgument();
-      that._hoverArgument(item.argument, item.argumentIndex);
+    if (item && this._hoveredArgument !== item.argument) {
+      this._resetHoveredArgument();
+      this._hoverArgument(item.argument, item.argumentIndex);
     } else if (!item) {
-      that.clearHover();
+      this.clearHover();
     }
   }
 

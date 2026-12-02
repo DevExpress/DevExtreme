@@ -11,7 +11,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -1495,6 +1494,7 @@ export let SvgElement = class SvgElement {
   }
 
   _addFixIRICallback(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const fn = function (): void {
       fixFuncIri(that, 'fill');
@@ -2684,7 +2684,6 @@ export let Renderer = class Renderer {
     filter.finalComposite = finalComposite;
 
     filter.attr = function (this: ShadowFilterElement, attrs: ThemeValue): SvgElementInstance {
-      const that = this;
       const filterAttrs: SvgAttributes = {};
       const offsetAttrs: SvgAttributes = {};
       const floodAttrs: SvgAttributes = {};
@@ -2700,10 +2699,10 @@ export let Renderer = class Renderer {
       if ('height' in attrs) {
         filterAttrs.height = attrs.height;
       }
-      baseAttr(that, filterAttrs);
+      baseAttr(this, filterAttrs);
 
       if ('blur' in attrs) {
-        that.gaussianBlur.attr({ stdDeviation: attrs.blur });
+        this.gaussianBlur.attr({ stdDeviation: attrs.blur });
       }
       if ('offsetX' in attrs) {
         offsetAttrs.dx = attrs.offsetX;
@@ -2711,7 +2710,7 @@ export let Renderer = class Renderer {
       if ('offsetY' in attrs) {
         offsetAttrs.dy = attrs.offsetY;
       }
-      that.offset.attr(offsetAttrs);
+      this.offset.attr(offsetAttrs);
 
       if ('color' in attrs) {
         floodAttrs['flood-color'] = attrs.color;
@@ -2719,9 +2718,9 @@ export let Renderer = class Renderer {
       if ('opacity' in attrs) {
         floodAttrs['flood-opacity'] = attrs.opacity;
       }
-      that.flood.attr(floodAttrs);
+      this.flood.attr(floodAttrs);
 
-      return that;
+      return this;
     };
 
     return filter;

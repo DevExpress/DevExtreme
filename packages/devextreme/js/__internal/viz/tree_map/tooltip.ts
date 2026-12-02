@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
 
@@ -15,6 +14,7 @@ import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 const proto = TreeMapBase.prototype;
 
 expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
   proto.showTooltip = function (this: Pick<Node, '_id'>, coords): void {
@@ -50,11 +50,10 @@ function getCoords(
 }
 
 proto._showTooltip = function (this: TreeMapBase, index, coords): void {
-  const that = this;
-  const tooltip = that._tooltip;
-  const node = that._nodes[index];
-  if (that._tooltipIndex === index) {
-    that._moveTooltip(node, coords);
+  const tooltip = this._tooltip;
+  const node = this._nodes[index];
+  if (this._tooltipIndex === index) {
+    this._moveTooltip(node, coords);
     return;
   }
   const callback = (result): void => {
@@ -64,7 +63,7 @@ proto._showTooltip = function (this: TreeMapBase, index, coords): void {
     if (!result) {
       tooltip.hide();
     }
-    that._tooltipIndex = result ? index : -1;
+    this._tooltipIndex = result ? index : -1;
   };
   const xy = getCoords(coords, node.rect, this._renderer);
   callback(tooltip.show({

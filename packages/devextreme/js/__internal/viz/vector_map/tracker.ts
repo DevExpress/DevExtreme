@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -379,6 +378,7 @@ export let Tracker = class Tracker {
   }
 
   _createEventHandlers(DATA_KEY: string): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     that._docHandlers = {};
@@ -456,6 +456,7 @@ export let Tracker = class Tracker {
   }
 
   _createProjectionHandlers(projection: TrackerProjection): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     projection.on({ center: handler, zoom: handler }); // T247841
     function handler(): void {
@@ -525,6 +526,7 @@ let Focus = class Focus {
 
   constructor(fire: FireCallback) {
     let fireCallback = fire;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- dispose() clears it
     let that = this;
     let _activeData: ThemeValue = null;
     let _data: ThemeValue = null;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -97,15 +96,13 @@ const baseAreaMethods = {
   },
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
-    const that = this;
-
-    if (that._elementsGroup) {
-      that._elementsGroup.smartAttr(style.elements);
+    if (this._elementsGroup) {
+      this._elementsGroup.smartAttr(style.elements);
     }
-    if (that._bordersGroup) {
-      that._bordersGroup.attr(style.border);
+    if (this._bordersGroup) {
+      this._bordersGroup.attr(style.border);
     }
-    (that._graphics || []).forEach((graphic) => {
+    (this._graphics || []).forEach((graphic) => {
       if (graphic.line) {
         graphic.line.attr({ 'stroke-width': style.border['stroke-width'] }).sharp();
       }
@@ -168,10 +165,9 @@ function createAreaPoints(points: SeriesPoint[]): AreaPoint[] {
 }
 const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
-    const that = this;
-    const processedPoints = that._processSinglePointsAreaSegment(points, rotated);
+    const processedPoints = this._processSinglePointsAreaSegment(points, rotated);
     const areaPoints = createAreaPoints(processedPoints);
-    const argAxis = that.getArgumentAxis();
+    const argAxis = this.getArgumentAxis();
 
     if (argAxis.getAxisPosition) {
       const argAxisPosition = argAxis.getAxisPosition();

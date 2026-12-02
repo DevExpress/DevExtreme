@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -226,6 +225,7 @@ export let ControlBar = class ControlBar {
   }
 
   _subscribeToProjection(projection: ControlBarProjection): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._offProjection = projection.on({
       engine() {
@@ -244,6 +244,7 @@ export let ControlBar = class ControlBar {
   }
 
   _subscribeToTracker(tracker: ControlBarTracker): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     let isActive = false;
     that._offTracker = tracker.on({

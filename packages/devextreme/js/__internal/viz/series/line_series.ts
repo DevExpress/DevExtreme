@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
@@ -92,33 +91,30 @@ const lineMethods = {
     settings: SvgAttributes,
     group: SvgElementInstance,
   ): void {
-    const that = this;
     const groupSettings = extend(settings, style);
-    that._applyElementsClipRect(groupSettings);
+    this._applyElementsClipRect(groupSettings);
     group.attr(groupSettings);
   },
 
   _setGroupsSettings(this: ChartSeries, animationEnabled: boolean): void {
-    const that = this;
-    const style = that._styles.normal;
+    const style = this._styles.normal;
 
-    that._applyGroupSettings(style.elements, { class: 'dxc-elements' }, that._elementsGroup);
-    if (that._bordersGroup) {
-      that._applyGroupSettings(style.border, { class: 'dxc-borders' }, that._bordersGroup);
+    this._applyGroupSettings(style.elements, { class: 'dxc-elements' }, this._elementsGroup);
+    if (this._bordersGroup) {
+      this._applyGroupSettings(style.border, { class: 'dxc-borders' }, this._bordersGroup);
     }
-    chartScatterSeries._setGroupsSettings.call(that, animationEnabled);
-    if (animationEnabled && that._markersGroup) {
-      that._markersGroup.attr({ opacity: 0.001 });
+    chartScatterSeries._setGroupsSettings.call(this, animationEnabled);
+    if (animationEnabled && this._markersGroup) {
+      this._markersGroup.attr({ opacity: 0.001 });
     }
   },
 
   _createGroups(this: ChartSeries): void {
-    const that = this;
-    that._createGroup('_elementsGroup', that, that._group);
-    if (that._areBordersVisible()) {
-      that._createGroup('_bordersGroup', that, that._group);
+    this._createGroup('_elementsGroup', this, this._group);
+    if (this._areBordersVisible()) {
+      this._createGroup('_bordersGroup', this, this._group);
     }
-    chartScatterSeries._createGroups.call(that);
+    chartScatterSeries._createGroups.call(this);
   },
 
   _areBordersVisible(): boolean {
@@ -148,11 +144,10 @@ const lineMethods = {
   },
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
-    const that = this;
-    if (that._elementsGroup) {
-      that._elementsGroup.attr(style.elements);
+    if (this._elementsGroup) {
+      this._elementsGroup.attr(style.elements);
     }
-    each(that._graphics || [], (_, graphic) => {
+    each(this._graphics || [], (_, graphic) => {
       if (graphic.line) {
         graphic.line.attr({ 'stroke-width': style.elements['stroke-width'] }).sharp();
       }
@@ -188,14 +183,14 @@ const lineMethods = {
   },
 
   _animateComplete(this: ChartSeries): void {
-    const that = this;
-    chartScatterSeries._animateComplete.call(that);
-    if (that._markersGroup) {
-      that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+    chartScatterSeries._animateComplete.call(this);
+    if (this._markersGroup) {
+      this._markersGroup.animate({ opacity: 1 }, { duration: this._defaultDuration });
     }
   },
 
   _animate(this: ChartSeries): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const lastIndex = that._graphics.length - 1;
     each(that._graphics || [], (i, elem) => {
@@ -232,25 +227,23 @@ const lineMethods = {
     segmentCount: number,
     lastSegment?: boolean,
   ): void {
-    const that = this;
-    const { rotated } = that._options;
-    const segment = that._prepareSegment(points, rotated, lastSegment);
+    const { rotated } = this._options;
+    const segment = this._prepareSegment(points, rotated, lastSegment);
 
-    that._segments.push(segment);
-    if (!that._graphics[segmentCount]) {
-      that._graphics[segmentCount] = that._drawElement(
-        animationEnabled ? that._getDefaultSegment(segment) : segment,
-        that._elementsGroup,
+    this._segments.push(segment);
+    if (!this._graphics[segmentCount]) {
+      this._graphics[segmentCount] = this._drawElement(
+        animationEnabled ? this._getDefaultSegment(segment) : segment,
+        this._elementsGroup,
       );
     } else if (!animationEnabled) {
-      that._updateElement(that._graphics[segmentCount], segment);
+      this._updateElement(this._graphics[segmentCount], segment);
     }
   },
 
   _getTrackerSettings(this: ChartSeries): SvgAttributes {
-    const that = this;
-    const defaultTrackerWidth = that._defaultTrackerWidth;
-    const strokeWidthFromElements = that._styles.normal.elements['stroke-width'];
+    const defaultTrackerWidth = this._defaultTrackerWidth;
+    const strokeWidthFromElements = this._styles.normal.elements['stroke-width'];
     return {
       'stroke-width': strokeWidthFromElements > defaultTrackerWidth ? strokeWidthFromElements : defaultTrackerWidth,
       fill: 'none',
@@ -310,11 +303,10 @@ const lineSeries = extend({}, chartScatterSeries, lineMethods, {
     coord: number,
     isArgument: boolean,
   ): number | null {
-    const that = this;
     let oppositeCoord = null;
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
-    const needValueCoord = (isArgument && !that._options.rotated)
-      || (!isArgument && that._options.rotated);
+    const needValueCoord = (isArgument && !this._options.rotated)
+      || (!isArgument && this._options.rotated);
 
     for (const p of nearestPoints) {
       const k = (p[1].vy - p[0].vy) / (p[1].vx - p[0].vx);
@@ -532,7 +524,6 @@ const splineSeries = extend({}, lineSeries, {
     coord: number,
     isArgument: boolean,
   ): number | null {
-    const that = this;
     let oppositeCoord: number | null = null;
     const isOpposite = (!isArgument && !this._options.rotated)
       || (isArgument && this._options.rotated);
@@ -540,7 +531,7 @@ const splineSeries = extend({}, lineSeries, {
     const bezierCoordName = !isOpposite ? 'x' : 'y';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const bezierOppositeCoordName = !isOpposite ? 'y' : 'x';
-    const axis = !isArgument ? that.getArgumentAxis() : that.getValueAxis();
+    const axis = !isArgument ? this.getArgumentAxis() : this.getValueAxis();
     const visibleArea = axis.getVisibleArea();
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
@@ -694,8 +685,7 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
     params: PolarPairParams,
     isArgument: boolean,
   ): Coords | undefined {
-    const that = this;
-    const argAxis = that.getArgumentAxis();
+    const argAxis = this.getArgumentAxis();
     const paramName = isArgument ? 'angle' : 'radius';
     const coordParam = params[paramName];
     const centerPoint = argAxis.getCenter();
@@ -711,7 +701,7 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
     );
     let coords: Coords | undefined;
 
-    const neighborPoints = that.getNeighborPoints(coordParam, paramName);
+    const neighborPoints = this.getNeighborPoints(coordParam, paramName);
 
     if (neighborPoints.length === 1) {
       [coords] = neighborPoints;
@@ -719,7 +709,7 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
       const prevPoint = neighborPoints[0];
       const point = neighborPoints[1];
 
-      if (that.argumentAxisType !== DISCRETE && that.valueAxisType !== DISCRETE) {
+      if (this.argumentAxisType !== DISCRETE && this.valueAxisType !== DISCRETE) {
         let tan: number;
         let stepAngle: number;
 

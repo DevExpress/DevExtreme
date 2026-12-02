@@ -1,6 +1,5 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -251,18 +250,16 @@ const baseScatterMethods = {
   },
 
   _createGroups(this: SeriesInstance): void {
-    const that = this;
-    that._createGroup('_markersGroup', that, that._group);
-    that._createGroup('_labelsGroup', that);
+    this._createGroup('_markersGroup', this, this._group);
+    this._createGroup('_labelsGroup', this);
   },
 
   _setMarkerGroupSettings(this: SeriesInstance): void {
-    const that = this;
-    const settings = that._createPointStyles(that._getMarkerGroupOptions()).normal;
+    const settings = this._createPointStyles(this._getMarkerGroupOptions()).normal;
     settings.class = 'dxc-markers';
     settings.opacity = 1; // T172577
-    that._applyMarkerClipRect(settings);
-    that._markersGroup.attr(settings);
+    this._applyMarkerClipRect(settings);
+    this._markersGroup.attr(settings);
   },
 
   getVisibleArea(this: SeriesInstance): VisibleArea {
@@ -295,11 +292,10 @@ const baseScatterMethods = {
   },
 
   _createErrorBarGroup(this: SeriesInstance, animationEnabled: boolean): void {
-    const that = this;
-    const errorBarOptions = that._options.valueErrorBar;
+    const errorBarOptions = this._options.valueErrorBar;
     let settings;
 
-    if (that.areErrorBarsVisible()) {
+    if (this.areErrorBarsVisible()) {
       settings = {
         class: 'dxc-error-bars',
         stroke: errorBarOptions.color,
@@ -307,32 +303,30 @@ const baseScatterMethods = {
         opacity: animationEnabled ? 0.001 : errorBarOptions.opacity || 1,
         'stroke-linecap': 'square',
         sharp: true,
-        'clip-path': that._forceClipping ? that._paneClipRectID : that._widePaneClipRectID,
+        'clip-path': this._forceClipping ? this._paneClipRectID : this._widePaneClipRectID,
       };
-      that._createGroup('_errorBarGroup', that, that._group, settings);
+      this._createGroup('_errorBarGroup', this, this._group, settings);
     }
   },
 
   _setGroupsSettings(this: SeriesInstance | PieSeries, animationEnabled: boolean): void {
-    const that = this;
-    that._setMarkerGroupSettings();
-    that._setLabelGroupSettings(animationEnabled);
-    that._createErrorBarGroup(animationEnabled);
+    this._setMarkerGroupSettings();
+    this._setLabelGroupSettings(animationEnabled);
+    this._createErrorBarGroup(animationEnabled);
   },
 
   _getCreatingPointOptions(this: SeriesInstance): PointOptions {
-    const that = this;
     let defaultPointOptions: PointOptions;
-    let creatingPointOptions = that._predefinedPointOptions;
+    let creatingPointOptions = this._predefinedPointOptions;
     let normalStyle: PointStyle | Record<string, never>;
     if (!creatingPointOptions) {
-      defaultPointOptions = that._getPointOptions();
+      defaultPointOptions = this._getPointOptions();
       creatingPointOptions = _extend(
         true,
         { styles: {} },
         defaultPointOptions,
       );
-      that._predefinedPointOptions = creatingPointOptions;
+      this._predefinedPointOptions = creatingPointOptions;
       normalStyle = (defaultPointOptions.styles && defaultPointOptions.styles.normal) || {};
 
       creatingPointOptions.styles = creatingPointOptions.styles || {};
@@ -371,23 +365,22 @@ const baseScatterMethods = {
   },
 
   _createPointStyles(this: SeriesInstance, pointOptions: SeriesPointOptions): PointStyles {
-    const that = this;
-    const mainPointColor = extractColor(pointOptions.color, true) || that._options.mainSeriesColor;
-    const containerColor = that._options.containerBackgroundColor;
-    const normalStyle = that._parsePointStyle(pointOptions, mainPointColor, mainPointColor);
+    const mainPointColor = extractColor(pointOptions.color, true) || this._options.mainSeriesColor;
+    const containerColor = this._options.containerBackgroundColor;
+    const normalStyle = this._parsePointStyle(pointOptions, mainPointColor, mainPointColor);
 
     normalStyle.visibility = pointOptions.visible ? 'visible' : 'hidden';
 
     return {
       labelColor: mainPointColor,
       normal: normalStyle,
-      hover: that._parsePointStyle(
+      hover: this._parsePointStyle(
         pointOptions.hoverStyle,
         containerColor,
         mainPointColor,
         pointOptions.size,
       ),
-      selection: that._parsePointStyle(
+      selection: this._parsePointStyle(
         pointOptions.selectionStyle,
         containerColor,
         mainPointColor,
@@ -481,29 +474,27 @@ const baseScatterMethods = {
   },
 
   _animateComplete(this: SeriesInstance): void {
-    const that = this;
-    const animationSettings = { duration: that._defaultDuration };
+    const animationSettings = { duration: this._defaultDuration };
 
-    if (that._labelsGroup) {
-      that._labelsGroup.animate({ opacity: 1 }, animationSettings);
+    if (this._labelsGroup) {
+      this._labelsGroup.animate({ opacity: 1 }, animationSettings);
     }
-    if (that._errorBarGroup) {
-      that._errorBarGroup.animate(
-        { opacity: that._options.valueErrorBar.opacity || 1 },
+    if (this._errorBarGroup) {
+      this._errorBarGroup.animate(
+        { opacity: this._options.valueErrorBar.opacity || 1 },
         animationSettings,
       );
     }
   },
 
   _animate(this: SeriesInstance): void {
-    const that = this;
-    const lastPointIndex = that._drawnPoints.length - 1;
+    const lastPointIndex = this._drawnPoints.length - 1;
 
-    _each(that._drawnPoints || [], (i, p) => {
+    _each(this._drawnPoints || [], (i, p) => {
       p.animate(
         i === lastPointIndex
           ? (): void => {
-            that._animateComplete();
+            this._animateComplete();
           }
           : undefined,
         { translateX: p.x, translateY: p.y },
@@ -642,12 +633,11 @@ const baseScatterMethods = {
       return;
     }
 
-    const that = this;
-    const options = that._options;
+    const options = this._options;
     const errorBarsOptions = options.valueErrorBar;
     const errorBarType = _normalizeEnum(errorBarsOptions.type);
     let floatErrorValue = parseFloat(String(errorBarsOptions.value));
-    const valueField = that.getValueFields()[0];
+    const valueField = this.getValueFields()[0];
     let value;
     const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
     const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
@@ -736,37 +726,36 @@ const baseScatterMethods = {
 
 const chart = _extend({}, baseScatterMethods, {
   drawTrackers(this: ChartSeries): void {
-    const that = this;
     let trackers;
     let trackersGroup;
-    const segments = that._segments || [];
-    const { rotated } = that._options;
+    const segments = this._segments || [];
+    const { rotated } = this._options;
 
-    if (!that.isVisible()) {
+    if (!this.isVisible()) {
       return;
     }
 
     if (segments.length) {
-      trackers = that._trackers || [];
-      that._trackers = trackers;
-      trackersGroup = (that._trackersGroup || that._renderer.g().attr({
+      trackers = this._trackers || [];
+      this._trackers = trackers;
+      trackersGroup = (this._trackersGroup || this._renderer.g().attr({
         fill: 'gray',
         opacity: 0.001,
         stroke: 'gray',
         class: 'dxc-trackers',
-      })).attr({ 'clip-path': this._paneClipRectID || null }).append(that._group);
-      that._trackersGroup = trackersGroup;
+      })).attr({ 'clip-path': this._paneClipRectID || null }).append(this._group);
+      this._trackersGroup = trackersGroup;
 
       _each(segments, (i, segment) => {
         if (!trackers[i]) {
-          trackers[i] = that._drawTrackerElement(segment).data({ 'chart-data-series': that }).append(trackersGroup);
+          trackers[i] = this._drawTrackerElement(segment).data({ 'chart-data-series': this }).append(trackersGroup);
         } else {
-          that._updateTrackerElement(segment, trackers[i]);
+          this._updateTrackerElement(segment, trackers[i]);
         }
       });
     }
 
-    that._trackersTranslator = that.groupPointsByCoords(rotated);
+    this._trackersTranslator = this.groupPointsByCoords(rotated);
   },
 
   _checkAxisVisibleAreaCoord(this: ChartSeries, isArgument: boolean, coord: ThemeValue): boolean {
@@ -817,12 +806,11 @@ const chart = _extend({}, baseScatterMethods, {
     coord: number,
     isArgument: boolean,
   ): SeriesPoint[][] {
-    const that = this;
-    const { rotated } = that.getOptions();
+    const { rotated } = this.getOptions();
     const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
-    const allPoints = that.getPoints();
-    const bezierPoints = that._getBezierPoints();
+    const allPoints = this.getPoints();
+    const bezierPoints = this._getBezierPoints();
     const nearestPoints: SeriesPoint[][] = [];
 
     if (allPoints.length > 1) {
@@ -830,7 +818,7 @@ const chart = _extend({}, baseScatterMethods, {
         const nextPoint = allPoints[i + 1];
         if (nextPoint && ((point[coordName] <= coord && nextPoint[coordName] >= coord)
                         || (point[coordName] >= coord && nextPoint[coordName] <= coord))) {
-          nearestPoints.push(that._getNearestPoints(point, nextPoint, bezierPoints));
+          nearestPoints.push(this._getNearestPoints(point, nextPoint, bezierPoints));
         }
       });
     } else {
@@ -873,12 +861,11 @@ const chart = _extend({}, baseScatterMethods, {
   },
 
   _applyVisibleArea(this: ChartSeries): void {
-    const that = this;
-    const { rotated } = that._options;
-    const visibleX = (rotated ? that.getValueAxis() : that.getArgumentAxis()).getVisibleArea();
-    const visibleY = (rotated ? that.getArgumentAxis() : that.getValueAxis()).getVisibleArea();
+    const { rotated } = this._options;
+    const visibleX = (rotated ? this.getValueAxis() : this.getArgumentAxis()).getVisibleArea();
+    const visibleY = (rotated ? this.getArgumentAxis() : this.getValueAxis()).getVisibleArea();
 
-    that._visibleArea = {
+    this._visibleArea = {
       minX: visibleX[0],
       maxX: visibleX[1],
       minY: visibleY[0],
@@ -920,9 +907,8 @@ const polar = _extend({}, baseScatterMethods, {
   },
 
   _applyVisibleArea(this: PolarSeries): void {
-    const that = this;
-    const canvas = that.getValueAxis().getCanvas();
-    that._visibleArea = {
+    const canvas = this.getValueAxis().getCanvas();
+    this._visibleArea = {
       minX: canvas.left,
       maxX: canvas.width - canvas.right,
       minY: canvas.top,

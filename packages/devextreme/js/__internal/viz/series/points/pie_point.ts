@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -41,17 +40,16 @@ const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
 export default _extend({}, symbolPoint, {
   _updateData(this: PiePoint, data: PointData, argumentChanged?: boolean): void {
-    const that = this;
     symbolPoint._updateData.call(this, data);
-    if (argumentChanged || !_isDefined(that._visible)) {
-      that._visible = true;
+    if (argumentChanged || !_isDefined(this._visible)) {
+      this._visible = true;
     }
 
-    that.originalMinValue = _isDefined(data.minValue)
+    this.originalMinValue = _isDefined(data.minValue)
       ? data.minValue
       : 0;
-    that.minValue = that.originalMinValue;
-    that.initialMinValue = that.originalMinValue;
+    this.minValue = this.originalMinValue;
+    this.initialMinValue = this.originalMinValue;
   },
 
   animate(
@@ -60,14 +58,13 @@ export default _extend({}, symbolPoint, {
     duration?: number,
     delay?: number,
   ): void {
-    const that = this;
-    that.graphic.animate({
-      x: that.centerX,
-      y: that.centerY,
-      outerRadius: that.radiusOuter,
-      innerRadius: that.radiusInner,
-      startAngle: that.toAngle,
-      endAngle: that.fromAngle,
+    this.graphic.animate({
+      x: this.centerX,
+      y: this.centerY,
+      outerRadius: this.radiusOuter,
+      innerRadius: this.radiusInner,
+      startAngle: this.toAngle,
+      endAngle: this.fromAngle,
     }, {
       delay,
       partitionDuration: duration,
@@ -75,11 +72,10 @@ export default _extend({}, symbolPoint, {
   },
 
   correctPosition(this: PiePoint, correction: PieCorrection): void {
-    const that = this;
-    that.correctRadius(correction);
-    that.correctLabelRadius(correction.radiusOuter + RADIAL_LABEL_INDENT);
-    that.centerX = correction.centerX;
-    that.centerY = correction.centerY;
+    this.correctRadius(correction);
+    this.correctLabelRadius(correction.radiusOuter + RADIAL_LABEL_INDENT);
+    this.centerX = correction.centerX;
+    this.centerY = correction.centerY;
   },
 
   correctRadius(this: PiePoint, correction: PieRadii): void {
@@ -92,11 +88,10 @@ export default _extend({}, symbolPoint, {
   },
 
   correctValue(this: PiePoint, correction: number, percent?: number, base?: number): void {
-    const that = this;
-    that.value = (base || that.normalInitialValue) + correction;
-    that.minValue = correction;
-    that.percent = percent;
-    that._label.setDataField('percent', percent);
+    this.value = (base || this.normalInitialValue) + correction;
+    this.minValue = correction;
+    this.percent = percent;
+    this._label.setDataField('percent', percent);
   },
 
   _updateLabelData(this: PiePoint): void {
@@ -104,17 +99,16 @@ export default _extend({}, symbolPoint, {
   },
 
   _getShiftLabelCoords(this: PiePoint): Coords {
-    const that = this;
-    const bBox = that._label.getBoundingRect();
-    const coord = that._getLabelCoords(that._label);
-    const visibleArea = that._getVisibleArea();
+    const bBox = this._label.getBoundingRect();
+    const coord = this._getLabelCoords(this._label);
+    const visibleArea = this._getVisibleArea();
 
-    if (that._isLabelDrawingWithoutPoints) {
-      return that._checkLabelPosition(coord, bBox, visibleArea);
+    if (this._isLabelDrawingWithoutPoints) {
+      return this._checkLabelPosition(coord, bBox, visibleArea);
     }
-    return that._getLabelExtraCoord(
+    return this._getLabelExtraCoord(
       coord,
-      that._checkVerticalLabelPosition(coord, bBox, visibleArea),
+      this._checkVerticalLabelPosition(coord, bBox, visibleArea),
       bBox,
     );
   },
@@ -136,39 +130,37 @@ export default _extend({}, symbolPoint, {
       x: 0, y: 0, width: 0, height: 0,
     },
   ): Coords {
-    const that = this;
-    const angleFunctions = _getCosAndSin(that.middleAngle);
-    const { radiusInner, radiusOuter } = that;
+    const angleFunctions = _getCosAndSin(this.middleAngle);
+    const { radiusInner, radiusOuter } = this;
     const columnsPosition = position === 'columns';
     let rad;
     let x;
     if (position === 'inside') {
       rad = radiusInner + (radiusOuter - radiusInner) / 2 + radialOffset;
-      x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
+      x = this.centerX + rad * angleFunctions.cos - bBox.width / 2;
     } else {
       rad = elementRadius + radialOffset;
       if (angleFunctions.cos > 0.1 || (columnsPosition && angleFunctions.cos >= 0)) {
-        x = that.centerX + rad * angleFunctions.cos;
+        x = this.centerX + rad * angleFunctions.cos;
       } else if (angleFunctions.cos < -0.1 || (columnsPosition && angleFunctions.cos < 0)) {
-        x = that.centerX + rad * angleFunctions.cos - bBox.width;
+        x = this.centerX + rad * angleFunctions.cos - bBox.width;
       } else {
-        x = that.centerX + rad * angleFunctions.cos - bBox.width / 2;
+        x = this.centerX + rad * angleFunctions.cos - bBox.width / 2;
       }
     }
 
     return {
       x,
-      y: _round(that.centerY - rad * angleFunctions.sin - bBox.height / 2),
+      y: _round(this.centerY - rad * angleFunctions.sin - bBox.height / 2),
     };
   },
 
   _getLabelCoords(this: PointInstance, label: PointLabel): Coords {
-    const that = this;
     const bBox = label.getBoundingRect();
     const options = label.getLayoutOptions();
-    const position = that._getLabelPosition(options);
+    const position = this._getLabelPosition(options);
 
-    return that._getElementCoords(position, that.radiusLabels, options.radialOffset, bBox);
+    return this._getElementCoords(position, this.radiusLabels, options.radialOffset, bBox);
   },
 
   _correctLabelCoord(
@@ -176,16 +168,15 @@ export default _extend({}, symbolPoint, {
     coord: LabelRect,
     moveLabelsFromCenter?: boolean,
   ): LabelRect {
-    const that = this;
-    const label = that._label;
+    const label = this._label;
     const bBox = label.getBoundingRect();
     const labelWidth = bBox.width;
     const options = label.getLayoutOptions();
-    const visibleArea = that._getVisibleArea();
+    const visibleArea = this._getVisibleArea();
     const rightBorderX = visibleArea.maxX - labelWidth;
     const leftBorderX = visibleArea.minX;
-    const angleOfPoint = _normalizeAngle(that.middleAngle);
-    const { centerX } = that;
+    const angleOfPoint = _normalizeAngle(this.middleAngle);
+    const { centerX } = this;
     const { connectorOffset } = options;
     let { x } = coord;
 
@@ -219,12 +210,11 @@ export default _extend({}, symbolPoint, {
   },
 
   updateLabelCoord(this: PiePoint, moveLabelsFromCenter?: boolean): void {
-    const that = this;
-    const bBox = that._label.getBoundingRect();
-    let coord: Coords | LabelRect = that._correctLabelCoord(bBox, moveLabelsFromCenter);
+    const bBox = this._label.getBoundingRect();
+    let coord: Coords | LabelRect = this._correctLabelCoord(bBox, moveLabelsFromCenter);
 
-    coord = that._checkHorizontalLabelPosition(coord, bBox, that._getVisibleArea());
-    that._label.shift(_round(coord.x), _round(bBox.y));
+    coord = this._checkHorizontalLabelPosition(coord, bBox, this._getVisibleArea());
+    this._label.shift(_round(coord.x), _round(bBox.y));
   },
 
   _checkVerticalLabelPosition(
@@ -270,21 +260,20 @@ export default _extend({}, symbolPoint, {
   },
 
   applyWordWrap(this: PiePoint, moveLabelsFromCenter?: boolean): boolean {
-    const that = this;
-    const label = that._label;
+    const label = this._label;
     const box = label.getBoundingRect();
-    const visibleArea = that._getVisibleArea();
+    const visibleArea = this._getVisibleArea();
     const { position } = label.getLayoutOptions();
     let { width } = box;
     let rowCountChanged = false;
 
-    if (position === 'columns' && that.series.index > 0) {
-      width = visibleArea.maxX - that.centerX - that.radiusLabels;
+    if (position === 'columns' && this.series.index > 0) {
+      width = visibleArea.maxX - this.centerX - this.radiusLabels;
     } else if (position === 'inside') {
       if (width > (visibleArea.maxX - visibleArea.minX)) {
         width = visibleArea.maxX - visibleArea.minX;
       }
-    } else if (moveLabelsFromCenter && box.x < that.centerX && box.width + box.x > that.centerX) {
+    } else if (moveLabelsFromCenter && box.x < this.centerX && box.width + box.x > this.centerX) {
       width = Math.floor((visibleArea.maxX - visibleArea.minX) / 2);
     } else if (box.x + width > visibleArea.maxX) {
       width = visibleArea.maxX - box.x;
@@ -312,19 +301,18 @@ export default _extend({}, symbolPoint, {
   },
 
   _getLabelConnector(this: PointInstance): LabelConnector {
-    const that = this;
-    const rad = that.radiusOuter;
-    const seriesStyle = that._options.styles.normal;
+    const rad = this.radiusOuter;
+    const seriesStyle = this._options.styles.normal;
     const strokeWidthBy2 = seriesStyle['stroke-width'] / 2;
-    const borderWidth = that.series.getOptions().containerBackgroundColor === seriesStyle.stroke
+    const borderWidth = this.series.getOptions().containerBackgroundColor === seriesStyle.stroke
       ? _round(strokeWidthBy2)
       : _round(-strokeWidthBy2);
-    const angleFunctions = _getCosAndSin(_round(that.middleAngle));
+    const angleFunctions = _getCosAndSin(_round(this.middleAngle));
 
     return {
-      x: _round(that.centerX + (rad - borderWidth) * angleFunctions.cos),
-      y: _round(that.centerY - (rad - borderWidth) * angleFunctions.sin),
-      angle: that.middleAngle,
+      x: _round(this.centerX + (rad - borderWidth) * angleFunctions.cos),
+      y: _round(this.centerY - (rad - borderWidth) * angleFunctions.sin),
+      angle: this.middleAngle,
     };
   },
 
@@ -335,52 +323,49 @@ export default _extend({}, symbolPoint, {
     animationEnabled?: boolean,
     firstDrawing?: boolean,
   ): void {
-    const that = this;
     let {
       radiusOuter, radiusInner, fromAngle, toAngle,
-    } = that;
+    } = this;
 
     if (animationEnabled) {
       radiusInner = 0;
       radiusOuter = 0;
       if (!firstDrawing) {
-        fromAngle = that.shiftedAngle;
+        fromAngle = this.shiftedAngle;
         toAngle = fromAngle;
       }
     }
-    that.graphic = renderer
-      .arc(that.centerX, that.centerY, radiusInner, radiusOuter, toAngle, fromAngle)
+    this.graphic = renderer
+      .arc(this.centerX, this.centerY, radiusInner, radiusOuter, toAngle, fromAngle)
       .attr({ 'stroke-linejoin': 'round' })
-      .smartAttr(that._getStyle())
-      .data({ 'chart-data-point': that })
+      .smartAttr(this._getStyle())
+      .data({ 'chart-data-point': this })
       .sharp()
       .append(group);
   },
 
   getTooltipParams(this: PointInstance): TooltipParams {
-    const that = this;
-    const angleFunctions = _getCosAndSin(that.middleAngle);
-    const { radiusInner, radiusOuter } = that;
+    const angleFunctions = _getCosAndSin(this.middleAngle);
+    const { radiusInner, radiusOuter } = this;
     return {
-      x: that.centerX + (radiusInner + (radiusOuter - radiusInner) / 2) * angleFunctions.cos,
-      y: that.centerY - (radiusInner + (radiusOuter - radiusInner) / 2) * angleFunctions.sin,
+      x: this.centerX + (radiusInner + (radiusOuter - radiusInner) / 2) * angleFunctions.cos,
+      y: this.centerY - (radiusInner + (radiusOuter - radiusInner) / 2) * angleFunctions.sin,
       offset: 0,
     };
   },
 
   _translate(this: PiePoint): void {
-    const that = this;
-    const angle = that.shiftedAngle || 0;
-    const { value, minValue } = that;
-    const translator = that._getValTranslator();
+    const angle = this.shiftedAngle || 0;
+    const { value, minValue } = this;
+    const translator = this._getValTranslator();
 
-    that.fromAngle = translator.translate(minValue) + angle;
-    that.toAngle = translator.translate(value) + angle;
-    that.middleAngle = translator.translate((value - minValue) / 2 + minValue) + angle;
-    if (!that.isVisible()) {
-      that.fromAngle = that.fromAngle || angle;
-      that.middleAngle = that.fromAngle;
-      that.toAngle = that.fromAngle;
+    this.fromAngle = translator.translate(minValue) + angle;
+    this.toAngle = translator.translate(value) + angle;
+    this.middleAngle = translator.translate((value - minValue) / 2 + minValue) + angle;
+    if (!this.isVisible()) {
+      this.fromAngle = this.fromAngle || angle;
+      this.middleAngle = this.fromAngle;
+      this.toAngle = this.fromAngle;
     }
   },
 
@@ -396,20 +381,19 @@ export default _extend({}, symbolPoint, {
     callback?: () => void,
   ): void {
     let markerStyle = style;
-    const that = this;
 
     if (!animationEnabled) {
       markerStyle = _extend({
-        x: that.centerX,
-        y: that.centerY,
-        outerRadius: that.radiusOuter,
-        innerRadius: that.radiusInner,
-        startAngle: that.toAngle,
-        endAngle: that.fromAngle,
+        x: this.centerX,
+        y: this.centerY,
+        outerRadius: this.radiusOuter,
+        innerRadius: this.radiusInner,
+        startAngle: this.toAngle,
+        endAngle: this.fromAngle,
       }, markerStyle);
     }
 
-    that.graphic.smartAttr(markerStyle).sharp();
+    this.graphic.smartAttr(markerStyle).sharp();
     if (callback) {
       callback();
     }
@@ -424,19 +408,17 @@ export default _extend({}, symbolPoint, {
   },
 
   hide(this: PiePoint): void {
-    const that = this;
-    if (that._visible) {
-      that._visible = false;
-      that.hideTooltip();
-      that._options.visibilityChanged();
+    if (this._visible) {
+      this._visible = false;
+      this.hideTooltip();
+      this._options.visibilityChanged();
     }
   },
 
   show(this: PiePoint): void {
-    const that = this;
-    if (!that._visible) {
-      that._visible = true;
-      that._options.visibilityChanged();
+    if (!this._visible) {
+      this._visible = true;
+      this._options.visibilityChanged();
     }
   },
 
@@ -465,15 +447,14 @@ export default _extend({}, symbolPoint, {
   },
 
   coordsIn(this: PiePoint, x: number, y: number): boolean {
-    const that = this;
-    const lx = x - that.centerX;
-    const ly = y - that.centerY;
+    const lx = x - this.centerX;
+    const ly = y - this.centerY;
     const r = _sqrt(lx * lx + ly * ly);
-    const fromAngle = that.fromAngle % 360;
-    const toAngle = that.toAngle % 360;
+    const fromAngle = this.fromAngle % 360;
+    const toAngle = this.toAngle % 360;
     let angle;
 
-    if (r < that.radiusInner || r > that.radiusOuter || r === 0) {
+    if (r < this.radiusInner || r > this.radiusOuter || r === 0) {
       return false;
     }
 
@@ -483,7 +464,7 @@ export default _extend({}, symbolPoint, {
       angle += 360;
     }
 
-    if (fromAngle === toAngle && _abs(that.toAngle - that.fromAngle) > 1E-4) {
+    if (fromAngle === toAngle && _abs(this.toAngle - this.fromAngle) > 1E-4) {
       return true;
     }
     return fromAngle >= toAngle

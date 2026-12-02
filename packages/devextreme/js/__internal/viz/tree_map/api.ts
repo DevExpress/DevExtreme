@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -19,6 +18,7 @@ proto._eventsMap.onNodesInitialized = { name: 'nodesInitialized' };
 proto._eventsMap.onNodesRendering = { name: 'nodesRendering' };
 
 proto._createProxyType = function (this: TreeMapBase): void {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
   let nodes: Node[];
 
@@ -81,30 +81,24 @@ proto._createProxyType = function (this: TreeMapBase): void {
 
     value(arg?: number): number | Proxy {
       const node = nodes[this._id];
-      let result: number | Proxy;
 
       if (arg !== undefined) {
         updateValue(node, arg > 0 ? Number(arg) : 0);
         change(node, ['TILING']);
-        result = this;
-      } else {
-        result = node.value;
+        return this;
       }
-      return result;
+      return node.value;
     }
 
     label(arg?: string): string | Proxy | null {
       const node = nodes[this._id];
-      let result: string | Proxy | null;
 
       if (arg !== undefined) {
         node.customLabel = arg ? String(arg) : null;
         change(node, ['LABELS']);
-        result = this;
-      } else {
-        result = node.customLabel || node.label;
+        return this;
       }
-      return result;
+      return node.customLabel || node.label;
     }
 
     customize(settings: ThemeValue): Proxy {
@@ -186,26 +180,23 @@ proto._resetNodes = function (this: TreeMapBase): void {
 
 const _updateStyles = nodeProto.updateStyles;
 nodeProto.updateStyles = function (this: Node): void {
-  const that = this;
-
-  _updateStyles.call(that);
-  if (that._custom) {
-    that._partialState = (!that.ctx.forceReset && that._partialState)
-      || that.ctx.calculateState(that._custom);
-    _extend(true, that.state, that._partialState);
+  _updateStyles.call(this);
+  if (this._custom) {
+    this._partialState = (!this.ctx.forceReset && this._partialState)
+      || this.ctx.calculateState(this._custom);
+    _extend(true, this.state, this._partialState);
   }
 };
 
 const _updateLabelStyle = nodeProto.updateLabelStyle;
 nodeProto.updateLabelStyle = function (this: Node): void {
-  const that = this;
-  const custom = that._custom;
+  const custom = this._custom;
 
-  _updateLabelStyle.call(that);
+  _updateLabelStyle.call(this);
   if (custom?.label) {
-    that._partialLabelState = (!that.ctx.forceReset && that._partialLabelState)
-      || calculatePartialLabelState(that, custom.label);
-    that.labelState = _extend(true, {}, that.labelState, that._partialLabelState);
+    this._partialLabelState = (!this.ctx.forceReset && this._partialLabelState)
+      || calculatePartialLabelState(this, custom.label);
+    this.labelState = _extend(true, {}, this.labelState, this._partialLabelState);
   }
 };
 

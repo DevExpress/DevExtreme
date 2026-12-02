@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
@@ -315,10 +314,9 @@ export const plugin = {
     },
 
     _change_TILING(this: LabelsHost): void {
-      const that = this;
-      const options = that._getOption('label');
+      const options = this._getOption('label');
       let getCoords: LabelPositionGetter = getInsideLabelPosition;
-      const inverted = that._getOption('inverted', true);
+      const inverted = this._getOption('inverted', true);
       let textAlignment;
 
       if (isOutsidePosition(options.position)) {
@@ -330,8 +328,8 @@ export const plugin = {
         }
       }
 
-      that._labels.forEach((label, index) => {
-        const item = that._items[index];
+      this._labels.forEach((label, index) => {
+        const item = this._items[index];
         const borderWidth = item.getNormalStyle()['stroke-width'];
         const halfBorderWidth = inverted ? borderWidth / 2 : -borderWidth / 2;
         const coords = halfBorderWidth ? item.coords.map((coord, index) => {
@@ -352,28 +350,27 @@ export const plugin = {
         }
 
         if (isOutsidePosition(options.position)) {
-          that._correctLabelWidth(label, item.coords, options);
+          this._correctLabelWidth(label, item.coords, options);
         }
 
         const bBox = label.getBoundingRect();
         const pos = correctLabelPosition(
           getCoords(coords, bBox, options, inverted),
           bBox,
-          that._labelRect,
+          this._labelRect,
         );
 
         label.setFigureToDrawConnector(coords);
         label.shift(pos.x, pos.y);
       });
 
-      that._resolveLabelOverlapping();
+      this._resolveLabelOverlapping();
     },
   },
   members: {
     _resolveLabelOverlapping(this: LabelsHost): void {
-      const that = this;
-      const resolveLabelOverlapping = normalizeEnum(that._getOption('resolveLabelOverlapping', true));
-      const labels = this._getOption('inverted', true) ? that._labels.slice().reverse() : that._labels;
+      const resolveLabelOverlapping = normalizeEnum(this._getOption('resolveLabelOverlapping', true));
+      const labels = this._getOption('inverted', true) ? this._labels.slice().reverse() : this._labels;
 
       if (resolveLabelOverlapping === 'hide') {
         labels.reduce((height, label) => {
@@ -411,7 +408,7 @@ export const plugin = {
                   removeEmptySpace(
                     labels.slice(0, index).reverse(),
                     y + bBox.height - maxHeight,
-                    that._labelRect[1],
+                    this._labelRect[1],
                   );
                   freeSpace -= y + bBox.height - maxHeight;
                   label.shift(bBox.x, y - (y + bBox.height - maxHeight));
@@ -451,9 +448,8 @@ export const plugin = {
     },
 
     _createLabels(this: LabelsHost): void {
-      const that = this;
-      const labelOptions = that._getOption('label');
-      const connectorStrategy = getConnectorStrategy(labelOptions, that._getOption('inverted', true));
+      const labelOptions = this._getOption('label');
+      const connectorStrategy = getConnectorStrategy(labelOptions, this._getOption('inverted', true));
 
       this._labelsGroup.clear();
 
@@ -461,15 +457,15 @@ export const plugin = {
         return;
       }
 
-      this._labels = that._items.map((item) => {
+      this._labels = this._items.map((item) => {
         const label = new Label({
-          renderer: that._renderer,
-          labelsGroup: that._labelsGroup,
+          renderer: this._renderer,
+          labelsGroup: this._labelsGroup,
           strategy: connectorStrategy,
         });
 
         label.setOptions(
-          getLabelOptions(labelOptions, item.color, that._defaultLabelTextAlignment()),
+          getLabelOptions(labelOptions, item.color, this._defaultLabelTextAlignment()),
         );
 
         label.setData({
@@ -490,12 +486,11 @@ export const plugin = {
   },
   customize(constructor: typeof Funnel): void {
     constructor.prototype._proxyData.push(function (x, y) {
-      const that = this;
       let data: { id: number; type: string } | undefined;
-      that._labels.forEach((label, index) => {
+      this._labels.forEach((label, index) => {
         const rect = label.getBoundingRect();
         if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {
-          const pos = isOutsidePosition(that._getOption('label').position) ? 'outside' : 'inside';
+          const pos = isOutsidePosition(this._getOption('label').position) ? 'outside' : 'inside';
           data = {
             id: index,
             type: `${pos}-label`,

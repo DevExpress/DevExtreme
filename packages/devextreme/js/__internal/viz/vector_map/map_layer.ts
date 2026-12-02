@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -1125,6 +1124,7 @@ let MapLayer = class MapLayer {
   }
 
   _onProjection(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._removeHandlers = that._params.projection.on({
       engine() {
@@ -1877,6 +1877,7 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   _subscribeToTracker(tracker: LayerTracker, renderer: ThemeValue, eventTrigger: MapLayerParams['eventTrigger']): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._offTracker = tracker.on({
       click(arg) {

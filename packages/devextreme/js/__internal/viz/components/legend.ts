@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -762,6 +761,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _createItems(items: LegendDataItem[]): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const options = that._options;
     const renderer = that._renderer;
@@ -1214,6 +1214,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   getActionCallback(point: { index?: number }): (act: string) => void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     if (that._options.visible) {
       return function (act) {
@@ -1428,16 +1429,15 @@ type LegendHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'legend',
   init(this: LegendHost): void {
-    const that = this;
     const group = this._renderer.g()
       .attr({
         class: `${this._rootClassPrefix}-legend`,
       })
       .enableLinks()
-      .append(that._renderer.root);
+      .append(this._renderer.root);
 
-    that._legend = new Legend({
-      renderer: that._renderer,
+    this._legend = new Legend({
+      renderer: this._renderer,
       group,
       widget: this,
       itemGroupClass: `${this._rootClassPrefix}-item`,
@@ -1451,13 +1451,12 @@ export const plugin = {
       },
     });
 
-    that._layout.add(that._legend);
+    this._layout.add(this._legend);
   },
   extenders: {
     _applyTilesAppearance(this: LegendHost): void {
-      const that = this;
       this._items.forEach((item) => {
-        that._applyLegendItemStyle(item.id, item.getState());
+        this._applyLegendItemStyle(item.id, item.getState());
       });
     },
     _buildNodes(this: LegendHost): void {
