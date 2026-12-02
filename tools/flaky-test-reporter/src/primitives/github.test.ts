@@ -49,10 +49,10 @@ describe('listRuns', () => {
   it('scopes the query to completed runs created since the window start', async () => {
     mockFetch(() => json({ workflow_runs: [rawRun(1)] }));
 
-    await listRuns(github, 'testcafe_tests.yml', new Date('2026-09-01T12:00:00Z'));
+    await listRuns(github, 'playwright_tests.yml', new Date('2026-09-01T12:00:00Z'));
 
     const url = new URL(calls[0].url);
-    expect(url.pathname).toBe('/repos/o/r/actions/workflows/testcafe_tests.yml/runs');
+    expect(url.pathname).toBe('/repos/o/r/actions/workflows/playwright_tests.yml/runs');
     expect(url.searchParams.get('created')).toBe('>=2026-09-01T12:00:00.000Z');
     expect(url.searchParams.get('status')).toBe('completed');
     expect(url.searchParams.get('exclude_pull_requests')).toBe('true');
