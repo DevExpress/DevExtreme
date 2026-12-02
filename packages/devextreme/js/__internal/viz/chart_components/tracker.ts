@@ -1,4 +1,3 @@
-/* eslint-disable no-return-assign */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
@@ -505,7 +504,9 @@ abstract class BaseTracker {
     that._isHolding = false;
     clearTimeout(that._holdTimer);
     if (e.type === pointerEvents.down) {
-      that._holdTimer = setTimeout(() => that._isHolding = true, HOLD_TIMEOUT);
+      that._holdTimer = setTimeout(() => {
+        that._isHolding = true;
+      }, HOLD_TIMEOUT);
     }
 
     if (point && !point.getMarkerVisibility()) {
