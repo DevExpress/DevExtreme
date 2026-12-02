@@ -1,12 +1,8 @@
 import { ClientFunction, Selector } from 'testcafe';
 import Widget from '../internal/widget';
-import Pager from '../pagination';
-import FilterPanel from './filter/panel';
-import ColumnChooser from '../dataGrid/columnChooser';
 import type { WidgetName } from '../types';
 import TextBox from '../textBox';
 import ContextMenu from '../contextMenu';
-import LoadPanel from '../loadPanel/index';
 
 export const CLASS = {
     pager: 'pager',
@@ -65,24 +61,8 @@ export default abstract class GridCore extends Widget {
     )();
   }
 
-  getPager(): Pager {
-    return new Pager(this.element.find(`.${this.addWidgetPrefix(CLASS.pager)}, .dx-${CLASS.pagination}`));
-  }
-
-  getColumnChooser(): ColumnChooser {
-    return new ColumnChooser(this.body.find(`.${this.addWidgetPrefix(CLASS.columnChooser)}`));
-  }
-
-  getColumnChooserButton(): Selector {
-    return this.element.find(`.${this.addWidgetPrefix(CLASS.columnChooserButton)}`);
-  }
-
   getCompatibilityName(): WidgetName {
     return this.getName();
-  }
-
-  getFilterPanel(): FilterPanel {
-    return new FilterPanel(this.element.find(`.${this.addWidgetPrefix(CLASS.filterPanel, true)}`), this.getCompatibilityName());
   }
 
   getSearchBox(): TextBox {
@@ -91,19 +71,6 @@ export default abstract class GridCore extends Widget {
 
   getContextMenu(): ContextMenu {
     return new ContextMenu(this.body.find(`.${CLASS.contextMenu}.${this.addWidgetPrefix()}`));
-  }
-
-  getElementOffset(): Promise<{ left: number; top: number }> {
-    const { element } = this;
-
-    return ClientFunction(
-      () => ($(element()) as any).offset(),
-      { dependencies: { element } },
-    )();
-  }
-
-  getLoadPanel(): LoadPanel {
-    return new LoadPanel(this.element.find(`.${CLASS.loadPanel}`));
   }
 
   apiFilter(filter: any[]): Promise<void> {
@@ -124,24 +91,6 @@ export default abstract class GridCore extends Widget {
     )();
   }
 
-  apiShowColumnChooser(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).showColumnChooser(),
-      { dependencies: { getInstance } },
-    )();
-  }
-
-  apiHideColumnChooser(): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).hideColumnChooser(),
-      { dependencies: { getInstance } },
-    )();
-  }
-
   apiSearchByText(text: string): Promise<void> {
     const { getInstance } = this;
 
@@ -150,19 +99,6 @@ export default abstract class GridCore extends Widget {
       {
         dependencies: {
           getInstance, text
-        },
-      },
-    )();
-  }
-
-  apiGetCombinedFilter(): Promise<unknown> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).getCombinedFilter(),
-      {
-        dependencies: {
-          getInstance,
         },
       },
     )();

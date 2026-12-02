@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -19,7 +20,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly dataSource = inject(Service).getMaleAgeData();
 
-  readonly customizeTooltip = ({ valueText, seriesName }) => ({
+  readonly customizeTooltip = ({ valueText, seriesName }: DxChartTypes.CommonPointInfo) => ({
     text: `${seriesName} years: ${valueText}`,
   });
 }

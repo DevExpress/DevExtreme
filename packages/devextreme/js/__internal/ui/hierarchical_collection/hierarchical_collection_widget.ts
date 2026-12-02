@@ -68,9 +68,7 @@ class HierarchicalCollectionWidget<
   }
 
   _initDataSource(): void {
-    // @ts-expect-error ts-error
     super._initDataSource();
-    // @ts-expect-error ts-error
     this._dataSource?.paginate(false);
   }
 

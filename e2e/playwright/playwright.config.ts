@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import type { TestOptions } from './fixtures';
 import {
-  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL, UNSTABLE_TAG,
+  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL,
 } from './helpers/const';
 
 const baseURL = `http://localhost:${SERVER_PORT}`;
@@ -21,8 +21,6 @@ const screenshotBudget = rendersLikeCI
   ? { maxDiffPixels: 0, threshold: 0.1 }
   : { maxDiffPixelRatio: 0.05, threshold: 0.2 };
 
-const unstableTests = new RegExp(`(^|\\s)${UNSTABLE_TAG}(\\s|$)`);
-
 export default defineConfig<TestOptions>({
   testDir: './tests',
   snapshotPathTemplate: '{testDir}/{testFileDir}/etalons/{arg}{ext}',
@@ -38,12 +36,6 @@ export default defineConfig<TestOptions>({
       ['./reporters/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
     ]
     : [['list']],
-  // A quarantined test runs in the same job as the rest, so it keeps the job's theme, timezone and
-  // shard, but takes one more attempt before it fails the job.
-  projects: [
-    { name: 'stable', grepInvert: unstableTests },
-    { name: 'unstable', grep: unstableTests, retries: process.env.CI ? 2 : 0 },
-  ],
   timeout: 60000,
   expect: {
     timeout: 5000,

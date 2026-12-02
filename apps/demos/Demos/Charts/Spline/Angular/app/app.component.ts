@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule, DxSelectBoxModule } from 'devextreme-angular';
+import type { SeriesType } from 'devextreme-angular/common/charts';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -19,7 +20,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  readonly types: string[] = ['spline', 'stackedspline', 'fullstackedspline'];
+  readonly types: SeriesType[] = ['spline', 'stackedspline', 'fullstackedspline'];
 
   readonly architecturesInfo = inject(Service).getArchitecturesInfo();
 }

@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -20,7 +21,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly exportImportData = inject(Service).getExportImportData();
 
-  customizeTooltip(arg) {
+  customizeTooltip(arg: DxPieChartTypes.PointInfo) {
     return { text: `${arg.argumentText}<br>${arg.seriesName}: ${arg.valueText}B` };
   }
 }

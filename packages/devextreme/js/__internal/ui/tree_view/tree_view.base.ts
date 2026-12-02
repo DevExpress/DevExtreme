@@ -781,7 +781,6 @@ class TreeViewBase extends HierarchicalCollectionWidget<TreeViewBaseProperties, 
   }
 
   _fireContentReadyAction(): void {
-    // @ts-expect-error ts-error
     const dataSource = this.getDataSource();
     const skipContentReadyAction = (dataSource
       && !dataSource.isLoaded())

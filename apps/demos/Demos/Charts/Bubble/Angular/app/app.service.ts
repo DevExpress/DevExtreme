@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Population {
+export interface Population {
   total1: number;
 
   total2?: number;
@@ -34,7 +34,7 @@ export class Population {
   tag4?: string;
 }
 
-export class CorrelationDescription {
+export interface CorrelationDescription {
   name: string;
 
   argumentField: string;
