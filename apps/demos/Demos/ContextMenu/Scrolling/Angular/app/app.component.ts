@@ -21,8 +21,8 @@ if (!document.location.host.includes('localhost')) {
 export class AppComponent {
   readonly items = inject(Service).getMenuItems();
 
-  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItems>) {
-    if (!itemData.items) {
+  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItems>): void {
+    if (itemData && !itemData.items) {
       notify(`The "${itemData.text}" item was clicked`, 'success', 1500);
     }
   }
