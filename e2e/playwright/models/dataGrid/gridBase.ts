@@ -6,6 +6,7 @@ import Toolbar from '../toolbar';
 import Popup from '../popup';
 import ContextMenu from '../contextMenu';
 import DateBox from '../dateBox';
+import Scrollbar from '../scrollbar';
 import DataRow from './data/row';
 import DataCell from './data/cell';
 import FilterCell from './filter/cell';
@@ -69,6 +70,8 @@ const CLASS = {
   toast: 'dx-toast-wrapper',
   scrollableContainer: 'dx-scrollable-container',
   virtualRow: 'dx-virtual-row',
+  columnsSeparator: 'columns-separator',
+  blockSeparator: 'dx-block-separator',
 };
 
 const E2E_ATTRIBUTES = {
@@ -350,6 +353,15 @@ export default abstract class GridBase extends GridCore {
     );
   }
 
+  public getColumnsSeparator(): Locator {
+    return this.element.locator(`.${this.addWidgetPrefix(CLASS.columnsSeparator)}`);
+  }
+
+  // Shown where a dragged column would go in the group panel.
+  public getBlockSeparator(): Locator {
+    return this.element.locator(`.${CLASS.blockSeparator}`);
+  }
+
   // The header a column drag moves around; the grid renders it in the body.
   public getDraggableHeader(): Locator {
     return this.body.locator(`.${this.addWidgetPrefix(CLASS.dragHeader)}`);
@@ -365,6 +377,10 @@ export default abstract class GridBase extends GridCore {
 
   public getToolbar(): Toolbar {
     return new Toolbar(this.page, this.element.locator(`.${CLASS.toolbar}`));
+  }
+
+  public getScrollbar(direction: 'horizontal' | 'vertical'): Scrollbar {
+    return new Scrollbar(this.getRowsView(), direction);
   }
 
   public getGeneralStatusContainer(): Locator {
@@ -536,25 +552,30 @@ export default abstract class GridBase extends GridCore {
     await rendered.dispose();
   }
 
-  // The top left corner of the column's header, in the viewport.
-  private getHeaderCorner(columnIndex: number): Promise<{ x: number; y: number }> {
-    return this.element.evaluate((element, { widgetName, index }) => {
+  // The top left (or top right) corner of the column's header, in the viewport.
+  private getHeaderCorner(
+    columnIndex: number,
+    edge: 'left' | 'right' = 'left',
+  ): Promise<{ x: number; y: number }> {
+    return this.element.evaluate((element, { widgetName, index, side }) => {
       const header: HTMLElement = $(element).data(widgetName)
         .getView('columnHeadersView').getHeaderElement(index)[0];
-      const { left, top } = header.getBoundingClientRect();
+      const { left, right, top } = header.getBoundingClientRect();
 
-      return { x: left, y: top };
-    }, { widgetName: this.getName(), index: columnIndex });
+      return { x: side === 'right' ? right : left, y: top };
+    }, { widgetName: this.getName(), index: columnIndex, side: edge });
   }
 
-  // A real pointer drags the left border of the column's header: the grid starts resizing where
-  // the pointer goes down near a border. Without "needToTriggerPointerUp", it stays pressed.
+  // A real pointer drags the left (or right) border of the column's header: the grid starts
+  // resizing where the pointer goes down near a border. Without "needToTriggerPointerUp", it stays
+  // pressed.
   public async resizeHeader(
     columnIndex: number,
     offset: number,
     needToTriggerPointerUp = true,
+    edge: 'left' | 'right' = 'left',
   ): Promise<void> {
-    const corner = await this.getHeaderCorner(columnIndex);
+    const corner = await this.getHeaderCorner(columnIndex, edge);
     const start = { x: corner.x, y: corner.y + 1 };
 
     await this.page.mouse.move(start.x, start.y);
@@ -669,6 +690,10 @@ export default abstract class GridBase extends GridCore {
     await this.invoke('deleteRow', rowIndex);
   }
 
+  public async apiExpandRow(key: unknown): Promise<void> {
+    await this.invoke('expandRow', key);
+  }
+
   public async apiExpandAdaptiveDetailRow(key: unknown): Promise<void> {
     await this.invoke('expandAdaptiveDetailRow', key);
   }
@@ -703,10 +728,6 @@ export default abstract class GridBase extends GridCore {
 
   public async apiExpandAll(): Promise<void> {
     await this.invoke('expandAll');
-  }
-
-  public async apiExpandRow(key: unknown): Promise<void> {
-    await this.invoke('expandRow', key);
   }
 
   public async apiCollapseRow(key: unknown): Promise<void> {
