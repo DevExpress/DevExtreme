@@ -35,7 +35,6 @@ function makeReport(overrides: Partial<FlakyTestsReport> = {}): FlakyTestsReport
     totalCandidates: 6,
     truncated: false,
     tests: [test_()],
-    quarantined: [],
     ...overrides,
   };
 }
@@ -200,59 +199,5 @@ describe('renderMarkdown', () => {
     expect(description).toContain(
       ['**Runs:**', '', '- [#9](https://github.com/o/r/actions/runs/9)'].join('\n'),
     );
-  });
-});
-
-describe('quarantine', () => {
-  it('suggests the @unstable tag for confirmed flakes only', () => {
-    const description = renderMarkdown(
-      makeReport({
-        tests: [
-          test_({ test: 'a.spec.ts › really flaky', flakyConfirmed: 4 }),
-          test_({ test: 'a.spec.ts › just broken', flakyConfirmed: 0, failedAllAttempts: 3 }),
-        ],
-      }),
-    );
-
-    expect(description).toContain('Suggested `@unstable` tags (1)');
-    expect(description).toContain('- `a.spec.ts › really flaky`');
-    expect(description).not.toContain('- `a.spec.ts › just broken`');
-  });
-
-  it('does not suggest tagging a test that is already quarantined', () => {
-    const description = renderMarkdown(
-      makeReport({
-        tests: [test_({ test: 'tagged', flakyConfirmed: 2 })],
-        quarantined: [{ test: 'tagged', runs: 5, failedRuns: 0, flakyRuns: 2 }],
-      }),
-    );
-
-    expect(description).not.toContain('Suggested `@unstable` tags');
-  });
-
-  it('lists the quarantined tests and points at the ones that stopped flaking', () => {
-    const description = renderMarkdown(
-      makeReport({
-        tests: [],
-        quarantined: [
-          { test: 'broken', runs: 4, failedRuns: 3, flakyRuns: 0 },
-          { test: 'both', runs: 6, failedRuns: 1, flakyRuns: 2 },
-          { test: 'still flaky', runs: 5, failedRuns: 0, flakyRuns: 2 },
-          { test: 'calm now', runs: 7, failedRuns: 0, flakyRuns: 0 },
-        ],
-      }),
-    );
-
-    expect(description).toContain('### Quarantined (`@unstable`)');
-    expect(description).toContain('- `broken`: failed all attempts in 3 of 4 runs');
-    expect(description).toContain('- `both`: failed all attempts in 1 and flaked in 2 of 6 runs');
-    expect(description).toContain('- `still flaky`: flaked in 2 of 5 runs');
-    expect(description).toContain(
-      '- `calm now`: no flakes or failures in 7 runs, the tag can likely go',
-    );
-  });
-
-  it('omits the quarantined section when nothing is quarantined', () => {
-    expect(renderMarkdown(makeReport())).not.toContain('### Quarantined');
   });
 });

@@ -443,7 +443,7 @@ jobs:
         mkdir -p artifacts
         report=artifacts/flaky-candidates.json
         find flaky-reports -type f -name flaky-report.json -print0 \
-          | xargs -0 jq -s '{ schemaVersion: 1, candidates: (map(.candidates) | add), quarantined: (map(.quarantined) | add) }' \
+          | xargs -0 jq -s '{ schemaVersion: 1, candidates: (map(.candidates) | add) }' \
           > "$report"
 
         {
@@ -452,12 +452,10 @@ jobs:
           if [ "$(jq '.candidates | length' "$report")" -eq 0 ]; then
             echo "_none_"
           else
-            echo "| Result | Test | Job |"
-            echo "|---|---|---|"
-            jq -r '.candidates[] | "| \(if .verdict == "passed" then "passed on a retry" else "failed every attempt" end) | \(.test | gsub("\\|"; "\\|")) | \(.sourceJob) |"' "$report"
+            echo "| Test | Job |"
+            echo "|---|---|"
+            jq -r '.candidates[] | "| \(.test | gsub("\\|"; "\\|")) | \(.sourceJob) |"' "$report"
           fi
-          echo ""
-          echo "Quarantined (\`@unstable\`) tests that ran: $(jq '.quarantined | map(.test) | unique | length' "$report")"
         } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload flaky candidates report

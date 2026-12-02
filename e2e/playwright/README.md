@@ -33,6 +33,10 @@ as a regular expression. The static server for the test page starts on its own.
 comparer did. Etalons live in `etalons/` next to the test and carry the theme in the file name —
 `PivotGrid markup (fluent.blue.light).png` — the same convention the TestCafe run uses.
 
+A mismatch does not stop the test: `testScreenshot` compares with `expect.soft`, so the test takes
+every shot and fails at its end with each mismatch listed, as TestCafe's `compareResults.isValid()`
+at the end of a test did. A port drops that final check.
+
 An element shot takes the box of the element. The TestCafe one took its scroll size, so what
 overflowed the element — a popup rendered into it, a validation message beside it — was in the
 picture. Pass `withOverflow: true` when the test is about that content:
@@ -234,24 +238,8 @@ No number of flaky tests fails the job: a flaky test is rarely related to the PR
 two of them in one job are mostly chance. Look through the annotations of your PR, though — a test
 that flaked in the area you changed may be flaky because of the change.
 
-### Quarantine
-
-A test that keeps flaking until it is fixed goes into quarantine with the `@unstable` tag — on the
-test or on a whole `test.describe`:
-
-```ts
-test('Column chooser keeps the focus (T1234567)', { tag: ['@unstable'] }, async ({ page }) => {
-```
-
-It still runs in every job that takes it — the same theme, timezone and shard — but gets three
-attempts instead of two, so it blocks a PR far less often. It fails the job only when all three
-attempts fail: then it is no longer flaky but broken. A TestCafe test marked
-`meta({ unstable: true })` or listed in its `quarantine.json` is ported with the tag.
-
-The monitor issue suggests the tests to tag and lists the quarantined ones with the runs they
-flaked in and the runs they failed all attempts in, broken tests first. A test that ran clean
-through the whole window is marked there as ready to lose the tag:
-remove it in the PR that fixes the test, or once the issue says so.
+Every test gets the same single retry; none is marked as unstable. A TestCafe test marked
+`meta({ unstable: true })` or listed in its `quarantine.json` is ported like any other.
 
 ## Writing a test
 
@@ -290,7 +278,6 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `meta({ browserSize })`         | `test.use({ browserSize })`                   |
 | `meta({ runInTheme })`          | `test.use({ theme })`                         |
 | `meta({ themes })`              | `{ tag: ['@generic.light'] }`                 |
-| `meta({ unstable: true })`      | `{ tag: ['@unstable'] }`                      |
 
 ## Porting a TestCafe test
 
