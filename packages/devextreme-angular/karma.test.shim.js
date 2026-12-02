@@ -3,8 +3,10 @@ require('./karma.common.test.shim');
 const testing = require('@angular/core/testing');
 const browser = require('@angular/platform-browser-dynamic/testing');
 
+const { ZoneChangeDetectionTestingModule } = require('./karma.common.test.shim');
+
 testing.TestBed.initTestEnvironment(
-  browser.BrowserDynamicTestingModule,
+  [browser.BrowserDynamicTestingModule, ZoneChangeDetectionTestingModule],
   browser.platformBrowserDynamicTesting(),
 );
 

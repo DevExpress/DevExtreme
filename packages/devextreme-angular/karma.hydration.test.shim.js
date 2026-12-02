@@ -5,12 +5,14 @@ const server = require('@angular/platform-server/testing');
 
 const windowUtils = require('devextreme/core/utils/window');
 
+const { ZoneChangeDetectionTestingModule } = require('./karma.common.test.shim');
+
 const windowMock = {};
 windowMock.window = windowMock;
 windowUtils.setWindow(windowMock);
 
 testing.TestBed.initTestEnvironment(
-  server.ServerTestingModule,
+  [server.ServerTestingModule, ZoneChangeDetectionTestingModule],
   server.platformServerTesting(),
 );
 
