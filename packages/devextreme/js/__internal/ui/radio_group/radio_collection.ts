@@ -33,7 +33,7 @@ class RadioCollection extends CollectionWidget<Properties> {
     return {
       ...super._getDefaultOptions(),
       ...DataExpressionMixin._dataExpressionDefaultOptions(),
-    } as Properties;
+    };
   }
 
   _initMarkup(): void {
