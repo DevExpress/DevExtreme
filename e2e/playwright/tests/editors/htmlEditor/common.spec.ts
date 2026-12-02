@@ -5,6 +5,8 @@ import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import HtmlEditor from '../../../models/htmlEditor';
 
+test.use({ libraries: ['quill'] });
+
 const MENU_ITEM_CLASS = 'dx-menu-item';
 const SUBMENU_CLASS = 'dx-submenu';
 

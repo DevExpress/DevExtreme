@@ -6,6 +6,8 @@ import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
 import { BASE64_IMAGE_1 } from './images/base64';
 
+test.use({ libraries: ['quill'] });
+
 const TEST_IMAGE_PATH_1 = path.join(__dirname, 'images', 'test-image-1.png');
 
 const ADD_IMAGE_POPUP_CONTENT_SELECTOR = '.dx-htmleditor-add-image-popup .dx-overlay-content';

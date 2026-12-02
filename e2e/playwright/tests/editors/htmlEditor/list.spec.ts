@@ -3,6 +3,8 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
+test.use({ libraries: ['quill'] });
+
 const orderedListMarkup = `
   <ol>
     <li>Item 1

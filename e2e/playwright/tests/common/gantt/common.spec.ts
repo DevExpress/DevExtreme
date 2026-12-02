@@ -5,6 +5,8 @@ import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 
+test.use({ libraries: ['gantt'] });
+
 const TOOLBAR_ITEM_BUTTON = '.dx-button';
 const HIDDEN_SCROLLBAR_THUMB_STYLE = '.dx-gantt .dx-scrollable-scroll { visibility: hidden !important; }';
 

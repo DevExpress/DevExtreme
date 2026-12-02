@@ -5,6 +5,8 @@ import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
 
+test.use({ libraries: ['quill'] });
+
 const TEST_IMAGE_PATH_1 = path.join(__dirname, 'images', 'test-image-1.png');
 const TEST_IMAGE_PATH_2 = path.join(__dirname, 'images', 'test-image-2.png');
 

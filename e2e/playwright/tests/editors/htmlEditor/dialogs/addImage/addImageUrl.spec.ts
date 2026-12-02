@@ -6,6 +6,8 @@ import { isMaterial } from '../../../../../helpers/themeUtils';
 import HtmlEditor from '../../../../../models/htmlEditor';
 import { BASE64_IMAGE_1, BASE64_IMAGE_2 } from './images/base64';
 
+test.use({ libraries: ['quill'] });
+
 const ADD_IMAGE_POPUP_CONTENT_SELECTOR = '.dx-htmleditor-add-image-popup .dx-overlay-content';
 
 test.describe('HtmlEditor - add image url', () => {

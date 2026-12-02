@@ -7,6 +7,8 @@ import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
 import { getLongText } from '../../../chat/data';
 
+test.use({ libraries: ['quill'] });
+
 const MENU_ITEM_CLASS = 'dx-menu-item';
 const SUBMENU_CLASS = 'dx-submenu';
 const LOADINDICATOR_SEGMENT_CLASS = 'dx-loadindicator-segment';

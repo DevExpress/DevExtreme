@@ -1,7 +1,9 @@
 import type { TestDetails } from '@playwright/test';
 import { expect, test as base } from '@playwright/test';
-import { DEFAULT_BROWSER_SIZE, DEFAULT_THEME, TEST_PAGE_URL } from './helpers/const';
-import { changeTheme, openTestPage, resetPageState } from './helpers/testPageUtils';
+import { DEFAULT_BROWSER_SIZE, DEFAULT_THEME } from './helpers/const';
+import {
+  changeTheme, getTestPageUrl, openTestPage, resetPageState, type Library,
+} from './helpers/testPageUtils';
 import { getThemeName } from './helpers/themeUtils';
 
 export const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
@@ -11,7 +13,7 @@ const ONLY_THEME_ANNOTATION = 'only-theme';
 export interface TestOptions {
   theme: string;
   browserSize: [number, number];
-  containerUrl: string;
+  libraries: Library[];
 }
 
 export interface TestFixtures {
@@ -33,7 +35,7 @@ export const onlyTheme = (theme: string): TestDetails => ({
 export const test = base.extend<TestOptions & TestFixtures>({
   theme: [DEFAULT_THEME, { option: true }],
   browserSize: [DEFAULT_BROWSER_SIZE, { option: true }],
-  containerUrl: [TEST_PAGE_URL, { option: true }],
+  libraries: [[], { option: true }],
 
   // Automatic fixtures are set up before the ones a test or a hook asks for, so a skipped test
   // opens no page.
@@ -50,7 +52,7 @@ export const test = base.extend<TestOptions & TestFixtures>({
   }, { auto: true }],
 
   page: async ({
-    page, theme, browserSize, containerUrl,
+    page, theme, browserSize, libraries,
   }, use) => {
     const [width, height] = browserSize;
     // TestCafe failed a test on an uncaught error in the page; some tests assert nothing else.
@@ -62,7 +64,7 @@ export const test = base.extend<TestOptions & TestFixtures>({
     await page.context().route(GOOGLE_FONTS, (route) => route.fulfill({ contentType: 'text/css' }));
 
     await page.setViewportSize({ width, height });
-    await openTestPage(page, containerUrl);
+    await openTestPage(page, getTestPageUrl(libraries));
     await changeTheme(page, theme);
     await resetPageState(page);
 

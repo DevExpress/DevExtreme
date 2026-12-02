@@ -4,6 +4,8 @@ import { createWidget } from '../../../helpers/createWidget';
 import { addFocusableElementAfter, addFocusableElementBefore } from '../../../helpers/domUtils';
 import HtmlEditor from '../../../models/htmlEditor';
 
+test.use({ libraries: ['quill'] });
+
 test.describe('HtmlEditor - focus escape', () => {
   test('Ctrl+Shift+Down should move focus to the next focusable element outside the editor', async ({ page }) => {
     await createWidget(page, 'dxHtmlEditor', { value: '<p>test</p>' });

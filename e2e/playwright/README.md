@@ -191,7 +191,7 @@ of `test()`, so every test would point at `fixtures.ts`.
 
 Do not set the theme with `test.use({ theme })`. It overrides the job's theme, so the test runs in
 the pinned theme in both folder jobs, twice with the same result, and never in the job of that
-theme. `test.use` is for the browser size:
+theme. `test.use` is for the browser size and the optional libraries of the test page:
 
 ```ts
 test.use({ browserSize: [900, 600] });               // this file runs in a 900x600 window
@@ -199,10 +199,16 @@ test.use({ browserSize: [900, 600] });               // this file runs in a 900x
 test.describe('narrow layout', () => {
   test.use({ browserSize: [400, 800] });             // only this block
 });
+
+test.use({ libraries: ['quill'] });                  // HtmlEditor: 'quill'; Gantt: 'gantt'; AI: 'aiIntegration'
 ```
 
-The size defaults to `1200x800`. To run a test in another theme locally, pass the theme with the
-test: `pnpm run test --theme generic.light --test "<name>"`, or `THEME=generic.light docker/run.sh`.
+The size defaults to `1200x800`. The page loads no optional library by default: every test opens it,
+and few need one. `tests/container.html` adds the listed ones in the order DevExtreme needs (Quill
+and Gantt before `dx.all.js`, which reads them once while it loads), so a library cannot be added
+to an open page with `page.addScriptTag`.
+
+To run a test in another theme locally, pass the theme with the test: `pnpm run test --theme generic.light --test "<name>"`, or `THEME=generic.light docker/run.sh`.
 
 ## Run in the CI environment
 
@@ -293,6 +299,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `t.expect(widget.option('x'))`  | `expect.poll(() => widget.option('x'))`       |
 | `.before(...)` of a test        | the first lines of the test                   |
 | `meta({ browserSize })`         | `test.use({ browserSize })`                   |
+| `.page('container-extended…')`  | `test.use({ libraries: ['quill'] })`          |
 | `meta({ runInTheme })`          | `onlyTheme('generic.light')`                  |
 | `meta({ themes })`              | `{ tag: ['@generic.light'] }`                 |
 
