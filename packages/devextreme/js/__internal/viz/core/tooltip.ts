@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { Color } from '@ts/color';
@@ -364,7 +363,9 @@ export let Tooltip = class Tooltip {
     // (because tooltip has already been shown for new target)
     // It is only inside the *show* where it is known weather *onTooltipHidden* is required or not
     // This functionality can be simplified when we get rid of timeouts for tooltip
-    this._eventData && this._eventTrigger('tooltipHidden', this._eventData);
+    if (this._eventData) {
+      this._eventTrigger('tooltipHidden', this._eventData);
+    }
     this._eventData = eventData;
     this._eventTrigger('tooltipShown', this._eventData);
   }
@@ -628,7 +629,9 @@ export const plugin = {
   },
   extenders: {
     _stopCurrentHandling(this: TooltipHost): void {
-      this._tooltip && this._tooltip.hide();
+      if (this._tooltip) {
+        this._tooltip.hide();
+      }
     },
   },
   customize(constructor: typeof BaseWidget): void {

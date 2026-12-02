@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -71,16 +70,22 @@ const baseAreaMethods = {
     const areaParams = { points: segment.area };
     const borderElement = element.line;
     if (animate) {
-      borderElement && borderElement.animate(lineParams);
+      if (borderElement) {
+        borderElement.animate(lineParams);
+      }
       element.area.animate(areaParams, {}, complete);
     } else {
-      borderElement && borderElement.attr(lineParams);
+      if (borderElement) {
+        borderElement.attr(lineParams);
+      }
       element.area.attr(areaParams);
     }
   },
 
   _removeElement(element: AreaElement): void {
-    element.line && element.line.remove();
+    if (element.line) {
+      element.line.remove();
+    }
     element.area.remove();
   },
 
@@ -94,10 +99,16 @@ const baseAreaMethods = {
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
     const that = this;
 
-    that._elementsGroup && that._elementsGroup.smartAttr(style.elements);
-    that._bordersGroup && that._bordersGroup.attr(style.border);
+    if (that._elementsGroup) {
+      that._elementsGroup.smartAttr(style.elements);
+    }
+    if (that._bordersGroup) {
+      that._bordersGroup.attr(style.border);
+    }
     (that._graphics || []).forEach((graphic) => {
-      graphic.line && graphic.line.attr({ 'stroke-width': style.border['stroke-width'] }).sharp();
+      if (graphic.line) {
+        graphic.line.attr({ 'stroke-width': style.border['stroke-width'] }).sharp();
+      }
     });
   },
 
@@ -174,14 +185,16 @@ const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
               : i < points.length
                 ? i
                 : areaPoints.length - 1 - i;
-            rotated
+            if (rotated
               && p.x === points[index].defaultX
-              && p.x === argAxisPosition - argAxis.getAxisShift()
-              && (p.x += edgeOffset);
-            !rotated
+              && p.x === argAxisPosition - argAxis.getAxisShift()) {
+              p.x += edgeOffset;
+            }
+            if (!rotated
               && p.y === points[index].defaultY
-              && p.y === argAxisPosition - argAxis.getAxisShift()
-              && (p.y += edgeOffset);
+              && p.y === argAxisPosition - argAxis.getAxisShift()) {
+              p.y += edgeOffset;
+            }
           }
         });
       }
@@ -214,7 +227,9 @@ const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
     rotated?: boolean,
     lastSegment?: boolean,
   ): AreaSegment {
-    lastSegment && polarLineSeries._closeSegment.call(this, points);
+    if (lastSegment) {
+      polarLineSeries._closeSegment.call(this, points);
+    }
 
     return areaSeries._prepareSegment.call(this, points);
   },

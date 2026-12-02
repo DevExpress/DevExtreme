@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -137,7 +136,9 @@ function changeVisibilityAxisGrids(
   const minorGridOpt = axis.getOptions().minorGrid;
 
   gridOpt.visible = gridVisibility;
-  minorGridOpt && (minorGridOpt.visible = minorGridVisibility);
+  if (minorGridOpt) {
+    minorGridOpt.visible = minorGridVisibility;
+  }
 }
 
 function hideGridsOnNonFirstValueAxisForPane(axesForPane: XYAxis[]): void {
@@ -1394,7 +1395,9 @@ class Chart extends AdvancedChart {
         (v) => v.customPositionIsAvailable() && v.getCustomPosition() !== v._axisPosition,
       )
     ) {
-      axesIsAnimated && this._resetAxesAnimation(verticalAxesFirstDrawing, false);
+      if (axesIsAnimated) {
+        this._resetAxesAnimation(verticalAxesFirstDrawing, false);
+      }
       performActionOnAxes(verticalAxes, 'updateSize', panesCanvases, axesIsAnimated);
     }
 

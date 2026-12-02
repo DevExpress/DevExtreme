@@ -3,7 +3,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
@@ -145,7 +144,9 @@ function correctLabelRadius(
 
   for (i = 0; i < series.length; i += 1) {
     if (sizes[i] === 0) {
-      curRadius && (curRadius += rSizes[i - 1]);
+      if (curRadius) {
+        curRadius += rSizes[i - 1];
+      }
     } else {
       curRadius = floor(curRadius ? curRadius + rSizes[i - 1] : radius);
       series[i].correctLabelRadius(curRadius);

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/method-signature-style */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable consistent-return */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable max-depth */
@@ -490,7 +489,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
   _disposeRenderer(): void {
     /// #DEBUG
     // NOTE: This is temporary - until links mechanism is stabilized
-    this._useLinks && this._renderer.root.checkLinks();
+    if (this._useLinks) {
+      this._renderer.root.checkLinks();
+    }
     /// #ENDDEBUG
     this._renderer.dispose();
   }
@@ -507,7 +508,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
     const visible = this._isVisible();
     this._toggleParentsScrollSubscription(visible);
-    !visible && this._stopCurrentHandling();
+    if (!visible) {
+      this._stopCurrentHandling();
+    }
   }
 
   _toggleParentsScrollSubscription(subscribe: boolean): void {
@@ -670,7 +673,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   endUpdate(): this {
     super.endUpdate();
-    this._isUpdateAllowed() && this._resumeChanges();
+    if (this._isUpdateAllowed()) {
+      this._resumeChanges();
+    }
 
     return this;
   }
@@ -731,7 +736,9 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
         partialChangeOptionsName.push(name);
       } else {
         options.forEach((op: string) => {
-          fullName.indexOf(op) >= 0 && partialChangeOptionsName.push(op);
+          if (fullName.indexOf(op) >= 0) {
+            partialChangeOptionsName.push(op);
+          }
         });
         if (sections.length === 1) {
           if (type(value) === 'object') {

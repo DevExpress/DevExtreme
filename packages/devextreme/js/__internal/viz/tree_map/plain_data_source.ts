@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -47,7 +45,9 @@ proto._processDataSourceItems = function (
   treeFiller({ struct, idField }, rootNodes);
 
   for (item in struct) {
-    struct[item] && rootNodes.push(struct[item]);
+    if (struct[item]) {
+      rootNodes.push(struct[item]);
+    }
   }
 
   return { items: rootNodes, isPlain: true };

@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Position } from '@js/common';
@@ -948,7 +947,9 @@ export let Legend = class Legend extends LayoutElement {
   erase(): this {
     const insideLegendGroup = this._insideLegendGroup;
 
-    insideLegendGroup && insideLegendGroup.dispose();
+    if (insideLegendGroup) {
+      insideLegendGroup.dispose();
+    }
     // @ts-expect-error erase() drops the drawn state
     this._insideLegendGroup = null;
     // @ts-expect-error erase() drops the drawn state
@@ -968,11 +969,17 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _moveInInitialValues(): void {
-    this._title.hasText() && this._title.shift(0, 0);
-    this._legendGroup && this._legendGroup.move(0, 0);
-    this._background && this._background.attr({
-      x: 0, y: 0, width: 0, height: 0,
-    });
+    if (this._title.hasText()) {
+      this._title.shift(0, 0);
+    }
+    if (this._legendGroup) {
+      this._legendGroup.move(0, 0);
+    }
+    if (this._background) {
+      this._background.attr({
+        x: 0, y: 0, width: 0, height: 0,
+      });
+    }
   }
 
   applySelected(id: number): this {
@@ -1270,7 +1277,9 @@ export let Legend = class Legend extends LayoutElement {
     const verticalPadding = this._background ? 2 * this._options.paddingTopBottom : 0;
 
     box.height = markerBox.height + titleBox.height + verticalPadding;
-    titleBox.width > box.width && (box.width = titleBox.width);
+    if (titleBox.width > box.width) {
+      box.width = titleBox.width;
+    }
 
     return box;
   }
@@ -1326,8 +1335,12 @@ export let Legend = class Legend extends LayoutElement {
       });
     }
 
-    this._title && this._shiftTitle(this._boundingRect.widthWithoutMargins);
-    this._markersGroup && this._shiftMarkers();
+    if (this._title) {
+      this._shiftTitle(this._boundingRect.widthWithoutMargins);
+    }
+    if (this._markersGroup) {
+      this._shiftMarkers();
+    }
 
     if (this._insideLegendGroup) box = this._legendGroup.getBBox();
     this._x1 = box.x;
@@ -1415,7 +1428,9 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   dispose(): this {
-    this._title && this._title.dispose();
+    if (this._title) {
+      this._title.dispose();
+    }
     // @ts-expect-error dispose() drops the references
     this._legendGroup = null;
     // @ts-expect-error dispose() drops the references

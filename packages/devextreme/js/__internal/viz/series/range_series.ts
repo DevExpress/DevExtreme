@@ -4,8 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -197,7 +195,9 @@ const rangeAreaSeries = _extend({}, areaSeries, {
 
   _removeElement(this: ChartSeries, element: AreaElement): void {
     areaSeries._removeElement.call(this, element);
-    element.bottomLine && element.bottomLine.remove();
+    if (element.bottomLine) {
+      element.bottomLine.remove();
+    }
   },
 
   _drawElement(
@@ -216,11 +216,19 @@ const rangeAreaSeries = _extend({}, areaSeries, {
     const elementsGroup = that._elementsGroup;
     const bordersGroup = that._bordersGroup;
 
-    elementsGroup && elementsGroup.smartAttr(style.elements);
-    bordersGroup && bordersGroup.attr(style.border);
+    if (elementsGroup) {
+      elementsGroup.smartAttr(style.elements);
+    }
+    if (bordersGroup) {
+      bordersGroup.attr(style.border);
+    }
     (that._graphics || []).forEach((graphic) => {
-      graphic.line && graphic.line.attr({ 'stroke-width': style.border['stroke-width'] });
-      graphic.bottomLine && graphic.bottomLine.attr({ 'stroke-width': style.border['stroke-width'] });
+      if (graphic.line) {
+        graphic.line.attr({ 'stroke-width': style.border['stroke-width'] });
+      }
+      if (graphic.bottomLine) {
+        graphic.bottomLine.attr({ 'stroke-width': style.border['stroke-width'] });
+      }
     });
   },
 
@@ -237,9 +245,11 @@ const rangeAreaSeries = _extend({}, areaSeries, {
     areaSeries._updateElement.call(this, element, segment, animate, complete);
 
     if (bottomBorderElement) {
-      animate
-        ? bottomBorderElement.animate(bottomLineParams)
-        : bottomBorderElement.attr(bottomLineParams);
+      if (animate) {
+        bottomBorderElement.animate(bottomLineParams);
+      } else {
+        bottomBorderElement.attr(bottomLineParams);
+      }
     }
   },
 }, baseRangeSeries);

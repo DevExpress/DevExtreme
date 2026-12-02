@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -583,7 +582,9 @@ export default {
     },
 
     _updateTitleCoords(this: XYAxis): void {
-      this._title && this._title.element.attr(this._getTitleCoords());
+      if (this._title) {
+        this._title.element.attr(this._getTitleCoords());
+      }
     },
 
     _drawTitle(this: XYAxis): void {
@@ -707,7 +708,9 @@ export default {
               markerInterval,
             ),
           );
-          marker && markers.push(marker);
+          if (marker) {
+            markers.push(marker);
+          }
           return markers;
         }, []);
 
@@ -717,7 +720,9 @@ export default {
             getMarkerFormat(minBound, markerDates[0], tickInterval, markerInterval),
             true,
           );
-          dateMarker && dateMarkers.unshift(dateMarker);
+          if (dateMarker) {
+            dateMarkers.unshift(dateMarker);
+          }
         }
       }
       return dateMarkers;
@@ -1034,9 +1039,15 @@ export default {
         margins[position] = placeholderSize;
       }
 
-      labelElement && labelElement.remove();
-      titleElement && titleElement.remove();
-      constantLinesLabelsElement && constantLinesLabelsElement.remove();
+      if (labelElement) {
+        labelElement.remove();
+      }
+      if (titleElement) {
+        titleElement.remove();
+      }
+      if (constantLinesLabelsElement) {
+        constantLinesLabelsElement.remove();
+      }
 
       return margins;
     },
@@ -1179,7 +1190,9 @@ export default {
         const moreThanOriginalSize = title.originalSize
           && canvasLength
             > (this._isHorizontal ? title.originalSize.width : title.originalSize.height);
-        !this._wrapped && moreThanOriginalSize && title.element.restoreText();
+        if (!this._wrapped && moreThanOriginalSize) {
+          title.element.restoreText();
+        }
       }
     },
 

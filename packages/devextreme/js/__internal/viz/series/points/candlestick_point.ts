@@ -5,7 +5,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -425,7 +424,9 @@ export default _extend({}, barPoint, {
     const { graphic } = that;
 
     graphic.attr({ points: that._getPoints() }).smartAttr(style).sharp();
-    group && graphic.append(that._getMarkerGroup(group));
+    if (group) {
+      graphic.append(that._getMarkerGroup(group));
+    }
   },
 
   _getLabelFormatObject(this: ChartPoint): PointFormatObject {

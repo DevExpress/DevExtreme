@@ -4,8 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -105,15 +103,21 @@ const lineMethods = {
     const style = that._styles.normal;
 
     that._applyGroupSettings(style.elements, { class: 'dxc-elements' }, that._elementsGroup);
-    that._bordersGroup && that._applyGroupSettings(style.border, { class: 'dxc-borders' }, that._bordersGroup);
+    if (that._bordersGroup) {
+      that._applyGroupSettings(style.border, { class: 'dxc-borders' }, that._bordersGroup);
+    }
     chartScatterSeries._setGroupsSettings.call(that, animationEnabled);
-    animationEnabled && that._markersGroup && that._markersGroup.attr({ opacity: 0.001 });
+    if (animationEnabled && that._markersGroup) {
+      that._markersGroup.attr({ opacity: 0.001 });
+    }
   },
 
   _createGroups(this: ChartSeries): void {
     const that = this;
     that._createGroup('_elementsGroup', that, that._group);
-    that._areBordersVisible() && that._createGroup('_bordersGroup', that, that._group);
+    if (that._areBordersVisible()) {
+      that._createGroup('_bordersGroup', that, that._group);
+    }
     chartScatterSeries._createGroups.call(that);
   },
 
@@ -145,9 +149,13 @@ const lineMethods = {
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
     const that = this;
-    that._elementsGroup && that._elementsGroup.attr(style.elements);
+    if (that._elementsGroup) {
+      that._elementsGroup.attr(style.elements);
+    }
     each(that._graphics || [], (_, graphic) => {
-      graphic.line && graphic.line.attr({ 'stroke-width': style.elements['stroke-width'] }).sharp();
+      if (graphic.line) {
+        graphic.line.attr({ 'stroke-width': style.elements['stroke-width'] }).sharp();
+      }
     });
   },
 
@@ -172,14 +180,19 @@ const lineMethods = {
     const params = { points: segment.line };
     const lineElement = element.line;
 
-    animate ? lineElement.animate(params, {}, animationComplete) : lineElement.attr(params);
+    if (animate) {
+      lineElement.animate(params, {}, animationComplete);
+    } else {
+      lineElement.attr(params);
+    }
   },
 
   _animateComplete(this: ChartSeries): void {
     const that = this;
     chartScatterSeries._animateComplete.call(that);
-    that._markersGroup
-      && that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+    if (that._markersGroup) {
+      that._markersGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+    }
   },
 
   _animate(this: ChartSeries): void {
@@ -533,9 +546,10 @@ const splineSeries = extend({}, lineSeries, {
 
     for (const p of nearestPoints) {
       if (p.length === 1) {
-        visibleArea[0] <= p[0][oppositeCoordName]
-          && visibleArea[1] >= p[0][oppositeCoordName]
-          && (oppositeCoord = p[0][oppositeCoordName]);
+        if (visibleArea[0] <= p[0][oppositeCoordName]
+          && visibleArea[1] >= p[0][oppositeCoordName]) {
+          oppositeCoord = p[0][oppositeCoordName];
+        }
       } else {
         const ts = obtainCubicBezierTCoef(
           coord,
@@ -595,7 +609,9 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
     let preparedPoints: SeriesPoint[] = [];
     const centerPoint = this.getValueAxis().getCenter();
     let i;
-    lastSegment && this._closeSegment(points);
+    if (lastSegment) {
+      this._closeSegment(points);
+    }
 
     if (this.argumentAxisType !== DISCRETE && this.valueAxisType !== DISCRETE) {
       for (i = 1; i < points.length; i += 1) {

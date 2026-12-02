@@ -2,8 +2,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -112,7 +110,9 @@ const bubbleSeries = _extend({}, scatterSeries, {
     const lastPointIndex = that._drawnPoints.length - 1;
     const labelsGroup = that._labelsGroup;
     const labelAnimFunc = function (): void {
-      labelsGroup && labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+      if (labelsGroup) {
+        labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+      }
     };
 
     _each(that._drawnPoints || [], (i, p) => {

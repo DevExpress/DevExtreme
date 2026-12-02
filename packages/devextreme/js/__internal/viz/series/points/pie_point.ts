@@ -1,8 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
@@ -413,7 +411,9 @@ export default _extend({}, symbolPoint, {
     }
 
     that.graphic.smartAttr(markerStyle).sharp();
-    callback && callback();
+    if (callback) {
+      callback();
+    }
   },
 
   getLegendStyles(this: PiePoint): PointStyles['legendStyles'] {

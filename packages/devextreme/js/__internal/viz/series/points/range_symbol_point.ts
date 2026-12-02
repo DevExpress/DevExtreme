@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -96,8 +95,12 @@ export default _extend({}, symbolPoint, {
     const bottomMarker = graphic && graphic.bottomMarker;
     const emptySettings = that._emptySettings;
 
-    topMarker && topMarker.attr(emptySettings);
-    bottomMarker && bottomMarker.attr(emptySettings);
+    if (topMarker) {
+      topMarker.attr(emptySettings);
+    }
+    if (bottomMarker) {
+      bottomMarker.attr(emptySettings);
+    }
   },
 
   _getLabelPosition(this: ChartPoint, markerType?: LabelPointPosition): string {
@@ -137,7 +140,9 @@ export default _extend({}, symbolPoint, {
     const that = this;
     const options = this._options.label;
 
-    (!that._topLabel || !that._bottomLabel) && that._createLabel();
+    if (!that._topLabel || !that._bottomLabel) {
+      that._createLabel();
+    }
     that._topLabel.setOptions(options);
     that._bottomLabel.setOptions(options);
   },
@@ -267,8 +272,12 @@ export default _extend({}, symbolPoint, {
       && that.hasValue()
       && customVisibility !== false
     ) {
-      that.visibleTopMarker !== false && labels.push(topLabel);
-      that.visibleBottomMarker !== false && labels.push(bottomLabel);
+      if (that.visibleTopMarker !== false) {
+        labels.push(topLabel);
+      }
+      if (that.visibleBottomMarker !== false) {
+        labels.push(bottomLabel);
+      }
 
       each(labels, (_, label) => {
         label.draw(true);
@@ -388,8 +397,12 @@ export default _extend({}, symbolPoint, {
 
     // @ts-expect-error _updateMarker() redraws without a renderer, the graphic exists then
     that.graphic = that.graphic || renderer.g().append(group);
-    that.visibleTopMarker && that._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
-    that.visibleBottomMarker && that._drawOneMarker(renderer, 'bottomMarker', image.bottom, settings.bottom);
+    if (that.visibleTopMarker) {
+      that._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
+    }
+    if (that.visibleBottomMarker) {
+      that._drawOneMarker(renderer, 'bottomMarker', image.bottom, settings.bottom);
+    }
   },
 
   _getSettingsForTracker(this: ChartPoint, radius: number): SvgAttributes {
@@ -529,7 +542,9 @@ export default _extend({}, symbolPoint, {
     markerType: 'topMarker' | 'bottomMarker',
     settings: SvgAttributes,
   ): void {
-    this.graphic && this.graphic[markerType] && this.graphic[markerType].attr(settings);
+    if (this.graphic && this.graphic[markerType]) {
+      this.graphic[markerType].attr(settings);
+    }
   },
 
   _updateMarker(

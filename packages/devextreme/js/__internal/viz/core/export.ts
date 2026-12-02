@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -507,9 +506,10 @@ export let combineMarkups = function (
 
         copyResolvedStyles(source, node);
 
-        backgroundColor
-          && !r.backgroundColors.includes(backgroundColor)
-          && r.backgroundColors.push(backgroundColor);
+        if (backgroundColor
+          && !r.backgroundColors.includes(backgroundColor)) {
+          r.backgroundColors.push(backgroundColor);
+        }
 
         r.hOffset = r.width;
         r.width += size.width;
@@ -746,7 +746,9 @@ export let ExportMenu = class ExportMenu {
     if (options.formats) {
       options.formats = options.formats.reduce((r: string[], format: string | undefined) => {
         const validFormat = validateFormat(format, this._incidentOccurred, this.validFormats);
-        validFormat && r.push(validFormat);
+        if (validFormat) {
+          r.push(validFormat);
+        }
         return r;
       }, []);
     } else {

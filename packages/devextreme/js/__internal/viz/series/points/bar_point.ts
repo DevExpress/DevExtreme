@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import type {
@@ -390,13 +389,13 @@ export default _extend({}, symbolPoint, {
             -= that.minY === that.defaultY && that.minY === argAxisPosition - argAxis.getAxisShift()
               ? edgeOffset
               : 0;
-          height < 0 && (height = 0);
+          height = height < 0 ? 0 : height;
         } else {
           const isStartFromAxis = that.minX === that.defaultX
             && that.minX === argAxisPosition - argAxis.getAxisShift();
           x += isStartFromAxis ? edgeOffset : 0;
           width -= isStartFromAxis ? edgeOffset : 0;
-          width < 0 && (width = 0);
+          width = width < 0 ? 0 : width;
         }
       }
     }
