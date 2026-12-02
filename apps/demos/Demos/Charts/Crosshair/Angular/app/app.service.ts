@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class CountryInfo {
+export interface CountryInfo {
   country: string;
 
   hydro: number;
@@ -14,7 +14,7 @@ export class CountryInfo {
   nuclear: number;
 }
 
-export class EnergyDescription {
+export interface EnergyDescription {
   value: string;
 
   name: string;

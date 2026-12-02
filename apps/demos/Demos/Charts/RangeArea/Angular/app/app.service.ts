@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class InflationEntry {
+export interface InflationEntry {
   date: Date;
 
   val2024: number;

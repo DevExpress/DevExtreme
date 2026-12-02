@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class DataItem {
+export interface DataItem {
   source: string;
 
   target: string;

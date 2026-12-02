@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
+import type { ChartsAxisLabelOverlap } from 'devextreme-angular/common/charts';
 
-export class PopulationData {
+export interface PopulationData {
   country: string;
 
   val: number;
@@ -23,7 +24,7 @@ const population: PopulationData[] = [
   { country: 'Egypt', val: 92847800 },
 ];
 
-const overlappingModes = ['stagger', 'rotate', 'hide', 'none'];
+const overlappingModes: ChartsAxisLabelOverlap[] = ['stagger', 'rotate', 'hide', 'none'];
 
 @Injectable()
 export class Service {
@@ -31,7 +32,7 @@ export class Service {
     return population;
   }
 
-  getOverlappingModes(): string[] {
+  getOverlappingModes(): ChartsAxisLabelOverlap[] {
     return overlappingModes;
   }
 }

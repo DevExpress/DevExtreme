@@ -5,7 +5,7 @@ import {
 import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { DxChartComponent, DxChartModule } from 'devextreme-angular';
-import { VisualRange } from 'devextreme-angular/common/charts';
+import type { VisualRange } from 'devextreme-angular/common/charts';
 import { DataSource } from 'devextreme-angular/common/data';
 
 if (!/localhost/.test(document.location.host)) {
@@ -112,7 +112,7 @@ export class AppComponent {
         + `&endVisible=${args.endVisible}`;
 
     return lastValueFrom(
-      this.httpClient.get(`https://js.devexpress.com/Demos/NetCore/api/TemperatureData?${params}`),
+      this.httpClient.get<Record<string, number | Date>[]>(`https://js.devexpress.com/Demos/NetCore/api/TemperatureData?${params}`),
     );
   }
 

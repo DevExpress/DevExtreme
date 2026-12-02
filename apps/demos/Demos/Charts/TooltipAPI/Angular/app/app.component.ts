@@ -2,8 +2,10 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   Component, enableProdMode, inject, viewChild, signal,
 } from '@angular/core';
-import { DxPieChartModule, DxPieChartComponent, DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
-import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { DxPieChartModule, DxPieChartComponent } from 'devextreme-angular/ui/pie-chart';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {

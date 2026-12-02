@@ -2,16 +2,18 @@ import {
   Injectable,
 } from '@angular/core';
 
-class Area {
+import type { Palette } from 'devextreme-angular/common/charts';
+
+interface Area {
   name: string;
 
   area: number;
 }
 
-export class PieOptions {
+export interface PieOptions {
   title: string;
 
-  palette: string;
+  palette: Palette;
 
   dataSource: Area[];
 }

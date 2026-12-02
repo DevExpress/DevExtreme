@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Coordinate {
+export interface Coordinate {
   arg: number;
 
   val: number;

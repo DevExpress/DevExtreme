@@ -30,7 +30,7 @@ export class AppComponent {
 
   readonly seReleaseDate = new Date(2016, 2, 31);
 
-  customizeTooltip(e) {
+  customizeTooltip(e: { description: string }) {
     return {
       html: `<div class='tooltip'>${e.description}</div>`,
     };

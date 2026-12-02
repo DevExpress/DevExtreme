@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -23,7 +24,7 @@ export class AppComponent {
     text: Math.abs(Number(valueText)),
   });
 
-  readonly customizeLabel: DxChartTypes.ValueAxisLabel['customizeText'] = ({ value }) => `${Math.abs(value as number)}%`;
+  readonly customizeLabel: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ value }) => `${Math.abs(value as number)}%`;
 }
 
 bootstrapApplication(AppComponent);

@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class LanguageData {
+export interface LanguageData {
   language: string;
 
   percent: number;

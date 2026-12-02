@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Mountain {
+export interface Mountain {
   name: string;
 
   height: number;

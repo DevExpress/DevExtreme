@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class WeatherIndicators {
+export interface WeatherIndicators {
   date: string;
 
   temp: number;
@@ -8,13 +8,13 @@ export class WeatherIndicators {
   precip: number;
 }
 
-export class AggregationInterval {
+export interface AggregationInterval {
   displayName: string;
 
   interval: string | Record<string, number>;
 }
 
-export class AggregationFunction {
+export interface AggregationFunction {
   displayName: string;
 
   func: string;

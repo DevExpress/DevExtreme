@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class SolarSystemObject {
+export interface SolarSystemObject {
   name: string;
 
   mass: number;

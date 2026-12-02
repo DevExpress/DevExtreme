@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class MaleAgeStructure {
+export interface MaleAgeStructure {
   state: string;
 
   young: number;

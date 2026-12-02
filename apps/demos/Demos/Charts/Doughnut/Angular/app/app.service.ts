@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class PopulationByRegion {
+export interface PopulationByRegion {
   region: string;
 
   val: number;

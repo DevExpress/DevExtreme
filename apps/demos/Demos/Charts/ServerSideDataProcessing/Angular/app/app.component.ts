@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { DxChartModule, DxSelectBoxModule } from 'devextreme-angular';
 import { DataSource } from 'devextreme-angular/common/data';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -27,9 +28,9 @@ export class AppComponent {
 
   readonly selectedMonth = signal(1);
 
-  private readonly startOfMonthStr = (month) => `${month}/01/${this.year}`;
+  private readonly startOfMonthStr = (month: number) => `${month}/01/${this.year}`;
 
-  private readonly endOfMonthStr = (month) => {
+  private readonly endOfMonthStr = (month: number) => {
     const nextMonth = (month === 12) ? 1 : month + 1;
     const nextYear = (month === 12) ? this.year + 1 : this.year;
 
@@ -54,30 +55,30 @@ export class AppComponent {
           if (!r.ok) throw new Error(`Network response fails: ${r.status}`);
           return r.json();
         })
-        .then((arr) => arr.map((item) => ({
+        .then((arr: Record<string, number | string>[]) => arr.map((item) => ({
           ...item,
-          Temperature: (item.MinTemp + item.MaxTemp) / 2,
+          Temperature: (Number(item.MinTemp) + Number(item.MaxTemp)) / 2,
           Date: new Date(item.Date),
         })));
     },
     paginate: false,
   });
 
-  customizeTooltip(arg) {
+  customizeTooltip(arg: { valueText?: string }) {
     return {
       text: `${arg.valueText}&#176C`,
     };
   }
 
-  customizeText(arg) {
+  customizeText(arg: { valueText?: string }) {
     return `${arg.valueText}&#176C`;
   }
 
-  customizeArgumentAxisText(arg) {
-    return new Date(arg.value).getDate();
+  customizeArgumentAxisText(arg: { value?: Date | number | string }) {
+    return String(new Date(arg.value ?? '').getDate());
   }
 
-  onValueChanged(data) {
+  onValueChanged(data: DxSelectBoxTypes.ValueChangedEvent) {
     this.selectedMonth.set(data.value);
     this.chartDataSource.load();
   }

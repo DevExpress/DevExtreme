@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 
-class Complaints {
+interface Complaints {
   complaint: string;
 
   count: number;
 }
 
-export class ComplaintsWithPercent {
+export interface ComplaintsWithPercent {
   complaint: string;
 
   count: number;

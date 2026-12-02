@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class CostInfo {
+export interface CostInfo {
   month: number;
 
   2021: number;

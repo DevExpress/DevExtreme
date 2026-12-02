@@ -20,7 +20,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly inflationData = inject(Service).getInflationData();
 
-  customizeValueAxisText(args) {
+  customizeValueAxisText(args: { valueText?: string }) {
     return `${args.valueText} %`;
   }
 }
