@@ -42,10 +42,6 @@ export default class ContextMenu extends Widget {
   }
 
   // Note: It is needed to click on disabled elements
-  getItemWrapperByIndex(index: number): Selector {
-    return this.items.nth(index).parent();
-  }
-
   getItemByOrder(order: number): Selector {
     return this.contextMenu.find(`.${CLASS.itemList}`).child(order);
   }
