@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -559,7 +558,7 @@ export default {
       };
 
       if (!titleOptions.text || !group) {
-        return;
+        return undefined;
       }
 
       const titleCoords = coords || this._getTitleCoords();
@@ -612,7 +611,7 @@ export default {
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
       let pathElement: SvgElementInstance | null | undefined;
 
-      if (options.x === null) return;
+      if (options.x === null) return undefined;
 
       if (!options.withoutStick) {
         pathElement = this._renderer.path([options.x, options.y, options.x, options.y + markerOptions.separatorHeight], 'line')

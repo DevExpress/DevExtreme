@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { each } from '@ts/core/utils/iterator';
@@ -217,6 +216,7 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     totalR = _max(totalR, dx + item.width);
     totalB = _max(totalB, dy + item.height);
     moves.push([dx, dy]);
+    return undefined;
   });
 
   if (forceMode || !hasHiddenItems) {

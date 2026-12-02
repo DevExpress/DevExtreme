@@ -6,7 +6,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -524,7 +523,7 @@ const baseScatterMethods = {
   _aggregators: {
     avg({ data, intervalStart, intervalEnd }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
       const valueField = series.getValueFields()[0];
       const aggregationResult = data.reduce<number[]>((result, item) => {
@@ -554,7 +553,7 @@ const baseScatterMethods = {
 
     sum({ intervalStart, intervalEnd, data }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueField = series.getValueFields()[0];
@@ -578,7 +577,7 @@ const baseScatterMethods = {
       }
 
       if (aggregationResult[2] === data.length) {
-        return;
+        return undefined;
       }
 
       return calculateSumErrorBars({

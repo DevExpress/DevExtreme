@@ -3,7 +3,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -257,7 +256,7 @@ export let Tooltip = class Tooltip {
                 this._textHtmlContainers = [];
               },
             });
-            return;
+            return undefined;
           }
           this._text.attr({ text: '' });
           this._textHtml.html(state.html);

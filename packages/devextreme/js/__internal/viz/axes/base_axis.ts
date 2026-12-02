@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -2150,7 +2149,7 @@ export let Axis = class Axis {
       !isDefined(currentBusinessRange.minVisible)
       || !isDefined(currentBusinessRange.maxVisible)
     ) {
-      return;
+      return undefined;
     }
 
     if (type === constants.logarithmic) {
@@ -3424,6 +3423,7 @@ export let Axis = class Axis {
     if (!zoomResults.isPrevented) {
       this._visualRange(this, zoomResults);
     }
+    return undefined;
   }
 
   handleZooming(

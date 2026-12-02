@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-nested-ternary */
@@ -292,7 +291,7 @@ function checkStacksOverlapping(
   secondRolling: RollingStock | null,
   inTwoSides?: boolean,
 ): boolean | undefined {
-  if (!firstRolling || !secondRolling) return;
+  if (!firstRolling || !secondRolling) return undefined;
   const firstRect = firstRolling.getBoundingRect();
   const secondRect = secondRolling.getBoundingRect();
   const oppositeOverlapping = inTwoSides
