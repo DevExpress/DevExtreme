@@ -93,6 +93,8 @@ export let Translator1D = class Translator1D {
   }
 };
 
+export type Translator1DInstance = InstanceType<typeof Translator1D>;
+
 /// #DEBUG
 export function DEBUG_set_Translator1D(value: typeof Translator1D): void {
   Translator1D = value;

@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { Tick } from '@ts/viz/axes/tick';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BBox } from '@ts/viz/core/types';
 import { map as _map } from '@ts/viz/core/utils';
 
 export default {
@@ -18,15 +17,19 @@ export default {
   horizontal: 'horizontal',
   vertical: 'vertical',
 
-  convertTicksToValues(ticks) {
-    return _map(ticks || [], (item) => item.value);
+  convertTicksToValues(ticks?: { value: ThemeValue }[] | null): ThemeValue[] {
+    return _map(ticks || [], (item): ThemeValue => item.value);
   },
 
-  validateOverlappingMode(mode) {
+  validateOverlappingMode(mode: string): string {
     return mode === 'ignore' || mode === 'none' ? mode : 'hide';
   },
 
-  getTicksCountInRange(ticks, valueKey, range): number {
+  getTicksCountInRange(
+    ticks: Pick<Tick, 'coords'>[],
+    valueKey: string,
+    range: number,
+  ): number {
     let i = 1;
 
     if (ticks.length > 1) {
@@ -39,7 +42,7 @@ export default {
     return i;
   },
 
-  areLabelsOverlap(bBox1, bBox2, spacing, alignment): boolean {
+  areLabelsOverlap(bBox1: BBox, bBox2: BBox, spacing: number, alignment?: string): boolean {
     const horizontalInverted = bBox1.x > bBox2.x;
     const verticalInverted = bBox1.y > bBox2.y;
     let x1 = bBox1.x;

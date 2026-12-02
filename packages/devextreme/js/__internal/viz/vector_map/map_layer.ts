@@ -1,4 +1,3 @@
-/* eslint-disable new-cap */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
@@ -228,18 +227,18 @@ function isGeoJsonObject(obj: ThemeValue): boolean {
 // internally wraps it into array (of one element)
 // So specific `if` clause is required to recognize GeoJson object in the returned `items`
 function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | GeoJsonSource {
-  let sourceType: typeof EmptySource | typeof ArraySource | typeof GeoJsonSource | undefined;
+  let SourceClass: typeof EmptySource | typeof ArraySource | typeof GeoJsonSource | undefined;
   if (source) {
     if (isGeoJsonObject(source)) {
-      sourceType = GeoJsonSource;
+      SourceClass = GeoJsonSource;
     } else if (source.length === 1 && source[0] && isGeoJsonObject(source[0])) {
       return new GeoJsonSource(source[0]);
     } else if (_isArray(source)) {
-      sourceType = ArraySource;
+      SourceClass = ArraySource;
     }
   }
-  sourceType = sourceType || EmptySource;
-  return new sourceType(source);
+  SourceClass = SourceClass || EmptySource;
+  return new SourceClass(source);
 }
 
 // The first problem is that when our DataSource is updated with an object (not an array) it

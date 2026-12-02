@@ -1,4 +1,4 @@
-import { ClientFunction, Selector } from 'testcafe';
+import { Selector } from 'testcafe';
 import type { WidgetName } from '../types';
 import Widget from '../internal/widget';
 import Field from './field';
@@ -72,36 +72,5 @@ export default class FilterBuilder extends Widget {
       return this.element.find(`.${CLASS.removeButton}`).nth(index);
     }
     return this.element.find(`.${CLASS.removeButton}`);
-  }
-
-  getItem(item, index?) {
-    var className;
-    switch(item) {
-      case 'operation':
-        className = CLASS.itemOperation;
-        break;
-      case 'field': 
-        className = CLASS.item;
-        break;
-      case 'value': 
-        className = CLASS.itemValue;
-        break;
-      default:
-        throw new Error(`Unsupported class name: ${className}`);
-    }
-
-    if(index) {
-      return this.element.find(`.${className}`).nth(index);
-    }
-    return this.element.find(`.${className}`);
-  }
-
-  isReady(): Promise<boolean> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).isReady(),
-      { dependencies: { getInstance } },
-    )();
   }
 }

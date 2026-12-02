@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -9,74 +7,268 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
+import type {
+  chartPointAggregationInfoObject,
+  dxChartSeriesTypesCommonSeries,
+  dxChartSeriesTypesCommonSeriesAggregation,
+  Properties as ChartProperties,
+} from '@js/viz/chart';
 import { applyDataTypePreset } from '@ts/core/global_format_config';
 import { noop as _noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isEmptyObject as _isEmptyObject, isFunction } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { PolarAxis } from '@ts/viz/axes/polar_axes';
 import consts from '@ts/viz/components/consts';
+import type { SeriesDataTypes } from '@ts/viz/components/data_validator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { EventTrigger, IncidentOccurred } from '@ts/viz/core/base_widget.utils';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { Canvas, Coords } from '@ts/viz/core/types';
+import type { MarginOptions } from '@ts/viz/core/utils';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
+import type { SparklineAxis } from '@ts/viz/sparklines/base_sparkline';
+import type { RangeData, RangeInstance } from '@ts/viz/translators/range';
+import type { Translator1DInstance } from '@ts/viz/translators/translator1d';
 
 import * as areaSeries from './area_series';
 import * as barSeries from './bar_series';
 import { chart as bubbleSeriesChart } from './bubble_series';
 import * as financialSeries from './financial_series';
+import type { SeriesRangeData, ValuesInViewport } from './helpers/range_data_calculator';
 import rangeCalculator from './helpers/range_data_calculator';
 import * as lineSeries from './line_series';
 import * as pieSeries from './pie_series';
+import type {
+  FinancialPointOptions,
+  FinancialPointStyles,
+  MarkersGroup,
+  PieCorrection,
+  PiePoint,
+  PointData,
+  PointGroups,
+  PointInstance,
+  PointOptions,
+  PointStyle,
+  PointStyleName,
+  PointStyles,
+} from './points/base_point';
 import { Point } from './points/base_point';
 import { chart as rangeSeriesChart } from './range_series';
 import * as scatterSeries from './scatter_series';
 import * as stackedSeries from './stacked_series';
 
-type SeriesPoint = InstanceType<typeof Point>;
+type SeriesPoint = PointInstance;
 
-type LegendCallback = (item?: ThemeValue) => void;
+export type SeriesInstance = InstanceType<typeof Series>;
+
+type AxisGetters = 'getArgumentAxis' | 'getValueAxis';
+
+type Override<T, U> = Omit<T, keyof U> & U;
+
+type SeriesAxis = AxisInstance | SparklineAxis;
+
+type AxisAggregationInfo = ReturnType<AxisInstance['getAggregationInfo']>;
+
+export type ChartSeries = Omit<SeriesInstance, AxisGetters> & {
+  getArgumentAxis: () => AxisInstance;
+  getValueAxis: () => AxisInstance;
+};
+
+export type PolarSeries = Omit<SeriesInstance, AxisGetters> & {
+  getArgumentAxis: () => PolarAxis;
+  getValueAxis: () => PolarAxis;
+};
+
+export type FinancialSeries = Override<ChartSeries, {
+  _createPointStyles: (pointOptions: SeriesPointOptions) => FinancialPointStyles;
+  _getPointOptions: () => FinancialPointOptions;
+  _predefinedPointOptions?: FinancialPointOptions;
+  _getDefaultStyle: (options: ThemeValue) => PointStyles;
+  _getReductionStyle: (options: ThemeValue) => PointStyles;
+}>;
+
+export type PieRangeData = Pick<SeriesRangeData, 'val'>;
+
+export type PieSeries = Override<SeriesInstance, {
+  getArgumentAxis: () => null;
+  getValueAxis: () => PieValueAxis;
+  _points: PiePoint[];
+  getPointsByArg: (arg: ThemeValue, skipPointsCreation?: boolean) => PiePoint[];
+  _rangeData: PieRangeData;
+  _pointsCount: number;
+  labelSpace: number;
+  innerRadius: number;
+  _getArrangeMinShownValue: (points: PiePoint[], total: number) => number;
+  _applyArrangeCorrection: (
+    points: PiePoint[],
+    minShownValue: number | undefined,
+    total: number,
+  ) => void;
+  _removePoint: (point: PiePoint) => void;
+  setVisibleArea: (canvas: Canvas) => void;
+}>;
+
+export interface PieValueAxis {
+  name?: undefined;
+  getTranslator: () => Translator1DInstance;
+  setBusinessRange: (range: RangeInstance) => void;
+}
+
+export interface VisibleArea {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+export type LegendCallback = (item?: ThemeValue) => void;
 
 type ValueChecker = (value?: ThemeValue) => boolean;
 
-interface SeriesSettings {
-  renderer: ThemeValue;
-  seriesGroup?: ThemeValue;
-  labelsGroup?: ThemeValue;
-  eventTrigger?: ThemeValue;
-  eventPipe?: ThemeValue;
-  incidentOccurred: ThemeValue;
-  commonSeriesModes?: ThemeValue;
-  valueAxis?: ThemeValue;
-  argumentAxis?: ThemeValue;
+export interface SeriesOptions {
+  [key: string]: ThemeValue;
+  type: string;
+  widgetType: string;
+  name: string;
+  visible: boolean;
+  rotated?: boolean;
+  closed?: boolean;
+  tagField?: string;
+  aggregation?: SeriesAggregationOptions;
+  label: SeriesLabel;
+  point: SeriesPointOptions;
+  valueErrorBar: NonNullable<dxChartSeriesTypesCommonSeries['valueErrorBar']>;
+  argumentField?: string;
+  valueField?: string;
+  border: NonNullable<dxChartSeriesTypesCommonSeries['border']>;
+  rangeValue1Field?: string;
+  sizeField?: string;
+  openValueField?: string;
+  highValueField?: string;
+  lowValueField?: string;
+  closeValueField?: string;
+  axis?: string;
+  reduction: NonNullable<dxChartSeriesTypesCommonSeries['reduction']>;
+  rangeValue2Field?: string;
+  hoverStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['hoverStyle']>;
+  selectionStyle: ThemeStyleOptions<dxChartSeriesTypesCommonSeries['selectionStyle']>;
+  spiderWidget?: boolean;
+  opacity?: number;
+  barOverlapGroup?: string;
+}
+
+type SeriesModes = Pick<ChartProperties, 'seriesSelectionMode' | 'pointSelectionMode'>;
+
+type ThemeStyleOptions<T extends { border?: unknown } | undefined> = NonNullable<T> & {
+  border: NonNullable<NonNullable<T>['border']>;
+};
+
+type SeriesAggregationOptions = Omit<dxChartSeriesTypesCommonSeriesAggregation, 'calculate'> & {
+  calculate?: AggregationMethod;
+};
+
+type AggregatingSeries = Override<ChartSeries, {
+  getOptions: () => SeriesOptions & { aggregation: SeriesAggregationOptions };
+}>;
+
+export interface SeriesEventTarget {
+  argument?: ThemeValue;
+  argumentIndex?: number;
+  series?: SeriesInstance | null;
+  getOptions: () => { [key: string]: ThemeValue; hoverMode?: string; selectionMode?: string };
+}
+
+export interface PolarPairParams {
+  argument?: ThemeValue;
+  angle?: number;
+  radius?: number;
+}
+
+export interface SeriesEvent {
+  action: string;
+  target: SeriesEventTarget;
+  notifyLegend?: boolean;
+}
+
+export interface SeriesSettings {
+  renderer: RendererInstance;
+  seriesGroup?: SvgElementInstance;
+  labelsGroup?: SvgElementInstance;
+  eventTrigger?: EventTrigger;
+  eventPipe?: (data: SeriesEvent) => void;
+  incidentOccurred: IncidentOccurred;
+  commonSeriesModes?: SeriesModes;
+  valueAxis?: SeriesAxis | PieValueAxis;
+  argumentAxis?: SeriesAxis | null;
 }
 
 interface SeriesLegendStyles {
-  normal: ThemeValue;
-  hover: ThemeValue;
-  selection: ThemeValue;
+  normal: SvgAttributes;
+  hover: SvgAttributes;
+  selection: SvgAttributes;
 }
 
-interface SeriesStyles {
+export interface SeriesStyles {
   labelColor: string;
-  normal: ThemeValue;
-  hover: ThemeValue;
-  selection: ThemeValue;
+  normal: SvgAttributes;
+  hover: SvgAttributes;
+  selection: SvgAttributes;
   legendStyles: SeriesLegendStyles;
 }
 
-interface BusinessRange {
-  arg: ThemeValue;
-  val: ThemeValue;
+export interface SeriesElement {
+  line?: SvgElementInstance;
+  area?: SvgElementInstance;
+  bottomLine?: SvgElementInstance;
 }
 
-interface DrawPointOptions {
+export interface LineElement extends SeriesElement {
+  line: SvgElementInstance;
+}
+
+export interface AreaElement extends SeriesElement {
+  area: SvgElementInstance;
+}
+
+export type AreaPoint = Coords & { defaultCoords?: boolean };
+
+export type BezierPoint = Coords & { angle?: number };
+
+export interface SeriesSegment<TPoint extends Coords = SeriesPoint> {
+  line: TPoint[];
+  area?: AreaPoint[];
+  bottomLine?: Coords[];
+  singlePointSegment?: boolean;
+}
+
+export interface AreaSegment<TPoint extends Coords = SeriesPoint> extends SeriesSegment<TPoint> {
+  area: AreaPoint[];
+}
+
+export type AggregationInfo = chartPointAggregationInfoObject
+& Required<Pick<chartPointAggregationInfoObject, 'data'>>;
+
+export type AggregationMethod = (
+  aggregationInfo: AggregationInfo,
+  series: ChartSeries,
+) => ThemeValue;
+
+export type AnimatePointsFunction = (drawnPoints: SeriesPoint[], complete: () => void) => void;
+
+export interface DrawPointOptions {
   point: SeriesPoint;
-  groups: ThemeValue;
-  hasAnimation: boolean;
-  firstDrawing: boolean;
+  groups: PointGroups;
+  hasAnimation?: boolean;
+  firstDrawing?: boolean;
 }
 
 const seriesNS: Record<string, ThemeValue> = {};
@@ -105,11 +297,15 @@ const CLEAR_POINT_HOVER = 'clearPointHover';
 const SERIES_SELECT = 'seriesSelect';
 const POINT_SELECT = 'pointSelect';
 const POINT_DESELECT = 'pointDeselect';
-const getEmptyBusinessRange = function (): BusinessRange {
+const getEmptyBusinessRange = function (): SeriesRangeData {
   return { arg: {}, val: {} };
 };
 
-function triggerEvent(element: ThemeValue, event: string, point?: SeriesPoint): void {
+function triggerEvent(
+  element: SvgElementInstance | undefined,
+  event: string,
+  point?: SeriesPoint,
+): void {
   element && element.trigger(event, point);
 }
 seriesNS.mixins = {
@@ -138,13 +334,13 @@ _extend(
   stackedSeries.polar,
 );
 
-function includePointsMode(mode: ThemeValue): boolean {
+function includePointsMode(mode: unknown): boolean {
   mode = _normalizeEnum(mode);
 
   return mode === INCLUDE_POINTS || mode === ALL_SERIES_POINTS;
 }
 
-function getLabelOptions(labelOptions: ThemeValue, defaultColor: string): ThemeValue {
+function getLabelOptions(labelOptions: ThemeValue, defaultColor: string | undefined): ThemeValue {
   const opt = labelOptions || {};
   const labelFont = _extend({}, opt.font) || {};
   const labelBorder = opt.border || {};
@@ -205,13 +401,19 @@ function releasePointSelectedState(point: SeriesPoint, legendCallback: LegendCal
   point.applyView(legendCallback);
 }
 
-function mergePointOptionsCore(base: ThemeValue, extra: ThemeValue): ThemeValue {
+function mergePointOptionsCore(
+  base: SeriesPointOptions | undefined,
+  extra: SeriesPointOptions | undefined,
+): SeriesPointOptions {
   const options = _extend({}, base, extra);
   options.border = _extend({}, base && base.border, extra && extra.border);
   return options;
 }
 
-function mergePointOptions(base: ThemeValue, extra: ThemeValue): ThemeValue {
+function mergePointOptions(
+  base: SeriesPointOptions,
+  extra: SeriesPointOptions,
+): SeriesPointOptions {
   const options = mergePointOptionsCore(base, extra);
   options.image = _extend(true, {}, base.image, extra.image);
   options.selectionStyle = mergePointOptionsCore(base.selectionStyle, extra.selectionStyle);
@@ -219,11 +421,15 @@ function mergePointOptions(base: ThemeValue, extra: ThemeValue): ThemeValue {
   return options;
 }
 
-function getData(pointData: ThemeValue): ThemeValue {
+function getData(pointData: PointData): ThemeValue {
   return pointData.data;
 }
 
-function getValueChecker(axisType: string, axis: ThemeValue): ValueChecker {
+function getValueChecker(
+  axisType: SeriesDataTypes['valueAxisType'],
+  axis: SeriesAxis | PieValueAxis | null,
+): ValueChecker {
+  // @ts-expect-error a logarithmic axis is always a chart axis
   if (!axis || axisType !== 'logarithmic' || axis.getOptions().allowNegatives !== false) {
     return () => true;
   }
@@ -234,17 +440,19 @@ function getValueChecker(axisType: string, axis: ThemeValue): ValueChecker {
 export let Series = class Series {
   declare fullState: number;
 
+  declare index: number;
+
   declare _extGroups: SeriesSettings;
 
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
-  declare _eventTrigger: (name: string, args: ThemeValue) => void;
+  declare _eventTrigger: EventTrigger;
 
-  declare _eventPipe: (data: ThemeValue) => void;
+  declare _eventPipe: (data: SeriesEvent) => void;
 
-  declare _incidentOccurred: (id: string, args?: ThemeValue[]) => void;
+  declare _incidentOccurred: IncidentOccurred;
 
   declare _legendCallback: LegendCallback;
 
@@ -254,9 +462,11 @@ export let Series = class Series {
 
   declare _firstDrawing: boolean;
 
-  declare _options: ThemeValue;
+  declare _options: SeriesOptions;
 
-  declare _pointOptions: ThemeValue;
+  declare _pointOptions: PointOptions | null;
+
+  declare _predefinedPointOptions?: PointOptions;
 
   declare name: string;
 
@@ -264,39 +474,41 @@ export let Series = class Series {
 
   declare tag: ThemeValue;
 
-  declare _seriesModes: ThemeValue;
+  declare _seriesModes: SeriesModes;
 
-  declare _valueAxis: ThemeValue;
+  declare _valueAxis: SeriesAxis | PieValueAxis;
 
   declare axis: string | undefined;
 
-  declare _argumentAxis: ThemeValue;
+  declare _argumentAxis: SeriesAxis | null;
 
   declare _stackName: string | null;
 
+  declare level?: string;
+
   declare _visible: boolean;
 
-  declare stack: ThemeValue;
+  declare stack?: string;
 
-  declare barOverlapGroup: ThemeValue;
+  declare barOverlapGroup?: string;
 
   declare _processEmptyValue: (value: ThemeValue) => ThemeValue;
 
-  declare argumentType: string;
+  declare argumentType: SeriesDataTypes['argumentType'];
 
-  declare valueType: string;
+  declare valueType: SeriesDataTypes['valueType'];
 
-  declare argumentAxisType: string;
+  declare argumentAxisType: SeriesDataTypes['argumentAxisType'];
 
-  declare valueAxisType: string;
+  declare valueAxisType: SeriesDataTypes['valueAxisType'];
 
-  declare showZero: boolean;
+  declare showZero: SeriesDataTypes['showZero'];
 
   declare _canRenderCompleteHandle?: boolean;
 
-  declare _data: ThemeValue[];
+  declare _data: PointData[];
 
-  declare _useAllAggregatedPoints: boolean;
+  declare _useAllAggregatedPoints: boolean | undefined;
 
   declare pointsByArgument: Record<string, SeriesPoint[]>;
 
@@ -304,23 +516,23 @@ export let Series = class Series {
 
   declare _drawnPoints: SeriesPoint[];
 
-  declare _segments: SeriesPoint[][];
+  declare _segments: SeriesSegment[];
 
-  declare _graphics: ThemeValue;
+  declare _graphics: SeriesElement[];
 
-  declare _trackers: ThemeValue;
+  declare _trackers?: SvgElementInstance[];
 
-  declare _markersGroup: ThemeValue;
+  declare _markersGroup: MarkersGroup;
 
-  declare _errorBarGroup: ThemeValue;
+  declare _errorBarGroup?: SvgElementInstance;
 
-  declare _labelsGroup: ThemeValue;
+  declare _labelsGroup: SvgElementInstance;
 
-  declare _elementsGroup: ThemeValue;
+  declare _elementsGroup: SvgElementInstance;
 
-  declare _bordersGroup: ThemeValue;
+  declare _bordersGroup?: SvgElementInstance;
 
-  declare _trackersGroup: ThemeValue;
+  declare _trackersGroup?: SvgElementInstance;
 
   declare _isAllPointsTranslated: boolean;
 
@@ -332,9 +544,9 @@ export let Series = class Series {
 
   declare _nearestPoint: SeriesPoint | null;
 
-  declare _paneClipRectID: ThemeValue;
+  declare _paneClipRectID: string | null;
 
-  declare _widePaneClipRectID: ThemeValue;
+  declare _widePaneClipRectID: string | null;
 
   declare _forceClipping: boolean;
 
@@ -342,44 +554,65 @@ export let Series = class Series {
 
   declare _styles: SeriesStyles;
 
-  declare _rangeData: ThemeValue;
+  declare _rangeData: SeriesRangeData;
 
-  declare _prevSeries: ThemeValue;
+  declare _prevSeries?: SeriesInstance;
+
+  declare _segmentByArg?: Record<string, (Coords & { argument: ThemeValue })[]>;
+
+  declare _visibleArea: VisibleArea;
 
   declare autoHidePointMarkers?: boolean;
 
-  declare _aggregators: Record<
-    string,
-    (aggregationInfo: ThemeValue, series: ThemeValue) => ThemeValue
-  >;
+  declare _aggregators: Record<string, AggregationMethod>;
 
   declare _defaultAggregator: string;
+
+  declare _defaultDuration: number;
+
+  declare _defaultTrackerWidth: number;
 
   declare _parseStyle: (
     options: ThemeValue,
     defaultColor: string,
     defaultBorderColor?: string,
-  ) => ThemeValue;
+  ) => SvgAttributes;
 
-  declare _getCreatingPointOptions: (data: ThemeValue, dataIndex?: number) => ThemeValue;
+  declare _parsePointStyle: (
+    style: ThemeValue,
+    defaultColor: string,
+    defaultBorderColor: string,
+    defaultSize?: number,
+  ) => PointStyle;
 
-  declare _updateOptions: (options: ThemeValue) => void;
+  declare _getCreatingPointOptions: (data?: PointData, dataIndex?: number) => PointOptions;
+
+  declare _getPointOptions: (data?: PointData, dataIndex?: number) => PointOptions;
+
+  declare _updateOptions: (options: SeriesOptions) => void;
 
   declare _createGroups: () => void;
 
-  declare _getPointDataSelector: () => (data: ThemeValue, options?: ThemeValue) => ThemeValue;
+  declare _createGroup: (
+    groupName: string,
+    parent: object,
+    target?: SvgElementInstance,
+    settings?: SvgAttributes,
+  ) => void;
+
+  declare _getPointDataSelector: () => (data: ThemeValue, options?: SeriesOptions) => PointData;
 
   declare _endUpdateData: () => void;
 
-  declare _calculateErrorBars: (data: ThemeValue[]) => void;
+  declare _calculateErrorBars: (data: PointData[]) => void;
 
   declare _checkData: (
-    data: ThemeValue,
-    skippedFields?: ThemeValue,
-    fieldsToCheck?: ThemeValue,
+    data: PointData,
+    skippedFields?: Record<string, number>,
+    fieldsToCheck?: Record<string, string>,
   ) => boolean;
 
-  declare _removeElement: (element: ThemeValue) => void;
+  declare _removeElement: (element: SeriesElement) => void;
 
   declare _drawPoint: (options: DrawPointOptions) => void;
 
@@ -387,38 +620,46 @@ export let Series = class Series {
     points: SeriesPoint[],
     animationEnabled: boolean,
     segmentCount: number,
-    lastSegment: boolean,
+    lastSegment: boolean | undefined,
   ) => void;
 
   declare _animate: (firstDrawing?: boolean) => void;
+
+  declare _animateComplete: () => void;
 
   declare _appendInGroup: () => void;
 
   declare _setGroupsSettings: (animationEnabled: boolean, firstDrawing: boolean) => void;
 
-  declare _applyStyle: (style: ThemeValue) => void;
+  declare _setMarkerGroupSettings: () => void;
+
+  declare _createErrorBarGroup: (animationEnabled: boolean) => void;
+
+  declare _applyStyle: (style: SvgAttributes) => void;
 
   declare _applyVisibleArea: () => void;
 
-  declare _applyElementsClipRect: (settings: Record<string, ThemeValue>) => void;
+  declare _applyElementsClipRect: (settings: SvgAttributes) => void;
 
-  declare _applyClearingSettings: (settings: Record<string, ThemeValue>) => void;
+  declare _applyMarkerClipRect: (settings: SvgAttributes) => void;
 
-  declare _getRangeData: () => ThemeValue;
+  declare _applyClearingSettings: (settings: SvgAttributes) => void;
 
-  declare _getOptionsForPoint: () => ThemeValue;
+  declare _getRangeData: () => SeriesRangeData;
+
+  declare _getOptionsForPoint: () => SeriesPointOptions;
 
   declare _createPointStyles: (
-    pointOptions: ThemeValue,
-    data?: ThemeValue,
+    pointOptions: SeriesPointOptions,
+    data?: PointData,
     point?: SeriesPoint,
-  ) => ThemeValue;
+  ) => PointStyles;
 
-  declare _patchMarginOptions: (options: ThemeValue) => ThemeValue;
+  declare _patchMarginOptions: (options: MarginOptions) => MarginOptions;
 
-  declare getVisibleArea: () => ThemeValue;
+  declare getVisibleArea: () => VisibleArea;
 
-  declare _createLegendState: (styleOptions: ThemeValue, defaultColor: string) => ThemeValue;
+  declare _createLegendState: (styleOptions: ThemeValue, defaultColor: string) => SvgAttributes;
 
   declare getValueFields: () => string[];
 
@@ -432,22 +673,146 @@ export let Series = class Series {
 
   declare _updatePointsVisibility: () => void;
 
-  declare correctPosition: (correction: ThemeValue, canvas: ThemeValue) => void;
+  declare correctPosition: (correction: PieCorrection, canvas: Canvas) => void;
 
   declare drawTrackers: () => void;
 
   declare getNeighborPoint: (x: number, y: number) => SeriesPoint | null | undefined;
 
-  declare areErrorBarsVisible: () => boolean;
+  declare areErrorBarsVisible: () => boolean | undefined;
 
-  declare _getColorId: (options: ThemeValue) => ThemeValue;
+  declare _errorBarsEnabled: () => boolean;
+
+  declare _getColorId: (options: SeriesOptions) => string | undefined;
+
+  declare _getIntervalCenter: (intervalStart: ThemeValue, intervalEnd: ThemeValue) => ThemeValue;
+
+  declare getArgumentRangeInitialValue: () => { min: ThemeValue; max: ThemeValue } | undefined;
+
+  declare getValueRangeInitialValue: () => ThemeValue;
+
+  declare getSeriesPairCoord: (
+    coord: number | PolarPairParams,
+    isArgument: boolean,
+  ) => number | Coords | null | undefined;
+
+  declare getPointCenterByArg: (arg: ThemeValue) => Coords | undefined;
+
+  declare checkSeriesViewportCoord: (axis: AxisInstance, coord: number) => number | boolean;
+
+  declare _trackersTranslator?: (SeriesPoint | SeriesPoint[])[];
+
+  declare _getNearestPoints: (
+    point: SeriesPoint,
+    nextPoint: SeriesPoint,
+    bezierPoints?: SeriesPoint[],
+  ) => SeriesPoint[];
+
+  declare _getBezierPoints: () => SeriesPoint[];
+
+  declare _getNearestPointsByCoord: (coord: number, isArgument: boolean) => SeriesPoint[][];
+
+  declare _checkAxisVisibleAreaCoord: (isArgument: boolean, coord: ThemeValue) => boolean;
+
+  declare groupPointsByCoords: (rotated: boolean | undefined) => (SeriesPoint | SeriesPoint[])[];
+
+  declare _drawTrackerElement: (segment: SeriesSegment) => SvgElementInstance;
+
+  declare _applyGroupSettings: (
+    style: SvgAttributes,
+    settings: SvgAttributes,
+    group: SvgElementInstance,
+  ) => void;
+
+  declare _areBordersVisible: () => boolean | undefined;
+
+  declare _getAffineCoordOptions: () => SvgAttributes;
+
+  declare _animatePoints: (
+    firstDrawing: boolean | undefined,
+    complete: () => void,
+    animateFunc: AnimatePointsFunction,
+  ) => void;
+
+  declare _getMainColor: (data?: PointData, point?: SeriesPoint) => ThemeValue;
+
+  declare _parseLineOptions: (options: ThemeValue, defaultColor: string) => SvgAttributes;
+
+  declare _createMainElement: (points: Coords[], settings?: SvgAttributes) => SvgElementInstance;
+
+  declare _processSinglePointsAreaSegment: (
+    points: SeriesPoint[],
+    rotated?: boolean,
+  ) => SeriesPoint[];
+
+  declare _areaPointsToSplineAreaPoints: (areaPoints: AreaPoint[]) => void;
+
+  declare _createBorderElement: (points: Coords[], settings: SvgAttributes) => SvgElementInstance;
+
+  declare _drawElement: (
+    segment: SeriesSegment<Coords>,
+    group: SvgElementInstance,
+  ) => SeriesElement;
+
+  declare _updateElement: (
+    element: SeriesElement,
+    segment: SeriesSegment<Coords>,
+    animate?: boolean,
+    animationComplete?: () => void,
+  ) => void;
+
+  declare _prepareSegment: (
+    points: SeriesPoint[],
+    rotated?: boolean,
+    lastSegment?: boolean,
+  ) => SeriesSegment;
+
+  declare _getDefaultSegment: (segment: SeriesSegment) => SeriesSegment<Coords>;
+
+  declare _sortPoints: (points: SeriesPoint[], rotated?: boolean) => SeriesPoint[];
+
+  declare _getTrackerSettings: (segment?: SeriesSegment) => SvgAttributes;
+
+  declare _getMainPointsFromSegment: (segment: SeriesSegment) => Coords[];
+
+  declare _calculateStepLinePoints: (points: SeriesPoint[]) => SeriesPoint[];
+
+  declare _calculateBezierPoints: <TPoint extends BezierPoint>(
+    src: TPoint[],
+    rotated?: boolean,
+  ) => TPoint[];
+
+  declare _closeSegment: (points: SeriesPoint[]) => void;
+
+  declare _modifyReflectedPoint: (
+    point: SeriesPoint,
+    lastPoint: SeriesPoint,
+  ) => SeriesPoint | undefined;
+
+  declare _getTangentPoints: (
+    point: SeriesPoint,
+    prevPoint: SeriesPoint,
+    centerPoint: Coords,
+    isLastSegment: boolean,
+  ) => SeriesPoint[];
+
+  declare _getRemainingAngle: (angle: number) => number;
+
+  declare getNeighborPoints: (
+    param: number | undefined,
+    paramName: 'angle' | 'radius',
+  ) => SeriesPoint[];
+
+  declare _updateTrackerElement: (segment: SeriesSegment, element: SvgElementInstance) => void;
 
   constructor(settings: SeriesSettings, options: ThemeValue) {
     this.fullState = 0;
     this._extGroups = settings;
     this._renderer = settings.renderer;
     this._group = settings.renderer.g().attr({ class: 'dxc-series' });
+    // @ts-expect-error the range selector series get no events and are never interactive
     this._eventTrigger = settings.eventTrigger;
+    // @ts-expect-error the range selector series get no events and are never interactive
     this._eventPipe = settings.eventPipe;
     this._incidentOccurred = settings.incidentOccurred;
 
@@ -459,7 +824,7 @@ export let Series = class Series {
     return this._styles.legendStyles;
   }
 
-  _createStyles(options: ThemeValue): void {
+  _createStyles(options: SeriesOptions): void {
     const { mainSeriesColor } = options;
     const colorId = this._getColorId(options);
     const hoverStyle = options.hoverStyle || {};
@@ -483,8 +848,8 @@ export let Series = class Series {
   }
 
   setClippingParams(
-    baseId: ThemeValue,
-    wideId: ThemeValue,
+    baseId: string | null,
+    wideId: string | null,
     forceClipping: boolean,
     clipLabels = true,
   ): void {
@@ -508,11 +873,11 @@ export let Series = class Series {
     return this._points;
   }
 
-  getPointsInViewPort(): ThemeValue {
+  getPointsInViewPort(this: ChartSeries): ValuesInViewport {
     return rangeCalculator.getPointsInViewPort(this);
   }
 
-  _createPoint(data: ThemeValue, index: number, oldPoint?: SeriesPoint): SeriesPoint {
+  _createPoint(data: PointData, index: number, oldPoint?: SeriesPoint): SeriesPoint {
     data.index = index;
     const { pointsByArgument } = this;
     const options = this._getCreatingPointOptions(data);
@@ -541,15 +906,15 @@ export let Series = class Series {
     return point;
   }
 
-  getRangeData(): ThemeValue {
+  getRangeData(): SeriesRangeData {
     return this._visible ? this._getRangeData() : getEmptyBusinessRange();
   }
 
-  getArgumentRange(): ThemeValue {
+  getArgumentRange(this: ChartSeries): RangeData {
     return this._visible ? rangeCalculator.getArgumentRange(this) : getEmptyBusinessRange();
   }
 
-  getViewport(): ThemeValue {
+  getViewport(this: ChartSeries): RangeData {
     return rangeCalculator.getViewport(this);
   }
 
@@ -561,7 +926,7 @@ export let Series = class Series {
     }
   }
 
-  updateOptions(newOptions: ThemeValue, settings?: SeriesSettings): void {
+  updateOptions(newOptions: SeriesOptions, settings?: SeriesSettings): void {
     const { widgetType } = newOptions;
     const oldType = this.type;
     const newType = newOptions.type;
@@ -626,7 +991,7 @@ export let Series = class Series {
     });
   }
 
-  updateDataType(settings: ThemeValue): this {
+  updateDataType(settings: SeriesDataTypes): this {
     this.argumentType = settings.argumentType;
     this.valueType = settings.valueType;
     this.argumentAxisType = settings.argumentAxisType;
@@ -638,21 +1003,26 @@ export let Series = class Series {
     return this;
   }
 
+  _argumentChecker(value?: ThemeValue): boolean;
+
   _argumentChecker(): boolean {
     return true;
   }
+
+  _valueChecker(value?: ThemeValue): boolean;
 
   _valueChecker(): boolean {
     return true;
   }
 
-  getOptions(): ThemeValue {
+  getOptions(): SeriesOptions {
     return this._options;
   }
 
   _getOldPoint(
     data: ThemeValue,
     oldPointsByArgument: Record<string, SeriesPoint[]>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
     index: number,
   ): SeriesPoint | undefined {
     const arg = data.argument && data.argument.valueOf();
@@ -665,7 +1035,7 @@ export let Series = class Series {
     return point;
   }
 
-  updateData(data: ThemeValue): void {
+  updateData(data: ThemeValue[] | null | undefined): void {
     const options = this._options;
     const { nameField } = options;
 
@@ -678,7 +1048,7 @@ export let Series = class Series {
     const dataSelector = this._getPointDataSelector();
     let itemsWithoutArgument = 0;
 
-    this._data = data.reduce((data, dataItem, index) => {
+    this._data = data.reduce<PointData[]>((data, dataItem, index) => {
       const pointDataItem = dataSelector(dataItem);
       if (_isDefined(pointDataItem.argument)) {
         if (!nameField || dataItem[nameField] === options.nameFieldValue) {
@@ -697,24 +1067,27 @@ export let Series = class Series {
     this._endUpdateData();
   }
 
-  _getData(): ThemeValue {
+  _getData(): PointData[] {
     let data = this._data || [];
 
     if (this.useAggregation()) {
       const aggregateByCategory = this.argumentAxisType === DISCRETE;
 
+      // @ts-expect-error the theme manager enables aggregation for chart series only
       const argumentRange = aggregateByCategory ? {} : this.getArgumentRange();
       const aggregationInfo = aggregateByCategory
         ? {}
+        // @ts-expect-error the theme manager enables aggregation for chart series only
         : this.getArgumentAxis().getAggregationInfo(this._useAllAggregatedPoints, argumentRange);
 
+      // @ts-expect-error the theme manager enables aggregation for chart series only
       data = this._resample(aggregationInfo, data);
     }
 
     return data;
   }
 
-  useAggregation(): boolean {
+  useAggregation(): boolean | undefined {
     const { aggregation } = this.getOptions();
 
     return aggregation && aggregation.enabled;
@@ -740,7 +1113,7 @@ export let Series = class Series {
     this._calculateErrorBars(data);
 
     const skippedFields = {};
-    const points = data.reduce((points, pointDataItem) => {
+    const points = data.reduce<SeriesPoint[]>((points, pointDataItem) => {
       if (this._checkData(pointDataItem, skippedFields)) {
         const pointIndex = points.length;
         const oldPoint = this._getOldPoint(pointDataItem, oldPointsByArgument, pointIndex);
@@ -779,8 +1152,8 @@ export let Series = class Series {
   _prepareSegmentsPosition(): void {
     const points = this._points || [];
     const isCloseSegment = points[0] && points[0].hasValue() && this._options.closed;
-    const segments = points.reduce((segments: ThemeValue, p) => {
-      const segment = segments.at(-1);
+    const segments = points.reduce<SeriesPoint[][]>((segments, p) => {
+      const segment = segments[segments.length - 1];
 
       if (!p.translated) {
         p.setDefaultCoords();
@@ -810,8 +1183,8 @@ export let Series = class Series {
     this._graphics = this._graphics || [];
     this._segments = [];
 
-    const segments = points.reduce((segments: ThemeValue, p) => {
-      const segment = segments.at(-1);
+    const segments = points.reduce<SeriesPoint[][]>((segments, p) => {
+      const segment = segments[segments.length - 1];
 
       if (p.hasValue() && p.hasCoords()) {
         this._drawPoint({
@@ -833,7 +1206,11 @@ export let Series = class Series {
     animationEnabled && this._animate(firstDrawing);
   }
 
-  _drawSegments(segments: SeriesPoint[][], closeSegment: boolean, animationEnabled: boolean): void {
+  _drawSegments(
+    segments: SeriesPoint[][],
+    closeSegment: boolean | undefined,
+    animationEnabled: boolean,
+  ): void {
     segments.forEach((segment, index) => {
       if (segment.length) {
         const lastSegment = closeSegment && index === segments.length - 1;
@@ -905,7 +1282,7 @@ export let Series = class Series {
     return !!seriesNS.mixins[widgetType][this.type];
   }
 
-  _checkPolarBarType(widgetType: string, options: ThemeValue): boolean {
+  _checkPolarBarType(widgetType: string, options: SeriesOptions): boolean | undefined {
     // eslint-disable-next-line @typescript-eslint/prefer-includes
     return widgetType === 'polar' && options.spiderWidget && this.type.indexOf('bar') !== -1;
   }
@@ -917,6 +1294,7 @@ export let Series = class Series {
     if (seriesType) {
       methods = seriesNS.mixins[widgetType][seriesType];
       for (methodName in methods) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
       }
     }
@@ -931,7 +1309,7 @@ export let Series = class Series {
     }
   }
 
-  _setPointsView(view: string, target?: SeriesPoint): void {
+  _setPointsView(view: PointStyleName, target?: SeriesEventTarget): void {
     this.getPoints().forEach((point) => {
       if (target !== point) {
         point.setView(view);
@@ -939,7 +1317,7 @@ export let Series = class Series {
     });
   }
 
-  _resetPointsView(view: string, target?: SeriesPoint): void {
+  _resetPointsView(view: PointStyleName, target?: SeriesEventTarget): void {
     this.getPoints().forEach((point) => {
       if (target !== point) {
         point.resetView(view);
@@ -1008,7 +1386,7 @@ export let Series = class Series {
     return !this.isSelected() && _normalizeEnum(this._options.hoverMode) !== NONE_MODE;
   }
 
-  _changeStyle(mode: string, resetView?: string, skipPoints?: boolean): void {
+  _changeStyle(mode: string, resetView?: PointStyleName, skipPoints?: boolean): void {
     let state = this.fullState;
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
@@ -1060,11 +1438,11 @@ export let Series = class Series {
     );
   }
 
-  getLabelVisibility(): boolean {
+  getLabelVisibility(): boolean | undefined {
     return this.areLabelsVisible() && this._options.label && this._options.label.visible;
   }
 
-  customizePoint(point: SeriesPoint, pointData: ThemeValue): void {
+  customizePoint(point: SeriesPoint, pointData: PointData): void {
     const options = this._options;
     const { customizePoint } = options;
     let customizeObject;
@@ -1131,7 +1509,10 @@ export let Series = class Series {
     });
   }
 
-  _turnOffHatching(hoverStyle: ThemeValue, selectionStyle: ThemeValue): void {
+  _turnOffHatching(
+    hoverStyle: SeriesOptions['hoverStyle'],
+    selectionStyle: SeriesOptions['selectionStyle'],
+  ): void {
     if (hoverStyle.hatching) {
       hoverStyle.hatching.direction = 'none';
     }
@@ -1141,14 +1522,14 @@ export let Series = class Series {
   }
 
   _parsePointOptions(
-    pointOptions: ThemeValue,
-    labelOptions: ThemeValue,
-    data?: ThemeValue,
+    pointOptions: SeriesPointOptions,
+    labelOptions: SeriesOptions['label'],
+    data?: PointData,
     point?: SeriesPoint,
-  ): ThemeValue {
+  ): PointOptions {
     const options = this._options;
     const styles = this._createPointStyles(pointOptions, data, point);
-    const parsedOptions = _extend({}, pointOptions, {
+    const parsedOptions: PointOptions = _extend({}, pointOptions, {
       type: options.type,
       rotated: options.rotated,
       styles,
@@ -1170,18 +1551,16 @@ export let Series = class Series {
     return parsedOptions;
   }
 
-  _preparePointOptions(customOptions?: ThemeValue): ThemeValue {
+  _preparePointOptions(customOptions?: SeriesPointOptions): SeriesPointOptions {
     const pointOptions = this._getOptionsForPoint();
     return customOptions ? mergePointOptions(pointOptions, customOptions) : pointOptions;
   }
 
-  _getMarkerGroupOptions(): ThemeValue {
+  _getMarkerGroupOptions(): SeriesPointOptions {
     return _extend({}, this._getOptionsForPoint(), { hoverStyle: {}, selectionStyle: {} });
   }
 
-  _getAggregationMethod(
-    isValueAxisDiscrete: boolean,
-  ): (aggregationInfo: ThemeValue, series: ThemeValue) => ThemeValue {
+  _getAggregationMethod(this: AggregatingSeries, isValueAxisDiscrete: boolean): AggregationMethod {
     const options = this.getOptions().aggregation;
     const method = _normalizeEnum(options.method);
     const customAggregator = method === 'custom' && options.calculate;
@@ -1191,21 +1570,29 @@ export let Series = class Series {
     }
 
     if (isValueAxisDiscrete) {
-      return ({ data }) => data[0];
+      return ({ data }): ThemeValue => data[0];
     }
 
     return this._aggregators[method] || this._aggregators[this._defaultAggregator];
   }
 
-  _resample({ interval, ticks }: ThemeValue, data: ThemeValue): ThemeValue[] {
+  _resample(
+    this: AggregatingSeries,
+    { interval, ticks }: AxisAggregationInfo | Record<string, never>,
+    data: PointData[],
+  ): PointData[] {
     const options = this.getOptions();
 
     const dataSelector = this._getPointDataSelector();
-    const addAggregatedData = (target, data, aggregationInfo?): void => {
+    const addAggregatedData = (
+      target: PointData[],
+      data: ThemeValue,
+      aggregationInfo?: AggregationInfo,
+    ): void => {
       if (!data) {
         return;
       }
-      const processData = (d): void => {
+      const processData = (d: ThemeValue): void => {
         const pointData = d && dataSelector(d, options);
         if (pointData && this._checkData(pointData)) {
           pointData.aggregationInfo = aggregationInfo;
@@ -1226,7 +1613,8 @@ export let Series = class Series {
 
     if (aggregateByCategory) {
       const { categories } = this.getArgumentAxis().getTranslator().getBusinessRange();
-      const groups = categories.reduce((g, category) => {
+      // @ts-expect-error a discrete range always has categories
+      const groups = categories.reduce<Record<string, PointData[]>>((g, category) => {
         g[category.valueOf()] = [];
         return g;
       }, {});
@@ -1235,7 +1623,8 @@ export let Series = class Series {
         groups[dataItem.argument.valueOf()].push(dataItem);
       });
 
-      return categories.reduce((result, c) => {
+      // @ts-expect-error a discrete range always has categories
+      return categories.reduce<PointData[]>((result, c) => {
         addAggregatedData(result, aggregationMethod({
           aggregationInterval: null,
           intervalStart: c,
@@ -1247,7 +1636,7 @@ export let Series = class Series {
     }
 
     if (isValueAxisDiscrete) {
-      return data.reduce((result, dataItem, index, data) => {
+      return data.reduce<[PointData[], PointData[]]>((result, dataItem, index, data) => {
         result[1].push(dataItem);
         if (index === data.length - 1 || (index + 1) % interval === 0) {
           const dataInInterval = result[1];
@@ -1461,7 +1850,7 @@ export let Series = class Series {
     return this.getPointsByArg(arg);
   }
 
-  notify(data: ThemeValue): void {
+  notify(data: SeriesEvent): void {
     const { action } = data;
     const seriesModes = this._seriesModes;
     const { target } = data;
@@ -1491,7 +1880,7 @@ export let Series = class Series {
     }
   }
 
-  _selectPointHandler(target: ThemeValue, mode: string): void {
+  _selectPointHandler(target: SeriesEventTarget, mode: string): void {
     if (mode === ALL_SERIES_POINTS) {
       (target.series === this) && this._setPointsView(SELECTION, target);
     } else if (mode === ALL_ARGUMENT_POINTS) {
@@ -1501,7 +1890,7 @@ export let Series = class Series {
     }
   }
 
-  _deselectPointHandler(target: ThemeValue, mode: string): void {
+  _deselectPointHandler(target: SeriesEventTarget, mode: string): void {
     if (mode === ALL_SERIES_POINTS) {
       (target.series === this) && this._resetPointsView(SELECTION, target);
     } else if (mode === ALL_ARGUMENT_POINTS) {
@@ -1511,7 +1900,11 @@ export let Series = class Series {
     }
   }
 
-  _hoverPointHandler(target: ThemeValue, mode: string, notifyLegend?: boolean): void {
+  _hoverPointHandler(
+    target: SeriesEventTarget,
+    mode: string,
+    notifyLegend?: boolean,
+  ): void {
     if (target.series !== this && mode === ALL_ARGUMENT_POINTS) {
       this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
         currentPoint.setView(HOVER);
@@ -1522,7 +1915,11 @@ export let Series = class Series {
     }
   }
 
-  _clearPointHoverHandler(target: ThemeValue, mode: string, notifyLegend?: boolean): void {
+  _clearPointHoverHandler(
+    target: SeriesEventTarget,
+    mode: string,
+    notifyLegend?: boolean,
+  ): void {
     if (mode === ALL_ARGUMENT_POINTS) {
       target.series !== this
         && this.getPointsByKeys(target.argument, target.argumentIndex).forEach((currentPoint) => {
@@ -1545,6 +1942,7 @@ export let Series = class Series {
       tracker.remove();
     });
     this._trackersGroup && this._trackersGroup.dispose();
+    // @ts-expect-error dispose() drops the references
     this._trackers = this._trackersGroup = null;
   }
 
@@ -1558,6 +1956,7 @@ export let Series = class Series {
 
     // @ts-expect-error dispose() drops the references
     this._group = this._extGroups = this._markersGroup = this._elementsGroup = null;
+    // @ts-expect-error dispose() drops the references
     this._bordersGroup = this._labelsGroup = this._errorBarGroup = this._graphics = null;
     // @ts-expect-error dispose() drops the references
     this._rangeData = this._renderer = this._styles = this._options = this._pointOptions = null;
@@ -1565,7 +1964,7 @@ export let Series = class Series {
     this._drawnPoints = this.pointsByArgument = this._segments = this._prevSeries = null;
   }
 
-  getMarginOptions(): ThemeValue {
+  getMarginOptions(): MarginOptions {
     return this._patchMarginOptions({
       percentStick: this.isFullStackedSeries(),
     });
@@ -1575,7 +1974,7 @@ export let Series = class Series {
     return paintedColor(this.getLegendStyles().normal.fill, this._renderer?.root?.element);
   }
 
-  getOpacity(): number {
+  getOpacity(): number | undefined {
     return this._options.opacity;
   }
 
@@ -1583,7 +1982,7 @@ export let Series = class Series {
     return this._stackName;
   }
 
-  getBarOverlapGroup(): ThemeValue {
+  getBarOverlapGroup(): string | undefined {
     return this._options.barOverlapGroup;
   }
 
@@ -1592,19 +1991,19 @@ export let Series = class Series {
     return point?.coordsIn(x, y) ? point : null;
   }
 
-  getValueAxis(): ThemeValue {
+  getValueAxis(): SeriesAxis | PieValueAxis {
     return this._valueAxis;
   }
 
-  getArgumentAxis(): ThemeValue {
+  getArgumentAxis(): SeriesAxis | null {
     return this._argumentAxis;
   }
 
-  getMarkersGroup(): ThemeValue {
+  getMarkersGroup(): MarkersGroup {
     return this._markersGroup;
   }
 
-  getRenderer(): ThemeValue {
+  getRenderer(): RendererInstance {
     return this._renderer;
   }
 
@@ -1612,6 +2011,7 @@ export let Series = class Series {
     if (this._markersGroup) {
       _each(this._points, (_, p) => p.deleteMarker());
       this._markersGroup.dispose();
+      // @ts-expect-error the group is dropped until _createGroups() creates a new one
       this._markersGroup = null;
     }
   }
@@ -1619,17 +2019,20 @@ export let Series = class Series {
   removeGraphicElements(): void {
     if (this._elementsGroup) {
       this._elementsGroup.dispose();
+      // @ts-expect-error the group is dropped until _createGroups() creates a new one
       this._elementsGroup = null;
     }
     _each(this._graphics || [], (_, elem) => {
       this._removeElement(elem);
     });
+    // @ts-expect-error the elements are dropped until the next drawing creates new ones
     this._graphics = null;
   }
 
   removeBordersGroup(): void {
     if (this._bordersGroup) {
       this._bordersGroup.dispose();
+      // @ts-expect-error the group is dropped until _createGroups() creates a new one
       this._bordersGroup = null;
     }
   }
