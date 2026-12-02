@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
@@ -174,7 +173,10 @@ function getLengthFromCenter(
 }
 
 function getInnerRadius({ type, innerRadius }: ThemeValue): number {
-  return type === 'pie' ? 0 : _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
+  if (type === 'pie') {
+    return 0;
+  }
+  return _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
 }
 
 function getAverageLabelWidth(

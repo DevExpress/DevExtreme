@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -149,11 +148,12 @@ function adjustBarSeriesDimensionsCore(
 
   interval = argumentAxis?.getTranslator().getInterval(interval);
 
-  const barsArea = barGroupWidth
-    ? interval > barGroupWidth
-      ? barGroupWidth
-      : interval
-    : interval * (1 - validateBarGroupPadding(options.barGroupPadding));
+  let barsArea;
+  if (barGroupWidth) {
+    barsArea = interval > barGroupWidth ? barGroupWidth : interval;
+  } else {
+    barsArea = interval * (1 - validateBarGroupPadding(options.barGroupPadding));
+  }
 
   series.forEach((s, i) => {
     const stackName = getStackName(s) || i.toString();

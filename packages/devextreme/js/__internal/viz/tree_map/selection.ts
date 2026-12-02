@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -57,7 +56,12 @@ TreeMapBase.addChange({
     const selectionList = this._selectionList;
     let tmp;
 
-    const mode = option === 'none' ? MODE_NONE : option === 'multiple' ? MODE_MULTIPLE : MODE_SINGLE;
+    let mode = MODE_SINGLE;
+    if (option === 'none') {
+      mode = MODE_NONE;
+    } else if (option === 'multiple') {
+      mode = MODE_MULTIPLE;
+    }
     if (mode === MODE_SINGLE && selectionList.length > 1) {
       tmp = selectionList.pop();
       this.clearSelection();

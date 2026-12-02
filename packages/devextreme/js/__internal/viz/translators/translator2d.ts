@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 
 import { dateUtils } from '@ts/core/utils/date';
@@ -563,7 +562,10 @@ let _Translator2d = class _Translator2d {
   }
 
   checkMinBarSize(value: number, minShownValue: number): number {
-    return _abs(value) < minShownValue ? value >= 0 ? minShownValue : -minShownValue : value;
+    if (_abs(value) < minShownValue) {
+      return value >= 0 ? minShownValue : -minShownValue;
+    }
+    return value;
   }
 
   translate(
@@ -684,19 +686,17 @@ let _Translator2d = class _Translator2d {
     let newMin = canvasOptions.rangeMinVisible.valueOf() - correction;
     let newMax = canvasOptions.rangeMaxVisible.valueOf() + correction;
 
+    const linearMin = isDateTime ? new Date(newMin) : newMin;
     newMin = (
       isLogarithmic
         ? adjust(raiseToExt(newMin, canvasOptions.base as number))
-        : isDateTime
-          ? new Date(newMin)
-          : newMin
+        : linearMin
     ) as number;
+    const linearMax = isDateTime ? new Date(newMax) : newMax;
     newMax = (
       isLogarithmic
         ? adjust(raiseToExt(newMax, canvasOptions.base as number))
-        : isDateTime
-          ? new Date(newMax)
-          : newMax
+        : linearMax
     ) as number;
 
     return {

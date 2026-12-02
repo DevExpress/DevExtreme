@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 
 import { extend } from '@ts/core/utils/extend';
@@ -752,8 +751,13 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
           const x2 = (-b + sqrt(d)) / (2 * a);
           const y1 = k * x1 + y0;
           const y2 = k * x2 + y0;
-          coords = isInsideInterval(prevPoint, point, { x: x1, y: y1 }) ? { x: x1, y: y1 }
-            : isInsideInterval(prevPoint, point, { x: x2, y: y2 }) ? { x: x2, y: y2 } : undefined;
+          if (isInsideInterval(prevPoint, point, { x: x1, y: y1 })) {
+            coords = { x: x1, y: y1 };
+          } else if (isInsideInterval(prevPoint, point, { x: x2, y: y2 })) {
+            coords = { x: x2, y: y2 };
+          } else {
+            coords = undefined;
+          }
         }
       }
     }

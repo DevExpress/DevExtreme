@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
 
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -293,11 +292,14 @@ export let Crosshair = class Crosshair {
           x = canvas.left;
           y = currentLabelPos;
         }
-        const align = position === TOP || position === BOTTOM
-          ? CENTER
-          : position === RIGHT
-            ? LEFT
-            : RIGHT;
+        let align;
+        if (position === TOP || position === BOTTOM) {
+          align = CENTER;
+        } else if (position === RIGHT) {
+          align = LEFT;
+        } else {
+          align = RIGHT;
+        }
         background = renderer
           .rect(0, 0, 0, 0)
           .attr({ fill: labelOptions.backgroundColor || options.line.stroke })
@@ -385,7 +387,8 @@ export let Crosshair = class Crosshair {
         [canvas.left, y + r, canvas.left, mathMax(coords.bottom, y + r)],
       ];
     for (let i = 0; i < 2; i += 1) {
-      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isHorizontal ? y === canvas.bottom ? -1 : 1 : x === canvas.right ? -1 : 1);
+      const isAtEdge = isHorizontal ? y === canvas.bottom : x === canvas.right;
+      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isAtEdge ? -1 : 1);
     }
   }
 

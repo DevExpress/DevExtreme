@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-nested-ternary */
 /* eslint-disable prefer-spread */
 
 import trackerModule from '@js/viz/chart_components/tracker';
@@ -1393,11 +1392,14 @@ export class BaseChart extends BaseWidget {
     const themeManager = this._themeManager;
     const seriesTemplate = themeManager.getOptions('seriesTemplate');
     const seriesOptions = seriesTemplate ? processSeriesTemplate(seriesTemplate, data || []) : this.option('series');
-    const allSeriesOptions = isArray(seriesOptions)
-      ? seriesOptions
-      : seriesOptions
-        ? [seriesOptions]
-        : [];
+    let allSeriesOptions;
+    if (isArray(seriesOptions)) {
+      allSeriesOptions = seriesOptions;
+    } else if (seriesOptions) {
+      allSeriesOptions = [seriesOptions];
+    } else {
+      allSeriesOptions = [];
+    }
     const extraOptions = this._getExtraOptions();
     let particularSeriesOptions: ThemeValue;
     let seriesTheme: ThemeValue;
