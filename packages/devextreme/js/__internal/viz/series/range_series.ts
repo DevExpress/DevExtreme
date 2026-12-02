@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -73,7 +72,7 @@ const baseRangeSeries = {
       series: ChartSeries,
     ): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueFields = series.getValueFields();
@@ -105,7 +104,7 @@ const baseRangeSeries = {
           result[val1Field] = null;
           result[val2Field] = null;
         } else {
-          return;
+          return undefined;
         }
       }
 

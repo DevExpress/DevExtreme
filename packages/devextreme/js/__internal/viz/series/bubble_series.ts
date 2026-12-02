@@ -1,6 +1,5 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -76,7 +75,7 @@ const bubbleSeries = _extend({}, scatterSeries, {
   _aggregators: {
     avg({ data, intervalStart, intervalEnd }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueField = series.getValueFields()[0];

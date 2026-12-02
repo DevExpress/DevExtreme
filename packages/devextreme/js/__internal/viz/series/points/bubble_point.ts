@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
 
 import { extend } from '@ts/core/utils/extend';
 import type {
@@ -44,7 +43,7 @@ export default _extend({}, symbolPoint, {
     const { graphic } = this;
 
     if (!graphic) {
-      return;
+      return undefined;
     }
 
     const { height } = graphic.getBBox();

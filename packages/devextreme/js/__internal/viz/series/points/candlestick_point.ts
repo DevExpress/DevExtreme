@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';

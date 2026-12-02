@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { Color } from '@ts/color';
@@ -300,7 +299,7 @@ export let Tooltip = class Tooltip {
                 this._textHtmlContainers = [];
               },
             });
-            return;
+            return undefined;
           }
           this._text.attr({ text: '' });
           this._textHtml.html(state.html);

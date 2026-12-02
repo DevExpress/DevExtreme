@@ -1,7 +1,6 @@
 /* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -230,7 +229,7 @@ export const stock = _extend({}, scatterSeries, {
       series: ChartSeries,
     ): ThemeValue => {
       if (!data.length) {
-        return;
+        return undefined;
       }
       let result: Record<string, ThemeValue> = {};
       const valueFields = series.getValueFields();

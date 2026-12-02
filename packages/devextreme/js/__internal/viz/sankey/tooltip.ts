@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable consistent-return */
 
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isFunction } from '@ts/core/utils/type';
@@ -74,6 +73,7 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
           if (nodeTemplate && arg.type === 'node') {
             return nodeTemplate.render(templateArgs);
           }
+          return undefined;
         },
         enabled: options.enabled,
       }));

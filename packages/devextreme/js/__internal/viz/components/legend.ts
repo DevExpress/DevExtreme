@@ -4,7 +4,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -195,7 +194,7 @@ interface LegendSettings {
 
 function getState(state: ThemeValue, color: ThemeValue, stateName: string): ThemeValue {
   if (!state) {
-    return;
+    return undefined;
   }
   const colorFromAction = state.fill;
 
@@ -488,6 +487,7 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
+// eslint-disable-next-line consistent-return -- the switch covers every position
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
   switch (layoutOptions.itemTextPosition) {
     case BOTTOM:
@@ -569,6 +569,7 @@ function transpose<T>(array: T[][]): (T | undefined)[][] {
 
   return transposeArray;
 }
+// eslint-disable-next-line consistent-return -- the switch covers every position
 function getAlign(position: Position): string {
   switch (position) {
     case TOP:

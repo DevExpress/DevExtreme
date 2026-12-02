@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
@@ -56,6 +55,7 @@ function getLabelLayout(point: ThemeValue): ThemeValue {
   if (point._label.isVisible() && point._label.getLayoutOptions().position !== 'inside') {
     return point._label.getBoundingRect();
   }
+  return undefined;
 }
 
 function getPieRadius(
