@@ -875,7 +875,6 @@ class Lookup extends DropDownList<LookupProperties> {
     if (args) {
       this._saveValueChangeEvent(args.event);
     }
-    // @ts-expect-error DataExpressionMixin
     this.option('value', this._valueGetter(this._currentSelectedItem()));
     super._applyButtonHandler();
   }
