@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -8,28 +6,65 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
+
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
 import { domAdapter } from '@ts/core/dom_adapter';
 import { noop as _noop } from '@ts/core/utils/common';
-import { extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined } from '@ts/core/utils/type';
 import { name as clickEventName } from '@ts/events/click';
+import type { EmitterEvent } from '@ts/events/core/emitter';
 import eventsEngine from '@ts/events/core/events_engine';
 import pointerEvents from '@ts/events/pointer';
 import { addNamespace } from '@ts/events/utils/index';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { BaseChart } from '@ts/viz/chart_components/base_chart';
+import type { Crosshair } from '@ts/viz/chart_components/crosshair';
 import consts from '@ts/viz/components/consts';
-import type { Point } from '@ts/viz/series/points/base_point';
+import type { Legend } from '@ts/viz/components/legend';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { EventTrigger } from '@ts/viz/core/base_widget.utils';
+import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { Bounds } from '@ts/viz/core/types';
+import type { WidgetSeries } from '@ts/viz/series/base_series';
+import type { TooltipParams, WidgetPoint } from '@ts/viz/series/points/base_point';
 
 import { getDistance, normalizeEnum as _normalizeEnum, pointInCanvas as inCanvas } from '../core/utils';
+
+type LegendInstance = InstanceType<typeof Legend>;
+
+type TrackerEvent = EmitterEvent & { data: { tracker: BaseTracker } };
+
+interface DataNode {
+  [key: string]: ThemeValue;
+  tagName?: string;
+  parentNode?: DataNode | null;
+}
+
+interface TrackerOptions {
+  renderer: RendererInstance;
+  legend: LegendInstance;
+  tooltip: TooltipInstance;
+  eventTrigger: EventTrigger;
+  seriesGroup: SvgElementInstance;
+}
+
+interface TrackerSettings {
+  chart: BaseChart;
+  argumentAxis?: AxisInstance;
+  rotated?: boolean;
+  crosshair?: InstanceType<typeof Crosshair>;
+  stickyHovering?: boolean;
+}
+
+interface HoverModeTarget {
+  getOptions: () => { hoverMode?: string };
+}
 
 const _floor = Math.floor;
 const eventsConsts = consts.events;
@@ -56,14 +91,14 @@ const INCLUDE_POINTS_MODE = 'includepoints';
 const EXLUDE_POINTS_MODE = 'excludepoints';
 const LEGEND_HOVER_MODES = [INCLUDE_POINTS_MODE, EXLUDE_POINTS_MODE, NONE_MODE];
 
-function getData(event, dataKey, tryCheckParent?) {
+function getData(event: TrackerEvent, dataKey: string, tryCheckParent?: boolean): ThemeValue {
   const { target } = event;
   if (target.tagName === 'tspan') {
-    return target.parentNode[dataKey];
+    return (target.parentNode as DataNode)[dataKey];
   }
   const data = target[dataKey];
   if (tryCheckParent && !isDefined(data)) {
-    const getParentData = function (node) {
+    const getParentData = function (node: DataNode): ThemeValue {
       if (node.parentNode) {
         if (isDefined(node.parentNode[dataKey])) {
           return node.parentNode[dataKey];
@@ -77,63 +112,92 @@ function getData(event, dataKey, tryCheckParent?) {
   return data;
 }
 
-function eventCanceled({ cancel }, target) {
+function eventCanceled(
+  { cancel }: { cancel?: boolean },
+  target: { getOptions: () => unknown },
+): boolean {
   return cancel || !target.getOptions();
 }
 
-function correctLegendHoverMode(mode) {
+function correctLegendHoverMode(mode: string): string {
   if (LEGEND_HOVER_MODES.includes(mode)) {
     return mode;
   }
   return INCLUDE_POINTS_MODE;
 }
 
-function correctHoverMode(target) {
+function correctHoverMode(target: HoverModeTarget): string {
   const mode = target.getOptions().hoverMode;
 
   return mode === NONE_MODE ? mode : ALL_ARGUMENT_POINTS_MODE;
 }
 
+/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the chart and pie trackers provide these members as methods or prototype values */
+interface BaseTracker {
+  _argumentAxis?: AxisInstance;
+  _isHolding?: boolean;
+  _stickyHovering?: boolean;
+  _stuckSeries?: WidgetSeries | null;
+
+  _getCanvas(x: number, y: number): Bounds | null | undefined;
+  _hoverArgumentAxis(x: number, y: number, e: TrackerEvent): true | undefined;
+  _isPointerOut(canvas: Bounds | null | undefined, point?: WidgetPoint | null): boolean;
+  _legendClick(item: ThemeValue, e: TrackerEvent): void;
+  _pointClick(point: WidgetPoint, e: TrackerEvent): void;
+  _setStuckSeries(
+    e: TrackerEvent,
+    series: WidgetSeries | undefined,
+    x: number,
+    y: number,
+  ): boolean | undefined;
+  _setTimeout(callback: () => void, keeper: unknown): void;
+}
+/* eslint-enable @typescript-eslint/method-signature-style */
+
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+description the chart and pie trackers provide these members as methods or prototype values */
 abstract class BaseTracker {
-  _argumentIndex;
+  _argumentIndex?: number;
 
-  _canvases;
+  _canvases?: Bounds[];
 
-  _chart;
+  _chart!: BaseChart;
 
-  _eventTrigger;
+  _eventTrigger!: EventTrigger;
 
-  _holdTimer;
+  _holdTimer?: ReturnType<typeof setTimeout>;
 
-  _hoveredArgument;
+  _hoveredArgument: ThemeValue;
 
-  _hoveredArgumentPoints;
+  _hoveredArgumentPoints?: WidgetPoint[] | null;
 
-  _hoveredPoint;
+  _hoveredPoint?: WidgetPoint | null;
 
-  _legend;
+  _legend!: LegendInstance;
 
-  _mainCanvas;
+  _mainCanvas!: Bounds;
 
-  _notifyLegendOnHoverArgument;
+  _notifyLegendOnHoverArgument!: boolean;
 
-  _outHandler;
+  _outHandler?: ((e: EmitterEvent) => void) | null;
 
-  _renderer;
+  _renderer!: RendererInstance;
 
-  _seriesGroup;
+  _seriesGroup!: SvgElementInstance;
 
-  _storedSeries;
+  _storedSeries!: WidgetSeries[];
 
-  _tooltip;
+  _tooltip!: TooltipInstance;
 
-  hoveredPoint;
+  hoveredPoint?: WidgetPoint | null;
 
-  hoveredSeries;
+  hoveredSeries?: WidgetSeries | null;
 
-  pointAtShownTooltip;
+  pointAtShownTooltip?: WidgetPoint | null;
 
-  constructor(options) {
+  constructor(options: TrackerOptions) {
     const that = this;
     const data = { tracker: that };
 
@@ -155,11 +219,11 @@ abstract class BaseTracker {
 
   abstract _getArgumentHoverMode(): string;
 
-  update(options): void {
+  update(options: TrackerSettings): void {
     this._chart = options.chart;
   }
 
-  updateSeries(series, resetDecorations): void {
+  updateSeries(series: WidgetSeries[] | null | undefined, resetDecorations: boolean): void {
     const that = this;
     const noHoveredSeries = !(
       series?.some((s) => s === that.hoveredSeries)
@@ -184,7 +248,7 @@ abstract class BaseTracker {
     }
   }
 
-  setCanvases(mainCanvas, paneCanvases): void {
+  setCanvases(mainCanvas: Bounds, paneCanvases: Bounds[]): void {
     this._mainCanvas = mainCanvas;
     this._canvases = paneCanvases;
   }
@@ -198,7 +262,7 @@ abstract class BaseTracker {
     }
   }
 
-  _setHoveredPoint(point): void {
+  _setHoveredPoint(point: WidgetPoint): void {
     if (point === this._hoveredPoint) {
       return;
     }
@@ -207,7 +271,7 @@ abstract class BaseTracker {
     this._hoveredPoint = point;
   }
 
-  _releaseHoveredPoint(isPointerOut?): void {
+  _releaseHoveredPoint(isPointerOut?: boolean): void {
     if (this._hoveredPoint && this._hoveredPoint.getOptions()) {
       this._hoveredPoint.clearHover();
       this._hoveredPoint = null;
@@ -217,7 +281,7 @@ abstract class BaseTracker {
     }
   }
 
-  _setHoveredSeries(series, mode): void {
+  _setHoveredSeries(series: WidgetSeries, mode?: string): void {
     this._releaseHoveredSeries();
     this._releaseHoveredPoint();
     series.hover(mode);
@@ -235,7 +299,7 @@ abstract class BaseTracker {
     this._storedSeries.forEach((series) => {
       if (series) {
         series.clearSelection();
-        series.getPoints().forEach((point) => point.clearSelection());
+        series.getPoints().forEach((point) => { point.clearSelection(); });
       }
     });
   }
@@ -246,13 +310,13 @@ abstract class BaseTracker {
     that._hideTooltip(that.pointAtShownTooltip);
   }
 
-  clearHover(isPointerOut?): void {
+  clearHover(isPointerOut?: boolean): void {
     this._resetHoveredArgument();
     this._releaseHoveredSeries();
     this._releaseHoveredPoint(isPointerOut);
   }
 
-  _hideTooltip(point, silent?, isPointerOut?): void {
+  _hideTooltip(point?: WidgetPoint | null, silent?: boolean, isPointerOut?: boolean): void {
     const that = this;
     if (!that._tooltip || (point && that.pointAtShownTooltip !== point)) {
       return;
@@ -263,9 +327,9 @@ abstract class BaseTracker {
     that._tooltip.hide(!!isPointerOut);
   }
 
-  _showTooltip(point): void {
+  _showTooltip(point?: WidgetPoint | null): void {
     const that = this;
-    let tooltipFormatObject;
+    let tooltipFormatObject: ThemeValue;
     const eventData = { target: point };
 
     if (point?.getOptions()) {
@@ -280,18 +344,18 @@ abstract class BaseTracker {
         return;
       }
 
-      const coords = point.getTooltipParams(that._tooltip.getLocation());
+      const coords = point.getTooltipParams(that._tooltip.getLocation()) as TooltipParams;
       const rootOffset = that._renderer.getRootOffset();
       coords.x += rootOffset.left;
       coords.y += rootOffset.top;
-      const callback = (result): void => {
+      const callback = (result: boolean): void => {
         result && (that.pointAtShownTooltip = point);
       };
       callback(that._tooltip.show(tooltipFormatObject, coords, eventData, undefined, callback));
     }
   }
 
-  _showPointTooltip(event, point): void {
+  _showPointTooltip(event: TrackerEvent, point: WidgetPoint): void {
     const that = event.data.tracker;
     const pointWithTooltip = that.pointAtShownTooltip;
 
@@ -301,7 +365,7 @@ abstract class BaseTracker {
     that._showTooltip(point);
   }
 
-  _hidePointTooltip(event, point): void {
+  _hidePointTooltip(event: TrackerEvent, point: WidgetPoint): void {
     event.data.tracker._hideTooltip(point, false, true);
   }
 
@@ -310,7 +374,7 @@ abstract class BaseTracker {
       return;
     }
     const that = this;
-    const handler = function (e): void {
+    const handler = function (e: EmitterEvent): void {
       const rootOffset = that._renderer.getRootOffset();
       const x = _floor(e.pageX - rootOffset.left);
       const y = _floor(e.pageY - rootOffset.top);
@@ -324,7 +388,7 @@ abstract class BaseTracker {
     this._outHandler = handler;
   }
 
-  _isCursorOnTooltip(e) {
+  _isCursorOnTooltip(e: EmitterEvent): boolean {
     return this._tooltip.isEnabled() && this._tooltip.isCursorOnTooltip(e.pageX, e.pageY);
   }
 
@@ -338,29 +402,31 @@ abstract class BaseTracker {
     this._pointerOut(true);
   }
 
-  _pointerOut(force?): void {
+  _pointerOut(force?: boolean): void {
     this.clearHover(true);
     (force || this._tooltip.isEnabled())
       && this._hideTooltip(this.pointAtShownTooltip, false, true);
   }
 
-  _triggerLegendClick(eventArgs, elementClick): void {
+  _triggerLegendClick(
+    eventArgs: { target: WidgetSeries; event: TrackerEvent; cancel?: boolean },
+    elementClick: string,
+  ): void {
     const eventTrigger = this._eventTrigger;
 
     eventTrigger(LEGEND_CLICK, eventArgs, () => {
-      // @ts-expect-error
-      !eventCanceled(eventArgs, eventArgs.target, 'legend') && eventTrigger(elementClick, eventArgs);
+      !eventCanceled(eventArgs, eventArgs.target) && eventTrigger(elementClick, eventArgs);
     });
   }
 
-  _hoverLegendItem(x, y): void {
+  _hoverLegendItem(x: number, y: number): void {
     const that = this;
     const item = that._legend.getItemByCoord(x, y);
-    let series;
+    let series: WidgetSeries;
     const legendHoverMode = correctLegendHoverMode(that._legend.getOptions().hoverMode);
 
     if (item) {
-      series = that._storedSeries[item.id];
+      series = that._storedSeries[Number(item.id)];
       if (!series.isHovered() || series.lastHoverMode !== legendHoverMode) {
         that._setHoveredSeries(series, legendHoverMode);
       }
@@ -370,11 +436,12 @@ abstract class BaseTracker {
     }
   }
 
-  _processArgumentHoveredPoint(argument, argumentIndex): void {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
+  _processArgumentHoveredPoint(argument: ThemeValue, argumentIndex?: number): void {
     this._releaseHoveredPoint();
   }
 
-  _hoverArgument(argument, argumentIndex?): void {
+  _hoverArgument(argument: ThemeValue, argumentIndex?: number): void {
     const that = this;
     const hoverMode = that._getArgumentHoverMode();
 
@@ -390,7 +457,7 @@ abstract class BaseTracker {
           argument,
           fullState: HOVER_STATE,
           argumentIndex,
-          getOptions() {
+          getOptions(): { hoverMode: string } {
             return { hoverMode };
           },
         },
@@ -400,7 +467,7 @@ abstract class BaseTracker {
 
   _resetHoveredArgument(): void {
     const that = this;
-    let hoverMode;
+    let hoverMode: string;
 
     if (isDefined(that._hoveredArgument)) {
       hoverMode = that._getArgumentHoverMode();
@@ -411,7 +478,7 @@ abstract class BaseTracker {
           fullState: NORMAL_STATE,
           argumentIndex: that._argumentIndex,
           argument: that._hoveredArgument,
-          getOptions() {
+          getOptions(): { hoverMode: string } {
             return { hoverMode };
           },
         },
@@ -420,14 +487,14 @@ abstract class BaseTracker {
     }
   }
 
-  _notifySeries(data): void {
+  _notifySeries(data: Parameters<WidgetSeries['notify']>[0]): void {
     this._storedSeries.forEach((series) => {
       series.notify(data);
     });
   }
 
-  _pointerHandler(e): void {
-    const that = e.data.tracker;
+  _pointerHandler(e: TrackerEvent): void {
+    const that: BaseTracker = e.data.tracker;
     const rootOffset = that._renderer.getRootOffset();
     const x = _floor(e.pageX - rootOffset.left);
     const y = _floor(e.pageY - rootOffset.top);
@@ -502,18 +569,20 @@ abstract class BaseTracker {
     that._pointerComplete(point, x, y);
   }
 
-  _pointerOnPoint(point, x, y, e?): void {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
+  _pointerOnPoint(point: WidgetPoint, x: number, y: number, e?: TrackerEvent): void {
     this._resetHoveredArgument();
     this._setHoveredPoint(point);
     this._pointerComplete(point, x, y);
   }
 
-  _pointerComplete(point?, x?, y?): void {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by overrides
+  _pointerComplete(point?: WidgetPoint | null, x?: number, y?: number): void {
     this.pointAtShownTooltip !== point && this._tooltip.isEnabled() && this._showTooltip(point);
   }
 
-  _clickHandler(e): void {
-    const that = e.data.tracker;
+  _clickHandler(e: TrackerEvent): void {
+    const that: BaseTracker = e.data.tracker;
 
     if (that._isHolding) {
       return;
@@ -555,38 +624,36 @@ abstract class BaseTracker {
 }
 
 export class ChartTracker extends BaseTracker {
-  _argumentAxis;
+  _argumentAxis!: AxisInstance;
 
-  _axisHoverEnabled;
+  _axisHoverEnabled?: boolean;
 
-  _crosshair;
+  _crosshair?: InstanceType<typeof Crosshair>;
 
-  _hoverTimeout;
+  _hoverTimeout?: ReturnType<typeof setTimeout> | null;
 
-  _rotated;
+  _rotated?: boolean;
 
-  _stickyHovering;
+  _timeoutKeeper: unknown;
 
-  _stuckSeries;
-
-  _timeoutKeeper;
-
-  _pointClick(point, event): void {
+  _pointClick(point: WidgetPoint, event: TrackerEvent): void {
     const that = this;
     const eventTrigger = that._eventTrigger;
     const { series } = point;
-    const eventArgs = { target: point, event };
+    const eventArgs: { target: WidgetPoint; event: TrackerEvent; cancel?: boolean } = {
+      target: point,
+      event,
+    };
 
     eventTrigger(POINT_CLICK, eventArgs, () => {
-      // @ts-expect-error
-      !eventCanceled(eventArgs, series, 'point') && eventTrigger(SERIES_CLICK, { target: series, event });
+      !eventCanceled(eventArgs, series) && eventTrigger(SERIES_CLICK, { target: series, event });
     });
   }
 
-  update(options): void {
+  update(options: TrackerSettings): void {
     const that = this;
     super.update(options);
-    that._argumentAxis = options.argumentAxis || {};
+    that._argumentAxis = options.argumentAxis || ({} as AxisInstance);
     that._axisHoverEnabled = that._argumentAxis
       && _normalizeEnum(that._argumentAxis.getOptions().hoverMode) === ALL_ARGUMENT_POINTS_MODE;
     that._rotated = options.rotated;
@@ -594,11 +661,10 @@ export class ChartTracker extends BaseTracker {
     that._stickyHovering = options.stickyHovering;
   }
 
-  _getCanvas(x, y) {
+  _getCanvas(x: number, y: number): Bounds | null {
     const that = this;
     const canvases = that._canvases || [];
-    for (let i = 0; i < canvases.length; i += 1) {
-      const c = canvases[i];
+    for (const c of canvases) {
       if (inCanvas(c, x, y)) {
         return c;
       }
@@ -606,15 +672,15 @@ export class ChartTracker extends BaseTracker {
     return null;
   }
 
-  _isPointerOut(canvas, point) {
-    return !canvas && this._stuckSeries && point?.series !== this._stuckSeries;
+  _isPointerOut(canvas: Bounds | null | undefined, point?: WidgetPoint | null): boolean {
+    return !canvas && !!this._stuckSeries && point?.series !== this._stuckSeries;
   }
 
   _hideCrosshair(): void {
     this._crosshair?.hide();
   }
 
-  _moveCrosshair(point, x, y): void {
+  _moveCrosshair(point: WidgetPoint | null | undefined, x: number, y: number): void {
     if (this._crosshair && point?.isVisible()) {
       this._crosshair.show({ point, x, y });
     }
@@ -627,10 +693,10 @@ export class ChartTracker extends BaseTracker {
     that._stuckSeries = null;
   }
 
-  _getSeriesForShared(x, y) {
+  _getSeriesForShared(x: number, y: number): WidgetSeries | undefined {
     const that = this;
-    const points: InstanceType<typeof Point>[] = [];
-    let point: InstanceType<typeof Point> | null = null;
+    const points: WidgetPoint[] = [];
+    let point = null as WidgetPoint | null;
     let distance = Infinity;
 
     if (that._tooltip.isShared() && !that.hoveredSeries) {
@@ -640,18 +706,17 @@ export class ChartTracker extends BaseTracker {
       });
       _each(points, (_, p) => {
         const coords = p.getCrosshairData(x, y);
-        const d = getDistance(x, y, coords.x, coords.y);
+        const d = getDistance(x, y, Number(coords.x), Number(coords.y));
         if (d < distance) {
           point = p;
           distance = d;
         }
       });
     }
-    // @ts-expect-error
     return point?.series;
   }
 
-  _setTimeout(callback, keeper): void {
+  _setTimeout(callback: () => void, keeper: unknown): void {
     const that = this;
     if (that._timeoutKeeper !== keeper) {
       that._resetTimer();
@@ -664,18 +729,23 @@ export class ChartTracker extends BaseTracker {
   }
 
   _resetTimer(): void {
-    clearTimeout(this._hoverTimeout);
+    clearTimeout(this._hoverTimeout ?? undefined);
     this._timeoutKeeper = this._hoverTimeout = null;
   }
 
-  _stopEvent(e): void {
+  _stopEvent(e: TrackerEvent): void {
     if (!isDefined(e.cancelable) || e.cancelable) {
       e.preventDefault();
       e.stopPropagation(); // T249548
     }
   }
 
-  _setStuckSeries(e, series, x, y): boolean {
+  _setStuckSeries(
+    e: TrackerEvent,
+    series: WidgetSeries | undefined,
+    x: number,
+    y: number,
+  ): boolean {
     if (e.pointerType !== 'mouse') {
       this._stuckSeries = null;
     } else {
@@ -684,25 +754,25 @@ export class ChartTracker extends BaseTracker {
     return !!this._stuckSeries;
   }
 
-  _pointerOut(force?): void {
+  _pointerOut(force?: boolean): void {
     const that = this;
     that._stuckSeries = null;
     that._hideCrosshair();
     that._resetTimer();
     super._pointerOut(force);
   }
-  // @ts-expect-error
 
-  _hoverArgumentAxis(x, y, e): true | undefined {
+  _hoverArgumentAxis(x: number, y: number, e: TrackerEvent): true | undefined {
     const that = this;
     that._resetHoveredArgument();
     if (that._axisHoverEnabled && that._argumentAxis.coordsIn(x, y)) {
       that._hoverArgument(getData(e, ARG_DATA, true));
       return true;
     }
+    return undefined;
   }
 
-  _pointerComplete(point?, x?, y?): void {
+  _pointerComplete(point: WidgetPoint | null | undefined, x: number, y: number): void {
     const that = this;
     that.hoveredSeries && that.hoveredSeries.updateHover(x, y);
     that._resetTimer();
@@ -710,24 +780,24 @@ export class ChartTracker extends BaseTracker {
     super._pointerComplete(point);
   }
 
-  _legendClick(item, e): void {
+  _legendClick(item: ThemeValue, e: TrackerEvent): void {
     const series = this._storedSeries[item.id];
     this._triggerLegendClick({ target: series, event: e }, SERIES_CLICK);
   }
 
-  _hoverLegendItem(x, y): void {
+  _hoverLegendItem(x: number, y: number): void {
     this._stuckSeries = null;
     this._hideCrosshair();
     super._hoverLegendItem(x, y);
   }
 
-  _pointerOnPoint(point, x, y, e): void {
+  _pointerOnPoint(point: WidgetPoint, x: number, y: number, e: TrackerEvent): void {
     this._setStuckSeries(e, point.series, x, y);
     this._releaseHoveredSeries();
     super._pointerOnPoint(point, x, y, e);
   }
 
-  _getArgumentHoverMode() {
+  _getArgumentHoverMode(): string {
     return correctHoverMode(this._argumentAxis);
   }
 
@@ -746,13 +816,13 @@ Object.assign(ChartTracker.prototype, {
 });
 
 export class PieTracker extends BaseTracker {
-  _isPointerOut(_, point): boolean {
+  _isPointerOut(_: Bounds | null | undefined, point?: WidgetPoint | null): boolean {
     return !point;
   }
 
-  _legendClick(item, e): void {
+  _legendClick(item: ThemeValue, e: TrackerEvent): void {
     const that = this;
-    const points = [];
+    const points: WidgetPoint[] = [];
 
     that._storedSeries.forEach((s) => points.push.apply(
       points,
@@ -761,11 +831,11 @@ export class PieTracker extends BaseTracker {
     that._eventTrigger(LEGEND_CLICK, { target: item.argument, points, event: e });
   }
 
-  _pointClick(point, e): void {
+  _pointClick(point: WidgetPoint, e: TrackerEvent): void {
     this._eventTrigger(POINT_CLICK, { target: point, event: e });
   }
 
-  _hoverLegendItem(x, y): void {
+  _hoverLegendItem(x: number, y: number): void {
     const that = this;
     const item = that._legend.getItemByCoord(x, y);
 
@@ -777,12 +847,12 @@ export class PieTracker extends BaseTracker {
     }
   }
 
-  _getArgumentHoverMode() {
+  _getArgumentHoverMode(): string {
     return correctHoverMode(this._legend);
   }
 
-  _processArgumentHoveredPoint(argument, argumentIndex): void {
-    const points = this._storedSeries.flatMap(
+  _processArgumentHoveredPoint(argument: ThemeValue, argumentIndex?: number): void {
+    const points = this._storedSeries.flatMap<WidgetPoint>(
       (series) => series.getPointsByKeys(argument, argumentIndex),
     );
 

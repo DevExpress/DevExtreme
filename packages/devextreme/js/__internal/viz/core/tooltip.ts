@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable default-case */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -91,6 +90,8 @@ interface TooltipCustomization {
   fontColor?: string;
 }
 
+type CustomizeTooltipCallback = (this: unknown, info: unknown) => TooltipCustomization;
+
 interface TooltipState {
   formatObject: ThemeValue;
   eventData: ThemeValue;
@@ -127,6 +128,8 @@ function getSpecialFormatOptions(options: ThemeValue, specialFormat: string): Th
           getNumberFormatLocale(options.format),
         ),
       };
+      break;
+    default:
       break;
   }
   return result;
@@ -399,14 +402,13 @@ export let Tooltip = class Tooltip {
   _prepare(
     formatObject: ThemeValue,
     state: TooltipState,
-    customizeTooltip: ThemeValue = this._customizeTooltip,
+    customizeTooltip: CustomizeTooltipCallback | undefined = this._customizeTooltip,
   ): boolean {
     const options = this._options;
 
     let customize: TooltipCustomization = {};
 
     if (isFunction(customizeTooltip)) {
-      // @ts-expect-error the next line keeps only a plain object
       customize = customizeTooltip.call(formatObject, formatObject);
       customize = isPlainObject(customize) ? customize : {};
       if ('text' in customize) {
@@ -515,7 +517,7 @@ export let Tooltip = class Tooltip {
     }
   }
 
-  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string): string {
+  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string | null): string {
     const options = _specialFormat
       ? getSpecialFormatOptions(this._options, _specialFormat)
       : this._options;
@@ -578,6 +580,8 @@ export let Tooltip = class Tooltip {
     return box;
   }
 };
+
+export type TooltipInstance = InstanceType<typeof Tooltip>;
 
 export interface TooltipPluginMembers {
   _tooltip: ThemeValue;

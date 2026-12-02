@@ -1,4 +1,3 @@
-/* eslint-disable no-new */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -35,7 +34,6 @@ proto._createProxyType = function (this: TreeMapBase): void {
     declare data: ThemeValue;
 
     constructor(node: Node) {
-      node.proxy = this;
       this._id = node._id;
       this.level = node.level;
       this.index = node.index;
@@ -138,10 +136,10 @@ proto._createProxyType = function (this: TreeMapBase): void {
   // instance
   that._handlers.beginBuildNodes = function (): void {
     nodes = that._nodes;
-    new Proxy(that._root);
+    that._root.proxy = new Proxy(that._root);
   };
   that._handlers.buildNode = function (node): void {
-    new Proxy(node);
+    node.proxy = new Proxy(node);
   };
   that._handlers.endBuildNodes = function (): void {
     that._eventTrigger('nodesInitialized', { root: that._root.proxy });

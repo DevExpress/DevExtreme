@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -208,14 +206,14 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
 
 function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods {
   return {
-    isStartSide: !inverted ? function (pos, breaks, start, end): boolean {
+    isStartSide: !inverted ? function (pos, breaks, start): boolean {
       return pos < breaks[0][start];
     } : function (pos, breaks, start, end): boolean {
       return pos <= breaks[breaks.length - 1][end];
     },
     isEndSide: !inverted ? function (pos, breaks, start, end): boolean {
       return pos >= breaks[breaks.length - 1][end];
-    } : function (pos, breaks, start, end): boolean {
+    } : function (pos, breaks, start): boolean {
       return pos > breaks[0][start];
     },
     isInBreak: !inverted ? function (pos, br, start, end): boolean {
@@ -330,6 +328,7 @@ let _Translator2d = class _Translator2d {
       }
     }
     (this._oldMethods || []).forEach((methodName) => {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     });
     this._oldMethods = Object.keys(script);
@@ -362,8 +361,7 @@ let _Translator2d = class _Translator2d {
       b = breaks[i];
       end = this.translate(b.to);
       b.end = end;
-      // @ts-expect-error breaksSize is set whenever breaks are
-      b.start = !this.isInverted() ? end - size : end + size;
+      b.start = !this.isInverted() ? end - Number(size) : end + Number(size);
     }
   }
 
@@ -718,8 +716,7 @@ let _Translator2d = class _Translator2d {
   getDateTimeMinScale(zoom: boolean): number {
     const canvasOptions = this._canvasOptions;
     let length = canvasOptions.canvasLength / canvasOptions.ratioOfCanvasRange;
-    // @ts-expect-error parseInt truncates a number here
-    length += (parseInt(length * 0.1, 10) || 1) * (zoom ? -2 : 2);
+    length += (parseInt(String(length * 0.1), 10) || 1) * (zoom ? -2 : 2);
 
     return canvasOptions.canvasLength / (Math.max(length, 1) * canvasOptions.ratioOfCanvasRange);
   }
@@ -753,8 +750,7 @@ let _Translator2d = class _Translator2d {
 
     value = this.fromValue(value);
 
-    if (this._breaks) {
-      // @ts-expect-error the guard above checks this._breaks
+    if (breaks) {
       prop = this._checkValueAboutBreaks(breaks, value, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);

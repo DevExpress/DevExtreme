@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -54,7 +53,7 @@ interface CircleAttributes {
 
 type GridLineDrawer = (tick: PolarTick, gridStyle: SvgAttributes) => SvgElementInstance;
 
-type PolarAxis = AxisInstance & {
+export type PolarAxis = AxisInstance & {
   _options: { startAngle: number; endAngle: number };
   _canvas: Required<Canvas>;
   _center: Coords;
@@ -319,7 +318,7 @@ const circularAxes = {
     return { x, y, align: constants.center };
   },
 
-  _getConstantLineGraphicAttributes(this: PolarAxis, value: number): { points: number[] } {
+  _getConstantLineGraphicAttributes(this: PolarAxis): { points: number[] } {
     const center = this.getCenter();
     const r = this.getRadius();
 
@@ -659,8 +658,7 @@ export const circularSpider = extend({}, circularAxes, {
   },
 
   _setTickOffset(this: PolarAxis): void {
-    // @ts-expect-error the spider axis has no tick offset, false works as 0
-    this._tickOffset = false;
+    this._tickOffset = 0;
   },
 });
 

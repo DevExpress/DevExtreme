@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -23,9 +22,9 @@ import { end as dragEventEnd, move as dragEventMove, start as dragEventStart } f
 import pointerEvents from '@ts/events/pointer';
 import { addNamespace } from '@ts/events/utils/index';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { SeriesInstance } from '@ts/viz/series/base_series';
 import type { ProjectionInstance } from '@ts/viz/vector_map/projection.main';
 
-import type { ThemeValue } from './base_theme_manager';
 import type BaseWidget from './base_widget';
 import type { BaseWidgetInstance } from './base_widget';
 import type { PlaqueInstance } from './plaque';
@@ -118,7 +117,7 @@ type AnnotationsHost = BaseWidgetInstance & {
 };
 
 type ChartAnnotationsHost = AnnotationsHost & {
-  series: ThemeValue[];
+  series: SeriesInstance[];
   _argumentAxes: AxisInstance[];
   _getCanvasForPane: (paneName?: string) => Canvas | undefined;
   clearHover: () => void;
@@ -146,8 +145,8 @@ type VectorMapAnnotationsHost = AnnotationsHost & {
 };
 
 type PieChartAnnotationsHost = AnnotationsHost & {
-  series: ThemeValue[];
-  getSeriesByName: (name: string) => ThemeValue;
+  series: SeriesInstance[];
+  getSeriesByName: (name: string) => SeriesInstance | null;
 };
 
 function coreAnnotation(
@@ -257,11 +256,12 @@ function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationI
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: AnnotationConfig[],
-  commonAnnotationSettings: BaseWidgetAnnotationConfig = {},
+  commonAnnotationSettings: BaseWidgetAnnotationConfig | undefined,
   customizeAnnotation: ((annotation: AnnotationConfig) => AnnotationConfig) | undefined,
   pullOptions: AnnotationsHost['_pullOptions'],
 ): Annotation[] {
-  const commonImageOptions = getImageObject(commonAnnotationSettings.image);
+  const commonSettings = commonAnnotationSettings ?? {};
+  const commonImageOptions = getImageObject(commonSettings.image);
   return items.reduce((arr: Annotation[], item) => {
     const currentImageOptions = getImageObject(item.image);
     const customizedItem: AnnotationConfig = isFunction(customizeAnnotation)
@@ -274,7 +274,7 @@ export let createAnnotations = function (
     const options = extend(
       true,
       {},
-      commonAnnotationSettings,
+      commonSettings,
       item,
       { image: commonImageOptions },
       { image: currentImageOptions },
@@ -575,6 +575,7 @@ const pieChartPlugin = {
         const series = annotation.series
           ? this.getSeriesByName(annotation.series)
           : this.series[0];
+        // @ts-expect-error finding: getSeriesByName() gives null for an unknown series name
         const argument = series.getPointsByArg(annotation.argument)[0];
         const { x, y } = argument.getAnnotationCoords(annotation.location);
         coords.x = x;
