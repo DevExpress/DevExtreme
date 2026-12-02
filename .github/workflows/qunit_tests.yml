@@ -194,7 +194,7 @@ jobs:
   qunit-tests-shadow-dom:
     needs: [check-should-run-all, build]
     if: needs.check-should-run-all.outputs.should-run == 'true'
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     name: ${{ matrix.constel }}-shadow-dom
     timeout-minutes: 15
     strategy:

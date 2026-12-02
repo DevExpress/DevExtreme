@@ -1,13 +1,10 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable default-case */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -32,7 +29,16 @@ import { isDefined, isFunction, isPlainObject } from '@ts/core/utils/type';
 import { getWindow } from '@ts/core/utils/window';
 
 import type { ThemeValue } from './base_theme_manager';
+import type BaseWidget from './base_widget';
+import type { BaseWidgetInstance } from './base_widget';
+import type { EventTrigger } from './base_widget.utils';
+import type { PlaqueInstance } from './plaque';
 import { Plaque } from './plaque';
+import type {
+  RendererInstance,
+  SvgElementInstance,
+  TextSvgElementInstance,
+} from './renderers/renderer';
 import { Renderer } from './renderers/renderer';
 import type { BBox, Canvas } from './types';
 import { normalizeEnum, patchFontOptions } from './utils';
@@ -64,14 +70,12 @@ function foldOpacityIntoFill(styles: Record<string, ThemeValue>): void {
   }
 }
 
-type TooltipEventTrigger = (name: string, data?: ThemeValue) => void;
-
 interface TooltipWidget {
   _getTemplate: (template: ThemeValue) => ThemeValue;
 }
 
 interface TooltipParams {
-  eventTrigger: TooltipEventTrigger;
+  eventTrigger: EventTrigger;
   cssClass: string;
   widgetRoot: ThemeValue;
   widget: TooltipWidget;
@@ -86,6 +90,8 @@ interface TooltipCustomization {
   fontColor?: string;
 }
 
+type CustomizeTooltipCallback = (this: unknown, info: unknown) => TooltipCustomization;
+
 interface TooltipState {
   formatObject: ThemeValue;
   eventData: ThemeValue;
@@ -98,7 +104,7 @@ interface TooltipState {
 }
 
 interface TooltipDrawParams {
-  group: ThemeValue;
+  group: SvgElementInstance;
   onRender: () => void;
   eventData: ThemeValue;
   isMoving?: boolean;
@@ -123,6 +129,8 @@ function getSpecialFormatOptions(options: ThemeValue, specialFormat: string): Th
         ),
       };
       break;
+    default:
+      break;
   }
   return result;
 }
@@ -133,12 +141,12 @@ function createTextHtml(): CoreRenderer {
   });
 }
 
-function removeElements(elements: ThemeValue[]): void {
+function removeElements(elements: CoreRenderer[]): void {
   elements.forEach((el) => el.remove());
 }
 
 export let Tooltip = class Tooltip {
-  declare _eventTrigger: TooltipEventTrigger;
+  declare _eventTrigger: EventTrigger;
 
   declare _widgetRoot: ThemeValue;
 
@@ -148,9 +156,9 @@ export let Tooltip = class Tooltip {
 
   declare _wrapper: ThemeValue;
 
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
-  declare _text: ThemeValue;
+  declare _text: TextSvgElementInstance;
 
   declare _textGroupHtml: ThemeValue;
 
@@ -168,7 +176,7 @@ export let Tooltip = class Tooltip {
 
   declare _eventData: ThemeValue;
 
-  declare plaque: ThemeValue;
+  declare plaque: PlaqueInstance;
 
   constructor(params: TooltipParams) {
     this._eventTrigger = params.eventTrigger;
@@ -394,14 +402,13 @@ export let Tooltip = class Tooltip {
   _prepare(
     formatObject: ThemeValue,
     state: TooltipState,
-    customizeTooltip: ThemeValue = this._customizeTooltip,
+    customizeTooltip: CustomizeTooltipCallback | undefined = this._customizeTooltip,
   ): boolean {
     const options = this._options;
 
     let customize: TooltipCustomization = {};
 
     if (isFunction(customizeTooltip)) {
-      // @ts-expect-error the next line keeps only a plain object
       customize = customizeTooltip.call(formatObject, formatObject);
       customize = isPlainObject(customize) ? customize : {};
       if ('text' in customize) {
@@ -510,11 +517,11 @@ export let Tooltip = class Tooltip {
     }
   }
 
-  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string): string {
+  formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string | null): string {
     const options = _specialFormat
       ? getSpecialFormatOptions(this._options, _specialFormat)
       : this._options;
-    return format(value, applyDataTypePreset(options.format, dataType));
+    return format(value, applyDataTypePreset(options.format, dataType)) as string;
   }
 
   getOptions(): ThemeValue {
@@ -574,6 +581,8 @@ export let Tooltip = class Tooltip {
   }
 };
 
+export type TooltipInstance = InstanceType<typeof Tooltip>;
+
 export interface TooltipPluginMembers {
   _tooltip: ThemeValue;
   _disposeTooltip: () => void;
@@ -582,17 +591,19 @@ export interface TooltipPluginMembers {
   _setTooltipRendererOptions: () => void;
 }
 
+type TooltipHost = BaseWidgetInstance & TooltipPluginMembers;
+
 export const plugin = {
   name: 'tooltip',
-  init(): void {
+  init(this: TooltipHost): void {
     this._initTooltip();
   },
-  dispose(): void {
+  dispose(this: TooltipHost): void {
     this._disposeTooltip();
   },
   members: {
     // The method exists only to be overridden in sparklines.
-    _initTooltip(): void {
+    _initTooltip(this: TooltipHost): void {
       this._tooltip = new Tooltip({
         cssClass: `${this._rootClassPrefix}-tooltip`,
         eventTrigger: this._eventTrigger,
@@ -602,32 +613,32 @@ export const plugin = {
       });
     },
     // The method exists only to be overridden in sparklines.
-    _disposeTooltip(): void {
+    _disposeTooltip(this: TooltipHost): void {
       this._tooltip.dispose();
       this._tooltip = null;
     },
     // The method exists only to be overridden in sparklines.
-    _setTooltipRendererOptions(): void {
+    _setTooltipRendererOptions(this: TooltipHost): void {
       this._tooltip.setRendererOptions(this._getRendererOptions());
     },
     // The method exists only to be overridden in sparklines and gauges.
-    _setTooltipOptions(): void {
+    _setTooltipOptions(this: TooltipHost): void {
       this._tooltip.update(this._getOption('tooltip'));
     },
   },
   extenders: {
-    _stopCurrentHandling(): void {
+    _stopCurrentHandling(this: TooltipHost): void {
       this._tooltip && this._tooltip.hide();
     },
   },
-  customize(constructor): void {
+  customize(constructor: typeof BaseWidget): void {
     const proto = constructor.prototype;
 
     proto._eventsMap.onTooltipShown = { name: 'tooltipShown' };
     proto._eventsMap.onTooltipHidden = { name: 'tooltipHidden' };
     constructor.addChange({
       code: 'TOOLTIP_RENDERER',
-      handler() {
+      handler(this: TooltipHost) {
         this._setTooltipRendererOptions();
       },
       isThemeDependent: true,
@@ -635,7 +646,7 @@ export const plugin = {
     });
     constructor.addChange({
       code: 'TOOLTIP',
-      handler() {
+      handler(this: TooltipHost) {
         this._setTooltipOptions();
       },
       isThemeDependent: true,
@@ -647,7 +658,7 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_tooltip = function (value): void {
+exports.DEBUG_set_tooltip = function (value: typeof Tooltip): void {
   Tooltip = value;
 };
 /// #ENDDEBUG

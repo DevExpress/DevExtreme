@@ -1,15 +1,13 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { formatDate, formatNumber } from '@ts/core/localization';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 const startPlaceHolderChar = '{';
 const endPlaceHolderChar = '}';
 const placeholderFormatDelimiter = ':';
 
-function formatValue(value, format) {
+function formatValue(value: ThemeValue, format: string): ThemeValue {
   if (format) {
     if (value instanceof Date) { return formatDate(value, format); }
     if (typeof value === 'number') { return formatNumber(value, format); }
@@ -17,7 +15,10 @@ function formatValue(value, format) {
   return value;
 }
 
-function getValueByPlaceHolder(placeHolder, pointInfo) {
+function getValueByPlaceHolder(
+  placeHolder: string,
+  pointInfo: Record<string, ThemeValue>,
+): ThemeValue {
   let customFormat = '';
   const customFormatIndex = placeHolder.indexOf(placeholderFormatDelimiter);
   if (customFormatIndex > 0) {
@@ -27,7 +28,10 @@ function getValueByPlaceHolder(placeHolder, pointInfo) {
   return formatValue(pointInfo[placeHolder], customFormat);
 }
 
-export function processDisplayFormat(displayFormat, pointInfo) {
+export function processDisplayFormat(
+  displayFormat: string,
+  pointInfo: Record<string, ThemeValue>,
+): string {
   let actualText = displayFormat;
   let continueProcess = true;
 

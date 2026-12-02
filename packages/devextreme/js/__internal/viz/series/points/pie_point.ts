@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -11,7 +10,29 @@ import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { Coords } from '@ts/viz/core/types';
 import { getCosAndSin as _getCosAndSin, getVerticallyShiftedAngularCoords, normalizeAngle as _normalizeAngle } from '@ts/viz/core/utils';
+import type { VisibleArea } from '@ts/viz/series/base_series';
+import type {
+  DrawnPoint,
+  LabelConnector,
+  MarkersGroup,
+  PieCorrection,
+  PiePoint,
+  PieRadii,
+  PointData,
+  PointFormatObject,
+  PointGraphic,
+  PointInstance,
+  PointLabel,
+  PointStyles,
+  TooltipParams,
+} from '@ts/viz/series/points/base_point';
+import type { LabelLayoutOptions, LabelRect } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
 const _extend = extend;
@@ -24,7 +45,7 @@ const _abs = Math.abs;
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
 export default _extend({}, symbolPoint, {
-  _updateData(data, argumentChanged) {
+  _updateData(this: PiePoint, data: PointData, argumentChanged?: boolean): void {
     const that = this;
     symbolPoint._updateData.call(this, data);
     if (argumentChanged || !_isDefined(that._visible)) {
@@ -36,7 +57,12 @@ export default _extend({}, symbolPoint, {
       : 0;
   },
 
-  animate(complete, duration, delay) {
+  animate(
+    this: PiePoint & { graphic: PointGraphic },
+    complete: (() => void) | undefined,
+    duration?: number,
+    delay?: number,
+  ): void {
     const that = this;
     that.graphic.animate({
       x: that.centerX,
@@ -51,7 +77,7 @@ export default _extend({}, symbolPoint, {
     }, complete);
   },
 
-  correctPosition(correction) {
+  correctPosition(this: PiePoint, correction: PieCorrection): void {
     const that = this;
     that.correctRadius(correction);
     that.correctLabelRadius(correction.radiusOuter + RADIAL_LABEL_INDENT);
@@ -59,16 +85,16 @@ export default _extend({}, symbolPoint, {
     that.centerY = correction.centerY;
   },
 
-  correctRadius(correction) {
+  correctRadius(this: PiePoint, correction: PieRadii): void {
     this.radiusInner = correction.radiusInner;
     this.radiusOuter = correction.radiusOuter;
   },
 
-  correctLabelRadius(radiusLabels) {
+  correctLabelRadius(this: PiePoint, radiusLabels: number): void {
     this.radiusLabels = radiusLabels;
   },
 
-  correctValue(correction, percent, base) {
+  correctValue(this: PiePoint, correction: number, percent?: number, base?: number): void {
     const that = this;
     that.value = (base || that.normalInitialValue) + correction;
     that.minValue = correction;
@@ -76,11 +102,11 @@ export default _extend({}, symbolPoint, {
     that._label.setDataField('percent', percent);
   },
 
-  _updateLabelData() {
+  _updateLabelData(this: PiePoint): void {
     this._label.setData(this._getLabelFormatObject());
   },
 
-  _getShiftLabelCoords() {
+  _getShiftLabelCoords(this: PiePoint): Coords {
     const that = this;
     const bBox = that._label.getBoundingRect();
     const coord = that._getLabelCoords(that._label);
@@ -96,17 +122,23 @@ export default _extend({}, symbolPoint, {
     );
   },
 
-  _getLabelPosition(options) {
+  _getLabelPosition(options: LabelLayoutOptions): string {
     return options.position;
   },
 
-  getAnnotationCoords(location) {
+  getAnnotationCoords(this: PiePoint, location?: string): Coords {
     return this._getElementCoords(location !== 'edge' ? 'inside' : 'outside', this.radiusOuter, 0);
   },
 
-  _getElementCoords(position, elementRadius, radialOffset, bBox = {
-    x: 0, y: 0, width: 0, height: 0,
-  }) {
+  _getElementCoords(
+    this: PointInstance,
+    position: string,
+    elementRadius: number,
+    radialOffset: number,
+    bBox: LabelRect = {
+      x: 0, y: 0, width: 0, height: 0,
+    },
+  ): Coords {
     const that = this;
     const angleFunctions = _getCosAndSin(that.middleAngle);
     const { radiusInner, radiusOuter } = that;
@@ -133,7 +165,7 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  _getLabelCoords(label) {
+  _getLabelCoords(this: PointInstance, label: PointLabel): Coords {
     const that = this;
     const bBox = label.getBoundingRect();
     const options = label.getLayoutOptions();
@@ -142,7 +174,11 @@ export default _extend({}, symbolPoint, {
     return that._getElementCoords(position, that.radiusLabels, options.radialOffset, bBox);
   },
 
-  _correctLabelCoord(coord, moveLabelsFromCenter) {
+  _correctLabelCoord(
+    this: PiePoint,
+    coord: LabelRect,
+    moveLabelsFromCenter?: boolean,
+  ): LabelRect {
     const that = this;
     const label = that._label;
     const bBox = label.getBoundingRect();
@@ -176,7 +212,7 @@ export default _extend({}, symbolPoint, {
     return coord;
   },
 
-  drawLabel() {
+  drawLabel(this: PiePoint): void {
     this.translate();
 
     // this function is called for drawing labels without points for checking size of labels
@@ -185,16 +221,20 @@ export default _extend({}, symbolPoint, {
     this._isLabelDrawingWithoutPoints = false;
   },
 
-  updateLabelCoord(moveLabelsFromCenter) {
+  updateLabelCoord(this: PiePoint, moveLabelsFromCenter?: boolean): void {
     const that = this;
     const bBox = that._label.getBoundingRect();
-    let coord = that._correctLabelCoord(bBox, moveLabelsFromCenter);
+    let coord: Coords | LabelRect = that._correctLabelCoord(bBox, moveLabelsFromCenter);
 
     coord = that._checkHorizontalLabelPosition(coord, bBox, that._getVisibleArea());
     that._label.shift(_round(coord.x), _round(bBox.y));
   },
 
-  _checkVerticalLabelPosition(coord, box, visibleArea) {
+  _checkVerticalLabelPosition(
+    coord: Coords,
+    box: LabelRect,
+    visibleArea: VisibleArea,
+  ): Coords {
     const { x } = coord;
     let { y } = coord;
 
@@ -206,13 +246,22 @@ export default _extend({}, symbolPoint, {
     return { x, y };
   },
 
-  _getLabelExtraCoord(coord, shiftCoord, box) {
+  _getLabelExtraCoord(
+    this: PiePoint,
+    coord: Coords,
+    shiftCoord: Coords,
+    box: LabelRect,
+  ): Coords {
     return coord.y !== shiftCoord.y ? getVerticallyShiftedAngularCoords({
       x: coord.x, y: coord.y, width: box.width, height: box.height,
     }, shiftCoord.y - coord.y, { x: this.centerX, y: this.centerY }) : coord;
   },
 
-  _checkHorizontalLabelPosition(coord, box, visibleArea) {
+  _checkHorizontalLabelPosition(
+    coord: Coords | LabelRect,
+    box: LabelRect,
+    visibleArea: VisibleArea,
+  ): Coords {
     let { x } = coord;
     const { y } = coord;
     if (coord.x + box.width > visibleArea.maxX) {
@@ -223,7 +272,7 @@ export default _extend({}, symbolPoint, {
     return { x, y };
   },
 
-  applyWordWrap(moveLabelsFromCenter) {
+  applyWordWrap(this: PiePoint, moveLabelsFromCenter?: boolean): boolean {
     const that = this;
     const label = that._label;
     const box = label.getBoundingRect();
@@ -251,16 +300,21 @@ export default _extend({}, symbolPoint, {
     return rowCountChanged;
   },
 
-  setLabelTrackerData() {
+  setLabelTrackerData(this: PiePoint): void {
     this._label.setTrackerData(this);
   },
 
-  _checkLabelPosition(coord, bBox, visibleArea) {
+  _checkLabelPosition(
+    this: PiePoint,
+    coord: Coords,
+    bBox: LabelRect,
+    visibleArea: VisibleArea,
+  ): Coords {
     coord = this._checkHorizontalLabelPosition(coord, bBox, visibleArea);
     return this._checkVerticalLabelPosition(coord, bBox, visibleArea);
   },
 
-  _getLabelConnector() {
+  _getLabelConnector(this: PointInstance): LabelConnector {
     const that = this;
     const rad = that.radiusOuter;
     const seriesStyle = that._options.styles.normal;
@@ -277,7 +331,13 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  _drawMarker(renderer, group, animationEnabled, firstDrawing) {
+  _drawMarker(
+    this: PiePoint,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    animationEnabled?: boolean,
+    firstDrawing?: boolean,
+  ): void {
     const that = this;
     let {
       radiusOuter, radiusInner, fromAngle, toAngle,
@@ -298,7 +358,7 @@ export default _extend({}, symbolPoint, {
       .append(group);
   },
 
-  getTooltipParams() {
+  getTooltipParams(this: PointInstance): TooltipParams {
     const that = this;
     const angleFunctions = _getCosAndSin(that.middleAngle);
     const { radiusInner, radiusOuter } = that;
@@ -309,7 +369,7 @@ export default _extend({}, symbolPoint, {
     };
   },
 
-  _translate() {
+  _translate(this: PiePoint): void {
     const that = this;
     const angle = that.shiftedAngle || 0;
     const { value, minValue } = that;
@@ -323,11 +383,17 @@ export default _extend({}, symbolPoint, {
     }
   },
 
-  getMarkerVisibility() {
+  getMarkerVisibility(): boolean {
     return true;
   },
 
-  _updateMarker(animationEnabled, style, _, callback) {
+  _updateMarker(
+    this: DrawnPoint,
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+    _: MarkersGroup | undefined,
+    callback?: () => void,
+  ): void {
     const that = this;
 
     if (!animationEnabled) {
@@ -345,15 +411,15 @@ export default _extend({}, symbolPoint, {
     callback && callback();
   },
 
-  getLegendStyles() {
+  getLegendStyles(this: PiePoint): PointStyles['legendStyles'] {
     return this._styles.legendStyles;
   },
 
-  isInVisibleArea() {
+  isInVisibleArea(): boolean {
     return true;
   },
 
-  hide() {
+  hide(this: PiePoint): void {
     const that = this;
     if (that._visible) {
       that._visible = false;
@@ -362,7 +428,7 @@ export default _extend({}, symbolPoint, {
     }
   },
 
-  show() {
+  show(this: PiePoint): void {
     const that = this;
     if (!that._visible) {
       that._visible = true;
@@ -370,15 +436,15 @@ export default _extend({}, symbolPoint, {
     }
   },
 
-  setInvisibility() {
+  setInvisibility(this: PiePoint): void {
     this._label.draw(false);
   },
 
-  isVisible() {
+  isVisible(this: PiePoint): boolean {
     return this._visible;
   },
 
-  _getFormatObject(tooltip) {
+  _getFormatObject(this: PiePoint, tooltip: TooltipInstance): PointFormatObject {
     const formatObject = symbolPoint._getFormatObject.call(this, tooltip);
     const { percent } = this;
 
@@ -388,11 +454,11 @@ export default _extend({}, symbolPoint, {
     return formatObject;
   },
 
-  getColor() {
+  getColor(this: PiePoint): string {
     return paintedColor(this._styles.normal.fill, this.series.getRenderer?.()?.root?.element);
   },
 
-  coordsIn(x, y) {
+  coordsIn(this: PiePoint, x: number, y: number): boolean {
     const that = this;
     const lx = x - that.centerX;
     const ly = y - that.centerY;

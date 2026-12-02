@@ -18,7 +18,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly http = inject(HttpClient);
 
-  readonly createChildren: DxTreeViewComponent['createChildren'] = (parent: Record<string, { id: unknown }>) => {
+  readonly createChildren: DxTreeViewComponent['createChildren'] = (parent) => {
     const parentId = parent ? parent.itemData.id : '';
 
     return lastValueFrom(

@@ -1,32 +1,32 @@
 import { Injectable } from '@angular/core';
 
-export class FontSize {
+export interface FontSize {
   size: number;
 
   text: string;
 }
 
-export class LineHeight {
+export interface LineHeight {
   lineHeight: number;
 
   text: string;
 }
 
-export class FontFamily {
+export interface FontFamily {
   text: string;
 }
 
-export class Heading {
+export interface Heading {
   text: string;
 }
 
-export class FontStyle {
+export interface FontStyle {
   icon: string;
 
   hint: string;
 }
 
-export class TextAlign {
+export interface TextAlign {
   icon: string;
 
   alignment: string;
@@ -34,11 +34,11 @@ export class TextAlign {
   hint: string;
 }
 
-export class TextAlignExtended extends TextAlign {
+export interface TextAlignExtended extends TextAlign {
   text: string;
 }
 
-export class ListType {
+export interface ListType {
   icon: string;
 
   alignment: string;

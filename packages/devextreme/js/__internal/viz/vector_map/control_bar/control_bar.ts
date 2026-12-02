@@ -1,9 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable new-cap */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -499,11 +496,11 @@ export let ControlBar = class ControlBar {
   }
 
   _processStart(command: string, arg: TrackerArg): void {
-    let commandType: CommandType | undefined;
+    let CommandClass: CommandType | undefined;
     if (this._isActive) {
-      commandType = COMMAND_TO_TYPE_MAP[command];
-      this._command = commandType && commandType.flags & this._flags
-        ? new commandType(this, command, arg)
+      CommandClass = COMMAND_TO_TYPE_MAP[command];
+      this._command = CommandClass && CommandClass.flags & this._flags
+        ? new CommandClass(this, command, arg)
         : null;
     }
   }
@@ -560,9 +557,9 @@ class MoveCommand {
 
   declare _stop: () => MoveCommand;
 
-  constructor(owner: CommandOwner, command: string, arg: TrackerArg | null) {
+  constructor(owner: CommandOwner, command: string) {
     this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | null = null;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 100;
     let dx = 0;
     let dy = 0;
@@ -571,20 +568,19 @@ class MoveCommand {
       case COMMAND_MOVE_RIGHT: dx = 10; break;
       case COMMAND_MOVE_DOWN: dy = 10; break;
       case COMMAND_MOVE_LEFT: dx = -10; break;
+      default: break;
     }
     function callback(): void {
       owner._callbacks.move([dx, dy]);
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: MoveCommand): MoveCommand {
-      // @ts-expect-error the timer handle starts as null, clearTimeout(null) is a no-op
       clearTimeout(timeout);
       owner._callbacks.endMove();
       // @ts-expect-error stopping releases the method and the owner
       this._stop = owner = null;
       return this;
     };
-    arg = null;
     owner._callbacks.beginMove();
     callback();
   }
@@ -612,7 +608,7 @@ class ZoomCommand {
   constructor(owner: CommandOwner, command: string) {
     this._owner = owner;
     this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | null = null;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 150;
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
     function callback(): void {
@@ -620,7 +616,6 @@ class ZoomCommand {
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: ZoomCommand): ZoomCommand {
-      // @ts-expect-error the timer handle starts as null, clearTimeout(null) is a no-op
       clearTimeout(timeout);
       // @ts-expect-error stopping releases the method and the owner
       this._stop = owner = null;

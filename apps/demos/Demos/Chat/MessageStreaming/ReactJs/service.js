@@ -15,7 +15,7 @@ export async function getAIResponseStream(messages, {
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
-    temperature: 0.7,
+    reasoning_effort: 'none',
     stream: true,
   };
   try {
