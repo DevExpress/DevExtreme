@@ -13,6 +13,7 @@ const createCardView = async (page: Page): Promise<void> => {
     paging: {
       pageSize: 9,
     },
+    // @ts-expect-error cardIndex argument
     onFocusedCardChanged: ({ cardIndex }) => {
       (window as any).onFocusedCardChangedArgs.push(cardIndex);
     },
