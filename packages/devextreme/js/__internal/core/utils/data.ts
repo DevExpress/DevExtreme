@@ -99,6 +99,7 @@ export function compileGetter<TGetter extends (...args: never[]) => unknown>(
   expr: TGetter,
 ): TGetter;
 export function compileGetter(expr?: GetterExpr, ...exprs: GetterExpr[]): Getter;
+export function compileGetter(expr: GetterExpr | ((...args: never[]) => unknown)): Getter;
 export function compileGetter(expr?: unknown, ...exprs: unknown[]): unknown {
   const getterExpr = exprs.length > 0 ? [expr, ...exprs] : expr;
 

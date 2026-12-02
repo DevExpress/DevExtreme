@@ -840,12 +840,9 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
     const selectedIndex = index ?? selectedIndexOption;
 
     if (
-    // @ts-expect-error ts-error
       this._dataSource?.paginate()
         && this._shouldLoadNextPage(selectedIndex)
-        // @ts-expect-error ts-error
         && !this._isDataSourceLoading()
-        // @ts-expect-error ts-error
         && !this._isLastPage()
     ) {
       this._loadNextPage().done(() => {
@@ -927,9 +924,7 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
     let nextHidden = selectedIndex === itemsCount - this._itemsPerPage();
     const prevHidden = itemsCount < 2 || selectedIndex === 0;
 
-    // @ts-expect-error ts-error
     if (this._dataSource?.paginate()) {
-      // @ts-expect-error ts-error
       nextHidden = nextHidden && this._isLastPage();
     } else {
       nextHidden = nextHidden || itemsCount < 2;
