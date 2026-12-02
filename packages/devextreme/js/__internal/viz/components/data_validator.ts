@@ -27,6 +27,7 @@ import { getParser as _getParser } from '@ts/viz/components/parse_utils';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import { enumParser } from '@ts/viz/core/utils';
+import type { WidgetSeries } from '@ts/viz/series/base_series';
 
 type DataItem = Record<string, ThemeValue>;
 
@@ -45,7 +46,7 @@ type DataPrepareSettings = NonNullable<ChartProperties['dataPrepareSettings']> &
 };
 
 interface ValueGroup {
-  series: ThemeValue[];
+  series: WidgetSeries[];
   valueAxis?: AxisInstance;
   valueOptions?: ThemeValue;
   valueType?: DataType;
@@ -61,7 +62,7 @@ export interface GroupsData {
   categories?: ThemeValue[];
 }
 
-interface SeriesDataTypes {
+export interface SeriesDataTypes {
   argumentAxisType?: DataType;
   valueAxisType?: DataType;
   argumentType?: DataType;
@@ -485,7 +486,7 @@ function getCategories(
 }
 
 function checkArgumentTypeOfGroup(
-  series: ThemeValue[],
+  series: WidgetSeries[],
   cell: DataItem,
   groupsData: GroupsData,
 ): DataType {

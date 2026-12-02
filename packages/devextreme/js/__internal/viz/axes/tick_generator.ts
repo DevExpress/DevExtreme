@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -210,7 +209,6 @@ const math = Math;
 const mathAbs = math.abs;
 const mathFloor = math.floor;
 const mathCeil = math.ceil;
-const mathPow = math.pow;
 
 const NUMBER_MULTIPLIERS = [1, 2, 2.5, 5];
 const LOGARITHMIC_MULTIPLIERS = [1, 2, 3, 5];
@@ -243,8 +241,6 @@ function dummyGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
   return function (
     data,
     screenDelta,
-    tickInterval,
-    forceTickInterval,
   ): { ticks: number[]; tickInterval: number } {
     let count = mathFloor(screenDelta / options.axisDivisionFactor);
     count = count < 1 ? 1 : count;
@@ -261,7 +257,7 @@ function dummyGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
 }
 
 function discreteGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
-  return function (data, screenDelta, tickInterval, forceTickInterval): TicksResult {
+  return function (data, screenDelta): TicksResult {
     const { categories } = getCategoriesInfo(
       data.categories as ThemeValue[],
       data.min,
@@ -337,7 +333,7 @@ function resolveEndOnTick(
   curValue: number,
   tickValue: number,
   interval: number,
-  businessViewInfo: BusinessViewInfo<number>,
+  businessViewInfo: BusinessViewInfo<number | DateTickInterval>,
 ): boolean {
   const prevTickDataDiff = interval - mathAbs(tickValue - curValue);
   const intervalCount = math.max(mathCeil(businessViewInfo.businessDelta / interval), 2);
@@ -350,7 +346,7 @@ function resolveEndOnTick(
   const delimiterMultiplier = (businessViewInfo.isSpacedMargin ? 2 : 1) * delimiterFactor;
   const screenDelimiter = math.round(VISIBILITY_DELIMITER * delimiterMultiplier);
   return (
-    businessViewInfo.businessDelta > businessViewInfo.interval
+    businessViewInfo.businessDelta > Number(businessViewInfo.interval)
     && potentialTickScreenDiff >= screenDelimiter
   );
 }
@@ -376,7 +372,6 @@ function resolveEndOnTickDate(
     curValue.valueOf(),
     tickValue.valueOf(),
     dateToMilliseconds(interval),
-    // @ts-expect-error the date interval reaches the numeric comparison as is
     businessViewInfo,
   );
 }

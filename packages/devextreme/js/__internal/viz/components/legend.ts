@@ -1,10 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -96,6 +92,8 @@ export interface LegendDataItem {
   textOpacity?: number;
   argument?: ThemeValue;
   argumentIndex?: number;
+  series?: ThemeValue;
+  points?: ThemeValue[];
 }
 
 interface LegendTrackerData {
@@ -268,6 +266,8 @@ function getSizeItem(
       width = _max(markerBBox.width, labelBBox.width);
       height = markerBBox.height + defaultTopMargin + labelBBox.height;
       break;
+    default:
+      break;
   }
 
   return { width, height };
@@ -373,7 +373,7 @@ function checkLinesSize(
     margin = margins.left + margins.right;
   }
 
-  lines.forEach((line, i) => {
+  lines.forEach((line) => {
     const firstItem = line[0];
     const lineLength = line.length;
 
@@ -461,6 +461,7 @@ function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
         horizontal: LEFT,
         vertical: CENTER,
       };
+    // no default
   }
 }
 
@@ -527,6 +528,7 @@ function getAlign(position: Position): string {
       return RIGHT;
     case RIGHT:
       return LEFT;
+    // no default
   }
 }
 
@@ -620,10 +622,11 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   update(
-    data: LegendDataItem[] = [],
+    data: LegendDataItem[] | undefined,
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
+    data ??= [];
     options = this._options = parseOptions(
       options,
       this._textField,
@@ -884,8 +887,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _moveInInitialValues(): void {
-    // @ts-expect-error a [0, 0] rect never reaches the fitRect branch of Title.move()
-    this._title.hasText() && this._title.move([0, 0]);
+    this._title.hasText() && this._title.shift(0, 0);
     this._legendGroup && this._legendGroup.move(0, 0);
     this._background && this._background.attr({
       x: 0, y: 0, width: 0, height: 0,
@@ -1192,7 +1194,7 @@ export let Legend = class Legend extends LayoutElement {
     return box;
   }
 
-  getActionCallback(point: { index: number }): (act: string) => void {
+  getActionCallback(point: { index?: number }): (act: string) => void {
     const that = this;
     if (that._options.visible) {
       return function (act) {
@@ -1321,9 +1323,9 @@ export let Legend = class Legend extends LayoutElement {
     x -= legendGroup.attr('translateX');
     y -= legendGroup.attr('translateY');
 
-    for (let i = 0; i < items.length; i += 1) {
-      if (inRect(items[i].tracker, x, y)) {
-        return items[i].tracker;
+    for (const item of items) {
+      if (inRect(item.tracker, x, y)) {
+        return item.tracker;
       }
     }
     return null;

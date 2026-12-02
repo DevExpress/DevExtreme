@@ -37,7 +37,7 @@ import { changes, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helper
 import _Layout from '@ts/viz/core/layout';
 import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
-import type { Canvas, Size } from '@ts/viz/core/types';
+import type { Canvas, RawCanvas, Size } from '@ts/viz/core/types';
 import { parseScalar as _parseScalar } from '@ts/viz/core/utils';
 import { areCanvasesDifferent, floorCanvasDimensions } from '@ts/viz/utils';
 
@@ -48,8 +48,6 @@ const OPTION_RTL_ENABLED = 'rtlEnabled';
 const SIZED_ELEMENT_CLASS = 'dx-sized-element';
 
 const baseOptionMethod: (...args: ThemeValue[]) => ThemeValue = DOMComponent.prototype.option;
-
-type RawCanvas = Pick<Canvas, 'width' | 'height'> & Partial<Canvas>;
 
 interface TemplatesItems {
   items: ThemeValue[];
@@ -484,7 +482,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     // Canvas is calculated before the renderer is created in order to capture actual
     // size of the container
     const rawCanvas = this._calculateRawCanvas();
-    this._canvas = floorCanvasDimensions(rawCanvas);
+    this._canvas = floorCanvasDimensions(rawCanvas) as Canvas;
     this._renderer = new Renderer({ cssClass: `${this._rootClassPrefix} ${this._rootClass}`, pathModified: this.option('pathModified'), container: this._$element[0] });
     this._renderer.resize(this._canvas.width, this._canvas.height);
   }
@@ -603,7 +601,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     const rawCanvas = this._calculateRawCanvas();
 
     if (areCanvasesDifferent(this._canvas, rawCanvas) || this.__forceRender /* for charts */) {
-      this._canvas = floorCanvasDimensions(rawCanvas);
+      this._canvas = floorCanvasDimensions(rawCanvas) as Canvas;
       this._recreateSizeDependentObjects(true);
       this._renderer.resize(this._canvas.width, this._canvas.height);
       this._change(['LAYOUT']);
