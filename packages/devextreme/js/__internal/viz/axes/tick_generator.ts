@@ -333,7 +333,7 @@ function resolveEndOnTick(
   curValue: number,
   tickValue: number,
   interval: number,
-  businessViewInfo: BusinessViewInfo<number>,
+  businessViewInfo: BusinessViewInfo<number | DateTickInterval>,
 ): boolean {
   const prevTickDataDiff = interval - mathAbs(tickValue - curValue);
   const intervalCount = math.max(mathCeil(businessViewInfo.businessDelta / interval), 2);
@@ -346,7 +346,7 @@ function resolveEndOnTick(
   const delimiterMultiplier = (businessViewInfo.isSpacedMargin ? 2 : 1) * delimiterFactor;
   const screenDelimiter = math.round(VISIBILITY_DELIMITER * delimiterMultiplier);
   return (
-    businessViewInfo.businessDelta > businessViewInfo.interval
+    businessViewInfo.businessDelta > Number(businessViewInfo.interval)
     && potentialTickScreenDiff >= screenDelimiter
   );
 }
@@ -372,7 +372,6 @@ function resolveEndOnTickDate(
     curValue.valueOf(),
     tickValue.valueOf(),
     dateToMilliseconds(interval),
-    // @ts-expect-error the date interval reaches the numeric comparison as is
     businessViewInfo,
   );
 }

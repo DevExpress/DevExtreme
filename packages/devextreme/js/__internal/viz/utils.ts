@@ -6,17 +6,42 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
+import type { CommonPaneSettings } from '@js/viz/chart';
 import { each as _each } from '@ts/core/utils/iterator';
 import { refreshPaths } from '@ts/viz/core/renderers/renderer';
+import type { Canvas, RawCanvas } from '@ts/viz/core/types';
+
+export type PaneBorderOptions = NonNullable<CommonPaneSettings['border']>;
+type BorderSide = 'top' | 'right' | 'bottom' | 'left';
+
+interface SegmentRectPoints {
+  points: number[] | number[][];
+  pathType: 'area' | 'line';
+}
+
+interface PrepareSegmentRectPoints {
+  (
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    borderOptions: PaneBorderOptions,
+  ): SegmentRectPoints;
+  original?: PrepareSegmentRectPoints;
+  restore?: () => void;
+}
 
 const { floor } = Math;
 
-export let prepareSegmentRectPoints = function (left, top, width, height, borderOptions) {
+export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
+  left,
+  top,
+  width,
+  height,
+  borderOptions,
+) {
   const maxSW = ~~((width < height ? width : height) / 2);
   const sw = borderOptions.width || 0;
   const newSW = sw < maxSW ? sw : maxSW;
@@ -28,9 +53,9 @@ export let prepareSegmentRectPoints = function (left, top, width, height, border
 
   const right = left + width;
   const bottom = top + height;
-  let points = [];
-  let segments = [];
-  let segmentSequence;
+  const points: number[][] = [];
+  let segments: number[] = [];
+  let segmentSequence: BorderSide[];
   let visiblyOpt = 0;
   let prevSegmentVisibility = 0;
   const allSegment = {
@@ -59,7 +84,6 @@ export let prepareSegmentRectPoints = function (left, top, width, height, border
     const segmentVisibility = !!borderOptions[seg];
 
     if (!prevSegmentVisibility && segments.length) {
-      // @ts-expect-error
       points.push(segments);
       segments = [];
     }
@@ -71,28 +95,26 @@ export let prepareSegmentRectPoints = function (left, top, width, height, border
     }
     prevSegmentVisibility = ~~segmentVisibility;
   });
-  // @ts-expect-error
   segments.length && points.push(segments);
 
-  if (points.length === 1) {
-    [points] = points;
-  }
-
-  return { points, pathType: visiblyOpt === 15 ? 'area' : 'line' };
+  return {
+    points: points.length === 1 ? points[0] : points,
+    pathType: visiblyOpt === 15 ? 'area' : 'line',
+  };
 };
 
-const areCanvasesDifferent = function (canvas1, canvas2): boolean {
+const areCanvasesDifferent = function (canvas1: RawCanvas, canvas2: RawCanvas): boolean {
   const sizeChangingThreshold = 1;
 
-  const sizeLessThreshold = ['width', 'height']
+  const sizeLessThreshold = (['width', 'height'] satisfies (keyof Canvas)[])
     .every((key) => Math.abs(canvas1[key] - canvas2[key]) < sizeChangingThreshold);
 
-  const canvasCoordsIsEqual = ['left', 'right', 'top', 'bottom'].every((key) => canvas1[key] === canvas2[key]);
+  const canvasCoordsIsEqual = (['left', 'right', 'top', 'bottom'] satisfies (keyof Canvas)[]).every((key) => canvas1[key] === canvas2[key]);
 
   return !(sizeLessThreshold && canvasCoordsIsEqual);
 };
 
-const floorCanvasDimensions = function (canvas) {
+const floorCanvasDimensions = function <T extends RawCanvas>(canvas: T): T {
   return {
     ...canvas,
     height: floor(canvas.height),
@@ -107,15 +129,12 @@ export {
 };
 
 /// #DEBUG
-exports._test_prepareSegmentRectPoints = function () {
-  // @ts-expect-error
+exports._test_prepareSegmentRectPoints = function (): PrepareSegmentRectPoints {
   const original = prepareSegmentRectPoints.original || prepareSegmentRectPoints;
   if (arguments[0]) {
     [prepareSegmentRectPoints] = arguments;
   }
-  // @ts-expect-error
   prepareSegmentRectPoints.original = original;
-  // @ts-expect-error
   prepareSegmentRectPoints.restore = function (): void { prepareSegmentRectPoints = original; };
   return prepareSegmentRectPoints;
 };

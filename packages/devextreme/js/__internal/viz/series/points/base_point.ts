@@ -12,6 +12,7 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
@@ -58,14 +59,23 @@ export type BarPoint = Override<ChartPoint, { getMarkerCoords: () => BBox }>;
 
 export type FinancialPoint = ChartPoint & { _options: FinancialPointOptions };
 
-export type PolarPoint = Override<PointInstance, { series: PolarSeries }>;
+export type PolarPoint = Override<PointInstance, {
+  series: PolarSeries;
+  vy: number | null;
+  radiusOuter: number | null;
+}>;
 
-export type PolarBarPoint = Override<PolarPoint, { getMarkerCoords: () => ArcCoords }>;
+export type PolarBarPoint = Override<PolarPoint, {
+  radiusOuter: number;
+  getMarkerCoords: () => ArcCoords;
+}>;
 
 export type PiePoint = Override<PointInstance, {
   series: PieSeries;
   animate: (complete: (() => void) | undefined, duration?: number, delay?: number) => void;
 }>;
+
+export type WidgetPoint = PointInstance | PiePoint;
 
 export type DrawnPoint = PointInstance & { graphic: PointGraphic };
 
@@ -321,6 +331,8 @@ export let Point = class Point {
 
   declare index?: number;
 
+  declare argumentIndex?: number;
+
   declare _dataItem: PointData;
 
   declare data: ThemeValue;
@@ -482,6 +494,10 @@ export let Point = class Point {
   declare rightHole: number | null;
 
   declare minRightHole: number | null;
+
+  declare _skipSetLeftHole?: boolean | null;
+
+  declare _skipSetRightHole?: boolean | null;
 
   declare _updateData: (dataItem: PointData, argumentWasChanged?: boolean) => void;
 
@@ -1071,13 +1087,13 @@ export let Point = class Point {
     return this.series.getVisibleArea();
   }
 
-  _getArgTranslator(this: ChartPoint): Translator2DInstance {
+  _getArgTranslator(this: ChartPoint | PolarPoint): Translator2DInstance {
     return this.series.getArgumentAxis().getTranslator();
   }
 
   _getValTranslator(this: PiePoint): Translator1DInstance;
 
-  _getValTranslator(this: ChartPoint): Translator2DInstance;
+  _getValTranslator(this: ChartPoint | PolarPoint): Translator2DInstance;
 
   _getValTranslator(): Translator1DInstance | Translator2DInstance;
 
@@ -1113,7 +1129,7 @@ export let Point = class Point {
 
   getTooltipFormatObject(
     tooltip: TooltipInstance,
-    stackPoints?: PointInstance[],
+    stackPoints?: WidgetPoint[] | false,
   ): PointFormatObject {
     const tooltipFormatObject = this._getFormatObject(tooltip);
     const sharedTooltipValuesArray: string[] = [];
@@ -1137,8 +1153,7 @@ export let Point = class Point {
     const { aggregationInfo } = this;
     if (aggregationInfo) {
       const axis = this.series.getArgumentAxis();
-      // @ts-expect-error the theme manager enables aggregation for chart series only
-      const rangeText = axis.formatRange(
+      const rangeText = (axis as AxisInstance).formatRange(
         aggregationInfo.intervalStart,
         aggregationInfo.intervalEnd,
         aggregationInfo.aggregationInterval,

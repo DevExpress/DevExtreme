@@ -93,6 +93,8 @@ export interface LegendDataItem {
   textOpacity?: number;
   argument?: ThemeValue;
   argumentIndex?: number;
+  series?: ThemeValue;
+  points?: ThemeValue[];
 }
 
 interface LegendTrackerData {
@@ -956,8 +958,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _moveInInitialValues(): void {
-    // @ts-expect-error a [0, 0] rect never reaches the fitRect branch of Title.move()
-    this._title.hasText() && this._title.move([0, 0]);
+    this._title.hasText() && this._title.shift(0, 0);
     this._legendGroup && this._legendGroup.move(0, 0);
     this._background && this._background.attr({
       x: 0, y: 0, width: 0, height: 0,
@@ -1264,7 +1265,7 @@ export let Legend = class Legend extends LayoutElement {
     return box;
   }
 
-  getActionCallback(point: { index: number }): (act: string) => void {
+  getActionCallback(point: { index?: number }): (act: string) => void {
     const that = this;
     if (that._options.visible) {
       return function (act) {

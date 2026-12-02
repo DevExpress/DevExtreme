@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 
-export class ProductType {
+export interface ProductType {
   id: number;
 
   text: string;
 }
 
-export class Product {
+export interface Product {
   text: string;
 
   type: number;

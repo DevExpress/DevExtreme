@@ -2,27 +2,56 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { debug } from '@ts/core/utils/console';
 import { each } from '@ts/core/utils/iterator';
 import { adjust } from '@ts/core/utils/math';
 import { isDefined, isNumeric } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import { getLogExt, raiseToExt } from '@ts/viz/core/utils';
+import type { RangeInstance } from '@ts/viz/translators/range';
+
+type TickValues = number[] & { tickInterval?: number };
+
+interface AxisInfo {
+  axis: AxisInstance;
+  isLogarithmic: boolean;
+  logarithmicBase?: number;
+  tickValues: TickValues;
+  minorValues: number[];
+  minorTickInterval?: number;
+  minValue: number;
+  oldMinValue: number;
+  maxValue: number;
+  oldMaxValue: number;
+  inverted?: boolean;
+  tickInterval: number;
+  synchronizedValue?: number;
+  baseTickValue?: number;
+  invertedBaseTickValue?: number;
+}
+
+interface Paddings {
+  start: number;
+  end: number;
+}
+
+interface Converter {
+  transform: (v: number, b: number) => number;
+  getTicks: (this: Converter, interval: number, tickValues: number[], base: number) => TickValues;
+}
 
 const _math = Math;
 const _floor = _math.floor;
 const _max = _math.max;
 const _abs = _math.abs;
 
-function getValueAxesPerPanes(valueAxes) {
-  const result = {};
+function getValueAxesPerPanes(valueAxes: AxisInstance[]): Record<string, AxisInstance[]> {
+  const result: Record<string, AxisInstance[]> = {};
 
   valueAxes.forEach((axis) => {
-    const { pane } = axis;
+    const pane = String(axis.pane);
     if (!result[pane]) {
       result[pane] = [];
     }
@@ -32,16 +61,15 @@ function getValueAxesPerPanes(valueAxes) {
   return result;
 }
 
-const linearConverter = (br) => ({
+const linearConverter = (br: RangeInstance): Converter => ({
   transform(v, b): number {
     return adjust(getLogExt(v, b, br.allowNegatives, br.linearThreshold));
   },
-  getTicks(interval, tickValues, base) {
-    const ticks = [];
+  getTicks(this: Converter, interval, tickValues, base): TickValues {
+    const ticks: TickValues = [];
     let tick = this.transform(tickValues[0], base);
 
     while (ticks.length < tickValues.length) {
-      // @ts-expect-error
       ticks.push(tick);
       tick = adjust(tick + interval);
     }
@@ -50,27 +78,26 @@ const linearConverter = (br) => ({
   },
 });
 
-const logConverter = (br) => ({
+const logConverter = (br: RangeInstance): Converter => ({
   transform(v, b): number {
     return adjust(raiseToExt(v, b, br.allowNegatives, br.linearThreshold));
   },
-  getTicks(interval, tickValues, base) {
-    const ticks = [];
-    let tick;
+  getTicks(this: Converter, interval, tickValues, base): TickValues {
+    const ticks: TickValues = [];
+    let tick: number;
     for (const tickValue of tickValues) {
       tick = this.transform(tickValue, base);
-      // @ts-expect-error
       ticks.push(tick);
     }
     return ticks;
   },
 });
 
-function convertAxisInfo(axisInfo, converter): void {
+function convertAxisInfo(axisInfo: AxisInfo, converter: Converter): void {
   if (!axisInfo.isLogarithmic) {
     return;
   }
-  const base = axisInfo.logarithmicBase;
+  const base = Number(axisInfo.logarithmicBase);
   const { tickValues } = axisInfo;
 
   axisInfo.minValue = converter.transform(axisInfo.minValue, base);
@@ -89,15 +116,15 @@ function convertAxisInfo(axisInfo, converter): void {
   axisInfo.tickValues = ticks;
 }
 
-function populateAxesInfo(axes) {
-  return axes.reduce((result, axis) => {
+function populateAxesInfo(axes: AxisInstance[]): AxisInfo[] {
+  return axes.reduce<AxisInfo[]>((result, axis) => {
     const ticksValues = axis.getTicksValues();
     const majorTicks = ticksValues.majorTicksValues;
     const options = axis.getOptions();
     const businessRange = axis.getTranslator().getBusinessRange();
     const visibleArea = axis.getVisibleArea();
 
-    let axisInfo;
+    let axisInfo: AxisInfo;
     let tickInterval = axis._tickInterval;
     const { synchronizedValue } = options;
     const { action } = axis.getViewport();
@@ -150,15 +177,15 @@ function populateAxesInfo(axes) {
   }, []);
 }
 
-function updateTickValues(axesInfo): void {
+function updateTickValues(axesInfo: AxisInfo[]): void {
   const maxTicksCount = axesInfo.reduce(
     (max, axisInfo) => _max(max, axisInfo.tickValues.length),
     0,
   );
 
   axesInfo.forEach((axisInfo) => {
-    let ticksMultiplier;
-    let ticksCount;
+    let ticksMultiplier: number;
+    let ticksCount: number;
     let additionalStartTicksCount = 0;
     const { synchronizedValue, tickValues, tickInterval } = axisInfo;
 
@@ -188,11 +215,11 @@ function updateTickValues(axesInfo): void {
   });
 }
 
-function getAxisRange(axisInfo): number {
+function getAxisRange(axisInfo: AxisInfo): number {
   return (axisInfo.maxValue - axisInfo.minValue) || 1; // T153054
 }
 
-function correctMinMaxValues(axesInfo): void {
+function correctMinMaxValues(axesInfo: AxisInfo[]): void {
   const mainAxisInfo = axesInfo[0];
   const mainAxisRange = getAxisRange(mainAxisInfo);
 
@@ -204,15 +231,16 @@ function correctMinMaxValues(axesInfo): void {
         axisInfo.maxValue = axisInfo.minValue + tickIntervalScale * mainAxisRange;
       }
 
-      let mainAxisBaseValueOffset;
+      let mainAxisBaseValueOffset: number;
 
       if (!!mainAxisInfo.inverted !== !!axisInfo.inverted) {
-        mainAxisBaseValueOffset = mainAxisInfo.maxValue - mainAxisInfo.invertedBaseTickValue;
+        mainAxisBaseValueOffset = mainAxisInfo.maxValue
+          - Number(mainAxisInfo.invertedBaseTickValue);
       } else {
-        mainAxisBaseValueOffset = mainAxisInfo.baseTickValue - mainAxisInfo.minValue;
+        mainAxisBaseValueOffset = Number(mainAxisInfo.baseTickValue) - mainAxisInfo.minValue;
       }
 
-      const axisBaseValueOffset = axisInfo.baseTickValue - axisInfo.minValue;
+      const axisBaseValueOffset = Number(axisInfo.baseTickValue) - axisInfo.minValue;
       const scaledMainAxisBaseValueOffset = (mainAxisBaseValueOffset * getAxisRange(axisInfo))
         / mainAxisRange;
       const move = scaledMainAxisBaseValueOffset - axisBaseValueOffset;
@@ -223,9 +251,9 @@ function correctMinMaxValues(axesInfo): void {
   });
 }
 
-function calculatePaddings(axesInfo): { start: number; end: number } {
-  let minPadding;
-  let maxPadding;
+function calculatePaddings(axesInfo: AxisInfo[]): Paddings {
+  let minPadding: number;
+  let maxPadding: number;
   let startPadding = 0;
   let endPadding = 0;
 
@@ -247,7 +275,7 @@ function calculatePaddings(axesInfo): { start: number; end: number } {
   };
 }
 
-function correctMinMaxValuesByPaddings(axesInfo, paddings): void {
+function correctMinMaxValuesByPaddings(axesInfo: AxisInfo[], paddings: Paddings): void {
   axesInfo.forEach((info) => {
     const range = getAxisRange(info);
     const { inverted } = info;
@@ -257,7 +285,7 @@ function correctMinMaxValuesByPaddings(axesInfo, paddings): void {
   });
 }
 
-function updateTickValuesIfSynchronizedValueUsed(axesInfo): void {
+function updateTickValuesIfSynchronizedValueUsed(axesInfo: AxisInfo[]): void {
   let hasSynchronizedValue = false;
 
   axesInfo.forEach((info) => {
@@ -268,7 +296,7 @@ function updateTickValuesIfSynchronizedValueUsed(axesInfo): void {
     const {
       tickInterval, tickValues, maxValue, minValue,
     } = info;
-    let tick;
+    let tick: number;
 
     if (hasSynchronizedValue && tickInterval) {
       while ((tick = adjust(tickValues[0] - tickInterval)) >= minValue) {
@@ -288,7 +316,7 @@ function updateTickValuesIfSynchronizedValueUsed(axesInfo): void {
   });
 }
 
-function applyMinMaxValues(axesInfo): void {
+function applyMinMaxValues(axesInfo: AxisInfo[]): void {
   axesInfo.forEach((info) => {
     const { axis } = info;
     const range = axis.getTranslator().getBusinessRange();
@@ -314,13 +342,12 @@ function applyMinMaxValues(axesInfo): void {
   });
 }
 
-function correctAfterSynchronize(axesInfo): void {
-  const invalidAxisInfo = [];
-  let correctValue;
+function correctAfterSynchronize(axesInfo: AxisInfo[]): void {
+  const invalidAxisInfo: AxisInfo[] = [];
+  let correctValue: number | undefined;
 
   axesInfo.forEach((info) => {
     if (info.oldMaxValue - info.oldMinValue === 0) {
-      // @ts-expect-error
       invalidAxisInfo.push(info);
     } else if (!isDefined(correctValue) && !isDefined(info.synchronizedValue)) {
       correctValue = _abs(
@@ -334,31 +361,26 @@ function correctAfterSynchronize(axesInfo): void {
     return;
   }
   invalidAxisInfo.forEach((info) => {
-    // @ts-expect-error
     const firstTick = info.tickValues[0];
-    const correctedTick = firstTick * correctValue;
+    const correctedTick = firstTick * Number(correctValue);
 
     if (firstTick > 0) {
-      // @ts-expect-error
       info.maxValue = correctedTick;
-      // @ts-expect-error
       info.minValue = 0;
     } else if (firstTick < 0) {
-      // @ts-expect-error
       info.minValue = correctedTick;
-      // @ts-expect-error
       info.maxValue = 0;
     }
   });
 }
 
-function updateMinorTicks(axesInfo): void {
+function updateMinorTicks(axesInfo: AxisInfo[]): void {
   axesInfo.forEach((axisInfo) => {
     if (!axisInfo.minorTickInterval) {
       return;
     }
 
-    const ticks = [];
+    const ticks: number[] = [];
 
     const interval = axisInfo.minorTickInterval;
     const tickCount = axisInfo.tickInterval / interval - 1;
@@ -367,7 +389,6 @@ function updateMinorTicks(axesInfo): void {
       let tick = axisInfo.tickValues[i - 1];
       for (let j = 0; j < tickCount; j += 1) {
         tick += interval;
-        // @ts-expect-error
         ticks.push(tick);
       }
     }
@@ -376,7 +397,7 @@ function updateMinorTicks(axesInfo): void {
   });
 }
 
-function allAxesValuesOnSameSideFromZero(axesInfo) {
+function allAxesValuesOnSameSideFromZero(axesInfo: AxisInfo[]): boolean {
   const allPositive = axesInfo.every(
     ({ oldMinValue, oldMaxValue }) => oldMinValue >= 0 && oldMaxValue >= 0,
   );
@@ -387,7 +408,7 @@ function allAxesValuesOnSameSideFromZero(axesInfo) {
   return allPositive || allNegative;
 }
 
-function correctPaddings(axesInfo, paddings) {
+function correctPaddings(axesInfo: AxisInfo[], paddings: Paddings): Paddings {
   if (!allAxesValuesOnSameSideFromZero(axesInfo)) {
     return paddings;
   }
@@ -399,9 +420,9 @@ function correctPaddings(axesInfo, paddings) {
     if (isDefined(start) || isDefined(end)) {
       return inverted ? {
         start: prev.start,
-        end: Math.min(prev.end, end),
+        end: Math.min(prev.end, Number(end)),
       } : {
-        start: Math.min(prev.start, start),
+        start: Math.min(prev.start, Number(start)),
         end: prev.end,
       };
     }
@@ -411,7 +432,7 @@ function correctPaddings(axesInfo, paddings) {
 }
 
 const multiAxesSynchronizer = {
-  synchronize(valueAxes): void {
+  synchronize(valueAxes: AxisInstance[]): void {
     each(getValueAxesPerPanes(valueAxes), (_, axes) => {
       if (axes.length <= 1) {
         return;

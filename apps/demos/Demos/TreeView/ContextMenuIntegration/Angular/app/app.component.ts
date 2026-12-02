@@ -26,52 +26,62 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly treeView = viewChild.required<DxTreeViewComponent<Product>>(DxTreeViewComponent);
 
-  private readonly contextMenu = viewChild.required<DxContextMenuComponent<Product>>(DxContextMenuComponent);
+  private readonly contextMenu = viewChild.required<DxContextMenuComponent<MenuItem>>(DxContextMenuComponent);
 
   private readonly service = inject(Service);
 
   readonly products: Product[] = this.service.getProducts();
 
-  private selectedTreeItem: Product;
+  private selectedTreeItem: Product | undefined;
 
   readonly logItems = signal<string[]>([]);
 
   readonly menuItems: MenuItem[] = this.service.getMenuItems();
 
-  treeViewItemContextMenu(e: DxTreeViewTypes.ItemContextMenuEvent<Product>) {
-    this.selectedTreeItem = e.itemData;
+  treeViewItemContextMenu(e: DxTreeViewTypes.ItemContextMenuEvent<Product>): void {
+    const { itemData, node } = e;
+    if (!itemData || !node) {
+      return;
+    }
 
-    const isProductItem = !e.itemData.items;
+    this.selectedTreeItem = itemData;
+
+    const isProductItem = !itemData.items;
     const contextMenu = this.contextMenu().instance;
 
     contextMenu.option('items[0].visible', !isProductItem);
     contextMenu.option('items[1].visible', !isProductItem);
     contextMenu.option('items[2].visible', isProductItem);
     contextMenu.option('items[3].visible', isProductItem);
-    contextMenu.option('items[0].disabled', e.node.expanded);
-    contextMenu.option('items[1].disabled', !e.node.expanded);
+    contextMenu.option('items[0].disabled', node.expanded);
+    contextMenu.option('items[1].disabled', !node.expanded);
   }
 
-  contextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent<Product>) {
+  contextMenuItemClick(e: DxContextMenuTypes.ItemClickEvent<MenuItem>): void {
+    const selectedTreeItem = this.selectedTreeItem;
+    if (!e.itemData || !selectedTreeItem) {
+      return;
+    }
+
     let logEntry = '';
     const treeView = this.treeView().instance;
     switch (e.itemData.id) {
       case 'expand': {
-        logEntry = `The '${this.selectedTreeItem.text}' group was expanded`;
-        treeView.expandItem(this.selectedTreeItem.id);
+        logEntry = `The '${selectedTreeItem.text}' group was expanded`;
+        treeView.expandItem(selectedTreeItem.id);
         break;
       }
       case 'collapse': {
-        logEntry = `The '${this.selectedTreeItem.text}' group was collapsed`;
-        treeView.collapseItem(this.selectedTreeItem.id);
+        logEntry = `The '${selectedTreeItem.text}' group was collapsed`;
+        treeView.collapseItem(selectedTreeItem.id);
         break;
       }
       case 'details': {
-        logEntry = `Details about '${this.selectedTreeItem.text}' were displayed`;
+        logEntry = `Details about '${selectedTreeItem.text}' were displayed`;
         break;
       }
       case 'copy': {
-        logEntry = `Information about '${this.selectedTreeItem.text}' was copied`;
+        logEntry = `Information about '${selectedTreeItem.text}' was copied`;
         break;
       }
     }

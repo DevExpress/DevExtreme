@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class FileSystemItem {
+export interface FileSystemItem {
   id: string;
 
   name: string;

@@ -415,8 +415,7 @@ export let Projection = class Projection {
       selectFarthestPoint(rt[0], rb[0], lt[0], lb[0]),
       selectFarthestPoint(lb[1], rb[1], lt[1], rt[1]),
     ]);
-    // @ts-expect-error concat of the untyped `[]` literal (never[]) does not accept numbers
-    return [].concat(minMax.min[0], minMax.max[1], minMax.max[0], minMax.min[1]);
+    return [minMax.min[0], minMax.max[1], minMax.max[0], minMax.min[1]];
   }
 
   // T254127
