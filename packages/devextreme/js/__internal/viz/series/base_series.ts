@@ -5,7 +5,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -352,9 +351,9 @@ _extend(
 );
 
 function includePointsMode(mode: unknown): boolean {
-  mode = _normalizeEnum(mode);
+  const normalizedMode = _normalizeEnum(mode);
 
-  return mode === INCLUDE_POINTS || mode === ALL_SERIES_POINTS;
+  return normalizedMode === INCLUDE_POINTS || normalizedMode === ALL_SERIES_POINTS;
 }
 
 function getLabelOptions(labelOptions: ThemeValue, defaultColor: string | undefined): ThemeValue {
@@ -1064,16 +1063,16 @@ export let Series = class Series {
     const options = this._options;
     const { nameField } = options;
 
-    data = data || [];
+    const seriesData = data || [];
 
-    if (data.length) {
+    if (seriesData.length) {
       this._canRenderCompleteHandle = true;
     }
 
     const dataSelector = this._getPointDataSelector();
     let itemsWithoutArgument = 0;
 
-    this._data = data.reduce<PointData[]>((data, dataItem, index) => {
+    this._data = seriesData.reduce<PointData[]>((data, dataItem, index) => {
       const pointDataItem = dataSelector(dataItem);
       if (_isDefined(pointDataItem.argument)) {
         if (!nameField || dataItem[nameField] === options.nameFieldValue) {
@@ -1086,7 +1085,7 @@ export let Series = class Series {
       return data;
     }, []);
 
-    if (itemsWithoutArgument && itemsWithoutArgument === data.length) {
+    if (itemsWithoutArgument && itemsWithoutArgument === seriesData.length) {
       this._incidentOccurred('W2002', [this.name, this.getArgumentField()]);
     }
     this._endUpdateData();

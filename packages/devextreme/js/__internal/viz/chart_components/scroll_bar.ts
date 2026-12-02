@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -316,6 +315,8 @@ export let ScrollBar = class ScrollBar {
   }
 
   _applyPosition(x1: number, x2: number): void {
+    let start = x1;
+    let end = x2;
     const visibleArea = this._translator.getCanvasVisibleArea();
 
     const { min, max } = visibleArea;
@@ -324,40 +325,40 @@ export let ScrollBar = class ScrollBar {
       return;
     }
 
-    if (x1 > x2) {
-      [x1, x2] = [x2, x1];
+    if (start > end) {
+      [start, end] = [end, start];
     }
 
-    x1 = Math.max(x1, min);
-    x2 = Math.min(x2, max);
+    start = Math.max(start, min);
+    end = Math.min(end, max);
 
-    if (x2 - x1 < MIN_SCROLL_BAR_SIZE) {
+    if (end - start < MIN_SCROLL_BAR_SIZE) {
       if (max - min < MIN_SCROLL_BAR_SIZE) {
-        x1 = min;
-        x2 = max;
+        start = min;
+        end = max;
       } else {
-        const center = (x1 + x2) / 2;
+        const center = (start + end) / 2;
 
-        x1 = center - MIN_SCROLL_BAR_SIZE / 2;
-        x2 = center + MIN_SCROLL_BAR_SIZE / 2;
+        start = center - MIN_SCROLL_BAR_SIZE / 2;
+        end = center + MIN_SCROLL_BAR_SIZE / 2;
 
-        if (x1 < min) {
-          x1 = min;
-          x2 = min + MIN_SCROLL_BAR_SIZE;
-        } else if (x2 > max) {
-          x2 = max;
-          x1 = max - MIN_SCROLL_BAR_SIZE;
+        if (start < min) {
+          start = min;
+          end = min + MIN_SCROLL_BAR_SIZE;
+        } else if (end > max) {
+          end = max;
+          start = max - MIN_SCROLL_BAR_SIZE;
         }
       }
     }
 
-    x1 = Math.max(x1, min);
-    x2 = Math.min(x2, max);
+    start = Math.max(start, min);
+    end = Math.min(end, max);
 
-    const height = Math.max(x2 - x1, 0);
+    const height = Math.max(end - start, 0);
 
     this._scroll.attr({
-      y: x1,
+      y: start,
       height,
     });
   }

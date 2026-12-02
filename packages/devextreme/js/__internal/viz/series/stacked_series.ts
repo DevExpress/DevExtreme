@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -58,12 +57,12 @@ function clonePoint(
   minValue: ThemeValue,
   position: string,
 ): SeriesPoint {
-  point = clone(point);
-  point.value = value;
-  point.minValue = minValue;
-  point.translate();
-  point.argument += position;
-  return point;
+  const clonedPoint = clone(point);
+  clonedPoint.value = value;
+  clonedPoint.minValue = minValue;
+  clonedPoint.translate();
+  clonedPoint.argument += position;
+  return clonedPoint;
 }
 
 function preparePointsForStackedAreaSegment(points: SeriesPoint[]): SeriesPoint[] {
@@ -105,10 +104,11 @@ function getPointsByArgFromPrevSeries(
   prevSeries: SeriesInstance | undefined,
   argument: ThemeValue,
 ): StackedPoint[] | undefined {
+  let currentSeries = prevSeries;
   let result: StackedPoint[] | undefined;
-  while (!result && prevSeries) {
-    result = prevSeries._segmentByArg && prevSeries._segmentByArg[argument]; // T357324
-    prevSeries = prevSeries._prevSeries;
+  while (!result && currentSeries) {
+    result = currentSeries._segmentByArg && currentSeries._segmentByArg[argument]; // T357324
+    currentSeries = currentSeries._prevSeries;
   }
   return result;
 }
@@ -116,13 +116,13 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const that = this;
     let areaSegment: AreaSegment;
-    points = preparePointsForStackedAreaSegment(points);
-    if (!that._prevSeries || points.length === 1) {
-      areaSegment = areaSeries.splinearea._prepareSegment.call(this, points, rotated);
+    const stackedPoints = preparePointsForStackedAreaSegment(points);
+    if (!that._prevSeries || stackedPoints.length === 1) {
+      areaSegment = areaSeries.splinearea._prepareSegment.call(this, stackedPoints, rotated);
     } else {
-      const forwardPoints = lineSeries.spline._calculateBezierPoints(points, rotated);
+      const forwardPoints = lineSeries.spline._calculateBezierPoints(stackedPoints, rotated);
       let backwardPoints = map(
-        points,
+        stackedPoints,
         (p): StackedPoint => Object.assign(p.getCoords(true), { argument: p.argument }),
       );
       let prevSeriesForwardPoints: SeriesPoint[] = [];

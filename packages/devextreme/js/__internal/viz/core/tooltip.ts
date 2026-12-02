@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -237,15 +236,15 @@ export let Tooltip = class Tooltip {
   }
 
   setOptions(options: ThemeValue): this {
-    options = options || {};
+    const tooltipOptions = options || {};
 
-    this._options = options;
-    this._textFontStyles = patchFontOptions(options.font);
+    this._options = tooltipOptions;
+    this._textFontStyles = patchFontOptions(tooltipOptions.font);
     foldOpacityIntoFill(this._textFontStyles);
     this._textFontStyles.color = this._textFontStyles.fill;
-    this._wrapper.css({ zIndex: options.zIndex });
+    this._wrapper.css({ zIndex: tooltipOptions.zIndex });
 
-    this._customizeTooltip = options.customizeTooltip;
+    this._customizeTooltip = tooltipOptions.customizeTooltip;
 
     const textGroupHtml = this._textGroupHtml;
 
@@ -253,10 +252,10 @@ export let Tooltip = class Tooltip {
       this.plaque.clear();
     }
 
-    this.setTemplate(options.contentTemplate);
+    this.setTemplate(tooltipOptions.contentTemplate);
 
-    const pointerEvents = options.interactive ? 'auto' : 'none';
-    if (options.interactive) {
+    const pointerEvents = tooltipOptions.interactive ? 'auto' : 'none';
+    if (tooltipOptions.interactive) {
       this._renderer.root.css({ 'user-select': 'auto', '-webkit-user-select': 'auto' });
     }
 
@@ -309,8 +308,8 @@ export let Tooltip = class Tooltip {
         } else {
           this._text
             .css({ fill: state.textColor })
-            .attr({ text: state.text, class: options.cssClass, 'pointer-events': pointerEvents })
-            .append(group.attr({ align: options.textAlignment }));
+            .attr({ text: state.text, class: tooltipOptions.cssClass, 'pointer-events': pointerEvents })
+            .append(group.attr({ align: tooltipOptions.textAlignment }));
         }
         this._riseEvents(eventData);
         this.plaque.customizeCloud({ fill: state.color, stroke: state.borderColor, 'pointer-events': pointerEvents });

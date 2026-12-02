@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -154,8 +153,9 @@ function checkCoords(rect: BBox, coords: Coords): boolean {
 }
 
 function sortAxes(axes: AxisInstance[], onlyAxisToNotify?: AxisInstance | null): AxisInstance[] {
+  let sortedAxes = axes;
   if (onlyAxisToNotify) {
-    axes = axes.sort((a, b) => {
+    sortedAxes = sortedAxes.sort((a, b) => {
       if (a === onlyAxisToNotify) {
         return -1;
       }
@@ -166,7 +166,7 @@ function sortAxes(axes: AxisInstance[], onlyAxisToNotify?: AxisInstance | null):
     });
   }
 
-  return axes;
+  return sortedAxes;
 }
 
 function getFilteredAxes(axes: AxisInstance[]): AxisInstance[] {
@@ -213,13 +213,13 @@ function zoomAxes<TParams extends object>(
   params: TParams,
   onlyAxisToNotify?: AxisInstance,
 ): boolean {
-  axes = sortAxes(axes, onlyAxisToNotify);
+  const sortedAxes = sortAxes(axes, onlyAxisToNotify);
   let zoomStarted = false;
   const getParameters = (silent: boolean): { start: boolean; end: boolean } => ({
     start: !!silent,
     end: !!silent,
   });
-  getFilteredAxes(axes).some((axis) => {
+  getFilteredAxes(sortedAxes).some((axis) => {
     const translator = axis.getTranslator();
     const scale = translator.getMinScale(zoom);
     const {
@@ -765,10 +765,11 @@ export default {
 
           if (targetAxes.length === 0) {
             const targetCanvas = chart._valueAxes.reduce<Canvas | null>((r, axis) => {
-              if (!r && axis.coordsIn(coords.x, coords.y)) {
-                r = axis.getCanvas();
+              let canvas = r;
+              if (!canvas && axis.coordsIn(coords.x, coords.y)) {
+                canvas = axis.getCanvas();
               }
-              return r;
+              return canvas;
             }, null);
             if (targetCanvas) {
               targetAxes = chart._valueAxes.filter((axis) => checkCoords(

@@ -6,7 +6,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 /* eslint-disable prefer-spread */
 
 import trackerModule from '@js/viz/chart_components/tracker';
@@ -1518,14 +1517,15 @@ export class BaseChart extends BaseWidget {
   getStackedPoints(point: WidgetPoint): WidgetPoint[] {
     const stackName = point.series.getStackName();
     return this._getVisibleSeries().reduce<WidgetPoint[]>((stackPoints, series) => {
+      let collectedPoints = stackPoints;
       if (
         !_isDefined(series.getStackName())
         || !_isDefined(stackName)
         || stackName === series.getStackName()
       ) {
-        stackPoints = stackPoints.concat(series.getPointsByArg(point.argument));
+        collectedPoints = collectedPoints.concat(series.getPointsByArg(point.argument));
       }
-      return stackPoints;
+      return collectedPoints;
     }, []);
   }
 

@@ -5,7 +5,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import type { CommonPaneSettings } from '@js/viz/chart';
@@ -42,27 +41,31 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   height,
   borderOptions,
 ) {
-  const maxSW = ~~((width < height ? width : height) / 2);
+  let rectLeft = left;
+  let rectTop = top;
+  let rectWidth = width;
+  let rectHeight = height;
+  const maxSW = ~~((rectWidth < rectHeight ? rectWidth : rectHeight) / 2);
   const sw = borderOptions.width || 0;
   const newSW = sw < maxSW ? sw : maxSW;
 
-  left += newSW / 2;
-  top += newSW / 2;
-  width -= newSW;
-  height -= newSW;
+  rectLeft += newSW / 2;
+  rectTop += newSW / 2;
+  rectWidth -= newSW;
+  rectHeight -= newSW;
 
-  const right = left + width;
-  const bottom = top + height;
+  const right = rectLeft + rectWidth;
+  const bottom = rectTop + rectHeight;
   const points: number[][] = [];
   let segments: number[] = [];
   let segmentSequence: BorderSide[];
   let visiblyOpt = 0;
   let prevSegmentVisibility = 0;
   const allSegment = {
-    top: [[left, top], [right, top]],
-    right: [[right, top], [right, bottom]],
-    bottom: [[right, bottom], [left, bottom]],
-    left: [[left, bottom], [left, top]],
+    top: [[rectLeft, rectTop], [right, rectTop]],
+    right: [[right, rectTop], [right, bottom]],
+    bottom: [[right, bottom], [rectLeft, bottom]],
+    left: [[rectLeft, bottom], [rectLeft, rectTop]],
   };
   _each(allSegment, (seg) => {
     const visibility = !!borderOptions[seg];

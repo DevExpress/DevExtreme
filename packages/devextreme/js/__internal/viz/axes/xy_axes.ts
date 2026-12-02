@@ -7,7 +7,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -180,23 +179,24 @@ const TICKS_CORRECTIONS = {
 };
 
 function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterval: string): void {
+  let datesInterval = tickInterval;
   let dateUnitInterval;
   let i;
 
-  if (tickInterval === 'week') {
-    tickInterval = 'day';
+  if (datesInterval === 'week') {
+    datesInterval = 'day';
   }
-  if (tickInterval === 'quarter') {
-    tickInterval = 'month';
+  if (datesInterval === 'quarter') {
+    datesInterval = 'month';
   }
-  if (datesDifferences[tickInterval]) {
+  if (datesDifferences[datesInterval]) {
     for (i = 0; i < dateUtils.dateUnitIntervals.length; i += 1) {
       dateUnitInterval = dateUtils.dateUnitIntervals[i];
       if (datesDifferences[dateUnitInterval]) {
         datesDifferences[dateUnitInterval] = false;
         datesDifferences.count -= 1;
       }
-      if (dateUnitInterval === tickInterval) {
+      if (dateUnitInterval === datesInterval) {
         break;
       }
     }
@@ -211,10 +211,10 @@ function getMarkerDates(min: Date, max: Date, markerInterval: 0 | TimeInterval):
   const origMin = min;
   let dates: Date[];
 
-  min = correctDateWithUnitBeginning(min, markerInterval);
-  max = correctDateWithUnitBeginning(max, markerInterval);
+  const startDate = correctDateWithUnitBeginning(min, markerInterval);
+  const endDate = correctDateWithUnitBeginning(max, markerInterval);
 
-  dates = dateUtils.getSequenceByInterval(min, max, markerInterval) as Date[];
+  dates = dateUtils.getSequenceByInterval(startDate, endDate, markerInterval) as Date[];
   if (dates.length && origMin > dates[0]) {
     dates = dates.slice(1);
   }
@@ -271,9 +271,10 @@ function getMaxSide(act: (box: BBox) => number, boxes: BBox[]): number {
 }
 
 function getDistanceByAngle(bBox: Size, rotationAngle: number): number {
-  rotationAngle = _math.abs(rotationAngle);
-  rotationAngle = (rotationAngle % 180) >= 90 ? 90 - (rotationAngle % 90) : rotationAngle % 90;
-  const a = rotationAngle * (_math.PI / 180);
+  let angle = rotationAngle;
+  angle = _math.abs(angle);
+  angle = (angle % 180) >= 90 ? 90 - (angle % 90) : angle % 90;
+  const a = angle * (_math.PI / 180);
 
   if (a >= _math.atan(bBox.height / bBox.width)) {
     return bBox.height / _math.abs(_math.sin(a));
@@ -566,12 +567,12 @@ export default {
         return;
       }
 
-      coords = coords || this._getTitleCoords();
+      const titleCoords = coords || this._getTitleCoords();
       if (!this._isHorizontal) {
         attrs.rotate = options.position === LEFT ? 270 : 90;
       }
       const text = this._renderer
-        .text(titleOptions.text, coords.x, coords.y)
+        .text(titleOptions.text, titleCoords.x, titleCoords.y)
         .css(patchFontOptions(titleOptions.font))
         .attr(attrs)
         .append(group);
@@ -723,7 +724,7 @@ export default {
     },
 
     _adjustDateMarkers(this: XYAxis, offset: number): number {
-      offset = offset || 0;
+      const markersOffset = offset || 0;
       const that = this;
       const markerOptions: DateMarkerSettings = this._options.marker;
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
@@ -732,7 +733,7 @@ export default {
       const dateMarkers = this._dateMarkers;
 
       if (!dateMarkers.length) {
-        return offset;
+        return markersOffset;
       }
 
       if (dateMarkers[0].cropped) {
@@ -765,20 +766,20 @@ export default {
             translateX: invert
               ? marker.x - textIndent - labelBBox.x - labelBBox.width
               : marker.x + textIndent - labelBBox.x,
-            translateY: dy + offset,
+            translateY: dy + markersOffset,
           });
         }
 
         if (marker.line) {
           marker.line.attr({
-            translateY: offset,
+            translateY: markersOffset,
           });
         }
       });
 
-      that._initializeMarkersTrackers(offset);
+      that._initializeMarkersTrackers(markersOffset);
 
-      return offset + markerOptions.topIndent + markerOptions.separatorHeight;
+      return markersOffset + markerOptions.topIndent + markerOptions.separatorHeight;
     },
 
     _checkMarkersPosition(
@@ -1123,7 +1124,7 @@ export default {
     },
 
     _adjustTitle(this: XYAxis, offset: number): void {
-      offset = offset || 0;
+      const titleOffset = offset || 0;
       if (!this._title) {
         return;
       }
@@ -1138,8 +1139,8 @@ export default {
         x, y, width, height,
       } = boxTitle;
       const axisPosition = that._axisPosition;
-      const loCoord = axisPosition - margin - offset;
-      const hiCoord = axisPosition + margin + offset;
+      const loCoord = axisPosition - margin - titleOffset;
+      const hiCoord = axisPosition + margin + titleOffset;
       const params: SvgAttributes = {};
 
       if (that._isHorizontal) {
@@ -1209,22 +1210,23 @@ export default {
       const that = this;
       const seriesData = that._seriesData;
       const viewport = that._series.filter((s) => s.isVisible()).reduce((range, s): ThemeValue => {
+        let axisRange = range;
         const seriesRange = s.getViewport();
-        range.min = isDefined(seriesRange.min)
-          ? range.min < seriesRange.min
-            ? range.min
+        axisRange.min = isDefined(seriesRange.min)
+          ? axisRange.min < seriesRange.min
+            ? axisRange.min
             : seriesRange.min
-          : range.min;
-        range.max = isDefined(seriesRange.max)
-          ? range.max > seriesRange.max
-            ? range.max
+          : axisRange.min;
+        axisRange.max = isDefined(seriesRange.max)
+          ? axisRange.max > seriesRange.max
+            ? axisRange.max
             : seriesRange.max
-          : range.max;
+          : axisRange.max;
         if (s.showZero) {
-          range = new Range(range);
-          range.correctValueZeroLevel();
+          axisRange = new Range(axisRange);
+          axisRange.correctValueZeroLevel();
         }
-        return range;
+        return axisRange;
       }, {});
 
       if (isDefined(viewport.min) && isDefined(viewport.max)) {
@@ -1868,16 +1870,17 @@ function getPoints(
   offset: number,
   isWaved: boolean,
 ): number[] {
+  let start = breakStart;
   if (!isWaved) {
-    return [positionFrom, breakStart + offset, positionTo, breakStart + offset];
+    return [positionFrom, start + offset, positionTo, start + offset];
   }
 
-  breakStart += offset;
+  start += offset;
 
   let currentPosition: number;
-  const topPoint = breakStart + WAVED_LINE_TOP;
-  const centerPoint = breakStart + WAVED_LINE_CENTER;
-  const bottomPoint = breakStart + WAVED_LINE_BOTTOM;
+  const topPoint = start + WAVED_LINE_TOP;
+  const centerPoint = start + WAVED_LINE_CENTER;
+  const bottomPoint = start + WAVED_LINE_BOTTOM;
   const points = [[positionFrom, centerPoint]];
 
   for (

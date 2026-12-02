@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -579,9 +578,13 @@ export let Label = class Label {
 
     this._insideGroup.rotate(rotationAngle, bBox.x + bBox.width / 2, bBox.y + bBox.height / 2);
     // Angle is transformed from svg to right-handed cartesian space
-    bBox = _rotateBBox(bBox, [bBox.x + bBox.width / 2, bBox.y + bBox.height / 2], -rotationAngle);
+    const backgroundBBox = _rotateBBox(
+      bBox,
+      [bBox.x + bBox.width / 2, bBox.y + bBox.height / 2],
+      -rotationAngle,
+    );
 
-    this._bBox = bBox;
+    this._bBox = backgroundBBox;
   }
 
   getFigureCenter(): number[] {

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
@@ -149,15 +148,16 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
   },
 
   _checkLabelPosition(this: PolarPoint, label: PointLabel, coord: Coords): Coords {
+    let labelCoord = coord;
     const that = this;
     const visibleArea = that._getVisibleArea();
     const graphicBBox = that._getGraphicBBox();
 
     if (that._isPointInVisibleArea(visibleArea, graphicBBox)) {
-      coord = that._moveLabelOnCanvas(coord, visibleArea, label.getBoundingRect());
+      labelCoord = that._moveLabelOnCanvas(labelCoord, visibleArea, label.getBoundingRect());
     }
 
-    return coord;
+    return labelCoord;
   },
 
   _getErrorBarSettings(this: PolarPoint): SvgAttributes {
@@ -269,6 +269,7 @@ export const polarBarPoint = _extend({}, barPoint, {
   },
 
   _checkLabelPosition(this: PolarPoint, label: PointLabel, coord: Coords): Coords {
+    let labelCoord = coord;
     const that = this;
     const visibleArea = that._getVisibleArea();
     const angleFunctions = getCosAndSin(that.middleAngle);
@@ -281,9 +282,9 @@ export const polarBarPoint = _extend({}, barPoint, {
       && y > visibleArea.minY
       && y < visibleArea.maxY
     ) {
-      coord = that._moveLabelOnCanvas(coord, visibleArea, label.getBoundingRect());
+      labelCoord = that._moveLabelOnCanvas(labelCoord, visibleArea, label.getBoundingRect());
     }
-    return coord;
+    return labelCoord;
   },
 
   _addLabelAlignmentAndOffset(label: PointLabel, coord: Coords): Coords {

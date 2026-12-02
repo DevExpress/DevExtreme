@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -83,15 +82,18 @@ const HALF_PI_ANGLE = 90;
 function getPolarQuarter(angle: number): number | undefined {
   let quarter: number | undefined;
 
-  angle = normalizeAngle(angle);
+  const normalizedAngle = normalizeAngle(angle);
 
-  if ((angle >= 315 && angle <= 360) || (angle < 45 && angle >= 0)) {
+  if (
+    (normalizedAngle >= 315 && normalizedAngle <= 360)
+    || (normalizedAngle < 45 && normalizedAngle >= 0)
+  ) {
     quarter = 1;
-  } else if (angle >= 45 && angle < 135) {
+  } else if (normalizedAngle >= 45 && normalizedAngle < 135) {
     quarter = 2;
-  } else if (angle >= 135 && angle < 225) {
+  } else if (normalizedAngle >= 135 && normalizedAngle < 225) {
     quarter = 3;
-  } else if (angle >= 225 && angle < 315) {
+  } else if (normalizedAngle >= 225 && normalizedAngle < 315) {
     quarter = 4;
   }
 
@@ -534,8 +536,8 @@ const circularAxes = {
     mode?: string,
   ): void {
     const labelOpt = this._options.label;
-    mode = mode || this._validateOverlappingMode(labelOpt.overlappingBehavior);
-    if (mode !== 'hide') {
+    const overlappingMode = mode || this._validateOverlappingMode(labelOpt.overlappingBehavior);
+    if (overlappingMode !== 'hide') {
       return;
     }
     const lastVisibleLabelIndex = majorTicks.reduce(

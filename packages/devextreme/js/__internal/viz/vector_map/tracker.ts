@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -517,6 +516,7 @@ let Focus = class Focus {
   declare cancel: () => void;
 
   constructor(fire: FireCallback) {
+    let fireCallback = fire;
     let that = this;
     let _activeData: ThemeValue = null;
     let _data: ThemeValue = null;
@@ -536,7 +536,7 @@ let Focus = class Focus {
       // @ts-expect-error dispose releases the methods, the callback and the state
       that = null;
       // @ts-expect-error dispose releases the methods, the callback and the state
-      fire = null;
+      fireCallback = null;
       _activeData = null;
       _data = null;
     };
@@ -548,17 +548,17 @@ let Focus = class Focus {
         _x = coords.x;
         _y = coords.y;
         if (_data === _activeData) {
-          fire(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
+          fireCallback(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
           onCheck(true);
         } else {
-          fire(EVENT_FOCUS_ON, {
+          fireCallback(EVENT_FOCUS_ON, {
             data: _data, x: _x, y: _y, done: onCheck,
           });
         }
       } else {
         _x = coords.x;
         _y = coords.y;
-        fire(EVENT_FOCUS_ON, {
+        fireCallback(EVENT_FOCUS_ON, {
           data: _data, x: _x, y: _y, done: onCheck,
         });
       }
@@ -572,13 +572,13 @@ let Focus = class Focus {
     that.turnOff = function (): void {
       _data = null;
       if (_activeData && !_disabled) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
         _activeData = null;
       }
     };
     that.cancel = function (): void {
       if (_activeData) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
       }
       _activeData = null;
       _data = null;

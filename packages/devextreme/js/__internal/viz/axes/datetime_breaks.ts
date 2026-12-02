@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 
 import type { ArgumentAxis } from '@js/viz/chart';
 import { dateUtils } from '@ts/core/utils/date';
@@ -50,10 +49,11 @@ function dayBetweenWeekend(weekend: Weekend, day: number): boolean {
 }
 
 function getDaysDistance(day: number, end: number): number {
+  let dayIndex = day;
   let length = 0;
 
-  while (day !== end) {
-    day = getNextDayIndex(day);
+  while (dayIndex !== end) {
+    dayIndex = getNextDayIndex(dayIndex);
     length += 1;
   }
 
@@ -158,9 +158,9 @@ function excludeWorkDaysFromWeekEndBreaks(
   const result = breaks.slice();
   let i: number;
   const processWorkDay = function (workday: DateSource): void {
-    workday = dateUtils.trimTime(new Date(workday));
-    if (result[i].from <= workday && result[i].to > workday) {
-      const separatedBreak = separateBreak(result[i], workday);
+    const workdayDate = dateUtils.trimTime(new Date(workday));
+    if (result[i].from <= workdayDate && result[i].to > workdayDate) {
+      const separatedBreak = separateBreak(result[i], workdayDate);
       if (separatedBreak.length === 2) {
         result.splice(i, 1, separatedBreak[0], separatedBreak[1]);
       } else if (separatedBreak.length === 1) {
@@ -197,11 +197,15 @@ function generateBreaksForHolidays(
     let holidayStart: Date;
     let holidayEnd: Date;
 
-    holiday = new Date(holiday);
-    day = holiday.getDay();
+    const holidayDate = new Date(holiday);
+    day = holidayDate.getDay();
 
-    if (!weekendDayIndices.some(dayInWeekend) && holiday >= adjustedMin && holiday <= adjustedMax) {
-      holidayStart = dateUtils.trimTime(holiday);
+    if (
+      !weekendDayIndices.some(dayInWeekend)
+      && holidayDate >= adjustedMin
+      && holidayDate <= adjustedMax
+    ) {
+      holidayStart = dateUtils.trimTime(holidayDate);
       holidayEnd = new Date(holidayStart);
       holidayEnd.setDate(holidayStart.getDate() + 1);
 

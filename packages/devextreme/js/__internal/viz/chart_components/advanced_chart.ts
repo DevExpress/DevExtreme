@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -743,18 +742,18 @@ export class AdvancedChart extends BaseChart {
     userOptions: ThemeValue,
     rotated?: boolean,
   ): ThemeValue {
-    userOptions = this._themeManager.getOptions(typeSelector, userOptions, rotated);
-    if (userOptions.strips) {
-      userOptions.strips.forEach((line, i) => {
-        userOptions.strips[i] = _extend(true, {}, userOptions.stripStyle, line);
+    const themedOptions = this._themeManager.getOptions(typeSelector, userOptions, rotated);
+    if (themedOptions.strips) {
+      themedOptions.strips.forEach((line, i) => {
+        themedOptions.strips[i] = _extend(true, {}, themedOptions.stripStyle, line);
       });
     }
-    if (userOptions.constantLines) {
-      userOptions.constantLines.forEach((line, i) => {
-        userOptions.constantLines[i] = _extend(true, {}, userOptions.constantLineStyle, line);
+    if (themedOptions.constantLines) {
+      themedOptions.constantLines.forEach((line, i) => {
+        themedOptions.constantLines[i] = _extend(true, {}, themedOptions.constantLineStyle, line);
       });
     }
-    return userOptions;
+    return themedOptions;
   }
 
   refresh(): void {
@@ -784,20 +783,21 @@ export class AdvancedChart extends BaseChart {
   }
 
   _parseVisualRangeOption(fullName: string, value: ThemeValue): void {
+    let visualRange = value;
     const name = fullName.split(/[.[]/)[0];
     const indexMatch = fullName.match(/\d+/g);
     const index = _isDefined(indexMatch) ? parseInt(indexMatch[0], 10) : null;
 
     if (fullName.split('.').indexOf('visualRange') > 0) {
-      if (type(value) !== 'object') {
-        value = wrapVisualRange(fullName, value) ?? value;
+      if (type(visualRange) !== 'object') {
+        visualRange = wrapVisualRange(fullName, visualRange) ?? visualRange;
       }
-      this._setCustomVisualRange(name, index, value);
-    } else if ((type(value) === 'object' || isArray(value)) && name.indexOf('Axis') > 0 && JSON.stringify(value).indexOf('visualRange') > 0) {
-      if (_isDefined(value.visualRange)) {
-        this._setCustomVisualRange(name, index, value.visualRange);
-      } else if (isArray(value)) {
-        value.forEach((a, i) => {
+      this._setCustomVisualRange(name, index, visualRange);
+    } else if ((type(visualRange) === 'object' || isArray(visualRange)) && name.indexOf('Axis') > 0 && JSON.stringify(visualRange).indexOf('visualRange') > 0) {
+      if (_isDefined(visualRange.visualRange)) {
+        this._setCustomVisualRange(name, index, visualRange.visualRange);
+      } else if (isArray(visualRange)) {
+        visualRange.forEach((a, i) => {
           if (_isDefined(a.visualRange)) {
             this._setCustomVisualRange(name, i, a.visualRange);
           }

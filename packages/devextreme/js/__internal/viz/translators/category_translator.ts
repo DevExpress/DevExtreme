@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-param-reassign */
 
 import { adjust } from '@ts/core/utils/math';
 import { isDefined } from '@ts/core/utils/type';
@@ -38,9 +37,9 @@ export default {
     if (!categoryIndex && categoryIndex !== 0) {
       return null;
     }
-    directionOffset = directionOffset || 0;
+    const offset = directionOffset || 0;
 
-    const stickDelta = categoryIndex + stickInterval - startPointIndex + directionOffset * 0.5;
+    const stickDelta = categoryIndex + stickInterval - startPointIndex + offset * 0.5;
     return round(that._calculateProjection(canvasOptions.interval * stickDelta));
   },
 
@@ -54,19 +53,20 @@ export default {
   },
 
   zoom(this: CategoryTranslator, translate: number, scale: number): ZoomResult {
+    let newScale = scale;
     const that = this;
-    const scaleOffset = Math.abs(Math.abs(scale) - 1);
-    const isZoomIn = scale > 1;
+    const scaleOffset = Math.abs(Math.abs(newScale) - 1);
+    const isZoomIn = newScale > 1;
 
-    if (scale !== 1 && scaleOffset < MIN_VALID_SCALE_OFFSET) {
-      scale = this.getMinScale(isZoomIn);
+    if (newScale !== 1 && scaleOffset < MIN_VALID_SCALE_OFFSET) {
+      newScale = this.getMinScale(isZoomIn);
     }
 
     const categories = that._categories;
     const canvasOptions = that._canvasOptions;
     const { stick } = that._options;
     const { invert } = canvasOptions;
-    const interval = canvasOptions.interval * scale;
+    const interval = canvasOptions.interval * newScale;
     const translateCategories = translate / interval;
     const visibleCount = (that.visibleCategories || []).length;
     let startCategoryIndex = parseInt(
@@ -106,18 +106,18 @@ export default {
 
     const newInterval = that._getDiscreteInterval(newVisibleCategories.length, canvasOptions);
 
-    scale = newInterval / canvasOptions.interval;
-    translate = that.translate(
+    newScale = newInterval / canvasOptions.interval;
+    const newTranslate = that.translate(
       !invert ? newVisibleCategories[0] : newVisibleCategories[newVisibleCategories.length - 1],
     )
-        * scale
+        * newScale
       - (canvasOptions.startPoint + (stick ? 0 : newInterval / 2));
 
     return {
       min: newVisibleCategories[0],
       max: newVisibleCategories[newVisibleCategories.length - 1],
-      translate,
-      scale,
+      translate: newTranslate,
+      scale: newScale,
     };
   },
 
