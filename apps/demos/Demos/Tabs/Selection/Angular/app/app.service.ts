@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Tab {
+export interface Tab {
   id: number;
 
   text: string;

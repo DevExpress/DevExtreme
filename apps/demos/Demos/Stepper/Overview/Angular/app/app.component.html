@@ -14,9 +14,9 @@
         >
           @for (step of steps; track step) {
             <dxi-stepper-item
-              [label]="step.label"
-              [icon]="step.icon"
-              [optional]="step.optional"
+              [label]="step.label ?? ''"
+              [icon]="step.icon ?? ''"
+              [optional]="step.optional ?? false"
             ></dxi-stepper-item>
           }
         </dx-stepper>
@@ -35,8 +35,8 @@
         >
           @for (step of steps; track step) {
             <dxi-stepper-item
-              [label]="step.label"
-              [optional]="step.optional"
+              [label]="step.label ?? ''"
+              [optional]="step.optional ?? false"
             ></dxi-stepper-item>
           }
         </dx-stepper>
@@ -54,7 +54,7 @@
           [rtlEnabled]="rtlMode()"
         >
           @for (step of steps; track step) {
-            <dxi-stepper-item [text]="step.text"></dxi-stepper-item>
+            <dxi-stepper-item [text]="step.text ?? ''"></dxi-stepper-item>
           }
         </dx-stepper>
       </div>
