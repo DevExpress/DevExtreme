@@ -5,7 +5,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -157,10 +156,11 @@ export let Tooltip = class Tooltip {
       .css({ position: 'absolute', overflow: 'hidden', pointerEvents: 'none' }) // T265557, T447623
       .addClass(params.cssClass);
 
-    const renderer = (this._renderer = new Renderer({
+    const renderer = new Renderer({
       pathModified: params.pathModified,
       container: this._wrapper[0],
-    }));
+    });
+    this._renderer = renderer;
     const { root } = renderer;
     root.attr({ 'pointer-events': 'none' });
 
@@ -177,7 +177,8 @@ export let Tooltip = class Tooltip {
   dispose(): void {
     this._wrapper.remove();
     this._renderer.dispose();
-    this._options = this._widgetRoot = null;
+    this._options = null;
+    this._widgetRoot = null;
   }
 
   _getContainer(): Element {

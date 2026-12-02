@@ -7,7 +7,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -306,7 +305,9 @@ abstract class BaseTracker {
 
   _clean(): void {
     const that = this;
-    that.hoveredPoint = that.hoveredSeries = that._hoveredArgumentPoints = null;
+    that.hoveredPoint = null;
+    that.hoveredSeries = null;
+    that._hoveredArgumentPoints = null;
     that._hideTooltip(that.pointAtShownTooltip);
   }
 
@@ -730,7 +731,8 @@ export class ChartTracker extends BaseTracker {
 
   _resetTimer(): void {
     clearTimeout(this._hoverTimeout ?? undefined);
-    this._timeoutKeeper = this._hoverTimeout = null;
+    this._timeoutKeeper = null;
+    this._hoverTimeout = null;
   }
 
   _stopEvent(e: TrackerEvent): void {

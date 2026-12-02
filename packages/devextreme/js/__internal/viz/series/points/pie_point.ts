@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -51,9 +50,11 @@ export default _extend({}, symbolPoint, {
       that._visible = true;
     }
 
-    that.minValue = that.initialMinValue = that.originalMinValue = _isDefined(data.minValue)
+    that.originalMinValue = _isDefined(data.minValue)
       ? data.minValue
       : 0;
+    that.minValue = that.originalMinValue;
+    that.initialMinValue = that.originalMinValue;
   },
 
   animate(
@@ -343,9 +344,11 @@ export default _extend({}, symbolPoint, {
     } = that;
 
     if (animationEnabled) {
-      radiusInner = radiusOuter = 0;
+      radiusInner = 0;
+      radiusOuter = 0;
       if (!firstDrawing) {
-        fromAngle = toAngle = that.shiftedAngle;
+        fromAngle = that.shiftedAngle;
+        toAngle = fromAngle;
       }
     }
     that.graphic = renderer
@@ -378,7 +381,9 @@ export default _extend({}, symbolPoint, {
     that.toAngle = translator.translate(value) + angle;
     that.middleAngle = translator.translate((value - minValue) / 2 + minValue) + angle;
     if (!that.isVisible()) {
-      that.middleAngle = that.toAngle = that.fromAngle = that.fromAngle || angle;
+      that.fromAngle = that.fromAngle || angle;
+      that.middleAngle = that.fromAngle;
+      that.toAngle = that.fromAngle;
     }
   },
 

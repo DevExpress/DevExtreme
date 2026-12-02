@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -840,11 +839,12 @@ export default {
       let markerLabelOptions = that._markerLabelOptions;
 
       if (!markerLabelOptions) {
-        that._markerLabelOptions = markerLabelOptions = extend(
+        markerLabelOptions = extend(
           true,
           {},
           that._options.marker.label,
         );
+        that._markerLabelOptions = markerLabelOptions;
       }
 
       if (!isDefined(that._options.marker.label.format)) {

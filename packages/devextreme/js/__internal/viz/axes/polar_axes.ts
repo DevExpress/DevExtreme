@@ -5,7 +5,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -194,7 +193,8 @@ const circularAxes = {
   _validateOptions(this: PolarAxis, options: ThemeValue): void {
     const that = this;
     let { originValue } = options;
-    const wholeRange: { startValue?: ThemeValue; endValue?: ThemeValue } = options.wholeRange = {};
+    const wholeRange: { startValue?: ThemeValue; endValue?: ThemeValue } = {};
+    options.wholeRange = wholeRange;
     const { period } = options;
 
     if (isDefined(originValue)) {

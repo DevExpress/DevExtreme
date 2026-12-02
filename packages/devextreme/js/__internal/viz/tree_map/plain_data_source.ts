@@ -2,7 +2,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -12,7 +11,8 @@ import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 
 const proto = TreeMapBase.prototype;
 
-proto._optionChangesMap.idField = proto._optionChangesMap.parentField = 'NODES_CREATE';
+proto._optionChangesMap.idField = 'NODES_CREATE';
+proto._optionChangesMap.parentField = 'NODES_CREATE';
 
 proto._processDataSourceItems = function (
   this: TreeMapBase,

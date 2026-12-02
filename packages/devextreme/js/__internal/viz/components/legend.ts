@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -484,7 +483,8 @@ function getLines(
     tableLine.firstLine = lines[lines.length - 1];
     tableLine.secondLine = lines[lines.length - 2];
   } else {
-    tableLine.firstLine = tableLine.secondLine = lines[lines.length - 1];
+    tableLine.secondLine = lines[lines.length - 1];
+    tableLine.firstLine = tableLine.secondLine;
   }
 
   return tableLine;
@@ -627,11 +627,12 @@ export let Legend = class Legend extends LayoutElement {
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
     data ??= [];
-    options = this._options = parseOptions(
+    options = parseOptions(
       options,
       this._textField,
       this._allowInsidePosition,
     ) || {};
+    this._options = options;
     const initMarkerSize = options.markerSize;
     this._updated = true;
     this._data = data.map((dataItem) => {
@@ -650,7 +651,8 @@ export let Legend = class Legend extends LayoutElement {
           return dataItem.states.normal.opacity;
         },
         set(value) {
-          dataItem.states.normal.opacity = dataItem.states.hover.opacity = value;
+          dataItem.states.normal.opacity = value;
+          dataItem.states.hover.opacity = value;
           dataItem.states.selection.opacity = value;
         },
       });
@@ -877,7 +879,15 @@ export let Legend = class Legend extends LayoutElement {
 
     insideLegendGroup && insideLegendGroup.dispose();
     // @ts-expect-error erase() drops the drawn state
-    this._insideLegendGroup = this._markersGroup = this._x1 = this._x2 = this._y2 = this._y2 = null;
+    this._insideLegendGroup = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._markersGroup = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._x1 = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._x2 = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._y2 = null;
     return this;
   }
 
@@ -1334,9 +1344,19 @@ export let Legend = class Legend extends LayoutElement {
   dispose(): this {
     this._title && this._title.dispose();
     // @ts-expect-error dispose() drops the references
-    this._legendGroup = this._insideLegendGroup = this._title = this._renderer = null;
+    this._legendGroup = null;
     // @ts-expect-error dispose() drops the references
-    this._options = this._data = this._items = null;
+    this._insideLegendGroup = null;
+    // @ts-expect-error dispose() drops the references
+    this._title = null;
+    // @ts-expect-error dispose() drops the references
+    this._renderer = null;
+    // @ts-expect-error dispose() drops the references
+    this._options = null;
+    // @ts-expect-error dispose() drops the references
+    this._data = null;
+    // @ts-expect-error dispose() drops the references
+    this._items = null;
 
     return this;
   }

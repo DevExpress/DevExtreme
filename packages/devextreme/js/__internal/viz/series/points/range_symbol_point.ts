@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -287,7 +286,8 @@ export default _extend({}, symbolPoint, {
 
     if (_isDefined(imageOption)) {
       if (typeof imageOption === 'string') {
-        image.top = image.bottom = imageOption;
+        image.top = imageOption;
+        image.bottom = imageOption;
       } else {
         image.top = {
           url: typeof imageOption.url === 'string' ? imageOption.url : imageOption.url && imageOption.url.rangeMaxPoint,
@@ -335,7 +335,8 @@ export default _extend({}, symbolPoint, {
     };
 
     if (points) {
-      settings.top.points = settings.bottom.points = points;
+      settings.top.points = points;
+      settings.bottom.points = points;
     }
 
     return settings;
@@ -422,7 +423,9 @@ export default _extend({}, symbolPoint, {
       || (visibleValArea[1] < minValue && visibleValArea[1] < maxValue);
 
     if (notVisibleByArg || notVisibleByVal) {
-      visibleTopMarker = visibleBottomMarker = visibleRangeArea = false;
+      visibleTopMarker = false;
+      visibleBottomMarker = false;
+      visibleRangeArea = false;
     } else {
       visibleTopMarker = (visibleValArea[0] <= minValue) && (visibleValArea[1] > minValue);
       visibleBottomMarker = (visibleValArea[0] < maxValue) && (visibleValArea[1] >= maxValue);
@@ -477,7 +480,9 @@ export default _extend({}, symbolPoint, {
   _updateData(this: ChartPoint, data: PointData): void {
     const that = this;
     symbolPoint._updateData.call(that, data);
-    that.minValue = that.initialMinValue = that.originalMinValue = data.minValue;
+    that.originalMinValue = data.minValue;
+    that.minValue = that.originalMinValue;
+    that.initialMinValue = that.originalMinValue;
   },
 
   _getImageSettings(settings: SvgAttributes, image: PointImage): SvgAttributes {

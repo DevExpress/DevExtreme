@@ -6,7 +6,6 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable guard-for-in */
-/* eslint-disable no-multi-assign */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
@@ -101,7 +100,8 @@ function groupingValues(
 
 function processGroups(groups: ValueGroup[]): void {
   groups.forEach((group) => {
-    group.valueType = group.valueAxisType = null;
+    group.valueType = null;
+    group.valueAxisType = null;
     group.series.forEach((series) => {
       series.updateDataType({});
     });
@@ -630,7 +630,8 @@ export let validateData = function (
 ): Record<string, DataItem[]> {
   data = verifyData(data, incidentOccurred);
 
-  groupsData.argumentType = groupsData.argumentAxisType = null;
+  groupsData.argumentType = null;
+  groupsData.argumentAxisType = null;
 
   processGroups(groupsData.groups);
   resetArgumentAxes(groupsData.argumentAxes);

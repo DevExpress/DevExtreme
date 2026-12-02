@@ -6,7 +6,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -1520,7 +1519,8 @@ export let Series = class Series {
   }
 
   _changeVisibility(visibility: boolean): void {
-    this._visible = this._options.visible = visibility;
+    this._visible = visibility;
+    this._options.visible = visibility;
     this._updatePointsVisibility();
     this.hidePointTooltip();
     this._options.visibilityChanged(this);
@@ -1951,7 +1951,9 @@ export let Series = class Series {
   _deletePoints(): void {
     this._disposePoints(this._points);
     // @ts-expect-error dispose() drops the references
-    this._points = this._drawnPoints = null;
+    this._points = null;
+    // @ts-expect-error dispose() drops the references
+    this._drawnPoints = null;
   }
 
   _deleteTrackers(): void {
@@ -1959,7 +1961,8 @@ export let Series = class Series {
       tracker.remove();
     });
     this._trackersGroup && this._trackersGroup.dispose();
-    this._trackers = this._trackersGroup = null;
+    this._trackers = null;
+    this._trackersGroup = null;
   }
 
   dispose(): void {
@@ -1971,13 +1974,37 @@ export let Series = class Series {
     this._deleteTrackers();
 
     // @ts-expect-error dispose() drops the references
-    this._group = this._extGroups = this._markersGroup = this._elementsGroup = null;
+    this._group = null;
     // @ts-expect-error dispose() drops the references
-    this._bordersGroup = this._labelsGroup = this._errorBarGroup = this._graphics = null;
+    this._extGroups = null;
     // @ts-expect-error dispose() drops the references
-    this._rangeData = this._renderer = this._styles = this._options = this._pointOptions = null;
+    this._markersGroup = null;
     // @ts-expect-error dispose() drops the references
-    this._drawnPoints = this.pointsByArgument = this._segments = this._prevSeries = null;
+    this._elementsGroup = null;
+    this._bordersGroup = null;
+    // @ts-expect-error dispose() drops the references
+    this._labelsGroup = null;
+    // @ts-expect-error dispose() drops the references
+    this._errorBarGroup = null;
+    // @ts-expect-error dispose() drops the references
+    this._graphics = null;
+    // @ts-expect-error dispose() drops the references
+    this._rangeData = null;
+    // @ts-expect-error dispose() drops the references
+    this._renderer = null;
+    // @ts-expect-error dispose() drops the references
+    this._styles = null;
+    // @ts-expect-error dispose() drops the references
+    this._options = null;
+    this._pointOptions = null;
+    // @ts-expect-error dispose() drops the references
+    this._drawnPoints = null;
+    // @ts-expect-error dispose() drops the references
+    this.pointsByArgument = null;
+    // @ts-expect-error dispose() drops the references
+    this._segments = null;
+    // @ts-expect-error dispose() drops the references
+    this._prevSeries = null;
   }
 
   getMarginOptions(): MarginOptions {

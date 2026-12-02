@@ -5,7 +5,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { dateUtils } from '@ts/core/utils/date';
@@ -418,7 +417,8 @@ let _Translator2d = class _Translator2d {
 
   _prepareCanvasOptions(): ThemeValue {
     const businessRange = this._businessRange;
-    const canvasOptions = this._canvasOptions = getCanvasBounds(businessRange);
+    const canvasOptions = getCanvasBounds(businessRange);
+    this._canvasOptions = canvasOptions;
     const canvas = this._canvas;
     const breaks = this._breaks;
     let length;

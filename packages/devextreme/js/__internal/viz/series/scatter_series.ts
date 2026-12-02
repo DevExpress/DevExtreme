@@ -9,7 +9,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -231,7 +230,8 @@ const baseScatterMethods = {
     target?: SvgElementInstance,
     settings?: SvgAttributes,
   ): void {
-    const group = parent[groupName] = parent[groupName] || this._renderer.g();
+    const group = parent[groupName] || this._renderer.g();
+    parent[groupName] = group;
     target && group.append(target);
     settings && group.attr(settings);
   },
@@ -323,11 +323,12 @@ const baseScatterMethods = {
     let normalStyle: PointStyle | Record<string, never>;
     if (!creatingPointOptions) {
       defaultPointOptions = that._getPointOptions();
-      that._predefinedPointOptions = creatingPointOptions = _extend(
+      creatingPointOptions = _extend(
         true,
         { styles: {} },
         defaultPointOptions,
       );
+      that._predefinedPointOptions = creatingPointOptions;
       normalStyle = (defaultPointOptions.styles && defaultPointOptions.styles.normal) || {};
 
       creatingPointOptions.styles = creatingPointOptions.styles || {};
@@ -733,13 +734,15 @@ const chart = _extend({}, baseScatterMethods, {
     }
 
     if (segments.length) {
-      trackers = that._trackers = that._trackers || [];
-      trackersGroup = that._trackersGroup = (that._trackersGroup || that._renderer.g().attr({
+      trackers = that._trackers || [];
+      that._trackers = trackers;
+      trackersGroup = (that._trackersGroup || that._renderer.g().attr({
         fill: 'gray',
         opacity: 0.001,
         stroke: 'gray',
         class: 'dxc-trackers',
       })).attr({ 'clip-path': this._paneClipRectID || null }).append(that._group);
+      that._trackersGroup = trackersGroup;
 
       _each(segments, (i, segment) => {
         if (!trackers[i]) {

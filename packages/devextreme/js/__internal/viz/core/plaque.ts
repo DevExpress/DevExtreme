@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -465,13 +464,15 @@ export let Plaque = class {
     const contentHeight = options.height > 0 ? options.height : null;
 
     const onRender = (): void => {
-      const bBox = this._contentBBox = this.measureContent(this.widget, this._contentGroup);
+      const bBox = this.measureContent(this.widget, this._contentGroup);
+      this._contentBBox = bBox;
 
-      const size = this._size = {
+      const size = {
         width: max(contentWidth, bBox.width) + options.paddingLeftRight * 2,
         height: max(contentHeight, bBox.height) + options.paddingTopBottom * 2,
         offset,
       };
+      this._size = size;
 
       const xOff = shadowSettings.offsetX;
       const yOff = shadowSettings.offsetY;
@@ -554,7 +555,8 @@ export let Plaque = class {
     const shadowSettings = extend({
       x: '-50%', y: '-50%', width: '200%', height: '200%',
     }, options.shadow);
-    const shadow = this._shadow = renderer.shadowFilter().attr(shadowSettings);
+    const shadow = renderer.shadowFilter().attr(shadowSettings);
+    this._shadow = shadow;
 
     const cloudSettings = { opacity: options.opacity, 'stroke-width': 0, fill: options.color };
     const borderOptions = options.border || {};
@@ -568,7 +570,8 @@ export let Plaque = class {
       });
     }
 
-    const group = this._root = renderer.g().append(this.root);
+    const group = renderer.g().append(this.root);
+    this._root = group;
     if (options.type) {
       group.attr({ class: `dxc-${options.type}-annotation` });
     }

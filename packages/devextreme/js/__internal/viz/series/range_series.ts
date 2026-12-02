@@ -4,7 +4,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -106,7 +105,8 @@ const baseRangeSeries = {
         if (
           data.filter((i) => i[val1Field] === null && i[val2Field] === null).length === data.length
         ) {
-          result[val1Field] = result[val2Field] = null;
+          result[val1Field] = null;
+          result[val2Field] = null;
         } else {
           return;
         }

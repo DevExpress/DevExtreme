@@ -8,7 +8,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -1525,25 +1524,46 @@ export let Axis = class Axis {
     });
 
     // @ts-expect-error the disposed axis drops its strips
-    this._strips = this._title = null;
+    this._strips = null;
+    this._title = null;
 
     // @ts-expect-error the disposed axis drops its groups
-    this._axisStripGroup = this._axisConstantLineGroups = null;
+    this._axisStripGroup = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisStripLabelGroup = this._axisBreaksGroup = null;
+    this._axisConstantLineGroups = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisLineGroup = this._axisElementsGroup = this._axisGridGroup = null;
+    this._axisStripLabelGroup = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisGroup = this._axisTitleGroup = null;
-    this._axesContainerGroup = this._stripsGroup = null;
-    this._constantLinesGroup = this._labelsAxesGroup = null;
+    this._axisBreaksGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisLineGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisElementsGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisGridGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisTitleGroup = null;
+    this._axesContainerGroup = null;
+    this._stripsGroup = null;
+    this._constantLinesGroup = null;
+    this._labelsAxesGroup = null;
 
     // @ts-expect-error the disposed axis drops its renderer
-    this._renderer = this._options = this._textOptions = this._textFontStyles = null;
+    this._renderer = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._options = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._textOptions = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._textFontStyles = null;
     // @ts-expect-error the disposed axis drops its translator
     this._translator = null;
     // @ts-expect-error the disposed axis drops its ticks
-    this._majorTicks = this._minorTicks = null;
+    this._majorTicks = null;
+    // @ts-expect-error the disposed axis drops its ticks
+    this._minorTicks = null;
     this._disposeBreaksGroup();
     this._templatesRendered && this._templatesRendered.reject();
   }
@@ -1621,7 +1641,9 @@ export let Axis = class Axis {
     this._createConstantLines();
     this._strips = (options.strips || []).map((o: ThemeValue) => createStrip(this, o));
     // @ts-expect-error the ticks are dropped until the next createTicks()
-    this._majorTicks = this._minorTicks = null;
+    this._majorTicks = null;
+    // @ts-expect-error the ticks are dropped until the next createTicks()
+    this._minorTicks = null;
     this._firstDrawing = true;
   }
 
@@ -1652,10 +1674,11 @@ export let Axis = class Axis {
 
   updateCanvas(canvas: Canvas, canvasRedesign?: boolean): void {
     if (!canvasRedesign) {
-      const positions: OrthogonalPositions = this._orthogonalPositions = {
+      const positions: OrthogonalPositions = {
         start: !this._isHorizontal ? canvas.left : canvas.top,
         end: !this._isHorizontal ? canvas.width - canvas.right : canvas.height - canvas.bottom,
       };
+      this._orthogonalPositions = positions;
       positions.center = positions.start + (positions.end - positions.start) / 2;
     } else {
       this._orthogonalPositions = null;
@@ -1896,11 +1919,12 @@ export let Axis = class Axis {
       return;
     }
 
-    const visualRangeUpdateMode = (this._lastVisualRangeUpdateMode = this._getVisualRangeUpdateMode(
+    const visualRangeUpdateMode = this._getVisualRangeUpdateMode(
       visualRange,
       newRange,
       oppositeVisualRangeUpdateMode,
-    ));
+    );
+    this._lastVisualRangeUpdateMode = visualRangeUpdateMode;
 
     if (visualRangeUpdateMode === KEEP) {
       this._setVisualRange([visualRange.startValue, visualRange.endValue]);
@@ -2500,12 +2524,14 @@ export let Axis = class Axis {
     this.updateCanvas(canvas);
 
     const range = this._getViewportRange();
-    this._initialBreaks = range.breaks = this._seriesData.breaks = this._filterBreaks(
+    this._seriesData.breaks = this._filterBreaks(
       // @ts-expect-error setBusinessRange() sets userBreaks before the ticks are created
       this._seriesData.userBreaks,
       range,
       options.breakStyle,
     );
+    this._initialBreaks = this._seriesData.breaks;
+    range.breaks = this._seriesData.breaks;
 
     this._estimatedTickInterval = this._getTicks(
       this.adjustViewport(this._seriesData),
@@ -2995,9 +3021,10 @@ export let Axis = class Axis {
     this._adjustConstantLineLabels(this._insideConstantLines);
     this._adjustStripLabels();
 
-    let offset = (this._constantLabelOffset = this._adjustConstantLineLabels(
+    let offset = this._adjustConstantLineLabels(
       this._outsideConstantLines,
-    ));
+    );
+    this._constantLabelOffset = offset;
 
     if (!this._translator.getBusinessRange().isEmpty()) {
       this._setLabelsPlacement();
@@ -3178,9 +3205,10 @@ export let Axis = class Axis {
 
   _validateOptions(options: ThemeValue): void {
     options.wholeRange = this._validateVisualRange(options.wholeRange);
-    options.visualRange = options._customVisualRange = this._validateVisualRange(
+    options._customVisualRange = this._validateVisualRange(
       options._customVisualRange,
     );
+    options.visualRange = options._customVisualRange;
 
     this._setVisualRange(options._customVisualRange);
   }

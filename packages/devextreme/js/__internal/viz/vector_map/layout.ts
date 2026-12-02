@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { each } from '@ts/core/utils/iterator';
@@ -107,7 +106,9 @@ function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
       cell.items = itemsList[i];
     } else {
       if (cell.center) {
-        cell.rect[0] = cell.rect[2] = (cell.rect[0] + cell.rect[2]) / 2;
+        const center = (cell.rect[0] + cell.rect[2]) / 2;
+        cell.rect[0] = center;
+        cell.rect[2] = center;
       } else {
         cell.rect[cell.horInversion ? 0 : 2] = cell.rect[cell.horInversion ? 2 : 0];
       }
@@ -200,7 +201,8 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     }
     if (xOffset + item.width > cellWidth) {
       yOffset += currentHeight;
-      xOffset = currentHeight = 0;
+      xOffset = 0;
+      currentHeight = 0;
     }
     if (yOffset + item.height > cellHeight) {
       moves.push(null);
@@ -270,7 +272,9 @@ export let LayoutControl = class LayoutControl {
 
   dispose(): void {
     // @ts-expect-error dispose releases the items and the update callback
-    this._items = this._updateLayout = null;
+    this._items = null;
+    // @ts-expect-error dispose releases the items and the update callback
+    this._updateLayout = null;
   }
 
   setSize(canvas: LayoutCanvas): void {
