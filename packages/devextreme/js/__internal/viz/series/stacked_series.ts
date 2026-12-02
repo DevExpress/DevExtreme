@@ -4,8 +4,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -13,52 +11,54 @@ import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { clone } from '@ts/core/utils/object';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { Coords } from '@ts/viz/core/types';
 import { map } from '@ts/viz/core/utils';
 
 import { chart as areaSeries } from './area_series';
 import { chart as _chart, polar as _polar } from './bar_series';
+import type {
+  AreaSegment, ChartSeries, SeriesInstance, SeriesOptions,
+} from './base_series';
 import { chart as lineSeries } from './line_series';
-// @ts-expect-error
+import type { PointInstance as SeriesPoint } from './points/base_point';
+
+type StackedPoint = Coords & { argument: ThemeValue };
+
 const chartAreaSeries = areaSeries.area;
-// @ts-expect-error
 const chartBarSeries = _chart.bar;
 
 const baseStackedSeries = {
   _calculateErrorBars: _noop,
-  _updateOptions(options): void {
+  _updateOptions(this: SeriesInstance, options: SeriesOptions): void {
     this._stackName = `axis_${options.axis || 'default'}`;
   },
 };
 
-const chart = {};
-const polar = {};
-// @ts-expect-error
-chart.stackedline = _extend({}, lineSeries.line, baseStackedSeries, { });
-// @ts-expect-error
-chart.stackedspline = _extend({}, lineSeries.spline, baseStackedSeries, {});
-// @ts-expect-error
-chart.fullstackedline = _extend({}, lineSeries.line, baseStackedSeries, {
-  // @ts-expect-error
+const stackedLineSeries = _extend({}, lineSeries.line, baseStackedSeries, { });
+const stackedSplineSeries = _extend({}, lineSeries.spline, baseStackedSeries, {});
+const fullStackedLineSeries = _extend({}, lineSeries.line, baseStackedSeries, {
   getValueRangeInitialValue: areaSeries.area.getValueRangeInitialValue,
 });
-// @ts-expect-error
-chart.fullstackedspline = _extend({}, lineSeries.spline, baseStackedSeries, {
-  // @ts-expect-error
+const fullStackedSplineSeries = _extend({}, lineSeries.spline, baseStackedSeries, {
   getValueRangeInitialValue: areaSeries.area.getValueRangeInitialValue,
 });
-// @ts-expect-error
-const stackedBar = chart.stackedbar = _extend({}, chartBarSeries, baseStackedSeries, {
-  _updateOptions(options) {
+const stackedBar = _extend({}, chartBarSeries, baseStackedSeries, {
+  _updateOptions(this: SeriesInstance, options: SeriesOptions): void {
     baseStackedSeries._updateOptions.call(this, options);
     this._stackName = `${this._stackName}_stack_${options.stack || 'default'}`;
   },
 });
-// @ts-expect-error
-chart.fullstackedbar = _extend({}, chartBarSeries, baseStackedSeries, {
+const fullStackedBarSeries = _extend({}, chartBarSeries, baseStackedSeries, {
   _updateOptions: stackedBar._updateOptions,
 });
 
-function clonePoint(point, value, minValue, position) {
+function clonePoint(
+  point: SeriesPoint,
+  value: ThemeValue,
+  minValue: ThemeValue,
+  position: string,
+): SeriesPoint {
   point = clone(point);
   point.value = value;
   point.minValue = minValue;
@@ -67,13 +67,11 @@ function clonePoint(point, value, minValue, position) {
   return point;
 }
 
-function preparePointsForStackedAreaSegment(points) {
+function preparePointsForStackedAreaSegment(points: SeriesPoint[]): SeriesPoint[] {
   let i = 0;
-  let p;
-  // the points of a series are not typed
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const result: any[][] = [];
-  let array;
+  let p: SeriesPoint;
+  const result: SeriesPoint[][] = [];
+  let array: SeriesPoint[];
   const len = points.length;
 
   while (i < len) {
@@ -91,49 +89,45 @@ function preparePointsForStackedAreaSegment(points) {
 
   return result.flat();
 }
-// @ts-expect-error
-chart.stackedarea = _extend({}, chartAreaSeries, baseStackedSeries, {
-  _prepareSegment(points, rotated) {
+const stackedAreaSeries = _extend({}, chartAreaSeries, baseStackedSeries, {
+  _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     return chartAreaSeries._prepareSegment.call(
       this,
       preparePointsForStackedAreaSegment(points),
       rotated,
     );
   },
-  _appendInGroup() {
+  _appendInGroup(this: SeriesInstance): void {
     this._group.append(this._extGroups.seriesGroup).toBackground();
   },
 });
 
-function getPointsByArgFromPrevSeries(prevSeries, argument) {
-  let result;
+function getPointsByArgFromPrevSeries(
+  prevSeries: SeriesInstance | undefined,
+  argument: ThemeValue,
+): StackedPoint[] | undefined {
+  let result: StackedPoint[] | undefined;
   while (!result && prevSeries) {
     result = prevSeries._segmentByArg && prevSeries._segmentByArg[argument]; // T357324
     prevSeries = prevSeries._prevSeries;
   }
   return result;
 }
-// @ts-expect-error
-chart.stackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, {
-  _prepareSegment(points, rotated) {
+const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSeries, {
+  _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const that = this;
-    let areaSegment;
+    let areaSegment: AreaSegment;
     points = preparePointsForStackedAreaSegment(points);
-    if (!this._prevSeries || points.length === 1) {
-      // @ts-expect-error
+    if (!that._prevSeries || points.length === 1) {
       areaSegment = areaSeries.splinearea._prepareSegment.call(this, points, rotated);
     } else {
-      // @ts-expect-error
       const forwardPoints = lineSeries.spline._calculateBezierPoints(points, rotated);
-      let backwardPoints = map(points, (p) => {
-        const point = p.getCoords(true);
-        point.argument = p.argument;
-        return point;
-      });
-      // the points of a series are not typed
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let prevSeriesForwardPoints: any[] = [];
-      const pointByArg = {};
+      let backwardPoints = map(
+        points,
+        (p): StackedPoint => Object.assign(p.getCoords(true), { argument: p.argument }),
+      );
+      let prevSeriesForwardPoints: SeriesPoint[] = [];
+      const pointByArg: Record<string, StackedPoint[]> = {};
       let i = 0;
       const len = that._prevSeries._segments.length;
 
@@ -155,11 +149,10 @@ chart.stackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, 
         }
       });
       that._prevSeries._segmentByArg = pointByArg;
-      // @ts-expect-error
       backwardPoints = lineSeries.spline._calculateBezierPoints(backwardPoints, rotated);
       each(backwardPoints, (i, p) => {
         const argument = p.argument.valueOf();
-        let prevSeriesPoints;
+        let prevSeriesPoints: StackedPoint[] | undefined;
         if (i % 3 === 0) {
           prevSeriesPoints = pointByArg[argument]
             || getPointsByArgFromPrevSeries(that._prevSeries, argument);
@@ -175,36 +168,42 @@ chart.stackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, 
       });
       areaSegment = {
         line: forwardPoints,
-        area: forwardPoints.concat(backwardPoints.reverse()),
+        area: [...forwardPoints, ...backwardPoints.reverse()],
       };
       that._areaPointsToSplineAreaPoints(areaSegment.area);
     }
     return areaSegment;
   },
-  // @ts-expect-error
-  _appendInGroup: chart.stackedarea._appendInGroup,
+  _appendInGroup: stackedAreaSeries._appendInGroup,
 });
-// @ts-expect-error
-chart.fullstackedarea = _extend({}, chartAreaSeries, baseStackedSeries, {
-  // @ts-expect-error
-  _prepareSegment: chart.stackedarea._prepareSegment,
-  // @ts-expect-error
-  _appendInGroup: chart.stackedarea._appendInGroup,
+const fullStackedAreaSeries = _extend({}, chartAreaSeries, baseStackedSeries, {
+  _prepareSegment: stackedAreaSeries._prepareSegment,
+  _appendInGroup: stackedAreaSeries._appendInGroup,
 });
-// @ts-expect-error
-chart.fullstackedsplinearea = _extend({}, areaSeries.splinearea, baseStackedSeries, {
-  // @ts-expect-error
-  _prepareSegment: chart.stackedsplinearea._prepareSegment,
-  // @ts-expect-error
-  _appendInGroup: chart.stackedarea._appendInGroup,
+const fullStackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSeries, {
+  _prepareSegment: stackedSplineAreaSeries._prepareSegment,
+  _appendInGroup: stackedAreaSeries._appendInGroup,
 });
-// @ts-expect-error
-polar.stackedbar = _extend({}, _polar.bar, baseStackedSeries, {
-  _updateOptions(options) {
+const polarStackedBarSeries = _extend({}, _polar.bar, baseStackedSeries, {
+  _updateOptions(this: SeriesInstance, options: SeriesOptions): void {
     baseStackedSeries._updateOptions.call(this, options);
     this._stackName = `${this._stackName}_stack_${options.stack || 'default'}`;
   },
 });
+
+const chart = {
+  stackedline: stackedLineSeries,
+  stackedspline: stackedSplineSeries,
+  fullstackedline: fullStackedLineSeries,
+  fullstackedspline: fullStackedSplineSeries,
+  stackedbar: stackedBar,
+  fullstackedbar: fullStackedBarSeries,
+  stackedarea: stackedAreaSeries,
+  stackedsplinearea: stackedSplineAreaSeries,
+  fullstackedarea: fullStackedAreaSeries,
+  fullstackedsplinearea: fullStackedSplineAreaSeries,
+};
+const polar = { stackedbar: polarStackedBarSeries };
 
 export {
   chart,
