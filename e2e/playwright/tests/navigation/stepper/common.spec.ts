@@ -1,4 +1,4 @@
-import type { Item } from 'devextreme/ui/stepper';
+import type { Item, Properties } from 'devextreme/ui/stepper';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
@@ -14,7 +14,7 @@ const commonItems: Item[] = [
 ];
 
 test.describe('Stepper_common', () => {
-  ['horizontal', 'vertical'].forEach((orientation) => {
+  (['horizontal', 'vertical'] as const).forEach((orientation) => {
     test(`Stepper common properties (orientation=${orientation})`, async ({ page }) => {
       await appendElementTo(page, '#container', 'div', 'stepper');
       await appendElementTo(page, '#container', 'div', 'stepper2');
@@ -66,7 +66,7 @@ test.describe('Stepper_common', () => {
     await appendElementTo(page, '#container', 'div', 'stepper2');
     await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; width: 400px');
 
-    const stepperOptions = {
+    const stepperOptions: Properties = {
       dataSource: commonItems,
       width: 120,
       height: 400,

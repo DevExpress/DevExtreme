@@ -27,6 +27,7 @@ test.describe('Form', () => {
           tabs: [
             {
               title: 'tab1',
+              // @ts-expect-error item by name
               items: ['item1'],
             },
           ],

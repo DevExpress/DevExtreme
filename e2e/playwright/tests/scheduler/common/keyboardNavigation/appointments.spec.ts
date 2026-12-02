@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { Properties } from 'devextreme/ui/scheduler';
+import type { Properties, ScrollMode } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
@@ -49,7 +49,7 @@ const getConfig = (): Properties => ({
 
 const cellStyles = '#container .dx-scheduler-cell-sizes-vertical { height: 100px; } #container .dx-scheduler-cell-sizes-horizontal { width: 150px; }';
 
-const createScheduler = async (page: Page, scrollingMode: string): Promise<void> => {
+const createScheduler = async (page: Page, scrollingMode: ScrollMode): Promise<void> => {
   await insertStylesheetRulesToPage(page, cellStyles);
   await createWidget(page, 'dxScheduler', { ...getConfig(), scrolling: { mode: scrollingMode } });
 };
@@ -61,7 +61,7 @@ const scrollWorkSpace = async (scheduler: Scheduler, x: number, y: number): Prom
 };
 
 test.describe('KeyboardNavigation.Appointments', () => {
-  ['virtual', 'standard'].forEach((scrollingMode) => {
+  (['virtual', 'standard'] as const).forEach((scrollingMode) => {
     test(`focus next appointment on single tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 

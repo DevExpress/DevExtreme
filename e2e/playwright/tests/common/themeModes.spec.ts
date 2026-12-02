@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 import type { BarGaugeBarInfo } from 'devextreme/viz/bar_gauge';
-import type { baseSeriesObject } from 'devextreme/viz/chart';
+import type { baseSeriesObject, Properties as ChartProperties } from 'devextreme/viz/chart';
 import type { Item as FunnelItem } from 'devextreme/viz/funnel';
+import type { Properties as VectorMapProperties } from 'devextreme/viz/vector_map';
 import { expect, test } from '../../fixtures';
 import { createWidget } from '../../helpers/createWidget';
 import { getThemeName } from '../../helpers/themeUtils';
@@ -50,7 +51,7 @@ const setScopeMode = (
   }
 }, { target: selector, scopeMode: mode, refresh: tell });
 
-const CHART = {
+const CHART: ChartProperties = {
   dataSource: [{ month: 'a', sales: 1 }, { month: 'b', sales: 2 }],
   series: [{ type: 'bar', argumentField: 'month', valueField: 'sales' }],
   legend: { visible: false },
@@ -58,7 +59,7 @@ const CHART = {
   size: { width: 220, height: 160 },
 };
 
-const MAP_WITH_LABELLED_MARKERS = {
+const MAP_WITH_LABELLED_MARKERS: VectorMapProperties = {
   layers: [{
     type: 'marker',
     dataSource: {
@@ -446,7 +447,6 @@ test.describe('Theme modes', () => {
         argumentField: 'a',
         valueField: 'v',
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -460,7 +460,6 @@ test.describe('Theme modes', () => {
       ...{
         dataSource: [{ source: 'A', target: 'X', weight: 1 }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -473,7 +472,6 @@ test.describe('Theme modes', () => {
       ...{
         dataSource: [{ name: 'a', value: 1 }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -493,7 +491,6 @@ test.describe('Theme modes', () => {
           label: { enabled: true, dataField: 'text' },
         }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -506,7 +503,6 @@ test.describe('Theme modes', () => {
       ...{
         dataSource: [1, 4, 2],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -520,7 +516,6 @@ test.describe('Theme modes', () => {
         value: 40,
         target: 60,
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -756,7 +751,6 @@ test.describe('Theme modes', () => {
     await createWidget(page, 'dxSankey', {
       dataSource: [{ source: 'A', target: 'X', weight: 1 }],
       link: { colorMode: 'gradient' },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -861,7 +855,7 @@ test.describe('Theme modes', () => {
     await render(page, `<div class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     await expect(page.locator('.dx-popup-wrapper')).not.toHaveCount(0);
@@ -920,7 +914,7 @@ test.describe('Theme modes', () => {
     await render(page, `<div id="scope" class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     const painted = (): Promise<string> => valueAt(page, '.dx-popup-wrapper', '--dxds-color-bg');
@@ -1010,7 +1004,7 @@ test.describe('Theme modes', () => {
     await render(page, `<div id="scope" class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     const asOpened = await valueAt(page, '.dx-popup-wrapper', '--dxds-color-bg');

@@ -102,6 +102,7 @@ test.describe('Scheduler: Workspace', () => {
       dataSource: [],
       groups: ['priorityId'],
       resources: [{
+        // @ts-expect-error private option
         field: 'priorityId',
         dataSource: [{ id: 1, color: 'black' }],
       }],

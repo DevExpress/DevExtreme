@@ -9,7 +9,7 @@ const LOADINDICATOR_ICON_CLASS = 'dx-loadindicator-icon';
 const LOADINDICATOR_SEGMENT_INNER_CLASS = 'dx-loadindicator-segment-inner';
 
 test.describe('LoadIndicator', () => {
-  ['circle', 'sparkle'].forEach((animationType) => {
+  (['circle', 'sparkle'] as const).forEach((animationType) => {
     test(`LoadIndicator: start stage of the ${animationType} animation`, async ({ page }) => {
       await insertStylesheetRulesToPage(page, `
         .${LOADINDICATOR_SEGMENT_CLASS},

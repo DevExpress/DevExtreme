@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { SingleMultipleAllOrNone } from 'devextreme/common';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import List from '../../../models/list';
@@ -7,7 +8,7 @@ const LIST_ITEM_DELETE_BUTTON = 'dx-list-static-delete-button';
 
 const createList = (
   page: Page,
-  selectionMode: string,
+  selectionMode: SingleMultipleAllOrNone,
   allowItemDeleting = false,
 ): Promise<void> => createWidget(page, 'dxList', {
   items: ['item1', 'item2', 'item3'],
@@ -54,7 +55,7 @@ test.describe('List', () => {
     await list.selectAll.checkBox.expectChecked();
   });
 
-  ['single', 'multiple'].forEach((selectionMode) => {
+  (['single', 'multiple'] as const).forEach((selectionMode) => {
     test(`Should apply styles on list item after tab button press, ${selectionMode} mode`, async ({ page }) => {
       await createList(page, selectionMode);
 

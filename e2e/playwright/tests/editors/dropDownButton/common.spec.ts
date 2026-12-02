@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { ButtonStyle } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
@@ -8,7 +9,7 @@ import DropDownButton from '../../../models/dropDownButton';
 const DROP_DOWN_BUTTON_CLASS = 'dx-dropdownbutton';
 const BUTTON_GROUP_CLASS = 'dx-buttongroup';
 
-const stylingModes = ['text', 'outlined', 'contained'];
+const stylingModes: ButtonStyle[] = ['text', 'outlined', 'contained'];
 const types = ['normal', 'default', 'danger', 'success'];
 
 test.describe('Drop Down Button', () => {

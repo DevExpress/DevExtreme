@@ -1,3 +1,4 @@
+import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -6,7 +7,7 @@ import Scheduler from '../../../../../models/scheduler';
 // visual: generic.light
 // visual: fluent.blue.light
 // visual: material.blue.light
-const views = ['day', 'week', 'workWeek', 'month', 'timelineDay', 'timelineWeek', 'timelineWorkWeek', 'timelineMonth', 'agenda'];
+const views: ViewType[] = ['day', 'week', 'workWeek', 'month', 'timelineDay', 'timelineWeek', 'timelineWorkWeek', 'timelineMonth', 'agenda'];
 const timelineViews = ['timelineDay', 'timelineWeek', 'timelineWorkWeek', 'timelineMonth'];
 
 test.describe('Layout:Appointments:noSubject', () => {

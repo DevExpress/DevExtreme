@@ -10,8 +10,8 @@ import { waitFont } from './utils';
 
 test.describe('Form', () => {
   [false, true].forEach((rtlEnabled) => {
-    ['left', 'right', 'top'].forEach((formLabelLocation) => {
-      ['outside', 'floating', 'hidden', 'static'].forEach((formLabelMode) => {
+    (['left', 'right', 'top'] as const).forEach((formLabelLocation) => {
+      (['outside', 'floating', 'hidden', 'static'] as const).forEach((formLabelMode) => {
         const testName = `Form,rtl=${rtlEnabled},lMode=${formLabelMode},lLoc=${formLabelLocation}`;
 
         test(testName, async ({ page }) => {
@@ -154,7 +154,8 @@ test.describe('Form', () => {
       },
       items: [
         { dataField: 'firstName', isRequired: true },
-        { dataField: 'lastName', isOptional: true },
+        { dataField: 'lastName' },
+        // @ts-expect-error item by name
         'position',
       ],
       requiredMark: '!',

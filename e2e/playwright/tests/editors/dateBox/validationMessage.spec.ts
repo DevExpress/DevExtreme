@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import type { Position } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
 
-const positions = ['top', 'right', 'bottom', 'left'];
+const positions: Position[] = ['top', 'right', 'bottom', 'left'];
 
 test.describe('DateBox ValidationMessagePosition', () => {
   test.use({ browserSize: [600, 400] });

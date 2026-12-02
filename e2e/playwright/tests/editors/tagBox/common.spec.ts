@@ -15,7 +15,6 @@ test.describe('TagBox', () => {
     await createWidget(page, 'dxTagBox', {
       items: ['item1', 'item2', 'item3'],
       showSelectionControls: true,
-      selectionMode: 'all',
       applyValueMode: 'useButtons',
     });
 
@@ -67,7 +66,6 @@ test.describe('TagBox', () => {
     await createWidget(page, 'dxTagBox', {
       items: ['item1', 'item2', 'item3'],
       showSelectionControls: true,
-      selectionMode: 'all',
       applyValueMode: 'useButtons',
     });
 

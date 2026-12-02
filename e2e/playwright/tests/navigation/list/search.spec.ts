@@ -1,3 +1,4 @@
+import type { SingleMultipleAllOrNone } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
@@ -8,7 +9,7 @@ test.describe('Search', () => {
     await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; padding: 8px; width: fit-content;');
 
     const dataSource = Array.from({ length: 8 }, (_, i) => `Item_${i + 1}`);
-    const selectionModes = ['none', 'single', 'multiple', 'all'];
+    const selectionModes: SingleMultipleAllOrNone[] = ['none', 'single', 'multiple', 'all'];
 
     for (const mode of selectionModes) {
       await appendElementTo(page, '#container', 'div', `list-${mode}`);

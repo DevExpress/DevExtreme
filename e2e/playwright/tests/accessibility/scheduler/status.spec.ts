@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { createWidget } from '../../../helpers/createWidget';
@@ -58,7 +59,7 @@ options.forEach(([currentView, title, counts]) => {
           type: 'week',
           intervalCount: 2,
         },
-      ],
+      ] satisfies Properties['views'],
       currentView,
       indicatorTime: today,
       currentDate: today,
@@ -108,6 +109,7 @@ options.forEach(([currentView, title, counts]) => {
       }],
       views: ['timelineWeek', 'week'],
       currentView,
+      // @ts-expect-error private option
       indicatorTime: today,
       currentDate: today,
     });

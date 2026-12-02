@@ -1,4 +1,4 @@
-import type { Appointment } from 'devextreme/ui/scheduler';
+import type { Appointment, DayOfWeek } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../helpers/generateOptionMatrix';
@@ -23,7 +23,7 @@ const getAppointments = (
   },
 ];
 
-const getFirstDayOfWeek = (currentView: string): number => (currentView === 'week' ? 4 : 0);
+const getFirstDayOfWeek = (currentView: string): DayOfWeek => (currentView === 'week' ? 4 : 0);
 const getAppointmentsCount = (currentView: string): number => (currentView === 'week' ? 7 : 6);
 
 test.describe('Scheduler exclude from recurrence', () => {

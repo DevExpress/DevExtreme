@@ -1,11 +1,12 @@
+import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import SelectBox from '../../../models/selectBox';
 
-const labelMods = ['floating', 'static', 'outside'];
-const stylingModes = ['outlined', 'underlined', 'filled'];
+const labelMods: LabelMode[] = ['floating', 'static', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
 
 test.describe('Label', () => {
   stylingModes.forEach((stylingMode) => {

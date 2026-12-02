@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/tree_list';
 import { expect, test } from '../../../helpers/accessibility/test';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -47,7 +48,7 @@ const treeListData = tasks.map((task) => {
 });
 /* eslint-enable no-param-reassign */
 
-const options = {
+const options: Properties = {
   dataSource: treeListData,
   keyExpr: 'Task_ID',
   parentIdExpr: 'Task_Parent_ID',

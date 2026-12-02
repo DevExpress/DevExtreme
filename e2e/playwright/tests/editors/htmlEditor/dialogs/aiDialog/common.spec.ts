@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/html_editor';
 import { test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
@@ -47,6 +48,7 @@ test.describe('HtmlEditor: AIDialog', () => {
       await createWidget(page, 'dxHtmlEditor', {
         height: 600,
         width: 900,
+        // @ts-expect-error AIIntegration stub
         aiIntegration: {},
         toolbar: {
           items: ['ai'],
@@ -61,6 +63,7 @@ test.describe('HtmlEditor: AIDialog', () => {
   test('resize window when initial state', async ({ page }) => {
     await createWidget(page, 'dxHtmlEditor', {
       height: 600,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {},
       toolbar: {
         items: ['ai'],
@@ -90,10 +93,11 @@ test.describe('HtmlEditor: AIDialog', () => {
       }
     `);
 
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
+        // @ts-expect-error AIIntegration stub
         changeStyle() {},
       },
       toolbar: {
@@ -116,11 +120,12 @@ test.describe('HtmlEditor: AIDialog', () => {
     },
   ].forEach(({ name, result }) => {
     test(`resultReady state with ${name}`, async ({ page }) => {
-      await createWidget(page, 'dxHtmlEditor', (aiResult) => ({
+      await createWidget(page, 'dxHtmlEditor', (aiResult): Properties => ({
         height: 600,
         width: 900,
         aiIntegration: {
           result: aiResult,
+          // @ts-expect-error AIIntegration stub
           changeStyle(_: unknown, { onComplete }: AICallbacks) { onComplete(this.result); },
         },
         toolbar: {
@@ -140,6 +145,7 @@ test.describe('HtmlEditor: AIDialog', () => {
     await createWidget(page, 'dxHtmlEditor', {
       height: 600,
       width: 900,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {},
       toolbar: {
         items: ['ai'],
@@ -151,11 +157,12 @@ test.describe('HtmlEditor: AIDialog', () => {
   });
 
   test('askAI result ready state', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', (aiResult) => ({
+    await createWidget(page, 'dxHtmlEditor', (aiResult): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
         result: aiResult,
+        // @ts-expect-error AIIntegration stub
         execute(_: unknown, { onComplete }: AICallbacks) { onComplete(this.result); },
       },
       toolbar: {
@@ -173,9 +180,10 @@ test.describe('HtmlEditor: AIDialog', () => {
   });
 
   test('result ready after canceletion', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {
         summarize() { return () => {}; },
       },
@@ -192,10 +200,11 @@ test.describe('HtmlEditor: AIDialog', () => {
   });
 
   test('error state', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
+        // @ts-expect-error AIIntegration stub
         summarize(_: unknown, { onError }: AICallbacks) { onError(); },
       },
       toolbar: {
@@ -222,7 +231,7 @@ test.describe('HtmlEditor: AIDialog', () => {
           }
         `);
 
-        await createWidget(page, 'dxHtmlEditor', ({ aiState, aiResult }) => {
+        await createWidget(page, 'dxHtmlEditor', ({ aiState, aiResult }): Properties => {
           const configurations = {
             initial: {},
             generating: {
@@ -239,6 +248,7 @@ test.describe('HtmlEditor: AIDialog', () => {
 
           return {
             height: 700,
+            // @ts-expect-error AIIntegration stub
             aiIntegration: { ...configurations[aiState as keyof typeof configurations] },
             toolbar: {
               items: ['ai'],

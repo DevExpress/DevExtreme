@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/form';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { addCaptionTo, appendElementTo, setAttribute } from '../../../helpers/domUtils';
@@ -89,7 +90,7 @@ test.describe('Form', () => {
     });
   });
 
-  ['left', 'right', 'top'].forEach((labelLocation) => {
+  (['left', 'right', 'top'] as const).forEach((labelLocation) => {
     test(`widget alignment (T1086611), labelLocation=${labelLocation}`, async ({ page }) => {
       await waitFont(page);
 
@@ -121,11 +122,12 @@ test.describe('Form', () => {
     const testName = `Form item padding with screenByWidth=${screenSize}`;
 
     test(`${testName} (T1088451)`, async ({ page }) => {
-      await createWidget(page, 'dxForm', (size) => ({
+      await createWidget(page, 'dxForm', (size): Properties => ({
         screenByWidth: () => size,
         width: 1000,
         formData: {},
         items: [
+          // @ts-expect-error item by name
           'Name1', 'Name2',
           {
             itemType: 'group',
@@ -170,11 +172,13 @@ test.describe('Form', () => {
                           {
                             itemType: 'group',
                             colCount: 2,
+                            // @ts-expect-error item by name
                             items: ['Name7', 'Name8'],
                           },
                           {
                             itemType: 'group',
                             colCount: 2,
+                            // @ts-expect-error item by name
                             items: ['Name9', 'Name10'],
                           },
                         ],
@@ -185,6 +189,7 @@ test.describe('Form', () => {
               },
             ],
           },
+          // @ts-expect-error item by name
           'Name11', 'Name12',
         ],
       }), undefined, { arg: screenSize });

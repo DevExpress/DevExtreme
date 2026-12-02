@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -7,7 +8,7 @@ import Scheduler from '../../../../models/scheduler';
 import type Appointment from '../../../../models/scheduler/appointment';
 import { scrollTo } from '../../helpers/utils';
 
-const createScheduler = (page: Page, view: string): Promise<void> => createWidget(page, 'dxScheduler', {
+const createScheduler = (page: Page, view: ViewType): Promise<void> => createWidget(page, 'dxScheduler', {
   timeZone: 'America/Los_Angeles',
   dataSource: [
     {

@@ -4,7 +4,7 @@ import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
 
 test.describe('Layout: Views: IntervalCount with StartDate', () => {
-  [{
+  ([{
     view: 'timelineDay',
     currentDate: new Date(2021, 4, 11),
     startDate: new Date(2021, 4, 8),
@@ -39,7 +39,7 @@ test.describe('Layout: Views: IntervalCount with StartDate', () => {
     currentDate: new Date(2020, 5, 11),
     startDate: new Date(2020, 3, 8),
     intervalCount: 6,
-  }].forEach(({
+  }] as const).forEach(({
     view, currentDate, startDate, intervalCount,
   }) => {
     test(`startDate should work in ${view} view`, async ({ page }) => {
@@ -65,7 +65,7 @@ test.describe('Layout: Views: IntervalCount with StartDate', () => {
     });
   });
 
-  [{
+  ([{
     view: 'week',
     currentDate: new Date(2020, 9, 6),
     startDate: new Date(2020, 8, 16),
@@ -85,7 +85,7 @@ test.describe('Layout: Views: IntervalCount with StartDate', () => {
     currentDate: new Date(2020, 9, 6),
     startDate: new Date(2020, 8, 16),
     intervalCount: 3,
-  }].forEach(({
+  }] as const).forEach(({
     view, currentDate, startDate, intervalCount,
   }) => {
     test(`startDate should work in ${view} view when it indicates the same week as the start as currentDate`, async ({ page }) => {

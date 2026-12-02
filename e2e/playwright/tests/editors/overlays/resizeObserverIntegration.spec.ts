@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/popup';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../helpers/domUtils';
@@ -60,7 +61,7 @@ test.describe('Popup', () => {
 
     test('popup should be repositioned after window resize', async ({ page }) => {
       await createWidget(page, 'dxPopup', {
-        animation: null,
+        animation: {},
         visible: true,
         width: 100,
         height: 100,
@@ -73,11 +74,13 @@ test.describe('Popup', () => {
   });
 
   test('Popup dimensions should be correct after width or height animation', async ({ page }) => {
-    await createWidget(page, 'dxPopup', () => ({
+    await createWidget(page, 'dxPopup', (): Properties => ({
       visible: true,
       animation: {
         show: {
+          // @ts-expect-error size animation
           from: { width: '10px', height: '10px' },
+          // @ts-expect-error size animation
           to: { width: '300px', height: '300px' },
         },
       },

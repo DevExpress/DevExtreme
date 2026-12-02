@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { DxElement } from 'devextreme/core/element';
+import type { Orientation, ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -18,8 +19,8 @@ interface ResourceCellTemplateData {
 
 const createScheduler = async (
   page: Page,
-  view: string,
-  groupOrientation: string,
+  view: ViewType,
+  groupOrientation: Orientation,
   rtlEnabled = false,
 ): Promise<void> => {
   await createWidget(page, 'dxScheduler', (arg) => ({
@@ -70,8 +71,8 @@ const shouldScrollToMiddleGroup = (view: string, groupOrientation: string): bool
 );
 
 const runScreenshotTest = (
-  view: string,
-  groupOrientation: string,
+  view: ViewType,
+  groupOrientation: Orientation,
   rtlEnabled = false,
 ): void => {
   test(`Hierarchical grouping layout test (view='${view}', groupOrientation=${groupOrientation}${rtlEnabled ? ', rtl=true' : ''})`, async ({ page }) => {
@@ -96,8 +97,8 @@ test.describe('Scheduler: Hierarchical grouping layout', () => {
   // visual: generic.light
   // visual: fluent.blue.light
   // visual: material.blue.light
-  ['vertical', 'horizontal'].forEach((groupOrientation) => {
-    ['day', 'week', 'workWeek', 'month'].forEach((view) => {
+  (['vertical', 'horizontal'] as const).forEach((groupOrientation) => {
+    (['day', 'week', 'workWeek', 'month'] as const).forEach((view) => {
       runScreenshotTest(view, groupOrientation);
     });
   });
@@ -105,8 +106,8 @@ test.describe('Scheduler: Hierarchical grouping layout', () => {
   // visual: generic.light
   // visual: fluent.blue.light
   // visual: material.blue.light
-  ['vertical', 'horizontal'].forEach((groupOrientation) => {
-    ['timelineDay', 'timelineWeek', 'timelineMonth']
+  (['vertical', 'horizontal'] as const).forEach((groupOrientation) => {
+    (['timelineDay', 'timelineWeek', 'timelineMonth'] as const)
       .filter((view) => groupOrientation !== 'horizontal' || view === 'timelineDay')
       .forEach((view) => {
         runScreenshotTest(view, groupOrientation);

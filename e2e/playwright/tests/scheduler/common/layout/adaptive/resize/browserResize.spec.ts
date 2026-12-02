@@ -95,7 +95,7 @@ const resourceDataSource = [{
 }];
 
 test.describe('Layout:BrowserResize', () => {
-  [{
+  ([{
     currentView: 'agenda',
     currentDate: new Date(2017, 4, 25),
   }, {
@@ -110,7 +110,7 @@ test.describe('Layout:BrowserResize', () => {
   }, {
     currentView: 'timelineDay',
     currentDate: new Date(2017, 4, 26),
-  }].forEach(({ currentView, currentDate }) => {
+  }] as const).forEach(({ currentView, currentDate }) => {
     test(`Appointment layout after resize should be rendered right in '${currentView}'`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         dataSource: data,

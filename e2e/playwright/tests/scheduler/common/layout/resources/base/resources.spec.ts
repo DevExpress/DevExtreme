@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties, ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../../fixtures';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
@@ -7,8 +8,8 @@ import { createDataSetForScreenShotTests, resourceDataSource } from '../../utils
 
 const createScheduler = async (
   page: Page,
-  view: string,
-  resourcesValue?: unknown[],
+  view: ViewType,
+  resourcesValue?: Properties['resources'],
 ): Promise<void> => {
   await createWidget(page, 'dxScheduler', {
     dataSource: createDataSetForScreenShotTests(),
@@ -25,7 +26,7 @@ test.describe('Scheduler: Resources layout', () => {
   // visual: fluent.blue.light
   // visual: material.blue.light
   [undefined, resourceDataSource].forEach((resourcesValue) => {
-    ['agenda', 'day', 'week', 'month', 'workWeek'].forEach((view) => {
+    (['agenda', 'day', 'week', 'month', 'workWeek'] as const).forEach((view) => {
       test(`Base views layout test with resources(view='${view})', resource=${!!resourcesValue}`, async ({ page }) => {
         await createScheduler(page, view, resourcesValue);
 
@@ -44,7 +45,7 @@ test.describe('Scheduler: Resources layout', () => {
   // visual: fluent.blue.light
   // visual: material.blue.light
   [undefined, resourceDataSource].forEach((resourcesValue) => {
-    ['timelineDay', 'timelineWeek', 'timelineMonth', 'timelineWorkWeek'].forEach((view) => {
+    (['timelineDay', 'timelineWeek', 'timelineMonth', 'timelineWorkWeek'] as const).forEach((view) => {
       test(`Timeline views layout test with resources(view='${view})', resource=${!!resourcesValue}`, async ({ page }) => {
         await createScheduler(page, view, resourcesValue);
 

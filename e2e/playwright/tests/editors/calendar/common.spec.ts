@@ -129,7 +129,7 @@ test.describe('Calendar', () => {
     await testScreenshot(page, 'Calendar with showWeekNumbers and cell template.png', { element: '#container' });
   });
 
-  ['multiple', 'range'].forEach((selectionMode) => {
+  (['multiple', 'range'] as const).forEach((selectionMode) => {
     test(`Calendar with ${selectionMode} selectionMode rendered correct`, async ({ page }) => {
       await createWidget(page, 'dxCalendar', {
         value: [new Date(2023, 0, 5), new Date(2023, 0, 17), new Date(2023, 1, 2)],
@@ -164,13 +164,14 @@ test.describe('Calendar', () => {
     await createWidget(page, 'dxCalendar', {
       value: [new Date(2023, 0, 5), new Date(2023, 1, 14)],
       selectionMode: 'range',
+      // @ts-expect-error private option
       viewsCount: 2,
     });
 
     await testScreenshot(page, 'Calendar with multiview.png', { element: '#container' });
   });
 
-  ['month', 'year', 'decade', 'century'].forEach((zoomLevel) => {
+  (['month', 'year', 'decade', 'century'] as const).forEach((zoomLevel) => {
     test(`Calendar ${zoomLevel} view rendered correct`, async ({ page }) => {
       await setStyleAttribute(page, '#container', 'width: 400px; height: 400px;');
       await appendElementTo(page, '#container', 'div', 'calendar');
@@ -235,6 +236,7 @@ test.describe('Calendar', () => {
       await appendElementTo(page, '#container', 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', {
+        // @ts-expect-error private option
         currentDate: new Date(2021, 9, 15),
       }, '#calendar');
 
@@ -276,7 +278,7 @@ test.describe('Calendar', () => {
     });
   });
 
-  ['year', 'decade', 'century'].forEach((zoomLevel) => {
+  (['year', 'decade', 'century'] as const).forEach((zoomLevel) => {
     const testName = `Calendar ${zoomLevel} view cell styles`;
 
     test(testName, async ({ page }) => {

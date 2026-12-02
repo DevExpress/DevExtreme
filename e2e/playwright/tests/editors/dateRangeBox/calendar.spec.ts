@@ -451,6 +451,7 @@ test.describe('DateRangeBox range selection', () => {
     await createWidget(page, 'dxDateRangeBox', {
       disableOutOfRangeSelection: true,
       calendarOptions: {
+        // @ts-expect-error private option
         currentDate: new Date('2020/02/20'),
       },
     }, '#container');

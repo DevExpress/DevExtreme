@@ -3772,7 +3772,6 @@ test.describe('Keyboard Navigation - common', () => {
     });
 
     await createWidget(page, 'dxPagination', {
-      pageCount: 3,
       pageSize: 1,
       visible: true,
       showPageSizeSelector: true,

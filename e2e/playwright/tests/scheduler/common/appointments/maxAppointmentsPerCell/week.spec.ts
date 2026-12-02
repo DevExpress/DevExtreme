@@ -4,7 +4,7 @@ import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
 test.describe('Scheduler: max appointments per cell: Week', () => {
-  ['auto', 'unlimited', 3, 10].forEach((maxAppointmentsPerCellValue) => {
+  (['auto', 'unlimited', 3, 10] as const).forEach((maxAppointmentsPerCellValue) => {
     test(`Week appointments should have correct height in maxAppointmentsPerCell=${maxAppointmentsPerCellValue}`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         dataSource: [{

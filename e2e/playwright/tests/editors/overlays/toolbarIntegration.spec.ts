@@ -18,7 +18,7 @@ test.describe('Popup_toolbar', () => {
       { name: 'dxPopup' as const, Model: Popup },
       { name: 'dxPopover' as const, Model: Popover },
     ].forEach(({ name, Model }) => {
-      ['bottom', 'top'].forEach((toolbar) => {
+      (['bottom', 'top'] as const).forEach((toolbar) => {
         [true, false].forEach((rtlEnabled) => {
           test(`Extended toolbar should be used in ${name},rtlEnabled=${rtlEnabled},toolbar=${toolbar}`, async ({ page, theme }) => {
             if (isMaterial(theme)) {

@@ -1,4 +1,5 @@
 import type { DxElement } from 'devextreme/core/element';
+import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -15,9 +16,9 @@ interface DateCellTemplateData {
 }
 
 test.describe('Layout:Templates:CellTemplate', () => {
-  ['day', 'workWeek', 'month', 'timelineDay', 'timelineWorkWeek', 'timelineMonth'].forEach((currentView) => {
+  (['day', 'workWeek', 'month', 'timelineDay', 'timelineWorkWeek', 'timelineMonth'] as const).forEach((currentView) => {
     test(`dataCellTemplate and dateCellTemplate layout should be rendered right in '${currentView}'`, async ({ page }) => {
-      await createWidget(page, 'dxScheduler', (view: string) => ({
+      await createWidget(page, 'dxScheduler', (view: ViewType) => ({
         dataSource: [],
         views: [view],
         currentView: view,

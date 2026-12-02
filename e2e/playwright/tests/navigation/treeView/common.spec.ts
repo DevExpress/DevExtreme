@@ -152,7 +152,7 @@ test.describe('TreeView', () => {
   });
 
   [true, false].forEach((rtlEnabled) => {
-    ['selectAll', 'normal', 'none'].forEach((showCheckBoxesMode) => {
+    (['selectAll', 'normal', 'none'] as const).forEach((showCheckBoxesMode) => {
       const testName = `TreeView selection showCheckBoxesMode=${showCheckBoxesMode},rtl=${rtlEnabled}`;
 
       test(testName, async ({ page }) => {
@@ -174,7 +174,7 @@ test.describe('TreeView', () => {
     });
   });
 
-  ['normal', 'none'].forEach((showCheckBoxesMode) => {
+  (['normal', 'none'] as const).forEach((showCheckBoxesMode) => {
     const testName = `Treeview with custom icons showCheckBoxesMode=${showCheckBoxesMode}`;
 
     test(testName, async ({ page }) => {

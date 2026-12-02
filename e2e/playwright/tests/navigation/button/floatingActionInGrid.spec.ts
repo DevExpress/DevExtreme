@@ -43,6 +43,7 @@ test.describe('FloatingAction with Grid', () => {
       await createWidget(page, 'dxSpeedDialAction', {
         label: 'Add row',
         icon: 'plus',
+        // @ts-expect-error private option
         position: {
           of: positionOf,
         },

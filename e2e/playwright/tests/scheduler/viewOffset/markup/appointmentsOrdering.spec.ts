@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
@@ -67,10 +68,10 @@ const getScreenshotName = (
 ): string => `view_markup_ordering-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 test.describe('Offset: Markup appointments ordering', () => {
-  [
+  ([
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.month },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.timelineMonth },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,

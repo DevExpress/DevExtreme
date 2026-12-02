@@ -23,7 +23,6 @@ const createPagedList = (
   height,
   width: 200,
   pageLoadMode: 'scrollBottom',
-  valueExpr: 'id',
   displayExpr: 'id',
 });
 
@@ -101,7 +100,6 @@ test.describe('List', () => {
       height: 130,
       width: 200,
       pageLoadMode: 'scrollBottom',
-      valueExpr: 'id',
       displayExpr: 'id',
     });
 
@@ -123,7 +121,6 @@ test.describe('List', () => {
       height: 160,
       width: 200,
       pageLoadMode: 'scrollBottom',
-      valueExpr: 'id',
       displayExpr: 'id',
     });
 

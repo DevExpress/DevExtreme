@@ -1,13 +1,13 @@
-import type { AppointmentTemplateData } from 'devextreme/ui/scheduler';
+import type { AppointmentTemplateData, ViewType } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
 test.describe('Layout:Templates:appointmentTemplate', () => {
-  ['day', 'workWeek', 'month', 'timelineDay', 'timelineWorkWeek', 'agenda'].forEach((currentView) => {
+  (['day', 'workWeek', 'month', 'timelineDay', 'timelineWorkWeek', 'agenda'] as const).forEach((currentView) => {
     test(`appointmentTemplate layout should be rendered right in '${currentView}'`, async ({ page }) => {
-      await createWidget(page, 'dxScheduler', (view: string) => ({
+      await createWidget(page, 'dxScheduler', (view: ViewType) => ({
         dataSource: [{
           startDate: new Date(2017, 4, 21, 0, 30),
           endDate: new Date(2017, 4, 21, 2, 30),

@@ -12,7 +12,7 @@ import {
 import { testScreenshot } from '../../../helpers/screenshots';
 
 test.describe('Button', () => {
-  ['text', 'outlined', 'contained'].forEach((stylingMode) => {
+  (['text', 'outlined', 'contained'] as const).forEach((stylingMode) => {
     const testName = `Buttons, stylingMode=${stylingMode}`;
 
     test(testName, async ({ page }) => {

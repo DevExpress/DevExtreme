@@ -183,7 +183,7 @@ test.describe('TextBox_Label', () => {
   });
 
   stylingModes.forEach((stylingMode) => {
-    const options = {
+    const options: Properties = {
       value: 'text',
       label: 'Label text',
       labelMode: 'outside',

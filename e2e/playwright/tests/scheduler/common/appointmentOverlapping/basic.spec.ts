@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getThemeName } from '../../../../helpers/themeUtils';
@@ -59,7 +60,7 @@ const ALL_DAY_DATA = [
   },
 ];
 
-const SCHEDULER_DEFAULT_OPTIONS = {
+const SCHEDULER_DEFAULT_OPTIONS: Properties = {
   views: ['week'],
   width: 940,
   currentView: 'week',

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Locator } from '@playwright/test';
+import type { EditorStyle, LabelMode } from 'devextreme/common';
+import type { Properties } from 'devextreme/ui/lookup';
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage, setStyleAttribute } from '../../../helpers/domUtils';
@@ -14,8 +16,8 @@ const LOADINDICATOR_CONTENT_CLASS = 'dx-loadindicator-content';
 const LOADINDICATOR_ICON_CLASS = 'dx-loadindicator-icon';
 const LOADINDICATOR_SEGMENT_INNER_CLASS = 'dx-loadindicator-segment-inner';
 
-const stylingModes = ['outlined', 'underlined', 'filled'];
-const labelModes = ['static', 'floating', 'hidden', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
+const labelModes: LabelMode[] = ['static', 'floating', 'hidden', 'outside'];
 
 const getRect = (locator: Locator): Promise<{ top: number; bottom: number }> => locator.evaluate(
   (element) => {
@@ -121,7 +123,8 @@ test.describe('Lookup', () => {
         }
       `);
 
-      await createWidget(page, 'dxLookup', () => ({
+      await createWidget(page, 'dxLookup', (): Properties => ({
+        // @ts-expect-error load-only data source
         dataSource: {
           load: () => new Promise(() => {}),
         },

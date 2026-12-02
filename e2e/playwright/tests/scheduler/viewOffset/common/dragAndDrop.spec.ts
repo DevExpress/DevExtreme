@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
@@ -67,14 +68,14 @@ const getScreenshotName = (
 ): string => `offset_drag-n-drop_${isAllDay ? 'all-day' : 'usual'}-appts_${viewType}_offset-${offset}.png`;
 
 test.describe('Offset: Drag-n-drop appointments', () => {
-  [
+  ([
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.week, isAllDay: false },
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.allDayWeek, isAllDay: true },
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.month, isAllDay: false },
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.allDayMonth, isAllDay: true },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.timelineMonth, isAllDay: false },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.allDayTimelineMonth, isAllDay: true },
-  ].forEach(({ views, dataSource, isAllDay }) => {
+  ] satisfies (Properties & { isAllDay: boolean })[]).forEach(({ views, dataSource, isAllDay }) => {
     [
       0,
       735,
