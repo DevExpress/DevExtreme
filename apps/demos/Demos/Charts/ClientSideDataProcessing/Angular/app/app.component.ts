@@ -10,6 +10,7 @@ import { lastValueFrom } from 'rxjs';
 
 import { DxChartModule, DxSelectBoxModule } from 'devextreme-angular';
 import { DataSource, CustomStore } from 'devextreme-angular/common/data';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -52,11 +53,11 @@ export class AppComponent {
     };
   };
 
-  customizeText(arg) {
+  customizeText(arg: { valueText?: string }) {
     return `${arg.valueText}&#176C`;
   }
 
-  onValueChanged(data) {
+  onValueChanged(data: DxSelectBoxTypes.ValueChangedEvent) {
     this.monthWeather.filter(['t', '>', data.value]);
     this.monthWeather.load();
   }

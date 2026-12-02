@@ -59,6 +59,7 @@ import errors from '@js/ui/widget/ui.errors';
 import { addOffsets, isValidDate } from '@ts/core/utils/date';
 import { tabbable } from '@ts/core/utils/selectors';
 import type { OptionChanged } from '@ts/core/widget/types';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import { focus } from '@ts/events/short';
 import type Scrollable from '@ts/ui/scroll_view/scrollable';
 
@@ -359,6 +360,10 @@ type AppointmentsEditingOptions = Partial<{
   allowAllDayResize: boolean;
 }>;
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface Scheduler extends DataHelperMixinMembers<DataSource> {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class Scheduler extends SchedulerOptionsBaseWidget {
   // NOTE: Do not initialize variables here, because `_initMarkup` function runs before constructor,
   // and initialization in constructor will erase the data
@@ -377,8 +382,6 @@ class Scheduler extends SchedulerOptionsBaseWidget {
   _appointments!: AppointmentCollection;
 
   appointmentDataSource!: AppointmentDataSource;
-
-  declare _dataSource: DataSource | undefined;
 
   // TODO: used externally in m_subscribes.ts,
   // view_model/preparation/prepare_appointments.ts,
@@ -493,7 +496,6 @@ class Scheduler extends SchedulerOptionsBaseWidget {
         break;
       }
       case 'dataSource':
-        // @ts-expect-error
         this._initDataSource();
 
         this.postponeResourceLoading().done(() => {
@@ -976,7 +978,6 @@ class Scheduler extends SchedulerOptionsBaseWidget {
 
     this.initAllDayPanel();
 
-    // @ts-expect-error
     this._initDataSource();
 
     this.customizeDataSourceLoadOptions();
@@ -1263,7 +1264,6 @@ class Scheduler extends SchedulerOptionsBaseWidget {
 
     this.createAppointmentPopupForm();
 
-    // @ts-expect-error
     if (this.isDataSourceLoaded() || this._isDataSourceLoading()) {
       this.initMarkupCore();
       this._dataSourceChangedHandler(this._dataSource?.items() ?? []);

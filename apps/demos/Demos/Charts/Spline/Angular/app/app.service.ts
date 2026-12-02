@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ArchitectureInfo {
+export interface ArchitectureInfo {
   year: number;
 
   smp: number;

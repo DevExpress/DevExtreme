@@ -26,15 +26,15 @@ import { getWindow } from '@js/core/utils/window';
 import type { DataSourceLike, DataSourceOptions } from '@js/data/data_source';
 import type { DxEvent } from '@js/events';
 import type { dxDropDownListOptions } from '@js/ui/drop_down_editor/ui.drop_down_list';
-import DataExpressionMixin from '@js/ui/editor/ui.data_expression';
 import type { Item, ItemClickEvent } from '@js/ui/list';
 import errors from '@js/ui/widget/ui.errors';
 import type { OptionChanged } from '@ts/core/widget/types';
 import { getDataSourceOptions } from '@ts/data/data_converter/grouped';
 import eventsEngine from '@ts/events/core/events_engine';
-import type DataController from '@ts/ui/collection/data_controller';
 import type { DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
 import DropDownEditor from '@ts/ui/drop_down_editor/drop_down_editor';
+import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
+import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 import { LIST_ITEM_DATA_KEY } from '@ts/ui/list/constants';
 import type { ListBaseProperties } from '@ts/ui/list/list.base';
 import List from '@ts/ui/list/list.edit.search';
@@ -62,6 +62,11 @@ interface DropDownListProperties extends Omit<dxDropDownListOptions<DropDownList
   displayCustomValue?: boolean;
   items?: Item[];
 }
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface DropDownList extends DataExpressionMixinMembers<DataSource> {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class DropDownList<
   TProperties extends DropDownListProperties = DropDownListProperties,
 > extends DropDownEditor<TProperties> {
@@ -82,10 +87,6 @@ class DropDownList<
   _$customBoundaryContainer?: dxElementWrapper;
 
   _pageIndex?: number;
-
-  _dataController!: DataController;
-
-  _dataSource!: DataSource;
 
   _isTextComposition?: boolean;
 
@@ -119,7 +120,7 @@ class DropDownList<
   }
 
   _setSelectedElement($element: dxElementWrapper): void {
-    // @ts-expect-error refactor DataExpressionMixin
+    // @ts-expect-error _list may be undefined
     const value = this._valueGetter(this._list._getItemData($element));
     this._setValue(value);
   }
@@ -131,7 +132,6 @@ class DropDownList<
   _getDefaultOptions(): TProperties {
     return {
       ...super._getDefaultOptions(),
-      // @ts-expect-error refactor DataExpressionMixin
       ...DataExpressionMixin._dataExpressionDefaultOptions(),
       displayValue: undefined,
       searchEnabled: false,
@@ -156,7 +156,7 @@ class DropDownList<
       },
       wrapItemText: false,
       useItemTextAsTitle: false,
-    } as TProperties;
+    };
   }
 
   _defaultOptionsRules(): DefaultOptionsRule<TProperties>[] {
@@ -188,7 +188,6 @@ class DropDownList<
 
   _init(): void {
     super._init();
-    // @ts-expect-error refactor DataExpressionMixin
     this._initDataExpressions();
     this._initActions();
     this._setListDataSource();
@@ -281,7 +280,6 @@ class DropDownList<
   _getSelectedIndex(): number {
     const items = this._items();
     const { selectedItem } = this.option();
-    // @ts-expect-error refactor DataExpressionMixin
     return items.findIndex((item) => this._isValueEquals(item, selectedItem));
   }
 
@@ -321,9 +319,7 @@ class DropDownList<
   _renderInputValue(
     { value, renderOnly }: { value?: unknown; renderOnly?: boolean } = {},
   ): DeferredObj<unknown> {
-    // @ts-expect-error refactor DataExpressionMixin
     const currentValue = value ?? this._getCurrentValue();
-    // @ts-expect-error refactor DataExpressionMixin
     this._rejectValueLoading();
 
     if (renderOnly) {
@@ -354,7 +350,7 @@ class DropDownList<
         plainItems = this._getPlainItems();
         const { itemByValue } = cache;
         plainItems.forEach((item) => {
-          // @ts-expect-error refactor DataExpressionMixin
+          // @ts-expect-error the value getter returns unknown
           itemByValue[this._valueGetter(item)] = item;
         }, this);
       }
@@ -366,8 +362,7 @@ class DropDownList<
       // eslint-disable-next-line prefer-destructuring
       selectedItem = grep(
         plainItems,
-        // @ts-expect-error refactor DataExpressionMixin
-        (item: Item) => this._isValueEquals(this._valueGetter(item), value) as boolean,
+        (item: Item) => this._isValueEquals(this._valueGetter(item), value),
       )[0];
     }
 
@@ -385,8 +380,7 @@ class DropDownList<
       return Deferred().resolve(selectedItem);
     }
 
-    // @ts-expect-error refactor DataExpressionMixin
-    return this._loadValue(value) as DeferredObj<unknown>;
+    return this._loadValue(value);
   }
 
   _getPlainItems(inputItems?: Item[] | GroupItem<Item>[] | false): Item[] {
@@ -420,7 +414,6 @@ class DropDownList<
   }
 
   _displayValue(item?: Item | null): string {
-    // @ts-expect-error DataExpressionMixin must be typed
     return this._displayGetter(item) as string;
   }
 
@@ -430,7 +423,6 @@ class DropDownList<
 
     elements.forEach((itemElement) => {
       const $itemElement = $(itemElement);
-      // @ts-expect-error refactor DataExpressionMixin
       const itemValue = this._valueGetter($itemElement.data(LIST_ITEM_DATA_KEY));
 
       const isItemSelected = this._isSelectedValue(itemValue, cache);
@@ -462,8 +454,7 @@ class DropDownList<
   _isSelectedValue(value: unknown, cache?: ItemCache): boolean {
     const { value: optionValue } = this.option();
 
-    // @ts-expect-error refactor DataExpressionMixin
-    return this._isValueEquals(value, optionValue) as boolean;
+    return this._isValueEquals(value, optionValue);
   }
 
   _validateSearchMode(): void {
@@ -485,7 +476,6 @@ class DropDownList<
   }
 
   _processDataSourceChanging(): void {
-    // @ts-expect-error refactor DataExpressionMixin
     this._initDataController();
     this._setListOption('_dataController', this._dataController);
     this._setListDataSource();
@@ -622,9 +612,7 @@ class DropDownList<
       onContentReady: this._listContentReadyHandler.bind(this),
       itemTemplate,
       indicateLoading: false,
-      // @ts-expect-error refactor DataExpressionMixin
       keyExpr: this._getCollectionKeyExpr(),
-      // @ts-expect-error refactor DataExpressionMixin
       displayExpr: this._displayGetterExpr(),
       groupTemplate,
       onItemClick: this._listItemClickAction.bind(this),
@@ -870,7 +858,6 @@ class DropDownList<
     this._clearSearchTimer();
 
     const dataController = this._dataController;
-    // @ts-expect-error refactor DataExpressionMixin
     dataController.searchExpr(searchExpr ?? this._displayGetterExpr());
     dataController.searchOperation(this.option('searchMode'));
     dataController.searchValue(searchValue);
@@ -1030,7 +1017,6 @@ class DropDownList<
 
   _setSubmitValue(): void {
     const { value } = this.option();
-    // @ts-expect-error DataExpressionMixin must be typed
     const submitValue = this._shouldUseDisplayValue(value) ? this._displayGetter(value) : value;
 
     this._getSubmitElement().val(submitValue);
@@ -1042,7 +1028,6 @@ class DropDownList<
   }
 
   _optionChanged(args: OptionChanged<TProperties>): void {
-    // @ts-expect-error refactor DataExpressionMixin
     this._dataExpressionOptionChanged(args);
     switch (args.name) {
       case 'hoverStateEnabled':
@@ -1065,12 +1050,10 @@ class DropDownList<
         break;
       case 'valueExpr':
         this._renderValue();
-        // @ts-expect-error refactor DataExpressionMixin
         this._setListOption('keyExpr', this._getCollectionKeyExpr());
         break;
       case 'displayExpr':
         this._renderValue();
-        // @ts-expect-error refactor DataExpressionMixin
         this._setListOption('displayExpr', this._displayGetterExpr());
         break;
       case 'searchMode':

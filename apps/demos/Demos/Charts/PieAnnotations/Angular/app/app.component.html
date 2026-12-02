@@ -13,16 +13,18 @@
     <dxi-pie-chart-annotation
       [argument]="item.country"
       [data]="item.data"
-      [location]="item.location"
+      [location]="item.location ?? 'center'"
       [offsetX]="item.offsetX"
       [offsetY]="item.offsetY"
-      [color]="item.color"
+      [color]="item.color ?? 'transparent'"
     >
       <dxo-pie-chart-image [url]="item.image"></dxo-pie-chart-image>
       <dxo-pie-chart-border [color]="item.borderColor"></dxo-pie-chart-border>
-      <dxo-pie-chart-shadow
-        [opacity]="item.shadowOpacity"
-      ></dxo-pie-chart-shadow>
+      @if (item.shadowOpacity !== undefined) {
+        <dxo-pie-chart-shadow
+          [opacity]="item.shadowOpacity"
+        ></dxo-pie-chart-shadow>
+      }
     </dxi-pie-chart-annotation>
   }
   <dxi-pie-chart-series argumentField="country" valueField="gold">

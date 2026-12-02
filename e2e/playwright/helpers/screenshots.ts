@@ -94,6 +94,8 @@ const clippedToViewport = async (
   };
 };
 
+// Soft: a mismatch does not stop the test, so one run reports every changed shot, and the test
+// still fails at its end.
 const expectScreenshot = async (
   page: Page,
   locator: Locator | null,
@@ -101,18 +103,18 @@ const expectScreenshot = async (
   withOverflow: boolean,
 ): Promise<void> => {
   if (!locator) {
-    await expect(page).toHaveScreenshot([name]);
+    await expect.soft(page).toHaveScreenshot([name]);
     return;
   }
 
   const clip = await clippedToViewport(page, locator, withOverflow);
 
   if (clip) {
-    await expect(page).toHaveScreenshot([name], { clip });
+    await expect.soft(page).toHaveScreenshot([name], { clip });
     return;
   }
 
-  await expect(locator).toHaveScreenshot([name]);
+  await expect.soft(locator).toHaveScreenshot([name]);
 };
 
 export async function testScreenshot(

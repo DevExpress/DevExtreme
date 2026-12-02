@@ -5,6 +5,7 @@ import { lastValueFrom } from 'rxjs';
 
 import { DxSparklineModule, DxSelectBoxModule } from 'devextreme-angular';
 import { DataSource, CustomStore } from 'devextreme-angular/common/data';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -36,7 +37,7 @@ export class AppComponent {
 
   readonly years = [2021, 2022, 2023];
 
-  onValueChanged(e) {
+  onValueChanged(e: DxSelectBoxTypes.ValueChangedEvent) {
     const count = e.value;
     this.source.filter(['month', '<=', count]);
     this.source.load();

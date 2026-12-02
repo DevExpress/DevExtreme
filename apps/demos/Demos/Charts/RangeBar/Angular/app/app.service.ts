@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class OilPrice {
+export interface OilPrice {
   date: Date;
 
   aVal1: number;

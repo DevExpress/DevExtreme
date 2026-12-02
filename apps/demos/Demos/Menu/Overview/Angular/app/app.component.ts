@@ -40,10 +40,10 @@ export class AppComponent {
 
   readonly currentProduct = signal<ProductItem | undefined>(undefined);
 
-  itemClick(data: DxMenuTypes.ItemClickEvent<Product>) {
+  itemClick(data: DxMenuTypes.ItemClickEvent<Product>): void {
     const item = data.itemData;
 
-    if (isProductItem(item)) {
+    if (item && isProductItem(item)) {
       this.currentProduct.set(item);
     }
   }
