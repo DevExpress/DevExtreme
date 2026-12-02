@@ -27,7 +27,8 @@ const DEMOS_ROOT = join(__dirname, '..', '..', '..', 'Demos');
 updateConfig({ verbose: false });
 
 // The framework of the job: jQuery, React, Vue or Angular.
-const currentFramework: string = FRAMEWORKS[(settings.targetFramework ?? 'jquery').toLowerCase()];
+const frameworksByKey: Record<string, string> = FRAMEWORKS;
+const currentFramework: string = frameworksByKey[(settings.targetFramework ?? 'jquery').toLowerCase()];
 
 if (!currentFramework) {
   throw new Error(`Unknown framework in CONSTEL: ${settings.targetFramework}`);

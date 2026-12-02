@@ -33,7 +33,7 @@ type SkippedTest = string | { demo: string; themes: string[] };
 
 type SkippedTests = Record<string, Record<string, SkippedTest[]>>;
 
-export const FRAMEWORKS: Record<string, string> = {
+export const FRAMEWORKS = {
   jquery: 'jQuery',
   react: 'React',
   vue: 'Vue',
