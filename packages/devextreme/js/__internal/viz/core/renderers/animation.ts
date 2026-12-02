@@ -3,8 +3,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -188,10 +186,9 @@ export class Animation {
     this.duration = options.partitionDuration
       ? options.duration * options.partitionDuration
       : options.duration;
-    this.delay = options.delay && options.duration * options.delay || 0;
+    this.delay = (options.delay && options.duration * options.delay) || 0;
     this._animateStep = options.animateStep || animationSvgStep;
-    // @ts-expect-error an unknown or missing easing name falls back to easeOutCubic
-    this._easing = easingFunctions[options.easing] || easingFunctions.easeOutCubic;
+    this._easing = easingFunctions[String(options.easing)] || easingFunctions.easeOutCubic;
     this._currentParams = {};
     this.tick = start;
   }
@@ -243,6 +240,7 @@ export let AnimationController = class AnimationController {
 
     for (an in animations) {
       if (!animations[an].tick(now)) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
         delete animations[an];
       }
       activeAnimation += 1;
@@ -265,9 +263,7 @@ export let AnimationController = class AnimationController {
   addAnimation(animation: Animation): void {
     this._animations[this._animationCount] = animation;
     this._animationCount += 1;
-    // @ts-expect-error the handle is null when _loop() had no end callback, clearTimeout(null) is a
-    // no-op
-    clearTimeout(this._endAnimationTimer);
+    clearTimeout(this._endAnimationTimer ?? undefined);
     if (!this._timerId) {
       clearTimeout(this._startDelay);
       this._startDelay = setTimeout(() => {
@@ -300,9 +296,7 @@ export let AnimationController = class AnimationController {
     // cancelAnimationFrame(null) is a no-op
     cancelAnimationFrame(this._timerId);
     clearTimeout(this._startDelay);
-    // @ts-expect-error the handle is null when _loop() had no end callback, clearTimeout(null) is a
-    // no-op
-    clearTimeout(this._endAnimationTimer);
+    clearTimeout(this._endAnimationTimer ?? undefined);
     this._timerId = null;
   }
 
@@ -317,6 +311,7 @@ export let AnimationController = class AnimationController {
       hasUnstoppableInAnimations = hasUnstoppableInAnimations || unstoppable;
       if (!unstoppable) {
         animations[an].stop(true);
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
         delete animations[an];
       }
     }

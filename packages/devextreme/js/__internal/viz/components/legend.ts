@@ -1,10 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/default-param-last */
 /* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable default-case */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -13,12 +9,11 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { Position } from '@js/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { noop } from '@ts/core/utils/common';
 /// #DEBUG
@@ -29,10 +24,14 @@ import { Deferred } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
 import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
+import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { getFuncIri, processHatchingAttrs } from '@ts/viz/core/renderers/renderer';
+import type { TitleInstance } from '@ts/viz/core/title';
 import { Title } from '@ts/viz/core/title';
 import type { BBox, Bounds, Size } from '@ts/viz/core/types';
 import { enumParser, normalizeEnum, patchFontOptions } from '@ts/viz/core/utils';
@@ -75,7 +74,7 @@ const parseItemTextPosition = _enumParser([LEFT, RIGHT, TOP, BOTTOM]);
 const parsePosition = _enumParser([OUTSIDE, INSIDE]);
 const parseItemsAlignment = _enumParser([LEFT, CENTER, RIGHT]);
 
-type MarkerCreator = (renderer: ThemeValue, size: number) => ThemeValue;
+type MarkerCreator = (renderer: RendererInstance, size: number) => SvgElementInstance;
 
 interface LegendItemStates {
   normal: ThemeValue;
@@ -94,6 +93,8 @@ export interface LegendDataItem {
   textOpacity?: number;
   argument?: ThemeValue;
   argumentIndex?: number;
+  series?: ThemeValue;
+  points?: ThemeValue[];
 }
 
 interface LegendTrackerData {
@@ -105,13 +106,13 @@ interface LegendTrackerData {
 interface LegendItemTracker extends LegendTrackerData, Bounds {}
 
 interface CreatedLegendItem {
-  label: ThemeValue;
-  marker: ThemeValue;
-  renderer: ThemeValue;
-  group: ThemeValue;
+  label: SvgElementInstance;
+  marker: SvgElementInstance;
+  renderer: RendererInstance;
+  group: SvgElementInstance;
   tracker: LegendTrackerData;
   states: LegendItemStates;
-  itemTextPosition: string;
+  itemTextPosition: Position;
   markerOffset: number;
   bBoxes: WrapperLayoutElement[];
   renderMarker: (state: ThemeValue) => void;
@@ -128,7 +129,7 @@ interface LegendItem extends CreatedLegendItem {
 interface LegendLineItem {
   width: number;
   height: number;
-  element: ThemeValue;
+  element: SvgElementInstance;
   bBox: BBox;
   pos: LayoutAlignment;
   itemIndex: number;
@@ -159,7 +160,7 @@ interface ItemsLayoutOptions {
   labelOffset: number;
   markerOffset?: boolean;
   inverseLabelPosition?: boolean;
-  itemTextPosition: string;
+  itemTextPosition: Position;
 }
 
 interface LegendBoundingRect extends AlignedLayoutRect {
@@ -174,14 +175,20 @@ interface LegendTemplate {
   }) => void;
 }
 
+interface LegendOptions {
+  [key: string]: ThemeValue;
+  visible: boolean;
+  position: string;
+}
+
 interface LegendWidget {
   _getTemplate: (template: ThemeValue) => LegendTemplate;
-  _incidentOccurred: (id: string) => void;
+  _incidentOccurred: IncidentOccurred;
 }
 
 interface LegendSettings {
-  renderer: ThemeValue;
-  group: ThemeValue;
+  renderer: RendererInstance;
+  group: SvgElementInstance;
   widget: LegendWidget;
   textField: string;
   getFormatObject: (data: LegendDataItem) => ThemeValue;
@@ -313,6 +320,8 @@ function getSizeItem(
       width = _max(markerBBox.width, labelBBox.width);
       height = markerBBox.height + defaultTopMargin + labelBBox.height;
       break;
+    default:
+      break;
   }
 
   return { width, height };
@@ -378,7 +387,7 @@ function parseOptions(
   options.hoverMode = _normalizeEnum(options.hoverMode);
   options.customizeText = _isFunction(options.customizeText)
     ? options.customizeText
-    : function (): ThemeValue {
+    : function (this: ThemeValue): ThemeValue {
       return this[textField];
     };
   options.customizeHint = _isFunction(options.customizeHint) ? options.customizeHint : noop;
@@ -386,11 +395,11 @@ function parseOptions(
   return options;
 }
 
-function createSquareMarker(renderer: ThemeValue, size: number): ThemeValue {
+function createSquareMarker(renderer: RendererInstance, size: number): SvgElementInstance {
   return renderer.rect(0, 0, size, size);
 }
 
-function createCircleMarker(renderer: ThemeValue, size: number): ThemeValue {
+function createCircleMarker(renderer: RendererInstance, size: number): SvgElementInstance {
   return renderer.circle(size / 2, size / 2, size / 2);
 }
 
@@ -406,7 +415,6 @@ function checkLinesSize(
   layoutOptions: ItemsLayoutOptions,
   countItems: number,
   margins: Bounds,
-  // @ts-expect-error returns true only when the lines do not fit, undefined otherwise
 ): boolean | undefined {
   const position = { x: 0, y: 0 };
   let maxMeasureLength = 0;
@@ -419,7 +427,7 @@ function checkLinesSize(
     margin = margins.left + margins.right;
   }
 
-  lines.forEach((line, i) => {
+  lines.forEach((line) => {
     const firstItem = line[0];
     const lineLength = line.length;
 
@@ -433,9 +441,7 @@ function checkLinesSize(
     position[layoutOptions.direction] = 0;
     position[layoutOptions.altDirection]
       += firstItem[layoutOptions.altMeasure]
-        // @ts-expect-error without altOffset the sum is NaN and falls back to altSpacing
-        // (maxAltMeasureLength is not used)
-        + firstItem.altOffset || layoutOptions.altSpacing;
+        + Number(firstItem.altOffset) || layoutOptions.altSpacing;
     maxAltMeasureLength = _max(maxAltMeasureLength, position[layoutOptions.altDirection]);
   });
 
@@ -443,6 +449,8 @@ function checkLinesSize(
     layoutOptions.countItem = decreaseItemCount(layoutOptions, countItems);
     return true;
   }
+
+  return undefined;
 }
 
 function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
@@ -485,7 +493,6 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
-// @ts-expect-error the switch covers every itemTextPosition
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
   switch (layoutOptions.itemTextPosition) {
     case BOTTOM:
@@ -508,6 +515,7 @@ function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
         horizontal: LEFT,
         vertical: CENTER,
       };
+    // no default
   }
 }
 
@@ -565,8 +573,7 @@ function transpose<T>(array: T[][]): (T | undefined)[][] {
 
   return transposeArray;
 }
-// @ts-expect-error the switch covers every position
-function getAlign(position: string): string {
+function getAlign(position: Position): string {
   switch (position) {
     case TOP:
     case BOTTOM:
@@ -575,6 +582,7 @@ function getAlign(position: string): string {
       return RIGHT;
     case RIGHT:
       return LEFT;
+    // no default
   }
 }
 
@@ -585,19 +593,22 @@ let getMarkerCreator = function (type: ThemeValue): MarkerCreator {
 function getTitleHorizontalAlignment(options: ThemeValue): string {
   if (options.horizontalAlignment === CENTER) {
     return CENTER;
-  } else if (options.itemTextPosition === RIGHT) {
-    return LEFT;
-  } else if (options.itemTextPosition === LEFT) {
-    return RIGHT;
-  } else {
-    return CENTER;
   }
+  if (options.itemTextPosition === RIGHT) {
+    return LEFT;
+  }
+  if (options.itemTextPosition === LEFT) {
+    return RIGHT;
+  }
+  return CENTER;
 }
 
 export let Legend = class Legend extends LayoutElement {
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
-  declare _legendGroup: ThemeValue;
+  declare _legendGroup: SvgElementInstance;
+
+  declare _options: LegendOptions;
 
   declare _backgroundClass?: string | null;
 
@@ -619,19 +630,19 @@ export let Legend = class Legend extends LayoutElement {
 
   declare _boundingRect: LegendBoundingRect;
 
-  declare _title: InstanceType<typeof Title>;
+  declare _title: TitleInstance;
 
-  declare _insideLegendGroup: ThemeValue;
+  declare _insideLegendGroup: SvgElementInstance;
 
-  declare _markersGroup: ThemeValue;
+  declare _markersGroup: SvgElementInstance;
 
-  declare _background: ThemeValue;
+  declare _background: SvgElementInstance;
 
   declare _markersId: Record<number, number>;
 
   declare _deferredItems: DeferredObj<unknown>[];
 
-  declare _templatesGroups: ThemeValue[];
+  declare _templatesGroups: SvgElementInstance[];
 
   declare _items: LegendItem[];
 
@@ -665,10 +676,11 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   update(
-    data: LegendDataItem[] = [],
+    data: LegendDataItem[] | undefined,
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
+    data ??= [];
     options = this._options = parseOptions(
       options,
       this._textField,
@@ -680,7 +692,7 @@ export let Legend = class Legend extends LayoutElement {
       dataItem.size = _Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
       dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
       Object.defineProperty(dataItem.marker, 'size', {
-        get() {
+        get(): number {
           return dataItem.size;
         },
         set(value) {
@@ -688,7 +700,7 @@ export let Legend = class Legend extends LayoutElement {
         },
       });
       Object.defineProperty(dataItem.marker, 'opacity', {
-        get() {
+        get(): ThemeValue {
           return dataItem.states.normal.opacity;
         },
         set(value) {
@@ -697,7 +709,7 @@ export let Legend = class Legend extends LayoutElement {
         },
       });
       Object.defineProperty(dataItem.marker, 'fill', {
-        get() {
+        get(): ThemeValue {
           return dataItem.states.normal.fill;
         },
         set(value) {
@@ -822,7 +834,7 @@ export let Legend = class Legend extends LayoutElement {
     that._markersId = {};
 
     const templateFunction = !options.markerTemplate
-      ? (dataItem: LegendDataItem, group: ThemeValue): void => {
+      ? (dataItem: LegendDataItem, group: Element): void => {
         const attrs = dataItem.marker;
         createMarker(renderer, attrs.size)
           .attr({
@@ -906,7 +918,7 @@ export let Legend = class Legend extends LayoutElement {
     }) as LegendItem[];
   }
 
-  getTemplatesGroups(): ThemeValue[] {
+  getTemplatesGroups(): SvgElementInstance[] {
     return this._templatesGroups || [];
   }
 
@@ -946,8 +958,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _moveInInitialValues(): void {
-    // @ts-expect-error a [0, 0] rect never reaches the fitRect branch of Title.move()
-    this._title.hasText() && this._title.move([0, 0]);
+    this._title.hasText() && this._title.shift(0, 0);
     this._legendGroup && this._legendGroup.move(0, 0);
     this._background && this._background.attr({
       x: 0, y: 0, width: 0, height: 0,
@@ -969,7 +980,7 @@ export let Legend = class Legend extends LayoutElement {
     return this;
   }
 
-  _createLabel(data: LegendDataItem, group: ThemeValue): ThemeValue {
+  _createLabel(data: LegendDataItem, group: SvgElementInstance): SvgElementInstance {
     const labelFormatObject = this._getCustomizeObject(data);
     const options = this._options;
     const align = getAlign(options.itemTextPosition);
@@ -984,7 +995,7 @@ export let Legend = class Legend extends LayoutElement {
       .append(group);
   }
 
-  _createHint(data: LegendDataItem, group: ThemeValue): void {
+  _createHint(data: LegendDataItem, group: SvgElementInstance): void {
     const labelFormatObject = this._getCustomizeObject(data);
     const text = this._options.customizeHint.call(labelFormatObject, labelFormatObject);
     if (_isDefined(text) && text !== '') {
@@ -1008,7 +1019,7 @@ export let Legend = class Legend extends LayoutElement {
     let iteration = 0;
     const layoutOptions = this._getItemsLayoutOptions();
     const countItems = this._items.length;
-    let lines;
+    let lines: LegendLine[];
 
     do {
       lines = [];
@@ -1244,7 +1255,7 @@ export let Legend = class Legend extends LayoutElement {
   _calculateTotalBox(): LegendBoundingRect {
     const markerBox = this._markersGroup.getBBox();
     const titleBox = this._title.getCorrectedLayoutOptions();
-    const box = this._insideLegendGroup.getBBox();
+    const box: LegendBoundingRect = this._insideLegendGroup.getBBox();
 
     const verticalPadding = this._background ? 2 * this._options.paddingTopBottom : 0;
 
@@ -1254,15 +1265,14 @@ export let Legend = class Legend extends LayoutElement {
     return box;
   }
 
-  getActionCallback(point: { index: number }): (act: string) => void {
+  getActionCallback(point: { index?: number }): (act: string) => void {
     const that = this;
     if (that._options.visible) {
       return function (act) {
         that[act](point.index);
       };
-    } else {
-      return noop;
     }
+    return noop;
   }
 
   getLayoutOptions(): LegendBoundingRect | null {
@@ -1384,9 +1394,9 @@ export let Legend = class Legend extends LayoutElement {
     x -= legendGroup.attr('translateX');
     y -= legendGroup.attr('translateY');
 
-    for (let i = 0; i < items.length; i += 1) {
-      if (inRect(items[i].tracker, x, y)) {
-        return items[i].tracker;
+    for (const item of items) {
+      if (inRect(item.tracker, x, y)) {
+        return item.tracker;
       }
     }
     return null;
@@ -1442,9 +1452,16 @@ export let Legend = class Legend extends LayoutElement {
   // BaseWidget_layout_implementation
 };
 
+type LegendHost = BaseWidgetInstance & {
+  _items: ThemeValue[];
+  _applyLegendItemStyle: (id: number, state: string) => void;
+  _createLegendItems: () => void;
+  _getLegendData: () => LegendDataItem[];
+};
+
 export const plugin = {
   name: 'legend',
-  init(): void {
+  init(this: LegendHost): void {
     const that = this;
     const group = this._renderer.g()
       .attr({
@@ -1471,18 +1488,18 @@ export const plugin = {
     that._layout.add(that._legend);
   },
   extenders: {
-    _applyTilesAppearance(): void {
+    _applyTilesAppearance(this: LegendHost): void {
       const that = this;
       this._items.forEach((item) => {
         that._applyLegendItemStyle(item.id, item.getState());
       });
     },
-    _buildNodes(): void {
+    _buildNodes(this: LegendHost): void {
       this._createLegendItems();
     },
   },
   members: {
-    _applyLegendItemStyle(id: number, state: string): void {
+    _applyLegendItemStyle(this: LegendHost, id: number, state: string): void {
       const legend = this._legend;
       switch (state) {
         case 'hover':
@@ -1497,18 +1514,17 @@ export const plugin = {
       }
     },
 
-    _createLegendItems(): void {
+    _createLegendItems(this: LegendHost): void {
       if (this._legend.update(this._getLegendData(), this._getOption('legend'), this._themeManager.theme('legend').title)) {
         this._requestChange(['LAYOUT']);
       }
     },
   },
-  dispose(): void {
+  dispose(this: LegendHost): void {
     this._legend.dispose();
   },
   customize(constructor: ThemeValue): void {
-    // @ts-expect-error returns the legend item under the point, undefined elsewhere
-    constructor.prototype._proxyData.push(function (x, y) {
+    constructor.prototype._proxyData.push(function (this: LegendHost, x: number, y: number) {
       if (this._legend.coordsIn(x, y)) {
         const item = this._legend.getItemByCoord(x, y);
         if (item) {
@@ -1518,11 +1534,13 @@ export const plugin = {
           };
         }
       }
+
+      return undefined;
     });
 
     constructor.addChange({
       code: 'LEGEND',
-      handler(): void {
+      handler(this: LegendHost): void {
         this._createLegendItems();
       },
       isThemeDependent: true,
@@ -1533,12 +1551,12 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports._setLegend = function (value): void {
+exports._setLegend = function (value: typeof Legend): void {
   Legend = value;
 };
 
 const __getMarkerCreator = getMarkerCreator;
-exports._DEBUG_stubMarkerCreator = function (callback): void {
+exports._DEBUG_stubMarkerCreator = function (callback: MarkerCreator): void {
   getMarkerCreator = function (): MarkerCreator {
     return callback;
   };

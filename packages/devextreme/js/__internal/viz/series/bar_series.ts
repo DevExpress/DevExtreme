@@ -1,24 +1,34 @@
-/* eslint-disable prefer-rest-params */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
+import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import type { Coords } from '@ts/viz/core/types';
+import type { MarginOptions } from '@ts/viz/core/utils';
 import { convertPolarToXY, extractColor } from '@ts/viz/core/utils';
 
 import { chart as areaChart } from './area_series';
+import type {
+  AnimatePointsFunction,
+  ChartSeries,
+  DrawPointOptions,
+  PolarPairParams,
+  PolarSeries,
+  SeriesInstance,
+  SeriesOptions,
+} from './base_series';
+import type { PointInstance as SeriesPoint, PointStyle, PointStyles } from './points/base_point';
 import * as scatterSeries from './scatter_series';
-// @ts-expect-error
+
 const areaSeries = areaChart.area;
 const chartSeries = scatterSeries.chart;
 const polarSeries = scatterSeries.polar;
@@ -26,11 +36,8 @@ const polarSeries = scatterSeries.polar;
 const _extend = extend;
 const _each = each;
 
-const chart = {};
-const polar = {};
-
 const baseBarSeriesMethods = {
-  _createLegendState(styleOptions, defaultColor) {
+  _createLegendState(styleOptions: ThemeValue, defaultColor: string): SvgAttributes {
     return {
       fill: extractColor(styleOptions.color) || defaultColor,
       hatching: styleOptions.hatching,
@@ -40,28 +47,35 @@ const baseBarSeriesMethods = {
 
   _getColorId: areaSeries._getColorId,
 
-  _parsePointStyle(style, defaultColor, defaultBorderColor) {
+  _parsePointStyle(
+    this: SeriesInstance,
+    style: ThemeValue,
+    defaultColor: string,
+    defaultBorderColor: string,
+  ): PointStyle {
     const color = extractColor(style.color) || defaultColor;
-    // @ts-expect-error
     const base = chartSeries._parsePointStyle.call(this, style, color, defaultBorderColor);
     base.fill = color;
     base.hatching = style.hatching;
     base.filter = style.highlight;
-    base.dashStyle = style.border && style.border.dashStyle || 'solid';
+    base.dashStyle = (style.border && style.border.dashStyle) || 'solid';
     delete base.r;
 
     return base;
   },
 
-  _applyMarkerClipRect(settings): void {
+  _applyMarkerClipRect(settings: SvgAttributes): void {
     settings['clip-path'] = null;
   },
 
-  _setGroupsSettings(animationEnabled, firstDrawing): void {
+  _setGroupsSettings(
+    this: SeriesInstance,
+    animationEnabled: boolean,
+    firstDrawing: boolean,
+  ): void {
     const that = this;
     let settings = {};
-    // @ts-expect-error
-    chartSeries._setGroupsSettings.apply(that, arguments);
+    chartSeries._setGroupsSettings.call(that, animationEnabled);
     if (animationEnabled && firstDrawing) {
       settings = this._getAffineCoordOptions();
     } else if (!animationEnabled) {
@@ -72,18 +86,17 @@ const baseBarSeriesMethods = {
     that._markersGroup.attr(settings);
   },
 
-  _drawPoint(options): void {
+  _drawPoint(this: SeriesInstance, options: DrawPointOptions): void {
     options.hasAnimation = options.hasAnimation && !options.firstDrawing;
     options.firstDrawing = false;
-    // @ts-expect-error
     chartSeries._drawPoint.call(this, options);
   },
 
-  _getMainColor() {
+  _getMainColor(this: SeriesInstance): ThemeValue {
     return this._options.mainSeriesColor;
   },
 
-  _createPointStyles(pointOptions) {
+  _createPointStyles(this: SeriesInstance, pointOptions: SeriesOptions): PointStyles {
     const that = this;
     const mainColor = extractColor(pointOptions.color, true) || that._getMainColor();
     const colorId = pointOptions.color?.fillId;
@@ -102,23 +115,23 @@ const baseBarSeriesMethods = {
     };
   },
 
-  _updatePointsVisibility(): void {
+  _updatePointsVisibility(this: SeriesInstance): void {
     const visibility = this._options.visible;
     each(this._points, (_, point) => {
       point._options.visible = visibility;
     });
   },
 
-  _getOptionsForPoint() {
+  _getOptionsForPoint(this: SeriesInstance): SeriesPointOptions {
     return this._options;
   },
 
-  _animate(firstDrawing): void {
+  _animate(this: SeriesInstance, firstDrawing?: boolean): void {
     const that = this;
     const complete = function (): void {
       that._animateComplete();
     };
-    const animateFunc = function (drawnPoints, complete): void {
+    const animateFunc = function (drawnPoints: SeriesPoint[], complete: () => void): void {
       const lastPointIndex = drawnPoints.length - 1;
       _each(drawnPoints || [], (i, point) => {
         point.animate(i === lastPointIndex ? complete : undefined, point.getMarkerCoords());
@@ -129,7 +142,7 @@ const baseBarSeriesMethods = {
 
   getValueRangeInitialValue: areaSeries.getValueRangeInitialValue,
 
-  _patchMarginOptions(options) {
+  _patchMarginOptions(this: SeriesInstance, options: MarginOptions): MarginOptions {
     options.checkInterval = !this.useAggregation()
       || this.getArgumentAxis()?.aggregatedPointBetweenTicks();
     return options;
@@ -143,12 +156,11 @@ const baseBarSeriesMethods = {
     return false;
   },
 };
-// @ts-expect-error
-chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
-  _getAffineCoordOptions() {
+const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
+  _getAffineCoordOptions(this: ChartSeries): SvgAttributes {
     const { rotated } = this._options;
     const direction = rotated ? 'X' : 'Y';
-    const settings = {
+    const settings: SvgAttributes = {
       scaleX: rotated ? 0.001 : 1,
       scaleY: rotated ? 1 : 0.001,
     };
@@ -158,7 +170,12 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
     return settings;
   },
 
-  _animatePoints(firstDrawing, complete, animateFunc) {
+  _animatePoints(
+    this: ChartSeries,
+    firstDrawing: boolean | undefined,
+    complete: () => void,
+    animateFunc: AnimatePointsFunction,
+  ): void {
     const that = this;
     that._markersGroup.animate({
       scaleX: 1, scaleY: 1, translateY: 0, translateX: 0,
@@ -168,8 +185,7 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
     }
   },
 
-  checkSeriesViewportCoord(axis, coord) {
-    // @ts-expect-error
+  checkSeriesViewportCoord(this: ChartSeries, axis: AxisInstance, coord: number): boolean {
     if (!chartSeries.checkSeriesViewportCoord.call(this)) {
       return false;
     }
@@ -190,16 +206,19 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
       : coord >= max && coord <= min;
   },
 
-  getSeriesPairCoord(coord, isArgument) {
-    let oppositeCoord = null;
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | null | undefined {
+    let oppositeCoord: number | null | undefined = null;
     const { rotated } = this._options;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
     const oppositeCoordName = isOpposite ? 'vx' : 'vy';
     const points = this.getPoints();
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       let tmpCoord;
 
       if (isArgument) {
@@ -217,29 +236,39 @@ chart.bar = _extend({}, chartSeries, baseBarSeriesMethods, {
     return oppositeCoord;
   },
 });
-// @ts-expect-error
-polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
-  _animatePoints(firstDrawing, complete, animateFunc) {
+const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
+  _animatePoints(
+    this: PolarSeries,
+    firstDrawing: boolean | undefined,
+    complete: () => void,
+    animateFunc: AnimatePointsFunction,
+  ): void {
     animateFunc(this._drawnPoints, complete);
   },
-  // @ts-expect-error
   _setGroupsSettings: chartSeries._setGroupsSettings,
 
-  _drawPoint(point, groups, animationEnabled) {
-    // @ts-expect-error
-    chartSeries._drawPoint.call(this, point, groups, animationEnabled);
+  _drawPoint(this: PolarSeries, point: DrawPointOptions): void {
+    chartSeries._drawPoint.call(this, point);
   },
 
-  _parsePointStyle(style) {
-    // @ts-expect-error
-    const base = baseBarSeriesMethods._parsePointStyle.apply(this, arguments);
+  _parsePointStyle(
+    this: PolarSeries,
+    style: ThemeValue,
+    defaultColor: string,
+    defaultBorderColor: string,
+  ): PointStyle {
+    const base = baseBarSeriesMethods._parsePointStyle.call(
+      this,
+      style,
+      defaultColor,
+      defaultBorderColor,
+    );
     base.opacity = style.opacity;
     return base;
   },
-  // @ts-expect-error
   _createGroups: chartSeries._createGroups,
 
-  _setMarkerGroupSettings() {
+  _setMarkerGroupSettings(this: PolarSeries): void {
     const that = this;
     const markersSettings = that._createPointStyles(that._getMarkerGroupOptions()).normal;
 
@@ -250,15 +279,18 @@ polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
     that._markersGroup.attr(groupSettings);
   },
 
-  getSeriesPairCoord(params, isArgument) {
+  getSeriesPairCoord(
+    this: PolarSeries,
+    params: PolarPairParams,
+    isArgument: boolean,
+  ): Coords | null {
     let coords: Coords | null = null;
     const paramName = isArgument ? 'argument' : 'radius';
     const points = this.getVisiblePoints();
     const argAxis = this.getArgumentAxis();
     const startAngle = argAxis.getAngles()[0];
 
-    for (let i = 0; i < points.length; i += 1) {
-      const p = points[i];
+    for (const p of points) {
       const tmpPoint = _isDefined(p[paramName])
         && _isDefined(params[paramName])
         && p[paramName].valueOf() === params[paramName].valueOf()
@@ -266,7 +298,7 @@ polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
           argAxis.getCenter(),
           startAngle,
           -argAxis.getTranslatedAngle(p.angle),
-          p.radius,
+          Number(p.radius),
         )
         : undefined;
 
@@ -281,6 +313,9 @@ polar.bar = _extend({}, polarSeries, baseBarSeriesMethods, {
 
   _createLegendState: areaSeries._createLegendState,
 });
+
+const chart = { bar: barSeries };
+const polar = { bar: polarBarSeries };
 
 export {
   chart,

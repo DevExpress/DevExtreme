@@ -1,4 +1,11 @@
-import { AggregateInput, CollectedRun, MAX_TESTS, aggregate, parseCandidatesFile } from './report';
+import {
+  AggregateInput,
+  CollectedRun,
+  MAX_TESTS,
+  aggregate,
+  parseCandidatesFile,
+  parseQuarantinedRuns,
+} from './report';
 import { FlakyCandidate, RunInfo } from './types';
 
 function run(id: number, overrides: Partial<RunInfo> = {}): RunInfo {
@@ -29,7 +36,7 @@ function candidate(test: string, overrides: Partial<FlakyCandidate> = {}): Flaky
 function input(collected: CollectedRun[], overrides: Partial<AggregateInput> = {}): AggregateInput {
   return {
     repo: 'o/r',
-    workflow: 'testcafe_tests.yml',
+    workflow: 'playwright_tests.yml',
     artifact: 'flaky-candidates',
     windowHours: 48,
     branch: 'main',
@@ -85,6 +92,35 @@ describe('parseCandidatesFile', () => {
 
   it('throws on malformed JSON', () => {
     expect(() => parseCandidatesFile('not json')).toThrow();
+  });
+});
+
+describe('parseQuarantinedRuns', () => {
+  it('reads the quarantined tests that ran', () => {
+    const content = JSON.stringify({
+      schemaVersion: 1,
+      candidates: [],
+      quarantined: [{ test: 'a', baseBranch: 'main' }, { test: 'b' }],
+    });
+
+    expect(parseQuarantinedRuns(content)).toEqual([
+      { test: 'a', baseBranch: 'main' },
+      { test: 'b' },
+    ]);
+  });
+
+  it('reads a file without the list as no quarantined tests', () => {
+    expect(parseQuarantinedRuns(JSON.stringify({ schemaVersion: 1, candidates: [] }))).toEqual([]);
+  });
+
+  it('drops entries without a test name or with a malformed branch', () => {
+    const content = JSON.stringify({
+      schemaVersion: 1,
+      candidates: [],
+      quarantined: [{ test: 'kept' }, { test: '' }, {}, { test: 'bad branch', baseBranch: 1 }],
+    });
+
+    expect(parseQuarantinedRuns(content)).toEqual([{ test: 'kept' }]);
   });
 });
 
@@ -271,5 +307,76 @@ describe('aggregate', () => {
     );
 
     expect(report).toMatchObject({ runsScanned: 40, runsWithCandidates: 1, runsUnreadable: 2 });
+  });
+});
+
+describe('aggregate quarantined tests', () => {
+  it('counts the runs a quarantined test ran, flaked and failed all attempts in', () => {
+    const report = aggregate(
+      input([
+        { run: run(1), candidates: [], quarantined: ['q'] },
+        { run: run(2), candidates: [candidate('q')], quarantined: ['q'] },
+        { run: run(3), candidates: [candidate('q', { verdict: 'failed' })], quarantined: ['q'] },
+        { run: run(4), candidates: [] },
+      ]),
+    );
+
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 3, failedRuns: 1, flakyRuns: 1 }]);
+  });
+
+  it('counts a run once when several of its jobs ran the test', () => {
+    const report = aggregate(input([{ run: run(1), candidates: [], quarantined: ['q', 'q'] }]));
+
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 1, failedRuns: 0, flakyRuns: 0 }]);
+  });
+
+  it('counts a run as failed when one job failed the test and another one flaked it', () => {
+    const report = aggregate(
+      input([
+        {
+          run: run(1),
+          candidates: [candidate('q'), candidate('q', { verdict: 'failed' })],
+          quarantined: ['q', 'q'],
+        },
+      ]),
+    );
+
+    expect(report.quarantined).toEqual([{ test: 'q', runs: 1, failedRuns: 1, flakyRuns: 0 }]);
+  });
+
+  it('lists the tests that fail all attempts first', () => {
+    const report = aggregate(
+      input([
+        {
+          run: run(1),
+          candidates: [candidate('flaky'), candidate('broken', { verdict: 'failed' })],
+          quarantined: ['flaky', 'broken'],
+        },
+        { run: run(2), candidates: [candidate('flaky')], quarantined: ['flaky', 'broken'] },
+      ]),
+    );
+
+    expect(report.quarantined.map((test) => test.test)).toEqual(['broken', 'flaky']);
+  });
+
+  it('lists the tests that still flake before the calm ones', () => {
+    const report = aggregate(
+      input([
+        {
+          run: run(1),
+          candidates: [candidate('still flaky')],
+          quarantined: ['calm', 'still flaky'],
+        },
+        { run: run(2), candidates: [], quarantined: ['calm', 'still flaky'] },
+      ]),
+    );
+
+    expect(report.quarantined.map((test) => test.test)).toEqual(['still flaky', 'calm']);
+  });
+
+  it('is empty for a run without quarantined tests', () => {
+    expect(aggregate(input([{ run: run(1), candidates: [candidate('t')] }])).quarantined).toEqual(
+      [],
+    );
   });
 });

@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-else-return */
 
 import type { Properties as SankeyProperties } from '@js/viz/sankey';
 import type { BBox } from '@ts/viz/core/types';
@@ -103,10 +101,9 @@ export const layout: SankeyLayout = {
     if (nodeInfo.outgoing.length > 0) {
       // in common case number of cascade is the longest path to the node
       return nodeInfo.lp;
-    } else {
-      // but if the node is last (ie has no outgoing edges) lets move it to the LAST cascade
-      return graphModule.routines.maxOfArray(cascadesConfig.map((c) => c.lp));
     }
+    // but if the node is last (ie has no outgoing edges) lets move it to the LAST cascade
+    return graphModule.routines.maxOfArray(cascadesConfig.map((c) => c.lp));
   },
 
   _getInWeightForNode(nodeTitle: string, links: SankeyDataItem[]): number {
@@ -265,9 +262,9 @@ export const layout: SankeyLayout = {
   },
 
   _findRectByName(rects: NodeRect[][], name: string): NodeRect | null {
-    for (let c = 0; c < rects.length; c += 1) {
-      for (let r = 0; r < rects[c].length; r += 1) {
-        if (name === rects[c][r]._name) return rects[c][r];
+    for (const column of rects) {
+      for (const rect of column) {
+        if (name === rect._name) return rect;
       }
     }
     return null;
@@ -275,9 +272,9 @@ export const layout: SankeyLayout = {
 
   _findIndexByName(rects: NodeRect[][], nodeTitle: string): number | null {
     let index = 0;
-    for (let c = 0; c < rects.length; c += 1) {
-      for (let r = 0; r < rects[c].length; r += 1) {
-        if (nodeTitle === rects[c][r]._name) return index;
+    for (const column of rects) {
+      for (const rect of column) {
+        if (nodeTitle === rect._name) return index;
         index += 1;
       }
     }
@@ -390,9 +387,9 @@ export const layout: SankeyLayout = {
   },
 
   _fitAllNodesHeight(this: SankeyLayout, nodeRects: NodeRect[][], paths: LinkPath[]): void {
-    for (let c = 0; c < nodeRects.length; c += 1) {
-      for (let r = 0; r < nodeRects[c].length; r += 1) {
-        this._fitNodeHeight(nodeRects[c][r]._name, nodeRects, paths);
+    for (const column of nodeRects) {
+      for (const nodeRect of column) {
+        this._fitNodeHeight(nodeRect._name, nodeRects, paths);
       }
     }
   },

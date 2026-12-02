@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-for-of */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -35,8 +34,8 @@ const routines = {
     if (callback) {
       callback_function = callback;
     }
-    for (let i = 0; i < arr.length; i += 1) {
-      if (callback_function(arr[i]) > m) m = callback_function(arr[i]);
+    for (const value of arr) {
+      if (callback_function(value) > m) m = callback_function(value);
     }
     return m;
   },
@@ -114,10 +113,10 @@ const struct: GraphStruct = {
   ): void {
     vertices[vertex].color = GRAY;
     const averts = getAdjacentVertices(links, vertex);
-    for (let a = 0; a < averts.length; a += 1) {
-      if (vertices[averts[a]].color === WHITE) {
-        this._depthFirstSearch(links, vertices, averts[a]);
-      } else if (vertices[averts[a]].color === GRAY) {
+    for (const adjacentVertex of averts) {
+      if (vertices[adjacentVertex].color === WHITE) {
+        this._depthFirstSearch(links, vertices, adjacentVertex);
+      } else if (vertices[adjacentVertex].color === GRAY) {
         this._hasCycle = true;
       }
     }

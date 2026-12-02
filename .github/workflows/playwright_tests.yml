@@ -47,7 +47,7 @@ jobs:
     needs: check-should-run
     if: needs.check-should-run.outputs.should-run == 'true'
 
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 14
 
     steps:
@@ -209,7 +209,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.determine-playwright-matrix.outputs.matrix) }}
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 15
 
     steps:
@@ -269,6 +269,10 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
+        # reporters/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        FLAKY_REPORT_JOB: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
+        FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
+        FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
       run: |
         THEME="--theme ${{ matrix.theme || 'fluent.blue.light' }}"
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
@@ -294,6 +298,15 @@ jobs:
         path: ${{ github.workspace }}/e2e/playwright/artifacts/test-results
         if-no-files-found: ignore
 
+    - name: Upload flaky test report
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-flaky-report-${{ env.JOB_NAME }}
+        path: ${{ github.workspace }}/e2e/playwright/artifacts/flaky-report.json
+        retention-days: 1
+        if-no-files-found: ignore
+
     - name: Collect new etalons
       if: ${{ always() }}
       run: |
@@ -309,7 +322,7 @@ jobs:
         path: ${{ runner.temp }}/new-etalons
         if-no-files-found: ignore
 
-    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
+    # Playwright already fails a test that writes a missing etalon (without a retry); this names the new files.
     - name: Fail on new etalons
       if: ${{ always() }}
       run: |
@@ -343,6 +356,7 @@ jobs:
             blobs: /^playwright-blob-/,
             traces: /^playwright-traces-/,
             etalons: /^playwright-etalons-/,
+            flaky: /^playwright-flaky-report-/,
           };
 
           for (const [outputName, pattern] of Object.entries(artifactGroups)) {
@@ -414,3 +428,43 @@ jobs:
         name: playwright-etalons
         pattern: playwright-etalons-*
         delete-merged: true
+
+    - name: Download flaky test reports
+      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      uses: actions/download-artifact@v7
+      with:
+        pattern: playwright-flaky-report-*
+        path: ${{ github.workspace }}/flaky-reports
+
+    # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
+    - name: Build flaky candidates report
+      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      run: |
+        mkdir -p artifacts
+        report=artifacts/flaky-candidates.json
+        find flaky-reports -type f -name flaky-report.json -print0 \
+          | xargs -0 jq -s '{ schemaVersion: 1, candidates: (map(.candidates) | add), quarantined: (map(.quarantined) | add) }' \
+          > "$report"
+
+        {
+          echo "## Flaky tests"
+          echo ""
+          if [ "$(jq '.candidates | length' "$report")" -eq 0 ]; then
+            echo "_none_"
+          else
+            echo "| Result | Test | Job |"
+            echo "|---|---|---|"
+            jq -r '.candidates[] | "| \(if .verdict == "passed" then "passed on a retry" else "failed every attempt" end) | \(.test | gsub("\\|"; "\\|")) | \(.sourceJob) |"' "$report"
+          fi
+          echo ""
+          echo "Quarantined (\`@unstable\`) tests that ran: $(jq '.quarantined | map(.test) | unique | length' "$report")"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload flaky candidates report
+      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: flaky-candidates
+        path: ${{ github.workspace }}/artifacts/flaky-candidates.json
+        retention-days: 7
+        if-no-files-found: ignore

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/schema#",
-  "title": "IComparerOptions",
+  "title": "Demo test settings",
   "type": "object",
   "required": [],
   "properties": {
@@ -14,9 +14,6 @@
       "ignore": {
           "type": "boolean"
         },
-      "comparison-options": {
-          "$ref": "../node_modules/devextreme-screenshot-comparer/src/options.json"
-      },
       "jquery": {
           "$ref": "#/$defs/frameworkOptions"
       },
@@ -37,9 +34,6 @@
       "properties": {
         "ignore": {
           "type": "boolean"
-        },
-        "comparison-options": {
-          "$ref": "../node_modules/devextreme-screenshot-comparer/src/options-schema.json"
         }
       }
     }

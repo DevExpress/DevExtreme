@@ -368,7 +368,6 @@ class SelectBox<
 
   _setNextItem(step: number): void {
     const item = this._calcNextItem(step);
-    // @ts-expect-error DataExpressionMixin
     const value = this._valueGetter(item);
 
     this._setValue(value);
@@ -459,10 +458,10 @@ class SelectBox<
   }
 
   _updateField(item: unknown): void {
-    // @ts-expect-error DataExpressionMixin must be typed
     const text = this._displayGetter(item);
 
     this.option('text', text);
+    // @ts-expect-error the display getter returns unknown
     this._renderDisplayText(text);
   }
 
@@ -473,7 +472,6 @@ class SelectBox<
 
   _selectionChangeHandler(e: SelectionChangedEvent<Item>): void {
     (e.addedItems ?? []).forEach((addedItem) => {
-      // @ts-expect-error DataExpressionMixin must be typed
       this._setValue(this._valueGetter(addedItem));
     });
   }
@@ -567,8 +565,8 @@ class SelectBox<
     if (initialSelectedItem === null) {
       return false;
     }
-    // @ts-expect-error DataExpressionMixin must be typed
     const value = this._displayGetter(initialSelectedItem);
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string
     const displayValue = value ? String(value) : '';
     const inputText = this._searchValue();
     return displayValue === inputText;
@@ -703,7 +701,6 @@ class SelectBox<
 
   _clearTextValue(): void {
     const { selectedItem } = this.option();
-    // @ts-expect-error DataExpressionMixin must be typed
     const selectedItemText = this._displayGetter(selectedItem);
     const shouldRestoreValue = selectedItem && selectedItemText !== '';
 
@@ -752,8 +749,7 @@ class SelectBox<
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _isSelectedValue(value: unknown, cache?: ItemCache): boolean {
     const { value: currentValue } = this.option();
-    // @ts-expect-error DataExpressionMixin must be typed
-    return this._isValueEquals(value, currentValue) as boolean;
+    return this._isValueEquals(value, currentValue);
   }
 
   _shouldCloseOnItemClick(): boolean {
@@ -766,18 +762,15 @@ class SelectBox<
     if (!e) return;
 
     const { searchEnabled } = this.option();
-    // @ts-expect-error DataExpressionMixin must be typed
     const previousValue = this._getCurrentValue();
     this._focusListElement($(e.itemElement));
 
     this._saveValueChangeEvent(e.event);
-    // @ts-expect-error DataExpressionMixin must be typed
     this._completeSelection(this._valueGetter(e.itemData));
 
     if (this._shouldCloseOnItemClick()) {
       this.option('opened', false);
     }
-    // @ts-expect-error DataExpressionMixin must be typed
     if (searchEnabled && previousValue === this._valueGetter(e.itemData)) {
       this._updateField(e.itemData);
     }
@@ -809,7 +802,6 @@ class SelectBox<
         }
 
         const { selectedItem, acceptCustomValue } = this.option();
-        // @ts-expect-error DataExpressionMixin must be typed
         if (acceptCustomValue && value === this._valueGetter(selectedItem)) {
           deferred.resolve(selectedItem);
         } else {
@@ -829,7 +821,6 @@ class SelectBox<
   _isCustomItemSelected(): boolean {
     const { selectedItem } = this.option();
     const searchValue = this._searchValue();
-    // @ts-expect-error DataExpressionMixin must be typed
     const selectedItemText = this._displayGetter(selectedItem);
 
     return searchValue !== selectedItemText?.toString();
@@ -895,9 +886,8 @@ class SelectBox<
     const normalizedItem = item ?? null;
     this.option('selectedItem', normalizedItem);
     this._cancelSearchIfNeed();
-    // @ts-expect-error DataExpressionMixin must be typed
     this._setValue(this._valueGetter(normalizedItem));
-    // @ts-expect-error DataExpressionMixin must be typed
+    // @ts-expect-error the display getter returns unknown
     this._renderDisplayText(this._displayGetter(normalizedItem));
     this._isValueChanging = false;
   }
@@ -981,7 +971,7 @@ class SelectBox<
     }
 
     const inputElement = $input.get<HTMLInputElement>(0);
-    // @ts-expect-error DataExpressionMixin must be typed
+    // @ts-expect-error the display getter returns unknown
     const displayValue = this._displayGetter(item).toString();
     inputElement.value = displayValue;
     this._caret({ start: valueLength, end: displayValue.length });

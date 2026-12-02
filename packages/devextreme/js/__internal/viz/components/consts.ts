@@ -1,14 +1,20 @@
-/* eslint-disable spellcheck/spell-checker */
-
 export default {
   events: {
+    // eslint-disable-next-line spellcheck/spell-checker
     mouseover: 'mouseover',
+    // eslint-disable-next-line spellcheck/spell-checker
     mouseout: 'mouseout',
+    // eslint-disable-next-line spellcheck/spell-checker
     mousemove: 'mousemove',
+    // eslint-disable-next-line spellcheck/spell-checker
     touchstart: 'touchstart',
+    // eslint-disable-next-line spellcheck/spell-checker
     touchmove: 'touchmove',
+    // eslint-disable-next-line spellcheck/spell-checker
     touchend: 'touchend',
+    // eslint-disable-next-line spellcheck/spell-checker
     mousedown: 'mousedown',
+    // eslint-disable-next-line spellcheck/spell-checker
     mouseup: 'mouseup',
 
     click: 'click',
@@ -33,4 +39,4 @@ export default {
   radialLabelIndent: 30,
   pieLabelSpacing: 10,
   pieSeriesSpacing: 4,
-};
+} as const;

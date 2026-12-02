@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-param-reassign */
 
@@ -71,19 +70,19 @@ export default {
     const translateCategories = translate / interval;
     const visibleCount = (that.visibleCategories || []).length;
     let startCategoryIndex = parseInt(
-      // @ts-expect-error parseInt truncates a number here
-      (canvasOptions.startPointIndex || 0) + translateCategories + 0.5,
+      String((canvasOptions.startPointIndex || 0) + translateCategories + 0.5),
+      10,
     );
     const categoriesLength = parseInt(
-      // @ts-expect-error parseInt truncates a number here
-      adjust(canvasOptions.canvasLength / interval) + (stick ? 1 : 0),
+      String(adjust(canvasOptions.canvasLength / interval) + (stick ? 1 : 0)),
+      10,
     ) || 1;
     let endCategoryIndex;
 
     if (invert) {
       startCategoryIndex = parseInt(
-        // @ts-expect-error parseInt truncates a number here
-        (canvasOptions.startPointIndex || 0) + visibleCount - translateCategories + 0.5,
+        String((canvasOptions.startPointIndex || 0) + visibleCount - translateCategories + 0.5),
+        10,
       ) - categoriesLength;
     }
 
@@ -101,9 +100,8 @@ export default {
       }
     }
     const newVisibleCategories = categories.slice(
-      // @ts-expect-error parseInt truncates a number here
-      parseInt(startCategoryIndex),
-      parseInt(endCategoryIndex),
+      parseInt(String(startCategoryIndex), 10),
+      parseInt(String(endCategoryIndex), 10),
     );
 
     const newInterval = that._getDiscreteInterval(newVisibleCategories.length, canvasOptions);
@@ -127,8 +125,7 @@ export default {
     const that = this;
     const canvasOptions = that._canvasOptions;
     let categoriesLength = (that.visibleCategories || that._categories).length;
-    // @ts-expect-error parseInt truncates a number here
-    categoriesLength += (parseInt(categoriesLength * 0.1) || 1) * (zoom ? -2 : 2);
+    categoriesLength += (parseInt(String(categoriesLength * 0.1), 10) || 1) * (zoom ? -2 : 2);
 
     return canvasOptions.canvasLength / ((Math.max(categoriesLength, 1) * canvasOptions.interval));
   },

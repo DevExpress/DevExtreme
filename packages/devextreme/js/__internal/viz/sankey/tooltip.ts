@@ -1,8 +1,6 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable consistent-return */
-/* eslint-disable no-else-return */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -18,12 +16,16 @@ const defaultCustomizeLinkTooltip = (formatter) => function (info): { html: stri
 const defaultCustomizeNodeTooltip = (formatter) => function (info): { html: string } {
   return { html: `<strong>${info.label}</strong><br/>Incoming weight: ${formatter(info.weightIn)}<br/>Outgoing weight: ${formatter(info.weightOut)}` };
 };
-const generateCustomCallback = function (customCallback, defaultCallback) {
+type CustomizeCallback = (this: unknown, info: unknown) => object;
+
+const generateCustomCallback = function (
+  customCallback: CustomizeCallback | undefined,
+  defaultCallback: CustomizeCallback,
+) {
   return function (objectInfo: ThemeValue): ThemeValue {
     let res = isFunction(customCallback) ? customCallback.call(objectInfo, objectInfo) : {};
     const hasOwnProperty = Object.prototype.hasOwnProperty.bind(res);
     if (!hasOwnProperty('html') && !hasOwnProperty('text')) {
-      // @ts-expect-error a customize callback returns an object
       res = _extend(res, defaultCallback.call(objectInfo, objectInfo));
     }
     return res;
@@ -46,7 +48,7 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
 
     tooltip && tooltip.update(_extend({}, options, {
       customizeTooltip(args: ThemeValue): ThemeValue {
-        if (!(linkTemplate && args.type === 'link' || nodeTemplate && args.type === 'node')) {
+        if (!((linkTemplate && args.type === 'link') || (nodeTemplate && args.type === 'node'))) {
           args.skipTemplate = true;
         }
         const formatter = (value: ThemeValue): string => tooltip.formatValue(value);
@@ -55,7 +57,8 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
             options.customizeNodeTooltip,
             defaultCustomizeNodeTooltip(formatter),
           )(args.info);
-        } else if (args.type === 'link') {
+        }
+        if (args.type === 'link') {
           return generateCustomCallback(
             options.customizeLinkTooltip,
             defaultCustomizeLinkTooltip(formatter),

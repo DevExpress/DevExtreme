@@ -96,6 +96,7 @@ class Autocomplete extends DropDownList<AutocompleteProperties> {
     return isInputEditable ? 'list' : 'none';
   }
 
+  // @ts-expect-error valueExpr may return a number or a boolean
   _displayGetterExpr(): string | ((item: unknown) => string | number | boolean) | undefined {
     const { valueExpr } = this.option();
     return valueExpr;
@@ -128,7 +129,6 @@ class Autocomplete extends DropDownList<AutocompleteProperties> {
 
   _listItemClickHandler(e: ItemClickEvent): void {
     this._saveValueChangeEvent(e.event);
-    // @ts-expect-error DataExpressionMixin must be typed
     const value = this._displayGetter(e.itemData);
     this.option('value', value);
     this.close();
@@ -205,7 +205,6 @@ class Autocomplete extends DropDownList<AutocompleteProperties> {
         this._searchDataSource(this._searchValue());
         break;
       case 'valueExpr':
-        // @ts-expect-error DataExpressionMixin must be typed
         this._compileDisplayGetter();
         this._setListOption('displayExpr', this._displayGetterExpr());
         super._optionChanged(args);

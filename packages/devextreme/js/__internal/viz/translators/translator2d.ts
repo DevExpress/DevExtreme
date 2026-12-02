@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable no-bitwise */
-/* eslint-disable radix */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -117,7 +113,7 @@ const dummyTranslator = {
 
 const validateCanvas = function (canvas: ThemeValue): ThemeValue {
   each(CANVAS_PROP, (_, prop) => {
-    canvas[prop] = parseInt(canvas[prop]) || 0;
+    canvas[prop] = parseInt(canvas[prop], 10) || 0;
   });
   return canvas;
 };
@@ -145,7 +141,7 @@ const validateBusinessRange = function (businessRange: RangeData): ThemeValue {
 
 function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBreak[] {
   const transform = range.axisType === 'logarithmic' ? function (value: ThemeValue): number {
-    return getLog(value, range.base);
+    return getLog(value, range.base as number);
   } : function (value: ThemeValue): ThemeValue {
     return value;
   };
@@ -183,10 +179,20 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
   const isLogarithmic = range.axisType === 'logarithmic';
 
   if (isLogarithmic) {
-    maxVisible = getLog(maxVisible, range.base, range.allowNegatives, range.linearThreshold);
-    minVisible = getLog(minVisible, range.base, range.allowNegatives, range.linearThreshold);
-    min = getLog(min, range.base, range.allowNegatives, range.linearThreshold);
-    max = getLog(max, range.base, range.allowNegatives, range.linearThreshold);
+    maxVisible = getLog(
+      maxVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    minVisible = getLog(
+      minVisible,
+      range.base as number,
+      range.allowNegatives,
+      range.linearThreshold,
+    );
+    min = getLog(min, range.base as number, range.allowNegatives, range.linearThreshold);
+    max = getLog(max, range.base as number, range.allowNegatives, range.linearThreshold);
   }
 
   return {
@@ -200,14 +206,14 @@ function getCanvasBounds(range: RangeInstance): ThemeValue {
 
 function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods {
   return {
-    isStartSide: !inverted ? function (pos, breaks, start, end): boolean {
+    isStartSide: !inverted ? function (pos, breaks, start): boolean {
       return pos < breaks[0][start];
     } : function (pos, breaks, start, end): boolean {
       return pos <= breaks[breaks.length - 1][end];
     },
     isEndSide: !inverted ? function (pos, breaks, start, end): boolean {
       return pos >= breaks[breaks.length - 1][end];
-    } : function (pos, breaks, start, end): boolean {
+    } : function (pos, breaks, start): boolean {
       return pos > breaks[0][start];
     },
     isInBreak: !inverted ? function (pos, br, start, end): boolean {
@@ -297,8 +303,7 @@ let _Translator2d = class _Translator2d {
         case 'semidiscrete':
           script = intervalTranslator;
           canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
-            // @ts-expect-error Date arithmetic: addInterval returns a Date for datetime ranges
-            / (dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval)
+            / (Number(dateUtils.addInterval(canvasOptions.rangeMaxVisible, options.interval))
               - canvasOptions.rangeMinVisible);
           break;
         case 'discrete':
@@ -323,6 +328,7 @@ let _Translator2d = class _Translator2d {
       }
     }
     (this._oldMethods || []).forEach((methodName) => {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     });
     this._oldMethods = Object.keys(script);
@@ -355,8 +361,7 @@ let _Translator2d = class _Translator2d {
       b = breaks[i];
       end = this.translate(b.to);
       b.end = end;
-      // @ts-expect-error breaksSize is set whenever breaks are
-      b.start = !this.isInverted() ? end - size : end + size;
+      b.start = !this.isInverted() ? end - Number(size) : end + Number(size);
     }
   }
 
@@ -401,8 +406,7 @@ let _Translator2d = class _Translator2d {
   }
 
   isInverted(): boolean {
-    // @ts-expect-error boolean XOR
-    return !(this._options.isHorizontal ^ this._businessRange.invert);
+    return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
   _getDiscreteInterval(categoriesLength: number, canvasOptions: CanvasOptions): number {
@@ -434,8 +438,8 @@ let _Translator2d = class _Translator2d {
     canvasOptions.canvasLength = canvasOptions.endPoint - canvasOptions.startPoint;
     this.canvasLength = canvasOptions.canvasLength;
     canvasOptions.rangeDoubleError = 10
-      ** (getPower(canvasOptions.rangeMax - canvasOptions.rangeMin)
-        - getPower(length)
+      ** (Number(getPower(canvasOptions.rangeMax - canvasOptions.rangeMin))
+        - Number(getPower(length))
         - 2); // B253861
     canvasOptions.ratioOfCanvasRange = canvasOptions.canvasLength
       / (canvasOptions.rangeMaxVisible - canvasOptions.rangeMinVisible);
@@ -507,8 +511,7 @@ let _Translator2d = class _Translator2d {
       canvas_position_default = this.translate(0, 1);
     }
     if (!isDefined(canvas_position_default)) {
-      // @ts-expect-error boolean XOR
-      const invert = range.invert ^ (minVisible < 0 && maxVisible <= 0);
+      const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
         canvas_position_default = invert ? endPoint : startPoint;
       } else {
@@ -560,6 +563,13 @@ let _Translator2d = class _Translator2d {
   checkMinBarSize(value: number, minShownValue: number): number {
     return _abs(value) < minShownValue ? value >= 0 ? minShownValue : -minShownValue : value;
   }
+
+  translate(
+    bp: ThemeValue,
+    direction?: number,
+    skipRound?: boolean,
+    interval?: ThemeValue,
+  ): ThemeValue;
 
   translate(bp: ThemeValue, direction?: number, skipRound?: boolean): ThemeValue {
     const specialValue = this.translateSpecialCase(bp);
@@ -624,7 +634,7 @@ let _Translator2d = class _Translator2d {
       newEnd = maxPoint;
     }
 
-    translate = (endPoint - startPoint) * newStart / (newEnd - newStart) - startPoint;
+    translate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
     scale = ((startPoint + translate) / newStart) || 1;
 
     min = isDefined(min) ? min : adjust(this.from(newStart, 1));
@@ -674,14 +684,14 @@ let _Translator2d = class _Translator2d {
 
     newMin = (
       isLogarithmic
-        ? adjust(raiseToExt(newMin, canvasOptions.base))
+        ? adjust(raiseToExt(newMin, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMin)
           : newMin
     ) as number;
     newMax = (
       isLogarithmic
-        ? adjust(raiseToExt(newMax, canvasOptions.base))
+        ? adjust(raiseToExt(newMax, canvasOptions.base as number))
         : isDateTime
           ? new Date(newMax)
           : newMax
@@ -706,8 +716,7 @@ let _Translator2d = class _Translator2d {
   getDateTimeMinScale(zoom: boolean): number {
     const canvasOptions = this._canvasOptions;
     let length = canvasOptions.canvasLength / canvasOptions.ratioOfCanvasRange;
-    // @ts-expect-error parseInt truncates a number here
-    length += (parseInt(length * 0.1) || 1) * (zoom ? -2 : 2);
+    length += (parseInt(String(length * 0.1), 10) || 1) * (zoom ? -2 : 2);
 
     return canvasOptions.canvasLength / (Math.max(length, 1) * canvasOptions.ratioOfCanvasRange);
   }
@@ -741,8 +750,7 @@ let _Translator2d = class _Translator2d {
 
     value = this.fromValue(value);
 
-    if (this._breaks) {
-      // @ts-expect-error the guard above checks this._breaks
+    if (breaks) {
       prop = this._checkValueAboutBreaks(breaks, value, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);

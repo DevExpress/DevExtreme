@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import type { TestOptions } from './fixtures';
 import {
-  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL,
+  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL, UNSTABLE_TAG,
 } from './helpers/const';
 
 const baseURL = `http://localhost:${SERVER_PORT}`;
@@ -14,12 +14,14 @@ process.env.TZ = timezone;
 // The budget follows the renderer, not the job: the agent and the local container draw the same
 // pixels, so both are judged strictly — including the UI mode, where an etalon gets rewritten by
 // hand and a lenient budget would let CI-breaking drift through. A host run stays lenient because
-// its comparison is not trustworthy in the first place: another OS rasterises text differently.
+// its comparison is not trustworthy in the first place: another OS rasterizes text differently.
 const rendersLikeCI = !!process.env.CI || !!process.env.DX_CONTAINER;
 
 const screenshotBudget = rendersLikeCI
   ? { maxDiffPixels: 0, threshold: 0.1 }
   : { maxDiffPixelRatio: 0.05, threshold: 0.2 };
+
+const unstableTests = new RegExp(`(^|\\s)${UNSTABLE_TAG}(\\s|$)`);
 
 export default defineConfig<TestOptions>({
   testDir: './tests',
@@ -30,8 +32,18 @@ export default defineConfig<TestOptions>({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 8 : 4,
   reporter: process.env.CI
-    ? [['list'], ['blob', { outputDir: './artifacts/blob-report' }]]
+    ? [
+      ['list'],
+      ['blob', { outputDir: './artifacts/blob-report' }],
+      ['./reporters/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+    ]
     : [['list']],
+  // A quarantined test runs in the same job as the rest, so it keeps the job's theme, timezone and
+  // shard, but takes one more attempt before it fails the job.
+  projects: [
+    { name: 'stable', grepInvert: unstableTests },
+    { name: 'unstable', grep: unstableTests, retries: process.env.CI ? 2 : 0 },
+  ],
   timeout: 60000,
   expect: {
     timeout: 5000,

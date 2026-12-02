@@ -18,11 +18,14 @@ const CLASS = {
   viewsWrapper: 'dx-calendar-views-wrapper',
 };
 
-export default class Popup extends Overlay {
-  public static className = '.dx-popup-wrapper';
+const SELECTORS = {
+  okButton: '[aria-label="OK"]',
+};
 
-  // eslint-disable-next-line class-methods-use-this
-  public getName(): WidgetName { return 'dxPopup'; }
+export default class Popup extends Overlay {
+  name: WidgetName = 'dxPopup';
+
+  public static className = '.dx-popup-wrapper';
 
   public getToolbar(): Locator {
     return this.getWrapper().locator(`.${CLASS.topToolbar}`);
@@ -38,6 +41,10 @@ export default class Popup extends Overlay {
 
   public getButton(index = 0): Button {
     return new Button(this.page, this.getWrapper().locator(`.${CLASS.button}`).nth(index));
+  }
+
+  public getOkButton(): Button {
+    return new Button(this.page, this.getWrapper().locator(SELECTORS.okButton));
   }
 
   public getOverflowButton(): Button {

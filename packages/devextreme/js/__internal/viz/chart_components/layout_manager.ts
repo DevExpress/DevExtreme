@@ -1,5 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable no-continue */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable no-nested-ternary */
@@ -22,7 +20,7 @@ const DEFAULT_INNER_RADIUS = 0.5;
 
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
-interface PieLayout {
+export interface PieLayout {
   centerX: number;
   centerY: number;
   radiusInner: number;
@@ -147,20 +145,20 @@ function correctLabelRadius(
   for (i = 0; i < series.length; i += 1) {
     if (sizes[i] === 0) {
       curRadius && (curRadius += rSizes[i - 1]);
-      continue;
+    } else {
+      curRadius = floor(curRadius ? curRadius + rSizes[i - 1] : radius);
+      series[i].correctLabelRadius(curRadius);
+      runningWidth += averageWidthLabels || sizes[i];
+      rSizes[i] = averageWidthLabels || rSizes[i];
+      series[i].setVisibleArea({
+        left: floor(centerX - radius - runningWidth),
+        right: floor(canvas.width - (centerX + radius + runningWidth)),
+        top: canvas.top,
+        bottom: canvas.bottom,
+        width: canvas.width,
+        height: canvas.height,
+      });
     }
-    curRadius = floor(curRadius ? curRadius + rSizes[i - 1] : radius);
-    series[i].correctLabelRadius(curRadius);
-    runningWidth += averageWidthLabels || sizes[i];
-    rSizes[i] = averageWidthLabels || rSizes[i];
-    series[i].setVisibleArea({
-      left: floor(centerX - radius - runningWidth),
-      right: floor(canvas.width - (centerX + radius + runningWidth)),
-      top: canvas.top,
-      bottom: canvas.bottom,
-      width: canvas.width,
-      height: canvas.height,
-    });
   }
 }
 
@@ -258,7 +256,7 @@ let LayoutManager = class LayoutManager {
     let minR;
 
     if (_isNumber(piePercentage)) {
-      availableRadius = minR = piePercentage * _min(canvas.height, canvas.width) / 2;
+      availableRadius = minR = (piePercentage * _min(canvas.height, canvas.width)) / 2;
     } else {
       availableRadius = _min(paneSpaceWidth, paneSpaceHeight) / 2;
       minR = this._options.minPiePercentage * availableRadius;

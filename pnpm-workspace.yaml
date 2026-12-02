@@ -16,26 +16,28 @@ engineStrict: true
 minimumReleaseAge: 1440 # ⚠️ Do NOT modify this.
 
 minimumReleaseAgeExclude:
-  - "devextreme-internal-tools@22.1.0"
+  - "devextreme-internal-tools@22.2.0"
   - "@devexpress/design-tokens-internal@262.54.0"
   - "devexpress-diagram"
   - "devexpress-gantt"
   - "@devexpress/utils"
   - "eslint-config-devextreme@2.0.2"
-  - "devextreme-exceljs-fork@5.0.0"
+  - "devextreme-exceljs-fork@6.0.0"
 
 overrides:
+  "websocket-driver@<0.8.1": ^0.8.1
   "js-yaml@<4.3.2": "^4.3.2"
   "rollup@<4.59.0": "^4.59.0"
   qs: ">=6.16.1"
-  "minimatch@>=7.0.0 <11.0.1": file:./tools/minimatch-v7-v10-patch
+  "minimatch@>=7.0.0 <11.0.1": ^11.0.8
   "micromatch@<4.0.8": ^4.0.8
   "esbuild@<0.28.1": ^0.28.1
   "tmp@<0.2.7": "^0.2.7"
   "yaml@>=2.0.0 <2.8.3": ^2.8.3
   "uuid@<14.0.0": ~14.0.0
   "ip-address@<10.7.4": "~10.7.4"
-  "http-proxy-middleware@>=0.16.0 <3.0.7": ^3.0.7
+  "http-proxy-middleware@>=0.16.0 <3.0.11": ^3.0.11
+  "http-proxy-middleware@>=4.0.0 <4.2.2": ^4.2.2
   "brace-expansion@<3.0.0": "^2.1.7"
   "brace-expansion@>=3.0.0 <5.0.12": "^5.0.12"
   webpack-dev-middleware@<7.4.6: ^7.4.6
@@ -45,7 +47,7 @@ overrides:
   '@vue/server-renderer@<3.5.42': ^3.5.42
   axios@>=1.0.0 <1.20.0: ^1.20.0
   follow-redirects@>=1.16.0 <1.16.2: ^1.16.2
-  glob@>=9.0.0 <14.0.2: ^14.0.3
+  glob@>=9.0.0 <14.0.6: ^14.0.6
   piscina@>=5.0.0 <5.3.2: ^5.3.2
   postcss-selector-parser@<7.1.6: ^7.1.6
   smol-toml@<=1.8.0: ^1.8.1
@@ -53,14 +55,18 @@ overrides:
   "vite@>=7.0.0 <=7.3.6": ^7.3.7
   "vite@>=8.3.0 <=8.3.2": ^8.3.3
   zod@>=4.0.0 <4.6.6: ^4.6.6
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  engine.io@<6.6.12: ^6.6.12
+  "terser@>=5.0.0 <5.51.3": ^5.51.3
 catalog:
   axe-core: 4.13.0
+  "@axe-core/playwright": 4.13.0
   inferno: ^8.2.3
   inferno-create-element: ^8.2.3
   inferno-server: ^8.2.3
   devexpress-diagram: 2.2.32
   devexpress-gantt: 4.1.72
-  devextreme-exceljs-fork: 5.0.0
+  devextreme-exceljs-fork: 6.0.0
   devextreme-quill: 1.8.0
   "@eslint/js": 10.0.1
   eslint: 10.14.0
@@ -88,7 +94,6 @@ catalog:
 catalogs:
   angular:
     "@angular-devkit/build-angular": ~21.2.23
-    "@angular-devkit/architect": ~0.2102.23
     "@angular-devkit/schematics": ~21.2.23
     "@angular/build": ~21.2.23
     "@angular/cli": ~21.2.23
@@ -105,7 +110,7 @@ catalogs:
     "typescript": ~5.9.3
     "zone.js": ~0.15.1
   tools:
-    "devextreme-internal-tools": 22.1.0
+    "devextreme-internal-tools": 22.2.0
     "prettier": 3.5.3
     "ts-node": 10.9.2
     "typescript": 5.9.3

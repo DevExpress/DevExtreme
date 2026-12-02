@@ -63,7 +63,7 @@ crop and render differently, so a TestCafe image is not a valid reference for th
 It is still the check of the port. Recording writes whatever the test reached, and a verify run
 compares against that same file, so neither notices a test that shot the wrong state. Before
 deleting the TestCafe etalon, compare the new one with it: the same picture, within the per-pixel
-threshold. Three differences are expected:
+threshold. Six differences are expected:
 
 - A scrollbar. This suite shows it, TestCafe cut it off, so a viewport shot of a page that
   overflows comes out up to 15 px larger, with the scrollbar in the extra strip.
@@ -71,6 +71,21 @@ threshold. Three differences are expected:
 - Single antialiased pixels on the edges of shapes that sit on fractional coordinates. The TestCafe
   comparer ignored antialiasing (looks-same, `ignoreAntialiasing`, tolerance 5), so its etalon
   could drift there unnoticed; this suite compares them strictly.
+- The crop of an element shot. TestCafe took `getBoundingClientRect` widened to the element's
+  `scrollWidth`/`scrollHeight`, so a hidden descendant that sticks out (an invalid message under the
+  last editor) made its image taller; Playwright takes the box alone and rounds a fractional size
+  up, so an image can come out a row taller or several rows shorter. The common area is identical.
+- A whole color shifted by a few units (an editor border 205 → 203 in fluent-next). The tolerance
+  above let a later theme change or a Chrome update through without a new TestCafe etalon (`git log`
+  of the etalon shows how old it is: a toolbar popup last shot several Chrome versions back has its
+  shadow and text a few units darker, and its icon glyphs lack the colored subpixel antialiasing
+  the current Chrome draws, up to 67 units off at their edges); every other pixel of that color
+  shifts the same way, and only the text antialiasing around it changes besides.
+- A popup that opens at the pointer, such as a context menu, up to 2 px off. TestCafe clicked at the
+  element's rounded position plus half its rounded `offsetWidth`/`offsetHeight`, Playwright clicks
+  the exact center. When the popup opens to the left of the pointer, the pointer stays just outside
+  it, and the element under the pointer shows its `:hover` background, which the TestCafe etalon
+  lacks. A probe that clicks at TestCafe's point gets the TestCafe image, apart from that hover.
 
 Anything else, a block of pixels or a moved edge, means the test reached a different state; find
 out why rather than accept the image.
@@ -197,13 +212,46 @@ pnpm exec playwright show-trace ci-traces/<test-name>/trace.zip --port 0
 ```
 
 The trace holds every action with the DOM before and after it, the network and the console, and a
-failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside, so a
+failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
 failure that only happens on CI can be diagnosed without reproducing it.
 
-On CI a failed test runs once more, in a new browser. A test that passes then does not fail the
-job: the log lists it under "flaky", and the traces artifact keeps its failed run. A test that
-wrote a missing etalon is the exception: its retry passes against that file, so the job fails on
-the new etalon instead.
+On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
+A test that writes a missing etalon gets no retry: Playwright fails it at once, and the job fails on
+the new etalon as well. What a retry that passes means is in [Flaky tests](#flaky-tests).
+
+## Flaky tests
+
+A test that passes only on its retry is flaky. It does not fail the job, but it is not forgotten
+either:
+
+- the job annotates it ("Flaky test"), and `reporters/flakyReporter.ts` records it;
+- the run summary lists the flaky tests of every job, and the run keeps them in its
+  `flaky-candidates` artifact;
+- `repository-check.yml` adds those up over 72 hours in the repository monitor issue, the tests that
+  flaked most often first.
+
+No number of flaky tests fails the job: a flaky test is rarely related to the PR it flaked in, and
+two of them in one job are mostly chance. Look through the annotations of your PR, though — a test
+that flaked in the area you changed may be flaky because of the change.
+
+### Quarantine
+
+A test that keeps flaking until it is fixed goes into quarantine with the `@unstable` tag — on the
+test or on a whole `test.describe`:
+
+```ts
+test('Column chooser keeps the focus (T1234567)', { tag: ['@unstable'] }, async ({ page }) => {
+```
+
+It still runs in every job that takes it — the same theme, timezone and shard — but gets three
+attempts instead of two, so it blocks a PR far less often. It fails the job only when all three
+attempts fail: then it is no longer flaky but broken. A TestCafe test marked
+`meta({ unstable: true })` or listed in its `quarantine.json` is ported with the tag.
+
+The monitor issue suggests the tests to tag and lists the quarantined ones with the runs they
+flaked in and the runs they failed all attempts in, broken tests first. A test that ran clean
+through the whole window is marked there as ready to lose the tag:
+remove it in the PR that fixes the test, or once the issue says so.
 
 ## Writing a test
 
@@ -234,7 +282,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `RequestMock`                   | `mockApi` on top of `page.route`              |
 | `mockdate`                      | `mockDate` on top of `page.clock`             |
 | machine timezone on the agent   | `TIMEZONE` → the browser context              |
-| `t.typeText`                    | `locator.pressSequentially`                   |
+| `t.typeText`                    | a click, then `pressSequentially` (Typing)    |
 | `t.pressKey('ctrl+a')`          | `page.keyboard.press('Control+a')`            |
 | `t.expect(selector.value)`      | `expect(locator).toHaveValue`                 |
 | `t.expect(widget.option('x'))`  | `expect.poll(() => widget.option('x'))`       |
@@ -242,13 +290,14 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | `meta({ browserSize })`         | `test.use({ browserSize })`                   |
 | `meta({ runInTheme })`          | `test.use({ theme })`                         |
 | `meta({ themes })`              | `{ tag: ['@generic.light'] }`                 |
+| `meta({ unstable: true })`      | `{ tag: ['@unstable'] }`                      |
 
 ## Porting a TestCafe test
 
 Port a test one to one: the same steps, the same checks, the same screenshot names. A title changes
 only when it repeats in the file, which Playwright rejects: add the loop parameters to it.
 
-**`runInTheme`.** In TestCafe it was a filter, not a setting: the test ran only in the job whose
+**`runInTheme`.** In TestCafe, it was a filter, not a setting: the test ran only in the job whose
 theme matched — usually one of the whole-suite theme jobs — and the folder jobs skipped it.
 `test.use({ theme })` instead runs the test in that theme in every job that takes its folder, the
 default and the `- fluent-next` one. That is the port: the result does not depend on the job, and a
@@ -258,6 +307,12 @@ test would run once more in the tagged job.
 **Typing.** `fill` sets the value at once and sends no key events, so masked, numeric and date
 editors do not react to it. Type with `pressSequentially`, and press keys under their Playwright
 names: `Enter`, `Escape`, `ArrowLeft`, `Control+a`.
+
+`t.typeText` did more than type. It clicked the element unless the element already had the focus,
+put the caret at the end of the value (`replace: true` selected the whole value instead), and only
+then sent the keys. `pressSequentially` alone focuses the element without a click, so a widget that
+reacts to the pointer (a grid moving its focused cell) never sees it, and the caret stays where the
+browser puts it, which can be the start of the value. Port it as all three steps.
 
 **Checks.** TestCafe retried `t.expect(selector.value)`; here only `expect(locator)` and
 `expect.poll` retry. `expect(await locator.inputValue()).toBe(x)` reads the value once and fails
@@ -282,10 +337,13 @@ that is not the target. TestCafe delivered a click to a covered element anyway, 
 relied on it needs the target made reachable, not the check switched off.
 
 **Scrolling before a click.** TestCafe scrolled the whole target into view before a click;
-Playwright scrolls only as far as the click point. When the target is wider or taller than the
-window, the focus then scrolls the page after the click, and a drop-down closes on that scroll —
-sometimes before the next step, sometimes after it. Scroll the target into view first, as TestCafe
-did: `element.scrollIntoView({ block: 'nearest', inline: 'nearest' })` in `locator.evaluate`.
+Playwright scrolls only as far as the click point. When the target does not fit in the window or
+sticks out of it, the focus then scrolls the page after the click, and a drop-down closes on that
+scroll — sometimes before the next step, sometimes after it. Scroll the target into view first.
+The native `scrollIntoView` with `block: 'nearest'` is enough when only the click needs the target
+in view; it stops at the edge, though. When a screenshot or a position-dependent step (a submenu
+placed by collision) needs the page where TestCafe left it, use `scrollIntoView(locator)` from
+`helpers/dragUtils`: it repeats the TestCafe algorithm, margin included.
 
 **Page errors.** A test fails on an uncaught error in the page, as it did in TestCafe. A test whose
 TestCafe version ended with `expect(true).ok()` checks exactly that and needs no assertion.
@@ -293,3 +351,9 @@ TestCafe version ended with `expect(true).ok()` checks exactly that and needs no
 **Old models.** A model in `packages/testcafe-models` that the ported tests used goes in the same
 PR, but only after a search proves nothing else uses it: grep all of `e2e/` and `packages/` for its
 import path, since other tests and other models import models too. A model still in use stays.
+
+**Shared files.** The same goes for anything else in the TestCafe folder of the ported tests — a
+data file, a helper: other tests import them by a relative path
+(`accessibility/treeView.ts` takes `../navigation/treeView/data`). Grep `e2e/testcafe-devextreme`
+for the file's path before deleting it or moving it here; a file still in use stays, and the port
+takes a copy.

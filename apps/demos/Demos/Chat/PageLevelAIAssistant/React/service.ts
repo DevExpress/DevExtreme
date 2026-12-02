@@ -12,7 +12,7 @@ async function getAIResponse(messages: AIMessage[], signal: AbortSignal): Promis
       messages,
       model: AI_SERVICE_CONFIG.deployment,
       max_completion_tokens: 1000,
-      temperature: 0,
+      reasoning_effort: 'none' as const,
     },
     { signal },
   );

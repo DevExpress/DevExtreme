@@ -7,7 +7,7 @@ if (!document.location.host.includes('localhost')) {
   enableProdMode();
 }
 
-class ContextMenuItem {
+interface ContextMenuItem {
   text: string;
 
   icon?: string;
@@ -36,9 +36,9 @@ export class AppComponent {
   { text: 'Add to Favorite', icon: 'dx-icon-favorites' },
   ];
 
-  itemClick({ itemData: { items, text } }: DxContextMenuTypes.ItemClickEvent<ContextMenuItem>) {
-    if (!items) {
-      notify(`The "${text}" item was clicked`, 'success', 1500);
+  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItem>): void {
+    if (itemData && !itemData.items) {
+      notify(`The "${itemData.text}" item was clicked`, 'success', 1500);
     }
   }
 }

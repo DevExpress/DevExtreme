@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
-  Component, Pipe, type PipeTransform, enableProdMode, signal,
+  Component, Pipe, enableProdMode, signal,
 } from '@angular/core';
+import type { PipeTransform } from '@angular/core';
 import { DxButtonModule, DxProgressBarModule } from 'devextreme-angular';
 
 @Pipe({ name: 'time', standalone: true })
@@ -34,9 +35,9 @@ export class AppComponent {
 
   readonly maxValue = 10;
 
-  private intervalId: number;
+  private intervalId?: number;
 
-  onButtonClick() {
+  onButtonClick(): void {
     if (this.inProgress) {
       this.buttonText.set('Continue progress');
       clearInterval(this.intervalId);
@@ -52,7 +53,7 @@ export class AppComponent {
     this.inProgress = !this.inProgress;
   }
 
-  private timer() {
+  private timer(): void {
     this.seconds.update((seconds) => seconds - 1);
     if (this.seconds() === 0) {
       this.buttonText.set('Restart progress');
@@ -61,7 +62,7 @@ export class AppComponent {
     }
   }
 
-  format(ratio: number) {
+  format(ratio: number): string {
     return `Loading: ${ratio * 100}%`;
   }
 }
