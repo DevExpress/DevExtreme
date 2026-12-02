@@ -404,4 +404,45 @@ test.describe('FixedColumns - Grouping', () => {
       await testScreenshot(page, `grouping-scroll-total_summary-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
     });
   });
+
+  test.describe(() => {
+    test.use({ browserSize: [900, 800] });
+
+    test('Aligned group summaries should not be covered by the group cell when no data column is fixed (T1338898)', async ({ page }) => {
+      await createWidget(page, 'dxDataGrid', (config) => ({
+        ...config,
+        columnFixing: { enabled: true },
+        customizeColumns(columns) {
+          columns[0].fixed = false;
+          columns[2].groupIndex = 0;
+          columns[6].fixed = false;
+        },
+        summary: {
+          groupItems: [{
+            column: 'SaleAmount',
+            summaryType: 'max',
+            valueFormat: 'currency',
+            alignByColumn: true,
+          }, {
+            column: 'TotalAmount',
+            summaryType: 'max',
+            valueFormat: 'currency',
+            alignByColumn: true,
+          }],
+        },
+      }), DEFAULT_SELECTOR, { arg: defaultConfig });
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+      await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+      await dataGrid.scrollTo({ left: 100 });
+
+      await testScreenshot(page, 'grouping-aligned-summaries-no-fixed-columns-scroll-center.png', { element: dataGrid.element });
+
+      await dataGrid.scrollTo({ left: 10000 });
+
+      await testScreenshot(page, 'grouping-aligned-summaries-no-fixed-columns-scroll-end.png', { element: dataGrid.element });
+    });
+  });
 });
