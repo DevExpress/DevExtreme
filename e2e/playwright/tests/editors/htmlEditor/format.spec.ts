@@ -2,6 +2,8 @@ import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import SelectBox from '../../../models/selectBox';
 
+test.use({ libraries: ['quill'] });
+
 test.describe('HtmlEditor - formats', () => {
   test('HtmlEditor should keep actual format after "enter" key pressed (T922236)', async ({ page }) => {
     await createWidget(page, 'dxHtmlEditor', {

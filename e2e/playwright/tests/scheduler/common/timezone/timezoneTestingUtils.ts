@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 
@@ -23,7 +24,6 @@ const generateTimezoneOffsets = (): Record<string, number> => {
 export const TIMEZONE_OFFSETS: Record<string, number> = generateTimezoneOffsets();
 const MINUTES_TO_MILLISECONDS = 60000;
 const HOURS_TO_MILLISECONDS = MINUTES_TO_MILLISECONDS * 60;
-const DEFAULT_SCHEDULER_SELECTOR = '#container';
 
 const getAppointmentTime = (desiredDate: Date, timezone: string): Date => {
   const localOffset = desiredDate.getTimezoneOffset() * MINUTES_TO_MILLISECONDS;
@@ -38,7 +38,7 @@ const screenshotTestFunc = async (
   page: Page,
   testModuleName: string,
   screenshotName: string,
-  schedulerSelector = DEFAULT_SCHEDULER_SELECTOR,
+  schedulerSelector = DEFAULT_SELECTOR,
 ): Promise<void> => {
   const scheduler = new Scheduler(page, schedulerSelector);
 

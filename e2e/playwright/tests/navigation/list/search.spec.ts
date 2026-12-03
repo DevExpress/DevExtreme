@@ -1,17 +1,18 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 
 test.describe('Search', () => {
   test('List with search bar appearance', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; padding: 8px; width: fit-content;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; gap: 40px; padding: 8px; width: fit-content;');
 
     const dataSource = Array.from({ length: 8 }, (_, i) => `Item_${i + 1}`);
     const selectionModes = ['none', 'single', 'multiple', 'all'];
 
     for (const mode of selectionModes) {
-      await appendElementTo(page, '#container', 'div', `list-${mode}`);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', `list-${mode}`);
     }
 
     for (const mode of selectionModes) {
@@ -25,6 +26,6 @@ test.describe('Search', () => {
       }, `#list-${mode}`);
     }
 
-    await testScreenshot(page, 'List with search.png', { element: '#container' });
+    await testScreenshot(page, 'List with search.png', { element: DEFAULT_SELECTOR });
   });
 });

@@ -1,9 +1,9 @@
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 test.describe('Ai Column.Adaptivity', () => {
   test('The AI column should not hidden when columnHidingEnabled is true', async ({ page }) => {

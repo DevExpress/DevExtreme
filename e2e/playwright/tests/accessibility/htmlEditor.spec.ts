@@ -4,10 +4,10 @@ import HtmlEditor from '../../models/htmlEditor';
 import {
   test, defaultSelector, testAccessibility, type Configuration,
 } from '../../helpers/accessibility/test';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 import type { Options } from '../../helpers/generateOptionMatrix';
 
-// NOTE: HtmlEditor needs Quill, which only the extended container page references
-test.use({ containerUrl: '/e2e/playwright/tests/container-extended.html' });
+test.use({ libraries: ['quill'] });
 
 const MENU_ITEM_CLASS = 'dx-menu-item';
 const SUBMENU_CLASS = 'dx-submenu';
@@ -57,7 +57,7 @@ const aiOptions: Options<Properties> = {
 };
 
 const aiCreated = async (page: Page): Promise<void> => {
-  const htmlEditor = new HtmlEditor(page, '#container');
+  const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
   const menuItems = page.locator(`.${SUBMENU_CLASS} .${MENU_ITEM_CLASS}`);
 
   await page.locator(defaultSelector).click();

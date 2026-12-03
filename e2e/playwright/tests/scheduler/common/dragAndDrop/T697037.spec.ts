@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
@@ -25,7 +26,7 @@ test.describe('T697037', () => {
       },
     }));
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const targetCell = scheduler.getDateTableCell(3, 3);
     const appointment = scheduler.getAppointment('Test', 2);
 

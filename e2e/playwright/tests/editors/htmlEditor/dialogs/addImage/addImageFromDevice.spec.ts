@@ -1,8 +1,11 @@
 import path from 'node:path';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
+
+test.use({ libraries: ['quill'] });
 
 const TEST_IMAGE_PATH_1 = path.join(__dirname, 'images', 'test-image-1.png');
 const TEST_IMAGE_PATH_2 = path.join(__dirname, 'images', 'test-image-2.png');
@@ -18,7 +21,7 @@ test.describe('HtmlEditor - upload image from device', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
     const { fileUploader } = dialog;
 
@@ -65,7 +68,7 @@ test.describe('HtmlEditor - upload image from device', () => {
       toolbar: { items: ['image'] },
     });
 
-    const htmlEditor = new HtmlEditor(page, '#container');
+    const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
     const { dialog } = htmlEditor;
     const { fileUploader } = dialog;
 

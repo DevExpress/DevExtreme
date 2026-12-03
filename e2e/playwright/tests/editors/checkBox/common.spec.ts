@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo,
@@ -23,29 +24,29 @@ const INVALID_STATE_CLASS = 'dx-invalid';
 test.describe('CheckBox', () => {
   [false, true].forEach((isColumnCountStyle) => {
     test(`Render ${!isColumnCountStyle ? 'default' : 'with column-count style on container'}`, async ({ page }) => {
-      await setStyleAttribute(page, '#container', `padding: 5px; width: 300px; height: 200px; ${isColumnCountStyle ? 'column-count: 2' : ''}`);
+      await setStyleAttribute(page, DEFAULT_SELECTOR, `padding: 5px; width: 300px; height: 200px; ${isColumnCountStyle ? 'column-count: 2' : ''}`);
 
       await insertStylesheetRulesToPage(page, `.${CHECKBOX_CLASS} { display: block; }`);
 
-      await appendElementTo(page, '#container', 'div', 'checked');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'checked');
       await createWidget(page, 'dxCheckBox', { value: true, text: 'checked' }, '#checked');
 
-      await appendElementTo(page, '#container', 'div', 'unchecked');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'unchecked');
       await createWidget(page, 'dxCheckBox', { value: false, text: 'unchecked' }, '#unchecked');
 
-      await appendElementTo(page, '#container', 'div', 'indeterminate');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'indeterminate');
       await createWidget(page, 'dxCheckBox', { value: undefined, text: 'indeterminate' }, '#indeterminate');
 
-      await appendElementTo(page, '#container', 'div', 'checkedRTL');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'checkedRTL');
       await createWidget(page, 'dxCheckBox', { value: true, text: 'checked', rtlEnabled: true }, '#checkedRTL');
 
-      await appendElementTo(page, '#container', 'div', 'uncheckedRTL');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'uncheckedRTL');
       await createWidget(page, 'dxCheckBox', { value: false, text: 'unchecked', rtlEnabled: true }, '#uncheckedRTL');
 
-      await appendElementTo(page, '#container', 'div', 'indeterminateRTL');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'indeterminateRTL');
       await createWidget(page, 'dxCheckBox', { value: undefined, text: 'indeterminate', rtlEnabled: true }, '#indeterminateRTL');
 
-      await testScreenshot(page, `Checkbox states${isColumnCountStyle ? ' with column count style' : ''}.png`, { element: '#container' });
+      await testScreenshot(page, `Checkbox states${isColumnCountStyle ? ' with column count style' : ''}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -71,7 +72,7 @@ test.describe('CheckBox', () => {
             for (const value of valueModes) {
               const id = `dx${randomUUID()}`;
 
-              await appendElementTo(page, '#container', 'div', id);
+              await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
               await createWidget(page, 'dxCheckBox', {
                 text,
                 value,
@@ -86,7 +87,7 @@ test.describe('CheckBox', () => {
         for (const rtlEnabled of [false, true]) {
           const id = `dx${randomUUID()}`;
 
-          await appendElementTo(page, '#container', 'div', id);
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
           await createWidget(page, 'dxCheckBox', {
             text: 'Label text',
             width: 50,
