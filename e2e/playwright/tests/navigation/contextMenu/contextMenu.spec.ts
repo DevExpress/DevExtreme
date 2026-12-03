@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import ContextMenu from '../../../models/contextMenu';
@@ -7,8 +8,8 @@ test.describe('ContextMenu', () => {
   test('Context menu should be shown in the same position when item was added in runtime (T755681)', async ({ page }) => {
     const menuTargetID = 'menuTarget';
 
-    await appendElementTo(page, '#container', 'div', 'contextMenu');
-    await appendElementTo(page, '#container', 'button', menuTargetID, {
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'contextMenu');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'button', menuTargetID, {
       width: '150px', height: '50px', backgroundColor: 'steelblue',
     });
 

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import {
@@ -17,7 +18,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
     test(`Selected cells should not disappear on scroll when showAllDayPanel is equal to ${showAllDayPanel}`, async ({ page }) => {
       await createScheduler(page, { showAllDayPanel });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 1));
 
@@ -40,7 +41,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 1));
 
@@ -64,7 +65,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 2));
 
@@ -87,7 +88,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 1));
 
@@ -123,7 +124,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       groups: ['resourceId0'],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToElement(page, scheduler.getAllDayTableCell(0), scheduler.getAllDayTableCell(1));
 
@@ -146,7 +147,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToElement(page, scheduler.getAllDayTableCell(0), scheduler.getAllDayTableCell(1));
 
@@ -164,7 +165,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       groups: ['resourceId0'],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await selectCells(
       scheduler.dateTable,
@@ -192,7 +193,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await selectCells(
       scheduler.dateTable,
@@ -220,7 +221,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       currentView: 'month',
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 1));
 
@@ -251,7 +252,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const checkSelection = async (): Promise<void> => {
       await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 1));

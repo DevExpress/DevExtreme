@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { mockDate } from '../../../helpers/mockDate';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -41,9 +42,9 @@ test.describe('ChatAlertList', () => {
       alerts: [{ id: 1, message: 'Error Message 1. Error Description...' }],
     });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
 
-    await testScreenshot(page, 'Alertlist with one error.png', { element: '#container' });
+    await testScreenshot(page, 'Alertlist with one error.png', { element: DEFAULT_SELECTOR });
 
     await chat.option('alerts', [
       { id: 1, message: 'Error Message 1. Error Description...' },
@@ -51,10 +52,10 @@ test.describe('ChatAlertList', () => {
       { id: 3, message: 'Error Message 3. An unexpected issue occurred while processing your request. Please check your internet connection or contact support for further assistance.' },
     ]);
 
-    await testScreenshot(page, 'Alertlist with long text in error.png', { element: '#container' });
+    await testScreenshot(page, 'Alertlist with long text in error.png', { element: DEFAULT_SELECTOR });
 
     await chat.option('rtlEnabled', true);
 
-    await testScreenshot(page, 'Alertlist appearance in RTL mode.png', { element: '#container' });
+    await testScreenshot(page, 'Alertlist appearance in RTL mode.png', { element: DEFAULT_SELECTOR });
   });
 });

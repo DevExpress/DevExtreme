@@ -1,9 +1,8 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const buttons = Array.from({ length: 12 }).map((_, index) => ({
   location: 'before',
@@ -30,7 +29,7 @@ test.describe('Scheduler multiline header', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

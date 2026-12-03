@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import Splitter from '../../../models/splitter';
@@ -18,7 +19,7 @@ test.describe('Splitter_common', () => {
       }],
     });
 
-    await testScreenshot(page, getScreenshotName('inactive'), { element: '#container' });
+    await testScreenshot(page, getScreenshotName('inactive'), { element: DEFAULT_SELECTOR });
   });
 
   test('ResizeHandle appearance in different states, allowKeyboardNavigation', async ({ page }) => {
@@ -34,29 +35,29 @@ test.describe('Splitter_common', () => {
       }],
     });
 
-    const splitter = new Splitter(page, '#container');
+    const splitter = new Splitter(page, DEFAULT_SELECTOR);
     const resizeHandle = splitter.getResizeHandle(0);
     const body = page.locator('body');
     const bodyBox = await body.boundingBox();
 
     await body.click({ position: { x: bodyBox!.width - 50, y: bodyBox!.height / 2 } });
 
-    await testScreenshot(page, getScreenshotName('normal'), { element: '#container' });
+    await testScreenshot(page, getScreenshotName('normal'), { element: DEFAULT_SELECTOR });
 
     await resizeHandle.element.hover();
 
-    await testScreenshot(page, getScreenshotName('hover'), { element: '#container' });
+    await testScreenshot(page, getScreenshotName('hover'), { element: DEFAULT_SELECTOR });
 
     await resizeHandle.element.dispatchEvent('mousedown');
     await resizeHandle.expectActive();
 
-    await testScreenshot(page, getScreenshotName('active'), { element: '#container' });
+    await testScreenshot(page, getScreenshotName('active'), { element: DEFAULT_SELECTOR });
 
     await resizeHandle.element.dispatchEvent('mouseup');
 
     await resizeHandle.element.click();
 
-    await testScreenshot(page, getScreenshotName('focused'), { element: '#container' });
+    await testScreenshot(page, getScreenshotName('focused'), { element: DEFAULT_SELECTOR });
   });
 
   (['horizontal', 'vertical'] as const).forEach((orientation) => {
@@ -73,7 +74,7 @@ test.describe('Splitter_common', () => {
         ],
       });
 
-      await testScreenshot(page, `Splitter appearance, orientation='${orientation}'.png`, { element: '#container' });
+      await testScreenshot(page, `Splitter appearance, orientation='${orientation}'.png`, { element: DEFAULT_SELECTOR });
     });
 
     test(`Nested Splitter appearance, orientation='${orientation}'`, async ({ page }) => {
@@ -99,7 +100,7 @@ test.describe('Splitter_common', () => {
         ],
       });
 
-      await testScreenshot(page, `Nested Splitter appearance, orientation='${orientation}'.png`, { element: '#container' });
+      await testScreenshot(page, `Nested Splitter appearance, orientation='${orientation}'.png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

@@ -5,6 +5,7 @@ import type {
   ViewType,
 } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 
 import { generateOptionMatrix } from '../../../../../helpers/generateOptionMatrix';
@@ -222,7 +223,7 @@ test.describe('Layout:Templates:appointmentTemplate:targetedData', () => {
           element.append(`tid[${targetedId}] gid[${groupId}]`);
           return element;
         },
-      }), '#container', {
+      }), DEFAULT_SELECTOR, {
         arg: {
           rtlEnabled,
           height: 600,

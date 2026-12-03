@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { expectImagesLoaded, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -16,7 +17,7 @@ test.describe('Click on indicator', () => {
       items: [BLACK_PIXEL, RED_PIXEL, YELLOW_PIXEL],
     });
 
-    const gallery = new Gallery(page, '#container');
+    const gallery = new Gallery(page, DEFAULT_SELECTOR);
     const secondIndicatorItem = gallery.getIndicatorItem(1);
 
     await secondIndicatorItem.element.click();
@@ -39,16 +40,18 @@ test.describe('Click on indicator', () => {
 
           return result;
         },
-      }), '#container', { arg: { showIndicator, items: [BLACK_PIXEL, RED_PIXEL, YELLOW_PIXEL] } });
+      }), DEFAULT_SELECTOR, {
+        arg: { showIndicator, items: [BLACK_PIXEL, RED_PIXEL, YELLOW_PIXEL] },
+      });
 
-      await setAttribute(page, '#container', 'style', 'width: 120px; height: 120px;');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 120px; height: 120px;');
 
-      await expectImagesLoaded(page.locator('#container'), 3);
-      await testScreenshot(page, `Gallery. showIndicator=${showIndicator}.png`, { element: '#container' });
+      await expectImagesLoaded(page.locator(DEFAULT_SELECTOR), 3);
+      await testScreenshot(page, `Gallery. showIndicator=${showIndicator}.png`, { element: DEFAULT_SELECTOR });
 
-      await page.locator('#container').click();
+      await page.locator(DEFAULT_SELECTOR).click();
 
-      await testScreenshot(page, `Focused gallery. showIndicator=${showIndicator}.png`, { element: '#container' });
+      await testScreenshot(page, `Focused gallery. showIndicator=${showIndicator}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

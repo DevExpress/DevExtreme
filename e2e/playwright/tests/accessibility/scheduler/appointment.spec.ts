@@ -21,7 +21,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       currentDate,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('App 1');
 
     await expect(appointment.element).toHaveAttribute('aria-label', 'App 1: February 1, 2021, 12:00 PM - 1:00 PM');
@@ -43,7 +43,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('App 1');
 
     await expect(appointment.element).toHaveAttribute('aria-label', 'App 1: February 1, 2021, 12:00 PM - 1:00 PM');
@@ -74,7 +74,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       ],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('App 1');
 
     await expect(appointment.element).toHaveAttribute('aria-label', 'App 1: February 1, 2021, 12:00 PM - 1:00 PM');
@@ -110,7 +110,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('App 1');
 
     await expect(appointment.element).toHaveAttribute('aria-label', 'App 1: February 1, 2021, 12:00 PM - 1:00 PM');
@@ -153,7 +153,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       ],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('App 1');
 
     await expect(appointment.element).toHaveAttribute('aria-label', 'App 1: February 1, 2021, 12:00 PM - 1:00 PM');
@@ -178,7 +178,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       startDayHour: 9,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const recurrenceIcon = scheduler.getAppointment('Website Re-Design Plan').getRecurrenceElement();
 
     await expect(recurrenceIcon).toHaveAttribute('aria-label', 'Recurring appointment');
@@ -201,7 +201,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       startDayHour: 9,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appt = scheduler.getAppointment('Website Re-Design Plan');
 
     await expect(appt.element).toHaveAttribute('role', 'button');
@@ -248,7 +248,7 @@ const currentDate = Date.UTC(2021, 1, 1);
       currentDate: Date.UTC(2021, 1, 1),
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     for (let i = 0; i < labels.length; i += 1) {
       await expect(scheduler.getAppointment('App 1', i).element).toHaveAttribute('aria-label', labels[i]);
@@ -288,7 +288,7 @@ test('appointments & collector buttons can be navigated', async ({ page }) => {
     currentDate: new Date(2021, 1, 1),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   // forward
   await scheduler.workSpace.click();
@@ -339,7 +339,7 @@ test('Scheduler a11y: Disabled time ranges are not supported', async ({ page }) 
     currentDate: new Date(2021, 3, 27),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const {
     nextButton,
     prevButton,
@@ -372,7 +372,7 @@ test('Scheduler a11y: appointments does not have info about reccurence', async (
     startDayHour: 9,
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const recurrenceIcon = scheduler.getAppointment('Website Re-Design Plan').getRecurrenceElement();
 
   await expect(recurrenceIcon).toHaveAttribute('aria-label', 'Recurring appointment');
@@ -409,7 +409,7 @@ test('Scheduler a11y: Appointment collector button doesn\'t have info about date
     currentDate: new Date(2021, 2, 1),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const schedulerCollector = scheduler.collectors.get(0);
   const dateText = 'March 5, 2021';
 
@@ -431,7 +431,7 @@ test('appointment aria label should contain date with right timezone', async ({ 
     currentDate: new Date(2021, 2, 28),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const appointment = scheduler.getAppointmentByIndex(0);
 
   await expect(appointment.element).toHaveAttribute('aria-label', 'Install New Router in Dev Room: March 29, 2021, 2:30 PM - 3:30 PM');
