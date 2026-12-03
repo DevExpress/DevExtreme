@@ -2,7 +2,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { noop } from '@ts/core/utils/common';
 import { adjust } from '@ts/core/utils/math';
@@ -417,27 +416,25 @@ export let SlidersController = class SlidersController {
   }
 
   beginSelectedAreaMoving(initialPosition: number): MovingHandler {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const sliders = that._sliders;
+    const sliders = this._sliders;
     const offset = (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - initialPosition;
     let currentPosition = initialPosition;
 
-    move.complete = function (e: ThemeValue): void {
-      that._dockSelectedArea(e);
-    };
-    return move;
-
-    function move(position: number, e?: ThemeValue): void {
+    const move = (position: number, e?: ThemeValue): void => {
       if (
         position !== currentPosition
         && position > currentPosition
           === position > (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - offset
       ) {
-        that._moveSelectedArea(position + offset, false, e);
+        this._moveSelectedArea(position + offset, false, e);
       }
       currentPosition = position;
-    }
+    };
+
+    move.complete = (e: ThemeValue): void => {
+      this._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _dockSelectedArea(e?: ThemeValue): void {
@@ -557,10 +554,8 @@ export let SlidersController = class SlidersController {
   }
 
   beginSliderMoving(initialIndex: number, initialPosition: number): MovingHandler {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const { translator } = that._params;
-    const sliders = that._sliders;
+    const { translator } = this._params;
+    const sliders = this._sliders;
     const [minPosition, maxPosition] = translator.getScreenRange();
     let index = initialIndex;
     const staticPosition = sliders[1 - index].getPosition();
@@ -573,13 +568,7 @@ export let SlidersController = class SlidersController {
       ? -moveOffset
       : moveOffset;
 
-    move.complete = function (e: ThemeValue): void {
-      sliders[index]._setValid(true);
-      that._dockSelectedArea(e);
-    };
-    return move;
-
-    function move(position: number, e?: ThemeValue): void {
+    const move = (position: number, e?: ThemeValue): void => {
       let isValid;
       let temp;
       let pos;
@@ -588,16 +577,16 @@ export let SlidersController = class SlidersController {
 
       if (position !== currentPosition) {
         if (compareMin(position + swapOffset, staticPosition)) {
-          isValid = that._allowSlidersSwap;
+          isValid = this._allowSlidersSwap;
           // TODO: Validate "_minRange" so that for discrete translator it is always null - that
           // will allow to split "isValueProlonged" and "_minRange" checks
-          if (isValid && !translator.isValueProlonged && that._minRange) {
+          if (isValid && !translator.isValueProlonged && this._minRange) {
             isValid = translator.isValid(
-              translator.add(sliders[1 - index].getValue(), that._minRange, -dir),
+              translator.add(sliders[1 - index].getValue(), this._minRange, -dir),
             );
           }
           if (isValid) {
-            that._changeMovingSlider(index);
+            this._changeMovingSlider(index);
             index = 1 - index;
             dir = -dir;
             temp = compareMin;
@@ -618,43 +607,49 @@ export let SlidersController = class SlidersController {
             : true;
           let invalidStateValue;
           // Check - if moving slider is closer to static slider than it is allowed "minRange".
-          if (isValid && that._minRange) {
+          if (isValid && this._minRange) {
             isValid = !compareMin(
               pos,
-              translator.to(translator.add(value, that._minRange, dir), dir),
+              translator.to(translator.add(value, this._minRange, dir), dir),
             );
             if (!isValid) {
-              invalidStateValue = translator.add(value, that._minRange, dir);
+              invalidStateValue = translator.add(value, this._minRange, dir);
             }
           }
           // Check - if moving slider is farther from static slider than it is allowed by "maxRange"
-          if (isValid && that._maxRange) {
+          if (isValid && this._maxRange) {
             isValid = !compareMax(
               pos,
-              translator.to(translator.add(value, that._maxRange, dir), dir),
+              translator.to(translator.add(value, this._maxRange, dir), dir),
             );
             if (!isValid) {
-              invalidStateValue = translator.add(value, that._maxRange, dir);
+              invalidStateValue = translator.add(value, this._maxRange, dir);
             }
           }
           slider._setValid(isValid);
           if (isValid) {
-            slider.setDisplayValue(selectClosestValue(translator.from(pos, dir), that._values));
+            slider.setDisplayValue(selectClosestValue(translator.from(pos, dir), this._values));
           } else {
             slider.setDisplayValue(
               isDefined(invalidStateValue) ? invalidStateValue : slider.getValue(),
             );
           }
           slider._position = pos;
-          that._applyTotalPosition(false);
+          this._applyTotalPosition(false);
           slider.toForeground();
-          if (that._isOnMoving) {
-            that._processSelectionChanged(e);
+          if (this._isOnMoving) {
+            this._processSelectionChanged(e);
           }
         }
       }
       currentPosition = position;
-    }
+    };
+
+    move.complete = (e: ThemeValue): void => {
+      sliders[index]._setValid(true);
+      this._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _changeMovingSlider(index: number): void {

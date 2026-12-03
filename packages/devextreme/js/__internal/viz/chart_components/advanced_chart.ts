@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -83,6 +82,21 @@ function estimateBubbleSize(
   return Math.min(width, height) * maxSize;
 }
 
+function wrapVisualRange(
+  fullName: string,
+  value: ThemeValue,
+): Record<string, ThemeValue> | undefined {
+  const pathElements = fullName.split('.');
+  const destElem = pathElements.at(-1);
+
+  if (destElem === 'endValue' || destElem === 'startValue') {
+    return {
+      [destElem]: value,
+    };
+  }
+  return undefined;
+}
+
 function setAxisVisualRangeByOption(
   arg: ThemeValue,
   axis: AxisInstance,
@@ -124,21 +138,6 @@ function getAxisTypes(
     (g) => g.valueAxis === axis,
   ) as GroupsData['groups'][number];
   return { valueAxisType, valueType };
-}
-
-function wrapVisualRange(
-  fullName: string,
-  value: ThemeValue,
-): Record<string, ThemeValue> | undefined {
-  const pathElements = fullName.split('.');
-  const destElem = pathElements.at(-1);
-
-  if (destElem === 'endValue' || destElem === 'startValue') {
-    return {
-      [destElem]: value,
-    };
-  }
-  return undefined;
 }
 
 /* eslint-disable @typescript-eslint/method-signature-style */

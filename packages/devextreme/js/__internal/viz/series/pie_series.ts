@@ -327,12 +327,10 @@ export const pie = _extend({}, barSeries, {
   _applyVisibleArea: _noop,
 
   _animate(this: PieSeries, firstDrawing?: boolean): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const points = that._points;
+    const points = this._points;
     const pointsCount = points && points.length;
-    const completeFunc = function (): void {
-      that._animateComplete();
+    const completeFunc = (): void => {
+      this._animateComplete();
     };
     let animatePoint: (p: PiePoint, i: number) => void;
 
