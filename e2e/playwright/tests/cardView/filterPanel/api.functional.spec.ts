@@ -30,7 +30,7 @@ test.describe('CardView - FilterPanel API', () => {
     await expect(cardView.getFilterPanel().getFilterText().element).toHaveText('Men');
 
     await page.evaluate(() => {
-      (window as any).widget.option('filterPanel.customizeText', (e) => {
+      (window as any).widget.option('filterPanel.customizeText', (e: { text: string }) => {
         if (e.text === '[Title] Equals \'Mr.\'') {
           return 'Not women';
         }

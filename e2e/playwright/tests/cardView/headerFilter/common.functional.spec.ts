@@ -77,7 +77,6 @@ test.describe('HeaderFilter.Common.Functional', () => {
           {
             dataField: 'birthDate',
             dataType: 'date',
-            groupInterval: 'day',
           },
           {
             dataField: 'hasOrders',
