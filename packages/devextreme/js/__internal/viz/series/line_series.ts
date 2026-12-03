@@ -188,17 +188,15 @@ const lineMethods = {
   },
 
   _animate(this: ChartSeries): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const lastIndex = that._graphics.length - 1;
-    each(that._graphics || [], (i, elem) => {
+    const lastIndex = this._graphics.length - 1;
+    each(this._graphics || [], (i, elem) => {
       let complete;
       if (i === lastIndex) {
-        complete = function (): void {
-          that._animateComplete();
+        complete = (): void => {
+          this._animateComplete();
         };
       }
-      that._updateElement(elem, that._segments[i], true, complete);
+      this._updateElement(elem, this._segments[i], true, complete);
     });
   },
 
