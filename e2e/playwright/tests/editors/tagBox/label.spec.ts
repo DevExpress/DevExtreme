@@ -1,3 +1,4 @@
+import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -6,8 +7,8 @@ import { testScreenshot } from '../../../helpers/screenshots';
 import { isMaterial } from '../../../helpers/themeUtils';
 import TagBox from '../../../models/tagBox';
 
-const stylingModes = ['outlined', 'underlined', 'filled'];
-const labelModes = ['static', 'floating', 'hidden', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
+const labelModes: LabelMode[] = ['static', 'floating', 'hidden', 'outside'];
 
 test.describe('TagBox_Label', () => {
   stylingModes.forEach((stylingMode) => {

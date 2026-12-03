@@ -6,7 +6,6 @@ import { testScreenshot } from '../../../helpers/screenshots';
 test.describe('FileManager', () => {
   test('Custom DropDown width for Material and Fluent themes', async ({ page }) => {
     await createWidget(page, 'dxFileManager', {
-      name: 'fileManager',
       fileSystemProvider: [],
       height: 450,
     });

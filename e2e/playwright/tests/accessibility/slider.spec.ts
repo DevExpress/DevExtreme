@@ -9,7 +9,7 @@ const options: Options<Properties> = {
   label: [
     {
       visible: true,
-      format(value) {
+      format(value: number) {
         return `${value}%`;
       },
       position: 'top',
@@ -18,7 +18,7 @@ const options: Options<Properties> = {
   tooltip: [
     {
       enabled: true,
-      format(value) {
+      format(value: number) {
         return `${value}%`;
       },
       showMode: 'always',

@@ -473,6 +473,12 @@ jobs:
       working-directory: apps/demos
       run: pnpm run ts-check-react
 
+    - name: Demos - Check Playwright TS
+      id: ts_playwright
+      continue-on-error: true
+      working-directory: apps/demos
+      run: pnpm run ts-check-playwright
+
     - name: Run lint on all demos
       id: lint_all
       if: needs.determine-framework-tests-scope.outputs.framework-tests-scope == 'all'
@@ -537,6 +543,7 @@ jobs:
       env:
         TS_VUE_OUTCOME: ${{ steps.ts_vue.outcome }}
         TS_REACT_OUTCOME: ${{ steps.ts_react.outcome }}
+        TS_PLAYWRIGHT_OUTCOME: ${{ steps.ts_playwright.outcome }}
         LINT_ALL_OUTCOME: ${{ steps.lint_all.outcome }}
         LINT_CHANGED_OUTCOME: ${{ steps.lint_changed.outcome }}
         GENERATED_JS_OUTCOME: ${{ steps.generated_js.outcome }}
@@ -546,6 +553,7 @@ jobs:
         for check in \
           "Demos - Check Vue TS:$TS_VUE_OUTCOME" \
           "Demos - Check React TS:$TS_REACT_OUTCOME" \
+          "Demos - Check Playwright TS:$TS_PLAYWRIGHT_OUTCOME" \
           "Run lint on all demos:$LINT_ALL_OUTCOME" \
           "Run lint on changed demos:$LINT_CHANGED_OUTCOME" \
           "Check generated JS demos:$GENERATED_JS_OUTCOME"; do
