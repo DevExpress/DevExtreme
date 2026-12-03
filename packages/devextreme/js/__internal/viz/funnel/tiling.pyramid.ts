@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-shadow */
-
 import type { FunnelDataItem } from './funnel';
 
 const CENTER = 0.5;
@@ -50,7 +48,7 @@ export default {
   },
 
   normalizeValues(items: FunnelDataItem[]): number[] {
-    const sum = items.reduce((sum, item) => sum + item.value, 0);
+    const sum = items.reduce((partialSum, item) => partialSum + item.value, 0);
 
     return items.map((item) => item.value / sum);
   },

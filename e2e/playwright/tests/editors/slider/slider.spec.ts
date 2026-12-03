@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -12,6 +13,6 @@ test.describe('Slider', () => {
       },
     });
 
-    await testScreenshot(page, 'slider-appearance.png', { element: '#container' });
+    await testScreenshot(page, 'slider-appearance.png', { element: DEFAULT_SELECTOR });
   });
 });

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Pagination from '../../../models/pagination';
 
@@ -9,7 +10,7 @@ test.describe('Pagination Base Properties', () => {
       visible: false,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await pagination.expectClass('dx-state-invisible');
   });
@@ -22,7 +23,7 @@ test.describe('Pagination Base Properties', () => {
       allowedPageSizes: [2, 4, 8],
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await pagination.getPageSize(1).click();
 
@@ -36,7 +37,7 @@ test.describe('Pagination Base Properties', () => {
       pageSize: 5,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect.poll(() => pagination.option('pageIndex')).toBe(1);
 
@@ -52,7 +53,7 @@ test.describe('Pagination Base Properties', () => {
       pageSize: 5,
     });
 
-    const pagination = new Pagination(page, '#container');
+    const pagination = new Pagination(page, DEFAULT_SELECTOR);
 
     await expect.poll(() => pagination.option('pageIndex')).toBe(10);
 

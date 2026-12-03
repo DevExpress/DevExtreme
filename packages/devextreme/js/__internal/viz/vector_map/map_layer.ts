@@ -1,17 +1,10 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
@@ -248,7 +241,10 @@ function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | G
 // nothing - callback is not triggered (it is because of charts).
 // So `null` or `undefined` is changed to empty array.
 function wrapToDataSource(option: ThemeValue): ThemeValue {
-  return option ? isGeoJsonObject(option) ? [option] : option : [];
+  if (!option) {
+    return [];
+  }
+  return isGeoJsonObject(option) ? [option] : option;
 }
 
 function customizeHandles(proxies, callback, widget): void {
@@ -336,7 +332,8 @@ let selectStrategy = function (options: ThemeValue, data: ThemeValue): LayerStra
     sample = data.geometry(data.item(0));
     type = strategiesByType[type] ? type : guessTypeByData(sample);
     _extend(strategy, strategiesByType[type]);
-    strategy.fullType = strategy.type = type;
+    strategy.fullType = type;
+    strategy.type = type;
     if (strategiesByGeometry[type]) {
       _extend(strategy, strategiesByGeometry[type](sample));
     }
@@ -631,7 +628,8 @@ strategiesByElementType[TYPE_MARKER] = {
     arrange(context, handles): void {
       const values: number[] = [];
       let i;
-      const ii = values.length = handles.length;
+      const ii = handles.length;
+      values.length = ii;
       const { settings } = context;
       const { dataField } = settings;
       const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
@@ -794,7 +792,8 @@ function projectPoint(projection: ProjectionInstance, coordinates: number[]): nu
 function projectPointList(projection: ProjectionInstance, coordinates: number[][]): number[][] {
   const output: number[][] = [];
   let i;
-  const ii = output.length = coordinates.length;
+  const ii = coordinates.length;
+  output.length = ii;
   for (i = 0; i < ii; i += 1) {
     output[i] = projection.project(coordinates[i]);
   }
@@ -808,7 +807,8 @@ function projectLineString(projection: ProjectionInstance, coordinates: number[]
 function projectPolygon(projection: ProjectionInstance, coordinates: number[][][]): number[][][] {
   const output: number[][][] = [];
   let i;
-  const ii = output.length = coordinates.length;
+  const ii = coordinates.length;
+  output.length = ii;
   for (i = 0; i < ii; i += 1) {
     output[i] = projectPointList(projection, coordinates[i]);
   }
@@ -821,7 +821,8 @@ function projectMultiPolygon(
 ): number[][][] {
   const output: number[][][][] = [];
   let i;
-  const ii = output.length = coordinates.length;
+  const ii = coordinates.length;
+  output.length = ii;
   for (i = 0; i < ii; i += 1) {
     output[i] = projectPolygon(projection, coordinates[i]);
   }
@@ -851,7 +852,8 @@ function transformList(projection, coordinates): number[] {
 function transformPointList(content, projection, coordinates): void {
   const output: number[][] = [];
   let i;
-  const ii = output.length = coordinates.length;
+  const ii = coordinates.length;
+  output.length = ii;
   for (i = 0; i < ii; i += 1) {
     output[i] = transformList(projection, coordinates[i]);
   }
@@ -1000,9 +1002,9 @@ groupByColor = function (context: LayerContext): void {
   });
 };
 
-groupBySize = function (context: LayerContext, valueCallback?: GroupingValueCallback): void {
+groupBySize = function (context: LayerContext, customValueCallback?: GroupingValueCallback): void {
   const { settings } = context;
-  performGrouping(context, settings.sizeGroups, 'size', valueCallback || settings.sizeGroupingField, (count) => {
+  performGrouping(context, settings.sizeGroups, 'size', customValueCallback || settings.sizeGroupingField, (count) => {
     const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
     const maxSize = settings.maxSize >= minSize ? _Number(settings.maxSize) : 0;
     let i = 0;
@@ -1019,12 +1021,13 @@ groupBySize = function (context: LayerContext, valueCallback?: GroupingValueCall
 };
 
 function setFlag(flags: number, flag: number, state: boolean): number {
+  let newFlags = flags;
   if (state) {
-    flags |= flag;
+    newFlags |= flag;
   } else {
-    flags &= ~flag;
+    newFlags &= ~flag;
   }
-  return flags;
+  return newFlags;
 }
 
 function hasFlag(flags, flag): boolean {
@@ -1121,6 +1124,7 @@ let MapLayer = class MapLayer {
   }
 
   _onProjection(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._removeHandlers = that._params.projection.on({
       engine() {
@@ -1178,11 +1182,18 @@ let MapLayer = class MapLayer {
     this._destroyHandles();
     dropGrouping(this._context);
     this._context.root.linkRemove().linkOff();
-    this._context.labelRoot && this._context.labelRoot.linkRemove().linkOff();
+    if (this._context.labelRoot) {
+      this._context.labelRoot.linkRemove().linkOff();
+    }
     this._context.str.reset(this._context);
     this._offProjection();
     // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
-    this._params = this._container = this._context = this.proxy = null;
+    this._params = null;
+    this._container = null;
+    // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
+    this._context = null;
+    // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
+    this.proxy = null;
     return this;
   }
 
@@ -1193,19 +1204,20 @@ let MapLayer = class MapLayer {
   /// #ENDDEBUG
 
   setOptions(options: ThemeValue): void {
-    options = this._options = options || {};
+    const layerOptions = options || {};
+    this._options = layerOptions;
     this._dataSourceLoaded = Deferred();
-    if ('dataSource' in options && options.dataSource !== this._options_dataSource) {
-      this._options_dataSource = options.dataSource;
+    if ('dataSource' in layerOptions && layerOptions.dataSource !== this._options_dataSource) {
+      this._options_dataSource = layerOptions.dataSource;
       this._params.notifyDirty();
-      this._specificDataSourceOption = wrapToDataSource(options.dataSource);
+      this._specificDataSourceOption = wrapToDataSource(layerOptions.dataSource);
       this._refreshDataSource();
     } else if (this._data.count() > 0) {
       this._params.notifyDirty();
       this._update(
-        (options.type !== undefined && options.type !== this._context.str.type)
-          || (options.elementType !== undefined
-            && options.elementType !== this._context.str.elementType),
+        (layerOptions.type !== undefined && layerOptions.type !== this._context.str.type)
+          || (layerOptions.elementType !== undefined
+            && layerOptions.elementType !== this._context.str.elementType),
       );
     }
     this._transformCore();
@@ -1216,7 +1228,9 @@ let MapLayer = class MapLayer {
     if (isContextChanged) {
       context.str.reset(context);
       context.root.clear();
-      context.labelRoot && context.labelRoot.clear();
+      if (context.labelRoot) {
+        context.labelRoot.clear();
+      }
       // T173037; TODO: There is no need to reset the entire tracker - only its memory about items
       this._params.tracker.reset();
       this._destroyHandles();
@@ -1233,7 +1247,9 @@ let MapLayer = class MapLayer {
     // Let's not complicate
     if (context.selection) {
       _each(context.selection.state, (_, handle) => {
-        handle && handle.resetSelected();
+        if (handle) {
+          handle.resetSelected();
+        }
       });
     }
     context.selection = getSelection(context.settings.selectionMode);
@@ -1268,7 +1284,7 @@ let MapLayer = class MapLayer {
       coords: ThemeValue,
     ): number[] | undefined => {
       if (!_isArray(coords)) {
-        return;
+        return undefined;
       }
 
       const coordsToBoundsSearch: number[][] = _isArray(coords[0][0])
@@ -1299,10 +1315,12 @@ let MapLayer = class MapLayer {
   }
 
   _createHandles(): void {
-    const handles: MapLayerElementInstance[] = (this._handles = []);
+    const handles: MapLayerElementInstance[] = [];
+    this._handles = handles;
     const data = this._data;
     let i;
-    const ii = (handles.length = data.count());
+    const ii = data.count();
+    handles.length = ii;
     const context = this._context;
     const { geometry, attributes } = data;
     let handle;
@@ -1313,8 +1331,9 @@ let MapLayer = class MapLayer {
     }
     // Customization must be performed before anything else happens to element (that is the idea of
     // customization)
-    _isFunction(this._options.customize)
-      && customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    if (_isFunction(this._options.customize)) {
+      customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    }
 
     for (i = 0; i < ii; i += 1) {
       handle = handles[i];
@@ -1323,8 +1342,10 @@ let MapLayer = class MapLayer {
       handle.transform();
     }
     if (context.selection) {
-      _each(context.selection.state, (_, handle) => {
-        handle && handle.restoreSelected();
+      _each(context.selection.state, (_, selectedHandle) => {
+        if (selectedHandle) {
+          selectedHandle.restoreSelected();
+        }
       });
     }
   }
@@ -1349,7 +1370,9 @@ let MapLayer = class MapLayer {
   _transformCore(): void {
     const transform = this._params.projection.getTransform();
     this._context.root.attr(transform);
-    this._context.labelRoot && this._context.labelRoot.attr(transform);
+    if (this._context.labelRoot) {
+      this._context.labelRoot.attr(transform);
+    }
   }
 
   _project(): void {
@@ -1398,7 +1421,9 @@ let MapLayer = class MapLayer {
     const { selection } = this._context;
     if (selection) {
       _each(selection.state, (_, handle) => {
-        handle && handle.setSelected(false);
+        if (handle) {
+          handle.setSelected(false);
+        }
       });
       selection.state = {};
     }
@@ -1472,14 +1497,16 @@ let MapLayerElement = class MapLayerElement {
     geometry: { coordinates: ThemeValue },
     attributes: ThemeValue,
   ) {
-    const proxy: ElementProxy = (this.proxy = createProxy(
+    const proxy: ElementProxy = createProxy(
       this,
       geometry.coordinates,
       _extend({}, attributes),
-    ));
+    );
+    this.proxy = proxy;
     this._ctx = context;
     this._index = index;
-    this._fig = this._label = null;
+    this._fig = null;
+    this._label = null;
     this._state = STATE_DEFAULT;
     this._coordinates = geometry.coordinates;
     this._settings = { label: {} };
@@ -1493,7 +1520,14 @@ let MapLayerElement = class MapLayerElement {
 
   dispose(): this {
     // @ts-expect-error dispose releases the references
-    this._ctx = this.proxy = this._settings = this._fig = this._label = this._data = null;
+    this._ctx = null;
+    // @ts-expect-error dispose releases the references
+    this.proxy = null;
+    this._settings = null;
+    this._fig = null;
+    this._label = null;
+    // @ts-expect-error dispose releases the references
+    this._data = null;
     return this;
   }
 
@@ -1542,11 +1576,12 @@ let MapLayerElement = class MapLayerElement {
     let label = this._label;
     if (context.settings.label.enabled) {
       if (!label) {
-        label = this._label = {
+        label = {
           root: context.labelRoot || this._fig.root,
           text: context.renderer.text().attr({ class: 'dxm-label' }),
           size: [0, 0],
         };
+        this._label = label;
         if (context.hasSeparateLabel) {
           this._projectLabel();
           this._transformLabel();
@@ -1614,7 +1649,11 @@ let MapLayerElement = class MapLayerElement {
   _setForeground(): void {
     const { root } = this._fig;
 
-    this._state ? root.toForeground() : root.toBackground();
+    if (this._state) {
+      root.toForeground();
+    } else {
+      root.toBackground();
+    }
   }
 
   setHovered(state: boolean): this {
@@ -1825,11 +1864,20 @@ export let MapLayerCollection = class MapLayerCollection {
     this._offTracker();
     // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
     // elements
-    this._params = this._offTracker = this._layers = this._layerByName = null;
-    this._clip = this._background = this._container = null;
+    this._params = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._offTracker = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._layers = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._layerByName = null;
+    this._clip = null;
+    this._background = null;
+    this._container = null;
   }
 
   _subscribeToTracker(tracker: LayerTracker, renderer: ThemeValue, eventTrigger: MapLayerParams['eventTrigger']): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._offTracker = tracker.on({
       click(arg) {
@@ -1861,7 +1909,14 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   setOptions(options: ThemeValue): void {
-    const optionList = options ? _isArray(options) ? options : [options] : [];
+    let optionList;
+    if (!options) {
+      optionList = [];
+    } else if (_isArray(options)) {
+      optionList = options;
+    } else {
+      optionList = [options];
+    }
     let layers = this._layers;
     let readyCallbacks: ThemeValue[] = [];
     const needToCreateLayers = optionList.length !== layers.length || layers.some((l, i) => {
@@ -1872,11 +1927,14 @@ export let MapLayerCollection = class MapLayerCollection {
     if (needToCreateLayers) {
       this._params.tracker.reset();
       this._layers.forEach((l) => l.dispose());
-      const layerByName = this._layerByName = {};
-      this._layers = layers = [];
+      const layerByName = {};
+      this._layerByName = layerByName;
+      layers = [];
+      this._layers = layers;
       for (let i = 0, ii = optionList.length; i < ii; i += 1) {
         const name = getName(optionList, i) || `map-layer-${i}`;
-        const layer = layers[i] = new MapLayer(this._params, this._container, name, i);
+        const layer = new MapLayer(this._params, this._container, name, i);
+        layers[i] = layer;
         layerByName[name] = layer;
       }
     }
@@ -1885,7 +1943,9 @@ export let MapLayerCollection = class MapLayerCollection {
       l.setOptions(optionList[i]);
     });
     readyCallbacks = layers.map((l) => l.getDataReadyCallback());
-    readyCallbacks.length && when.apply(undefined, readyCallbacks).done(this._dataReady);
+    if (readyCallbacks.length) {
+      when.apply(undefined, readyCallbacks).done(this._dataReady);
+    }
   }
 
   _updateClip(): void {

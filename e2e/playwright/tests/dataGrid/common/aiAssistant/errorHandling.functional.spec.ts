@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL } from '../../../../helpers/const';
 import DataGrid from '../../../../models/dataGrid';
 import type AIAssistantChat from '../../../../models/dataGrid/aiAssistantChat';
 import {
@@ -16,7 +15,7 @@ import {
   openChatAndSubmit,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const baseGrid = { ...gridDefaults, dataSource: threeRows };
 

@@ -1,11 +1,7 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -283,7 +279,8 @@ export let Projection = class Projection {
 
   _changeZoom(value: ThemeValue): boolean {
     const oldZoom = this._zoom;
-    const newZoom = this._zoom = parseAndClamp(value, this._minZoom, this._maxZoom, this._minZoom);
+    const newZoom = parseAndClamp(value, this._minZoom, this._maxZoom, this._minZoom);
+    this._zoom = newZoom;
     const isChanged = !floatsEqual(oldZoom, newZoom);
     if (isChanged) {
       this._adjustCenter();
@@ -349,12 +346,13 @@ export let Projection = class Projection {
   _changeCenter(value: ThemeValue[]): boolean {
     const engine = this._engine;
     const oldCenter = this._center;
-    const newCenter = (this._center = parseAndClampArray(
+    const newCenter = parseAndClampArray(
       value,
       engine.min(),
       engine.max(),
       engine.center(),
-    ));
+    );
+    this._center = newCenter;
     const isChanged = !arraysEqual(oldCenter, newCenter);
     if (isChanged) {
       this._adjustCenter();
@@ -525,22 +523,21 @@ const Engine = class {
   declare center: () => number[];
 
   constructor(parameters: EngineParameters) {
-    const that = this;
     const project = createProjectMethod(parameters.to);
     const unproject = parameters.from
       ? createUnprojectMethod(parameters.from)
       : returnValue(DEFAULT_CENTER);
 
-    that.project = project;
-    that.unproject = unproject;
-    that.original = returnValue(that);
-    that.source = function (): EngineParameters {
+    this.project = project;
+    this.unproject = unproject;
+    this.original = returnValue(this);
+    this.source = function (): EngineParameters {
       return extend({}, parameters);
     };
-    that.isInvertible = returnValue(!!parameters.from);
-    that.ar = returnValue(parameters.aspectRatio > 0 ? _Number(parameters.aspectRatio) : 1);
-    that.center = returnArray(unproject([0, 0]));
-    setMinMax(that, [
+    this.isInvertible = returnValue(!!parameters.from);
+    this.ar = returnValue(parameters.aspectRatio > 0 ? _Number(parameters.aspectRatio) : 1);
+    this.center = returnArray(unproject([0, 0]));
+    setMinMax(this, [
       unproject([-1, 0])[0],
       unproject([0, +1])[1],
     ], [
@@ -558,12 +555,12 @@ const Engine = class {
   }
 
   bounds(bounds: number[] | null | undefined): EngineInstance {
-    bounds = bounds || [];
+    const projectionBounds = bounds || [];
     const parameters = this.source();
     const min = this.min();
     const max = this.max();
-    const b1 = parseAndClampArray([bounds[0], bounds[1]], min, max, min);
-    const b2 = parseAndClampArray([bounds[2], bounds[3]], min, max, max);
+    const b1 = parseAndClampArray([projectionBounds[0], projectionBounds[1]], min, max, min);
+    const b2 = parseAndClampArray([projectionBounds[2], projectionBounds[3]], min, max, max);
     const p1 = parameters.to(b1);
     const p2 = parameters.to(b2);
     const delta = _min(
@@ -629,9 +626,9 @@ projection.get = function (name: string): EngineInstance | null {
 };
 
 projection.add = function (name: string, engine: ThemeValue): typeof projection {
-  engine = (engine instanceof Engine && engine) || projection(engine);
-  if (!projectionsCache[name] && engine) {
-    projectionsCache[name] = engine;
+  const projectionEngine = (engine instanceof Engine && engine) || projection(engine);
+  if (!projectionsCache[name] && projectionEngine) {
+    projectionsCache[name] = projectionEngine;
   }
   return projection; // For chaining
 };
@@ -648,8 +645,8 @@ function createProjectUnprojectMethods(
   const k = 2 / delta;
   return {
     to(coordinates: number[]): number[] {
-      const [p0, p1] = project(coordinates);
-      return [-1 + (p0 - x0) * k, -1 + (p1 - y0) * k];
+      const [projectedX, projectedY] = project(coordinates);
+      return [-1 + (projectedX - x0) * k, -1 + (projectedY - y0) * k];
     },
     from(coordinates: number[]): number[] {
       return unproject([x0 + (coordinates[0] + 1) / k, y0 + (coordinates[1] + 1) / k]);

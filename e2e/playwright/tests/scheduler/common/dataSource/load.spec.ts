@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 interface TestOptions {
   startDate?: Date;
@@ -52,7 +51,7 @@ const createSchedulerWithLoadOptions = async (
   groupByDate: groupByDateArg,
   views: ['week'],
   currentView: 'week',
-}), SCHEDULER_SELECTOR, { arg: groupByDate });
+}), DEFAULT_SELECTOR, { arg: groupByDate });
 
 test.describe('Scheduler - DataSource loading', () => {
   test('it should correctly load items with post processing', async ({ page }) => {
@@ -84,7 +83,7 @@ test.describe('Scheduler - DataSource loading', () => {
       width: 800,
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment0 = scheduler.getAppointment('appt-0');
 
     await expect(scheduler.appointments).toHaveCount(1);
@@ -104,7 +103,7 @@ test.describe('Scheduler - DataSource loading', () => {
     test(`it should have dates in load options when view dates changing. groupByDate=${groupByDate}`, async ({ page }) => {
       await createSchedulerWithLoadOptions(page, groupByDate);
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await toolbar.navigator.nextButton.click();
 

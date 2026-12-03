@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { appendElementTo } from '../../../../helpers/domUtils';
 import { dragToElement } from '../../../../helpers/dragUtils';
@@ -10,13 +11,13 @@ const getRect = (element: Locator): Promise<{ top: number }> => element
 
 test.describe('Appointment (T1080232)', () => {
   test('it should correctly drag external item to the appointment after drag appointment', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'list');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'list');
 
     await page.evaluate(() => {
       $('#list').append('<div>drag-item</div>').addClass('drag-item');
     });
 
-    await appendElementTo(page, '#container', 'div', 'scheduler');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scheduler');
 
     await createWidget(page, 'dxSortable', {
       group: 'resourceGroup',

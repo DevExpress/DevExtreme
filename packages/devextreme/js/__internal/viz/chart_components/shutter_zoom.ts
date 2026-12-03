@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 
 import type { Coordinates } from '@js/core/renderer';
@@ -192,6 +190,8 @@ export default {
   },
 
   dispose(this: ShutterZoomHost): void {
-    this._shutterZoom && this._shutterZoom.dispose();
+    if (this._shutterZoom) {
+      this._shutterZoom.dispose();
+    }
   },
 };

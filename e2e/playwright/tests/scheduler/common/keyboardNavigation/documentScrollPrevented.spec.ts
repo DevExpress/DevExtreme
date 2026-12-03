@@ -1,9 +1,8 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getDocumentScrollTop } from '../../../../helpers/domUtils';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('KeyboardNavigation.DocumentScrollPrevented', () => {
   test.beforeEach(async ({ page }) => {
@@ -36,7 +35,7 @@ test.describe('KeyboardNavigation.DocumentScrollPrevented', () => {
   });
 
   test('Document should not scroll on \'End\' press when appointment is focused', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Appointment 1').element.click();
 
@@ -47,7 +46,7 @@ test.describe('KeyboardNavigation.DocumentScrollPrevented', () => {
   });
 
   test('Document should not scroll on \'Home\' press when appointment is focused', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await page.evaluate(([x, y]) => window.scrollTo(x, y), [0, 100]);
     await scheduler.getAppointment('Appointment 1').element.click();

@@ -152,6 +152,7 @@
 
 (function setupShadowDomMode() {
     const SHADOW_ROOT_SELECTOR = '.shadow-container';
+    const SHADOW_STYLE_SELECTOR = 'style[nonce="qunit-extension"]';
 
     function getRoot() {
         return document.querySelector('#qunit-fixture').shadowRoot;
@@ -206,7 +207,7 @@
 
     function clearShadowRootTree() {
         const container = get(SHADOW_ROOT_SELECTOR)[0];
-        const style = get(SHADOW_ROOT_SELECTOR)[0];
+        const style = get(SHADOW_STYLE_SELECTOR)[0];
 
         jQuery(container).remove();
         jQuery(style).remove();

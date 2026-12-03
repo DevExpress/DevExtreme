@@ -1,13 +1,7 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable consistent-return */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 /* eslint-disable prefer-spread */
 
 import trackerModule from '@js/viz/chart_components/tracker';
@@ -295,7 +289,7 @@ function checkStacksOverlapping(
   secondRolling: RollingStock | null,
   inTwoSides?: boolean,
 ): boolean | undefined {
-  if (!firstRolling || !secondRolling) return;
+  if (!firstRolling || !secondRolling) return undefined;
   const firstRect = firstRolling.getBoundingRect();
   const secondRect = secondRolling.getBoundingRect();
   const oppositeOverlapping = inTwoSides
@@ -793,7 +787,9 @@ export class BaseChart extends BaseWidget {
     this.DEBUG_canvas = _setCanvasValues(this._canvas);
     /// #ENDDEBUG
 
-    recreateCanvas && this._updateCanvasClipRect(this._canvas);
+    if (recreateCanvas) {
+      this._updateCanvasClipRect(this._canvas);
+    }
 
     this._canvas = this._createCanvasFromRect(this._rect);
 
@@ -860,7 +856,8 @@ export class BaseChart extends BaseWidget {
       argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
       if ((argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1)
                 || (argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max)) {
-        zoomMinArg = zoomMaxArg = undefined;
+        zoomMinArg = undefined;
+        zoomMaxArg = undefined;
       } else {
         zoomMinArg = argBusinessRange.minVisible;
         zoomMaxArg = argBusinessRange.maxVisible;
@@ -1398,11 +1395,14 @@ export class BaseChart extends BaseWidget {
     const themeManager = this._themeManager;
     const seriesTemplate = themeManager.getOptions('seriesTemplate');
     const seriesOptions = seriesTemplate ? processSeriesTemplate(seriesTemplate, data || []) : this.option('series');
-    const allSeriesOptions = isArray(seriesOptions)
-      ? seriesOptions
-      : seriesOptions
-        ? [seriesOptions]
-        : [];
+    let allSeriesOptions;
+    if (isArray(seriesOptions)) {
+      allSeriesOptions = seriesOptions;
+    } else if (seriesOptions) {
+      allSeriesOptions = [seriesOptions];
+    } else {
+      allSeriesOptions = [];
+    }
     const extraOptions = this._getExtraOptions();
     let particularSeriesOptions: ThemeValue;
     let seriesTheme: ThemeValue;
@@ -1460,7 +1460,9 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    (this.series?.length !== 0) && this._tracker.clearHover();
+    if (this.series?.length !== 0) {
+      this._tracker.clearHover();
+    }
 
     _reverseEach(this.series, (index, series) => {
       if (!seriesBasis.some((s) => series === s.series)) {
@@ -1469,20 +1471,23 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    !disposeSeriesFamilies
-      && (disposeSeriesFamilies = seriesBasis.some(
+    if (!disposeSeriesFamilies) {
+      disposeSeriesFamilies = seriesBasis.some(
         (sb) => {
           const { name, index } = sb.series as WidgetSeries;
           return name !== seriesThemes[index].name;
         },
-      ));
+      );
+    }
 
     this.series = [];
-    disposeSeriesFamilies && this._disposeSeriesFamilies();
+    if (disposeSeriesFamilies) {
+      this._disposeSeriesFamilies();
+    }
     this._themeManager.resetPalette();
-    const eventPipe = (data: Parameters<SeriesInstance['notify']>[0]): void => {
+    const eventPipe = (eventData: Parameters<SeriesInstance['notify']>[0]): void => {
       this.series.forEach((currentSeries) => {
-        currentSeries.notify(data);
+        currentSeries.notify(eventData);
       });
     };
 
@@ -1522,14 +1527,15 @@ export class BaseChart extends BaseWidget {
   getStackedPoints(point: WidgetPoint): WidgetPoint[] {
     const stackName = point.series.getStackName();
     return this._getVisibleSeries().reduce<WidgetPoint[]>((stackPoints, series) => {
+      let collectedPoints = stackPoints;
       if (
         !_isDefined(series.getStackName())
         || !_isDefined(stackName)
         || stackName === series.getStackName()
       ) {
-        stackPoints = stackPoints.concat(series.getPointsByArg(point.argument));
+        collectedPoints = collectedPoints.concat(series.getPointsByArg(point.argument));
       }
-      return stackPoints;
+      return collectedPoints;
     }, []);
   }
 

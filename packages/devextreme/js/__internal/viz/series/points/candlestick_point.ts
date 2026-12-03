@@ -1,12 +1,6 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend as _extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -44,35 +38,34 @@ export default _extend({}, barPoint, {
     openCoord: number,
     closeCoord: number,
   ): (number | null)[] {
-    const that = this;
-    const { x } = that;
-    const createPoint = that._options.rotated
-      ? function (x: number, y: number | null): (number | null)[] {
-        return [y, x];
+    const { x } = this;
+    const createPoint = this._options.rotated
+      ? function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointY, pointX];
       }
-      : function (x: number, y: number | null): (number | null)[] {
-        return [x, y];
+      : function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointX, pointY];
       };
-    const { width } = that;
-    const highCoord = that.highY;
+    const { width } = this;
+    const highCoord = this.highY;
     const max = _abs(highCoord - openCoord) < _abs(highCoord - closeCoord) ? openCoord : closeCoord;
     const min = max === closeCoord ? openCoord : closeCoord;
     let points: (number | null)[];
 
     if (min === max) {
-      points = createPoint(x, that.highY)
-        .concat(createPoint(x, that.lowY))
-        .concat(createPoint(x, that.closeY))
-        .concat(createPoint(x - width / 2, that.closeY))
-        .concat(createPoint(x + width / 2, that.closeY))
-        .concat(createPoint(x, that.closeY));
+      points = createPoint(x, this.highY)
+        .concat(createPoint(x, this.lowY))
+        .concat(createPoint(x, this.closeY))
+        .concat(createPoint(x - width / 2, this.closeY))
+        .concat(createPoint(x + width / 2, this.closeY))
+        .concat(createPoint(x, this.closeY));
     } else {
-      points = createPoint(x, that.highY)
+      points = createPoint(x, this.highY)
         .concat(createPoint(x, max))
         .concat(createPoint(x + width / 2, max))
         .concat(createPoint(x + width / 2, min))
         .concat(createPoint(x, min))
-        .concat(createPoint(x, that.lowY))
+        .concat(createPoint(x, this.lowY))
         .concat(createPoint(x, min))
         .concat(createPoint(x - width / 2, min))
         .concat(createPoint(x - width / 2, max))
@@ -83,47 +76,44 @@ export default _extend({}, barPoint, {
   },
 
   _getCrockPoints(this: ChartPoint, y: number | null): (number | null)[] {
-    const that = this;
-    const { x } = that;
-    const createPoint = that._options.rotated
-      ? function (x: number, y: number | null): (number | null)[] {
-        return [y, x];
+    const { x } = this;
+    const createPoint = this._options.rotated
+      ? function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointY, pointX];
       }
-      : function (x: number, y: number | null): (number | null)[] {
-        return [x, y];
+      : function (pointX: number, pointY: number | null): (number | null)[] {
+        return [pointX, pointY];
       };
-    return createPoint(x, that.highY)
-      .concat(createPoint(x, that.lowY))
+    return createPoint(x, this.highY)
+      .concat(createPoint(x, this.lowY))
       .concat(createPoint(x, y))
-      .concat(createPoint(x - that.width / 2, y))
-      .concat(createPoint(x + that.width / 2, y))
+      .concat(createPoint(x - this.width / 2, y))
+      .concat(createPoint(x + this.width / 2, y))
       .concat(createPoint(x, y));
   },
 
   _getPoints(this: ChartPoint): (number | null)[] {
-    const that = this;
     let points: (number | null)[];
-    const closeCoord = that.closeY;
-    const openCoord = that.openY;
+    const closeCoord = this.closeY;
+    const openCoord = this.openY;
 
     if (closeCoord !== null && openCoord !== null) {
-      points = that._getContinuousPoints(openCoord, closeCoord);
+      points = this._getContinuousPoints(openCoord, closeCoord);
     } else if (openCoord === closeCoord) {
-      points = [that.x, that.highY, that.x, that.lowY];
+      points = [this.x, this.highY, this.x, this.lowY];
     } else {
-      points = that._getCrockPoints(openCoord !== null ? openCoord : closeCoord);
+      points = this._getCrockPoints(openCoord !== null ? openCoord : closeCoord);
     }
 
     return points;
   },
 
   getColor(this: FinancialPoint): string {
-    const that = this;
     /* eslint-disable-next-line @typescript-eslint/no-unsafe-return --
     the style fill is an untyped option value, and 26_1 has no paintedColor() */
-    return that._isReduction
-      ? that._options.reduction.color
-      : that._styles.normal.stroke || that.series.getColor();
+    return this._isReduction
+      ? this._options.reduction.color
+      : this._styles.normal.stroke || this.series.getColor();
   },
 
   _drawMarkerInGroup(
@@ -132,23 +122,21 @@ export default _extend({}, barPoint, {
     attributes: SvgAttributes,
     renderer: RendererInstance,
   ): void {
-    const that = this;
-    that.graphic = renderer.path(that._getPoints(), 'area').attr({ 'stroke-linecap': 'square' }).attr(attributes).data({ 'chart-data-point': that })
+    this.graphic = renderer.path(this._getPoints(), 'area').attr({ 'stroke-linecap': 'square' }).attr(attributes).data({ 'chart-data-point': this })
       .sharp()
       .append(group);
   },
 
   _fillStyle(this: FinancialPoint): void {
-    const that = this;
-    const { styles } = that._options;
-    if (that._isReduction && that._isPositive) {
-      that._styles = styles.reductionPositive;
-    } else if (that._isReduction) {
-      that._styles = styles.reduction;
-    } else if (that._isPositive) {
-      that._styles = styles.positive;
+    const { styles } = this._options;
+    if (this._isReduction && this._isPositive) {
+      this._styles = styles.reductionPositive;
+    } else if (this._isReduction) {
+      this._styles = styles.reduction;
+    } else if (this._isPositive) {
+      this._styles = styles.positive;
     } else {
-      that._styles = styles;
+      this._styles = styles;
     }
   },
 
@@ -160,21 +148,24 @@ export default _extend({}, barPoint, {
     const minWidth = this._getMinTrackerWidth();
     const maxWidth = 10;
     let { width } = correctOptions;
-    width = width < minWidth ? minWidth : width > maxWidth ? maxWidth : width;
+    if (width < minWidth) {
+      width = minWidth;
+    } else if (width > maxWidth) {
+      width = maxWidth;
+    }
 
     this.width = width + (width % 2);
     this.xCorrection = correctOptions.offset;
   },
 
   _getMarkerGroup(this: FinancialPoint, group: MarkersGroup): SvgElementInstance | undefined {
-    const that = this;
     let markerGroup: SvgElementInstance | undefined;
 
-    if (that._isReduction && that._isPositive) {
+    if (this._isReduction && this._isPositive) {
       markerGroup = group.reductionPositiveMarkersGroup;
-    } else if (that._isReduction) {
+    } else if (this._isReduction) {
       markerGroup = group.reductionMarkersGroup;
-    } else if (that._isPositive) {
+    } else if (this._isPositive) {
       markerGroup = group.defaultPositiveMarkersGroup;
     } else {
       markerGroup = group.defaultMarkersGroup;
@@ -188,9 +179,8 @@ export default _extend({}, barPoint, {
   },
 
   _getSettingsForTracker(this: ChartPoint): BBox {
-    const that = this;
-    let { highY, lowY } = that;
-    const { rotated } = that._options;
+    let { highY, lowY } = this;
+    const { rotated } = this._options;
     let x;
     let y;
     let width;
@@ -207,13 +197,13 @@ export default _extend({}, barPoint, {
 
     if (rotated) {
       x = _min(lowY, highY);
-      y = that.x - that.width / 2;
+      y = this.x - this.width / 2;
       width = _abs(lowY - highY);
-      height = that.width;
+      height = this.width;
     } else {
-      x = that.x - that.width / 2;
+      x = this.x - this.width / 2;
       y = _min(lowY, highY);
-      width = that.width;
+      width = this.width;
       height = _abs(lowY - highY);
     }
 
@@ -226,15 +216,14 @@ export default _extend({}, barPoint, {
   },
 
   _getGraphicBBox(this: ChartPoint, location?: LabelPointPosition): BBox {
-    const that = this;
-    const { rotated } = that._options;
-    const { x, width } = that;
-    let { lowY, highY } = that;
+    const { rotated } = this._options;
+    const { x, width } = this;
+    let { lowY, highY } = this;
 
     if (location) {
-      const valVisibleArea = that.series.getValueAxis().getVisibleArea();
-      highY = that._truncateCoord(highY, valVisibleArea);
-      lowY = that._truncateCoord(lowY, valVisibleArea);
+      const valVisibleArea = this.series.getValueAxis().getVisibleArea();
+      highY = this._truncateCoord(highY, valVisibleArea);
+      lowY = this._truncateCoord(lowY, valVisibleArea);
     }
     const bBox = {
       x: !rotated ? x - _round(width / 2) : lowY,
@@ -258,18 +247,17 @@ export default _extend({}, barPoint, {
   },
 
   getTooltipParams(this: ChartPoint, location?: string): TooltipParams | undefined {
-    const that = this;
-    if (that.graphic) {
-      const minValue = _min(that.lowY, that.highY);
-      const maxValue = _max(that.lowY, that.highY);
-      const visibleArea = that._getVisibleArea();
-      const { rotated } = that._options;
+    if (this.graphic) {
+      const minValue = _min(this.lowY, this.highY);
+      const maxValue = _max(this.lowY, this.highY);
+      const visibleArea = this._getVisibleArea();
+      const { rotated } = this._options;
       const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
       const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
       const min = _max(minVisible, minValue);
       const max = _min(maxVisible, maxValue);
 
-      const centerCoord: TooltipParams = that.getCenterCoord();
+      const centerCoord: TooltipParams = this.getCenterCoord();
 
       if (location === 'edge') {
         centerCoord[rotated ? 'x' : 'y'] = rotated ? max : min;
@@ -282,13 +270,12 @@ export default _extend({}, barPoint, {
   },
   getCenterCoord(this: ChartPoint): Coords | undefined {
     if (this.graphic) {
-      const that = this;
       let x;
       let y;
-      const minValue = _min(that.lowY, that.highY);
-      const maxValue = _max(that.lowY, that.highY);
-      const visibleArea = that._getVisibleArea();
-      const { rotated } = that._options;
+      const minValue = _min(this.lowY, this.highY);
+      const maxValue = _max(this.lowY, this.highY);
+      const visibleArea = this._getVisibleArea();
+      const { rotated } = this._options;
       const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
       const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
       const min = _max(minVisible, minValue);
@@ -296,10 +283,10 @@ export default _extend({}, barPoint, {
       const center = min + (max - min) / 2;
 
       if (rotated) {
-        y = that.x;
+        y = this.x;
         x = center;
       } else {
-        x = that.x;
+        x = this.x;
         y = center;
       }
 
@@ -321,7 +308,9 @@ export default _extend({}, barPoint, {
     const valTranslator = this._getValTranslator();
     const x = this._getArgTranslator().translate(this.argument);
 
-    this.vx = this.vy = this.x = x === null ? x : x + (this.xCorrection || 0);
+    this.x = x === null ? x : x + (this.xCorrection || 0);
+    this.vx = this.x;
+    this.vy = this.x;
     this.openY = this.openValue !== null ? valTranslator.translate(this.openValue) : null;
     this.highY = valTranslator.translate(this.highValue);
     this.lowY = valTranslator.translate(this.lowValue);
@@ -338,72 +327,75 @@ export default _extend({}, barPoint, {
   },
 
   getCrosshairData(this: ChartPoint, x: number, y: number): CrosshairData {
-    const that = this;
-    const { rotated } = that._options;
+    const { rotated } = this._options;
     const origY = rotated ? x : y;
     let yValue: number | null;
-    const { argument } = that;
+    const { argument } = this;
     let coords: CrosshairData;
     let coord = 'low';
 
-    if (_abs(that.lowY - origY) < _abs(Number(that.closeY) - origY)) {
-      yValue = that.lowY;
+    if (_abs(this.lowY - origY) < _abs(Number(this.closeY) - origY)) {
+      yValue = this.lowY;
     } else {
-      yValue = that.closeY;
+      yValue = this.closeY;
       coord = 'close';
     }
 
-    if (_abs(Number(yValue) - origY) >= _abs(Number(that.openY) - origY)) {
-      yValue = that.openY;
+    if (_abs(Number(yValue) - origY) >= _abs(Number(this.openY) - origY)) {
+      yValue = this.openY;
       coord = 'open';
     }
 
-    if (_abs(Number(yValue) - origY) >= _abs(that.highY - origY)) {
-      yValue = that.highY;
+    if (_abs(Number(yValue) - origY) >= _abs(this.highY - origY)) {
+      yValue = this.highY;
       coord = 'high';
     }
 
     if (rotated) {
       coords = {
-        y: that.vy,
+        y: this.vy,
         x: yValue,
-        xValue: that[`${coord}Value`],
+        xValue: this[`${coord}Value`],
         yValue: argument,
       };
     } else {
       coords = {
-        x: that.vx,
+        x: this.vx,
         y: yValue,
         xValue: argument,
-        yValue: that[`${coord}Value`],
+        yValue: this[`${coord}Value`],
       };
     }
 
-    coords.axis = that.series.axis;
+    coords.axis = this.series.axis;
 
     return coords;
   },
 
   _updateData(this: ChartPoint, data: PointData): void {
-    const that = this;
-    const label = that._label;
+    const label = this._label;
     const reductionColor = this._options.reduction.color;
 
-    that.value = that.initialValue = data.reductionValue;
-    that.originalValue = data.value;
+    this.initialValue = data.reductionValue;
+    this.value = this.initialValue;
+    this.originalValue = data.value;
 
-    that.lowValue = that.originalLowValue = data.lowValue;
+    this.originalLowValue = data.lowValue;
+    this.lowValue = this.originalLowValue;
 
-    that.highValue = that.originalHighValue = data.highValue;
+    this.originalHighValue = data.highValue;
+    this.highValue = this.originalHighValue;
 
-    that.openValue = that.originalOpenValue = data.openValue;
+    this.originalOpenValue = data.openValue;
+    this.openValue = this.originalOpenValue;
 
-    that.closeValue = that.originalCloseValue = data.closeValue;
+    this.originalCloseValue = data.closeValue;
+    this.closeValue = this.originalCloseValue;
 
-    that._isPositive = data.openValue < data.closeValue;
-    that._isReduction = data.isReduction;
+    this._isPositive = data.openValue < data.closeValue;
+    this._isReduction = data.isReduction;
 
-    if (that._isReduction) {
+    if (this._isReduction) {
       label.setColor(reductionColor);
     }
   },
@@ -414,41 +406,40 @@ export default _extend({}, barPoint, {
     style: SvgAttributes,
     group?: MarkersGroup,
   ): void {
-    const that = this;
-    const { graphic } = that;
+    const { graphic } = this;
 
-    graphic.attr({ points: that._getPoints() }).smartAttr(style).sharp();
-    group && graphic.append(that._getMarkerGroup(group));
+    graphic.attr({ points: this._getPoints() }).smartAttr(style).sharp();
+    if (group) {
+      graphic.append(this._getMarkerGroup(group));
+    }
   },
 
   _getLabelFormatObject(this: ChartPoint): PointFormatObject {
-    const that = this;
     return {
-      openValue: that.openValue,
-      highValue: that.highValue,
-      lowValue: that.lowValue,
-      closeValue: that.closeValue,
-      reductionValue: that.initialValue,
-      argument: that.initialArgument,
-      value: that.initialValue,
-      seriesName: that.series.name,
-      originalOpenValue: that.originalOpenValue,
-      originalCloseValue: that.originalCloseValue,
-      originalLowValue: that.originalLowValue,
-      originalHighValue: that.originalHighValue,
-      originalArgument: that.originalArgument,
-      point: that,
+      openValue: this.openValue,
+      highValue: this.highValue,
+      lowValue: this.lowValue,
+      closeValue: this.closeValue,
+      reductionValue: this.initialValue,
+      argument: this.initialArgument,
+      value: this.initialValue,
+      seriesName: this.series.name,
+      originalOpenValue: this.originalOpenValue,
+      originalCloseValue: this.originalCloseValue,
+      originalLowValue: this.originalLowValue,
+      originalHighValue: this.originalHighValue,
+      originalArgument: this.originalArgument,
+      point: this,
     };
   },
 
   _getFormatObject(this: ChartPoint, tooltip: TooltipInstance): PointFormatObject {
-    const that = this;
-    const highValue = tooltip.formatValue(that.highValue);
-    const openValue = tooltip.formatValue(that.openValue);
-    const closeValue = tooltip.formatValue(that.closeValue);
-    const lowValue = tooltip.formatValue(that.lowValue);
+    const highValue = tooltip.formatValue(this.highValue);
+    const openValue = tooltip.formatValue(this.openValue);
+    const closeValue = tooltip.formatValue(this.closeValue);
+    const lowValue = tooltip.formatValue(this.lowValue);
     const symbolMethods = symbolPoint;
-    const formatObject = symbolMethods._getFormatObject.call(that, tooltip);
+    const formatObject = symbolMethods._getFormatObject.call(this, tooltip);
 
     return _extend({}, formatObject, {
       valueText: `h: ${highValue}${openValue !== '' ? ` o: ${openValue}` : ''}${closeValue !== '' ? ` c: ${closeValue}` : ''} l: ${lowValue}`,

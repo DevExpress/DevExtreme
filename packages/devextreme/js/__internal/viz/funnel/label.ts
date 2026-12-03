@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
@@ -56,19 +53,19 @@ const CONNECTOR_INDENT = 4;
 const PREVENT_EMPTY_PIXEL_OFFSET = 1;
 
 function getLabelIndent(pos: string): 0 | 5 | 20 {
-  pos = normalizeEnum(pos);
-  if (pos === OUTSIDE_POSITION) {
+  const position = normalizeEnum(pos);
+  if (position === OUTSIDE_POSITION) {
     return OUTSIDE_LABEL_INDENT;
   }
-  if (pos === INSIDE_POSITION) {
+  if (position === INSIDE_POSITION) {
     return 0;
   }
   return COLUMNS_LABEL_INDENT;
 }
 
 function isOutsidePosition(pos: string): boolean {
-  pos = normalizeEnum(pos);
-  return pos === OUTSIDE_POSITION || pos !== INSIDE_POSITION;
+  const position = normalizeEnum(pos);
+  return position === OUTSIDE_POSITION || position !== INSIDE_POSITION;
 }
 
 function correctYForInverted(y: number, bBox: LabelRect, inverted: boolean): number {
@@ -234,23 +231,24 @@ function removeEmptySpace(
   requiredSpace: number,
   startPoint: number,
 ): void {
-  labels.reduce((requiredSpace, label, index, labels) => {
-    const prevLabel = labels[index + 1];
-    if (requiredSpace > 0) {
+  labels.reduce((remainingSpaceAcc, label, index, allLabels) => {
+    let remainingSpace = remainingSpaceAcc;
+    const prevLabel = allLabels[index + 1];
+    if (remainingSpace > 0) {
       const bBox = label.getBoundingRect();
       const point = prevLabel
         ? prevLabel.getBoundingRect().y + prevLabel.getBoundingRect().height
         : startPoint;
       const emptySpace = bBox.y - point;
-      const shift = Math.min(emptySpace, requiredSpace);
+      const shift = Math.min(emptySpace, remainingSpace);
 
-      labels.slice(0, index + 1).forEach((label) => {
-        const bBox = label.getBoundingRect();
-        label.shift(bBox.x, bBox.y - shift);
+      allLabels.slice(0, index + 1).forEach((shiftedLabel) => {
+        const shiftedBBox = shiftedLabel.getBoundingRect();
+        shiftedLabel.shift(shiftedBBox.x, shiftedBBox.y - shift);
       });
-      requiredSpace -= shift;
+      remainingSpace -= shift;
     }
-    return requiredSpace;
+    return remainingSpace;
   }, requiredSpace);
 }
 
@@ -285,7 +283,7 @@ export const plugin = {
       const groupWidth = this._labels.map((label) => {
         label.resetEllipsis();
         return label.getBoundingRect().width;
-      }).reduce((max, width) => Math.max(max, width), 0);
+      }).reduce((max, currentWidth) => Math.max(max, currentWidth), 0);
 
       labelWidth = groupWidth + options.horizontalOffset + getLabelIndent(options.position);
 
@@ -315,10 +313,9 @@ export const plugin = {
     },
 
     _change_TILING(this: LabelsHost): void {
-      const that = this;
-      const options = that._getOption('label');
+      const options = this._getOption('label');
       let getCoords: LabelPositionGetter = getInsideLabelPosition;
-      const inverted = that._getOption('inverted', true);
+      const inverted = this._getOption('inverted', true);
       let textAlignment;
 
       if (isOutsidePosition(options.position)) {
@@ -330,18 +327,18 @@ export const plugin = {
         }
       }
 
-      that._labels.forEach((label, index) => {
-        const item = that._items[index];
+      this._labels.forEach((label, index) => {
+        const item = this._items[index];
         const borderWidth = item.getNormalStyle()['stroke-width'];
         const halfBorderWidth = inverted ? borderWidth / 2 : -borderWidth / 2;
-        const coords = halfBorderWidth ? item.coords.map((coord, index) => {
-          if (index === 1 || index === 3) {
+        const coords = halfBorderWidth ? item.coords.map((coord, coordIndex) => {
+          if (coordIndex === 1 || coordIndex === 3) {
             return coord - halfBorderWidth;
           }
-          if (index === 2) {
+          if (coordIndex === 2) {
             return coord - borderWidth;
           }
-          if (index === 0) {
+          if (coordIndex === 0) {
             return coord + borderWidth;
           }
           return coord;
@@ -352,37 +349,37 @@ export const plugin = {
         }
 
         if (isOutsidePosition(options.position)) {
-          that._correctLabelWidth(label, item.coords, options);
+          this._correctLabelWidth(label, item.coords, options);
         }
 
         const bBox = label.getBoundingRect();
         const pos = correctLabelPosition(
           getCoords(coords, bBox, options, inverted),
           bBox,
-          that._labelRect,
+          this._labelRect,
         );
 
         label.setFigureToDrawConnector(coords);
         label.shift(pos.x, pos.y);
       });
 
-      that._resolveLabelOverlapping();
+      this._resolveLabelOverlapping();
     },
   },
   members: {
     _resolveLabelOverlapping(this: LabelsHost): void {
-      const that = this;
-      const resolveLabelOverlapping = normalizeEnum(that._getOption('resolveLabelOverlapping', true));
-      const labels = this._getOption('inverted', true) ? that._labels.slice().reverse() : that._labels;
+      const resolveLabelOverlapping = normalizeEnum(this._getOption('resolveLabelOverlapping', true));
+      const labels = this._getOption('inverted', true) ? this._labels.slice().reverse() : this._labels;
 
       if (resolveLabelOverlapping === 'hide') {
         labels.reduce((height, label) => {
-          if (label.getBoundingRect().y < height) {
+          let maxHeight = height;
+          if (label.getBoundingRect().y < maxHeight) {
             label.hide();
           } else {
-            height = label.getBoundingRect().y + label.getBoundingRect().height;
+            maxHeight = label.getBoundingRect().y + label.getBoundingRect().height;
           }
-          return height;
+          return maxHeight;
         }, 0);
       } else if (resolveLabelOverlapping === 'shift') {
         const maxHeight = this._labelRect[3];
@@ -390,37 +387,39 @@ export const plugin = {
         labels
           .filter((label) => label.isVisible())
           .reduce(
-            ([height, emptySpace], label, index, labels) => {
+            ([height, emptySpace], label, index, visibleLabels) => {
+              let labelsHeight = height;
+              let freeSpace = emptySpace;
               const bBox = label.getBoundingRect();
               let { y } = bBox;
 
-              if (bBox.y < height) {
-                label.shift(bBox.x, height);
-                y = height;
+              if (bBox.y < labelsHeight) {
+                label.shift(bBox.x, labelsHeight);
+                y = labelsHeight;
               }
 
-              if (y - height > 0) {
-                emptySpace += y - height;
+              if (y - labelsHeight > 0) {
+                freeSpace += y - labelsHeight;
               }
 
               if (y + bBox.height > maxHeight) {
-                if (emptySpace && emptySpace > y + bBox.height - maxHeight) {
+                if (freeSpace && freeSpace > y + bBox.height - maxHeight) {
                   removeEmptySpace(
-                    labels.slice(0, index).reverse(),
+                    visibleLabels.slice(0, index).reverse(),
                     y + bBox.height - maxHeight,
-                    that._labelRect[1],
+                    this._labelRect[1],
                   );
-                  emptySpace -= y + bBox.height - maxHeight;
+                  freeSpace -= y + bBox.height - maxHeight;
                   label.shift(bBox.x, y - (y + bBox.height - maxHeight));
-                  height = y - (y + bBox.height - maxHeight) + bBox.height;
+                  labelsHeight = y - (y + bBox.height - maxHeight) + bBox.height;
                 } else {
                   label.hide();
                 }
               } else {
-                height = y + bBox.height;
+                labelsHeight = y + bBox.height;
               }
 
-              return [height, emptySpace];
+              return [labelsHeight, freeSpace];
             },
             [this._labelRect[1], 0],
           );
@@ -448,9 +447,8 @@ export const plugin = {
     },
 
     _createLabels(this: LabelsHost): void {
-      const that = this;
-      const labelOptions = that._getOption('label');
-      const connectorStrategy = getConnectorStrategy(labelOptions, that._getOption('inverted', true));
+      const labelOptions = this._getOption('label');
+      const connectorStrategy = getConnectorStrategy(labelOptions, this._getOption('inverted', true));
 
       this._labelsGroup.clear();
 
@@ -458,15 +456,15 @@ export const plugin = {
         return;
       }
 
-      this._labels = that._items.map((item) => {
+      this._labels = this._items.map((item) => {
         const label = new Label({
-          renderer: that._renderer,
-          labelsGroup: that._labelsGroup,
+          renderer: this._renderer,
+          labelsGroup: this._labelsGroup,
           strategy: connectorStrategy,
         });
 
         label.setOptions(
-          getLabelOptions(labelOptions, item.color, that._defaultLabelTextAlignment()),
+          getLabelOptions(labelOptions, item.color, this._defaultLabelTextAlignment()),
         );
 
         label.setData({
@@ -487,12 +485,11 @@ export const plugin = {
   },
   customize(constructor: typeof Funnel): void {
     constructor.prototype._proxyData.push(function (x, y) {
-      const that = this;
       let data: { id: number; type: string } | undefined;
-      that._labels.forEach((label, index) => {
+      this._labels.forEach((label, index) => {
         const rect = label.getBoundingRect();
         if (x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height) {
-          const pos = isOutsidePosition(that._getOption('label').position) ? 'outside' : 'inside';
+          const pos = isOutsidePosition(this._getOption('label').position) ? 'outside' : 'inside';
           data = {
             id: index,
             type: `${pos}-label`,

@@ -3,10 +3,6 @@
 /* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -157,10 +153,11 @@ export let Tooltip = class Tooltip {
       .css({ position: 'absolute', overflow: 'hidden', pointerEvents: 'none' }) // T265557, T447623
       .addClass(params.cssClass);
 
-    const renderer = (this._renderer = new Renderer({
+    const renderer = new Renderer({
       pathModified: params.pathModified,
       container: this._wrapper[0],
-    }));
+    });
+    this._renderer = renderer;
     const { root } = renderer;
     root.attr({ 'pointer-events': 'none' });
 
@@ -177,7 +174,8 @@ export let Tooltip = class Tooltip {
   dispose(): void {
     this._wrapper.remove();
     this._renderer.dispose();
-    this._options = this._widgetRoot = null;
+    this._options = null;
+    this._widgetRoot = null;
   }
 
   _getContainer(): Element {
@@ -194,14 +192,14 @@ export let Tooltip = class Tooltip {
   }
 
   setOptions(options: ThemeValue): this {
-    options = options || {};
+    const tooltipOptions = options || {};
 
-    this._options = options;
-    this._textFontStyles = patchFontOptions(options.font);
+    this._options = tooltipOptions;
+    this._textFontStyles = patchFontOptions(tooltipOptions.font);
     this._textFontStyles.color = this._textFontStyles.fill;
-    this._wrapper.css({ zIndex: options.zIndex });
+    this._wrapper.css({ zIndex: tooltipOptions.zIndex });
 
-    this._customizeTooltip = options.customizeTooltip;
+    this._customizeTooltip = tooltipOptions.customizeTooltip;
 
     const textGroupHtml = this._textGroupHtml;
 
@@ -209,10 +207,10 @@ export let Tooltip = class Tooltip {
       this.plaque.clear();
     }
 
-    this.setTemplate(options.contentTemplate);
+    this.setTemplate(tooltipOptions.contentTemplate);
 
-    const pointerEvents = options.interactive ? 'auto' : 'none';
-    if (options.interactive) {
+    const pointerEvents = tooltipOptions.interactive ? 'auto' : 'none';
+    if (tooltipOptions.interactive) {
       this._renderer.root.css({ '-moz-user-select': 'auto', '-webkit-user-select': 'auto' });
     }
 
@@ -258,15 +256,15 @@ export let Tooltip = class Tooltip {
                 this._textHtmlContainers = [];
               },
             });
-            return;
+            return undefined;
           }
           this._text.attr({ text: '' });
           this._textHtml.html(state.html);
         } else {
           this._text
             .css({ fill: state.textColor })
-            .attr({ text: state.text, class: options.cssClass, 'pointer-events': pointerEvents })
-            .append(group.attr({ align: options.textAlignment }));
+            .attr({ text: state.text, class: tooltipOptions.cssClass, 'pointer-events': pointerEvents })
+            .append(group.attr({ align: tooltipOptions.textAlignment }));
         }
         this._riseEvents(eventData);
         this.plaque.customizeCloud({ fill: state.color, stroke: state.borderColor, 'pointer-events': pointerEvents });
@@ -321,7 +319,9 @@ export let Tooltip = class Tooltip {
     // (because tooltip has already been shown for new target)
     // It is only inside the *show* where it is known weather *onTooltipHidden* is required or not
     // This functionality can be simplified when we get rid of timeouts for tooltip
-    this._eventData && this._eventTrigger('tooltipHidden', this._eventData);
+    if (this._eventData) {
+      this._eventTrigger('tooltipHidden', this._eventData);
+    }
     this._eventData = eventData;
     this._eventTrigger('tooltipShown', this._eventData);
   }
@@ -583,7 +583,9 @@ export const plugin = {
   },
   extenders: {
     _stopCurrentHandling(this: TooltipHost): void {
-      this._tooltip && this._tooltip.hide();
+      if (this._tooltip) {
+        this._tooltip.hide();
+      }
     },
   },
   customize(constructor: typeof BaseWidget): void {

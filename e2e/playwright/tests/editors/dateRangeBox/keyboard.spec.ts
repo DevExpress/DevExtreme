@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import DateRangeBox from '../../../models/dateRangeBox';
@@ -86,9 +87,9 @@ const expectPopupFocusState = async (
 };
 
 const createFocusableElements = async (page: Page, state: string): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'firstFocusableElement');
-  await appendElementTo(page, '#container', 'div', 'dateRangeBox');
-  await appendElementTo(page, '#container', 'div', 'lastFocusableElement');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'firstFocusableElement');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateRangeBox');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'lastFocusableElement');
 
   await createWidget(page, 'dxButton', {
     text: `First ${state} Element`,
@@ -106,7 +107,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -135,7 +136,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -164,7 +165,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -189,7 +190,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       openOnFieldClick: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -206,7 +207,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       openOnFieldClick: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -224,7 +225,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -270,7 +271,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -316,7 +317,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -332,8 +333,8 @@ test.describe('DateRangeBox keyboard navigation', () => {
   });
 
   test('DateRangeBox should not be closed by press tab key on startDate input', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'dateRangeBox');
-    await appendElementTo(page, '#container', 'div', 'lastFocusableElement');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateRangeBox');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'lastFocusableElement');
 
     await createWidget(page, 'dxButton', {
       text: 'Last Focusable Element',
@@ -703,7 +704,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -732,7 +733,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
         openOnFieldClick: false,
       });
 
-      const dateRangeBox = new DateRangeBox(page, '#container');
+      const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
       await dateRangeBox.dropDownButton.click();
 
@@ -754,7 +755,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
         value: [initialValue[0], null],
       });
 
-      const dateRangeBox = new DateRangeBox(page, '#container');
+      const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
       await dateRangeBox.dropDownButton.click();
 
@@ -778,7 +779,7 @@ test.describe('DateRangeBox keyboard navigation', () => {
         openOnFieldClick: false,
       });
 
-      const dateRangeBox = new DateRangeBox(page, '#container');
+      const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
       await dateRangeBox.dropDownButton.click();
 
