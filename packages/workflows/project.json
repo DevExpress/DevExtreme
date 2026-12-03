@@ -130,7 +130,6 @@
       "options": {
         "commands": [
           "pnpm nx build devextreme -c testing",
-          "pnpm nx build devextreme-themebuilder",
           "pnpm nx pack devextreme-react",
           "pnpm nx pack devextreme-vue",
           "pnpm nx pack devextreme-angular",
