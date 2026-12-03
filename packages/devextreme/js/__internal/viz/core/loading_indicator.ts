@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -230,9 +229,12 @@ export const plugin = {
     // extracted from BaseWidget with minimal changes.
     if (proto._dataSourceChangedHandler) {
       const { _dataSourceChangedHandler } = proto;
-      proto._dataSourceChangedHandler = function (this: LoadingIndicatorHost): void {
+      proto._dataSourceChangedHandler = function (
+        this: LoadingIndicatorHost,
+        ...args: unknown[]
+      ): void {
         this._scheduleLoadingIndicatorHiding();
-        _dataSourceChangedHandler.apply(this, arguments);
+        _dataSourceChangedHandler.apply(this, args);
       };
     }
     constructor.addChange({
@@ -249,8 +251,8 @@ export const plugin = {
     });
     proto._eventsMap.onLoadingIndicatorReady = { name: 'loadingIndicatorReady' };
     const { _drawn } = proto;
-    proto._drawn = function (this: LoadingIndicatorHost): void {
-      _drawn.apply(this, arguments);
+    proto._drawn = function (this: LoadingIndicatorHost, ...args: unknown[]): void {
+      _drawn.apply(this, args);
       if (this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
       }

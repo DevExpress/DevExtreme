@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -132,10 +131,12 @@ export {
 };
 
 /// #DEBUG
-exports._test_prepareSegmentRectPoints = function (): PrepareSegmentRectPoints {
+exports._test_prepareSegmentRectPoints = function (
+  replacement?: PrepareSegmentRectPoints,
+): PrepareSegmentRectPoints {
   const original = prepareSegmentRectPoints.original || prepareSegmentRectPoints;
-  if (arguments[0]) {
-    [prepareSegmentRectPoints] = arguments;
+  if (replacement) {
+    prepareSegmentRectPoints = replacement;
   }
   prepareSegmentRectPoints.original = original;
   prepareSegmentRectPoints.restore = function (): void { prepareSegmentRectPoints = original; };
