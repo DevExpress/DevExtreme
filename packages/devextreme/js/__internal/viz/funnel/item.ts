@@ -1,5 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { isDefined } from '@ts/core/utils/type';
@@ -126,7 +125,9 @@ class Item {
     }
 
     this.widget._suspend();
-    state && this.widget.clearHover();
+    if (state) {
+      this.widget.clearHover();
+    }
     this.setState(1, state);
     this.widget._eventTrigger('hoverChanged', { item: this });
     this.widget._resume();

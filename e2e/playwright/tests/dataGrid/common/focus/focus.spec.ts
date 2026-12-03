@@ -1,4 +1,5 @@
-import type { GridsEditMode } from 'devextreme/ui/data_grid';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
+import type { FocusedRowChangedEvent, FocusedRowChangingEvent, GridsEditMode } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -173,18 +174,18 @@ test.describe('Focus', () => {
       await createWidget(page, 'dxDataGrid', (mode) => ({
         dataSource: {
           key: 'id',
-          load(loadOptions) {
+          load(loadOptions: LoadOptions) {
             return new Promise((resolve) => {
               // The store answers late, like a server: the scrolling outruns the loading.
               // eslint-disable-next-line no-restricted-syntax
               setTimeout(() => {
-                (window as any).myStore.load(loadOptions).done((data) => {
+                (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
                   resolve(data);
                 });
               }, 300);
             });
           },
-          totalCount(loadOptions) {
+          totalCount(loadOptions: LoadOptions) {
             return (window as any).myStore.totalCount(loadOptions);
           },
         } as any,
@@ -253,7 +254,7 @@ test.describe('Focus', () => {
         ],
         keyExpr: 'id',
         focusedRowEnabled: true,
-        [eventName]: (e) => {
+        [eventName]: (e: FocusedRowChangedEvent | FocusedRowChangingEvent) => {
           e.component.repaint();
         },
       }), DEFAULT_SELECTOR, { arg: event });

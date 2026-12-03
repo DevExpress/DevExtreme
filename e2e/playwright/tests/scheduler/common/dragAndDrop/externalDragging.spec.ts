@@ -1,4 +1,7 @@
+import type { DragStartEvent } from 'devextreme/ui/draggable';
+import type { AppointmentDraggingAddEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { appendElementTo } from '../../../../helpers/domUtils';
 import { dragToElement } from '../../../../helpers/dragUtils';
@@ -7,7 +10,7 @@ import createScheduler from './init/widget.setup';
 
 test.describe('Drag-n-drop from another draggable area', () => {
   test('Drag-n-drop an appointment when "cellDuration" changes dynamically', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'drag-area');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'drag-area');
 
     await page.evaluate(() => {
       $('<div id=\'group\'>')
@@ -16,12 +19,12 @@ test.describe('Drag-n-drop from another draggable area', () => {
         .appendTo('#drag-area');
     });
 
-    await appendElementTo(page, '#container', 'div', 'scheduler');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scheduler');
 
     await createWidget(page, 'dxDraggable', () => ({
       group: 'draggableGroup',
       data: { text: 'New Brochures' },
-      onDragStart(e) {
+      onDragStart(e: DragStartEvent) {
         e.itemData = e.fromData;
       },
     }), '#group');
@@ -37,9 +40,9 @@ test.describe('Drag-n-drop from another draggable area', () => {
       ...options,
       appointmentDragging: {
         group: 'draggableGroup',
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
-          e.itemElement.remove();
+          e.itemElement!.remove();
         },
       },
     }));

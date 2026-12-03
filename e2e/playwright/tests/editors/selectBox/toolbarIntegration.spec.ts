@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { isMaterial } from '../../../helpers/themeUtils';
 import SelectBox from '../../../models/selectBox';
@@ -18,7 +19,7 @@ test.describe('SelectBox as Toolbar item', () => {
                 },
               },
             ],
-            fieldTemplate: (_, wrapper) => {
+            fieldTemplate: (_: unknown, wrapper: JQuery) => {
               ($('<div>').appendTo(wrapper) as any).dxTextBox();
             },
             items: [1, 2, 3, 4],
@@ -27,7 +28,7 @@ test.describe('SelectBox as Toolbar item', () => {
       ],
     }));
 
-    const selectBox = new SelectBox(page, '#container');
+    const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
 
     // innerText, as TestCafe read it: Material capitalizes the text with CSS.
     await expect(selectBox.getButton(0).text)

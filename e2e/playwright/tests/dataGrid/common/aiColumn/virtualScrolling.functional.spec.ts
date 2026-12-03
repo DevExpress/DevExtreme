@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
+import type { RequestParams } from 'devextreme/common/ai-integration';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const CLASS = {
   loadPanelContent: 'dx-loadpanel-content',
@@ -76,7 +77,7 @@ const virtualGrid = (pageSize: number): Properties => {
           prompt: 'Initial prompt',
 
           aiIntegration: new (window as any).DevExpress.aiIntegration.AIIntegration({
-            sendRequest(prompt) {
+            sendRequest(prompt: RequestParams) {
               return {
                 promise: new Promise<string>((resolve) => {
                   const result: Record<string, string> = {};

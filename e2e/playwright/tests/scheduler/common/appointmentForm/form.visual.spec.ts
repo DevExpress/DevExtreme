@@ -1,12 +1,12 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Popup from '../../../../models/popup';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
-
-const getResources = (withIcons = false) => ([
+const getResources = (withIcons = false): NonNullable<Properties['resources']> => ([
   {
     fieldExpr: 'assigneeId',
     allowMultiple: true,
@@ -68,7 +68,7 @@ test.describe('Appointment Form: Main Form', () => {
         currentDate: new Date(2021, 2, 25),
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointmentPopup = await scheduler.openAppointmentPopup(
         appointment,
         isRecurringAppointment,
@@ -93,7 +93,7 @@ test.describe('Appointment Form: Main Form', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointmentPopup = await scheduler.openAppointmentPopup(
         appointment,
         isRecurringAppointment,
@@ -125,7 +125,7 @@ test.describe('Appointment Form: Main Form', () => {
       priorityId: 1,
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
 
     await testScreenshot(
@@ -159,7 +159,7 @@ test.describe('Appointment Form: Main Form', () => {
       priorityId: 1,
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
 
     await testScreenshot(
@@ -186,7 +186,7 @@ test.describe('Appointment Form: Main Form', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.openAppointmentPopup(undefined, false);
 
@@ -211,7 +211,7 @@ test.describe('Appointment Form: Main Form', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(undefined, false);
 
     await testScreenshot(
@@ -243,7 +243,7 @@ test.describe('Appointment Form: Main Form', () => {
       priorityId: 1,
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
 
     await testScreenshot(
@@ -268,7 +268,7 @@ test.describe('Appointment Form: Main Form', () => {
       allDay: false,
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
 
     await appointmentPopup.startDateEditor.element.locator('.dx-dropdowneditor-button').click();
@@ -298,7 +298,7 @@ test.describe('Appointment Form: Main Form', () => {
       recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,TH;COUNT=10',
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, true);
 
     await appointmentPopup.repeatEditor.element.click();
@@ -328,7 +328,7 @@ test.describe('Appointment Form: Main Form', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(undefined, false);
 
     await testScreenshot(

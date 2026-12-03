@@ -4,7 +4,8 @@ import {
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DxToolbarModule } from 'devextreme-angular';
-import { DxDropDownButtonModule, type DxDropDownButtonComponent, type DxDropDownButtonTypes } from 'devextreme-angular/ui/drop-down-button';
+import { DxDropDownButtonModule } from 'devextreme-angular/ui/drop-down-button';
+import type { DxDropDownButtonComponent, DxDropDownButtonTypes } from 'devextreme-angular/ui/drop-down-button';
 import { Service } from './app.service';
 
 if (!document.location.host.includes('localhost')) {

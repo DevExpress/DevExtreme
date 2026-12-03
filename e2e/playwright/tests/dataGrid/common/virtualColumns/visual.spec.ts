@@ -1,13 +1,19 @@
 import type { Page } from '@playwright/test';
-import type { Column, Properties } from 'devextreme/ui/data_grid';
+import type {
+  Column, ColumnCellTemplateData, ColumnHeaderCellTemplateData, Properties,
+} from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
+import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
 import { isScrollAtEnd } from '../../helpers/rowDraggingHelpers';
 import { waitForScrollHandled } from '../../helpers/waitForQueuedTimers';
+
+type HeaderCellTemplateOptions = ColumnViewTemplateOptions<ColumnHeaderCellTemplateData>;
+type CellTemplateOptions = ColumnViewTemplateOptions<ColumnCellTemplateData>;
 
 const MAXIMIZED_WINDOW_SIZE = { width: 1920, height: 1080 };
 
@@ -19,7 +25,7 @@ const generateData = (rowCount: number, columnCount: number): Record<string, unk
   const items: Record<string, unknown>[] = [];
 
   for (let i = 0; i < rowCount; i += 1) {
-    const item = {};
+    const item: Record<string, string> = {};
 
     for (let j = 0; j < columnCount; j += 1) {
       item[`field${j + 1}`] = `${i + 1}-${j + 1}`;
@@ -399,7 +405,7 @@ test.describe('Virtual Columns.Visual', () => {
         integrationOptions: {
           templates: {
             headerCellTemplate: {
-              render({ model, container, onRendered }) {
+              render({ model, container, onRendered }: HeaderCellTemplateOptions) {
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
                 const title = model.column.caption == null ? null : model.column.caption;
                 const content = $(`<span title='${title}'>
@@ -414,7 +420,7 @@ test.describe('Virtual Columns.Visual', () => {
               },
             },
             cellTemplate: {
-              render({ model, container, onRendered }) {
+              render({ model, container, onRendered }: CellTemplateOptions) {
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
                 const title = model.value == null ? null : model.value;
                 const content = $(`<span title='${title}'>

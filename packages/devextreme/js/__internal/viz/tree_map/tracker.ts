@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -29,6 +28,7 @@ const getDataKey = function (): string {
 };
 
 expand(proto, '_initCore', function (this: TreeMapBase) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
   const dataKey = getDataKey();
   /// #DEBUG

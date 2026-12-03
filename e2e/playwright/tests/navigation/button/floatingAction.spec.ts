@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -27,9 +28,9 @@ test.describe('FloatingAction - default theme', () => {
   for (const label of ['Add Row', '']) {
     for (const icon of ['home', '']) {
       test(`FAB with two speed dial action buttons after opening, label: ${label}, icon: ${icon}`, async ({ page, theme }) => {
-        await setStyleAttribute(page, '#container', 'width: 300px; height: 300px;');
-        await appendElementTo(page, '#container', 'div', 'speed-dial-action');
-        await appendElementTo(page, '#container', 'div', 'speed-dial-action-trash');
+        await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 300px; height: 300px;');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action-trash');
 
         await setGlobalConfig(page);
         if (isMaterial(theme)) {
@@ -54,16 +55,16 @@ test.describe('FloatingAction - default theme', () => {
         await page.locator(`.${FA_MAIN_BUTTON_CLASS} .${OVERLAY_CONTENT_CLASS}`).click();
 
         await testScreenshot(page, `FAB is opened with two speed dial actions,label='${label}',icon='${icon}'.png`, {
-          element: '#container',
+          element: DEFAULT_SELECTOR,
         });
       });
 
       test(`FAB with one speed dial action button, label: ${label}, icon: ${icon}`, async ({ page, theme }) => {
-        await setStyleAttribute(page, '#container', 'width: 300px; height: 300px;');
+        await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 300px; height: 300px;');
         if (isMaterial(theme)) {
           await insertStylesheetRulesToPage(page, '.dx-overlay-wrapper { font-family: sans-serif !important; }');
         }
-        await appendElementTo(page, '#container', 'div', 'speed-dial-action');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action');
 
         await setGlobalConfig(page);
 
@@ -73,19 +74,19 @@ test.describe('FloatingAction - default theme', () => {
           visible: true,
         }, '#speed-dial-action');
 
-        await testScreenshot(page, `FAB with one speed dial action button,label='${label}',icon='${icon}'.png`, { element: '#container' });
+        await testScreenshot(page, `FAB with one speed dial action button,label='${label}',icon='${icon}'.png`, { element: DEFAULT_SELECTOR });
       });
     }
   }
 
   test('FAB with two speed dial action buttons', async ({ page, theme }) => {
-    await setStyleAttribute(page, '#container', 'width: 300px; height: 300px;');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 300px; height: 300px;');
     if (isMaterial(theme)) {
       await insertStylesheetRulesToPage(page, '.dx-overlay-wrapper { font-family: sans-serif !important; }');
     }
 
-    await appendElementTo(page, '#container', 'div', 'speed-dial-action');
-    await appendElementTo(page, '#container', 'div', 'speed-dial-action-trash');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action-trash');
 
     await setGlobalConfig(page);
 
@@ -104,7 +105,7 @@ test.describe('FloatingAction - default theme', () => {
     }, '#speed-dial-action-trash');
 
     await testScreenshot(page, 'FAB with two speed dial action buttons.png', {
-      element: '#container',
+      element: DEFAULT_SELECTOR,
     });
   });
 });

@@ -1,4 +1,5 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler from '../../../../models/scheduler';
@@ -58,7 +59,7 @@ test.describe('Appointment resources', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment1 = scheduler.getAppointment('test-appt-1');
     const appointment2 = scheduler.getAppointment('test-appt-2');
 
@@ -94,7 +95,7 @@ test.describe('Appointment resources', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment1 = scheduler.getAppointment('Appt-1');
     const appointment2 = scheduler.getAppointment('Appt-2');
 
@@ -123,7 +124,7 @@ test.describe('Appointment resources', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const cell = scheduler.getDateTableCell(2, 0);
 
     await cell.dblclick();
@@ -148,9 +149,7 @@ test.describe('Appointment resources', () => {
     await expect(resourceTagBoxTags).toHaveCount(1);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('Resource color should be correct for the complex resource id without grouping', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentDate: new Date(2015, 6, 10),
@@ -177,6 +176,7 @@ test.describe('Appointment resources', () => {
         }],
         resources: [
           {
+            // @ts-expect-error private option
             field: 'ownerId',
             dataSource: [
               {
@@ -197,13 +197,10 @@ test.describe('Appointment resources', () => {
             ],
           },
         ],
-        scrolling: {
-          orientation: 'vertical',
-        },
         height: 600,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointmentA = scheduler.getAppointment('a');
       const appointmentB = scheduler.getAppointment('b');
       const appointmentC = scheduler.getAppointment('c');

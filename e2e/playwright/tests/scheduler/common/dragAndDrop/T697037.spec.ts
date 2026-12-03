@@ -1,7 +1,13 @@
+import type { Appointment, AppointmentUpdatingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
+
+type AppointmentUpdatingWithDataEvent = AppointmentUpdatingEvent & {
+  readonly newData: Appointment;
+};
 
 test.describe('T697037', () => {
   test('Recurrence exception date should equal date of appointment, which excluded from recurrence(T697037)', async ({ page }) => {
@@ -20,12 +26,12 @@ test.describe('T697037', () => {
       timeZone: 'Etc/UTC',
       showAllDayPanel: false,
       recurrenceEditMode: 'occurrence',
-      onAppointmentUpdating(e) {
+      onAppointmentUpdating(e: AppointmentUpdatingWithDataEvent) {
         (window as any).recurrenceException = e.newData.recurrenceException;
       },
     }));
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const targetCell = scheduler.getDateTableCell(3, 3);
     const appointment = scheduler.getAppointment('Test', 2);
 

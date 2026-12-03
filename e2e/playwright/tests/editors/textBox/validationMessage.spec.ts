@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { addFocusableElementBefore, appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -9,7 +10,7 @@ test.describe('ValidationMessage', () => {
   test.use({ browserSize: [300, 200] });
 
   test('TextBox ValidationMessage position is correct', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'textbox');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textbox');
     await createWidget(page, 'dxTextBox', {
       value: 'a',
       validationMessageMode: 'always',
@@ -22,7 +23,7 @@ test.describe('ValidationMessage', () => {
       ],
     }, '#textbox');
 
-    await addFocusableElementBefore(page, '#container');
+    await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
     await page.locator(`.${TEXTEDITOR_INPUT_CLASS}`).click();
     await page.keyboard.press('Backspace');

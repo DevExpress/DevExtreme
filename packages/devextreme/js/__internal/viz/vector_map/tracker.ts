@@ -1,13 +1,9 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
@@ -138,8 +134,13 @@ export let Tracker = class Tracker {
     this._detachHandlers();
     this._disposeEvents();
     this._focus.dispose();
+    this._root = null;
     // @ts-expect-error dispose releases the root, the focus and the handlers
-    this._root = this._focus = this._docHandlers = this._rootHandlers = null;
+    this._focus = null;
+    // @ts-expect-error dispose releases the root, the focus and the handlers
+    this._docHandlers = null;
+    // @ts-expect-error dispose releases the root, the focus and the handlers
+    this._rootHandlers = null;
   }
 
   _startClick(event: ThemeValue, data: ThemeValue): void {
@@ -175,7 +176,8 @@ export let Tracker = class Tracker {
   _startDrag(event: ThemeValue, data: ThemeValue): void {
     if (!data) { return; }
     const coords = getEventCoords(event);
-    const state = this._dragState = { x: coords.x, y: coords.y, data };
+    const state = { x: coords.x, y: coords.y, data };
+    this._dragState = state;
     this._fire(EVENT_START, { x: state.x, y: state.y, data: state.data });
   }
 
@@ -223,7 +225,8 @@ export let Tracker = class Tracker {
 
     const coords = getEventCoords(event);
     this._fire(EVENT_ZOOM, { delta, x: coords.x, y: coords.y });
-    lock.time = lock.dirTime = time;
+    lock.time = time;
+    lock.dirTime = time;
   }
 
   _startZoom(event: ThemeValue, data: ThemeValue): void {
@@ -231,7 +234,8 @@ export let Tracker = class Tracker {
       return;
     }
 
-    const state = this._zoomState = this._zoomState || {};
+    const state = this._zoomState || {};
+    this._zoomState = state;
     let coords;
     let pointer2;
 
@@ -240,16 +244,20 @@ export let Tracker = class Tracker {
     if (state.pointer1 === undefined) {
       state.pointer1 = getPointerId(event) || 0;
       coords = getMultitouchEventCoords(event, state.pointer1);
-      state.x1 = state.x1_0 = coords.x;
-      state.y1 = state.y1_0 = coords.y;
+      state.x1_0 = coords.x;
+      state.x1 = state.x1_0;
+      state.y1_0 = coords.y;
+      state.y1 = state.y1_0;
     }
     if (state.pointer2 === undefined) {
       pointer2 = getPointerId(event) || 1;
       if (pointer2 !== state.pointer1) {
         coords = getMultitouchEventCoords(event, pointer2);
         if (coords) {
-          state.x2 = state.x2_0 = coords.x;
-          state.y2 = state.y2_0 = coords.y;
+          state.x2_0 = coords.x;
+          state.x2 = state.x2_0;
+          state.y2_0 = coords.y;
+          state.y2 = state.y2_0;
           state.pointer2 = pointer2;
           state.ready = true;
           this._endDrag();
@@ -335,7 +343,8 @@ export let Tracker = class Tracker {
 
   _cancelHover(): void {
     const state = this._hoverState;
-    this._hoverState = this._hoverTarget = null;
+    this._hoverState = null;
+    this._hoverTarget = null;
     if (state) {
       this._fire(EVENT_HOVER_OFF, { data: state.data });
     }
@@ -358,7 +367,9 @@ export let Tracker = class Tracker {
     if (isTouchEvent(event) !== isTouch) { return; }
 
     this._focus.turnOff();
-    data && this._focus.turnOn(data, getEventCoords(event));
+    if (data) {
+      this._focus.turnOn(data, getEventCoords(event));
+    }
   }
 
   _cancelFocus(): void {
@@ -366,6 +377,7 @@ export let Tracker = class Tracker {
   }
 
   _createEventHandlers(DATA_KEY: string): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     that._docHandlers = {};
@@ -443,6 +455,7 @@ export let Tracker = class Tracker {
   }
 
   _createProjectionHandlers(projection: TrackerProjection): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     projection.on({ center: handler, zoom: handler }); // T247841
     function handler(): void {
@@ -479,7 +492,9 @@ export let Tracker = class Tracker {
     if (this._isTouchEnabled) {
       this._root.css({ 'touch-action': 'none', '-webkit-user-select': 'none' })
         .on(_addNamespace('contextmenu', _NAME), (event) => {
-          isTouchEvent(event) && event.preventDefault();
+          if (isTouchEvent(event)) {
+            event.preventDefault();
+          }
         });
     }
     eventsEngine.on(domAdapter.getDocument(), this._docHandlers);
@@ -505,6 +520,8 @@ let Focus = class Focus {
   declare cancel: () => void;
 
   constructor(fire: FireCallback) {
+    let fireCallback = fire;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- dispose() clears it
     let that = this;
     let _activeData: ThemeValue = null;
     let _data: ThemeValue = null;
@@ -514,9 +531,19 @@ let Focus = class Focus {
 
     that.dispose = function (): void {
       // @ts-expect-error dispose releases the methods, the callback and the state
-      that.turnOn = that.turnOff = that.cancel = that.dispose = null;
+      that.turnOn = null;
       // @ts-expect-error dispose releases the methods, the callback and the state
-      that = fire = _activeData = _data = null;
+      that.turnOff = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that.cancel = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that.dispose = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      fireCallback = null;
+      _activeData = null;
+      _data = null;
     };
     that.turnOn = function (data, coords): void {
       if (data === _data && _disabled) { return; }
@@ -526,17 +553,17 @@ let Focus = class Focus {
         _x = coords.x;
         _y = coords.y;
         if (_data === _activeData) {
-          fire(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
+          fireCallback(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
           onCheck(true);
         } else {
-          fire(EVENT_FOCUS_ON, {
+          fireCallback(EVENT_FOCUS_ON, {
             data: _data, x: _x, y: _y, done: onCheck,
           });
         }
       } else {
         _x = coords.x;
         _y = coords.y;
-        fire(EVENT_FOCUS_ON, {
+        fireCallback(EVENT_FOCUS_ON, {
           data: _data, x: _x, y: _y, done: onCheck,
         });
       }
@@ -550,15 +577,16 @@ let Focus = class Focus {
     that.turnOff = function (): void {
       _data = null;
       if (_activeData && !_disabled) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
         _activeData = null;
       }
     };
     that.cancel = function (): void {
       if (_activeData) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
       }
-      _activeData = _data = null;
+      _activeData = null;
+      _data = null;
     };
   }
 };

@@ -459,6 +459,18 @@ export default [
   },
 
   {
+    files: [
+      'playwright*.config.ts',
+      'testing/**/*.ts',
+      'utils/axe-reporter/**/*.ts',
+      'utils/visual-tests/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'error',
+    },
+  },
+
+  {
     files: ['testing/**/*.{js,ts}'],
     languageOptions: {
       globals: {

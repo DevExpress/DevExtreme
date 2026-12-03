@@ -1,5 +1,6 @@
 import type { Item } from 'devextreme/ui/menu';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo,
@@ -11,8 +12,8 @@ import Menu from '../../../models/menu';
 
 test.describe('Menu_common', () => {
   test('Menu items render', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'menu');
-    await setAttribute(page, '#container', 'style', 'box-sizing: border-box; width: 400px; height: 400px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'menu');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'box-sizing: border-box; width: 400px; height: 400px; padding: 8px;');
     await insertStylesheetRulesToPage(page, '.custom-class { border: 2px solid green !important }');
 
     const menuItems: Item[] = [
@@ -67,12 +68,12 @@ test.describe('Menu_common', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowRight');
 
-    await testScreenshot(page, 'Menu render items.png', { element: '#container' });
+    await testScreenshot(page, 'Menu render items.png', { element: DEFAULT_SELECTOR });
 
     await menu.getItem(1).click();
     await page.keyboard.press('ArrowDown');
 
-    await testScreenshot(page, 'Menu selected focused item.png', { element: '#container' });
+    await testScreenshot(page, 'Menu selected focused item.png', { element: DEFAULT_SELECTOR });
   });
 
   test.describe(() => {
@@ -80,8 +81,8 @@ test.describe('Menu_common', () => {
 
     [true, false].forEach((adaptivityEnabled) => {
       test(`Menu item with link, adaptivityEnabled=${adaptivityEnabled}`, async ({ page }) => {
-        await appendElementTo(page, '#container', 'div', 'menu');
-        await setAttribute(page, '#container', 'style', 'width: 200px; height: 400px;');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'menu');
+        await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 200px; height: 400px;');
 
         const items: Item[] = [{
           text: 'Items 1',

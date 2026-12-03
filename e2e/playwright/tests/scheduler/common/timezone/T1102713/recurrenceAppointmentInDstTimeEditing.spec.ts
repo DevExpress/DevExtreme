@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -17,7 +18,6 @@ interface ITestDragNDropOptions {
 }
 
 const SCREENSHOT_BASE_NAME = 'recurrent-appointment-timezone-dst__editing';
-const SCHEDULER_SELECTOR = '#container';
 const TEST_APPOINTMENT_TEXT = 'Watercolor Landscape';
 const APPOINTMENT_DATETIME = {
   winter: {
@@ -31,7 +31,7 @@ const APPOINTMENT_DATETIME = {
 };
 
 async function editingPopupTestFunction(page: Page, screenshotName: string): Promise<void> {
-  const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const screenshotZone = scheduler.workSpace;
 
   const appointmentToEdit = scheduler.getAppointment(TEST_APPOINTMENT_TEXT);
@@ -51,7 +51,7 @@ async function dragAndDropTestFunction(
   screenshotName: string,
   { rowIdx, cellIdx }: ITestDragNDropOptions,
 ): Promise<void> {
-  const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const screenshotZone = scheduler.workSpace;
 
   const appointmentToEdit = scheduler.getAppointment(TEST_APPOINTMENT_TEXT);
@@ -70,7 +70,7 @@ async function resizeTestFunction(
   screenshotName: string,
   resizeOptions: ITestResizeOptions,
 ): Promise<void> {
-  const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
   const screenshotZone = scheduler.workSpace;
 
   const appointmentToEdit = scheduler.getAppointment(TEST_APPOINTMENT_TEXT);
@@ -88,7 +88,10 @@ async function resizeTestFunction(
   await testScreenshot(page, `${SCREENSHOT_BASE_NAME}__${screenshotName}.png`, { element: screenshotZone });
 }
 
-async function configureScheduler(page: Page, { start, end }: { start: Date; end: Date }) {
+async function configureScheduler(
+  page: Page,
+  { start, end }: { start: Date; end: Date },
+): Promise<void> {
   await createWidget(page, 'dxScheduler', {
     dataSource: [{
       startDate: start,

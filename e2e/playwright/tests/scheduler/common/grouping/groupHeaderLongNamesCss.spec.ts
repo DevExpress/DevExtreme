@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const resources = [
   {
@@ -46,7 +46,7 @@ const dataSource = [
   },
 ];
 
-const DEFAULT_OPTIONS = {
+const DEFAULT_OPTIONS: Properties = {
   currentDate: new Date(2021, 3, 21),
   height: 600,
   width: 1000,
@@ -84,12 +84,12 @@ const DEFAULT_OPTIONS = {
 };
 
 const CELL_SIZE_CSS = `
-  #container .dx-scheduler-group-header {
+  ${DEFAULT_SELECTOR} .dx-scheduler-group-header {
     width: auto;
   }
-  #container .dx-scheduler-group-flex-container,
-  #container .dx-scheduler-work-space-vertical-group-table,
-  #container .dx-scheduler-sidebar-scrollable {
+  ${DEFAULT_SELECTOR} .dx-scheduler-group-flex-container,
+  ${DEFAULT_SELECTOR} .dx-scheduler-work-space-vertical-group-table,
+  ${DEFAULT_SELECTOR} .dx-scheduler-sidebar-scrollable {
     flex: 0 0 auto;
   }
 `;
@@ -101,7 +101,7 @@ test.describe('Scheduler: Group Header CSS for Long Resource Names', () => {
     await insertStylesheetRulesToPage(page, CELL_SIZE_CSS);
     await createScheduler(page, { currentView: 'Vertical Grouping' });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element.locator('.dx-scheduler-group-header').first(), 'Group headers should exist')
       .toBeAttached();
@@ -113,7 +113,7 @@ test.describe('Scheduler: Group Header CSS for Long Resource Names', () => {
     await insertStylesheetRulesToPage(page, CELL_SIZE_CSS);
     await createScheduler(page, { currentView: 'Horizontal Grouping' });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element.locator('.dx-scheduler-group-header').first(), 'Group headers should exist')
       .toBeAttached();
@@ -125,7 +125,7 @@ test.describe('Scheduler: Group Header CSS for Long Resource Names', () => {
     await insertStylesheetRulesToPage(page, CELL_SIZE_CSS);
     await createScheduler(page, { currentView: 'Group By Date', groupByDate: true });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element.locator('.dx-scheduler-group-header').first(), 'Group headers should exist')
       .toBeAttached();
@@ -137,7 +137,7 @@ test.describe('Scheduler: Group Header CSS for Long Resource Names', () => {
     await insertStylesheetRulesToPage(page, CELL_SIZE_CSS);
     await createScheduler(page, { currentView: 'agenda' });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element.locator('.dx-scheduler-group-header').first(), 'Group headers should exist')
       .toBeAttached();

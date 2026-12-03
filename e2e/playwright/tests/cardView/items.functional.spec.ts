@@ -9,7 +9,7 @@ test.describe('CardView - Items functional', () => {
       columns: [{
         dataField: 'activity',
         columnType: 'number',
-        calculateDisplayValue(e) {
+        calculateDisplayValue(e: { activity: number }) {
           return `activity ${e.activity}`;
         },
       }],

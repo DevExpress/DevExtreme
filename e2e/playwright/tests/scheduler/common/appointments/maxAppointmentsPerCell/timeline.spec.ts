@@ -1,10 +1,11 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
 test.describe('Scheduler: max appointments per cell: Timeline', () => {
-  ['auto', 'unlimited', 1, 3, 10, 20].forEach((maxAppointmentsPerCellValue) => {
+  (['auto', 'unlimited', 1, 3, 10, 20] as const).forEach((maxAppointmentsPerCellValue) => {
     test(`Timeline appointments should have correct height in maxAppointmentsPerCell=${maxAppointmentsPerCellValue}`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         dataSource: [{
@@ -88,7 +89,7 @@ test.describe('Scheduler: max appointments per cell: Timeline', () => {
         height: 700,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

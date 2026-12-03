@@ -160,7 +160,7 @@ const trackPageSettling = (): void => {
   const cancel = window.cancelAnimationFrame.bind(window);
 
   window.requestAnimationFrame = (callback): number => {
-    const id = request((time) => {
+    const id = request((time: DOMHighResTimeStamp) => {
       pending.delete(id);
       callback(time);
     });
@@ -271,7 +271,7 @@ export async function prepareCspPage(page: Page, path: string, clientScript: str
     // Angular adds the <style> elements of its components at run time and stamps them with the nonce
     // it reads from the ngCspNonce attribute of its root element.
     const nonce = framework === 'Angular' ? randomBytes(16).toString('base64') : null;
-    const headers = {
+    const headers: Record<string, string> = {
       ...response.headers(),
       'content-security-policy': buildCspHeader(demoKey, nonce, framework),
     };

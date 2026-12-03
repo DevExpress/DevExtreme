@@ -1,10 +1,12 @@
+import type { Properties as ValidatorProperties } from 'devextreme/ui/validator';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CheckBox from '../../../models/checkBox';
 
-const validatorOptions = {
+const validatorOptions: ValidatorProperties = {
   validationRules: [{
     type: 'required',
     message: 'it is required',
@@ -13,7 +15,7 @@ const validatorOptions = {
 
 test.describe('CheckBox_ValidationMessage', () => {
   test('ValidationMessage integrated in editor should not raise any errors when it is placed inside of form and has name "style" (T941581)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'form', 'form');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'form', 'form');
     await appendElementTo(page, '#form', 'div', 'checkBox');
     await createWidget(page, 'dxCheckBox', {
       name: 'style',
@@ -27,7 +29,7 @@ test.describe('CheckBox_ValidationMessage', () => {
   });
 
   test('ValidationMessage integrated in editor should not raise any errors when it is placed inside of form that has inline style with scale (T941581)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'form', 'form1', { transform: 'scale(1)' });
+    await appendElementTo(page, DEFAULT_SELECTOR, 'form', 'form1', { transform: 'scale(1)' });
     await appendElementTo(page, '#form1', 'div', 'checkBox1');
     await createWidget(page, 'dxCheckBox', {}, '#checkBox1');
     await createWidget(page, 'dxValidator', validatorOptions, '#checkBox1');
@@ -41,7 +43,7 @@ test.describe('CheckBox_ValidationMessage', () => {
   test.describe(() => {
     test.use({ browserSize: [300, 200] });
 
-    ['top', 'right', 'bottom', 'left'].forEach((position) => {
+    (['top', 'right', 'bottom', 'left'] as const).forEach((position) => {
       test(`CheckBox ValidationMessage position is correct (${position})`, async ({ page }) => {
         await createWidget(page, 'dxCheckBox', {
           text: 'Click me!',
@@ -50,7 +52,7 @@ test.describe('CheckBox_ValidationMessage', () => {
         });
         await createWidget(page, 'dxValidator', validatorOptions);
 
-        const checkBox = new CheckBox(page, '#container');
+        const checkBox = new CheckBox(page, DEFAULT_SELECTOR);
 
         await checkBox.element.click();
         await checkBox.element.click();

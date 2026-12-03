@@ -122,7 +122,7 @@ test.describe('CardView - Sorting Behavior', () => {
             calculateSortValue: type === 'field'
               ? 'name'
               // eslint-disable-next-line func-names
-              : function (rowData) {
+              : function (rowData: { id: number }) {
                 return rowData.id % 3;
               },
           },

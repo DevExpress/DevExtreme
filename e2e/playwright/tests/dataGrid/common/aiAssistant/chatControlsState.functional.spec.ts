@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../helpers/typeText';
 import {
@@ -16,7 +16,7 @@ import {
   openChatAndSubmit,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const baseGrid = (rows: unknown[]): Record<string, unknown> => ({
   ...gridDefaults,
@@ -44,7 +44,7 @@ test.describe('AI Assistant - Chat Controls State', () => {
 
     const aiChat = dataGrid.getAIAssistantChat();
 
-    const columnOption = (id: string, name: string) => expect.poll(
+    const columnOption = (id: string, name: string): ReturnType<typeof expect.poll> => expect.poll(
       () => dataGrid.apiColumnOption(id, name),
     );
     const steps = [

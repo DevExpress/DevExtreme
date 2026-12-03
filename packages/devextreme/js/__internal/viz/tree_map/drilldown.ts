@@ -1,6 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 
 import '@ts/viz/tree_map/api';
@@ -14,10 +12,11 @@ const proto = TreeMapBase.prototype;
 
 proto._eventsMap.onDrill = { name: 'drill' };
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.drillDown = function (this: Pick<Node, '_id'>): void {
+  proxyProto.drillDown = function (this: Pick<Node, '_id'>): void {
     that._drillToNode(this._id);
   };
 });
@@ -27,18 +26,17 @@ expand(proto, '_onNodesCreated', function (this: TreeMapBase) {
 });
 
 proto._drillToNode = function (this: TreeMapBase, index): void {
-  const that = this;
   let node;
 
-  if (that._drilldownIndex !== index) {
-    node = that._nodes[index] || that._root;
+  if (this._drilldownIndex !== index) {
+    node = this._nodes[index] || this._root;
     if (node.nodes) {
-      that._drilldownIndex = index;
-      that._topNode = node;
-      that._context.suspend();
-      that._context.change(['MAX_DEPTH', 'NODES_RESET']);
-      that._context.resume();
-      that._eventTrigger('drill', { node: node.proxy });
+      this._drilldownIndex = index;
+      this._topNode = node;
+      this._context.suspend();
+      this._context.change(['MAX_DEPTH', 'NODES_RESET']);
+      this._context.resume();
+      this._eventTrigger('drill', { node: node.proxy });
     }
   }
 };

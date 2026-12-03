@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import SelectBox from '../../../models/selectBox';
@@ -17,7 +18,7 @@ test.describe('popup height after load', () => {
   });
 
   test('SelectBox without data', async ({ page }) => {
-    const selectBox = new SelectBox(page, '#container');
+    const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
 
     await selectBox.element.click();
 
@@ -44,7 +45,7 @@ test.describe('popup height after load', () => {
     },
   ].forEach(({ title, pageSize, screenshotName }) => {
     test(title, async ({ page }) => {
-      const selectBox = new SelectBox(page, '#container');
+      const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
 
       await selectBox.element.click();
 
@@ -61,7 +62,7 @@ test.describe('popup height after load', () => {
   });
 
   test('SelectBox does not change a popup height after load the last page', async ({ page }) => {
-    const selectBox = new SelectBox(page, '#container');
+    const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
 
     await selectBox.element.click();
 

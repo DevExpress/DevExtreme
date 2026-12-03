@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,7 +14,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const { selectAll } = list;
     const firstItemRadioButton = list.getItem().radioButton;
 
@@ -34,7 +35,7 @@ test.describe('List', () => {
       selectionMode: 'single',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstItem = list.getItem(0);
 
     await firstItem.element.dispatchEvent('mousedown');
@@ -55,7 +56,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstItemCheckBox = list.getItem().checkBox;
     const secondItemCheckBox = list.getItem(1).checkBox;
     const thirdItemCheckBox = list.getItem(2).checkBox;
@@ -110,7 +111,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const secondItemCheckBox = list.getItem(1).checkBox;
     const selectAllCheckBox = list.selectAll.checkBox;
 
@@ -182,10 +183,10 @@ test.describe('List', () => {
       },
       collapsibleGroups: true,
       grouped: true,
-      itemTemplate: ({ value }, _, el) => el.append($('<b>').text(value)),
+      itemTemplate: ({ value }: { value: string }, _: number, el: JQuery) => el.append($('<b>').text(value)),
     }), undefined, { arg: data });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstGroup = list.getGroup();
     const secondGroup = list.getGroup(1);
     const thirdGroup = list.getGroup(2);
@@ -220,9 +221,9 @@ test.describe('List', () => {
           {
             group: 'group1',
             text: 'value12',
-            template: (_data, _index, element) => ($('<div>').appendTo(element) as any).dxList({
+            template: (_data: unknown, _index: number, element: JQuery) => ($('<div>').appendTo(element) as any).dxList({
               items: ['value121', 'value122', 'value123'],
-              itemTemplate: (data, _itemIndex, itemElement) => {
+              itemTemplate: (data: string, _itemIndex: number, itemElement: JQuery) => {
                 $(itemElement)
                   .text(data)
                   .parent()
@@ -241,7 +242,7 @@ test.describe('List', () => {
       grouped: true,
     }));
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const group = list.getGroup();
 
     await expect(group.getItem(0).element).toHaveText('value11');
@@ -259,7 +260,7 @@ test.describe('List', () => {
       searchEnabled: true,
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const { searchInput } = list;
     const firstItem = list.getItem();
     const secondItem = list.getItem(1);
@@ -289,7 +290,7 @@ test.describe('List', () => {
       itemDeleteMode: 'static',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
 
     await list.focus();
 
@@ -299,7 +300,7 @@ test.describe('List', () => {
   test('The button icon in custom template should be displayed correctly after the list item focused (T1216108)', async ({ page }) => {
     await createWidget(page, 'dxList', () => ({
       dataSource: [{ text: 'item 1' }],
-      itemTemplate: (_, __, element) => {
+      itemTemplate: (_: unknown, __: number, element: JQuery) => {
         const button = ($('<div>') as any).dxButton({
           text: 'custom',
           icon: 'home',
@@ -309,7 +310,7 @@ test.describe('List', () => {
       },
     }));
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
 
     await list.focus();
 

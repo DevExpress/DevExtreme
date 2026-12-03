@@ -1,10 +1,8 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -55,12 +53,13 @@ function buildData(partition: number[], values: ThemeValue[], field: string): Le
   const list = [];
   let item;
   for (i = 0; i < ii; i += 1) {
-    // @ts-expect-error the item gets its value, states and visibility right below
-    list[i] = item = {
+    item = {
       start: partition[i],
       end: partition[i + 1],
       index: i,
     };
+    // @ts-expect-error the item gets its value, states and visibility right below
+    list[i] = item;
     item[field] = values[i];
     item.states = { normal: { fill: item.color } };
     item.visible = true;
@@ -98,6 +97,7 @@ let Legend = class Legend extends _BaseLegend {
           : { ...data, color: paintedColor(data.color, parameters.renderer.root.element) };
       },
     });
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._params = parameters;
     that._root = root;
@@ -112,7 +112,10 @@ let Legend = class Legend extends _BaseLegend {
     this._unbindData();
     this._root.linkRemove().linkOff();
     // @ts-expect-error dispose() drops the references
-    this._params = this._root = this._onDataChanged = null;
+    this._params = null;
+    this._root = null;
+    // @ts-expect-error dispose() drops the references
+    this._onDataChanged = null;
     return super.dispose();
   }
 
@@ -179,7 +182,9 @@ export let LegendsControl = class LegendsControl {
       item.dispose();
     });
     // @ts-expect-error dispose() drops the references
-    this._params = this._items = null;
+    this._params = null;
+    // @ts-expect-error dispose() drops the references
+    this._items = null;
   }
 
   setOptions(options: ThemeValue[]): void {

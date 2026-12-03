@@ -7,7 +7,7 @@ import type { CollectionWidgetItem as CollectionWidgetItemProperties } from '@js
 import type { PostprocessRenderItemInfo } from '@ts/ui/collection/collection_widget.base';
 import type { CollectionWidgetEditProperties } from '@ts/ui/collection/collection_widget.edit';
 import CollectionWidget from '@ts/ui/collection/collection_widget.edit';
-import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 
 const RADIO_BUTTON_CHECKED_CLASS = 'dx-radiobutton-checked';
 const RADIO_BUTTON_ICON_CHECKED_CLASS = 'dx-radiobutton-icon-checked';

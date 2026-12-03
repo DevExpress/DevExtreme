@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import type { Position } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
 
-const positions = ['top', 'right', 'bottom', 'left'];
+const positions: Position[] = ['top', 'right', 'bottom', 'left'];
 
 test.describe('DateBox ValidationMessagePosition', () => {
   test.use({ browserSize: [600, 400] });
@@ -16,7 +18,7 @@ test.describe('DateBox ValidationMessagePosition', () => {
     for (const position of positions) {
       const id = `dx${randomUUID()}`;
 
-      await appendElementTo(page, '#container', 'div', id);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
       ids.push(id);
       await createWidget(page, 'dxDateBox', {

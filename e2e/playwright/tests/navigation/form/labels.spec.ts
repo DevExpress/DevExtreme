@@ -1,5 +1,7 @@
 import type { HorizontalAlignment } from 'devextreme/common';
+import type { GroupItem } from 'devextreme/ui/form';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, insertStylesheetRulesToPage, removeStylesheetRulesFromPage,
@@ -9,14 +11,14 @@ import { waitFont } from './utils';
 
 test.describe('Form', () => {
   [false, true].forEach((rtlEnabled) => {
-    ['left', 'right', 'top'].forEach((formLabelLocation) => {
-      ['outside', 'floating', 'hidden', 'static'].forEach((formLabelMode) => {
+    (['left', 'right', 'top'] as const).forEach((formLabelLocation) => {
+      (['outside', 'floating', 'hidden', 'static'] as const).forEach((formLabelMode) => {
         const testName = `Form,rtl=${rtlEnabled},lMode=${formLabelMode},lLoc=${formLabelLocation}`;
 
         test(testName, async ({ page }) => {
           await waitFont(page);
 
-          const getGroup = (visible: boolean, alignment: HorizontalAlignment) => ({
+          const getGroup = (visible: boolean, alignment: HorizontalAlignment): GroupItem => ({
             itemType: 'group',
             caption: `Label visible: ${visible}, label alignment: ${alignment}`,
             colCount: 3,
@@ -64,7 +66,7 @@ test.describe('Form', () => {
             items,
           });
 
-          await testScreenshot(page, `${testName}.png`, { element: '#container' });
+          await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
         });
       });
     });
@@ -121,7 +123,7 @@ test.describe('Form', () => {
           ],
         });
 
-        await testScreenshot(page, `${testName}.png`, { element: '#container' });
+        await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
       });
     });
   });
@@ -139,7 +141,7 @@ test.describe('Form', () => {
       ],
     });
 
-    await testScreenshot(page, 'Item label position properties, labelMode=outside.png', { element: '#container' });
+    await testScreenshot(page, 'Item label position properties, labelMode=outside.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Color of the mark (T882067)', async ({ page }) => {
@@ -153,7 +155,8 @@ test.describe('Form', () => {
       },
       items: [
         { dataField: 'firstName', isRequired: true },
-        { dataField: 'lastName', isOptional: true },
+        { dataField: 'lastName' },
+        // @ts-expect-error item by name
         'position',
       ],
       requiredMark: '!',
@@ -161,12 +164,12 @@ test.describe('Form', () => {
       showOptionalMark: true,
     });
 
-    await testScreenshot(page, 'Form color of the mark.png', { element: '#container' });
+    await testScreenshot(page, 'Form color of the mark.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Form labels should have correct width after render in invisible container', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'form');
-    await insertStylesheetRulesToPage(page, '#container { display: none; }');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'form');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: none; }`);
 
     await createWidget(page, 'dxForm', () => ({
       width: 1000,

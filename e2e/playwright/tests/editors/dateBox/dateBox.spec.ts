@@ -1,4 +1,5 @@
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
@@ -9,9 +10,7 @@ const TIME_VIEW_FIELD_CLASS = 'dx-timeview-field';
 const SELECT_BOX_CONTAINER_CLASS = 'dx-selectbox-container';
 
 test.describe('DateBox', () => {
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     [[11, 12, 1925], [10, 23, 2001]].forEach(([month, day, year]) => {
       test(`Rollers should be scrolled correctly when value is changed to ${day}/${month}/${year} using kbn and valueChangeEvent=keyup (T948310)`, async ({ page }) => {
         await createWidget(page, 'dxDateBox', {
@@ -21,7 +20,7 @@ test.describe('DateBox', () => {
           valueChangeEvent: 'keyup',
         });
 
-        const dateBox = new DateBox(page, '#container');
+        const dateBox = new DateBox(page, DEFAULT_SELECTOR);
         const { dropDownEditorButton } = dateBox;
 
         await dropDownEditorButton.click();
@@ -32,7 +31,7 @@ test.describe('DateBox', () => {
 
         await dropDownEditorButton.click();
 
-        const views = {
+        const views: Record<string, number> = {
           month: month - 1,
           day: day - 1,
           year: year - 1900,
@@ -56,14 +55,14 @@ test.describe('DateBox', () => {
       opened: true,
       width: 300,
       dropDownOptions: {
-        container: '#container',
+        container: DEFAULT_SELECTOR,
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,
       'DateBox with datetime and root element as container.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
   });
 
@@ -77,18 +76,18 @@ test.describe('DateBox', () => {
       opened: true,
       applyValueMode: 'instantly',
       dropDownOptions: {
-        container: '#container',
+        container: DEFAULT_SELECTOR,
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
-    const timeViewSelect = page.locator(`#container .${TIME_VIEW_FIELD_CLASS} .${SELECT_BOX_CONTAINER_CLASS}`);
+    const timeViewSelect = page.locator(`${DEFAULT_SELECTOR} .${TIME_VIEW_FIELD_CLASS} .${SELECT_BOX_CONTAINER_CLASS}`);
 
     await timeViewSelect.click();
 
     await testScreenshot(
       page,
       'DateBox with datetime and opened AMPM select.png',
-      { element: '#container', withOverflow: true },
+      { element: DEFAULT_SELECTOR, withOverflow: true },
     );
   });
 });

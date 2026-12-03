@@ -1,4 +1,3 @@
-/* eslint-disable no-return-assign */
 /* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -49,10 +48,10 @@ function createGuessingColorizer(
   return function (node) {
     const { parent } = node;
 
-    return getColor(
-      node,
-      ranges[parent._id] || (ranges[parent._id] = calculateRange(parent.nodes, getValue)),
-    );
+    if (!ranges[parent._id]) {
+      ranges[parent._id] = calculateRange(parent.nodes, getValue);
+    }
+    return getColor(node, ranges[parent._id]);
   };
 }
 

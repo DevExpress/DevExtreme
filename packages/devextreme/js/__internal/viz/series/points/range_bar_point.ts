@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -35,31 +34,29 @@ export default _extend({}, barPoint, {
   },
 
   getTooltipParams(this: ChartPoint, location?: string): TooltipParams {
-    const that = this;
     const edgeLocation = location === 'edge';
     let x;
     let y;
 
-    if (that._options.rotated) {
-      x = edgeLocation ? that.x + that.width : that.x + that.width / 2;
-      y = that.y + that.height / 2;
+    if (this._options.rotated) {
+      x = edgeLocation ? this.x + this.width : this.x + this.width / 2;
+      y = this.y + this.height / 2;
     } else {
-      x = that.x + that.width / 2;
-      y = edgeLocation ? that.y : that.y + that.height / 2;
+      x = this.x + this.width / 2;
+      y = edgeLocation ? this.y : this.y + this.height / 2;
     }
 
     return { x, y, offset: 0 };
   },
 
   _translate(this: ChartPoint): void {
-    const that = this;
     const barMethods = barPoint;
-    barMethods._translate.call(that);
+    barMethods._translate.call(this);
 
-    if (that._options.rotated) {
-      that.width = that.width || 1;
+    if (this._options.rotated) {
+      this.width = this.width || 1;
     } else {
-      that.height = that.height || 1;
+      this.height = this.height || 1;
     }
   },
 

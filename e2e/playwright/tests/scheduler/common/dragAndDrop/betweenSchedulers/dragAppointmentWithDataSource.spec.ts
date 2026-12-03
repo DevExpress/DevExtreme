@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { AppointmentDraggingAddEvent, AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../helpers/domUtils';
 import { dragToElement } from '../../../../../helpers/dragUtils';
@@ -45,14 +47,14 @@ const createSchedulerWithRemoteDataSource = async (
         this.data = initialData;
       }
 
-      load = () => Promise.resolve(this.data);
+      load = (): Promise<TestAppointment[]> => Promise.resolve(this.data);
 
-      insert = (value) => {
+      insert = (value: TestAppointment): Promise<void> => {
         this.data = [...this.data, value];
         return Promise.resolve();
       };
 
-      update = (key, value) => {
+      update = (key: number, value: TestAppointment): Promise<void> => {
         this.data = this.data.map((item) => {
           if (item.id === key) {
             return value;
@@ -62,7 +64,7 @@ const createSchedulerWithRemoteDataSource = async (
         return Promise.resolve();
       };
 
-      remove = (id) => {
+      remove = (id: number): Promise<void> => {
         this.data = this.data.filter((item) => item.id !== id);
         return Promise.resolve();
       };
@@ -72,10 +74,10 @@ const createSchedulerWithRemoteDataSource = async (
       ...widgetOptions,
       appointmentDragging: {
         group: 'testDragGroup',
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
         },
       },
@@ -86,9 +88,9 @@ const createSchedulerWithRemoteDataSource = async (
 
 test.describe('Drag-n-drop appointments between two schedulers with async DataSource (T1094033)', () => {
   test('Should set correct start and end dates in drag&dropped appointment', async ({ page }) => {
-    await setStyleAttribute(page, '#container', 'display: flex;');
-    await appendElementTo(page, '#container', 'div', FIRST_SCHEDULER_SELECTOR);
-    await appendElementTo(page, '#container', 'div', SECOND_SCHEDULER_SELECTOR);
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'display: flex;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', FIRST_SCHEDULER_SELECTOR);
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', SECOND_SCHEDULER_SELECTOR);
 
     await createSchedulerWithRemoteDataSource(
       page,
@@ -104,10 +106,10 @@ test.describe('Drag-n-drop appointments between two schedulers with async DataSo
         ...options,
         appointmentDragging: {
           group: 'testDragGroup',
-          onRemove(e) {
+          onRemove(e: AppointmentDraggingRemoveEvent) {
             e.component.deleteAppointment(e.itemData);
           },
-          onAdd(e) {
+          onAdd(e: AppointmentDraggingAddEvent) {
             e.component.addAppointment(e.itemData);
           },
         },
