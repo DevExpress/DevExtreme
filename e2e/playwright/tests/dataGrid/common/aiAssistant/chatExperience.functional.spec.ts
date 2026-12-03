@@ -1,5 +1,4 @@
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL } from '../../../../helpers/const';
 import {
   baseGrid,
   createGridWithAIAssistant,
@@ -11,7 +10,7 @@ import {
   submit,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const suggestionItems = { items: [{ text: 'Sort by name' }, { text: 'Clear filter' }] };
 

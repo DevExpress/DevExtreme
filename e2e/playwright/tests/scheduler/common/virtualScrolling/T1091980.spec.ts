@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 import { waitForViewportRender } from './utils';
@@ -27,7 +28,7 @@ test.describe('Scheduler: Virtual scrolling', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.allDayTableCells).toHaveCount(24);
     await expect(scheduler.dateTableCells).toHaveCount(576);

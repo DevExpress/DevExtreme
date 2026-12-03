@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage, removeStylesheetRulesFromPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../helpers/typeText';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 // The stub messages for the chat's message states; without them the chat starts empty. They carry
 // the grid's own AI message fields (status, commands), which the public Message type lacks.

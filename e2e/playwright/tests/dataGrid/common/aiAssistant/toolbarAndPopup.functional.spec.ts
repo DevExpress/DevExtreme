@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../helpers/typeText';
@@ -10,7 +10,7 @@ import {
   threeRows,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const sortByNameResponse = {
   actions: [{ name: 'sorting', args: { dataField: 'name', sortOrder: 'asc' } }],

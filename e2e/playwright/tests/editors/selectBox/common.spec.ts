@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -11,8 +12,8 @@ const isDataSourceLoading = (page: Page): Promise<boolean> => page.evaluate(
 
 test.describe('SelectBox placeholder', () => {
   test('Placeholder is visible after items option change when value is not chosen (T1099804)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'selectBox');
-    await setStyleAttribute(page, '#container', 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'selectBox');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
     await createWidget(page, 'dxSelectBox', {
       width: '100%',
       placeholder: 'Choose a value',
@@ -21,12 +22,12 @@ test.describe('SelectBox placeholder', () => {
     const selectBox = new SelectBox(page, '#selectBox');
 
     await selectBox.option('items', [1, 2, 3]);
-    await testScreenshot(page, 'SelectBox placeholder after items change if value is not choosen.png', { element: '#container' });
+    await testScreenshot(page, 'SelectBox placeholder after items change if value is not choosen.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Pages should be loaded consistently after closing the dropdown popup and filtering the data (T1274576)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'selectBox');
-    await setStyleAttribute(page, '#container', 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'selectBox');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
     await createWidget(page, 'dxSelectBox', () => {
       const data: { id: number; text: string; anotherId: number }[] = [];
 

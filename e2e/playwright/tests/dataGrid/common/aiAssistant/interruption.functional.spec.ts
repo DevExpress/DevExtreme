@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import {
   HANG,
   baseGrid,
@@ -19,7 +19,7 @@ import {
   openChatAndSubmit,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const gridOptions = { ...baseGrid, dataSource: threeRows };
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class FileItem {
+export interface FileItem {
   name: string;
 
   isDirectory: boolean;

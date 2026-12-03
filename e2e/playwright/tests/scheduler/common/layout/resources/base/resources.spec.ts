@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
@@ -29,7 +30,7 @@ test.describe('Scheduler: Resources layout', () => {
       test(`Base views layout test with resources(view='${view})', resource=${!!resourcesValue}`, async ({ page }) => {
         await createScheduler(page, view, resourcesValue);
 
-        const scheduler = new Scheduler(page, '#container');
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         await scheduler.toolbar.element.click();
         await scheduler.getAppointment('1 appointment', 0).element.click();
@@ -48,7 +49,7 @@ test.describe('Scheduler: Resources layout', () => {
       test(`Timeline views layout test with resources(view='${view})', resource=${!!resourcesValue}`, async ({ page }) => {
         await createScheduler(page, view, resourcesValue);
 
-        const scheduler = new Scheduler(page, '#container');
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         /*
          * If appointment position is the same in the next view,then mouse doesn't change
@@ -75,7 +76,7 @@ test.describe('Scheduler: Resources layout', () => {
       height: 800,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const getBottom = (element: Element): number => element.getBoundingClientRect().bottom;
 

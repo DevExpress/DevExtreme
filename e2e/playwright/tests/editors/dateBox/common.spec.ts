@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { EditorStyle } from 'devextreme/common';
 import type { DatePickerType, DateType, Properties } from 'devextreme/ui/date_box';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, insertStylesheetRulesToPage, removeClassAttribute, setClassAttribute,
@@ -20,7 +21,7 @@ const types: DateType[] = ['date', 'datetime', 'time'];
 const createDateBox = async (page: Page, options?: Properties): Promise<string> => {
   const id = `dx${randomUUID()}`;
 
-  await appendElementTo(page, '#container', 'div', id);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
   await createWidget(page, 'dxDateBox', {
     width: 220,
     label: 'label text',

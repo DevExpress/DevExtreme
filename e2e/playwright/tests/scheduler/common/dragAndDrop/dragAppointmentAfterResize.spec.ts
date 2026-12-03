@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from './init/widget.setup';
@@ -32,7 +33,7 @@ test.describe('Drag-n-drop appointment after resize (T835545)', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { element, resizableHandle } = scheduler.getAppointment('app');
 
     const initSize = await getClientMetrics(element);
