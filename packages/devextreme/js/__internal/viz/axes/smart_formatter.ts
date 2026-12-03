@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -70,14 +69,12 @@ function patchTickDiff(differences: DatesDifferences, tickFormatIndex: number): 
   let patched = false;
   for (let i = dateUnitIntervals.length - 1; i >= tickFormatIndex; i -= 1) {
     const dateUnitInterval = dateUnitIntervals[i];
-    if (differences[dateUnitInterval]) {
-      if (i - tickFormatIndex > 1) {
-        for (let j = 0; j <= tickFormatIndex; j += 1) {
-          resetDateUnitInterval(differences, j);
-          patched = true;
-        }
-        break;
+    if (differences[dateUnitInterval] && i - tickFormatIndex > 1) {
+      for (let j = 0; j <= tickFormatIndex; j += 1) {
+        resetDateUnitInterval(differences, j);
+        patched = true;
       }
+      break;
     }
   }
   return patched;

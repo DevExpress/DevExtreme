@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -120,11 +119,9 @@ proto._selectNode = function (this: TreeMapBase, index, state): void {
     selectionList = this._selectionList;
     k = selectionList.indexOf(index);
     if (state && k === -1) {
-      if (this._selectionMode === MODE_SINGLE) {
-        if (selectionList.length) {
-          tmp = selectionList.pop();
-          this._applySelectionState(tmp, false);
-        }
+      if (this._selectionMode === MODE_SINGLE && selectionList.length) {
+        tmp = selectionList.pop();
+        this._applySelectionState(tmp, false);
       }
       selectionList.push(index);
       this._applySelectionState(index, true);

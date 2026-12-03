@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -882,24 +881,22 @@ function applyGrouping(grouping, proxy, settings): void {
 function findGroupingIndex(value: number, partition: number[]): number {
   let start = 0;
   let end = partition.length - 1;
-  let index = -1;
   let middle;
-  if (partition[start] <= value && value <= partition[end]) {
-    if (value === partition[end]) {
-      index = end - 1;
+  if (!(partition[start] <= value && value <= partition[end])) {
+    return -1;
+  }
+  if (value === partition[end]) {
+    return end - 1;
+  }
+  while (end - start > 1) {
+    middle = Math.floor((start + end) / 2);
+    if (value < partition[middle]) {
+      end = middle;
     } else {
-      while (end - start > 1) {
-        middle = Math.floor((start + end) / 2);
-        if (value < partition[middle]) {
-          end = middle;
-        } else {
-          start = middle;
-        }
-      }
-      index = start;
+      start = middle;
     }
   }
-  return index;
+  return start;
 }
 
 function raiseChanged(context, handle, state, name): void {

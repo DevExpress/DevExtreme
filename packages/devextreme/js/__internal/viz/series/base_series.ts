@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -1705,6 +1704,7 @@ export let Series = class Series {
         const intervalStart = ticks[i - 1];
         const dataInInterval: ThemeValue[] = [];
         while (data[dataIndex] && data[dataIndex].argument < intervalEnd) {
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (data[dataIndex].argument >= intervalStart) {
             dataInInterval.push(data[dataIndex]);
           }

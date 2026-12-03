@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -1703,14 +1702,14 @@ export default {
                 this._shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis);
               }
 
-              for (const oppositeTick of orthogonalAxis._majorTicks) {
+              const overlapsOppositeLabel = orthogonalAxis._majorTicks.some((oppositeTick) => {
                 const oppositeLabel = oppositeTick.label;
-                if (oppositeLabel && this._detectElementsOverlapping(label, oppositeLabel)) {
-                  overlappingObj.ticks.push(tick);
-                  this._shiftThroughAxisOverlappedTick(tick);
-                  i = this._majorTicks.length;
-                  break;
-                }
+                return oppositeLabel && this._detectElementsOverlapping(label, oppositeLabel);
+              });
+              if (overlapsOppositeLabel) {
+                overlappingObj.ticks.push(tick);
+                this._shiftThroughAxisOverlappedTick(tick);
+                i = this._majorTicks.length;
               }
             }
             if (tick.mark && !overlappingObj.ticks.includes(tick)) {

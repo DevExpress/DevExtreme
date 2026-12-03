@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -923,14 +922,12 @@ export class AdvancedChart extends BaseChart {
       if (_isDefined(isDirectOption)) {
         const axes = this._getAxesByOptionPath(arg, isDirectOption, optionName);
 
-        if (axes) {
-          if (axes.length > 1 || isArray(arg.value)) {
-            axes.forEach((a, index) => {
-              setAxisVisualRangeByOption(arg, a, isDirectOption, index);
-            });
-          } else if (axes.length === 1) {
-            setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
-          }
+        if (axes && (axes.length > 1 || isArray(arg.value))) {
+          axes.forEach((a, index) => {
+            setAxisVisualRangeByOption(arg, a, isDirectOption, index);
+          });
+        } else if (axes?.length === 1) {
+          setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
         }
       }
     }

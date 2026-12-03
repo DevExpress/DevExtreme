@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -433,18 +432,16 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
   function blendColors(paletteWithEmptyColors: string[], paletteLength: number): string[] {
     for (let i = 0; i < paletteLength; i += 1) {
       const color = paletteWithEmptyColors[i];
-      if (!color) {
-        const color1 = paletteWithEmptyColors[i - 1];
-        if (color1) {
-          const c2 = getColorAndDistance(
-            paletteWithEmptyColors,
-            i,
-            paletteLength,
-          ) as [string, number];
+      const color1 = paletteWithEmptyColors[i - 1];
+      if (!color && color1) {
+        const c2 = getColorAndDistance(
+          paletteWithEmptyColors,
+          i,
+          paletteLength,
+        ) as [string, number];
 
-          for (let j = 0; j < c2[1]; j += 1, i += 1) {
-            paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
-          }
+        for (let j = 0; j < c2[1]; j += 1, i += 1) {
+          paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
         }
       }
     }

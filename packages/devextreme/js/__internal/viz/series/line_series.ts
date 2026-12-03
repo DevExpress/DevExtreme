@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -550,6 +549,7 @@ const splineSeries = extend({}, lineSeries, {
           p[3][coordName],
         );
 
+        /* eslint-disable max-depth -- the nested steps share the loop state */
         for (const t of ts) {
           if (t >= 0 && t <= 1) {
             const tmpCoord = (1 - t) ** 3 * p[0][oppositeCoordName]
@@ -561,6 +561,7 @@ const splineSeries = extend({}, lineSeries, {
             }
           }
         }
+        /* eslint-enable max-depth */
       }
 
       if (oppositeCoord !== null) {
@@ -730,14 +731,15 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
 
         const x = (b2 - b1) / (k1 - k2);
         const y = k1 * x + b1;
-        if (isInsideInterval(prevPoint, point, { x, y })) {
-          const quarter = abs(trunc((360 + Number(coordParam)) / 90) % 4);
-          if ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
-                            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
-                            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
-                            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y)) {
-            coords = { x, y };
-          }
+        const quarter = abs(trunc((360 + Number(coordParam)) / 90) % 4);
+        if (
+          isInsideInterval(prevPoint, point, { x, y })
+          && ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
+            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
+            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
+            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y))
+        ) {
+          coords = { x, y };
         }
       } else {
         const k = (point.y - prevPoint.y) / (point.x - prevPoint.x);

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
 
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
@@ -348,18 +347,14 @@ function moveRollingStock(rollingStocks: (RollingStock | null)[], canvas: StubCa
 
     if (currentRollingStock !== null && rollingStocksIsOut(currentRollingStock, canvas)) {
       const currentBBox = currentRollingStock.getBoundingRect();
-      for (let j = i + 1; j < rollingStocks.length; j += 1) {
-        const nextRollingStock = rollingStocks[j];
+      const nextRollingStock = rollingStocks
+        .slice(i + 1)
+        .find((stock) => stock
+          && stock.getBoundingRect().end > currentBBox.start - (currentBBox.end - canvas.end));
 
-        if (nextRollingStock) {
-          const nextBBox = nextRollingStock.getBoundingRect();
-
-          if (nextBBox.end > (currentBBox.start - (currentBBox.end - canvas.end))) {
-            nextRollingStock.toChain(currentRollingStock);
-            shouldSetCanvas = false;
-            break;
-          }
-        }
+      if (nextRollingStock) {
+        nextRollingStock.toChain(currentRollingStock);
+        shouldSetCanvas = false;
       }
     }
     if (shouldSetCanvas) {
@@ -1019,6 +1014,7 @@ export class BaseChart extends BaseWidget {
         for (j = i + 1; j < labels.length; j += 1) {
           nextLabel = labels[j];
           nextLabelRect = nextLabel.getBoundingRect();
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (checkOverlapping(currentLabelRect, nextLabelRect)) {
             nextLabel.draw(false);
           }

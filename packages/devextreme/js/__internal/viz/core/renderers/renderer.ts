@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -682,12 +681,10 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
         // TODO test it
         hasTransformations = true;
       }
-      if (isElementAttribute) {
-        if (value === null) {
-          elem.removeAttribute(key);
-        } else {
-          elem.setAttribute(key, value);
-        }
+      if (isElementAttribute && value === null) {
+        elem.removeAttribute(key);
+      } else if (isElementAttribute) {
+        elem.setAttribute(key, value);
       }
     }
   }
@@ -1051,6 +1048,7 @@ function wordWrap(
 
       if (restText.endBox > maxWidth) {
         restLines = wordWrap(restText, maxWidth, ellipsisMaxWidth, options, breakIndex);
+        // eslint-disable-next-line max-depth -- the nested steps share the loop state
         if (!restLines.length) {
           return [];
         }
@@ -1105,17 +1103,13 @@ function setMaxHeight(
         l.parts.forEach((item) => {
           removeTextSpan(item);
         });
-        if (textOverflow === 'ellipsis') {
-          const prevLine = arr[index - 1];
-          if (prevLine) {
-            const text = prevLine.parts[prevLine.parts.length - 1];
-            if (!text.hasEllipsis) {
-              if (ellipsisMaxWidth === 0 || text.endBox < ellipsisMaxWidth) {
-                setNewText(text, text.value.length, getEllipsisString(ellipsisMaxWidth, options));
-              } else {
-                setEllipsis(text, ellipsisMaxWidth, options);
-              }
-            }
+        const prevLine = arr[index - 1];
+        if (textOverflow === 'ellipsis' && prevLine) {
+          const text = prevLine.parts[prevLine.parts.length - 1];
+          if (!text.hasEllipsis && (ellipsisMaxWidth === 0 || text.endBox < ellipsisMaxWidth)) {
+            setNewText(text, text.value.length, getEllipsisString(ellipsisMaxWidth, options));
+          } else if (!text.hasEllipsis) {
+            setEllipsis(text, ellipsisMaxWidth, options);
           }
         }
       }
@@ -2154,6 +2148,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
       }
       lines = prepareLines(this.element, this._texts, availableWidth);
 
+      /* eslint-disable max-depth -- the nested steps share the loop state */
       for (i = 0, ii = lines.length; i < ii; i += 1) {
         lineParts = lines[i].parts;
         if (lines[i].commonLength !== 1) {
@@ -2168,6 +2163,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
           }
         }
       }
+      /* eslint-enable max-depth */
     }
 
     ellipsis.remove();

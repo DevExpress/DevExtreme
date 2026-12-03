@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -617,24 +616,22 @@ export let SlidersController = class SlidersController {
             : true;
           let invalidStateValue;
           // Check - if moving slider is closer to static slider than it is allowed "minRange".
-          if (isValid && that._minRange) {
-            isValid = !compareMin(
-              pos,
-              translator.to(translator.add(value, that._minRange, dir), dir),
-            );
-            if (!isValid) {
-              invalidStateValue = translator.add(value, that._minRange, dir);
-            }
+          if (
+            isValid
+            && that._minRange
+            && compareMin(pos, translator.to(translator.add(value, that._minRange, dir), dir))
+          ) {
+            isValid = false;
+            invalidStateValue = translator.add(value, that._minRange, dir);
           }
           // Check - if moving slider is farther from static slider than it is allowed by "maxRange"
-          if (isValid && that._maxRange) {
-            isValid = !compareMax(
-              pos,
-              translator.to(translator.add(value, that._maxRange, dir), dir),
-            );
-            if (!isValid) {
-              invalidStateValue = translator.add(value, that._maxRange, dir);
-            }
+          if (
+            isValid
+            && that._maxRange
+            && compareMax(pos, translator.to(translator.add(value, that._maxRange, dir), dir))
+          ) {
+            isValid = false;
+            invalidStateValue = translator.add(value, that._maxRange, dir);
           }
           slider._setValid(isValid);
           if (isValid) {

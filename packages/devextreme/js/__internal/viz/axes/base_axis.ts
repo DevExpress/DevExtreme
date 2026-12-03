@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -1875,48 +1874,46 @@ export let Axis = class Axis {
       }
     }
 
-    if (this.isArgumentAxis) {
-      if (![SHIFT, KEEP, RESET].includes(value)) {
-        if (range.axisType === constants.discrete) {
-          const { categories } = range;
-          const newCategories: ThemeValue[] | undefined = newRange.categories;
-          const visualRange = this.visualRange();
-          if (
-            categories
-            && newCategories
-            && categories.length
-            && newCategories
-              .map((c): ThemeValue => c.valueOf())
-              .join(',')
-              .includes(categories.map((c): ThemeValue => c.valueOf()).join(','))
-            && (visualRange.startValue.valueOf() !== categories[0].valueOf()
-              || visualRange.endValue.valueOf() !== categories[categories.length - 1].valueOf())
-          ) {
-            value = KEEP;
-          } else {
-            value = RESET;
-          }
+    if (this.isArgumentAxis && ![SHIFT, KEEP, RESET].includes(value)) {
+      if (range.axisType === constants.discrete) {
+        const { categories } = range;
+        const newCategories: ThemeValue[] | undefined = newRange.categories;
+        const visualRange = this.visualRange();
+        if (
+          categories
+          && newCategories
+          && categories.length
+          && newCategories
+            .map((c): ThemeValue => c.valueOf())
+            .join(',')
+            .includes(categories.map((c): ThemeValue => c.valueOf()).join(','))
+          && (visualRange.startValue.valueOf() !== categories[0].valueOf()
+            || visualRange.endValue.valueOf() !== categories[categories.length - 1].valueOf())
+        ) {
+          value = KEEP;
         } else {
-          const minPoint = translator.translate(range.min);
-          const minVisiblePoint = translator.translate(viewport.startValue);
-
-          const maxPoint = translator.translate(range.max);
-          const maxVisiblePoint = translator.translate(viewport.endValue);
-
-          if (minPoint === minVisiblePoint && maxPoint === maxVisiblePoint) {
-            value = RESET;
-          } else if (minPoint !== minVisiblePoint && maxPoint === maxVisiblePoint) {
-            value = SHIFT;
-          } else {
-            value = KEEP;
-          }
-        }
-
-        if (value === KEEP && prevDataInfo.isEmpty && prevDataInfo.containsConstantLine) {
           value = RESET;
         }
+      } else {
+        const minPoint = translator.translate(range.min);
+        const minVisiblePoint = translator.translate(viewport.startValue);
+
+        const maxPoint = translator.translate(range.max);
+        const maxVisiblePoint = translator.translate(viewport.endValue);
+
+        if (minPoint === minVisiblePoint && maxPoint === maxVisiblePoint) {
+          value = RESET;
+        } else if (minPoint !== minVisiblePoint && maxPoint === maxVisiblePoint) {
+          value = SHIFT;
+        } else {
+          value = KEEP;
+        }
       }
-    } else if (![KEEP, RESET].includes(value)) {
+
+      if (value === KEEP && prevDataInfo.isEmpty && prevDataInfo.containsConstantLine) {
+        value = RESET;
+      }
+    } else if (!this.isArgumentAxis && ![KEEP, RESET].includes(value)) {
       if (oppositeValue === KEEP) {
         value = KEEP;
       } else {

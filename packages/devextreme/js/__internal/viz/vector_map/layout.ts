@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -131,14 +130,12 @@ function adjustCellSizes(cells: LayoutCell[]): void {
       if (!otherCell1.items && !otherCell2.items) {
         size1 = cell.rect[0] - otherCell1.rect[2];
         size2 = otherCell2.rect[0] - cell.rect[2];
-        if (size1 > size2) {
-          if (size1 / size2 >= 2) {
-            cell.rect[0] -= size1;
-            cell.right = true;
-          } else {
-            cell.rect[0] -= size2;
-            cell.rect[2] += size2;
-          }
+        if (size1 > size2 && size1 / size2 >= 2) {
+          cell.rect[0] -= size1;
+          cell.right = true;
+        } else if (size1 > size2) {
+          cell.rect[0] -= size2;
+          cell.rect[2] += size2;
         } else if (size2 / size1 >= 2) {
           cell.rect[2] += size2;
           cell.center = null;

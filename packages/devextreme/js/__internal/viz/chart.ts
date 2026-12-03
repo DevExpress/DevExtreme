@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
 
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
@@ -630,6 +629,7 @@ function fastHidingPointMarkersByArea(
   }
 }
 
+/* eslint-disable max-depth -- the nested steps share the loop state */
 function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSeries): void {
   let isContinuousSeries = false;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -663,6 +663,7 @@ function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSe
     }
   }
 }
+/* eslint-enable max-depth */
 
 // utilities used in axes rendering
 
@@ -1196,6 +1197,7 @@ class Chart extends AdvancedChart {
               0,
             );
 
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (overlappingPointsCount < seriesPoints.length) {
             overlappingPoints = overlappingPoints.concat(seriesPoints);
           } else {

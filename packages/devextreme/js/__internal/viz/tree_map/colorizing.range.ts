@@ -1,4 +1,3 @@
-/* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -9,24 +8,22 @@ import { addColorizer, createColorCodeGetter as _createColorCodeGetter } from '@
 function getPaletteIndex(value: number, items: number[]): number {
   let start = 0;
   let end = items.length - 1;
-  let index = -1;
   let middle;
-  if (items[start] <= value && value <= items[end]) {
-    if (value === items[end]) {
-      index = end - 1;
+  if (!(items[start] <= value && value <= items[end])) {
+    return -1;
+  }
+  if (value === items[end]) {
+    return end - 1;
+  }
+  while (end - start > 1) {
+    middle = Math.floor((start + end) / 2);
+    if (value < items[middle]) {
+      end = middle;
     } else {
-      while (end - start > 1) {
-        middle = Math.floor((start + end) / 2);
-        if (value < items[middle]) {
-          end = middle;
-        } else {
-          start = middle;
-        }
-      }
-      index = start;
+      start = middle;
     }
   }
-  return index;
+  return start;
 }
 
 function rangeColorizer(
