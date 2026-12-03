@@ -411,8 +411,10 @@ const rowsView = (
 
   private setStickyOffsetsForGroupCells() {
     const groupColumns = this._columnsController.getGroupColumns();
-    let columns = this.getColumns();
-    let widths = this.getColumnWidths();
+    const visibleColumns = this.getColumns();
+    const visibleWidths = this.getColumnWidths();
+    let columns = visibleColumns;
+    let widths = visibleWidths;
     const columnsCountBeforeGroups = this._getColumnsCountBeforeGroups(columns);
 
     const rtlEnabled = this.option('rtlEnabled');
@@ -435,12 +437,51 @@ const rowsView = (
         .find(`.dx-group-cell[aria-colindex='${columnIndex + 1}']`);
 
       for (let i = 0; i < $cells.length; i += 1) {
-        const cell = $cells.get(i) as HTMLElement;
+        const cell = $cells.get(i) as HTMLTableCellElement;
         const container = $(cell).find('.dx-datagrid-group-row-container').get(0) as HTMLElement;
+        const isTransparentGroupCell = $(cell)
+          .hasClass(this.addWidgetPrefix(CLASSES.transparentGroupCell));
+        const fixedStartWidth = isTransparentGroupCell
+          ? this.getFixedStartWidth(visibleColumns, visibleWidths, columnIndex, cell.colSpan)
+          : 0;
         Object.assign(cell.style, styleProps);
         Object.assign(container.style, styleProps);
+        container.style.minWidth = fixedStartWidth ? `${fixedStartWidth}px` : '';
       }
     });
+  }
+
+  private getFixedStartWidth(
+    columns: Column[],
+    widths: number[],
+    startIndex: number,
+    colSpan: number,
+  ): number {
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      startIndex,
+      startIndex + colSpan,
+    );
+
+    return columns
+      .slice(startIndex, startIndex + fixedStartColumnCount)
+      .reduce((sum, column, index) => {
+        const width = widths[startIndex + index] ?? column.visibleWidth;
+
+        return sum + (typeof width === 'number' ? width : 0);
+      }, 0);
+  }
+
+  private getFixedStartColumnCount(
+    columns: Column[],
+    startIndex: number,
+    endIndex: number,
+  ): number {
+    const notFixedColumnIndex = columns
+      .slice(startIndex, endIndex)
+      .findIndex((column) => !column.fixed || column.fixedPosition === StickyPosition.Sticky);
+
+    return notFixedColumnIndex < 0 ? endIndex - startIndex : notFixedColumnIndex;
   }
 
   protected _resizeCore() {
@@ -483,6 +524,42 @@ const rowsView = (
       GridCoreStickyColumnsDom
         .addStickyColumnBorderRightClass($groupCell, this.addWidgetPrefix.bind(this));
     }
+
+    $groupCell.toggleClass(
+      this.addWidgetPrefix(CLASSES.transparentGroupCell),
+      this.needTransparentGroupCell(options, groupCellColSpan, alignByColumnCellCount),
+    );
+  }
+
+  private needTransparentGroupCell(
+    options,
+    groupCellColSpan: number,
+    alignByColumnCellCount: number,
+  ): boolean {
+    if (!this.hasStickyColumns() || alignByColumnCellCount === 0) {
+      return false;
+    }
+
+    const { columns }: { columns: Column[] } = options;
+    const groupCellStartIndex = columns.length - groupCellColSpan;
+    const hasAlignedSummaryItems = columns.some(
+      (column, columnIndex) => columnIndex > groupCellStartIndex
+        && column.command !== 'virtual'
+        // @ts-expect-error
+        && this._hasAlignByColumnSummaryItems(columnIndex, options),
+    );
+    const groupCellEndIndex = columns.length - alignByColumnCellCount;
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      groupCellStartIndex,
+      groupCellEndIndex,
+    );
+    const hasFixedColumnAfterFixedStart = columns
+      .slice(groupCellStartIndex + fixedStartColumnCount, groupCellEndIndex)
+      .some((column) => Boolean(column.fixed)
+        && !needToDisableStickyColumn(this._columnsController, column));
+
+    return hasAlignedSummaryItems && !hasFixedColumnAfterFixedStart;
   }
 
   protected _handleScroll(e: RowsViewScrollEvent): void {

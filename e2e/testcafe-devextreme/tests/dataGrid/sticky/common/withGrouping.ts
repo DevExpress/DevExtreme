@@ -441,3 +441,81 @@ test.meta({
     },
   }));
 });
+
+test.meta({ browserSize: [900, 800] })('Aligned group summaries should not be covered by the group cell when no data column is fixed (T1338898)', async (t) => {
+  const { takeScreenshot, compareResults } = createScreenshotsComparer(t);
+
+  const dataGrid = new DataGrid(DATA_GRID_SELECTOR);
+
+  await t.expect(dataGrid.isReady()).ok();
+
+  await dataGrid.scrollTo(t, { x: 100 });
+  await testScreenshot(t, takeScreenshot, 'grouping-aligned-summaries-no-fixed-columns-scroll-center.png', { element: dataGrid.element });
+
+  await dataGrid.scrollTo(t, { x: 10000 });
+  await testScreenshot(t, takeScreenshot, 'grouping-aligned-summaries-no-fixed-columns-scroll-end.png', { element: dataGrid.element });
+
+  await t
+    .expect(compareResults.isValid())
+    .ok(compareResults.errorMessages());
+}).before(async () => createWidget('dxDataGrid', {
+  ...defaultConfig,
+  columnFixing: { enabled: true },
+  customizeColumns(columns) {
+    columns[0].fixed = false;
+    columns[2].groupIndex = 0;
+    columns[6].fixed = false;
+  },
+  summary: {
+    groupItems: [{
+      column: 'SaleAmount',
+      summaryType: 'max',
+      valueFormat: 'currency',
+      alignByColumn: true,
+    }, {
+      column: 'TotalAmount',
+      summaryType: 'max',
+      valueFormat: 'currency',
+      alignByColumn: true,
+    }],
+  },
+}));
+
+test.meta({ browserSize: [900, 800] })('Aligned group summaries should not be covered by the group cell outside the fixed column (T1338898)', async (t) => {
+  const { takeScreenshot, compareResults } = createScreenshotsComparer(t);
+
+  const dataGrid = new DataGrid(DATA_GRID_SELECTOR);
+
+  await t.expect(dataGrid.isReady()).ok();
+
+  await dataGrid.scrollTo(t, { x: 100 });
+  await testScreenshot(t, takeScreenshot, 'grouping-aligned-summaries-fixed-column-scroll-center.png', { element: dataGrid.element });
+
+  await dataGrid.scrollTo(t, { x: 10000 });
+  await testScreenshot(t, takeScreenshot, 'grouping-aligned-summaries-fixed-column-scroll-end.png', { element: dataGrid.element });
+
+  await t
+    .expect(compareResults.isValid())
+    .ok(compareResults.errorMessages());
+}).before(async () => createWidget('dxDataGrid', {
+  ...defaultConfig,
+  columnFixing: { enabled: true },
+  customizeColumns(columns) {
+    columns[0].width = 300;
+    columns[2].groupIndex = 0;
+    columns[6].fixed = false;
+  },
+  summary: {
+    groupItems: [{
+      column: 'SaleAmount',
+      summaryType: 'max',
+      valueFormat: 'currency',
+      alignByColumn: true,
+    }, {
+      column: 'TotalAmount',
+      summaryType: 'max',
+      valueFormat: 'currency',
+      alignByColumn: true,
+    }],
+  },
+}));
