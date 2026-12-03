@@ -1,5 +1,6 @@
 import { expect, test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
+import { loadThemeFonts } from '../../../helpers/loadThemeFonts';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
 
@@ -70,6 +71,8 @@ test.describe('DateBox', () => {
   test('DateBox with datetime and opened AM/PM select (T1312677, T1327616)', {
     tag: ['@material.blue.light', '@generic.light', '@fluent.blue.light'],
   }, async ({ page }) => {
+    await loadThemeFonts(page);
+
     await createWidget(page, 'dxDateBox', {
       value: new Date(2022, 10, 23, 17, 23),
       type: 'datetime',
