@@ -25,7 +25,6 @@
     "svg2ttf": "6.1.0",
     "svgpath": "2.6.0",
     "ts-jest": "29.4.12",
-    "ttf2woff": "3.0.0",
     "typescript": "catalog:tools",
     "wawoff2": "2.0.1"
   },

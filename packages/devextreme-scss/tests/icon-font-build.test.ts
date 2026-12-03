@@ -5,6 +5,7 @@ import { join } from 'path';
 import {
   buildIconFonts, fontFileNames, fontPath, glyphPath, parseIconSvg,
 } from '../tools/icon-fonts/icon-fonts';
+import { stampFontVersion } from '../tools/icons/font-version';
 
 const PACKAGE_ROOT = join(__dirname, '..');
 
@@ -27,6 +28,16 @@ describe('Icon fonts build', () => {
     const committed = readFileSync(fontPath(PACKAGE_ROOT, fileName));
 
     expect(sha256(built.get(fileName))).toBe(sha256(committed));
+  });
+
+  test('stamping a new release into the committed fonts gives the build of that release', async () => {
+    const release = await buildIconFonts(PACKAGE_ROOT, { major: 131, minor: 12 });
+
+    release.forEach(({ fileName, data }) => {
+      const stamped = stampFontVersion(readFileSync(fontPath(PACKAGE_ROOT, fileName)), '131.12');
+
+      expect({ fileName, hash: sha256(stamped) }).toEqual({ fileName, hash: sha256(data) });
+    });
   });
 });
 

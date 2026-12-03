@@ -383,6 +383,11 @@ const stampWoff2 = (font: Buffer, release: Release): Buffer => {
   const tables = readWoff2(font);
   const stamped = tables.map((table) => {
     const { data } = stampTable(table, release);
+
+    // Decoders recalculate the checksum; a fixed zero keeps a stamped woff2 equal to a fresh build.
+    if (table.tag === 'head') {
+      data.writeUInt32BE(0, HEAD_CHECKSUM_ADJUSTMENT_OFFSET);
+    }
     const originalLength = table.transformLength === undefined ? data.length : table.originalLength;
 
     return { ...table, data, originalLength };
@@ -396,11 +401,22 @@ const stampWoff2 = (font: Buffer, release: Release): Buffer => {
   return writeWoff2(font.readUInt32BE(4), stamped, sfntSize, release);
 };
 
-export const stampFontVersion = (font: Buffer, version: string): Buffer => {
+const toRelease = (version: string): Release => {
   const [major, minor] = version.split('.').map(Number);
-  const release: Release = {
+
+  return {
     version: `${major}.${minor}`, major, minor, year: 2000 + major,
   };
+};
+
+export const ttfToWoff = (ttf: Buffer, version: string): Buffer => writeWoff(
+  ttf.readUInt32BE(0),
+  ttf,
+  toRelease(version),
+);
+
+export const stampFontVersion = (font: Buffer, version: string): Buffer => {
+  const release = toRelease(version);
 
   switch (font.toString('latin1', 0, 4)) {
     case 'wOF2':

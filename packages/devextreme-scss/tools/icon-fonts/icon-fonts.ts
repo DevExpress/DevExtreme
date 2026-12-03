@@ -3,14 +3,14 @@ import path from 'node:path';
 
 import svg2ttf from 'svg2ttf';
 import svgpath from 'svgpath';
-import ttf2woff from 'ttf2woff';
 import { compress } from 'wawoff2';
 
 import {
   ATTRIBUTION, copyright, FONT_FORMATS, ICON_FONTS, type IconFontConfig,
 } from './config.ts';
+import { stampFontVersion, ttfToWoff } from '../icons/font-version.ts';
 import {
-  ASCENT, DESCENT, patchTrueType, UNITS_PER_EM, type Version, withVersion,
+  ASCENT, DESCENT, patchTrueType, UNITS_PER_EM, type Version,
 } from './truetype.ts';
 
 export const ICON_MAP_FILE = 'scss/widgets/base/_icon_fonts.scss';
@@ -264,9 +264,11 @@ const readIconGlyphs = (
   return glyphs;
 };
 
-export const buildIconFonts = async (packageRoot: string): Promise<BuiltFontFile[]> => {
+export const buildIconFonts = async (
+  packageRoot: string,
+  version: Version = readVersion(packageRoot),
+): Promise<BuiltFontFile[]> => {
   const codes = readIconCodes(packageRoot);
-  const version = readVersion(packageRoot);
   const files: BuiltFontFile[] = [];
 
   // wawoff2 returns a view into its wasm memory that the next call overwrites,
@@ -278,15 +280,16 @@ export const buildIconFonts = async (packageRoot: string): Promise<BuiltFontFile
       version: `${version.major}.${version.minor}`,
       ts: Date.parse(font.created) / 1000,
     });
-    const ttf = patchTrueType(Buffer.from(raw.buffer), {
+    const release = `${version.major}.${version.minor}`;
+    const ttf = stampFontVersion(patchTrueType(Buffer.from(raw.buffer), {
       family: font.family, copyright: copyright(2000 + version.major), ...ATTRIBUTION,
-    }, version);
+    }, version), release);
 
     files.push(
       { fileName: `${font.fileName}.ttf`, data: ttf },
-      { fileName: `${font.fileName}.woff`, data: withVersion(Buffer.from(ttf2woff(ttf)), 20, version) },
+      { fileName: `${font.fileName}.woff`, data: ttfToWoff(ttf, release) },
       // eslint-disable-next-line no-await-in-loop
-      { fileName: `${font.fileName}.woff2`, data: withVersion(Buffer.from(await compress(ttf)), 24, version) },
+      { fileName: `${font.fileName}.woff2`, data: stampFontVersion(Buffer.from(await compress(ttf)), release) },
     );
   }
 

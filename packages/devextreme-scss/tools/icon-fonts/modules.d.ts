@@ -9,7 +9,3 @@ declare module 'svg2ttf' {
     options?: { familyname?: string; version?: string; ts?: number },
   ): { buffer: Uint8Array };
 }
-
-declare module 'ttf2woff' {
-  export default function ttf2woff(font: Uint8Array): Uint8Array;
-}

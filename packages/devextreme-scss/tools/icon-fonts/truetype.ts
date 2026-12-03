@@ -151,7 +151,6 @@ export const patchTrueType = (font: Buffer, names: FontNames, version: Version):
     throw new Error('svg2ttf wrote no head or OS/2 table');
   }
 
-  head.writeUInt32BE(Math.round((version.major + version.minor / 10) * 0x10000), 4); // fontRevision
   head.writeUInt32BE(0, 8); // checkSumAdjustment, set by assembleFont
   os2.fill(0, 58, 62); // achVendID
   os2.writeUInt16BE(0x40, 62); // fsSelection: regular, without USE_TYPO_METRICS
@@ -162,12 +161,4 @@ export const patchTrueType = (font: Buffer, names: FontNames, version: Version):
   tables.set('name', buildName(names, version));
 
   return assembleFont(tables);
-};
-
-// The WOFF and WOFF2 headers carry the release the icons belong to.
-export const withVersion = (font: Buffer, offset: number, version: Version): Buffer => {
-  font.writeUInt16BE(version.major, offset);
-  font.writeUInt16BE(version.minor, offset + 2);
-
-  return font;
 };
