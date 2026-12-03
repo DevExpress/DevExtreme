@@ -2,7 +2,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { noop } from '@ts/core/utils/common';
 import { adjust } from '@ts/core/utils/math';
@@ -423,11 +422,6 @@ export let SlidersController = class SlidersController {
     const offset = (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - initialPosition;
     let currentPosition = initialPosition;
 
-    move.complete = function (e: ThemeValue): void {
-      that._dockSelectedArea(e);
-    };
-    return move;
-
     function move(position: number, e?: ThemeValue): void {
       if (
         position !== currentPosition
@@ -438,6 +432,11 @@ export let SlidersController = class SlidersController {
       }
       currentPosition = position;
     }
+
+    move.complete = function (e: ThemeValue): void {
+      that._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _dockSelectedArea(e?: ThemeValue): void {
@@ -573,12 +572,6 @@ export let SlidersController = class SlidersController {
       ? -moveOffset
       : moveOffset;
 
-    move.complete = function (e: ThemeValue): void {
-      sliders[index]._setValid(true);
-      that._dockSelectedArea(e);
-    };
-    return move;
-
     function move(position: number, e?: ThemeValue): void {
       let isValid;
       let temp;
@@ -655,6 +648,12 @@ export let SlidersController = class SlidersController {
       }
       currentPosition = position;
     }
+
+    move.complete = function (e: ThemeValue): void {
+      sliders[index]._setValid(true);
+      that._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _changeMovingSlider(index: number): void {

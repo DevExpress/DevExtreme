@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { CallbackInterface } from '@ts/core/utils/callbacks';
 import { Callbacks } from '@ts/core/utils/callbacks';
@@ -41,12 +40,13 @@ const eventEmitterMethods = {
     for (name in handlers) {
       events[name].add(handlers[name]);
     }
-    return dispose;
+
     function dispose(): void {
       for (name in handlers) {
         events[name].remove(handlers[name]);
       }
     }
+    return dispose;
   },
 
   _fire(this: EventEmitterHost, name: string, arg?: ThemeValue): void {
