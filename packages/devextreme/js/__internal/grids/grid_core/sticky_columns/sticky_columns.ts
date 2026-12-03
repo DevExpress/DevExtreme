@@ -491,19 +491,37 @@ const rowsView = (
       for (let i = 0; i < $cells.length; i += 1) {
         const cell = $cells.get<HTMLTableCellElement>(i);
         const container = $(cell).find('.dx-datagrid-group-row-container').get<HTMLElement>(0);
-        const fixedStartColumnCount = this.getFixedStartColumnCount(
-          visibleColumns,
-          columnIndex,
-          columnIndex + cell.colSpan,
-        );
-        const fixedStartWidth = visibleWidths
-          .slice(columnIndex, columnIndex + fixedStartColumnCount)
-          .reduce((sum, width) => sum + width, 0);
+        const isTransparentGroupCell = $(cell)
+          .hasClass(this.addWidgetPrefix(CLASSES.transparentGroupCell));
+        const fixedStartWidth = isTransparentGroupCell
+          ? this.getFixedStartWidth(visibleColumns, visibleWidths, columnIndex, cell.colSpan)
+          : 0;
         Object.assign(cell.style, styleProps);
         Object.assign(container.style, styleProps);
         container.style.minWidth = fixedStartWidth ? `${fixedStartWidth}px` : '';
       }
     });
+  }
+
+  private getFixedStartWidth(
+    columns: Column[],
+    widths: number[],
+    startIndex: number,
+    colSpan: number,
+  ): number {
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      startIndex,
+      startIndex + colSpan,
+    );
+
+    return columns
+      .slice(startIndex, startIndex + fixedStartColumnCount)
+      .reduce((sum, column, index) => {
+        const width = widths[startIndex + index] ?? column.visibleWidth;
+
+        return sum + (typeof width === 'number' ? width : 0);
+      }, 0);
   }
 
   private getFixedStartColumnCount(
