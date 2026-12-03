@@ -1,3 +1,4 @@
+import type { InitNewCardEvent, Properties } from 'devextreme/ui/card_view';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -5,7 +6,7 @@ import CardView from '../../../models/cardView';
 
 test.describe('CardView - Editing', () => {
   test('should show default values in popup fields after onInitNewCard', async ({ page }) => {
-    await createWidget(page, 'dxCardView', () => ({
+    await createWidget(page, 'dxCardView', (): Properties => ({
       columns: [
         { dataField: 'id', caption: 'ID' },
         { dataField: 'title', caption: 'Task Title' },
@@ -16,10 +17,11 @@ test.describe('CardView - Editing', () => {
       editing: {
         allowAdding: true,
         form: {
+          // @ts-expect-error item by name
           items: ['id', 'title', 'status'],
         },
       },
-      onInitNewCard(e) {
+      onInitNewCard(e: InitNewCardEvent<{ id: number; status: string; title: string }>) {
         e.data.id = 10;
         e.data.status = 'Not Started';
         e.data.title = 'New Task';

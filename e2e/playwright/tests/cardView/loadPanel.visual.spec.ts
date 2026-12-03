@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/card_view';
 import { expect, test } from '../../fixtures';
 import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
@@ -8,9 +9,10 @@ test.describe('CardView - LoadPanel', () => {
   test.use({ browserSize: [800, 800] });
 
   test('Default render', async ({ page }) => {
-    await createWidget(page, 'dxCardView', () => ({
+    await createWidget(page, 'dxCardView', (): Properties => ({
       width: 500,
       height: 300,
+      // @ts-expect-error load-only data source
       dataSource: {
         key: 'id',
         load: () => new Promise(() => {}),
@@ -24,9 +26,10 @@ test.describe('CardView - LoadPanel', () => {
   });
 
   test('Default render when CardView has a large height', async ({ page }) => {
-    await createWidget(page, 'dxCardView', () => ({
+    await createWidget(page, 'dxCardView', (): Properties => ({
       width: 500,
       height: 3000,
+      // @ts-expect-error load-only data source
       dataSource: {
         key: 'id',
         load: () => new Promise(() => {}),
@@ -38,9 +41,10 @@ test.describe('CardView - LoadPanel', () => {
   });
 
   test('The load panel should match the size of the component’s root container', async ({ page }) => {
-    await createWidget(page, 'dxCardView', () => ({
+    await createWidget(page, 'dxCardView', (): Properties => ({
       width: 500,
       height: 300,
+      // @ts-expect-error load-only data source
       dataSource: {
         key: 'id',
         load: () => new Promise(() => {}),
