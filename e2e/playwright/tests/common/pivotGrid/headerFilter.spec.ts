@@ -20,9 +20,7 @@ test.describe('pivotGrid_headerFilter', () => {
         visible: true,
       },
       headerFilter: {
-        search: {
-          enabled: true,
-        },
+        allowSearch: true,
       },
       dataSource: {
         fields: [{

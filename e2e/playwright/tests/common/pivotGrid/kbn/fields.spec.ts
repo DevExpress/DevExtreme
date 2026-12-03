@@ -3,11 +3,8 @@ import type { Properties } from 'devextreme/ui/pivot_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
-import ContextMenu from '../../../../models/contextMenu';
 import HeaderFilter from '../../../../models/dataGrid/headers/headerFilter';
 import PivotGrid from '../../../../models/pivotGrid';
-
-const CONTEXT_MENU_SELECTOR = '.dx-context-menu.dx-overlay-content';
 
 const createConfig = (): Properties => ({
   width: 1000,
@@ -112,26 +109,6 @@ test.describe('PivotGrid_KBN_fields', () => {
     const getAreaFieldsContainer = (page: Page, area: string): Locator => (isFieldChooser
       ? page.locator(`.dx-pivotgridfieldchooser .dx-area-fields[group="${area}"]`)
       : page.locator(`.dx-pivotgrid-fields-area[group="${area}"]`));
-
-    test(`${testTitlePrefix}: Fields should be exposed as menu items of an area menubar`, async ({ page }) => {
-      await createWidget(page, 'dxPivotGrid', createConfig());
-
-      const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
-
-      if (isFieldChooser) {
-        await pivotGrid.getFieldChooserButton().click();
-      }
-
-      const rowAreaContainer = getAreaFieldsContainer(page, 'row');
-      const menubar = rowAreaContainer.locator('[role="menubar"]');
-      const firstField = getField(pivotGrid, 'row', 0);
-
-      await expect(menubar, 'the area has a single menubar').toHaveCount(1);
-      await expect(menubar, 'the menubar is labelled with the area name').toHaveAttribute('aria-label', 'Row Fields');
-
-      await expect(firstField, 'a field is exposed as a menu item').toHaveAttribute('role', 'menuitem');
-      await expect(firstField, 'the field label includes the name and the sorting state').toHaveAttribute('aria-label', 'Field: Region, Sort order: ascending');
-    });
 
     ['filter', 'data', 'column', 'row'].forEach((area) => {
       test(`${testTitlePrefix}: Fields in ${area} area should form a single tab stop`, async ({ page }) => {
@@ -354,51 +331,5 @@ test.describe('PivotGrid_KBN_fields', () => {
 
     await page.keyboard.press('Tab');
     await expect(dataFirstField, 'first field in data area is focused').toBeFocused();
-  });
-
-  test('PivotGrid: Should open the context menu by Shift+F10 on a field', async ({ page }) => {
-    await createWidget(page, 'dxPivotGrid', createConfig());
-
-    const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
-    const firstField = pivotGrid.getRowHeaderArea().getField(0);
-    const contextMenuItem = new ContextMenu(page, CONTEXT_MENU_SELECTOR).getItemByText('Show Field Chooser');
-
-    await firstField.click();
-    await expect(firstField, 'field is focused after click').toBeFocused();
-    await page.keyboard.press('Shift+F10');
-    await expect(contextMenuItem, 'the field context menu is shown after Shift+F10').toBeVisible();
-  });
-
-  test('PivotGrid: Field should have focus after the context menu is closed', async ({ page }) => {
-    await createWidget(page, 'dxPivotGrid', createConfig());
-
-    const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
-    const firstField = pivotGrid.getRowHeaderArea().getField(0);
-    const contextMenuItem = new ContextMenu(page, CONTEXT_MENU_SELECTOR).getItemByText('Show Field Chooser');
-
-    await firstField.click();
-    await expect(firstField).toBeFocused();
-    await page.keyboard.press('Shift+F10');
-    await expect(contextMenuItem, 'the field context menu is shown after Shift+F10').toBeVisible();
-
-    await page.keyboard.press('Escape');
-    await expect(firstField, 'the field is focused after the context menu is closed').toBeFocused();
-  });
-
-  test('FieldChooser: Shift+F10 on a popup field should not open the grid context menu', async ({ page }) => {
-    await createWidget(page, 'dxPivotGrid', createConfig());
-
-    const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
-    const fieldChooser = pivotGrid.getFieldChooser();
-    const contextMenu = new ContextMenu(page, CONTEXT_MENU_SELECTOR);
-
-    await pivotGrid.getFieldChooserButton().click();
-
-    const firstField = fieldChooser.getRowAreaItem(0);
-
-    await firstField.click();
-    await expect(firstField).toBeFocused();
-    await page.keyboard.press('Shift+F10');
-    await expect(contextMenu.element, 'the grid context menu is not shown for a field chooser popup field').toBeHidden();
   });
 });

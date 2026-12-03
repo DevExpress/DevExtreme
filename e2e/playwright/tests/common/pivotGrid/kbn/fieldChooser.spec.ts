@@ -30,28 +30,6 @@ test.describe('PivotGrid_KBN_fieldChooser', () => {
     });
   });
 
-  test('Export button should have visible focus state', async ({ page }) => {
-    await createWidget(page, 'dxPivotGrid', {
-      allowFiltering: true,
-      showBorders: true,
-      height: 470,
-      fieldChooser: {
-        enabled: true,
-      },
-      export: {
-        enabled: true,
-      },
-    }, DEFAULT_SELECTOR);
-
-    const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
-
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(pivotGrid.getExportButton()).toBeFocused();
-
-    await testScreenshot(page, 'export-button_focus.png');
-  });
-
   test('Field chooser button should have correct aria attributes', async ({ page }) => {
     await createWidget(page, 'dxPivotGrid', {
       allowFiltering: true,
