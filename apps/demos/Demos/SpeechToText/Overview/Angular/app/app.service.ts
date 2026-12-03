@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { type DxButtonTypes } from 'devextreme-angular/ui/button';
+import type { DxButtonTypes } from 'devextreme-angular/ui/button';
 
 @Injectable({
   providedIn: 'root',

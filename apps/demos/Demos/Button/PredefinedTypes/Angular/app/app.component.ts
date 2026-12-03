@@ -20,8 +20,8 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-  readonly click = (e: DxButtonTypes.ClickEvent) => {
-    const buttonText = e.component.option('text');
+  readonly click = (e: DxButtonTypes.ClickEvent): void => {
+    const buttonText = e.component.option('text') ?? '';
     notify(`The ${this.capitalize(buttonText)} button was clicked`);
   };
 }

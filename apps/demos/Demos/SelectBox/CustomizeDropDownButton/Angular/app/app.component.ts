@@ -6,6 +6,7 @@ import {
   DxSelectBoxModule,
   DxLoadIndicatorModule,
 } from 'devextreme-angular';
+import { CustomStore } from 'devextreme-angular/common/data';
 
 import { Service } from './app.service';
 
@@ -34,7 +35,7 @@ export class AppComponent {
 
   readonly selectedItem = signal(this.products[0]);
 
-  readonly deferredProducts = {
+  readonly deferredProducts = new CustomStore({
     loadMode: 'raw',
     load: () => {
       this.isLoaded.set(false);
@@ -47,7 +48,7 @@ export class AppComponent {
 
       return promise;
     },
-  };
+  });
 }
 
 bootstrapApplication(AppComponent);

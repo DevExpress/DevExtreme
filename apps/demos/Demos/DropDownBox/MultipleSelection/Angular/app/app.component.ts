@@ -6,7 +6,8 @@ import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { CustomStore } from 'devextreme-angular/common/data';
 import { DxDropDownBoxModule, DxDataGridModule } from 'devextreme-angular';
-import { DxTreeViewComponent, DxTreeViewModule, type DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
+import { DxTreeViewComponent, DxTreeViewModule } from 'devextreme-angular/ui/tree-view';
+import type { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();

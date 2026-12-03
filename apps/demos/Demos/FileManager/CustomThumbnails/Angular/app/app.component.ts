@@ -2,6 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxFileManagerModule } from 'devextreme-angular';
 
+import type FileSystemItem from 'devextreme/file_management/file_system_item';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -21,7 +22,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly fileItems = inject(Service).getFileItems();
 
-  customizeIcon(fileSystemItem) {
+  customizeIcon(fileSystemItem: FileSystemItem): string {
     if (fileSystemItem.isDirectory) { return '../../../../images/thumbnails/folder.svg'; }
 
     const fileExtension = fileSystemItem.getFileExtension();

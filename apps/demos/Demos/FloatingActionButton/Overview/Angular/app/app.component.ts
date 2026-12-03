@@ -5,9 +5,12 @@ import {
 import config from 'devextreme/core/config';
 import repaintFloatingActionButton from 'devextreme/ui/speed_dial_action/repaint_floating_action_button';
 import { DxSpeedDialActionModule } from 'devextreme-angular';
-import { DxDataGridModule, DxDataGridComponent, type DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { DxSelectBoxModule, type DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Service, directions } from './app.service';
+import type { DirectionKey } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -54,9 +57,9 @@ export class AppComponent {
     this.selectedRowIndex.set(e.component.getRowIndexByKey(e.selectedRowKeys[0]));
   }
 
-  directionChanged(e: DxSelectBoxTypes.SelectionChangedEvent) {
+  directionChanged(e: DxSelectBoxTypes.SelectionChangedEvent): void {
     config({
-      floatingActionButtonConfig: directions[e.selectedItem],
+      floatingActionButtonConfig: directions[e.selectedItem as DirectionKey],
     });
 
     repaintFloatingActionButton();
