@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -890,7 +889,7 @@ function findGroupingIndex(value: number, partition: number[]): number {
       index = end - 1;
     } else {
       while (end - start > 1) {
-        middle = (start + end) >> 1;
+        middle = Math.floor((start + end) / 2);
         if (value < partition[middle]) {
           end = middle;
         } else {
@@ -1007,14 +1006,17 @@ groupBySize = function (context: LayerContext, customValueCallback?: GroupingVal
 function setFlag(flags: number, flag: number, state: boolean): number {
   let newFlags = flags;
   if (state) {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     newFlags |= flag;
   } else {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     newFlags &= ~flag;
   }
   return newFlags;
 }
 
 function hasFlag(flags, flag): boolean {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   return !!(flags & flag);
 }
 

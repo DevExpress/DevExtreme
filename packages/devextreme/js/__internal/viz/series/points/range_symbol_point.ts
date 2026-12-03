@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -95,9 +94,9 @@ export default extend({}, symbolPoint, {
     const labelsInside = this._options.label.position === 'inside';
 
     if (!this._options.rotated) {
-      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'top' : 'bottom';
+      position = (markerType === 'top') !== labelsInside ? 'top' : 'bottom';
     } else {
-      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'right' : 'left';
+      position = (markerType === 'top') !== labelsInside ? 'right' : 'left';
     }
 
     return position;

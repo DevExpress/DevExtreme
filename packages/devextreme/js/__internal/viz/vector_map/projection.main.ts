@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -19,7 +18,7 @@ const TWO_TO_LN2 = 2 / Math.LN2;
 const MIN_BOUNDS_RANGE = 1 / 3600 / 180 / 10;
 
 const DEFAULT_MIN_ZOOM = 1;
-const DEFAULT_MAX_ZOOM = 1 << 8;
+const DEFAULT_MAX_ZOOM = 2 ** 8;
 
 const DEFAULT_CENTER = [NaN, NaN];
 

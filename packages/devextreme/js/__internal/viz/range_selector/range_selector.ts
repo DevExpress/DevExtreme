@@ -746,7 +746,7 @@ function prepareScaleOptions(
     scaleOption.marker.visible = false;
     scaleOption.maxRange = undefined;
   }
-  // eslint-disable-next-line no-bitwise
+  // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
   scaleOption.forceUserTickInterval |= Number(
     isDefined(scaleOption.tickInterval) && !isDefined(scaleOption.axisDivisionFactor),
   );

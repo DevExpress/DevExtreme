@@ -232,7 +232,7 @@ abstract class Gauge extends BaseGauge {
 
     scaleOptions.label.indentFromAxis = 0;
     scaleOptions.isHorizontal = !this._area.vertical;
-    // eslint-disable-next-line no-bitwise
+    // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
     scaleOptions.forceUserTickInterval |= Number(
       isDefined(userOptions)
       && isDefined(userOptions.tickInterval)

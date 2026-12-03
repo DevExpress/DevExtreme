@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -2029,6 +2028,7 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
           sw = this._originalSW;
         }
 
+        // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
         maxSW = ~~((width < height ? width : height) / 2);
         newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
 

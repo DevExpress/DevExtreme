@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -17,7 +16,7 @@ function getPaletteIndex(value: number, items: number[]): number {
       index = end - 1;
     } else {
       while (end - start > 1) {
-        middle = (start + end) >> 1;
+        middle = Math.floor((start + end) / 2);
         if (value < items[middle]) {
           end = middle;
         } else {

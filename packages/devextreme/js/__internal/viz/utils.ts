@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -41,6 +40,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   let rectTop = top;
   let rectWidth = width;
   let rectHeight = height;
+  // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
   const maxSW = ~~((rectWidth < rectHeight ? rectWidth : rectHeight) / 2);
   const sw = borderOptions.width || 0;
   const newSW = sw < maxSW ? sw : maxSW;
@@ -65,7 +65,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   };
   _each(allSegment, (seg) => {
     const visibility = !!borderOptions[seg];
-    visiblyOpt = visiblyOpt * 2 + ~~visibility;
+    visiblyOpt = visiblyOpt * 2 + Number(visibility);
   });
   switch (visiblyOpt) {
     case 13:
@@ -92,7 +92,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
         segments = segments.concat(segment);
       });
     }
-    prevSegmentVisibility = ~~segmentVisibility;
+    prevSegmentVisibility = Number(segmentVisibility);
   });
   if (segments.length) {
     points.push(segments);

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
@@ -796,6 +795,7 @@ class Chart extends AdvancedChart {
   _resetAxesAnimation(isFirstDrawing?: boolean, isHorizontal?: boolean): void {
     let axes: XYAxis[];
     if (_isDefined(isHorizontal)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       axes = Number(isHorizontal) ^ Number(this._isRotated())
         ? this._argumentAxes
         : this._valueAxes;

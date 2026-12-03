@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -349,6 +348,7 @@ const baseScatterMethods = {
       fill: extractColor(style.color, true) || defaultColor,
       stroke: border.color || defaultBorderColor,
       'stroke-width': border.visible ? border.width : 0,
+      // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
       r: sizeValue / 2 + (border.visible && sizeValue !== 0 ? ~~(border.width / 2) || 0 : 0),
     };
   },

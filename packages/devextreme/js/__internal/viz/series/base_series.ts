@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -395,22 +394,26 @@ function getLabelOptions(labelOptions: ThemeValue, defaultColor: string | undefi
 }
 
 function setPointHoverState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState |= HOVER_STATE;
   point.applyView(legendCallback);
 }
 
 function releasePointHoverState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState &= ~HOVER_STATE;
   point.applyView(legendCallback);
   point.releaseHoverState();
 }
 
 function setPointSelectedState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState |= SELECTED_STATE;
   point.applyView(legendCallback);
 }
 
 function releasePointSelectedState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState &= ~SELECTED_STATE;
   point.applyView(legendCallback);
 }
@@ -1362,6 +1365,7 @@ export let Series = class Series {
   _setSelectedState(mode?: string): void {
     this.lastSelectionMode = _normalizeEnum(mode || this._options.selectionMode);
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState |= SELECTED_STATE;
 
     this._resetNearestPoint();
@@ -1377,6 +1381,7 @@ export let Series = class Series {
   }
 
   _releaseSelectedState(): void {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState &= ~SELECTED_STATE;
 
     this._changeStyle(this.lastSelectionMode, SELECTION);
@@ -1420,10 +1425,12 @@ export let Series = class Series {
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
     if (this.lastHoverMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state &= ~HOVER_STATE;
     }
 
     if (this.lastSelectionMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state &= ~SELECTED_STATE;
     }
 
@@ -1728,10 +1735,12 @@ export let Series = class Series {
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & 1);
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & 2);
   }
 
@@ -1778,6 +1787,7 @@ export let Series = class Series {
 
     this.lastHoverMode = _normalizeEnum(mode || this._options.hoverMode);
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState |= HOVER_STATE;
 
     this._changeStyle(
@@ -1797,6 +1807,7 @@ export let Series = class Series {
     }
 
     this._resetNearestPoint();
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState &= ~HOVER_STATE;
 
     this._changeStyle(

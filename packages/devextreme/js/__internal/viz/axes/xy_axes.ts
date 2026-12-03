@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -440,7 +439,7 @@ export default {
     },
 
     _getSharpParam(this: XYAxis, opposite?: boolean): 'h' | 'v' {
-      return Number(this._isHorizontal) ^ Number(opposite) ? 'h' : 'v';
+      return this._isHorizontal !== Boolean(opposite) ? 'h' : 'v';
     },
 
     _createAxisElement(this: XYAxis): SvgElementInstance {

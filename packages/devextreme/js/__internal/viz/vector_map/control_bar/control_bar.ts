@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -443,13 +442,17 @@ export let ControlBar = class ControlBar {
 
   setInteraction(interaction: { centeringEnabled?: boolean; zoomingEnabled?: boolean }): void {
     if (_parseScalar(interaction.centeringEnabled, true)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags |= FLAG_CENTERING;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags &= ~FLAG_CENTERING;
     }
     if (_parseScalar(interaction.zoomingEnabled, true)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags |= FLAG_ZOOMING;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags &= ~FLAG_ZOOMING;
     }
     this._update();
@@ -500,6 +503,7 @@ export let ControlBar = class ControlBar {
     let CommandClass: CommandType | undefined;
     if (this._isActive) {
       CommandClass = COMMAND_TO_TYPE_MAP[command];
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._command = CommandClass && CommandClass.flags & this._flags
         ? new CommandClass(this, command, arg)
         : null;
@@ -550,11 +554,13 @@ class ResetCommand {
 
   finish(): void {
     const flags = this._owner._flags;
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this._owner._callbacks.reset(!!(flags & FLAG_CENTERING), !!(flags & FLAG_ZOOMING));
     disposeCommand(this);
   }
 }
 
+// eslint-disable-next-line no-bitwise -- the value is a bit mask
 ResetCommand.flags = FLAG_CENTERING | FLAG_ZOOMING;
 
 class MoveCommand {

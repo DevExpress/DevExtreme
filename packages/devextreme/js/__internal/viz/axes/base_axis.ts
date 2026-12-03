@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -3542,7 +3541,7 @@ export let Axis = class Axis {
     let correctedRange = range;
     let visualRange;
 
-    let isOvercoming: boolean | number = actionType === 'zoom' && zoomFactor >= 1;
+    let isOvercoming = actionType === 'zoom' && zoomFactor >= 1;
     const businessRange = translator.getBusinessRange();
 
     if (range) {
@@ -3563,7 +3562,7 @@ export let Axis = class Axis {
         correctedRange = getVizRangeObject(translator.getRangeByMinZoomValue(minZoom, visualRange));
         isOvercoming = false;
       } else {
-        isOvercoming = Number(isOvercoming) & Number(minZoom > afterVisualRangeLength);
+        isOvercoming = isOvercoming && minZoom > afterVisualRangeLength;
       }
     } else {
       const { canvasLength } = this._translator;
@@ -3572,8 +3571,9 @@ export let Axis = class Axis {
         maxVisible: businessRange.max,
         categories: businessRange.categories,
       };
-      isOvercoming = Number(isOvercoming)
-        & Number(this.getVisualRangeLength(fullRange) / canvasLength >= afterVisualRangeLength);
+      const isFullRangeOvercoming = this.getVisualRangeLength(fullRange) / canvasLength
+        >= afterVisualRangeLength;
+      isOvercoming = isOvercoming && isFullRangeOvercoming;
     }
 
     return { stopInteraction: !!isOvercoming, correctedRange };

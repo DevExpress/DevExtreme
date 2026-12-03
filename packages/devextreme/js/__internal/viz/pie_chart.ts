@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-bitwise */
 /* eslint-disable no-plusplus */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
@@ -111,12 +110,15 @@ function getLegendItemAction(points: PiePoint[]): string {
     let pointState = point.fullState;
 
     if (seriesOptions?.hoverMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~HOVER_STATE;
     }
     if (seriesOptions?.selectionMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~SELECTED_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= pointState;
   });
 

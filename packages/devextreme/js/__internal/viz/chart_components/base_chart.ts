@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
@@ -262,6 +261,7 @@ function resolveLabelOverlappingInOneDirection(
   });
 
   if (hasStackedSeries) {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
     if (Number(!isRotated) ^ Number(isInverted)) {
       rollingStocks.reverse();
     }

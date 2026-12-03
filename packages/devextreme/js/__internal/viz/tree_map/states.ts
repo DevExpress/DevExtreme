@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -45,8 +44,10 @@ nodeProto._getState = function (this: Node): ThemeValue {
 
 nodeProto.setState = function (this: Node, code, state): void {
   if (state) {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.code |= code;
   } else {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.code &= ~code;
   }
   this.ctx.change(['TILES']);

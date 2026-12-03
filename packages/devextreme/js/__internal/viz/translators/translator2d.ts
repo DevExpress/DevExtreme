@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -399,6 +398,7 @@ let Translator2D = class Translator2D {
   }
 
   isInverted(): boolean {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
     return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
@@ -505,6 +505,7 @@ let Translator2D = class Translator2D {
       canvasPositionDefault = this.translate(0, 1);
     }
     if (!isDefined(canvasPositionDefault)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
         canvasPositionDefault = invert ? endPoint : startPoint;

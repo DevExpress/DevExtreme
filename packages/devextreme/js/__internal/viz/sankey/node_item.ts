@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 
 import type { Coordinates } from '@js/core/renderer';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -174,13 +173,16 @@ class Node {
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.code & 1);
   }
 
   setState(code: number, state: boolean): void {
     if (state) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code |= code;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code &= ~code;
     }
 

@@ -1,5 +1,4 @@
 /* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -82,7 +81,7 @@ function selectClosestValue(target: ThemeValue, values: ThemeValue[] | null): Th
   let middle;
   let val = target;
   while (values && end - start > 1) {
-    middle = (start + end) >> 1;
+    middle = Math.floor((start + end) / 2);
     val = values[middle];
     if (val === target) {
       return target;

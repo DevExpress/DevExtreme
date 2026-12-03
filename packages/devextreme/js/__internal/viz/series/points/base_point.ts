@@ -1,4 +1,3 @@
-/* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -868,21 +867,26 @@ export let Point = class Point {
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
     if (this._viewCounters.hover) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= HOVER_STATE;
     }
 
     if (this._viewCounters.selection) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().selectionMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().hoverMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~HOVER_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= fullState;
 
     return styles[state];
@@ -958,9 +962,9 @@ export let Point = class Point {
     this.series.hidePointTooltip(this);
   }
 
-  _checkLabelsChanging(oldType: string, newType: string): number | boolean {
-    const isNewRange = ~newType.indexOf('range');
-    const isOldRange = ~oldType.indexOf('range');
+  _checkLabelsChanging(oldType: string, newType: string): boolean {
+    const isNewRange = newType.includes('range');
+    const isOldRange = oldType.includes('range');
 
     return (isOldRange && !isNewRange) || (!isOldRange && isNewRange);
   }
@@ -1034,10 +1038,12 @@ export let Point = class Point {
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & SELECTED_STATE);
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & HOVER_STATE);
   }
 

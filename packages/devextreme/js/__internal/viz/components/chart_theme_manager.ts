@@ -198,7 +198,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
     );
 
     mergeOptions.workWeek = processedUserOptions.workWeek || theme[name].workWeek;
-    // eslint-disable-next-line no-bitwise
+    // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
     mergeOptions.forceUserTickInterval |= Number(
       isDefined(processedUserOptions.tickInterval)
       && !isDefined(processedUserOptions.axisDivisionFactor),
