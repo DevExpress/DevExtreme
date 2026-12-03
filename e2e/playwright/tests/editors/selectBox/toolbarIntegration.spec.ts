@@ -19,7 +19,7 @@ test.describe('SelectBox as Toolbar item', () => {
                 },
               },
             ],
-            fieldTemplate: (_, wrapper) => {
+            fieldTemplate: (_: unknown, wrapper: JQuery) => {
               ($('<div>').appendTo(wrapper) as any).dxTextBox();
             },
             items: [1, 2, 3, 4],

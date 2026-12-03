@@ -41,7 +41,7 @@ test.describe('SelectBox', () => {
   test('Click on action button should correctly work with SelectBox containing the field template (T811890)', async ({ page }) => {
     await createWidget(page, 'dxSelectBox', () => ({
       items: ['item1', 'item2'],
-      fieldTemplate: (value) => ($('<div>') as any).dxTextBox({ value }),
+      fieldTemplate: (value: string | null) => ($('<div>') as any).dxTextBox({ value }),
     }));
 
     const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
@@ -61,7 +61,7 @@ test.describe('SelectBox', () => {
   test('Click on action button after typing should correctly work with SelectBox containing the field template (T811890)', async ({ page }) => {
     await createWidget(page, 'dxSelectBox', () => ({
       items: ['item1', 'item2'],
-      fieldTemplate: (value) => ($('<div>') as any).dxTextBox({ value }),
+      fieldTemplate: (value: string | null) => ($('<div>') as any).dxTextBox({ value }),
     }));
 
     const selectBox = new SelectBox(page, DEFAULT_SELECTOR);

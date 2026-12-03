@@ -42,7 +42,7 @@ export const gridOptions = (data: typeof gridData): Properties => ({
           columns: ['Priority', {
             caption: 'Completed',
             dataType: 'boolean',
-            calculateCellValue(rowData) {
+            calculateCellValue(rowData: typeof tasks[number]) {
               return rowData.Status === 'Completed';
             },
           }],

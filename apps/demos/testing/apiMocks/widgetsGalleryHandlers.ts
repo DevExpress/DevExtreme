@@ -42,7 +42,7 @@ import { treeListTasksTaskEmployeesHandler } from './handlers/treeListTasks/task
 // A cross-origin response needs its CORS headers; Playwright answers the preflight itself.
 // The Diagram demo sends its request with withCredentials, and a credentialed
 // response may not answer with a wildcard origin - echo the request origin back.
-export const getCrossOriginHeaders = (req: { headers?: Record<string, string> }) => {
+export const getCrossOriginHeaders = (req: { headers?: Record<string, string> }): Record<string, string> => {
   const origin = req.headers?.origin;
 
   return {

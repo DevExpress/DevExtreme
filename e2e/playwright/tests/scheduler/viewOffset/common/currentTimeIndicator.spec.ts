@@ -87,6 +87,7 @@ endDayHour: ${endDayHour}
         currentView: view,
         shadeUntilCurrentTime: true,
         currentDate: '2023-12-03',
+        // @ts-expect-error private option
         indicatorTime,
         cellDuration,
         offset,

@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -43,19 +44,19 @@ const getScreenshotName = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_virtual-scrolling_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_virtual-scrolling_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 const LONG_VIEW_OFFSETS = [0, 735, 1440, -735, -1440];
 const DAY_VIEW_OFFSETS = [0, -735, 735];
 
 test.describe('Offset: Markup virtual scrolling', () => {
-  [
+  ([
     { views: [{ type: 'week', cellDuration: 60 }], currentDate: '2023-09-07', offsets: LONG_VIEW_OFFSETS },
     { views: [{ type: 'month' }], currentDate: '2023-09-07', offsets: LONG_VIEW_OFFSETS },
     { views: [{ type: 'timelineMonth' }], currentDate: '2023-09-07', offsets: LONG_VIEW_OFFSETS },
     { views: [{ type: 'day', cellDuration: 60 }], currentDate: '2023-09-05', offsets: DAY_VIEW_OFFSETS },
     { views: [{ type: 'timelineDay', cellDuration: 240 }], currentDate: '2023-09-05', offsets: DAY_VIEW_OFFSETS },
-  ].forEach(({ views, currentDate, offsets }) => {
+  ] satisfies (Properties & { offsets: number[] })[]).forEach(({ views, currentDate, offsets }) => {
     offsets.forEach((offset) => {
       [
         { startDayHour: 0, endDayHour: 24 },

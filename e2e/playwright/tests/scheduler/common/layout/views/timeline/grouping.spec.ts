@@ -11,7 +11,6 @@ test.describe('Scheduler Timeline: Grouping', () => {
   ].forEach((view) => {
     test(`${view} view - header panel should contain group rows if horizontal grouping`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
-        groupOrientation: 'horizontal',
         views: [{
           type: 'timelineDay',
           groupOrientation: 'horizontal',

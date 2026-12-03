@@ -1,4 +1,5 @@
 import type { HorizontalAlignment } from 'devextreme/common';
+import type { GroupItem } from 'devextreme/ui/form';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -10,14 +11,14 @@ import { waitFont } from './utils';
 
 test.describe('Form', () => {
   [false, true].forEach((rtlEnabled) => {
-    ['left', 'right', 'top'].forEach((formLabelLocation) => {
-      ['outside', 'floating', 'hidden', 'static'].forEach((formLabelMode) => {
+    (['left', 'right', 'top'] as const).forEach((formLabelLocation) => {
+      (['outside', 'floating', 'hidden', 'static'] as const).forEach((formLabelMode) => {
         const testName = `Form,rtl=${rtlEnabled},lMode=${formLabelMode},lLoc=${formLabelLocation}`;
 
         test(testName, async ({ page }) => {
           await waitFont(page);
 
-          const getGroup = (visible: boolean, alignment: HorizontalAlignment) => ({
+          const getGroup = (visible: boolean, alignment: HorizontalAlignment): GroupItem => ({
             itemType: 'group',
             caption: `Label visible: ${visible}, label alignment: ${alignment}`,
             colCount: 3,
@@ -154,7 +155,8 @@ test.describe('Form', () => {
       },
       items: [
         { dataField: 'firstName', isRequired: true },
-        { dataField: 'lastName', isOptional: true },
+        { dataField: 'lastName' },
+        // @ts-expect-error item by name
         'position',
       ],
       requiredMark: '!',
