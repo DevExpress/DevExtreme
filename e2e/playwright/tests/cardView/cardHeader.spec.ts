@@ -20,7 +20,7 @@ test.describe('CardView - Card Header', () => {
       integrationOptions: {
         templates: {
           myTemplate: {
-            render(e) {
+            render(e: { container: Element; onRendered?: () => void }) {
               // eslint-disable-next-line no-restricted-syntax -- the template is asynchronous
               setTimeout(() => {
                 $('<div>').text('custom_content').appendTo(e.container);

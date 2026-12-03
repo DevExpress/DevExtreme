@@ -1,4 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
+import type {
+  AppointmentDraggingEndEvent,
+  AppointmentDraggingMoveEvent,
+  AppointmentDraggingStartEvent,
+  AppointmentUpdatingEvent,
+} from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import type { WindowCallbackExtended } from '../../../../helpers/callbackTestHelper';
 import { CallbackTestHelper } from '../../../../helpers/callbackTestHelper';
@@ -68,17 +74,17 @@ test.describe('Scheduler dragging - drag events', () => {
       await createWidget(page, 'dxScheduler', (options: Record<string, unknown>) => ({
         ...options,
         appointmentDragging: {
-          onDragStart: ({ itemData }) => {
+          onDragStart: ({ itemData }: AppointmentDraggingStartEvent) => {
             (window as WindowCallbackExtended)
               .clientTesting!
               .addCallbackResult('onDragStartItemData', { ...itemData });
           },
-          onDragMove: ({ itemData }) => {
+          onDragMove: ({ itemData }: AppointmentDraggingMoveEvent) => {
             (window as WindowCallbackExtended)
               .clientTesting!
               .addCallbackResult('onDragMoveItemData', { ...itemData });
           },
-          onDragEnd: ({ itemData, toItemData }) => {
+          onDragEnd: ({ itemData, toItemData }: AppointmentDraggingEndEvent) => {
             const clientTesting = (window as WindowCallbackExtended).clientTesting!;
             clientTesting.addCallbackResult('onDragEndItemData', { ...itemData });
             clientTesting.addCallbackResult('onDragEndToItemData', { ...toItemData });
@@ -122,7 +128,7 @@ test.describe('Scheduler dragging - drag events', () => {
   test('Should block appointment dragging while onAppointmentUpdating Promise is pending (T1308596)', async ({ page }) => {
     await createWidget(page, 'dxScheduler', (options: Record<string, unknown>) => ({
       ...options,
-      onAppointmentUpdating: (e) => {
+      onAppointmentUpdating: (e: AppointmentUpdatingEvent) => {
         e.cancel = new Promise((resolve) => {
           setTimeout(() => {
             resolve(false);

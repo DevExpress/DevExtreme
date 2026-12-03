@@ -10,6 +10,7 @@ test.describe('Drop Down Box\'s Popup', () => {
   test('Popup should have correct height when DropDownBox is opened first time (T1130045)', async ({ page }) => {
     await createWidget(page, 'dxDropDownBox', {
       dropDownOptions: {
+        // @ts-expect-error private option
         templatesRenderAsynchronously: true,
       },
       contentTemplate: '<div style="height: 400px"></div>',

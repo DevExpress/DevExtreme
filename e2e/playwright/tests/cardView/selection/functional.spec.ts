@@ -24,9 +24,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -80,9 +77,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -147,9 +141,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -210,9 +201,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -269,9 +257,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -320,9 +305,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -381,9 +363,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -432,9 +411,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -488,9 +464,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -535,9 +508,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -587,9 +557,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       paging: {
         pageSize: 3,
       },
@@ -637,9 +604,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       paging: {
         pageSize: 3,
       },
@@ -692,9 +656,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       paging: {
         pageSize: 3,
       },
@@ -745,9 +706,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       paging: {
         pageSize: 3,
       },
@@ -799,9 +757,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -851,9 +806,6 @@ test.describe('Selection.Functional', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,

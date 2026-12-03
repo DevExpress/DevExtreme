@@ -90,8 +90,10 @@ test.describe('Appointment Form: Functional', () => {
           items: [
             {
               name: 'mainGroup',
+              // @ts-expect-error item by name
               items: ['repeatGroup'],
             },
+            // @ts-expect-error item by name
             'recurrenceGroup',
           ],
         },
@@ -123,9 +125,11 @@ test.describe('Appointment Form: Functional', () => {
       editing: {
         form: {
           items: [
+            // @ts-expect-error item by name
             'mainGroup',
             {
               name: 'recurrenceGroup',
+              // @ts-expect-error item by name
               items: ['recurrenceStartDateGroup'],
             },
           ],

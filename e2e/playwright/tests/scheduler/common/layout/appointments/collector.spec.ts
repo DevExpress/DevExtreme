@@ -1,3 +1,4 @@
+import type { Properties, ViewType } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
@@ -5,7 +6,7 @@ import { generateOptionMatrix } from '../../../../../helpers/generateOptionMatri
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
-const getSchedulerBaseOptions = (view: string) => {
+const getSchedulerBaseOptions = (view: ViewType): Properties => {
   const count = 20;
   const day = 1;
   const allDayAppointments = Array(Math.round(count / 4)).fill({
@@ -59,7 +60,7 @@ test.describe('Appointments collector', () => {
   // visual: generic.light
   // visual: fluent.blue.light
   // visual: material.blue.light
-  generateOptionMatrix({
+  generateOptionMatrix<{ view: ViewType; adaptivityEnabled: boolean }>({
     view: ['week', 'month', 'timelineWeek'],
     adaptivityEnabled: [true, false],
   }).forEach(({ view, adaptivityEnabled }) => {
@@ -97,7 +98,7 @@ test.describe('Appointments collector', () => {
     );
   });
 
-  generateOptionMatrix({
+  generateOptionMatrix<{ view: ViewType; rtlEnabled: boolean }>({
     view: ['week', 'month', 'timelineWeek'],
     rtlEnabled: [false, true],
   }).forEach(({

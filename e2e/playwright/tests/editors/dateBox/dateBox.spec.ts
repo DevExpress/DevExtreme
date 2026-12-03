@@ -31,7 +31,7 @@ test.describe('DateBox', () => {
 
         await dropDownEditorButton.click();
 
-        const views = {
+        const views: Record<string, number> = {
           month: month - 1,
           day: day - 1,
           year: year - 1900,

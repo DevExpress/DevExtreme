@@ -11,7 +11,7 @@ const enableNativeScroll = (page: Page): Promise<void> => page.evaluate(() => {
 
 test.describe('Layout:Views:Day:AllDay', () => {
   [1, 2].forEach((intervalCount) => {
-    ['horizontal', 'vertical'].forEach((groupOrientation) => {
+    (['horizontal', 'vertical'] as const).forEach((groupOrientation) => {
       [true, false].forEach((showAllDayPanel) => {
         const testName = `Day view with interval and crossScrollingEnabled(groupOrientation='${groupOrientation}', showAllDayPanel='${showAllDayPanel}', intervalCount='${intervalCount}')
       layout test`;

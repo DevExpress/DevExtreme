@@ -1,3 +1,4 @@
+import type { AppointmentTooltipTemplateData } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_BROWSER_SIZE, DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -5,6 +6,12 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import dataSource from './init/widget.data';
 import { createScheduler, scroll } from './init/widget.setup';
+
+interface TooltipTemplateRenderArgs {
+  container: JQuery;
+  model: AppointmentTooltipTemplateData;
+  onRendered: () => void;
+}
 
 test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T755449)', () => {
   test.describe(() => {
@@ -189,14 +196,14 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         integrationOptions: {
           templates: {
             appointmentTooltip: {
-              render(args) {
+              render(args: TooltipTemplateRenderArgs) {
                 const deferred = $.Deferred();
                 (window as any).deferreds.push(deferred);
                 deferred.done(() => {
                   args.container.append(
                     $('<div>')
                       .height(50)
-                      .text(args.model.appointmentData.text),
+                      .text(args.model.appointmentData.text!),
                   );
                   args.onRendered();
                 });
@@ -237,10 +244,10 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
 
       const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
-      const resolveAllRenderDeferred = () => page.evaluate(() => {
+      const resolveAllRenderDeferred = (): Promise<void> => page.evaluate(() => {
         (window as any).deferreds
-          .filter((d) => d.state() === 'pending')
-          .map((d) => d.resolve());
+          .filter((d: JQuery.Deferred<void>) => d.state() === 'pending')
+          .map((d: JQuery.Deferred<void>) => d.resolve());
       });
 
       await scheduler.headerPanel.element.click(); // just click away

@@ -1,3 +1,5 @@
+import type { DragStartEvent } from 'devextreme/ui/draggable';
+import type { AppointmentDraggingAddEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -22,7 +24,7 @@ test.describe('Drag-n-drop from another draggable area', () => {
     await createWidget(page, 'dxDraggable', () => ({
       group: 'draggableGroup',
       data: { text: 'New Brochures' },
-      onDragStart(e) {
+      onDragStart(e: DragStartEvent) {
         e.itemData = e.fromData;
       },
     }), '#group');
@@ -38,9 +40,9 @@ test.describe('Drag-n-drop from another draggable area', () => {
       ...options,
       appointmentDragging: {
         group: 'draggableGroup',
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
-          e.itemElement.remove();
+          e.itemElement!.remove();
         },
       },
     }));
