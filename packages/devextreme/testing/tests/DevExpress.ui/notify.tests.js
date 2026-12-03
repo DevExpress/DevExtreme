@@ -12,7 +12,7 @@ const TOAST_STACK = 'dx-toast-stack';
 
 QUnit.module('notify', {
     beforeEach: function() {
-        viewPort('#qunit-fixture');
+        viewPort($('#qunit-fixture'));
 
         fx.off = true;
         this.clock = sinon.useFakeTimers();

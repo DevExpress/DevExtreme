@@ -568,7 +568,8 @@ QUnit.module('dxPivotGrid', {
             expanded: true,
             needExpandData: true
         });
-        assert.strictEqual($(document.activeElement).attr('aria-label'), ariaLabelBefore, 'focus restored to the same control after expand');
+        const activeElement = $('#pivotGrid').get(0).getRootNode().activeElement;
+        assert.strictEqual($(activeElement).attr('aria-label'), ariaLabelBefore, 'focus restored to the same control after expand');
     });
 
     QUnit.test('onCellClick cancel prevents keyboard expansion', function(assert) {
