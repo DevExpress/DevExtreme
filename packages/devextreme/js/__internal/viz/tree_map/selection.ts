@@ -1,5 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import '@ts/viz/tree_map/api';
@@ -52,7 +50,6 @@ TreeMapBase.addChange({
   handler(this: TreeMapBase) {
     const option = _normalizeEnum(this._getOption('selectionMode', true));
     const selectionList = this._selectionList;
-    let tmp;
 
     let mode = MODE_SINGLE;
     if (option === 'none') {
@@ -61,7 +58,7 @@ TreeMapBase.addChange({
       mode = MODE_MULTIPLE;
     }
     if (mode === MODE_SINGLE && selectionList.length > 1) {
-      tmp = selectionList.pop();
+      const tmp = selectionList.pop() as number;
       this.clearSelection();
       selectionList.push(tmp);
     } else if (mode === MODE_NONE) {
@@ -86,12 +83,10 @@ function groupToFront(content): void {
 const tileToFront = [leafToFront, groupToFront];
 
 function bringSelectedTilesToForeground(nodes, selectionList): void {
-  let i;
   const ii = selectionList.length;
-  let node;
 
-  for (i = 0; i < ii; i += 1) {
-    node = nodes[selectionList[i]];
+  for (let i = 0; i < ii; i += 1) {
+    const node = nodes[selectionList[i]];
     tileToFront[Number(node.isNode())](node.tile);
   }
 }
@@ -110,20 +105,14 @@ proto._applySelectionState = function (this: TreeMapBase, index, state): void {
 };
 
 proto._selectNode = function (this: TreeMapBase, index, state): void {
-  let selectionList;
-  let k;
-  let tmp;
-
   if (this._selectionMode !== MODE_NONE) {
     this._context.suspend();
-    selectionList = this._selectionList;
-    k = selectionList.indexOf(index);
+    const selectionList = this._selectionList;
+    const k = selectionList.indexOf(index);
     if (state && k === -1) {
-      if (this._selectionMode === MODE_SINGLE) {
-        if (selectionList.length) {
-          tmp = selectionList.pop();
-          this._applySelectionState(tmp, false);
-        }
+      if (this._selectionMode === MODE_SINGLE && selectionList.length) {
+        const tmp = selectionList.pop() as number;
+        this._applySelectionState(tmp, false);
       }
       selectionList.push(index);
       this._applySelectionState(index, true);
@@ -137,12 +126,11 @@ proto._selectNode = function (this: TreeMapBase, index, state): void {
 
 proto.clearSelection = function (this: TreeMapBase): void {
   const selectionList = this._selectionList;
-  let i;
   const ii = selectionList.length;
 
   if (this._selectionMode !== MODE_NONE) {
     this._context.suspend();
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       this._applySelectionState(selectionList[i], false);
     }
     selectionList.length = 0;

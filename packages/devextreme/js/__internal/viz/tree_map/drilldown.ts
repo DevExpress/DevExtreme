@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
 
 import '@ts/viz/tree_map/api';
 
@@ -26,10 +25,8 @@ expand(proto, '_onNodesCreated', function (this: TreeMapBase) {
 });
 
 proto._drillToNode = function (this: TreeMapBase, index): void {
-  let node;
-
   if (this._drilldownIndex !== index) {
-    node = this._nodes[index] || this._root;
+    const node = this._nodes[index] || this._root;
     if (node.nodes) {
       this._drilldownIndex = index;
       this._topNode = node;

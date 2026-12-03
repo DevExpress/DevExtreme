@@ -1,22 +1,11 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the control bar and its commands */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
 import { enumParser, parseScalar as _parseScalar } from '@ts/viz/core/utils';
 import { createTracker, createVisibilityGroup, toggleDisplay } from '@ts/viz/vector_map/control_bar/utils';
 
-const _math = Math;
-const _min = _math.min;
-const _max = _math.max;
-const _round = _math.round;
-const _floor = _math.floor;
-const _sqrt = _math.sqrt;
 const parseHorizontalAlignment = enumParser(['left', 'center', 'right']);
 const parseVerticalAlignment = enumParser(['top', 'bottom']);
 
@@ -171,11 +160,13 @@ class ResetCommand {
 
   finish(): void {
     const flags = this._owner._flags;
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this._owner._callbacks.reset(!!(flags & FLAG_CENTERING), !!(flags & FLAG_ZOOMING));
     disposeCommand(this);
   }
 }
 
+// eslint-disable-next-line no-bitwise -- the value is a bit mask
 ResetCommand.flags = FLAG_CENTERING | FLAG_ZOOMING;
 
 class MoveCommand {
@@ -188,6 +179,7 @@ class MoveCommand {
   constructor(owner: CommandOwner, command: string) {
     let commandOwner = owner;
     this._command = command;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 100;
     let dx = 0;
@@ -201,6 +193,7 @@ class MoveCommand {
     }
     function callback(): void {
       commandOwner._callbacks.move([dx, dy]);
+      // eslint-disable-next-line no-restricted-globals -- repeats while the button is pressed
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: MoveCommand): MoveCommand {
@@ -242,11 +235,13 @@ class ZoomCommand {
     let commandOwner = owner;
     this._owner = commandOwner;
     this._command = command;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 150;
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
     function callback(): void {
       commandOwner._adjustZoom(commandOwner._zoomFactor + dZoom);
+      // eslint-disable-next-line no-restricted-globals -- repeats while the button is pressed
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: ZoomCommand): ZoomCommand {
@@ -315,7 +310,7 @@ COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_IN] = ZoomCommand;
 COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_OUT] = ZoomCommand;
 COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_DRAG] = ZoomDragCommand;
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ControlBar = class ControlBar {
   declare _params: ControlBarParams;
 
@@ -514,8 +509,8 @@ export let ControlBar = class ControlBar {
 
     this._zoomLine = renderer.path([], 'line').append(group);
     this._zoomDrag = renderer.rect(
-      _floor(-options.sliderLength / 2),
-      _floor(options.sliderLineEndOffset - options.sliderWidth / 2),
+      Math.floor(-options.sliderLength / 2),
+      Math.floor(options.sliderLineEndOffset - options.sliderWidth / 2),
       options.sliderLength,
       options.sliderWidth,
     ).append(group);
@@ -524,9 +519,9 @@ export let ControlBar = class ControlBar {
 
   _createTrackersPan(renderer: ThemeValue, dataKey: string, group: ThemeValue): void {
     const options = SIZE_OPTIONS;
-    const size = _round((options.arrowButtonOffset - options.trackerGap) / 2);
+    const size = Math.round((options.arrowButtonOffset - options.trackerGap) / 2);
     const offset1 = options.arrowButtonOffset - size;
-    const offset2 = _round(_sqrt(
+    const offset2 = Math.round(Math.sqrt(
       (options.bigCircleSize * options.bigCircleSize) / 4 - size * size,
     ));
     const size2 = offset2 - offset1;
@@ -616,13 +611,17 @@ export let ControlBar = class ControlBar {
 
   setInteraction(interaction: { centeringEnabled?: boolean; zoomingEnabled?: boolean }): void {
     if (_parseScalar(interaction.centeringEnabled, true)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags |= FLAG_CENTERING;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags &= ~FLAG_CENTERING;
     }
     if (_parseScalar(interaction.zoomingEnabled, true)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags |= FLAG_ZOOMING;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._flags &= ~FLAG_ZOOMING;
     }
     this._update();
@@ -655,10 +654,12 @@ export let ControlBar = class ControlBar {
     const end = SIZE_OPTIONS.sliderLineEndOffset;
     const h = SIZE_OPTIONS.sliderWidth;
 
-    this._zoomFactor = _max(_min(_round(zoom), this._zoomPartition), 0);
-    const transform = { translateY: -_round(this._zoomFactor * this._sliderUnitLength) };
+    this._zoomFactor = Math.max(Math.min(Math.round(zoom), this._zoomPartition), 0);
+    const transform = { translateY: -Math.round(this._zoomFactor * this._sliderUnitLength) };
     const y = end - (h / 2) + transform.translateY;
-    this._zoomLine.attr({ points: [[0, start, 0, _max(start, y)], [0, _min(end, y + h), 0, end]] });
+    this._zoomLine.attr({
+      points: [[0, start, 0, Math.max(start, y)], [0, Math.min(end, y + h), 0, end]],
+    });
     this._zoomDrag.attr(transform);
     this._zoomDragTracker.attr(transform);
   }
@@ -668,9 +669,9 @@ export let ControlBar = class ControlBar {
   }
 
   _processStart(command: string, arg: TrackerArg): void {
-    let CommandClass: CommandType | undefined;
     if (this._isActive) {
-      CommandClass = COMMAND_TO_TYPE_MAP[command];
+      const CommandClass: CommandType | undefined = COMMAND_TO_TYPE_MAP[command];
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._command = CommandClass && CommandClass.flags & this._flags
         ? new CommandClass(this, command, arg)
         : null;
@@ -696,18 +697,21 @@ Object.assign(ControlBar.prototype, {
 });
 
 /// #DEBUG
-const COMMAND_TO_TYPE_MAP__ORIGINAL = COMMAND_TO_TYPE_MAP;
+const ORIGINAL_COMMAND_TO_TYPE_MAP = COMMAND_TO_TYPE_MAP;
 
-exports._TESTS_stubCommandToTypeMap = function (map: Record<string, CommandType>): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _TESTS_stubCommandToTypeMap(map: Record<string, CommandType>): void {
   COMMAND_TO_TYPE_MAP = map;
-};
+}
 
-exports._TESTS_restoreCommandToTypeMap = function (): void {
-  COMMAND_TO_TYPE_MAP = COMMAND_TO_TYPE_MAP__ORIGINAL;
-};
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _TESTS_restoreCommandToTypeMap(): void {
+  COMMAND_TO_TYPE_MAP = ORIGINAL_COMMAND_TO_TYPE_MAP;
+}
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_ControlBar(value: typeof ControlBar): void {
   ControlBar = value;
 }

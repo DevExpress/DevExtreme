@@ -1,8 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -110,6 +105,7 @@ function removeElements(elements: CoreRenderer[]): void {
   elements.forEach((el) => el.remove());
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tooltip = class Tooltip {
   declare _eventTrigger: EventTrigger;
 
@@ -340,7 +336,7 @@ export let Tooltip = class Tooltip {
 
     // text area
     const normalizedCSS = {};
-    for (const name in this._textFontStyles) {
+    for (const name of Object.keys(this._textFontStyles)) {
       const normalizedName = camelize(name);
       normalizedCSS[normalizedName] = normalizeStyleProp(
         normalizedName,
@@ -615,7 +611,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_tooltip = function (value: typeof Tooltip): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_tooltip(value: typeof Tooltip): void {
   Tooltip = value;
-};
+}
 /// #ENDDEBUG

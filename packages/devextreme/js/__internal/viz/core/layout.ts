@@ -1,14 +1,8 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 import { normalizeEnum as _normalizeEnum } from './utils';
-
-const _min = Math.min;
-const _max = Math.max;
-const _round = Math.round;
 
 const ALIGN_START = 0;
 const ALIGN_MIDDLE = 1;
@@ -71,13 +65,13 @@ interface LayoutItem extends NormalizedLayoutOptions {
 }
 
 slicersMap[ALIGN_START] = function (a, b, size): number[] {
-  return [a, _min(b, a + size)];
+  return [a, Math.min(b, a + size)];
 };
 slicersMap[ALIGN_MIDDLE] = function (a, b, size): number[] {
-  return [_max(a, (a + b - size) / 2), _min(b, (a + b + size) / 2)];
+  return [Math.max(a, (a + b - size) / 2), Math.min(b, (a + b + size) / 2)];
 };
 slicersMap[ALIGN_END] = function (a, b, size): number[] {
-  return [_max(a, b - size), b];
+  return [Math.max(a, b - size), b];
 };
 
 function pickValue(value: ThemeValue, map: Record<string, number>, defaultValue: number): number {
@@ -144,16 +138,16 @@ function processRectBackward(item: LayoutItem, rect: number[], alignmentRect: nu
     alignmentRect[2 + secondarySide],
     item.size[secondarySide],
   );
-  itemRect[primarySide] = _round(itemRect[2 + primarySide] = rect[item.primary + primarySide] + (item.position === 'inside' ? getShrink(item.primary, item.size[primarySide]) : 0));
-  itemRect[item.primary + primarySide] = _round(
+  itemRect[primarySide] = Math.round(itemRect[2 + primarySide] = rect[item.primary + primarySide] + (item.position === 'inside' ? getShrink(item.primary, item.size[primarySide]) : 0));
+  itemRect[item.primary + primarySide] = Math.round(
     rect[item.primary + primarySide] - getShrink(item.primary, item.size[primarySide]),
   );
 
   if (item.position !== 'inside') {
     rect[item.primary + primarySide] = itemRect[item.primary + primarySide];
   }
-  itemRect[secondarySide] = _round(secondary[0]);
-  itemRect[2 + secondarySide] = _round(secondary[1]);
+  itemRect[secondarySide] = Math.round(secondary[0]);
+  itemRect[2 + secondarySide] = Math.round(secondary[1]);
 
   return itemRect;
 }
@@ -251,6 +245,7 @@ function makeHeader(header: LayoutItem, weakElement: LayoutItem): LayoutItem {
 
 function processWeakItems(collection: LayoutItem[]): LayoutItem[] {
   const weakItem = collection.filter((item) => item.weak === true)[0];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let headerItem;
 
   if (weakItem) {
@@ -271,12 +266,13 @@ function processWeakItems(collection: LayoutItem[]): LayoutItem[] {
 }
 
 function createTargets(targets: LayoutTarget[]): LayoutItem[] {
-  let i;
   const ii = targets.length;
   let collection: LayoutItem[] = [];
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     holds the options, then the item */
   let layout;
 
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     layout = targets[i].layoutOptions();
     if (layout) {
       layout = normalizeLayoutOptions(layout);
@@ -318,11 +314,10 @@ class Layout {
   forward(targetRect: number[], minSize: number[]): number[] {
     const rect = targetRect.slice();
     const targets = createTargets(this._targets);
-    let i;
     const ii = targets.length;
     const cache: LayoutItem[] = [];
 
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       if (processForward(targets[i], rect, minSize)) {
         cache.push(targets[i]);
       } else {
@@ -338,13 +333,11 @@ class Layout {
     const fitRect = targetRect.slice();
     const targets = this._cache;
     let targetSide = 0;
-    let target;
-    let i;
 
     const ii = targets.length;
 
-    for (i = 0; i < ii; i += 1) {
-      target = targets[i];
+    for (let i = 0; i < ii; i += 1) {
+      const target = targets[i];
       if (target.side !== targetSide) {
         backwardRect = targetRect.slice();
       }

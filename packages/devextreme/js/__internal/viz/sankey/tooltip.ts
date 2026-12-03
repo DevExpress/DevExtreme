@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -34,7 +33,9 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
     const tooltip: InstanceType<typeof Tooltip> | null = this._tooltip;
     const options = tooltip && this._getOption('tooltip');
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let linkTemplate;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let nodeTemplate;
     if (options.linkTooltipTemplate) {
       linkTemplate = this._getTemplate(options.linkTooltipTemplate);

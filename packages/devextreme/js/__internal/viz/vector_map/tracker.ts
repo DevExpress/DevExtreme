@@ -1,10 +1,6 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the focus is a part of the tracker */
 
 import { domAdapter } from '@ts/core/dom_adapter';
 import { getNavigator, hasProperty } from '@ts/core/utils/window';
@@ -18,13 +14,7 @@ import type { EventEmitterMethods } from '@ts/viz/vector_map/event_emitter';
 import { makeEventEmitter } from '@ts/viz/vector_map/event_emitter';
 
 const navigator = getNavigator();
-const _math = Math;
-const _abs = _math.abs;
-const _sqrt = _math.sqrt;
-const _round = _math.round;
-const _addNamespace = addNamespace;
-
-const _NAME = 'dxVectorMap';
+const EVENT_NAMESPACE = 'dxVectorMap';
 const EVENT_START = 'start';
 const EVENT_MOVE = 'move';
 const EVENT_END = 'end';
@@ -80,15 +70,17 @@ interface DragState extends Coords {
   active?: boolean;
 }
 
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let EVENTS: EventNames;
 
 function getDistance(x1: number, y1: number, x2: number, y2: number): number {
-  return _sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+  return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
 }
 
 function selectItem(flags: boolean[], items: string[]): string {
   let i = 0;
   const ii = flags.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let item;
   for (; i < ii; i += 1) {
     if (flags[i]) {
@@ -96,7 +88,7 @@ function selectItem(flags: boolean[], items: string[]): string {
       break;
     }
   }
-  return _addNamespace(item || items[i], _NAME);
+  return addNamespace(item || items[i], EVENT_NAMESPACE);
 }
 
 function setupEvents(mode?: string): void {
@@ -115,7 +107,7 @@ function setupEvents(mode?: string): void {
     start: selectItem(flags, ['pointerdown', 'MSPointerDown', 'touchstart mousedown', 'mousedown']),
     move: selectItem(flags, ['pointermove', 'MSPointerMove', 'touchmove mousemove', 'mousemove']),
     end: selectItem(flags, ['pointerup', 'MSPointerUp', 'touchend mouseup', 'mouseup']),
-    wheel: _addNamespace(wheelEventName, _NAME),
+    wheel: addNamespace(wheelEventName, EVENT_NAMESPACE),
   };
 }
 
@@ -154,24 +146,25 @@ function getMultitouchEventCoords(event: ThemeValue, pointerId: number): Coords 
 function adjustWheelDelta(delta: number, lock: ThemeValue): number {
   if (delta === 0) { return 0; }
 
-  let _delta = _abs(delta);
-  const sign = _round(delta / _delta);
+  let magnitude = Math.abs(delta);
+  const sign = Math.round(delta / magnitude);
 
   if (lock.dir && sign !== lock.dir) { return 0; }
 
   lock.dir = sign;
-  if (_delta < 0.1) {
-    _delta = 0;
-  } else if (_delta < 1) {
-    _delta = 1;
-  } else if (_delta > 4) {
-    _delta = 4;
+  if (magnitude < 0.1) {
+    magnitude = 0;
+  } else if (magnitude < 1) {
+    magnitude = 1;
+  } else if (magnitude > 4) {
+    magnitude = 4;
   } else {
-    _delta = _round(_delta);
+    magnitude = Math.round(magnitude);
   }
-  return sign * _delta;
+  return sign * magnitude;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let Focus = class Focus {
   declare dispose: () => void;
 
@@ -185,11 +178,13 @@ let Focus = class Focus {
     let fireCallback = fire;
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- dispose() clears it
     let that = this;
-    let _activeData: ThemeValue = null;
-    let _data: ThemeValue = null;
-    let _disabled = false;
-    let _x;
-    let _y;
+    let activeData: ThemeValue = null;
+    let currentData: ThemeValue = null;
+    let disabled = false;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+    let focusX;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+    let focusY;
 
     that.dispose = function (): void {
       // @ts-expect-error dispose releases the methods, the callback and the state
@@ -204,56 +199,57 @@ let Focus = class Focus {
       that = null;
       // @ts-expect-error dispose releases the methods, the callback and the state
       fireCallback = null;
-      _activeData = null;
-      _data = null;
+      activeData = null;
+      currentData = null;
     };
     that.turnOn = function (data, coords): void {
-      if (data === _data && _disabled) { return; }
-      _disabled = false;
-      _data = data;
+      if (data === currentData && disabled) { return; }
+      disabled = false;
+      currentData = data;
 
       function onCheck(result: boolean): void {
-        _disabled = !result;
+        disabled = !result;
         if (result) {
-          _activeData = _data;
+          activeData = currentData;
         }
       }
-      if (_activeData) {
-        _x = coords.x;
-        _y = coords.y;
-        if (_data === _activeData) {
-          fireCallback(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
+      if (activeData) {
+        focusX = coords.x;
+        focusY = coords.y;
+        if (currentData === activeData) {
+          fireCallback(EVENT_FOCUS_MOVE, { data: currentData, x: focusX, y: focusY });
           onCheck(true);
         } else {
           fireCallback(EVENT_FOCUS_ON, {
-            data: _data, x: _x, y: _y, done: onCheck,
+            data: currentData, x: focusX, y: focusY, done: onCheck,
           });
         }
       } else {
-        _x = coords.x;
-        _y = coords.y;
+        focusX = coords.x;
+        focusY = coords.y;
         fireCallback(EVENT_FOCUS_ON, {
-          data: _data, x: _x, y: _y, done: onCheck,
+          data: currentData, x: focusX, y: focusY, done: onCheck,
         });
       }
     };
     that.turnOff = function (): void {
-      _data = null;
-      if (_activeData && !_disabled) {
-        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
-        _activeData = null;
+      currentData = null;
+      if (activeData && !disabled) {
+        fireCallback(EVENT_FOCUS_OFF, { data: activeData });
+        activeData = null;
       }
     };
     that.cancel = function (): void {
-      if (_activeData) {
-        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
+      if (activeData) {
+        fireCallback(EVENT_FOCUS_OFF, { data: activeData });
       }
-      _activeData = null;
-      _data = null;
+      activeData = null;
+      currentData = null;
     };
   }
 };
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _root: ThemeValue;
 
@@ -326,15 +322,13 @@ export let Tracker = class Tracker {
 
   _endClick(event: ThemeValue, data: ThemeValue): void {
     const state = this._clickState;
-    let threshold;
-    let coords;
 
     if (!state) { return; }
 
     if (data && Date.now() - state.time <= CLICK_TIME_THRESHOLD) {
-      threshold = state.threshold;
-      coords = getEventCoords(event);
-      if (_abs(coords.x - state.x) <= threshold && _abs(coords.y - state.y) <= threshold) {
+      const { threshold } = state;
+      const coords = getEventCoords(event);
+      if (Math.abs(coords.x - state.x) <= threshold && Math.abs(coords.y - state.y) <= threshold) {
         this._fire(EVENT_CLICK, {
           data, x: coords.x, y: coords.y, $event: event,
         });
@@ -360,8 +354,8 @@ export let Tracker = class Tracker {
     const threshold = isTouchEvent(event) ? DRAG_COORD_THRESHOLD_TOUCH : DRAG_COORD_THRESHOLD_MOUSE;
     if (
       state.active
-      || _abs(coords.x - state.x) > threshold
-      || _abs(coords.y - state.y) > threshold
+      || Math.abs(coords.x - state.x) > threshold
+      || Math.abs(coords.y - state.y) > threshold
     ) {
       state.x = coords.x;
       state.y = coords.y;
@@ -406,8 +400,8 @@ export let Tracker = class Tracker {
 
     const state = this._zoomState || {};
     this._zoomState = state;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
-    let pointer2;
 
     if (state.pointer1 && state.pointer2) { return; }
 
@@ -420,7 +414,7 @@ export let Tracker = class Tracker {
       state.y1 = state.y1_0;
     }
     if (state.pointer2 === undefined) {
-      pointer2 = getPointerId(event) || 1;
+      const pointer2 = getPointerId(event) || 1;
       if (pointer2 !== state.pointer1) {
         coords = getMultitouchEventCoords(event, pointer2);
         if (coords) {
@@ -438,6 +432,7 @@ export let Tracker = class Tracker {
 
   _moveZoom(event: ThemeValue): void {
     const state = this._zoomState;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
 
     if (!state || !isTouchEvent(event)) {
@@ -462,16 +457,14 @@ export let Tracker = class Tracker {
 
   _endZoom(event: ThemeValue): void {
     const state = this._zoomState;
-    let startDistance;
-    let currentDistance;
 
     if (!state || !isTouchEvent(event)) {
       return;
     }
 
     if (state.ready) {
-      startDistance = getDistance(state.x1_0, state.y1_0, state.x2_0, state.y2_0);
-      currentDistance = getDistance(state.x1, state.y1, state.x2, state.y2);
+      const startDistance = getDistance(state.x1_0, state.y1_0, state.x2_0, state.y2_0);
+      const currentDistance = getDistance(state.x1, state.y1, state.x2, state.y2);
       this._fire(EVENT_ZOOM, {
         ratio: currentDistance / startDistance,
         x: (state.x1_0 + state.x2_0) / 2,
@@ -647,8 +640,8 @@ export let Tracker = class Tracker {
   _detachHandlers(): void {
     if (this._isTouchEnabled) {
       this._root.css({ 'touch-action': '', '-webkit-user-select': '' })
-        .off(_addNamespace('MSHoldVisual', _NAME))
-        .off(_addNamespace('contextmenu', _NAME));
+        .off(addNamespace('MSHoldVisual', EVENT_NAMESPACE))
+        .off(addNamespace('contextmenu', EVENT_NAMESPACE));
     }
     eventsEngine.off(domAdapter.getDocument(), this._docHandlers);
     this._root.off(this._rootHandlers);
@@ -657,10 +650,10 @@ export let Tracker = class Tracker {
   _attachHandlers(): void {
     if (this._isTouchEnabled) {
       this._root.css({ 'touch-action': 'none', '-webkit-user-select': 'none' })
-        .on(_addNamespace('MSHoldVisual', _NAME), (event) => {
+        .on(addNamespace('MSHoldVisual', EVENT_NAMESPACE), (event) => {
           event.preventDefault();
         })
-        .on(_addNamespace('contextmenu', _NAME), (event) => {
+        .on(addNamespace('contextmenu', EVENT_NAMESPACE), (event) => {
           if (isTouchEvent(event)) {
             event.preventDefault();
           }
@@ -684,22 +677,26 @@ makeEventEmitter(Tracker);
 /// #DEBUG
 const originFocus = Focus;
 
-exports._DEBUG_forceEventMode = function (mode: string): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _DEBUG_forceEventMode(mode: string): void {
   setupEvents(mode);
-};
+}
 
 export { Focus };
 
-exports._DEBUG_stubFocusType = function (focusType: typeof Focus): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _DEBUG_stubFocusType(focusType: typeof Focus): void {
   Focus = focusType;
-};
+}
 
-exports._DEBUG_restoreFocusType = function (): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _DEBUG_restoreFocusType(): void {
   Focus = originFocus;
-};
+}
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Tracker(value: typeof Tracker): void {
   Tracker = value;
 }

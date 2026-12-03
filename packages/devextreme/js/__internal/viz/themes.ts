@@ -1,8 +1,4 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -36,8 +32,8 @@ interface ThemeCacheItem {
 const themes: Record<string, Theme> = {};
 const themesMapping: Record<string, string> = {};
 const themesSchemeMapping: Record<string, string> = {};
-const _extend = extend;
 let currentThemeName: string | null = null;
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let defaultTheme!: string;
 let nextCacheUid = 0;
 const widgetsCache: Record<string, ThemeCacheItem> = {};
@@ -116,9 +112,9 @@ function mergeScalar(
   source: Theme | null,
   sourceValue?: ThemeValue,
 ): void {
-  const _value = source?.[field] ?? sourceValue;
-  if (_value !== undefined && target[field] === undefined) {
-    target[field] = _value;
+  const value = source?.[field] ?? sourceValue;
+  if (value !== undefined && target[field] === undefined) {
+    target[field] = value;
   }
 }
 
@@ -128,9 +124,9 @@ function mergeObject(
   source: Theme | null,
   sourceValue?: ThemeValue,
 ): void {
-  const _value = source?.[field] ?? sourceValue;
-  if (_value !== undefined) {
-    target[field] = _extend(true, {}, _value, target[field]);
+  const value = source?.[field] ?? sourceValue;
+  if (value !== undefined) {
+    target[field] = extend(true, {}, value, target[field]);
   }
 }
 
@@ -167,7 +163,7 @@ function patchMapLayers(theme: Theme): void {
 
 // TODO: Font initialization should be done here
 function patchTheme(theme: Theme): Theme {
-  const patchedTheme: Theme = _extend(
+  const patchedTheme: Theme = extend(
     true,
     {
       loadingIndicator: { font: {} },
@@ -255,7 +251,7 @@ export function registerTheme(theme: Theme, baseThemeName?: string): void {
       defaultTheme = themeName;
     }
     registerThemeName(themeName, themeName);
-    themes[themeName] = _extend(true, {}, getTheme(baseThemeName), patchTheme(theme));
+    themes[themeName] = extend(true, {}, getTheme(baseThemeName), patchTheme(theme));
   }
 }
 
@@ -310,7 +306,7 @@ export {
   widgetsCache,
 };
 
-exports.resetCurrentTheme = function (): void {
+export function resetCurrentTheme(): void {
   currentThemeName = null;
-};
+}
 /// #ENDDEBUG
