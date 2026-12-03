@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
@@ -43,7 +44,7 @@ test.describe('Layout:Views:Day:AllDay', () => {
             crossScrollingEnabled: true,
           });
 
-          const scheduler = new Scheduler(page, '#container');
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
           await enableNativeScroll(page);
 
           const pngName = `day-orientation=${groupOrientation}-allDay=${showAllDayPanel}-interval=${intervalCount}.png`;

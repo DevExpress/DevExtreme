@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -69,8 +70,8 @@ const toolbarWidgets = [
 ] as const;
 
 const setupOverflowMenuFixture = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'toolbar');
-  await appendElementTo(page, '#container', 'div', 'externalAfter');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalAfter');
 
   await createWidget(page, 'dxToolbar', {
     items: [
@@ -119,9 +120,9 @@ test.describe('Toolbar_keyboard_navigation', () => {
 
   toolbarWidgets.forEach(({ widget, options }) => {
     test(`${widget}: Tab leaves and Shift+Tab returns focus`, async ({ page }) => {
-      await appendElementTo(page, '#container', 'div', 'externalBefore');
-      await appendElementTo(page, '#container', 'div', 'toolbar');
-      await appendElementTo(page, '#container', 'div', 'externalAfter');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalBefore');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalAfter');
 
       await createWidget(page, 'dxButton', {
         text: 'External Before',
@@ -173,8 +174,8 @@ test.describe('Toolbar_keyboard_navigation', () => {
   });
 
   test('Arrow / Home / End skip disabled items and the focus border lands on the right item', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'externalBefore');
-    await appendElementTo(page, '#container', 'div', 'toolbar');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalBefore');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
 
     await createWidget(page, 'dxButton', { text: 'External Before' }, '#externalBefore');
 
@@ -213,15 +214,15 @@ test.describe('Toolbar_keyboard_navigation', () => {
     await testScreenshot(
       page,
       'Toolbar focus border on item after Arrow-Home-End navigation with disabled items.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
   });
 
   test('RTL: focus border appears on keyboard navigation but not on mouse click; ArrowLeft moves to the logical next item', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'externalBefore');
-    await appendElementTo(page, '#container', 'div', 'toolbar');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalBefore');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
 
-    await setAttribute(page, '#container', 'dir', 'rtl');
+    await setAttribute(page, DEFAULT_SELECTOR, 'dir', 'rtl');
 
     await createWidget(page, 'dxButton', { text: 'External Before' }, '#externalBefore');
 
@@ -259,7 +260,7 @@ test.describe('Toolbar_keyboard_navigation', () => {
     await testScreenshot(
       page,
       'Toolbar RTL focus border visible after keyboard navigation.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
 
     await toolbar.getItem(2).click();
@@ -268,7 +269,7 @@ test.describe('Toolbar_keyboard_navigation', () => {
     await testScreenshot(
       page,
       'Toolbar RTL no focus border after mouse click.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
   });
 });

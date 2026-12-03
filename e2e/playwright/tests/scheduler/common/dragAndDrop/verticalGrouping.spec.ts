@@ -1,4 +1,5 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -45,7 +46,7 @@ test.describe('Drag-and-drop appointments in the Scheduler with vertical groupin
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('appointment');
 
     await dragToElement(page, appointment.element, scheduler.getDateTableCell(1, 1));

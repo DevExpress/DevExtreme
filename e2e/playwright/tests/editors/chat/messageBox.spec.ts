@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -9,7 +10,7 @@ import {
 
 test.describe('ChatMessageBox', () => {
   test('Chat: messagebox', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await createWidget(page, 'dxChat', {
       width: 400,
       height: 600,
@@ -37,7 +38,7 @@ test.describe('ChatMessageBox', () => {
   });
 
   test('Chat: messagebox with editing preview', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const userFirst = createUser(1, 'First');
     const userSecond = createUser(2, 'Second');
@@ -69,7 +70,7 @@ test.describe('ChatMessageBox', () => {
   });
 
   test('Chat: messagebox with attachments and informer', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await createWidget(page, 'dxChat', {
       width: 812,
       height: 600,

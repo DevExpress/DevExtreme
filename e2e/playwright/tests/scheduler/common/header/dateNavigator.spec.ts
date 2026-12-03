@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const createScheduler = async (page: Page): Promise<void> => createWidget(page, 'dxScheduler', {
   dataSource: [],
@@ -35,7 +34,7 @@ test.describe('Date navigator', () => {
         height: 600,
       });
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await toolbar.viewSwitcher.getButton('Month').element.click();
       await page.keyboard.press('ArrowDown');
@@ -49,7 +48,7 @@ test.describe('Date navigator', () => {
   test('Current date in Calendar should be respond on prev and next buttons of Navigator', async ({ page }) => {
     await createScheduler(page);
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     await toolbar.navigator.caption.click();
 
@@ -76,7 +75,7 @@ test.describe('Date navigator', () => {
   test('Current date in Navigator should be respond on Current date of Calendar', async ({ page }) => {
     await createScheduler(page);
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
     const { navigator } = toolbar;
 
     await toolbar.navigator.caption.click();
@@ -97,7 +96,7 @@ test.describe('Date navigator', () => {
   test('Current date in navigator should be updated if scheduler currentDate is changed', async ({ page }) => {
     await createScheduler(page);
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentDate', new Date(2022, 2, 28));
 
@@ -118,7 +117,7 @@ test.describe('Date navigator', () => {
       currentDate: new Date(2021, 2, 28),
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     await toolbar.navigator.caption.click();
 

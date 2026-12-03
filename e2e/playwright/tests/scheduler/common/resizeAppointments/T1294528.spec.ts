@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from './init/widget.setup';
@@ -20,7 +21,7 @@ test.describe('Resize all day panel appointments', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
       const { left, right } = appointment.resizableHandle;
       const text = 'Appointment: February 9, 2015, All day';
