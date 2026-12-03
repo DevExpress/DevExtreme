@@ -1,5 +1,4 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -383,7 +382,7 @@ export let Tooltip = class Tooltip {
 
     // text area
     const normalizedCSS = {};
-    for (const name in this._textFontStyles) {
+    for (const name of Object.keys(this._textFontStyles)) {
       if (name !== 'fill-opacity') {
         const normalizedName = camelize(name);
         normalizedCSS[normalizedName] = normalizeStyleProp(

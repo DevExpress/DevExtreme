@@ -1,8 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 
 import { cancelAnimationFrame, requestAnimationFrame } from '@ts/common/core/animation/frame';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -82,7 +80,7 @@ export const animationSvgStep: AnimationSteps = {
     const { from } = params;
     const { to } = params;
     const current = {};
-    for (const i in from) {
+    for (const i of Object.keys(from)) {
       current[i] = easing(progress, from[i], to[i]);
     }
     elem.attr(current);
@@ -92,7 +90,7 @@ export const animationSvgStep: AnimationSteps = {
     const { from } = params;
     const { to } = params;
     const current = {};
-    for (const i in from) {
+    for (const i of Object.keys(from)) {
       currentParams[i] = easing(progress, from[i], to[i]);
       current[i] = currentParams[i];
     }
@@ -115,10 +113,9 @@ export const animationSvgStep: AnimationSteps = {
 
 function step(this: Animation, now: number): unknown {
   const animateStep = this._animateStep;
-  let attrName;
   this._progress = this._calcProgress(now);
 
-  for (attrName in this.params) {
+  for (const attrName of Object.keys(this.params)) {
     const anim = animateStep[attrName] || animateStep.base;
     anim(
       this.element,
@@ -240,6 +237,8 @@ export let AnimationController = class AnimationController {
     let an;
     const endAnimation = this._endAnimation;
 
+    /* eslint-disable-next-line no-restricted-syntax, guard-for-in --
+       a callback of a finished animation can stop the others */
     for (an in animations) {
       if (!animations[an].tick(now)) {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
@@ -316,6 +315,8 @@ export let AnimationController = class AnimationController {
     let unstoppable; // T261694
     let hasUnstoppableInAnimations;
 
+    /* eslint-disable-next-line no-restricted-syntax, guard-for-in --
+       a callback of a finished animation can stop the others */
     for (an in animations) {
       unstoppable = animations[an].options.unstoppable;
       hasUnstoppableInAnimations = hasUnstoppableInAnimations || unstoppable;

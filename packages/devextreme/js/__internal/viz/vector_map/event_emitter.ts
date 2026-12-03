@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { CallbackInterface } from '@ts/core/utils/callbacks';
@@ -28,8 +26,7 @@ const eventEmitterMethods = {
 
   _disposeEvents(this: EventEmitterHost): void {
     const events = this._events as EventCallbacks;
-    let name;
-    for (name in events) {
+    for (const name of Object.keys(events ?? {})) {
       events[name].empty();
     }
     this._events = null;
@@ -37,13 +34,12 @@ const eventEmitterMethods = {
 
   on(this: EventEmitterHost, handlers: Record<string, (arg: ThemeValue) => void>): () => void {
     const events = this._events as EventCallbacks;
-    let name;
-    for (name in handlers) {
+    for (const name of Object.keys(handlers)) {
       events[name].add(handlers[name]);
     }
     return dispose;
     function dispose(): void {
-      for (name in handlers) {
+      for (const name of Object.keys(handlers)) {
         events[name].remove(handlers[name]);
       }
     }
@@ -57,11 +53,7 @@ const eventEmitterMethods = {
 export type EventEmitterMethods = typeof eventEmitterMethods;
 
 export function makeEventEmitter(target: { prototype: ThemeValue }): void {
-  const proto = target.prototype;
-  let name;
-  for (name in eventEmitterMethods) {
-    proto[name] = eventEmitterMethods[name];
-  }
+  Object.assign(target.prototype, eventEmitterMethods);
 }
 
 /// #DEBUG

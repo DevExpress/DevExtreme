@@ -1,6 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -1023,16 +1021,14 @@ export let Point = class Point {
   }
 
   _resetType(methods: PointMixin | undefined): void {
-    for (const methodName in methods) {
+    for (const methodName of Object.keys(methods ?? {})) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     }
   }
 
   _setType(methods: PointMixin): void {
-    for (const methodName in methods) {
-      this[methodName] = methods[methodName];
-    }
+    Object.assign(this, methods);
   }
 
   isInVisibleArea(): boolean {

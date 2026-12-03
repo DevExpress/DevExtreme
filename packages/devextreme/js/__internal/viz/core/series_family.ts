@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -156,9 +155,7 @@ function adjustBarSeriesDimensionsCore(
 
   series.forEach((s, i) => {
     const stackName = getStackName(s) || i.toString();
-    let argument;
-
-    for (argument in s.pointsByArgument) {
+    for (const argument of Object.keys(s.pointsByArgument)) {
       if (!allArguments.includes(argument.valueOf())) {
         allArguments.push(argument.valueOf());
       }

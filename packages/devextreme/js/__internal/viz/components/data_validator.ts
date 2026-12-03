@@ -3,8 +3,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-restricted-syntax */
 
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import type { PieChartSeries } from '@js/viz/pie_chart';
@@ -258,7 +256,7 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
       }
     });
   });
-  for (const field in cache) {
+  for (const field of Object.keys(cache)) {
     list.push([field, cache[field]]);
   }
 

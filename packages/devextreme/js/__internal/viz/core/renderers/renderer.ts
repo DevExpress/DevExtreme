@@ -7,8 +7,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { Coordinates } from '@js/core/renderer';
@@ -272,6 +270,7 @@ export function getFuncIri(id: string | null, pathModified?: boolean): string | 
 
 function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeValue {
   let key;
+  // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
   for (key in source) {
     target[key] = source[key];
   }
@@ -604,6 +603,7 @@ function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T
   let value;
 
   const cssStyles = styles || {};
+  // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
   for (key in cssStyles) {
     value = cssStyles[key];
     if (isDefined(value)) {
@@ -613,7 +613,7 @@ function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T
   }
   // NOTE: Seems that [].concat is not faster when there are only few entries in the `styles` (and
   // in most cases there are few of them)
-  for (key in elemStyles) {
+  for (key of Object.keys(elemStyles)) {
     // The alternative is to *delete* entries in the previous cycle, but it is *delete*!
     value = elemStyles[key];
     if (value) {
@@ -661,7 +661,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
 
   extend(attributes, attrsToSet);
 
-  for (key in attributes) {
+  for (key of Object.keys(attributes)) {
     value = attributes[key];
     if (value !== undefined) {
       settings[key] = value;
@@ -1371,6 +1371,7 @@ function baseAnimate<T extends SvgElementInstance>(
   }
 
   if (renderer.animationEnabled()) {
+    // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
     for (key in params) {
       value = params[key];
       if (/^(translate(X|Y)|rotate[XY]?|scale(X|Y))$/i.test(key)) {
@@ -1796,6 +1797,7 @@ export let SvgElement = class SvgElement {
     if (val !== undefined) {
       elem[obj] = val;
     } else {
+      // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
       for (key in obj) {
         elem[key] = obj[key];
       }
@@ -2416,7 +2418,7 @@ export let Renderer = class Renderer {
 
     fixFuncIriCallbacks.removeByRenderer(this);
 
-    for (key in this) {
+    for (key of Object.keys(this)) {
       this[key] = null;
     }
     return this;

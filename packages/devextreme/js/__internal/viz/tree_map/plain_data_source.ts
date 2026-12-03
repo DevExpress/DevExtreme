@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -44,7 +43,7 @@ proto._processDataSourceItems = function (
 
   treeFiller({ struct, idField }, rootNodes);
 
-  for (item in struct) {
+  for (item of Object.keys(struct)) {
     if (struct[item]) {
       rootNodes.push(struct[item]);
     }

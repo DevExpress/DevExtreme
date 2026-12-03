@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -632,7 +630,7 @@ function adjustIntervalDateTime(
 
   const intervalMultipliers = multipliers || getDataTimeMultipliers(gapSize);
 
-  for (const key in intervalMultipliers) {
+  for (const key of Object.keys(intervalMultipliers)) {
     result = intervalMultipliers[key].reduce(numbersReducer(interval, key), result);
     if (result) {
       break;

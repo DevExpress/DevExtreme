@@ -1,7 +1,5 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -170,7 +168,7 @@ function checkFields(
 ): boolean {
   let allFieldsIsValid = true;
 
-  for (const field in fieldsToCheck) {
+  for (const field of Object.keys(fieldsToCheck)) {
     const isArgument = field === 'argument';
     if (isArgument || field === 'size' ? !_isDefined(data[field]) : data[field] === undefined) {
       const selector = fieldsToCheck[field];

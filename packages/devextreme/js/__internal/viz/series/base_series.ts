@@ -1,8 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -1147,7 +1145,7 @@ export let Series = class Series {
       return createdPoints;
     }, []);
 
-    for (const field in skippedFields) {
+    for (const field of Object.keys(skippedFields)) {
       if (skippedFields[field] === data.length) {
         this._incidentOccurred('W2002', [this.name, field]);
       }
@@ -1323,12 +1321,11 @@ export let Series = class Series {
   }
 
   _resetType(seriesType: string | undefined, widgetType: string): void {
-    let methodName;
     let methods;
 
     if (seriesType) {
       methods = seriesNS.mixins[widgetType][seriesType];
-      for (methodName in methods) {
+      for (const methodName of Object.keys(methods ?? {})) {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
       }
@@ -1336,12 +1333,7 @@ export let Series = class Series {
   }
 
   _setType(seriesType: string, widgetType: string): void {
-    let methodName;
-    const methods = seriesNS.mixins[widgetType][seriesType];
-
-    for (methodName in methods) {
-      this[methodName] = methods[methodName];
-    }
+    Object.assign(this, seriesNS.mixins[widgetType][seriesType]);
   }
 
   _setPointsView(view: PointStyleName, target?: SeriesEventTarget): void {

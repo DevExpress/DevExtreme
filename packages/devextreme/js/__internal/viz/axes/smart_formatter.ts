@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -258,7 +257,7 @@ function getFormatWithModifier(
 
 function getHighDiffFormat(diff: DatesDifferences): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (diff[i] === true || i === 'hour' || stop) {
       diff[i] = false;
       stop = true;
@@ -271,7 +270,7 @@ function getHighDiffFormat(diff: DatesDifferences): FormatObject {
 
 function getHighAndSelfDiffFormat(diff: DatesDifferences, interval: ThemeValue): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (stop) {
       diff[i] = false;
     } else if (i === interval) {
