@@ -1,10 +1,8 @@
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Button from '../../../../models/button';
 import TreeList from '../../../../models/treeList';
-
-const OTHER_CONTAINER_SELECTOR = '#otherContainer';
 
 test.describe('Keyboard Navigation - common', () => {
   test('TreeList - Selection CheckBox in a data row isn\'t navigable with Tab button if this CheckBox was focused manually (T1207467)', async ({ page }) => {
