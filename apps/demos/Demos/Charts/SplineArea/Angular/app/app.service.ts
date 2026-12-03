@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class CorporationInfo {
+export interface CorporationInfo {
   company: string;
 
   y2005: number;

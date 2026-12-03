@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
-import { LanguageData, Service } from './app.service';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -18,19 +19,11 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  internetLanguages: LanguageData[];
+  readonly internetLanguages = inject(Service).getLanguagesData();
 
-  constructor(service: Service) {
-    this.internetLanguages = service.getLanguagesData();
-  }
-
-  customizeLabel(point) {
+  customizeLabel(point: DxPieChartTypes.PointInfo) {
     return `${point.argumentText}: ${point.valueText}%`;
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

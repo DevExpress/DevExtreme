@@ -1,7 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, Pipe, PipeTransform, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, Pipe, enableProdMode, inject, signal,
+} from '@angular/core';
+import type { PipeTransform } from '@angular/core';
 import { DxDataGridModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
-import { Service, Employee } from './app.service';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -28,44 +33,36 @@ export class StringifyEmployeesPipe implements PipeTransform {
   ],
 })
 export class AppComponent {
-  employees: Employee[];
+  readonly employees = inject(Service).getEmployees();
 
-  prefix: string;
+  readonly prefix = signal<string | null>(null);
 
-  prefixOptions: string[] = ['All', 'Dr.', 'Mr.', 'Mrs.', 'Ms.'];
+  readonly prefixOptions: string[] = ['All', 'Dr.', 'Mr.', 'Mrs.', 'Ms.'];
 
-  selectedRows: number[] = [];
+  readonly selectedRows = signal<number[]>([]);
 
-  selectionChangedBySelectBox: boolean;
+  private selectionChangedBySelectBox = false;
 
-  constructor(service: Service) {
-    this.employees = service.getEmployees();
-  }
-
-  filterSelected(event) {
+  filterSelected(event: DxSelectBoxTypes.ValueChangedEvent) {
     this.selectionChangedBySelectBox = true;
 
     const prefix = event.value;
 
     if (!prefix) { return; }
-    if (prefix === 'All') { this.selectedRows = this.employees.map((employee) => employee.ID); } else {
-      this.selectedRows = this.employees.filter((employee) => employee.Prefix === prefix).map((employee) => employee.ID);
+    if (prefix === 'All') { this.selectedRows.set(this.employees.map((employee) => employee.ID)); } else {
+      this.selectedRows.set(this.employees.filter((employee) => employee.Prefix === prefix).map((employee) => employee.ID));
     }
 
-    this.prefix = prefix;
+    this.prefix.set(prefix);
   }
 
   selectionChangedHandler() {
     if (!this.selectionChangedBySelectBox) {
-      this.prefix = null;
+      this.prefix.set(null);
     }
 
     this.selectionChangedBySelectBox = false;
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

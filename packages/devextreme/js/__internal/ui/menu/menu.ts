@@ -1,5 +1,4 @@
 import type { PositionConfig } from '@js/common/core/animation';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import { end as hoverEventEnd } from '@js/common/core/events/hover';
 import pointerEvents from '@js/common/core/events/pointer';
 import { addNamespace } from '@js/common/core/events/utils';
@@ -37,6 +36,7 @@ import type {
 } from '@js/ui/tree_view';
 import TreeView from '@js/ui/tree_view';
 import type { OptionChanged } from '@ts/core/widget/types';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import type {
   ClickEvent,
@@ -125,9 +125,6 @@ interface MenuProperties extends
 }
 
 class Menu extends MenuBase<MenuProperties> {
-  // Temporary solution. Move to component level
-  public NAME!: string;
-
   _submenus!: Submenu[];
 
   _visibleSubmenu?: Submenu | null;
@@ -513,7 +510,7 @@ class Menu extends MenuBase<MenuProperties> {
 
     return {
       ...menuOptions,
-      // @ts-expect-error ts-error
+      // @ts-expect-error the internal DataSource is not assignable to DataSourceLike
       dataSource: this.getDataSource(),
       animationEnabled: !!animation,
       onItemClick: this._treeviewItemClickHandler.bind(this),
@@ -916,7 +913,7 @@ class Menu extends MenuBase<MenuProperties> {
   }
 
   _submenuMouseLeaveHandler($rootItem: dxElementWrapper, eventArgs: HoverEvent): void {
-    const target: dxElementWrapper = $(eventArgs.relatedTarget as Element).parents(`.${DX_CONTEXT_MENU_CLASS}`)[0];
+    const target: dxElementWrapper = $(eventArgs.relatedTarget).parents(`.${DX_CONTEXT_MENU_CLASS}`)[0];
     const submenu = this._getSubmenuByRootElement($rootItem);
     const contextMenu: dxElementWrapper | undefined = submenu?.getOverlayContent()?.[0];
     const { hideSubmenuOnMouseLeave } = this.option();
@@ -1047,7 +1044,7 @@ class Menu extends MenuBase<MenuProperties> {
 
   _hoverEndHandler(eventArg: HoverEvent): void {
     const $item = this._getItemElementByEventArgs(eventArg);
-    const relatedTarget = $(eventArg.relatedTarget as Element);
+    const relatedTarget = $(eventArg.relatedTarget);
 
     super._hoverEndHandler(eventArg);
     this._clearTimeouts();

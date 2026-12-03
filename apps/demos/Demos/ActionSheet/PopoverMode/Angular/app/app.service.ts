@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Contact {
+export interface Contact {
   name: string;
 
   phone: string;

@@ -1,13 +1,14 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
-import { Service, Temperature } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
 
-const customizeText: DxChartTypes.ArgumentAxisLabel['customizeText'] = ({ valueText }) => `${valueText}&#176F`;
+const customizeText: NonNullable<DxChartTypes.ArgumentAxisLabel['customizeText']> = ({ valueText }) => `${valueText}&#176F`;
 
 @Component({
   selector: 'demo-app',
@@ -19,42 +20,39 @@ const customizeText: DxChartTypes.ArgumentAxisLabel['customizeText'] = ({ valueT
   ],
 })
 export class AppComponent {
-  highAverageColor = '#ff9b52';
+  private readonly service = inject(Service);
 
-  lowAverageColor = '#6199e6';
+  private readonly averageTemperatureRange = this.service.getRangeOfAverageTemperature();
 
-  highAverage: number;
+  readonly highAverageColor = '#ff9b52';
 
-  lowAverage: number;
+  readonly lowAverageColor = '#6199e6';
 
-  temperaturesData: Temperature[];
+  readonly highAverage = this.averageTemperatureRange.highAverage;
 
-  constructor(service: Service) {
-    this.temperaturesData = service.getTemperaturesData();
-    const { highAverage, lowAverage } = service.getRangeOfAverageTemperature();
-    this.highAverage = highAverage;
-    this.lowAverage = lowAverage;
-  }
+  readonly lowAverage = this.averageTemperatureRange.lowAverage;
 
-  customizePoint: DxChartTypes.Properties['customizePoint'] = ({ value }) => {
+  readonly temperaturesData = this.service.getTemperaturesData();
+
+  readonly customizePoint: NonNullable<DxChartTypes.Properties['customizePoint']> = ({ value }) => {
     if (value > this.highAverage) {
       return { color: this.highAverageColor };
     } if (value < this.lowAverage) {
       return { color: this.lowAverageColor };
     }
-    return null;
+    return {};
   };
 
-  customizeLabel: DxChartTypes.Properties['customizeLabel'] = ({ value }) => {
+  readonly customizeLabel: NonNullable<DxChartTypes.Properties['customizeLabel']> = ({ value }) => {
     if (value > this.highAverage) {
       return getLabelsSettings(this.highAverageColor);
     } if (value < this.lowAverage) {
       return getLabelsSettings(this.lowAverageColor);
     }
-    return null;
+    return {};
   };
 
-  customizeText = customizeText;
+  readonly customizeText = customizeText;
 }
 
 function getLabelsSettings(backgroundColor: string) {
@@ -65,8 +63,4 @@ function getLabelsSettings(backgroundColor: string) {
   };
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

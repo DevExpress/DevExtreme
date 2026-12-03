@@ -1,9 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import { exportDataGrid } from 'devextreme-angular/common/export/pdf';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Service, Employee } from './app.service';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,11 +21,7 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  employees: Employee[];
-
-  constructor(private service: Service) {
-    this.employees = service.getEmployees();
-  }
+  readonly employees = inject(Service).getEmployees();
 
   onExporting({ component }: DxDataGridTypes.ExportingEvent) {
     const doc = new jsPDF();
@@ -41,14 +38,15 @@ export class AppComponent {
       topLeft: { x: 5, y: 5 },
       columnWidths: [30, 30, 30, 30, 30, 30],
       onRowExporting: (e) => {
-        const isHeader = e.rowCells[0].text === 'Picture';
+        const isHeader = e.rowCells?.[0].text === 'Picture';
         if (!isHeader) {
           e.rowHeight = 40;
         }
       },
       customDrawCell: (e) => {
-        if (e.gridCell.rowType === 'data' && e.gridCell.column.dataField === 'Picture') {
-          doc.addImage(e.gridCell.value, 'PNG', e.rect.x, e.rect.y, e.rect.w, e.rect.h);
+        const { gridCell, rect } = e;
+        if (gridCell && rect && gridCell.rowType === 'data' && gridCell.column?.dataField === 'Picture') {
+          doc.addImage(gridCell.value, 'PNG', rect.x, rect.y, rect.w, rect.h);
           e.cancel = true;
         }
       },
@@ -58,8 +56,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

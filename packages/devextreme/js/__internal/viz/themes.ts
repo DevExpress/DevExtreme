@@ -1,23 +1,17 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
 import { isEmptyObject } from '@ts/core/utils/type';
 import { current as getCurrentTheme } from '@ts/ui/themes';
+import type {
+  Theme, ThemeRegistration, ThemeSetting, ThemeValue,
+} from '@ts/viz/core/base_theme_manager';
 import fluentThemes from '@ts/viz/core/themes/fluent/index';
 import fluentNextThemes from '@ts/viz/core/themes/fluent-next/index';
 import carmineThemes from '@ts/viz/core/themes/generic/carmine';
@@ -31,52 +25,83 @@ import softBlueThemes from '@ts/viz/core/themes/generic/softblue';
 import materialThemes from '@ts/viz/core/themes/material/index';
 import { normalizeEnum } from '@ts/viz/core/utils';
 
-const themes = {};
-const themesMapping = {};
-const themesSchemeMapping = {};
-const _extend = extend;
-let currentThemeName = null;
-let defaultTheme;
-let nextCacheUid = 0;
-const widgetsCache = {};
+interface PlatformThemeName {
+  platform: string;
+  version?: string;
+}
 
-export function getTheme(themeName?) {
+interface ThemeCacheItem {
+  _cache?: number;
+  refresh: () => unknown;
+}
+
+const themes: Record<string, Theme> = {};
+const themesMapping: Record<string, string> = {};
+const themesSchemeMapping: Record<string, string> = {};
+const _extend = extend;
+let currentThemeName: string | null = null;
+let defaultTheme!: string;
+let nextCacheUid = 0;
+const widgetsCache: Record<string, ThemeCacheItem> = {};
+
+export function getTheme(themeName?: ThemeSetting): Theme {
   const name = normalizeEnum(themeName);
-  // @ts-expect-error
   return themes[name] || themes[themesMapping[name] || currentTheme()];
 }
 
-function findThemeNameByName(name, scheme?) {
+function findThemeNameByName(name: string, scheme?: string): string | undefined {
   const fullThemeKey = `${name}.${scheme}`;
 
   return themesMapping[fullThemeKey] || themesSchemeMapping[fullThemeKey] || themesMapping[name];
 }
 
-function findThemeNameByPlatform(platform, version, scheme) {
+function findThemeNameByPlatform(
+  platform: string,
+  version: string | undefined,
+  scheme: string,
+): string | undefined {
   return findThemeNameByName(platform + version, scheme) || findThemeNameByName(platform, scheme);
 }
 
-export function currentTheme(themeName, colorScheme) {
+export function currentTheme(): string;
+export function currentTheme(
+  this: unknown,
+  themeName: string | PlatformThemeName,
+  colorScheme?: string,
+): unknown;
+export function currentTheme(
+  this: unknown,
+  themeName?: string | PlatformThemeName,
+  colorScheme?: string,
+): unknown {
   if (!arguments.length) {
     return currentThemeName || findThemeNameByName(getCurrentTheme()) || defaultTheme;
   }
 
   const scheme = normalizeEnum(colorScheme);
-  currentThemeName = (themeName?.platform ? findThemeNameByPlatform(normalizeEnum(themeName.platform), themeName.version, scheme) : findThemeNameByName(normalizeEnum(themeName), scheme)) || currentThemeName;
+  currentThemeName = (isPlatformThemeName(themeName)
+    ? findThemeNameByPlatform(normalizeEnum(themeName.platform), themeName.version, scheme)
+    : findThemeNameByName(normalizeEnum(themeName), scheme)) || currentThemeName;
   // For chaining only
   return this;
 }
 
-function getThemeInfo(themeName, splitter) {
+function isPlatformThemeName(value: unknown): value is PlatformThemeName {
+  return typeof value === 'object' && value !== null && 'platform' in value && !!value.platform;
+}
+
+function getThemeInfo(
+  themeName: string,
+  splitter: string,
+): { name: string; scheme: string } | null {
   const k = themeName.indexOf(splitter);
   return k > 0 ? { name: themeName.substring(0, k), scheme: themeName.substring(k + 1) } : null;
 }
 
-function registerThemeName(themeName, targetThemeName) {
-  const themeInfo = getThemeInfo(themeName, '.') || { name: themeName };
-  const name = themeInfo.name;
-  // @ts-expect-error
-  const scheme = themeInfo.scheme;
+function registerThemeName(themeName: string, targetThemeName: string): void {
+  const themeInfo: { name: string; scheme?: string } = getThemeInfo(themeName, '.') || { name: themeName };
+  const { name } = themeInfo;
+  const { scheme } = themeInfo;
   if (scheme) {
     const fullThemeKey = `${name}.${scheme}`;
 
@@ -87,27 +112,39 @@ function registerThemeName(themeName, targetThemeName) {
   }
 }
 
-export function registerTheme(theme, baseThemeName) {
+export function registerTheme(theme: Theme, baseThemeName?: string): void {
   const themeName = normalizeEnum(theme && theme.name);
   if (themeName) {
-    theme.isDefault && (defaultTheme = themeName);
+    if (theme.isDefault) {
+      defaultTheme = themeName;
+    }
     registerThemeName(themeName, themeName);
     themes[themeName] = _extend(true, {}, getTheme(baseThemeName), patchTheme(theme));
   }
 }
 
-export function registerThemeSchemeAlias(from, to) {
+export function registerThemeSchemeAlias(from: string, to: string): void {
   themesSchemeMapping[from] = to;
 }
 
-function mergeScalar(target, field, source, sourceValue?) {
+function mergeScalar(
+  target: Theme,
+  field: string,
+  source: Theme | null,
+  sourceValue?: ThemeValue,
+): void {
   const _value = source?.[field] ?? sourceValue;
   if (_value !== undefined && target[field] === undefined) {
     target[field] = _value;
   }
 }
 
-function mergeObject(target, field, source, sourceValue?) {
+function mergeObject(
+  target: Theme,
+  field: string,
+  source: Theme | null,
+  sourceValue?: ThemeValue,
+): void {
   const _value = source?.[field] ?? sourceValue;
   if (_value !== undefined) {
     target[field] = _extend(true, {}, _value, target[field]);
@@ -115,83 +152,100 @@ function mergeObject(target, field, source, sourceValue?) {
 }
 
 // TODO: Font initialization should be done here
-function patchTheme(theme) {
-  theme = _extend(true, {
-    loadingIndicator: { font: {} },
-    export: { font: {} },
-    legend: { font: {}, border: {} },
-    title: { font: {} },
-    tooltip: { font: {} },
-    'chart:common': {},
-    'chart:common:axis': {
-      grid: {}, minorGrid: {}, tick: {}, minorTick: {}, title: { font: {} }, label: { font: {} },
+function patchTheme(theme: Theme): Theme {
+  const patchedTheme: Theme = _extend(
+    true,
+    {
+      loadingIndicator: { font: {} },
+      export: { font: {} },
+      legend: { font: {}, border: {} },
+      title: { font: {} },
+      tooltip: { font: {} },
+      'chart:common': {},
+      'chart:common:axis': {
+        grid: {},
+        minorGrid: {},
+        tick: {},
+        minorTick: {},
+        title: { font: {} },
+        label: { font: {} },
+      },
+      'chart:common:annotation': { font: {}, border: {} },
+      chart: { commonSeriesSettings: { candlestick: {} } },
+      pie: {},
+      polar: {},
+      gauge: { scale: { tick: {}, minorTick: {}, label: { font: {} } } },
+      barGauge: {},
+      funnel: {},
+      sankey: {},
+      map: { background: {} },
+      treeMap: {
+        tile: { selectionStyle: { border: {} } },
+        group: { border: {}, selectionStyle: { border: {} }, label: { font: {} } },
+      },
+      rangeSelector: { scale: { tick: {}, minorTick: {}, label: { font: {} } }, chart: {} },
+      sparkline: {},
+      bullet: {},
     },
-    'chart:common:annotation': { font: {}, border: {} },
-    chart: { commonSeriesSettings: { candlestick: {} } },
-    pie: {},
-    polar: {},
-    gauge: { scale: { tick: {}, minorTick: {}, label: { font: {} } } },
-    barGauge: {},
-    funnel: {},
-    sankey: {},
-    map: { background: {} },
-    treeMap: { tile: { selectionStyle: { border: {} } }, group: { border: {}, selectionStyle: { border: {} }, label: { font: {} } } },
-    rangeSelector: { scale: { tick: {}, minorTick: {}, label: { font: {} } }, chart: {} },
-    sparkline: {},
-    bullet: {},
-  }, theme);
+    theme,
+  );
 
-  mergeScalar(theme.loadingIndicator, 'backgroundColor', theme);
-  mergeScalar(theme.chart.commonSeriesSettings.candlestick, 'innerColor', null, theme.backgroundColor);
-  mergeScalar(theme.map.background, 'color', null, theme.backgroundColor);
-  mergeScalar(theme.title.font, 'color', null, theme.primaryTitleColor);
-  mergeObject(theme.title, 'subtitle', null, theme.title);
-  mergeScalar(theme.legend.font, 'color', null, theme.secondaryTitleColor);
-  mergeScalar(theme.legend.border, 'color', null, theme.gridColor);
-  patchAxes(theme);
+  mergeScalar(patchedTheme.loadingIndicator, 'backgroundColor', patchedTheme);
+  mergeScalar(patchedTheme.chart.commonSeriesSettings.candlestick, 'innerColor', null, patchedTheme.backgroundColor);
+  mergeScalar(patchedTheme.map.background, 'color', null, patchedTheme.backgroundColor);
+  mergeScalar(patchedTheme.title.font, 'color', null, patchedTheme.primaryTitleColor);
+  mergeObject(patchedTheme.title, 'subtitle', null, patchedTheme.title);
+  mergeScalar(patchedTheme.legend.font, 'color', null, patchedTheme.secondaryTitleColor);
+  mergeScalar(patchedTheme.legend.border, 'color', null, patchedTheme.gridColor);
+  patchAxes(patchedTheme);
   ['chart', 'pie', 'polar', 'gauge', 'barGauge', 'map', 'treeMap', 'funnel', 'rangeSelector', 'sparkline', 'bullet', 'sankey'].forEach((section) => {
-    mergeScalar(theme[section], 'redrawOnResize', theme);
-    mergeScalar(theme[section], 'containerBackgroundColor', null, theme.backgroundColor);
-    mergeObject(theme[section], 'tooltip', theme);
-    mergeObject(theme[section], 'export', theme);
+    mergeScalar(patchedTheme[section], 'redrawOnResize', patchedTheme);
+    mergeScalar(patchedTheme[section], 'containerBackgroundColor', null, patchedTheme.backgroundColor);
+    mergeObject(patchedTheme[section], 'tooltip', patchedTheme);
+    mergeObject(patchedTheme[section], 'export', patchedTheme);
   });
   ['chart', 'pie', 'polar', 'gauge', 'barGauge', 'map', 'treeMap', 'funnel', 'rangeSelector', 'sankey'].forEach((section) => {
-    mergeObject(theme[section], 'loadingIndicator', theme);
-    mergeObject(theme[section], 'legend', theme);
-    mergeObject(theme[section], 'title', theme);
+    mergeObject(patchedTheme[section], 'loadingIndicator', patchedTheme);
+    mergeObject(patchedTheme[section], 'legend', patchedTheme);
+    mergeObject(patchedTheme[section], 'title', patchedTheme);
   });
 
   ['chart', 'pie', 'polar'].forEach((section) => {
-    mergeObject(theme, section, null, theme['chart:common']);
+    mergeObject(patchedTheme, section, null, patchedTheme['chart:common']);
   });
   ['chart', 'polar'].forEach((section) => {
-    theme[section] = theme[section] || {};
-    mergeObject(theme[section], 'commonAxisSettings', null, theme['chart:common:axis']);
+    patchedTheme[section] = patchedTheme[section] || {};
+    mergeObject(patchedTheme[section], 'commonAxisSettings', null, patchedTheme['chart:common:axis']);
   });
   ['chart', 'polar', 'map', 'pie'].forEach((section) => {
-    theme[section] = theme[section] || {};
-    mergeObject(theme[section], 'commonAnnotationSettings', null, theme['chart:common:annotation']);
+    patchedTheme[section] = patchedTheme[section] || {};
+    mergeObject(patchedTheme[section], 'commonAnnotationSettings', null, patchedTheme['chart:common:annotation']);
   });
-  mergeObject(theme.rangeSelector.chart, 'commonSeriesSettings', theme.chart);
-  mergeObject(theme.rangeSelector.chart, 'dataPrepareSettings', theme.chart);
+  mergeObject(patchedTheme.rangeSelector.chart, 'commonSeriesSettings', patchedTheme.chart);
+  mergeObject(patchedTheme.rangeSelector.chart, 'dataPrepareSettings', patchedTheme.chart);
 
-  mergeScalar(theme.treeMap.group.border, 'color', null, theme.gridColor);
-  mergeScalar(theme.treeMap.tile.selectionStyle.border, 'color', null, theme.primaryTitleColor);
-  mergeScalar(theme.treeMap.group.selectionStyle.border, 'color', null, theme.primaryTitleColor);
+  mergeScalar(patchedTheme.treeMap.group.border, 'color', null, patchedTheme.gridColor);
+  mergeScalar(patchedTheme.treeMap.tile.selectionStyle.border, 'color', null, patchedTheme.primaryTitleColor);
+  mergeScalar(patchedTheme.treeMap.group.selectionStyle.border, 'color', null, patchedTheme.primaryTitleColor);
 
-  mergeScalar(theme.map.legend, 'backgroundColor', theme);
-  patchMapLayers(theme);
+  mergeScalar(patchedTheme.map.legend, 'backgroundColor', patchedTheme);
+  patchMapLayers(patchedTheme);
 
-  return theme;
+  return patchedTheme;
 }
 
-function patchAxes(theme) {
+function patchAxes(theme: Theme): void {
   const commonAxisSettings = theme['chart:common:axis'];
   const colorFieldName = 'color';
   [commonAxisSettings.grid, commonAxisSettings.minorGrid].forEach((obj) => {
     mergeScalar(obj, colorFieldName, null, theme.gridColor);
   });
-  [commonAxisSettings, commonAxisSettings.tick, commonAxisSettings.minorTick, commonAxisSettings.label.font].forEach((obj) => {
+  [
+    commonAxisSettings,
+    commonAxisSettings.tick,
+    commonAxisSettings.minorTick,
+    commonAxisSettings.label.font,
+  ].forEach((obj) => {
     mergeScalar(obj, colorFieldName, null, theme.axisColor);
   });
   mergeScalar(commonAxisSettings.title.font, colorFieldName, null, theme.secondaryTitleColor);
@@ -201,8 +255,8 @@ function patchAxes(theme) {
   mergeScalar(theme.rangeSelector.scale.label.font, colorFieldName, null, theme.axisColor);
 }
 
-function patchMapLayers(theme) {
-  const map = theme.map;
+function patchMapLayers(theme: Theme): void {
+  const { map } = theme;
   ['area', 'line', 'marker'].forEach((section) => {
     mergeObject(map, `layer:${section}`, null, map.layer);
   });
@@ -211,17 +265,19 @@ function patchMapLayers(theme) {
   });
 }
 
-export function addCacheItem(target) {
-  const cacheUid = ++nextCacheUid;
+export function addCacheItem(target: ThemeCacheItem): void {
+  nextCacheUid += 1;
+  const cacheUid = nextCacheUid;
   target._cache = cacheUid;
   widgetsCache[cacheUid] = target;
 }
 
-export function removeCacheItem(target) {
-  delete widgetsCache[target._cache];
+export function removeCacheItem(target: ThemeCacheItem): void {
+  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
+  delete widgetsCache[String(target._cache)];
 }
 
-export function refreshTheme() {
+export function refreshTheme(this: unknown): unknown {
   Object.keys(widgetsCache).forEach((key) => {
     widgetsCache[key].refresh();
   });
@@ -231,8 +287,8 @@ export function refreshTheme() {
 
 // register themes
 if (isEmptyObject(themes) && isEmptyObject(themesMapping) && !defaultTheme) {
-  [].concat(
-    // @ts-expect-error
+  const registrations: ThemeRegistration[] = [];
+  registrations.concat(
     lightThemes,
     carmineThemes,
     darkThemes,
@@ -245,7 +301,6 @@ if (isEmptyObject(themes) && isEmptyObject(themesMapping) && !defaultTheme) {
     fluentThemes,
     fluentNextThemes,
   ).forEach((t) => {
-    // @ts-expect-error
     registerTheme(t.theme, t.baseThemeName);
   });
 }
@@ -258,7 +313,7 @@ export {
   widgetsCache,
 };
 
-exports.resetCurrentTheme = function () {
+exports.resetCurrentTheme = function (): void {
   currentThemeName = null;
 };
 /// #ENDDEBUG

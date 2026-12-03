@@ -27,8 +27,9 @@ import { SELECT_CHECKBOX_CLASS } from '@ts/grids/grid_core/selection/const';
 import type { ModuleType, RowKey } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
 import type { ViewRowEvent } from '@ts/grids/grid_core/views/types';
+import type { TreeListProcessedItem } from '@ts/grids/tree_list/data_controller/types';
 import { CLASSES as ROWS_CLASSES } from '@ts/grids/tree_list/rows/const';
-import type { TreeListRowsView } from '@ts/grids/tree_list/rows/m_rows';
+import type { TreeListRowsView } from '@ts/grids/tree_list/rows/rows';
 
 import treeListCore from '../core';
 import type { TreeListDataController } from '../data_controller/data_controller';
@@ -131,7 +132,7 @@ class EditingController extends editingModule.controllers.editing {
     return buttons;
   }
 
-  protected _beforeSaveEditData(change?: EditingChange): boolean {
+  protected _beforeSaveEditData(change?: EditingChange): boolean | DeferredObj<boolean> {
     const result = super._beforeSaveEditData(change);
 
     if (change && change.type !== DATA_CHANGE_TYPE.insert) {
@@ -267,6 +268,23 @@ const data = (
     this._editingController.refresh();
 
     return super.changeRowExpand(key);
+  }
+
+  // A saved node moves with its subtree
+  public isRowAffectedBySave(
+    item: TreeListProcessedItem,
+    isSavedKey: (key: RowKey) => boolean,
+  ): boolean {
+    let { node } = item;
+
+    while (node) {
+      if (isSavedKey(node.key)) {
+        return true;
+      }
+      node = node.parent;
+    }
+
+    return super.isRowAffectedBySave(item, isSavedKey);
   }
 };
 

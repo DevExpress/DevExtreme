@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Order, Service } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,20 +18,11 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  orders: Order[];
+  readonly orders = inject(Service).getOrders();
 
-  editorOptions: DxDataGridTypes.Column['editorOptions'];
-
-  constructor(private service: Service) {
-    this.orders = service.getOrders();
-    this.editorOptions = {
-      format: 'currency',
-    };
-  }
+  readonly editorOptions: DxDataGridTypes.Column['editorOptions'] = {
+    format: 'currency',
+  };
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

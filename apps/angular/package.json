@@ -2,7 +2,7 @@
   "name": "devextreme-angular-playground",
   "description": "DevExtreme Angular UI and Visualization Components",
   "private": true,
-  "version": "26.2.0",
+  "version": "27.1.0",
   "author": "Developer Express Inc.",
   "license": "MIT",
   "dependencies": {
@@ -13,21 +13,20 @@
     "@angular/forms": "catalog:angular",
     "@angular/platform-browser": "catalog:angular",
     "@angular/platform-browser-dynamic": "catalog:angular",
-    "@angular/router": "catalog:angular",
     "core-js": "^2.6.12",
     "devextreme": "workspace:*",
     "devextreme-angular": "workspace:*",
-    "tslib": "^2.6.1",
-    "zone.js": "catalog:angular"
+    "tslib": "^2.6.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "catalog:angular",
+    "@angular/build": "catalog:angular",
     "@angular/cli": "catalog:angular",
-    "@types/jasmine": "5.1.4",
     "@types/node": "20.11.17",
+    "@vitest/browser-playwright": "4.1.12",
     "cross-env": "7.0.3",
-    "ts-node": "10.9.2",
-    "typescript": "catalog:angular"
+    "playwright": "catalog:",
+    "typescript": "catalog:angular",
+    "vitest": "4.1.12"
   },
   "scripts": {
     "ng": "ng",

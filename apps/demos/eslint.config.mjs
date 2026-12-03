@@ -1,6 +1,5 @@
 import globals from 'globals';
 import spellcheckDevextreme from 'eslint-config-devextreme/spell-check';
-import testcafeConfig from 'eslint-config-devextreme/testcafe';
 import typescriptConfig from 'eslint-config-devextreme/typescript';
 import javascriptConfig from 'eslint-config-devextreme/javascript';
 import spellcheckPlugin from 'eslint-plugin-spellcheck';
@@ -13,20 +12,12 @@ import vuePlugin from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
 import tsParser from '@typescript-eslint/parser';
 import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
 import stylistic from '@stylistic/eslint-plugin';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { changeRulesToStylistic } from 'eslint-migration-utils';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-  recommendedConfig: js.configs.recommended,
-  allConfig: js.configs.all
-});
 
 const spellcheckRule = spellcheckDevextreme[0].rules['spellcheck/spell-checker'];
 
@@ -36,14 +27,14 @@ export default [
       'node_modules',
       'bundles',
       'coverage',
-      'Demos/**/testcafe-test-code.js',
       'shared/empty-file.ts',
       'Demos/**/Vue/**/*.html',
       'utils/templates/**/*.ts',
       'utils/templates/**/*.tsx',
       '**/.DS_Store',
-
-      '**/*.{png,json,mjs,css,html,md}',
+      'Demos/_chunks',
+      '**/bundle.js',
+      '**/*.{png,json,mjs,css,html,md,sh}',
     ],
   },
 
@@ -67,14 +58,10 @@ export default [
 
   js.configs.recommended,
   ...spellcheckDevextreme,
-  ...javascriptConfig.map(config => ({
-    ...config,
-    rules: changeRulesToStylistic(config.rules || {}),
-  })),
+  ...javascriptConfig,
   ...typescriptConfig.map(config => ({
     ...config,
     files: ['**/*.ts', '**/*.tsx'],
-    rules: changeRulesToStylistic(config.rules || {}),
   })),
 
   // General rules
@@ -220,11 +207,9 @@ export default [
       '@typescript-eslint/no-deprecated': 'error',
 
       '@typescript-eslint/naming-convention': 0,
-      '@typescript-eslint/no-throw-literal': 0,
       '@typescript-eslint/no-use-before-define': 0,
       '@typescript-eslint/no-shadow': 0,
       '@typescript-eslint/no-loop-func': 0,
-      '@typescript-eslint/ban-types': 0,
       '@typescript-eslint/no-this-alias': 0,
       '@typescript-eslint/no-empty-function': 0,
       '@typescript-eslint/no-explicit-any': 0,
@@ -253,12 +238,12 @@ export default [
       '@typescript-eslint/consistent-type-definitions': 0,
       '@typescript-eslint/prefer-nullish-coalescing': 0,
       '@typescript-eslint/explicit-function-return-type': 0,
-      '@typescript-eslint/prefer-ts-expect-error': 0,
       '@typescript-eslint/prefer-includes': 0,
       '@typescript-eslint/ban-ts-comment': 0,
       '@typescript-eslint/no-extraneous-class': 0,
       '@typescript-eslint/no-floating-promises': 0,
       '@typescript-eslint/only-throw-error': 'warn',
+      '@typescript-eslint/no-unnecessary-type-assertion': ['error', { typesToIgnore: ['string'] }],
     },
   },
 
@@ -426,6 +411,7 @@ export default [
     rules: {
       'no-useless-escape': 0,
       'no-unused-vars': 0,
+      'no-useless-assignment': 0,
 
       '@stylistic/quotes': 0,
       '@stylistic/quote-props': 0,
@@ -446,19 +432,43 @@ export default [
         "minProperties": 4 
       }],
       'no-unused-vars': 0,
+      'no-restricted-syntax': 0,
     }
   },
 
-  // testcafe tests
-  ...testcafeConfig.map(config => ({
-    ...config,
-    rules: {
-      ...changeRulesToStylistic(config.rules || {}),
-      'require-await': 'warn',
-
-    },
+  // Playwright tests
+  {
     files: ['testing/**/*.{js,ts}', 'utils/visual-tests/**/*.*'],
-  })),
+    rules: {
+      // The steps of a test run one after another.
+      'no-await-in-loop': 'off',
+    },
+  },
+
+  {
+    files: [
+      'playwright.config.ts',
+      'playwright.accessibility.config.ts',
+      'playwright.csp.config.ts',
+      'testing/**/*.{js,ts}',
+      'utils/visual-tests/**/*.*',
+    ],
+    rules: {
+      'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+    },
+  },
+
+  {
+    files: [
+      'playwright*.config.ts',
+      'testing/**/*.ts',
+      'utils/axe-reporter/**/*.ts',
+      'utils/visual-tests/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'error',
+    },
+  },
 
   {
     files: ['testing/**/*.{js,ts}'],
@@ -489,7 +499,7 @@ export default [
   },
 
   // jest tests
-  ...compat.extends('plugin:jest/recommended', 'plugin:jest/style').map(config => ({
+  ...[jest.configs['flat/recommended'], jest.configs['flat/style']].map(config => ({
     ...config,
     files: ['utils/tests/**/*.*'],
   })),

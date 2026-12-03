@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DxContextMenuModule, type DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 
@@ -7,7 +7,7 @@ if (!document.location.host.includes('localhost')) {
   enableProdMode();
 }
 
-class ContextMenuItem {
+interface ContextMenuItem {
   text: string;
 
   items?: ContextMenuItem[];
@@ -22,30 +22,22 @@ class ContextMenuItem {
   ],
 })
 export class AppComponent {
-  items: ContextMenuItem[];
+  readonly items: ContextMenuItem[] = [{
+    text: 'Share',
+    items: [
+      { text: 'Facebook' },
+      { text: 'Twitter' }],
+  },
+  { text: 'Download' },
+  { text: 'Comment' },
+  { text: 'Favorite' },
+  ];
 
-  constructor() {
-    this.items = [{
-      text: 'Share',
-      items: [
-        { text: 'Facebook' },
-        { text: 'Twitter' }],
-    },
-    { text: 'Download' },
-    { text: 'Comment' },
-    { text: 'Favorite' },
-    ];
-  }
-
-  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItem>) {
-    if (!itemData.items) {
+  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItem>): void {
+    if (itemData && !itemData.items) {
       notify(`The "${itemData.text}" item was clicked`, 'success', 1500);
     }
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

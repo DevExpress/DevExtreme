@@ -5,7 +5,7 @@
     title="Google Inc. Stock Prices"
   >
     <dxi-chart-series
-      type="candleStick"
+      type="candlestick"
       openValueField="Open"
       highValueField="High"
       lowValueField="Low"
@@ -19,7 +19,7 @@
     <dxo-chart-argument-axis
       [valueMarginsEnabled]="false"
       argumentType="datetime"
-      [visualRange]="visualRange"
+      [visualRange]="visualRange()"
     >
       <dxo-chart-grid [visible]="true"></dxo-chart-grid>
       <dxo-chart-label [visible]="false"></dxo-chart-label>

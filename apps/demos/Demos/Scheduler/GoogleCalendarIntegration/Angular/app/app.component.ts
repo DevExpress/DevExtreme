@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { DxSchedulerModule } from 'devextreme-angular';
@@ -18,17 +18,17 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  dataSource = new DataSource({
+  private readonly http = inject(HttpClient);
+
+  readonly dataSource = new DataSource({
     store: new CustomStore({
       load: () => this.getData({ showDeleted: false }),
     }),
   });
 
-  currentDate = new Date(2017, 4, 25);
+  readonly currentDate = new Date(2017, 4, 25);
 
-  constructor(private http: HttpClient) {}
-
-  private getData(requestOptions: Record<string, unknown>) {
+  private getData(params: Record<string, boolean>) {
     const PUBLIC_KEY = 'AIzaSyBnNAISIUKe6xdhq1_rjor2rxoI3UlMY7k';
     const CALENDAR_ID = 'f7jnetm22dsjc3npc2lu3buvu4@group.calendar.google.com';
     const dataUrl = [
@@ -38,14 +38,13 @@ export class AppComponent {
       PUBLIC_KEY,
     ].join('');
 
-    return lastValueFrom(this.http.get(dataUrl, requestOptions))
-      .then(({ items }: Record<string, unknown>) => items);
+    return lastValueFrom(this.http.get<{ items: unknown[] }>(dataUrl, { params }))
+      .then(({ items }) => items);
   }
 }
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
     provideHttpClient(withFetch()),
   ],
 });

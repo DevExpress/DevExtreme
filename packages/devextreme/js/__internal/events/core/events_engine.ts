@@ -131,7 +131,8 @@ type ElementEventData = Record<string, EventTypeData>;
 
 export interface EventsEngineCore {
   on<TEvent extends EngineEvent = EngineEvent>(
-    target: EventsEngineTarget, handlers: EventHandlerMap<TEvent>): void;
+    target: EventsEngineTarget, handlers: EventHandlerMap<TEvent>,
+    selectorOrData?: EventSelectorOrData): void;
   on<TEvent extends EngineEvent = EngineEvent>(
     target: EventsEngineTarget, eventNames: EventNames<TEvent>,
     handler: EventHandler<TEvent>): void;
@@ -765,7 +766,7 @@ type EventInitializer = (
 ) => void;
 
 function normalizeEventArguments(initialize: EventInitializer): DxEventConstructor {
-  const EventConstructor = function EventConstructor(
+  const EventClass = function EventConstructor(
     this: EngineEvent,
     src?: EventSource,
     config?: EventPropertyBag,
@@ -776,7 +777,7 @@ function normalizeEventArguments(initialize: EventInitializer): DxEventConstruct
 
     const source: EventPropertyBag = isString(src)
       ? { type: src }
-      : (src ?? {}) as EventPropertyBag;
+      : (src ?? {});
 
     initialize.call(this, source, config ?? {});
 
@@ -811,9 +812,9 @@ function normalizeEventArguments(initialize: EventInitializer): DxEventConstruct
     },
   };
 
-  Object.assign(EventConstructor.prototype, eventPrototype);
+  Object.assign(EventClass.prototype, eventPrototype);
 
-  return EventConstructor;
+  return EventClass;
 }
 
 function initEvent(EventClass: DxEventConstructor | undefined): void {

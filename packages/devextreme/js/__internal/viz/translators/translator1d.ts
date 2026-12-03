@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 const _Number = Number;
 
@@ -75,7 +74,9 @@ export let Translator1D = class Translator1D {
 
   translate(value: number): number {
     let ratio = (_Number(value) - this._domain1) / this._domainDelta;
-    this.inverted && (ratio = 1 - ratio);
+    if (this.inverted) {
+      ratio = 1 - ratio;
+    }
     return ratio >= 0 && ratio <= 1 ? this._codomain1 + ratio * this._codomainDelta : NaN;
   }
 
@@ -92,6 +93,8 @@ export let Translator1D = class Translator1D {
     return result;
   }
 };
+
+export type Translator1DInstance = InstanceType<typeof Translator1D>;
 
 /// #DEBUG
 export function DEBUG_set_Translator1D(value: typeof Translator1D): void {

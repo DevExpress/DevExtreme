@@ -1,13 +1,18 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection, ViewEncapsulation } from '@angular/core';
-import { DxMapModule, type DxMapTypes } from 'devextreme-angular/ui/map';
-import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import {
+  Component, enableProdMode, inject, signal, ViewEncapsulation,
+} from '@angular/core';
+import { DxMapModule } from 'devextreme-angular/ui/map';
+import type { DxMapTypes } from 'devextreme-angular/ui/map';
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import 'devextreme/ui/map/openlayers';
 import type OpenLayersMap from 'ol/Map.js';
 import type LineString from 'ol/geom/LineString.js';
 import Attribution from 'ol/control/Attribution.js';
 import Polyline from 'ol/format/Polyline.js';
 import { Service } from './app.service';
+import type { Marker, Route } from './app.service';
 
 const routeCache = new Map<string, DxMapTypes.OsmGeoJsonLineString>();
 
@@ -57,11 +62,15 @@ if (!/localhost/.test(document.location.host)) {
   imports: [DxMapModule, DxSelectBoxModule],
 })
 export class AppComponent {
-  markers: DxMapTypes.Properties['markers'];
+  private readonly service = inject(Service);
 
-  routes: DxMapTypes.Properties['routes'];
+  readonly markers: Marker[] = this.service.getMarkers().map((marker) => (marker.iconSrc
+    ? { ...marker, onClick: this.onMarkerClick }
+    : marker));
 
-  tileServer: DxMapTypes.OsmTileServerConfig = {
+  readonly routes = signal<Route[]>(this.service.getRoutes());
+
+  readonly tileServer: DxMapTypes.OsmTileServerConfig = {
     // Demo only: tiles are served under Developer Express Inc's Stadia Maps subscription via domain-based authentication.
     // This configuration will not work on your domain. Configure your own tile provider here.
     url: 'https://tiles-eu.stadiamaps.com/tiles/alidade_bright/{z}/{x}/{y}.png',
@@ -71,16 +80,9 @@ export class AppComponent {
     maxZoom: 20,
   };
 
-  calculateRoute = calculateRoute;
+  readonly calculateRoute = calculateRoute;
 
-  constructor(service: Service) {
-    this.markers = service.getMarkers().map((marker) => (marker.iconSrc
-      ? { ...marker, onClick: this.onMarkerClick }
-      : marker));
-    this.routes = service.getRoutes();
-  }
-
-  onMarkerClick({ tooltip }: DxMapTypes.MarkerClickEvent) {
+  private onMarkerClick({ tooltip }: DxMapTypes.MarkerClickEvent): void {
     tooltip?.option({
       showTitle: true,
       showCloseButton: true,
@@ -90,7 +92,7 @@ export class AppComponent {
     });
   }
 
-  onMapReady({ originalMap }: DxMapTypes.ReadyEvent) {
+  onMapReady({ originalMap }: DxMapTypes.ReadyEvent): void {
     const map = originalMap as OpenLayersMap;
     // Ensure attribution is visible to comply with the Stadia Maps Terms of Service.
     const attribution = map.getControls().getArray()
@@ -101,17 +103,13 @@ export class AppComponent {
     map.addControl(new Attribution({ collapsible: false }));
   }
 
-  setMode({ value }: DxSelectBoxTypes.ValueChangedEvent) {
-    this.routes = this.routes.map((route) => ({ ...route, mode: value }));
+  setMode({ value }: DxSelectBoxTypes.ValueChangedEvent): void {
+    this.routes.update((routes) => routes.map((route) => ({ ...route, mode: value })));
   }
 
-  selectColor({ value }: DxSelectBoxTypes.ValueChangedEvent) {
-    this.routes = this.routes.map((route) => ({ ...route, color: value }));
+  selectColor({ value }: DxSelectBoxTypes.ValueChangedEvent): void {
+    this.routes.update((routes) => routes.map((route) => ({ ...route, color: value })));
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

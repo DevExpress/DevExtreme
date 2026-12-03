@@ -35,7 +35,9 @@ const LayoutManager = stubClass(layoutManagerModule.LayoutManager);
 let validateData; // It lives outside of a test context because of "resetMocksInChart" which lives outside of a test context
 const ScrollBar = scrollBarModule.ScrollBar;
 
-$('<div id="chartContainer">').appendTo('#qunit-fixture');
+QUnit.testStart(() => {
+    $('<div id="chartContainer">').appendTo('#qunit-fixture');
+});
 setupSeriesFamily();
 
 rendererModule.DEBUG_set_Renderer(function(parameters) {
@@ -1616,14 +1618,6 @@ const environment = {
         assert.equal(chart.eventType, 'contextmenu');
     });
 
-    QUnit.test('event MSHoldVisual on div element', function(assert) {
-        const chart = this.createChart();
-
-        $(chart.$element()).trigger(new $.Event('MSHoldVisual'));
-
-        assert.ok(chart.$element());
-        assert.equal(chart.eventType, 'MSHoldVisual');
-    });
 }());
 
 const getPoints = function(count, options) {

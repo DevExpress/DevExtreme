@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
-import { Service, ComplaintsWithPercent } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,13 +18,9 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  dataSource: ComplaintsWithPercent[];
+  readonly dataSource = inject(Service).getComplaintsData();
 
-  constructor(service: Service) {
-    this.dataSource = service.getComplaintsData();
-  }
-
-  customizeTooltip = ({ points, argumentText }) => ({
+  readonly customizeTooltip = ({ points = [], argumentText }: DxChartTypes.CommonPointInfo) => ({
     html: `<div><div class='tooltip-header'>${
       argumentText}</div>`
                 + '<div class=\'tooltip-body\'><div class=\'series-name\'>'
@@ -37,11 +34,7 @@ export class AppComponent {
                 + '% </div></div></div>',
   });
 
-  customizeLabelText: DxChartTypes.ValueAxisLabel['customizeText'] = ({ valueText }) => `${valueText}%`;
+  readonly customizeLabelText: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ valueText }) => `${valueText}%`;
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

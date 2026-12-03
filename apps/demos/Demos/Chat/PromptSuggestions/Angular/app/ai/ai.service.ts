@@ -19,23 +19,19 @@ const AzureOpenAIConfig = {
 
 @Injectable()
 export class AiService {
-  chatService: AzureOpenAI;
-
-  constructor() {
-    this.chatService = new AzureOpenAI(AzureOpenAIConfig);
-  }
+  private readonly chatService = new AzureOpenAI(AzureOpenAIConfig);
 
   async getAIResponse(messages: AIMessage[]): Promise<AIResponse> {
     const params = {
       messages,
       model: AzureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
+      reasoning_effort: 'none' as const,
     };
 
     const response = await this.chatService.chat.completions.create(params, { maxRetries: 0 });
     const data = { choices: response.choices };
 
-    return data.choices[0].message?.content;
+    return data.choices[0].message?.content ?? '';
   }
 }

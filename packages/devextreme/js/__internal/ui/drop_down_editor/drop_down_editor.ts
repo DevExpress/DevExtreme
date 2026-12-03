@@ -2,7 +2,6 @@ import type { PositionConfig } from '@js/common/core/animation';
 import animationPosition from '@js/common/core/animation/position';
 import { locate, move } from '@js/common/core/animation/translator';
 import { name as clickEventName } from '@js/common/core/events/click';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import { addNamespace, isCommandKeyPressed, normalizeKeyName } from '@js/common/core/events/utils/index';
 import messageLocalization from '@js/common/core/localization/message';
 import registerComponent from '@js/core/component_registrator';
@@ -38,6 +37,7 @@ import { getComponentInstance } from '@ts/core/utils/public_component';
 import { focused } from '@ts/core/utils/selectors';
 import type { OptionChanged } from '@ts/core/widget/types';
 import Widget from '@ts/core/widget/widget';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { PositioningEvent } from '@ts/ui/overlay/overlay';
 import type { PopoverProperties as InternalPopoverProperties } from '@ts/ui/popover/popover';
 import type { PopupProperties as InternalPopupProperties } from '@ts/ui/popup/popup';
@@ -106,8 +106,8 @@ export interface FieldTemplate {
 }
 
 interface FieldAddonsTemplates {
-  beforeTemplate?: FieldTemplate;
-  afterTemplate?: FieldTemplate;
+  beforeTemplate: FieldTemplate | null;
+  afterTemplate: FieldTemplate | null;
 }
 
 type PopupToolbarItemConfig = ToolbarItem & { shortcut?: string };
@@ -169,7 +169,6 @@ class DropDownEditor<
         if ($focusableElement) {
           const $target = getComponentInstance<Widget>($focusableElement)?._focusTarget?.();
           const $focusTarget = $target?.length ? $target : $focusableElement;
-          // @ts-expect-error ts-error should be added on EventsEngine level
           eventsEngine.trigger($focusTarget, 'focus');
           // @ts-expect-error ts-error should be added on dxElementWrapper level
           $focusTarget.select();
@@ -415,7 +414,7 @@ class DropDownEditor<
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return, consistent-return
+    // eslint-disable-next-line consistent-return
     return this._getTemplate(fieldTemplate);
   }
 
@@ -551,10 +550,9 @@ class DropDownEditor<
 
         // T1259996
         if (browser.mozilla) {
-          const inputElement = $input.get(0) as HTMLInputElement;
+          const inputElement = $input.get<HTMLInputElement>(0);
           inputElement.focus({ preventScroll: true });
         } else {
-          // @ts-expect-error should be added on EventsEngine level
           eventsEngine.trigger($input, 'focus');
         }
       },
@@ -658,7 +656,6 @@ class DropDownEditor<
 
   _renderOpenHandler(): void {
     const $inputWrapper = this._inputWrapper();
-    // @ts-expect-error NAME property is missing
     const eventName = addNamespace(clickEventName, this.NAME);
     const { openOnFieldClick } = this.option();
 
@@ -674,7 +671,6 @@ class DropDownEditor<
   _attachFocusOutHandler(): void {
     if (isIOs) {
       this._detachFocusOutEvents();
-      // @ts-expect-error NAME property is missing
       eventsEngine.on(this._inputWrapper(), addNamespace('focusout', this.NAME), (event: DxEvent<FocusEvent>) => {
         const newTarget = event.relatedTarget;
         const { opened } = this.option();
@@ -700,7 +696,6 @@ class DropDownEditor<
     if (!isIOs) {
       return;
     }
-    // @ts-expect-error NAME property is missing
     eventsEngine.off(this._inputWrapper(), addNamespace('focusout', this.NAME));
   }
 
@@ -732,7 +727,6 @@ class DropDownEditor<
 
     if (focusStateEnabled && !focused(this._input())) {
       this._resetCaretPosition();
-      // @ts-expect-error should be added on EventsEngine level
       eventsEngine.trigger(this._input(), 'focus');
     }
 
@@ -836,7 +830,6 @@ class DropDownEditor<
   }
 
   _attachPopupKeyHandler(): void {
-    // @ts-expect-error ts-error NAME property is missing
     eventsEngine.on(this._popup?.$overlayContent(), addNamespace('keydown', this.NAME), (e: DxEvent<KeyboardEvent>) => this._popupKeyHandler(e));
   }
 
@@ -853,19 +846,17 @@ class DropDownEditor<
   }
 
   _popupTabHandler(e: DxEvent<KeyboardEvent>): void {
-    const $target = $(e.target as Element);
+    const $target = $(e.target);
     const moveBackward = e.shiftKey && $target.is(this._getFirstPopupElement());
     const moveForward = !e.shiftKey && $target.is(this._getLastPopupElement());
 
     if (moveForward || moveBackward) {
-      // @ts-expect-error should be added on EventsEngine level
       eventsEngine.trigger(this.field(), 'focus');
       e.preventDefault();
     }
   }
 
   _popupEscHandler(): void {
-    // @ts-expect-error should be added on EventsEngine level
     eventsEngine.trigger(this._input(), 'focus');
     this.close();
   }

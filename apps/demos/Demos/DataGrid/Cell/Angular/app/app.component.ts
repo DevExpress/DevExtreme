@@ -1,11 +1,15 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, Pipe, PipeTransform, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, Pipe, enableProdMode, inject,
+} from '@angular/core';
+import type { PipeTransform } from '@angular/core';
 import {
   DxDataGridModule,
   DxSparklineModule,
 } from 'devextreme-angular';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Service, WeekData } from './app.service';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -13,8 +17,8 @@ if (!/localhost/.test(document.location.host)) {
 
 @Pipe({ name: 'gridCellData' })
 export class GridCellDataPipe implements PipeTransform {
-  transform({ data, column }) {
-    return data[column.caption.toLowerCase()];
+  transform({ data, column }: DxDataGridTypes.ColumnCellTemplateData) {
+    return data[column.caption?.toLowerCase() ?? ''];
   }
 }
 
@@ -32,19 +36,11 @@ export class GridCellDataPipe implements PipeTransform {
   ],
 })
 export class AppComponent {
-  dataSource: WeekData[];
-
-  constructor(service: Service) {
-    this.dataSource = service.getWeekData();
-  }
+  readonly dataSource = inject(Service).getWeekData();
 
   abs(value: number) {
     return Math.abs(value);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

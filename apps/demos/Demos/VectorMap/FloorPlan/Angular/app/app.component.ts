@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxVectorMapModule } from 'devextreme-angular';
-import { FeatureCollection, Service } from './app.service';
+import type { DxVectorMapTypes } from 'devextreme-angular/ui/vector-map';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -18,7 +19,9 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  projection = {
+  private readonly service = inject(Service);
+
+  readonly projection = {
     to(coordinates: number[]) {
       return [coordinates[0] / 100, coordinates[1] / 100];
     },
@@ -27,27 +30,18 @@ export class AppComponent {
     },
   };
 
-  roomsData: FeatureCollection;
+  readonly roomsData = this.service.getRoomsData();
 
-  buildingData: FeatureCollection;
+  readonly buildingData = this.service.getBuildingData();
 
-  constructor(service: Service) {
-    this.roomsData = service.getRoomsData();
-    this.buildingData = service.getBuildingData();
-  }
-
-  customizeTooltip({ layer, attribute }) {
+  readonly customizeTooltip = ({ layer, attribute }: DxVectorMapTypes.MapLayerElement): Record<string, unknown> => {
     if (layer.name === 'rooms') {
       return {
         text: `Square: ${attribute('square')} ft&#178`,
       };
     }
-    return null;
-  }
+    return {};
+  };
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

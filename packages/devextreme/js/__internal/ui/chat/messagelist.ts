@@ -14,10 +14,10 @@ import { getHeight } from '@js/core/utils/size';
 import { isDate, isDefined } from '@js/core/utils/type';
 import type { DxEvent } from '@js/events';
 import type {
-  AttachmentDownloadClickEvent, Message, TextMessage, User,
+  AttachmentDownloadClickEvent, Message, TextMessage, ToolCallProperties, User,
 } from '@js/ui/chat';
-import type { Item as ContextMenuItem } from '@js/ui/context_menu';
 import type dxContextMenu from '@js/ui/context_menu';
+import type { Item as ContextMenuItem } from '@js/ui/context_menu';
 import type { WidgetOptions } from '@js/ui/widget/ui.widget';
 import { getPublicElement } from '@ts/core/element';
 import type { OptionChanged } from '@ts/core/widget/types';
@@ -96,6 +96,7 @@ export interface Properties extends WidgetOptions<MessageList> {
   currentUserId: number | string | undefined;
   showDayHeaders: boolean;
   messageTemplate?: MessageTemplate;
+  toolCallOptions?: ToolCallProperties;
   emptyViewTemplate?: EmptyViewTemplate;
   dayHeaderFormat?: Format;
   messageTimestampFormat?: Format;
@@ -278,6 +279,7 @@ class MessageList extends Widget<Properties> {
       showMessageTimestamp,
       messageTimestampFormat,
       messageTemplate,
+      toolCallOptions,
       onAttachmentDownloadClick,
     } = this.option();
 
@@ -291,6 +293,7 @@ class MessageList extends Widget<Properties> {
       showMessageTimestamp,
       messageTimestampFormat,
       messageTemplate,
+      toolCallOptions,
       onAttachmentDownloadClick,
     });
   }
@@ -317,7 +320,7 @@ class MessageList extends Widget<Properties> {
         // @ts-expect-error itemElement
         onClick: (e: ItemClick): void => {
           const onMessageEditStarted = onMessageEditingStart?.({
-            event: e.event, message: message as TextMessage,
+            event: e.event, message,
           });
 
           const onContextMenuHidden = (): void => {
@@ -847,6 +850,7 @@ class MessageList extends Widget<Properties> {
       case 'showUserName':
       case 'showMessageTimestamp':
       case 'messageTemplate':
+      case 'toolCallOptions':
       case 'emptyViewTemplate':
       case 'dayHeaderFormat':
       case 'messageTimestampFormat':

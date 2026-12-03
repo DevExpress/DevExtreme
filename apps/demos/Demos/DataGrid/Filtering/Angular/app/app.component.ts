@@ -1,13 +1,17 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, ViewChild, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal, viewChild,
+} from '@angular/core';
 import {
   DxDataGridComponent,
   DxDataGridModule,
   DxSelectBoxModule,
   DxCheckBoxModule,
 } from 'devextreme-angular';
-import { DxoHeaderFilterComponent } from 'devextreme-angular/ui/nested/header-filter';
-import { Order, Service } from './app.service';
+import type { DataSourceOptions } from 'devextreme-angular/common/data';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
+import type { Order } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -27,15 +31,15 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
+  private readonly dataGrid = viewChild.required(DxDataGridComponent);
 
-  orders: Order[];
+  readonly orders = inject(Service).getOrders();
 
-  showFilterRow = true;
+  readonly showFilterRow = signal(true);
 
-  showHeaderFilter = true;
+  readonly showHeaderFilter = signal(true);
 
-  applyFilterTypes = [{
+  readonly applyFilterTypes: { key: DxDataGridTypes.ApplyFilterMode; name: string }[] = [{
     key: 'auto',
     name: 'Immediately',
   }, {
@@ -43,7 +47,7 @@ export class AppComponent {
     name: 'On Button Click',
   }];
 
-  saleAmountHeaderFilter: DxoHeaderFilterComponent['dataSource'] = [{
+  readonly saleAmountHeaderFilter: DxDataGridTypes.ColumnHeaderFilter['dataSource'] = [{
     text: 'Less than $3000',
     value: ['SaleAmount', '<', 3000],
   }, {
@@ -69,13 +73,9 @@ export class AppComponent {
     value: ['SaleAmount', '>=', 20000],
   }];
 
-  currentFilter = this.applyFilterTypes[0].key;
+  readonly currentFilter = signal(this.applyFilterTypes[0].key);
 
-  constructor(service: Service) {
-    this.orders = service.getOrders();
-  }
-
-  private static getOrderDay({ OrderDate }) {
+  private static getOrderDay({ OrderDate }: Order) {
     return (new Date(OrderDate)).getDay();
   }
 
@@ -89,7 +89,11 @@ export class AppComponent {
     return column.defaultCalculateFilterExpression.apply(this, [value, _, target, ...args]);
   }
 
-  orderHeaderFilter = ({ dataSource }) => {
+  readonly orderHeaderFilter = ({ dataSource }: { dataSource?: DataSourceOptions | null }) => {
+    if (!dataSource) {
+      return;
+    }
+
     dataSource.postProcess = (results: unknown[]) => {
       results.push({
         text: 'Weekends',
@@ -100,12 +104,8 @@ export class AppComponent {
   };
 
   clearFilter() {
-    this.dataGrid.instance.clearFilter();
+    this.dataGrid().instance.clearFilter();
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

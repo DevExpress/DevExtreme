@@ -1,12 +1,7 @@
 /* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { each } from '@ts/core/utils/iterator';
@@ -72,7 +67,10 @@ interface LayoutCell {
 }
 
 function getCellIndex(options: LayoutOptions): number {
-  return verticalAlignmentMap[options.verticalAlignment] * 3 + horizontalAlignmentMap[options.horizontalAlignment];
+  return (
+    verticalAlignmentMap[options.verticalAlignment] * 3
+    + horizontalAlignmentMap[options.horizontalAlignment]
+  );
 }
 
 function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
@@ -106,7 +104,9 @@ function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
       cell.items = itemsList[i];
     } else {
       if (cell.center) {
-        cell.rect[0] = cell.rect[2] = (cell.rect[0] + cell.rect[2]) / 2;
+        const center = (cell.rect[0] + cell.rect[2]) / 2;
+        cell.rect[0] = center;
+        cell.rect[2] = center;
       } else {
         cell.rect[cell.horInversion ? 0 : 2] = cell.rect[cell.horInversion ? 2 : 0];
       }
@@ -189,7 +189,8 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
   const moves: (number[] | null)[] = [];
   let hasHiddenItems = false;
 
-  // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- the each() callback returns false to break the loop
+  // the each() callback returns false to break the loop
+  // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   _each(cell.items, (_, item): boolean | void => {
     if (item.width > cellWidth || item.height > cellHeight) {
       moves.push(null);
@@ -198,7 +199,8 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     }
     if (xOffset + item.width > cellWidth) {
       yOffset += currentHeight;
-      xOffset = currentHeight = 0;
+      xOffset = 0;
+      currentHeight = 0;
     }
     if (yOffset + item.height > cellHeight) {
       moves.push(null);
@@ -214,6 +216,7 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     totalR = _max(totalR, dx + item.width);
     totalB = _max(totalB, dy + item.height);
     moves.push([dx, dy]);
+    return undefined;
   });
 
   if (forceMode || !hasHiddenItems) {
@@ -257,6 +260,7 @@ export let LayoutControl = class LayoutControl {
   declare _canvas: LayoutCanvas;
 
   constructor(widget: LayoutWidget) {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._items = [];
     that._suspended = 0;
@@ -268,7 +272,9 @@ export let LayoutControl = class LayoutControl {
 
   dispose(): void {
     // @ts-expect-error dispose releases the items and the update callback
-    this._items = this._updateLayout = null;
+    this._items = null;
+    // @ts-expect-error dispose releases the items and the update callback
+    this._updateLayout = null;
   }
 
   setSize(canvas: LayoutCanvas): void {
@@ -277,11 +283,12 @@ export let LayoutControl = class LayoutControl {
   }
 
   suspend(): void {
-    ++this._suspended;
+    this._suspended += 1;
   }
 
   resume(): void {
-    if (--this._suspended === 0) {
+    this._suspended -= 1;
+    if (this._suspended === 0) {
       this._update();
     }
   }
@@ -306,10 +313,18 @@ export let LayoutControl = class LayoutControl {
         item.resize(canvas);
       });
 
-      this._widget.resolveItemsDeferred(this._items.filter((el) => el.getTemplatesGroups && el.getTemplatesDef));
-      applyLayout({
-        left: canvas.left, top: canvas.top, right: canvas.width + canvas.left, bottom: canvas.height + canvas.top,
-      }, this._items);
+      this._widget.resolveItemsDeferred(
+        this._items.filter((el) => el.getTemplatesGroups && el.getTemplatesDef),
+      );
+      applyLayout(
+        {
+          left: canvas.left,
+          top: canvas.top,
+          right: canvas.width + canvas.left,
+          bottom: canvas.height + canvas.top,
+        },
+        this._items,
+      );
     }
   }
 };

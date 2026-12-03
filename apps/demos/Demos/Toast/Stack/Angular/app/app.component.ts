@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, signal } from '@angular/core';
 import {
   DxButtonModule,
   DxRadioGroupModule,
@@ -8,13 +8,15 @@ import {
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import hideToasts from 'devextreme/ui/toast/hide_toasts';
+import type { DxRadioGroupTypes } from 'devextreme-angular/ui/radio-group';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
 
-type Position = Parameters<typeof notify>[1]['position'];
-type Direction = Parameters<typeof notify>[1]['direction'];
+type Stack = NonNullable<Parameters<typeof notify>[1]>;
+type Position = Stack['position'];
+type Direction = Stack['direction'];
 
 @Component({
   selector: 'demo-app',
@@ -28,37 +30,45 @@ type Direction = Parameters<typeof notify>[1]['direction'];
   ],
 })
 export class AppComponent {
-  types: string[] = ['error', 'info', 'success', 'warning'];
+  private readonly types: string[] = ['error', 'info', 'success', 'warning'];
 
-  positions: Position[] = [
+  readonly positions: Position[] = [
     'top left', 'top center', 'top right',
     'bottom left', 'bottom center', 'bottom right',
     'left center', 'center', 'right center',
   ];
 
-  directions: Direction[] = [
+  readonly directions: Direction[] = [
     'down-push', 'down-stack', 'up-push', 'up-stack',
     'left-push', 'left-stack', 'right-push', 'right-stack',
   ];
 
-  id = 1;
+  private id = 1;
 
-  isPredefined = true;
+  readonly isPredefined = signal(true);
 
-  predefinedPosition: Position = 'bottom center';
+  readonly predefinedPosition = signal<Position>('bottom center');
 
-  coordinatePosition = {
-    top: undefined,
-    bottom: undefined,
-    left: undefined,
-    right: undefined,
-  };
+  readonly top = signal<number | undefined>(undefined);
 
-  direction: Direction = 'up-push';
+  readonly bottom = signal<number | undefined>(undefined);
+
+  readonly left = signal<number | undefined>(undefined);
+
+  readonly right = signal<number | undefined>(undefined);
+
+  readonly direction = signal<Direction>('up-push');
 
   show() {
-    const position = this.isPredefined ? this.predefinedPosition : this.coordinatePosition;
-    const direction = this.direction;
+    const position = this.isPredefined()
+      ? this.predefinedPosition()
+      : {
+        top: this.top(),
+        bottom: this.bottom(),
+        left: this.left(),
+        right: this.right(),
+      };
+    const direction = this.direction();
 
     notify({
       message: `Toast ${this.id}`,
@@ -82,13 +92,9 @@ export class AppComponent {
     hideToasts();
   }
 
-  radioGroupValueChanged({ value }) {
-    this.isPredefined = value === 'predefined';
+  radioGroupValueChanged({ value }: DxRadioGroupTypes.ValueChangedEvent) {
+    this.isPredefined.set(value === 'predefined');
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

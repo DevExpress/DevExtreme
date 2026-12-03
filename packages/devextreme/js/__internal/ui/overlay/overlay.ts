@@ -3,7 +3,6 @@ import type { AnimationConfig, AnimationState, PositionConfig } from '@js/common
 import { fx } from '@js/common/core/animation';
 import { hideCallback as hideTopOverlayCallback } from '@js/common/core/environment/hide_callback';
 import type { NativeEventInfo } from '@js/common/core/events';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import {
   move as dragEventMove,
 } from '@js/common/core/events/drag';
@@ -37,8 +36,10 @@ import type {
   DxEvent,
   PointerInteractionEvent,
 } from '@js/events';
-import type { dxOverlayAnimation, Properties } from '@js/ui/overlay';
+import type dxOverlay from '@js/ui/overlay';
+import type { dxOverlayAnimation, dxOverlayOptions, Properties } from '@js/ui/overlay';
 import uiErrors from '@js/ui/widget/ui.errors';
+import type { TemplateBase } from '@ts/core/templates/template_base';
 import documentSizeCallbacks from '@ts/core/utils/document_size_callbacks';
 import domUtils from '@ts/core/utils/dom';
 import selectors from '@ts/core/utils/selectors';
@@ -46,7 +47,7 @@ import windowUtils from '@ts/core/utils/window';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys } from '@ts/core/widget/widget';
 import Widget from '@ts/core/widget/widget';
-import { themeModeChangedCallback } from '@ts/ui/m_themes_callback';
+import eventsEngine from '@ts/events/core/events_engine';
 import type {
   BaseControllerProperties,
   ControllerOverlayElements,
@@ -58,6 +59,7 @@ import {
   OverlayPositionController,
 } from '@ts/ui/overlay/overlay_position_controller';
 import * as zIndexPool from '@ts/ui/overlay/z_index';
+import { themeModeChangedCallback } from '@ts/ui/themes_callback';
 
 const ready = readyCallbacks.add;
 const window = windowUtils.getWindow();
@@ -83,7 +85,7 @@ type AnimationDirection = 'to' | 'from';
 
 type EventHandler = (e: DxEvent<PointerInteractionEvent>) => boolean | undefined;
 
-type TabTerminatorHandler = (e: KeyboardEvent) => void;
+type TabTerminatorHandler = (e: DxEvent<KeyboardEvent>) => void;
 
 type DragLikeEvent = DxEvent & {
   originalEvent: DxEvent & { originalEvent?: Event };
@@ -116,9 +118,10 @@ export type InternalAnimationConfig = Omit<AnimationConfig, 'from' | 'to'> & {
 export type InternalPositionAlignment = NonNullable<PositionConfig['my']>
   | `${VerticalAlignment} ${HorizontalAlignment}`;
 
-export type InternalPositionConfig = Omit<PositionConfig, 'of' | 'offset' | 'my' | 'at'> & {
+export type InternalPositionConfig = Omit<PositionConfig, 'of' | 'offset' | 'boundaryOffset' | 'my' | 'at'> & {
   of?: PositionConfig['of'] | dxElementWrapper;
   offset?: PositionConfig['offset'] | { h?: number; v?: number };
+  boundaryOffset?: PositionConfig['boundaryOffset'] | { h?: number; v?: number };
   my?: InternalPositionAlignment;
   at?: InternalPositionAlignment;
 };
@@ -161,7 +164,9 @@ export interface OverlayInternalProperties {
   hideTopOverlayHandler?: (() => void) | null;
 }
 
-export interface OverlayProperties extends Omit<Properties, 'animation' | 'width' | 'height'>,
+export interface OverlayProperties<
+  TComponent = dxOverlay<Properties>,
+> extends Omit<dxOverlayOptions<TComponent>, 'animation' | 'width' | 'height'>,
   OverlayInternalProperties {
   width?: Properties['width'] | (() => number | string);
 
@@ -213,7 +218,6 @@ ready(() => {
     }
   };
 
-  // @ts-expect-error subscribeGlobal should be described in .d.ts
   eventsEngine.subscribeGlobal(
     domAdapter.getDocument(),
     pointerEvents.down,
@@ -222,7 +226,8 @@ ready(() => {
 });
 
 class Overlay<
-  TProperties extends OverlayProperties = OverlayProperties,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  TProperties extends OverlayProperties<any> = OverlayProperties,
 > extends Widget<TProperties> {
   _$wrapper?: dxElementWrapper | null;
 
@@ -250,7 +255,7 @@ class Overlay<
 
   _parentsScrollSubscriptionInfo?: ParentsScrollSubscriptionInfo;
 
-  _proxiedTabTerminatorHandler?: TabTerminatorHandler;
+  _proxiedTabTerminatorHandler!: TabTerminatorHandler;
 
   _zIndex!: number;
 
@@ -655,7 +660,7 @@ class Overlay<
     }
 
     const { $container } = this._positionController;
-    const wrapper = this._$wrapper?.get(0) as HTMLElement | undefined;
+    const wrapper = this._$wrapper?.get<HTMLElement>(0);
 
     if (!$container || $container.get(0) === wrapper?.parentElement) {
       return;
@@ -720,7 +725,6 @@ class Overlay<
       const { focusStateEnabled } = this.option();
 
       if (focusStateEnabled) {
-        // @ts-expect-error trigger should be typed on type 'EventsEngineType'
         eventsEngine.trigger(this._focusTarget(), 'focus');
       }
 
@@ -1058,7 +1062,6 @@ class Overlay<
 
   _toggleTabTerminator(enabled: boolean): void {
     const { tabFocusLoopEnabled } = this.option();
-    // @ts-expect-error NAME has string | undefined type
     const eventName = addNamespace('keydown', this.NAME);
 
     if (tabFocusLoopEnabled || enabled) {
@@ -1069,7 +1072,6 @@ class Overlay<
   }
 
   _destroyTabTerminator(): void {
-    // @ts-expect-error NAME has string | undefined type
     const eventName = addNamespace('keydown', this.NAME);
     eventsEngine.off(domAdapter.getDocument(), eventName, this._proxiedTabTerminatorHandler);
   }
@@ -1134,9 +1136,7 @@ class Overlay<
 
       const $focusElement = e.shiftKey ? $lastTabbable : $firstTabbable;
 
-      // @ts-expect-error trigger should be typed on type 'EventsEngineType'
       eventsEngine.trigger($focusElement, 'focusin');
-      // @ts-expect-error trigger should be typed on type 'EventsEngineType'
       eventsEngine.trigger($focusElement, 'focus');
     }
   }
@@ -1174,13 +1174,12 @@ class Overlay<
   }
 
   _toggleHideOnParentsScrollSubscription(needSubscribe?: boolean): void {
-    // @ts-expect-error NAME has string | undefined type
     const scrollEvent = addNamespace('scroll', this.NAME);
     const info = this._parentsScrollSubscriptionInfo ?? {};
 
     const { prevTargets, handler } = info;
 
-    eventsEngine.off(prevTargets, scrollEvent, handler);
+    eventsEngine.off<DxEvent>(prevTargets, scrollEvent, handler);
 
     const { hideOnParentScroll } = this.option();
 
@@ -1191,7 +1190,9 @@ class Overlay<
         $parents = $parents?.add(window);
       }
 
-      eventsEngine.on($parents, scrollEvent, handler);
+      if (handler) {
+        eventsEngine.on<DxEvent>($parents, scrollEvent, handler);
+      }
 
       this._parentsScrollSubscriptionInfo = {
         ...info,
@@ -1302,7 +1303,7 @@ class Overlay<
     const { contentTemplate: contentTemplateOption } = this.option();
 
     const whenContentRendered = Deferred();
-    const contentTemplate = this._getTemplate(contentTemplateOption);
+    const contentTemplate = this._getTemplate(contentTemplateOption) as unknown as TemplateBase;
     const transclude = this._templateManager.anonymousTemplateName === contentTemplateOption;
 
     contentTemplate?.render({
@@ -1383,7 +1384,6 @@ class Overlay<
   }
 
   _toggleWrapperScrollEventsSubscription(enabled?: boolean): void {
-    // @ts-expect-error NAME has string | undefined type
     const eventName = addNamespace(dragEventMove, this.NAME);
 
     eventsEngine.off(this._$wrapper, eventName);

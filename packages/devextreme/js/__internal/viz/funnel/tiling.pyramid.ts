@@ -1,16 +1,11 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable no-else-return */
+import type { FunnelDataItem } from './funnel';
 
 const CENTER = 0.5;
 const LEFTCORNER = 0;
 const RIGHTCORNER = 1;
 
 export default {
-  getFigures(data, neckWidth, neckHeight) {
+  getFigures(data: number[], neckWidth: number, neckHeight: number): number[][] {
     let height = 0;
     let y = 0;
     let x = 0;
@@ -24,7 +19,7 @@ export default {
       x = offsetX;
       y = height;
       height += value;
-      offsetX = offsetFromCorner * height / funnelHeight;
+      offsetX = (offsetFromCorner * height) / funnelHeight;
       if (y <= funnelHeight && height <= funnelHeight) {
         return [
           x, y,
@@ -32,7 +27,8 @@ export default {
           RIGHTCORNER - offsetX, height,
           LEFTCORNER + offsetX, height,
         ];
-      } else if (y <= funnelHeight && height > funnelHeight) {
+      }
+      if (y <= funnelHeight && height > funnelHeight) {
         return [
           x, y,
           RIGHTCORNER - x, y,
@@ -41,19 +37,18 @@ export default {
           neckLeftCorner, height,
           neckLeftCorner, funnelHeight,
         ];
-      } else {
-        return [
-          neckLeftCorner, y,
-          neckRightCorner, y,
-          neckRightCorner, height,
-          neckLeftCorner, height,
-        ];
       }
+      return [
+        neckLeftCorner, y,
+        neckRightCorner, y,
+        neckRightCorner, height,
+        neckLeftCorner, height,
+      ];
     });
   },
 
-  normalizeValues(items) {
-    const sum = items.reduce((sum, item) => sum + item.value, 0);
+  normalizeValues(items: FunnelDataItem[]): number[] {
+    const sum = items.reduce((partialSum, item) => partialSum + item.value, 0);
 
     return items.map((item) => item.value / sum);
   },

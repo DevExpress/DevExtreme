@@ -1,5 +1,4 @@
 import type { SingleMultipleAllOrNone, SingleMultipleOrNone } from '@js/common';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import { DataSource } from '@js/common/data/data_source/data_source';
 import { normalizeLoadResult } from '@js/common/data/data_source/utils';
 import type { dxElementWrapper } from '@js/core/renderer';
@@ -20,6 +19,7 @@ import type { ItemLike, SelectionChangeInfo } from '@js/ui/collection/ui.collect
 import errors from '@js/ui/widget/ui.errors';
 import type { ActionConfig } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
+import eventsEngine from '@ts/events/core/events_engine';
 import type {
   CollectionItemInfo,
   CollectionItemKey,
@@ -28,7 +28,6 @@ import type {
 } from '@ts/ui/collection/collection_widget.base';
 import BaseCollectionWidget from '@ts/ui/collection/collection_widget.base';
 import PlainEditStrategy from '@ts/ui/collection/collection_widget.edit.strategy.plain';
-import type DataController from '@ts/ui/collection/m_data_controller';
 import Selection from '@ts/ui/selection/selection';
 
 import type { CollectionItemIndex } from './collection_widget.edit.strategy';
@@ -89,13 +88,10 @@ class CollectionWidget<
 
   _rendering?: boolean;
 
-  _dataController!: DataController;
-
   _keyGetter!: (item: TItem) => TKey;
 
   constructor(element: Element, options?: Record<string, unknown>) {
     CollectionWidget._initUserOptions = options ?? {};
-    // @ts-expect-error
     super(element, options);
   }
 
@@ -639,7 +635,6 @@ class CollectionWidget<
 
     if (indexExists(normalizedIndex)) {
       this._processSelectableItem($itemElement, false);
-      // @ts-expect-error arguments
       eventsEngine.triggerHandler($itemElement, 'stateChanged', false);
     }
   }
@@ -649,7 +644,6 @@ class CollectionWidget<
 
     if (indexExists(normalizedIndex)) {
       this._processSelectableItem($itemElement, true);
-      // @ts-expect-error arguments
       eventsEngine.triggerHandler($itemElement, 'stateChanged', true);
     }
   }
@@ -799,7 +793,6 @@ class CollectionWidget<
     const deferred = Deferred();
 
     const { grouped } = this.option();
-    // @ts-expect-error mixin method
     if (this._isLastPage() || grouped) {
       deferred.resolve();
     } else {

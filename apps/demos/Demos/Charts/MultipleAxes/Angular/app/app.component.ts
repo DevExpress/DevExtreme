@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
-import { Service, Population } from './app.service';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,18 +18,14 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  populationData: Population[];
+  readonly populationData = inject(Service).getPopulationData();
 
-  constructor(service: Service) {
-    this.populationData = service.getPopulationData();
-  }
-
-  customizeTooltip({ valueText, point, seriesName }) {
+  customizeTooltip({ valueText = '', point, seriesName }: DxChartTypes.CommonPointInfo) {
     const items = valueText.split('\n');
-    const color = point.getColor();
+    const color = point?.getColor() ?? '';
 
     items.forEach((item, index) => {
-      if (item.indexOf(seriesName) === 0) {
+      if (item.startsWith(seriesName)) {
         const element = document.createElement('span');
 
         element.textContent = item;
@@ -43,8 +40,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

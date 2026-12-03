@@ -1,10 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal,
+} from '@angular/core';
 import { DxScrollViewModule, DxNumberBoxModule } from 'devextreme-angular';
-import { DxSortableModule, DxSortableTypes } from 'devextreme-angular/ui/sortable';
-import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { DxCheckBoxModule, DxCheckBoxTypes } from 'devextreme-angular/ui/check-box';
-import { DragDirection } from 'devextreme-angular/common';
+import { DxSortableModule, type DxSortableTypes } from 'devextreme-angular/ui/sortable';
+import { DxSelectBoxModule, type DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { DxCheckBoxModule, type DxCheckBoxTypes } from 'devextreme-angular/ui/check-box';
+import type { DragDirection } from 'devextreme-angular/common';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,56 +27,52 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  items: string[];
+  readonly items = signal(inject(Service).getTasks().map((task) => task.Task_Subject));
 
-  dropFeedbackMode: DxSortableTypes.DragHighlight = 'push';
+  readonly dropFeedbackMode = signal<DxSortableTypes.DragHighlight>('push');
 
-  itemOrientation: DxSortableTypes.Orientation = 'vertical';
+  readonly itemOrientation = signal<DxSortableTypes.Orientation>('vertical');
 
-  dragDirection: DragDirection = 'both';
+  readonly dragDirection = signal<DragDirection>('both');
 
-  dragDirections: DragDirection[] = ['both', 'vertical'];
+  readonly dragDirections = signal<DragDirection[]>(['both', 'vertical']);
 
-  scrollSpeed = 30;
+  readonly scrollSpeed = signal(30);
 
-  scrollSensitivity = 60;
+  readonly scrollSensitivity = signal(60);
 
-  handle = '';
+  readonly handle = signal('');
 
-  dragTemplate = '';
+  readonly dragTemplate = signal('');
 
-  cursorOffset: { x: number, y: number } = null;
+  readonly cursorOffset = signal<NonNullable<DxSortableTypes.Properties['cursorOffset']>>('');
 
-  constructor(service: Service) {
-    this.items = service.getTasks().map((task) => task.Task_Subject);
+  onDragStart(e: DxSortableTypes.DragStartEvent): void {
+    e.itemData = this.items()[e.fromIndex];
   }
 
-  onDragStart(e: DxSortableTypes.DragStartEvent) {
-    e.itemData = this.items[e.fromIndex];
+  onReorder(e: DxSortableTypes.ReorderEvent): void {
+    this.items.update((items) => {
+      const result = [...items];
+      result.splice(e.fromIndex, 1);
+      result.splice(e.toIndex, 0, e.itemData);
+      return result;
+    });
   }
 
-  onReorder(e: DxSortableTypes.ReorderEvent) {
-    this.items.splice(e.fromIndex, 1);
-    this.items.splice(e.toIndex, 0, e.itemData);
+  onItemOrientationChanged(e: DxSelectBoxTypes.ValueChangedEvent): void {
+    this.dragDirections.set(['both', e.value]);
+    this.dragDirection.set('both');
   }
 
-  onItemOrientationChanged(e: DxSelectBoxTypes.ValueChangedEvent) {
-    this.dragDirections = ['both', e.value];
-    this.dragDirection = 'both';
+  onHandleChanged(e: DxCheckBoxTypes.ValueChangedEvent): void {
+    this.handle.set(e.value ? '.handle' : '');
   }
 
-  onHandleChanged(e: DxCheckBoxTypes.ValueChangedEvent) {
-    this.handle = e.value ? '.handle' : '';
-  }
-
-  onDragTemplateChanged(e: DxCheckBoxTypes.ValueChangedEvent) {
-    this.dragTemplate = e.value ? 'drag' : '';
-    this.cursorOffset = e.value ? { x: 10, y: 20 } : null;
+  onDragTemplateChanged(e: DxCheckBoxTypes.ValueChangedEvent): void {
+    this.dragTemplate.set(e.value ? 'drag' : '');
+    this.cursorOffset.set(e.value ? { x: 10, y: 20 } : '');
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

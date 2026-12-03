@@ -1501,7 +1501,7 @@ QUnit.module('AIDialog', () => {
         beforeEach() {
             this.$style = $('<style nonce="qunit-test">')
                 .text('#htmlEditor { --dx-html-editor-ai-dialog-button-width: 123px; }')
-                .appendTo('head');
+                .appendTo('#qunit-fixture');
 
             integrationModuleConfig.beforeEach.apply(this);
         },

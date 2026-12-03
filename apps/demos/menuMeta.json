@@ -4,6 +4,7 @@
     "Groups": [
       {
         "Name": "Data Grid",
+        "Badge": "Updated",
         "Equivalents": "dxDataGrid, dx-data-grid",
         "Groups": [
           {
@@ -110,6 +111,7 @@
       {
         "Name": "Chat",
         "Equivalents": "dxChat, dx-chat, chat",
+        "Badge": "Updated",
         "Groups": [
           {
             "Name": "AI and Chatbot Integration",
@@ -175,6 +177,21 @@
                 ]
               }
             ]
+          },
+          {
+            "Name": "Tool Call Visualization",
+            "Equivalents": "Tool Calls, Function Calling, Tool Call Visualization, AI Tools, MCP Tools, Function Call Display, Agent Actions",
+            "Demos": [
+              {
+                "Title": "Tool Call Visualization",
+                "Name": "ToolCallVisualization",
+                "Widget": "Chat",
+                "Badge": "AI",
+                "TopLevel": true,
+                "Modules": "openai",
+                "DemoType": "Web"
+              }
+            ]
           }
         ]
       },
@@ -234,6 +251,7 @@
     "Groups": [
       {
         "Name": "Data Grid",
+        "Badge": "Updated",
         "Equivalents": "dxDataGrid, dx-data-grid",
         "Groups": [
           {
@@ -871,7 +889,6 @@
           {
             "Name": "Master-Detail",
             "Equivalents": "preview row",
-            "Badge": "Updated",
             "Demos": [
               {
                 "Title": "Master-Detail View",
@@ -2776,10 +2793,10 @@
                 "Name": "Stock",
                 "Widget": "Charts",
                 "MvcAdditionalFiles": [
-                  "/Models/SampleData/FinancialData.cs"
+                  "/Models/SampleData/StockChartData.cs"
                 ],
                 "DemoType": "Viz",
-                "Equivalents": "workdaysOnly, tickInterval, stock price, reduction"
+                "Equivalents": "zoomAndPan, scrollBar, visualRange, tickInterval, stock price, reduction"
               },
               {
                 "Title": "Candlestick",
@@ -3754,6 +3771,7 @@
       {
         "Name": "Scheduler",
         "Equivalents": "dxScheduler, dx-scheduler",
+        "Badge": "Updated",
         "Groups": [
           {
             "Name": "Overview",
@@ -4004,6 +4022,7 @@
           {
             "Name": "Grouping",
             "Equivalents": "",
+            "Badge": "Updated",
             "Demos": [
               {
                 "Title": "Grouping by Resources",
@@ -4029,7 +4048,8 @@
                 "Title": "Multilevel Grouping",
                 "Name": "MultilevelGrouping",
                 "Widget": "Scheduler",
-                "DemoType": "Web"
+                "DemoType": "Web",
+                "Badge": "New"
               }
             ]
           },
@@ -4399,6 +4419,7 @@
         "Name": "Chat",
         "Breadcrumb": true,
         "Equivalents": "dxChat, dx-chat, chat",
+        "Badge": "Updated",
         "Groups": [
           {
             "Name": "Overview",
@@ -4544,15 +4565,15 @@
           },
           {
             "Name": "Tool Call Visualization",
-            "Equivalents": "",
+            "Equivalents": "Tool Calls, Function Calling, Tool Call Visualization, AI Tools, MCP Tools, Function Call Display, Agent Actions",
             "Demos": [
               {
                 "Title": "Tool Call Visualization",
                 "Name": "ToolCallVisualization",
                 "Widget": "Chat",
-                "Badge": "Roadmap",
-                "DemoType": "Web",
-                "RoadmapSurveyUrl": "https://www.devexpress.com/support/surveys/devextreme-wg-roadmap-tool-call-visualization.xml"
+                "Badge": "AI",
+                "Modules": "openai",
+                "DemoType": "Web"
               }
             ]
           }
@@ -6551,7 +6572,6 @@
         "Name": "Map",
         "Breadcrumb": true,
         "Equivalents": "dxMap, dx-map",
-        "Badge": "Updated",
         "Demos": [
           {
             "Title": "Providers and Types",
@@ -6564,8 +6584,7 @@
             "Title": "OpenStreetMap Provider",
             "Name": "OpenStreetMapProvider",
             "Widget": "Map",
-            "DemoType": "Web",
-            "Badge": "New"
+            "DemoType": "Web"
           },
           {
             "Title": "Markers",

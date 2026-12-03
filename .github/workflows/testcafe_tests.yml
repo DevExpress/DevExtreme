@@ -14,6 +14,7 @@ on:
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
   RUN_TESTS: true
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   check-should-run:
@@ -22,24 +23,28 @@ jobs:
     timeout-minutes: 6
     outputs:
       should-run: ${{ steps.check.outputs.should-run }}
-      styles-changed: ${{ steps.changes.outputs.styles }}
+      has-quarantined-tests: ${{ steps.quarantined-tests.outputs.has-tests }}
     steps:
       - uses: actions/checkout@v6
       - name: Check RUN_TESTS flag
         id: check
         run: echo "should-run=${{ env.RUN_TESTS }}" >> $GITHUB_OUTPUT
 
-      - uses: dorny/paths-filter@v4
-        id: changes
-        with:
-          filters: |
-            styles:
-              - 'packages/devextreme-scss/scss/**'
-              - 'packages/devextreme-scss/icons/**'
-              - 'packages/devextreme-scss/images/**'
-              - 'packages/devextreme-scss/fonts/**'
-              - 'packages/devextreme/js/**/themes/**'
-              - 'e2e/testcafe-devextreme/helpers/accessibility/**'
+      - name: Check quarantined tests
+        id: quarantined-tests
+        working-directory: ./e2e/testcafe-devextreme
+        run: |
+          listed=0
+          [ -f quarantine.json ] && listed=$(jq '.tests | length' quarantine.json)
+          # Matches the meta key: test.meta({ unstable: true }) or test.meta('unstable', true).
+          marked=$(grep -rlE --include='*.ts' --include='*.js' "unstable['\"]?[[:space:]]*[:,]" tests helpers || true)
+          echo "Tests in quarantine.json: $listed"
+          echo "Files with unstable tests: ${marked:-(none)}"
+          if [ "$listed" -gt 0 ] || [ -n "$marked" ]; then
+            echo "has-tests=true" >> $GITHUB_OUTPUT
+          else
+            echo "has-tests=false" >> $GITHUB_OUTPUT
+          fi
 
   build:
     name: Build DevExtreme
@@ -223,61 +228,22 @@ jobs:
       - name: Build matrix
         id: matrix
         run: |
-          base_matrix_start=$(cat <<'JSON'
-          [
-            { "componentFolder": "accessibility", "name": "accessibility", "concurrency": 6 }
-          ]
-          JSON
-          )
-
-          base_matrix_end=$(cat <<'JSON'
+          base_matrix=$(cat <<'JSON'
           [
             { "componentFolder": "common", "name": "common", "concurrency": 3 },
 
             { "name": "generic", "theme": "generic.light", "concurrency": 2 },
             { "name": "material", "theme": "material.blue.light", "concurrency": 2 },
-            { "name": "material - compact", "theme": "material.blue.light.compact", "concurrency": 2 },
-
-            { "componentFolder": "cardView", "name": "cardView" },
-            { "componentFolder": "dataGrid", "name": "dataGrid (1/4)", "indices": "1/4", "cache": true, "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (2/4)", "indices": "2/4", "cache": true, "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (3/4)", "indices": "3/4", "cache": true, "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (4/4)", "indices": "4/4", "cache": true, "concurrency": 5 },
-
-            { "componentFolder": "editors", "name": "editors" },
-            { "componentFolder": "navigation", "name": "navigation", "concurrency": 6 },
-
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (1/3)", "indices": "1/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (2/3)", "indices": "2/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (3/3)", "indices": "3/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/viewOffset", "name": "scheduler / viewOffset (1/2)", "indices": "1/2", "concurrency": 4 },
-            { "componentFolder": "scheduler/viewOffset", "name": "scheduler / viewOffset (2/2)", "indices": "2/2", "concurrency": 4 },
-            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones (Europe/Berlin)", "timezone": "Europe/Berlin" },
-            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones (America/Los_Angeles)", "timezone": "America/Los_Angeles" }
+            { "name": "material - compact", "theme": "material.blue.light.compact", "concurrency": 2 }
           ]
           JSON
           )
 
-          style_dependent_matrix=$(cat <<'JSON'
-          [
-            { "componentFolder": "accessibility", "name": "accessibility - fluent.dark", "theme": "fluent.blue.dark", "concurrency": 6 },
-            { "componentFolder": "accessibility", "name": "accessibility - fluent-next.dark", "theme": "fluent-next.blue.dark", "concurrency": 6 },
-              { "componentFolder": "accessibility", "name": "accessibility - material.light", "theme": "material.blue.light", "concurrency": 6 },
-              { "componentFolder": "accessibility", "name": "accessibility - material.dark", "theme": "material.blue.dark", "concurrency": 6 }
-            ]
-          JSON
-          )
-
           matrix=$(jq -c -n \
-            --argjson baseStart "$base_matrix_start" \
-            --argjson baseEnd "$base_matrix_end" \
-            --argjson styleDependent "$style_dependent_matrix" \
-            --arg stylesChanged "${{ needs.check-should-run.outputs.styles-changed }}" \
+            --argjson base "$base_matrix" \
             '{ include: (
-              $baseStart
-              + (if $stylesChanged == "true" then $styleDependent else [] end)
-              + $baseEnd
-              + (($baseStart + $baseEnd) | map(
+              $base
+              + ($base | map(
                 select(.theme == null)
                 | . + { name: (.name + " - fluent-next"), theme: "fluent-next.blue.light" }
               ))
@@ -320,7 +286,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -418,13 +384,51 @@ jobs:
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/failedtests/**/*
         if-no-files-found: ignore
 
-  testcafe-quarantine:
-    name: quarantine
+  check-quarantine:
+    name: Check if quarantine should run
     needs: [check-should-run, build, testcafe]
     if: |
       !cancelled() &&
       needs.check-should-run.outputs.should-run == 'true' &&
       needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      should-run: ${{ steps.check.outputs.should-run }}
+
+    steps:
+    - name: Check flaky test reports and quarantined tests
+      id: check
+      uses: actions/github-script@v9
+      env:
+        HAS_QUARANTINED_TESTS: ${{ needs.check-should-run.outputs.has-quarantined-tests }}
+      with:
+        script: |
+          const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            run_id: context.runId,
+            per_page: 100,
+          });
+
+          // Same pattern as the "Download flaky test reports" step of the quarantine job.
+          const flakyReports = artifacts
+            .map((artifact) => artifact.name)
+            .filter((name) => name.startsWith('flaky-report'));
+          const hasQuarantinedTests = process.env.HAS_QUARANTINED_TESTS !== 'false';
+
+          core.info(`Flaky test reports: ${flakyReports.length ? flakyReports.join(', ') : '(none)'}`);
+          core.info(`Quarantined tests: ${hasQuarantinedTests ? 'yes' : 'none'}`);
+          core.setOutput('should-run', flakyReports.length > 0 || hasQuarantinedTests ? 'true' : 'false');
+
+  testcafe-quarantine:
+    name: quarantine
+    needs: [check-should-run, build, testcafe, check-quarantine]
+    if: |
+      !cancelled() &&
+      needs.check-should-run.outputs.should-run == 'true' &&
+      needs.build.result == 'success' &&
+      needs.check-quarantine.outputs.should-run != 'false'
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 8
 
@@ -450,7 +454,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -602,9 +606,23 @@ jobs:
         echo "============================================================"
         echo " [QUARANTINED] Run of all quarantined tests (quarantine.json)"
         echo "============================================================"
-        run_tests --onlyQuarantined true
-        quarantined_failed=$last_failed
-        meta_failed_names=$(jq -r '.tests[]' "$result")
+        quarantined_failed=0
+        meta_failed_names=""
+        if [ "${{ needs.check-should-run.outputs.has-quarantined-tests }}" = "false" ]; then
+          echo "No quarantined tests."
+        else
+          # Entries without "themes" rerun in DEFAULT_QUARANTINE_THEMES of runner.ts.
+          quarantine_themes=$( { [ -f quarantine.json ] && jq -r '.tests[].themes // empty | .[]' quarantine.json; printf '%s\n' fluent.blue.light fluent-next.blue.light; } | sort -u )
+          for theme in $quarantine_themes; do
+            echo " > theme: $theme"
+            run_tests --onlyQuarantined true --theme "$theme"
+            quarantined_failed=$((quarantined_failed + last_failed))
+            failed_names=$(jq -r --arg theme "$theme" '.tests[] | "\(.) (\($theme))"' "$result")
+            if [ -n "$failed_names" ]; then
+              meta_failed_names+="${meta_failed_names:+$'\n'}$failed_names"
+            fi
+          done
+        fi
 
         echo ""
         echo "============================================================"

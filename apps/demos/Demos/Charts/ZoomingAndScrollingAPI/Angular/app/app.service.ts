@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ZoomingData {
+export interface ZoomingData {
   arg: number;
 
   y1: number;

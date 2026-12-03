@@ -1,8 +1,15 @@
 import type { Page } from '@playwright/test';
 import { DEFAULT_THEME, TEST_PAGE_URL } from './const';
 
-export async function openTestPage(page: Page): Promise<void> {
-  await page.goto(TEST_PAGE_URL);
+// The optional libraries of the test page: tests/container.html adds the ones the URL lists.
+export type Library = 'quill' | 'gantt' | 'aiIntegration';
+
+export const getTestPageUrl = (libraries: Library[]): string => (
+  libraries.length === 0 ? TEST_PAGE_URL : `${TEST_PAGE_URL}?libraries=${libraries.join(',')}`
+);
+
+export async function openTestPage(page: Page, url: string): Promise<void> {
+  await page.goto(url);
   await page.waitForFunction(() => !!(window as any).DevExpress);
 }
 

@@ -4,7 +4,6 @@ import type { AnimationConfig } from '@js/common/core/animation';
 import { fx } from '@js/common/core/animation';
 import { move } from '@js/common/core/animation/translator';
 import { name as clickEventName } from '@js/common/core/events/click';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import Swipeable from '@js/common/core/events/gesture/swipeable';
 import { addNamespace } from '@js/common/core/events/utils';
 import { triggerResizeEvent } from '@js/common/core/events/visibility_change';
@@ -31,6 +30,7 @@ import type { Item, Properties } from '@js/ui/gallery';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys, WidgetProperties } from '@ts/core/widget/widget';
 import Widget from '@ts/core/widget/widget';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { SwipeEndEvent, SwipeStartEvent, SwipeUpdateEvent } from '@ts/events/swipe';
 import type { CollectionWidgetEditProperties } from '@ts/ui/collection/collection_widget.edit';
 import CollectionWidget from '@ts/ui/collection/collection_widget.edit';
@@ -90,7 +90,6 @@ class GalleryNavButton extends Widget<GalleryNavButtonProperties> {
     super._render();
 
     const $element = this.$element();
-    // @ts-expect-error ts-error
     const eventName = addNamespace(clickEventName, this.NAME);
 
     const { direction } = this.option();
@@ -347,7 +346,6 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
   }
 
   _renderDragHandler(): void {
-    // @ts-expect-error ts-error
     const eventName = addNamespace('dragstart', this.NAME);
 
     eventsEngine.off(this.$element(), eventName);
@@ -659,14 +657,12 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
   }
 
   _attachIndicatorClickHandler($element: dxElementWrapper, index: number): void {
-    // @ts-expect-error ts-error
     eventsEngine.on($element, addNamespace(clickEventName, this.NAME), (event: DxEvent) => {
       this._indicatorSelectHandler(event, index);
     });
   }
 
   _detachIndicatorClickHandler($element: dxElementWrapper): void {
-    // @ts-expect-error ts-error
     eventsEngine.off($element, addNamespace(clickEventName, this.NAME));
   }
 
@@ -844,12 +840,9 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
     const selectedIndex = index ?? selectedIndexOption;
 
     if (
-    // @ts-expect-error ts-error
       this._dataSource?.paginate()
         && this._shouldLoadNextPage(selectedIndex)
-        // @ts-expect-error ts-error
         && !this._isDataSourceLoading()
-        // @ts-expect-error ts-error
         && !this._isLastPage()
     ) {
       this._loadNextPage().done(() => {
@@ -931,9 +924,7 @@ class Gallery extends CollectionWidget<GalleryProperties, Item, CollectionItemKe
     let nextHidden = selectedIndex === itemsCount - this._itemsPerPage();
     const prevHidden = itemsCount < 2 || selectedIndex === 0;
 
-    // @ts-expect-error ts-error
     if (this._dataSource?.paginate()) {
-      // @ts-expect-error ts-error
       nextHidden = nextHidden && this._isLastPage();
     } else {
       nextHidden = nextHidden || itemsCount < 2;

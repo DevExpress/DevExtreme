@@ -22,7 +22,7 @@
             selectionMode="single"
             displayExpr="name"
             [selectByClick]="true"
-            (onContentReady)="$event.component.selectItem(treeBoxValue)"
+            (onContentReady)="$event.component.selectItem(treeBoxValue())"
             (onItemSelectionChanged)="treeView_itemSelectionChanged($event)"
           >
           </dx-tree-view>
@@ -49,8 +49,8 @@
             [dataSource]="gridDataSource"
             [columns]="gridColumns"
             [hoverStateEnabled]="true"
-            showBorders="true"
-            [selectedRowKeys]="gridBoxValue"
+            [showBorders]="true"
+            [selectedRowKeys]="gridBoxValue()"
             (onSelectionChanged)="dataGrid_selectionChanged($event)"
             height="100%"
           >

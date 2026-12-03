@@ -3,7 +3,7 @@
     placeholder="Select employee"
     [items]="employees"
     [displayExpr]="getDisplayExpr"
-    [applyValueMode]="applyValueMode"
+    [applyValueMode]="applyValueMode()"
     [inputAttr]="{ 'aria-label': 'Lookup' }"
     (onValueChanged)="valueChanged($event)"
   >
@@ -12,13 +12,13 @@
     ></dxo-lookup-drop-down-options>
   </dx-lookup>
 </div>
-@if (selectedEmployee) {
-<div class="selected">
-  <div class="frame">
-    <img src="{{ selectedEmployee.Picture }}" alt="" />
+@if (selectedEmployee(); as selectedEmployee) {
+  <div class="selected">
+    <div class="frame">
+      <img src="{{ selectedEmployee.Picture }}" alt="" />
+    </div>
+    <div id="selected-employee-notes">{{ selectedEmployee.Notes }}</div>
   </div>
-  <div id="selected-employee-notes">{{ selectedEmployee.Notes }}</div>
-</div>
 }
 <div class="options">
   <div class="caption">Options</div>

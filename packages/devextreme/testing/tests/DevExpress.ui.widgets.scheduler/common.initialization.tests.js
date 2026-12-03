@@ -168,7 +168,7 @@ QUnit.module('Initialization', {
     QUnit.test('Minimum appointment height comes from the theme', async function(assert) {
         const $style = $('<style nonce="qunit-test">')
             .text('.dx-scheduler { --dx-scheduler-appointment-min-height: 44px; }')
-            .appendTo('head');
+            .appendTo('#qunit-fixture');
 
         try {
             const { instance } = await createWrapper({ dataSource: [], currentView: 'month' });

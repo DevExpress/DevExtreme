@@ -1,3 +1,5 @@
+import type { DeferredObj } from './deferred';
+
 export declare function isBoolean(object: any): object is boolean;
 
 export declare function isDate(object: any): object is Date;
@@ -24,7 +26,7 @@ export declare function isPlainObject(object: any): object is { [key: string]: a
 
 export declare function isPrimitive(value: any): value is string | number | boolean | symbol | null | undefined;
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment, @typescript-eslint/prefer-ts-expect-error
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: globalThis was introduced in TypeScript 3.4
 export declare function isWindow(object: any): object is (Window & typeof globalThis);
 
@@ -32,4 +34,4 @@ export declare function isRenderer(object: any): boolean;
 
 export declare function isPromise(object: any): object is Promise<any>;
 
-export declare function isDeferred(object: any): boolean;
+export declare function isDeferred(object: any): object is Pick<DeferredObj<any>, 'done' | 'fail'>;

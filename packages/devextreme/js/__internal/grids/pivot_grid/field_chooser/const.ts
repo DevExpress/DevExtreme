@@ -1,3 +1,9 @@
+import type { DataKey } from '@ts/core/element_data';
+
+import type { PivotGridPreparedField } from '../types';
+
+export const FIELD_DATA_KEY: DataKey<PivotGridPreparedField> = 'field';
+
 export const ATTRIBUTES = {
   treeViewItem: 'tree-view-item',
   allowScrolling: 'allow-scrolling',
@@ -39,6 +45,7 @@ export const CLASSES = {
   allFields: 'dx-all-fields',
   col: 'dx-col',
   headerFilter: 'dx-header-filter',
+  headerFilterEmpty: 'dx-header-filter-empty',
   row: 'dx-row',
   widget: 'dx-widget',
 } as const;
@@ -60,6 +67,13 @@ export const SORTABLE_CONST = {
     drag: 'drag',
   },
 } as const;
+
+export const FIELD_NAVIGATION_DELTAS: Record<string, number> = {
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  ArrowDown: 1,
+  ArrowRight: 1,
+};
 
 export const SORT_ORDER = {
   descending: 'desc',

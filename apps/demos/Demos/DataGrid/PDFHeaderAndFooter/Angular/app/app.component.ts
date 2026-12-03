@@ -1,9 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { exportDataGrid } from 'devextreme-angular/common/export/pdf';
 import { jsPDF } from 'jspdf';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Service, Country } from './app.service';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -19,11 +20,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  countries: Country[];
-
-  constructor(service: Service) {
-    this.countries = service.getCountries();
-  }
+  readonly countries = inject(Service).getCountries();
 
   onExporting(e: DxDataGridTypes.ExportingEvent) {
     const doc = new jsPDF();
@@ -35,6 +32,9 @@ export class AppComponent {
       topLeft: { x: 1, y: 15 },
       columnWidths: [30, 20, 30, 15, 22, 22, 20, 20],
       customDrawCell({ rect }) {
+        if (!rect) {
+          return;
+        }
         if (lastPoint.x < rect.x + rect.w) {
           lastPoint.x = rect.x + rect.w;
         }
@@ -64,8 +64,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

@@ -68,9 +68,7 @@ class HierarchicalCollectionWidget<
   }
 
   _initDataSource(): void {
-    // @ts-expect-error ts-error
     super._initDataSource();
-    // @ts-expect-error ts-error
     this._dataSource?.paginate(false);
   }
 
@@ -89,7 +87,7 @@ class HierarchicalCollectionWidget<
   }
 
   _getDataAdapterOptions(): Partial<DataAdapterOptions> {
-    return {} as Partial<DataAdapterOptions>;
+    return {};
   }
 
   _getItemExtraPropNames(): string[] {
@@ -151,7 +149,7 @@ class HierarchicalCollectionWidget<
     const $imageContainer = getImageContainer(itemData.icon);
     // @ts-expect-error ts-error
     if ($imageContainer.is('img')) {
-      const componentName = this.NAME?.startsWith('dxPrivateComponent')
+      const componentName = this.NAME.startsWith('dxPrivateComponent')
         ? ''
         : `${this.NAME} `;
       // @ts-expect-error ts-error

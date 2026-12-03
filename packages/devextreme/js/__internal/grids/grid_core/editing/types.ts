@@ -11,9 +11,9 @@ import type Form from '@js/ui/form';
 import type {
   FormItemComponent, Item as FormItem, SimpleItem, SimpleItemTemplateData,
 } from '@js/ui/form';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, WithCellValueCalculator } from '@ts/grids/grid_core/columns_controller/types';
 
-import type { ProcessedItem } from '../data_controller/types';
+import type { DataChange as DataControllerChange, ProcessedItem } from '../data_controller/types';
 import type { RawItemData } from '../data_source_adapter/types';
 import type {
   InternalGrid, OptionChanged, OptionChangedFor, RowKey,
@@ -94,7 +94,7 @@ export interface EditingButtonTexts {
 }
 
 export interface EditFormColumnItem {
-  column: Column;
+  column: WithCellValueCalculator<Column>;
   name?: string;
   dataField?: string;
   editorType?: FormItemComponent;
@@ -224,6 +224,11 @@ export type EditingOptions = EditingBase<RawItemData, RowKey> & {
 
 export type EditingChangeParams = Partial<EditingChange> & { oldData?: RawItemData };
 
+export interface AddChangeOptions {
+  row?: ProcessedItem;
+  forceUpdateRow?: boolean;
+}
+
 export interface EditingModuleOptions {
   useLegacyColumnButtonTemplate?: boolean;
 }
@@ -241,11 +246,21 @@ export interface EditingRowsViewExtension {
 
   // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
   editCellPrepared($cell: dxElementWrapper): void;
+
+  // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
+  getColumnIndexByElementCore($element: dxElementWrapper): number | undefined;
 }
 
 export interface EditingDataControllerExtension {
   _editingController: EditingController;
+
+  // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
+  isRowAffectedBySave(item: ProcessedItem, isSavedKey: (key: RowKey) => boolean): boolean;
 }
+
+export type EditingDataChange = DataControllerChange & {
+  savedRowKeys?: RowKey[];
+};
 
 export interface CellBasedEditingControllerExtension {
   // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
@@ -288,4 +303,7 @@ export interface EditingFormBasedRowsViewExtension {
     $cells: dxElementWrapper | undefined,
     column: Column | undefined,
   ) => number;
+
+  // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
+  _formItemPrepared(cellOptions: EditorCellOptions, $container: dxElementWrapper): void;
 }

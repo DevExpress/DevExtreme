@@ -1,5 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal,
+} from '@angular/core';
 import { DxCheckBoxModule } from 'devextreme-angular';
 import { DxMenuModule, type DxMenuTypes } from 'devextreme-angular/ui/menu';
 import notify from 'devextreme/ui/notify';
@@ -21,29 +23,23 @@ if (!document.location.host.includes('localhost')) {
   ],
 })
 export class AppComponent {
-  products: Product[];
+  readonly products = inject(Service).getProducts();
 
-  SUBMENU_HEIGHT = 200;
+  readonly SUBMENU_HEIGHT = 200;
 
-  limitSubmenuHeight = false;
+  readonly limitSubmenuHeight = signal(false);
 
-  constructor(service: Service) {
-    this.products = service.getProducts();
-  }
-
-  itemClick(e: DxMenuTypes.ItemClickEvent<Product>) {
-    if (!e.itemData.items) {
+  itemClick(e: DxMenuTypes.ItemClickEvent<Product>): void {
+    if (e.itemData && !e.itemData.items) {
       notify(`The "${e.itemData.text}" item was clicked`, 'success', 1500);
     }
   }
 
-  onSubmenuShowing({ submenuContainer }: DxMenuTypes.SubmenuShowingEvent) {
-    submenuContainer.style.maxHeight = this.limitSubmenuHeight ? `${this.SUBMENU_HEIGHT}px` : '';
+  onSubmenuShowing({ submenuContainer }: DxMenuTypes.SubmenuShowingEvent): void {
+    if (submenuContainer) {
+      submenuContainer.style.maxHeight = this.limitSubmenuHeight() ? `${this.SUBMENU_HEIGHT}px` : '';
+    }
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

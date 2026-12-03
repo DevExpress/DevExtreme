@@ -10,12 +10,12 @@
             displayExpr="Name"
             valueExpr="ID"
             [inputAttr]="{ 'aria-label': 'Product' }"
-            [searchMode]="searchModeOption"
-            [searchExpr]="searchExprOption"
-            [searchTimeout]="searchTimeoutOption"
-            [minSearchLength]="minSearchLengthOption"
+            [searchMode]="searchModeOption()"
+            [searchExpr]="searchExprOption()"
+            [searchTimeout]="searchTimeoutOption()"
+            [minSearchLength]="minSearchLengthOption()"
             [searchEnabled]="true"
-            [showDataBeforeSearch]="showDataBeforeSearchOption"
+            [showDataBeforeSearch]="showDataBeforeSearchOption()"
           ></dx-select-box>
         </div>
       </div>
@@ -38,12 +38,13 @@
         </div>
       </div>
       <div class="dx-field current-product">
-        Current product: @if (selectedProduct) {
-        <span class="current-value">
-          {{ selectedProduct.Name }} (ID: {{ selectedProduct.ID }})
-        </span>
+        Current product:
+        @if (selectedProduct(); as selectedProduct) {
+          <span class="current-value">
+            {{ selectedProduct.Name }} (ID: {{ selectedProduct.ID }})
+          </span>
         } @else {
-        <span class="current-value">Not selected</span>
+          <span class="current-value">Not selected</span>
         }
       </div>
     </div>

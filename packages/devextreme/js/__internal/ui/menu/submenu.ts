@@ -11,6 +11,7 @@ import { extend } from '@js/core/utils/extend';
 import {
   getHeight, getWidth, setHeight, setWidth,
 } from '@js/core/utils/size';
+import { isEvent } from '@js/core/utils/type';
 import type { DxEvent } from '@js/events';
 import type { Item } from '@js/ui/menu';
 import type { ContextMenuProperties } from '@ts/ui/context_menu/context_menu';
@@ -18,8 +19,8 @@ import ContextMenu from '@ts/ui/context_menu/context_menu';
 import type { HoverEvent } from '@ts/ui/context_menu/menu_base';
 import type DataAdapter from '@ts/ui/hierarchical_collection/data_adapter';
 import type { ItemKey } from '@ts/ui/hierarchical_collection/data_converter';
-import type { OverlayProperties, PositioningEvent as OverlayPositioningEvent } from '@ts/ui/overlay/overlay';
 import type Overlay from '@ts/ui/overlay/overlay';
+import type { OverlayProperties, PositioningEvent as OverlayPositioningEvent } from '@ts/ui/overlay/overlay';
 
 const DX_CONTEXT_MENU_CONTENT_DELIMITER_CLASS = 'dx-context-menu-content-delimiter';
 const DX_SUBMENU_CLASS = 'dx-submenu';
@@ -87,7 +88,7 @@ class Submenu extends ContextMenu<SubmenuProperties> {
       position: {
         precise: true,
       },
-    }) as OverlayProperties;
+    });
   }
 
   _overlayPositionedActionHandler(arg: OverlayPositioningEvent): void {
@@ -174,7 +175,8 @@ class Submenu extends ContextMenu<SubmenuProperties> {
 
     const $submenu = this._itemContainer().children(`.${DX_SUBMENU_CLASS}`).eq(0);
 
-    const $rootItem = $(positionOption?.of).find('.dx-context-menu-container-border');
+    const rootItem = isEvent(positionOption?.of) ? undefined : positionOption?.of;
+    const $rootItem = $(rootItem).find('.dx-context-menu-container-border');
     const position: PositionConfig = {
       // @ts-expect-error ts-error
       of: $submenu,

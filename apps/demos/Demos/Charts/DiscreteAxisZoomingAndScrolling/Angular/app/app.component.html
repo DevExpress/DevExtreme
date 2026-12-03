@@ -1,13 +1,13 @@
 <div id="chart-demo">
   <dx-chart
     id="zoomedChart"
-    palette="soft"
+    palette="Soft"
     [dataSource]="chemicalComposition"
     title="The Chemical Composition of the Earth Layers"
   >
-    @for(item of seriesSource; track item.name) {
-    <dxi-chart-series [valueField]="item.valueField" [name]="item.name">
-    </dxi-chart-series>
+    @for (item of seriesSource; track item.name) {
+      <dxi-chart-series [valueField]="item.valueField" [name]="item.name">
+      </dxi-chart-series>
     }
     <dxo-chart-common-series-settings type="bar" [ignoreEmptyPoints]="true">
     </dxo-chart-common-series-settings>
@@ -34,18 +34,18 @@
     <dxo-range-selector-behavior
       valueChangeMode="onHandleMove"
     ></dxo-range-selector-behavior>
-    <dxo-range-selector-chart palette="soft">
+    <dxo-range-selector-chart palette="Soft">
       <dxo-range-selector-common-series-settings
         type="bar"
         [ignoreEmptyPoints]="true"
       >
       </dxo-range-selector-common-series-settings>
-      @for(item of seriesSource; track item.name) {
-      <dxi-range-selector-series
-        [valueField]="item.valueField"
-        [name]="item.name"
-      >
-      </dxi-range-selector-series>
+      @for (item of seriesSource; track item.name) {
+        <dxi-range-selector-series
+          [valueField]="item.valueField"
+          [name]="item.name"
+        >
+        </dxi-range-selector-series>
       }
     </dxo-range-selector-chart>
   </dx-range-selector>

@@ -1,12 +1,29 @@
-import { SCROLLING_MODE_INFINITE, SCROLLING_MODE_VIRTUAL } from '../const';
+import type { InternalGridOptions } from '@ts/grids/grid_core/types';
 
-interface ScrollingModeController {
-  option: (name: string) => unknown;
+import { SCROLLING_MODE_INFINITE, SCROLLING_MODE_STANDARD, SCROLLING_MODE_VIRTUAL } from '../const';
+
+type ScrollingOptions = InternalGridOptions['scrolling'];
+
+export function isStandardMode(scrolling: ScrollingOptions): boolean {
+  return scrolling?.mode === SCROLLING_MODE_STANDARD;
 }
 
-export const isVirtualMode = (that: ScrollingModeController): boolean => that.option('scrolling.mode') === SCROLLING_MODE_VIRTUAL;
+export function isVirtualMode(scrolling: ScrollingOptions): boolean {
+  return scrolling?.mode === SCROLLING_MODE_VIRTUAL;
+}
 
-export const isInfiniteMode = (that: ScrollingModeController): boolean => that.option('scrolling.mode') === SCROLLING_MODE_INFINITE;
+export function isInfiniteMode(scrolling: ScrollingOptions): boolean {
+  return scrolling?.mode === SCROLLING_MODE_INFINITE;
+}
 
-export const isVirtualPaging = (that: ScrollingModeController): boolean => isVirtualMode(that)
-  || isInfiniteMode(that);
+export function isVirtualPaging(scrolling: ScrollingOptions): boolean {
+  return isVirtualMode(scrolling) || isInfiniteMode(scrolling);
+}
+
+export function isVirtualRowRendering(scrolling: ScrollingOptions): boolean {
+  if (scrolling?.legacyMode === false && isVirtualPaging(scrolling)) {
+    return true;
+  }
+
+  return scrolling?.rowRenderingMode === SCROLLING_MODE_VIRTUAL;
+}

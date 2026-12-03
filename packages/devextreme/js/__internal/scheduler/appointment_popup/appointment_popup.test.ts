@@ -1,12 +1,12 @@
 import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import type DataSource from '@js/data/data_source';
 import { loadMessages, locale } from '@js/localization';
 import type { GroupItem } from '@js/ui/form';
 import { fireEvent } from '@testing-library/dom';
 import DOMComponent from '@ts/core/widget/dom_component';
+import eventsEngine from '@ts/events/core/events_engine';
 
 import fx from '../../../common/core/animation/fx';
 import {
@@ -938,6 +938,26 @@ describe('Isolated AppointmentPopup environment', () => {
 
       expect(POM.isMainGroupVisible()).toBe(false);
       expect(POM.isRecurrenceGroupVisible()).toBe(true);
+    });
+
+    it('should fill date editors when custom onFieldDataChanged form callback is set', async () => {
+      const onFieldDataChanged = jest.fn();
+
+      const { POM } = await createAppointmentPopup({
+        appointmentData: { ...appointment },
+        editing: { form: { onFieldDataChanged } },
+      });
+
+      const startDate = POM.getInputValue('startDateEditor');
+      const startTime = POM.getInputValue('startTimeEditor');
+      const endDate = POM.getInputValue('endDateEditor');
+      const endTime = POM.getInputValue('endTimeEditor');
+
+      expect(startDate).toBe('5/9/2017');
+      expect(startTime).toBe('9:30 AM');
+      expect(endDate).toBe('5/9/2017');
+      expect(endTime).toBe('11:00 AM');
+      expect(onFieldDataChanged).toHaveBeenCalledWith(expect.objectContaining({ dataField: 'startDate' }));
     });
   });
 

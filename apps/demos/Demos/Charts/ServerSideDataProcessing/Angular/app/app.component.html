@@ -2,15 +2,17 @@
   <dx-chart
     [dataSource]="chartDataSource"
     title="Temperature in Seattle, 2025"
-    [valueAxis]="{
-      valueType: 'numeric',
-      grid: {
-        opacity: 0.2
+    [valueAxis]="[
+      {
+        valueType: 'numeric',
+        grid: {
+          opacity: 0.2,
+        },
+        label: {
+          customizeText: customizeText,
+        },
       },
-      label: {
-        customizeText: customizeText
-      }
-    }"
+    ]"
   >
     <dxo-chart-size [height]="420"></dxo-chart-size>
     <dxi-chart-series
@@ -47,7 +49,7 @@
       [items]="months"
       [width]="150"
       [inputAttr]="{ 'aria-label': 'Month' }"
-      [value]="selectedMonth"
+      [value]="selectedMonth()"
       valueExpr="id"
       displayExpr="name"
       (onValueChanged)="onValueChanged($event)"

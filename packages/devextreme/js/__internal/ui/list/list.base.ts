@@ -1,6 +1,5 @@
 import { fx } from '@js/common/core/animation';
 import { name as clickEventName } from '@js/common/core/events/click';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import pointerEvents from '@js/common/core/events/pointer';
 import { end as swipeEventEnd } from '@js/common/core/events/swipe';
 import { addNamespace } from '@js/common/core/events/utils';
@@ -31,6 +30,7 @@ import type {
 } from '@js/events';
 import type { Properties as ButtonProperties } from '@js/ui/button';
 import Button from '@js/ui/button';
+import type dxList from '@js/ui/list';
 import type {
   GroupRenderedEvent,
   Item,
@@ -38,7 +38,6 @@ import type {
   Properties,
   PullRefreshEvent,
 } from '@js/ui/list';
-import type dxList from '@js/ui/list';
 import type { ReachBottomEvent, ScrollEvent } from '@js/ui/scroll_view';
 import { current, isMaterial, isMaterialBased } from '@js/ui/themes';
 import { render } from '@ts/core/utils/ink_ripple';
@@ -47,10 +46,10 @@ import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys } from '@ts/core/widget/widget';
 import { SCREEN_READER_ONLY_CLASS } from '@ts/core/widget/widget';
 import { getDataSourceOptions } from '@ts/data/data_converter/grouped';
+import eventsEngine from '@ts/events/core/events_engine';
 import type {
   CollectionItemInfo,
   CollectionItemKey,
-  Constructor,
   DataChange,
   InkRippleEvent,
   PostprocessRenderItemInfo,
@@ -58,6 +57,7 @@ import type {
 import type { CollectionItemIndex } from '@ts/ui/collection/collection_widget.edit.strategy';
 import type { CollectionWidgetLiveUpdateProperties } from '@ts/ui/collection/collection_widget.live_update';
 import CollectionWidget from '@ts/ui/collection/collection_widget.live_update';
+import { LIST_ITEM_DATA_KEY } from '@ts/ui/list/constants';
 import ListItem from '@ts/ui/list/item';
 import type { GroupedItem } from '@ts/ui/list/list.edit.strategy.grouped';
 import type {
@@ -87,10 +87,9 @@ const LIST_SELECT_RADIOBUTTON = 'dx-list-select-radiobutton';
 const WRAP_ITEM_TEXT_CLASS = 'dx-wrap-item-text';
 const SELECT_ALL_ITEM_SELECTOR = '.dx-list-select-all';
 
-const LIST_ITEM_DATA_KEY = 'dxListItemData';
 const LIST_FEEDBACK_SHOW_TIMEOUT = 70;
 
-type ScrollViewConstructor = Constructor<ScrollViewType>;
+type ScrollViewConstructor = typeof ScrollView;
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 let _scrollView: ScrollViewConstructor | null = null;
@@ -677,7 +676,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
     const dataController = this._dataController;
     const scrollBottomMode = this._scrollBottomMode();
     const isDataControllerLoading = dataController.isLoading();
-    // @ts-expect-error mixin method
     const isLastPage = this._isLastPage();
 
     const shouldLoadNextPage = scrollBottomMode
@@ -689,7 +687,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
       this._infiniteDataLoading();
     } else {
       this._scrollView.release(!shouldLoadNextPage && !dataController.isLoading());
-      // @ts-expect-error mixin method
       this._toggleNextButton(this._shouldRenderNextButton() && !this._isLastPage());
       this._loadIndicationSuppressed(false);
     }
@@ -817,7 +814,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
   _scrollBottomHandler(e: ReachBottomEvent | PageLoadingEvent): void {
     this._pageLoadingAction?.(e as PageLoadingEvent);
     const dataController = this._dataController;
-    // @ts-expect-error ts-error mixin method
     if (!dataController.isLoading() && !this._isLastPage()) {
       this._loadNextPage();
     } else {
@@ -850,7 +846,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
 
   _attachGroupCollapseEvent(): void {
     const { collapsibleGroups } = this.option();
-    // @ts-expect-error ts-error
     const eventNameClick = addNamespace(clickEventName, this.NAME);
     const headerSelector = `.${LIST_GROUP_HEADER_CLASS}`;
 
@@ -1108,12 +1103,11 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
   }
 
   _updateSwipeEventSubscription($itemElement: dxElementWrapper = this._itemElements()): void {
-    // @ts-expect-error ts-error
     const endEventName = addNamespace(swipeEventEnd, this.NAME);
     eventsEngine.off($itemElement, endEventName);
 
     if (this.hasActionSubscription('onItemSwipe')) {
-      eventsEngine.on($itemElement, endEventName, (e) => {
+      eventsEngine.on($itemElement, endEventName, (e: DxEvent & { offset: number }) => {
         this._itemSwipeEndHandler(e);
       });
     }
@@ -1278,10 +1272,8 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
     this._downInkRippleHandler = this._downInkRippleHandler ?? this.downInkRippleHandler.bind(this);
     this._upInkRippleHandler = this._upInkRippleHandler ?? this.upInkRippleHandler.bind(this);
 
-    // @ts-expect-error ts-error
     eventsEngine.off($element, pointerEvents.down, selector, this._downInkRippleHandler);
     eventsEngine.on($element, pointerEvents.down, selector, this._downInkRippleHandler);
-    // @ts-expect-error ts-error
     eventsEngine.off($element, [pointerEvents.up, pointerEvents.out].join(' '), selector, this._upInkRippleHandler);
     eventsEngine.on($element, [pointerEvents.up, pointerEvents.out].join(' '), selector, this._upInkRippleHandler);
   }

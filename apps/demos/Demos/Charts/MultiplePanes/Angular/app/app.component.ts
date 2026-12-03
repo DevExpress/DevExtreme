@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
-import { Service, Weather } from './app.service';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,25 +17,15 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  weatherData: Weather[];
+  readonly weatherData = inject(Service).getWeatherData();
 
-  valueText: string;
-
-  constructor(service: Service) {
-    this.weatherData = service.getWeatherData();
+  temperatureCustomizeText({ valueText }: { valueText?: string }) {
+    return `${valueText} °C`;
   }
 
-  temperatureCustomizeText() {
-    return `${this.valueText} °C`;
-  }
-
-  precipitationCustomizeText() {
-    return `${this.valueText} mm`;
+  precipitationCustomizeText({ valueText }: { valueText?: string }) {
+    return `${valueText} mm`;
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

@@ -786,7 +786,8 @@ const OVERRIDES: Overrides = {
       'footer-button', 'view', 'element'],
     chat: [
       // anatomy the folder needed to enter `migrated`
-      'alert', 'alerts', 'button', 'confirmation-popup-content', 'confirmation-popup-toolbar',
+      'alert', 'alerts', 'button', 'confirmation-popup', 'confirmation-popup-content',
+      'confirmation-popup-toolbar',
       'content', 'edited', 'section', 'size', 'start', 'view-items',
       'message-list', 'message-box', 'message', 'day-header', 'empty-view', 'avatar', 'bubble',
       'file', 'file-name', 'file-container', 'files-container', 'suggestions', 'editing-preview',
@@ -794,7 +795,11 @@ const OVERRIDES: Overrides = {
       'alert-list', 'prompt', 'textarea', 'toolbar', 'information', 'author-name', 'timestamp',
       'typing-indicator', 'circle', 'bubble', 'group',
       // .dx-chat-messagebubble-image is a real <img> box inside a bubble
-      'image'],
+      'image',
+      // the tool calls block (.dx-chat-tool-call-*): the view, its "N tools" header, the error tag,
+      // the opened body (its left border is the vertical line), the fields and their labels
+      'tool-call', 'tool-call-header', 'tool-call-tag', 'tool-call-body', 'tool-call-label',
+      'tool-call-field', 'tool-call-text'],
     /*
      * `alpha` alone was doing three jobs — the alpha row, the alpha cell and the alpha scale are
      * three different elements with three different sizes, so each gets its own segment and the

@@ -1,10 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal,
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { DxTileViewModule, DxButtonModule, DxListModule } from 'devextreme-angular';
-import { DataSource } from 'devextreme-angular/common/data';
 
-import { Service, Hotel } from './app.service';
+import type { DxListTypes } from 'devextreme-angular/ui/list';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -24,22 +26,15 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  dataSource: DataSource;
+  private readonly service = inject(Service);
 
-  currentHotel: Hotel;
+  readonly dataSource = this.service.getDataSource();
 
-  listSelectionChanged = (e) => {
-    this.currentHotel = e.addedItems[0];
-  };
+  readonly currentHotel = signal(this.service.getFirstHotel());
 
-  constructor(service: Service) {
-    this.dataSource = service.getDataSource();
-    this.currentHotel = service.getFirstHotel();
+  listSelectionChanged(e: DxListTypes.SelectionChangedEvent) {
+    this.currentHotel.set(e.addedItems[0]);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

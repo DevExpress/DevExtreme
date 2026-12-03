@@ -16,8 +16,8 @@ import type {
   FormItemComponent, FormLabelMode, LabelLocation, SimpleItem,
 } from '@js/ui/form';
 import type { DropDownEditorProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
-import type { EditorProperties } from '@ts/ui/editor/editor';
 import type Editor from '@ts/ui/editor/editor';
+import type { EditorProperties } from '@ts/ui/editor/editor';
 import type { LabelOptions } from '@ts/ui/form/components/label';
 import { SIMPLE_ITEM_TYPE } from '@ts/ui/form/constants';
 import type Form from '@ts/ui/form/form';
@@ -72,8 +72,8 @@ export interface ConvertToRenderFieldItemOptions {
   ) => Editor);
 
   item: Required<SimpleItem>;
-  template: FunctionTemplate;
-  labelTemplate: FunctionTemplate;
+  template: FunctionTemplate | null;
+  labelTemplate: FunctionTemplate | null;
   name: string;
   formLabelLocation: LabelLocation | undefined;
   requiredMessageTemplate: FunctionTemplate;
@@ -109,7 +109,7 @@ export interface FieldItemOptions {
   item: Required<SimpleItem>;
   isSimpleItem: boolean;
   isRequired: boolean;
-  template: FunctionTemplate;
+  template: FunctionTemplate | null;
   helpID: string | null;
   labelID?: string | null;
   name: string;
@@ -127,7 +127,7 @@ export interface ConvertToLabelOptions {
   managerMarkOptions: LabelMarkOptions;
   showColonAfterLabel: boolean;
   labelLocation: LabelLocation | undefined;
-  labelTemplate: FunctionTemplate;
+  labelTemplate: FunctionTemplate | null;
   formLabelMode?: FormLabelMode;
   onLabelTemplateRendered: () => void;
 }

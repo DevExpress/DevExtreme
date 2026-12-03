@@ -76,7 +76,7 @@ export class SchedulerHeader extends Widget<HeaderOptions> {
     return extend(super._getDefaultOptions(), {
       // TODO: passed via scheduler options as _useShortDateFormat
       _useShortDateFormat: !devices.real().generic || devices.isSimulator(),
-    }) as HeaderOptions;
+    });
   }
 
   private createEventMap(): void {
@@ -86,6 +86,7 @@ export class SchedulerHeader extends Widget<HeaderOptions> {
       ['currentDate', [this.getCalendarOptionUpdater('value')]],
       ['min', [this.getCalendarOptionUpdater('min')]],
       ['max', [this.getCalendarOptionUpdater('max')]],
+      ['firstDayOfWeek', [this.getCalendarOptionUpdater('firstDayOfWeek')]],
       ['tabIndex', [this.repaint.bind(this)]],
       ['focusStateEnabled', [this.repaint.bind(this)]],
       ['useDropDownViewSwitcher', [this.repaint.bind(this)]],
@@ -200,7 +201,7 @@ export class SchedulerHeader extends Widget<HeaderOptions> {
       }
     }
 
-    return extend(true, {}, item) as ToolbarItem;
+    return extend(true, {}, item);
   }
 
   private callEvent(event: string, arg: unknown): void {

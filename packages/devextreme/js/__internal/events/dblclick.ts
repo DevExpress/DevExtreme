@@ -1,9 +1,9 @@
 import { name as clickEventName } from '@js/common/core/events/click';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import { addNamespace, fireEvent } from '@js/common/core/events/utils/index';
 import domAdapter from '@js/core/dom_adapter';
 import { closestCommonParent } from '@js/core/utils/dom';
 import type { EmitterEvent } from '@ts/events/core/emitter';
+import eventsEngine from '@ts/events/core/events_engine';
 
 const DBLCLICK_EVENT_NAME = 'dxdblclick';
 const DBLCLICK_NAMESPACE = 'dxDblClick';
@@ -49,12 +49,15 @@ class DblClick {
     // beginning of the current document's lifetime till the event was created
     // (https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp).
     const isSimulated = timeBetweenClicks < 0;
-    const isDouble = !isSimulated && timeBetweenClicks < DBLCLICK_TIMEOUT;
+    const isFirstTargetConnected = this._firstClickTarget?.isConnected ?? false;
+    const isDouble = !isSimulated
+      && timeBetweenClicks < DBLCLICK_TIMEOUT
+      && (isFirstTargetConnected || e.detail > 1);
 
     if (isDouble) {
       fireEvent({
         type: DBLCLICK_EVENT_NAME,
-        target: closestCommonParent(this._firstClickTarget, e.target),
+        target: closestCommonParent(this._firstClickTarget, e.target) ?? e.target,
         originalEvent: e,
       });
       this._forgetLastClick();

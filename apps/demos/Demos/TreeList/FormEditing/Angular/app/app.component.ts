@@ -1,7 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxTreeListModule, DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
-import { Employee, Service } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxTreeListModule } from 'devextreme-angular/ui/tree-list';
+import type { DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,20 +19,15 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  employees: Employee[];
+  readonly employees = inject(Service).getEmployees();
 
-  lookupData: { store: Employee[], sort: string };
-
-  constructor(service: Service) {
-    this.employees = service.getEmployees();
-    this.lookupData = {
-      store: this.employees,
-      sort: 'Full_Name',
-    };
-  }
+  readonly lookupData = {
+    store: this.employees,
+    sort: 'Full_Name',
+  };
 
   editorPreparing(e: DxTreeListTypes.EditorPreparingEvent) {
-    if (e.dataField === 'Head_ID' && e.row.data.ID === 1) {
+    if (e.dataField === 'Head_ID' && e.row?.data.ID === 1) {
       e.editorOptions.disabled = true;
       e.editorOptions.value = null;
     }
@@ -40,11 +37,7 @@ export class AppComponent {
     e.data.Head_ID = 1;
   }
 
-  allowDeleting = ({ row }) => row.data.ID !== 1;
+  readonly allowDeleting = ({ row }: { row: DxTreeListTypes.Row<Employee> }) => row.data.ID !== 1;
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

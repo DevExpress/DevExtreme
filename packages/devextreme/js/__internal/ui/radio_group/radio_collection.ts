@@ -4,10 +4,10 @@ import $ from '@js/core/renderer';
 import { deferRender } from '@js/core/utils/common';
 import type { DxEvent } from '@js/events';
 import type { CollectionWidgetItem as CollectionWidgetItemProperties } from '@js/ui/collection/ui.collection_widget.base';
-import DataExpressionMixin from '@js/ui/editor/ui.data_expression';
 import type { PostprocessRenderItemInfo } from '@ts/ui/collection/collection_widget.base';
 import type { CollectionWidgetEditProperties } from '@ts/ui/collection/collection_widget.edit';
 import CollectionWidget from '@ts/ui/collection/collection_widget.edit';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 
 const RADIO_BUTTON_CHECKED_CLASS = 'dx-radiobutton-checked';
 const RADIO_BUTTON_ICON_CHECKED_CLASS = 'dx-radiobutton-icon-checked';
@@ -32,10 +32,8 @@ class RadioCollection extends CollectionWidget<Properties> {
   _getDefaultOptions(): Properties {
     return {
       ...super._getDefaultOptions(),
-      // @ts-expect-error DataExpressionMixin._dataExpressionDefaultOptions()
-      // should be added to the type
       ...DataExpressionMixin._dataExpressionDefaultOptions(),
-    } as Properties;
+    };
   }
 
   _initMarkup(): void {

@@ -502,14 +502,14 @@ class RangeBar extends BaseRangeBar {
   }
 }
 
-/* eslint-disable spellcheck/spell-checker */
-
 export {
   RangeBar as _default,
   Circle as circle,
   RangeBar as rangebar,
   Rectangle as rectangle,
   Rhombus as rhombus,
+  // eslint-disable-next-line spellcheck/spell-checker
   TextCloud as textcloud,
+  // eslint-disable-next-line spellcheck/spell-checker
   TriangleMarker as trianglemarker,
 };

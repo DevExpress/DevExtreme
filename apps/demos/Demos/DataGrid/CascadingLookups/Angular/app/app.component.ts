@@ -1,9 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import {
-  Service, Employee, State, City,
-} from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -18,21 +18,19 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  dataSource: Employee[];
+  private readonly service = inject(Service);
 
-  states: State[];
+  readonly dataSource = this.service.getEmployees();
 
-  cities: City[];
+  readonly states = this.service.getStates();
 
-  constructor(private service: Service) {
-    this.dataSource = service.getEmployees();
-    this.states = service.getStates();
-    this.cities = service.getCities();
+  private readonly cities = this.service.getCities();
 
+  constructor() {
     this.getFilteredCities = this.getFilteredCities.bind(this);
   }
 
-  getFilteredCities(options: { data: City }) {
+  getFilteredCities(options: { data?: Partial<Employee> }) {
     return {
       store: this.cities,
       filter: options.data ? ['StateID', '=', options.data.StateID] : null,
@@ -41,7 +39,7 @@ export class AppComponent {
 
   onEditorPreparing(e: DxDataGridTypes.EditorPreparingEvent<Employee>) {
     if (e.parentType === 'dataRow' && e.dataField === 'CityID') {
-      e.editorOptions.disabled = e.row.data.StateID === undefined;
+      e.editorOptions.disabled = e.row?.data.StateID === undefined;
     }
   }
 
@@ -51,8 +49,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

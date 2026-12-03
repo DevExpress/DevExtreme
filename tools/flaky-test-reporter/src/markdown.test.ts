@@ -27,7 +27,7 @@ function makeReport(overrides: Partial<FlakyTestsReport> = {}): FlakyTestsReport
     from: '2026-09-01T00:00:00Z',
     to: '2026-09-03T00:00:00Z',
     repo: 'DevExpress/devextreme',
-    workflow: 'testcafe_tests.yml',
+    workflow: 'playwright_tests.yml',
     artifact: 'flaky-candidates',
     runsScanned: 180,
     runsWithCandidates: 4,
@@ -133,40 +133,6 @@ describe('renderMarkdown', () => {
 
     expect(description).toContain('**First seen:** 2026-09-01T00:00:00Z');
     expect(description).toContain('**Last seen:** 2026-09-03T00:00:00Z');
-  });
-
-  it('offers a ready-to-paste quarantine.json for confirmed flakes only', () => {
-    const description = renderMarkdown(
-      makeReport({
-        tests: [
-          test_({ test: 'really flaky', flakyConfirmed: 4 }),
-          test_({ test: 'just broken', flakyConfirmed: 0, failedAllAttempts: 3 }),
-        ],
-      }),
-    );
-
-    expect(description).toContain('Suggested `quarantine.json` (1)');
-    expect(description).toContain('"really flaky"');
-    expect(description).not.toContain('"just broken"');
-  });
-
-  it('emits the quarantine shape runner.ts actually parses', () => {
-    const description = renderMarkdown(
-      makeReport({ tests: [test_({ test: 'a > b' }), test_({ test: 'c > d' })] }),
-    );
-
-    const json = description.split('```json\n')[1].split('\n```')[0];
-
-    // readQuarantinedTests() reads `{ tests: [{ test, file? }] }`; a name->array map is ignored.
-    expect(JSON.parse(json)).toEqual({ tests: [{ test: 'a > b' }, { test: 'c > d' }] });
-  });
-
-  it('omits the quarantine suggestion when nothing was confirmed flaky', () => {
-    const description = renderMarkdown(
-      makeReport({ tests: [test_({ flakyConfirmed: 0, failedAllAttempts: 2 })] }),
-    );
-
-    expect(description).not.toContain('Suggested `quarantine.json`');
   });
 
   it('does not read as a clean window when every candidate failed all attempts', () => {

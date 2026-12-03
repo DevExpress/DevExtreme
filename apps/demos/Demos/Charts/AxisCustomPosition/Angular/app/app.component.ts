@@ -1,8 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal,
+} from '@angular/core';
 import { DxChartModule, DxNumberBoxModule } from 'devextreme-angular';
 
-import { Service, ScatterData } from './app.service';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,15 +22,15 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  dataSource: ScatterData[];
+  readonly dataSource = inject(Service).generateDataSource();
 
-  constructor(service: Service) {
-    this.dataSource = service.generateDataSource();
-  }
+  readonly argumentCustomPosition = signal(0);
+
+  readonly argumentOffset = signal(0);
+
+  readonly valueCustomPosition = signal(0);
+
+  readonly valueOffset = signal(0);
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

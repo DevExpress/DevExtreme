@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
-import { Service, Temperature } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,27 +18,23 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  highAverage = 77;
+  readonly highAverage = 77;
 
-  lowAverage = 58;
+  readonly lowAverage = 58;
 
-  temperaturesData: Temperature[];
+  readonly temperaturesData = inject(Service).getTemperaturesData();
 
-  constructor(service: Service) {
-    this.temperaturesData = service.getTemperaturesData();
-  }
-
-  customizePoint: DxChartTypes.Properties['customizePoint'] = ({ value }) => {
+  readonly customizePoint: NonNullable<DxChartTypes.Properties['customizePoint']> = ({ value }) => {
     if (value > this.highAverage) {
       return { color: '#ff7c7c', hoverStyle: { color: '#ff7c7c' } };
     }
 
     return (value < this.lowAverage)
       ? { color: '#8c8cff', hoverStyle: { color: '#8c8cff' } }
-      : null;
+      : {};
   };
 
-  customizeLabel: DxChartTypes.Properties['customizeLabel'] = ({ value }) => {
+  readonly customizeLabel: NonNullable<DxChartTypes.Properties['customizeLabel']> = ({ value }) => {
     if (value > this.highAverage) {
       return {
         visible: true,
@@ -45,14 +42,10 @@ export class AppComponent {
         customizeText: this.customizeText,
       };
     }
-    return null;
+    return {};
   };
 
-  customizeText: DxChartTypes.ValueAxisLabel['customizeText'] = ({ valueText }) => `${valueText}&#176F`;
+  readonly customizeText: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ valueText }) => `${valueText}&#176F`;
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

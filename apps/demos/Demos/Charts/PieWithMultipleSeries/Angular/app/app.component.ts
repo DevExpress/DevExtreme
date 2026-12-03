@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
-import { ExportImportEntry, Service } from './app.service';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -18,19 +19,11 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  exportImportData: ExportImportEntry[];
+  readonly exportImportData = inject(Service).getExportImportData();
 
-  constructor(service: Service) {
-    this.exportImportData = service.getExportImportData();
-  }
-
-  customizeTooltip(arg) {
+  customizeTooltip(arg: DxPieChartTypes.PointInfo) {
     return { text: `${arg.argumentText}<br>${arg.seriesName}: ${arg.valueText}B` };
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

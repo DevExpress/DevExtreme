@@ -1,8 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { formatMessage } from 'devextreme/localization';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Service, type Vehicle, type AbortRequest } from './app.service';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
+import type { Vehicle, AbortRequest } from './app.service';
 import { Category } from './category/category.component';
 import { DetailViewComponent } from './detail-view/detail-view.component';
 
@@ -22,13 +24,9 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  activeAbortRequest?: AbortRequest;
+  readonly vehicles = inject(Service).getVehicles();
 
-  vehicles: Vehicle[];
-
-  constructor(service: Service) {
-    this.vehicles = service.getVehicles();
-  }
+  private activeAbortRequest?: AbortRequest;
 
   calculateModel(data: Vehicle) {
     return `${data.TrademarkName} ${data.Name}`;
@@ -73,8 +71,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

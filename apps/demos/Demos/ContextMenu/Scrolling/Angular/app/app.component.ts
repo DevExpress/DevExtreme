@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import notify from 'devextreme/ui/notify'; // Import notify correctly
 import { DxContextMenuModule, type DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 
@@ -19,21 +19,13 @@ if (!document.location.host.includes('localhost')) {
   ],
 })
 export class AppComponent {
-  items: ContextMenuItems[];
+  readonly items = inject(Service).getMenuItems();
 
-  constructor(service: Service) {
-    this.items = service.getMenuItems();
-  }
-
-  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItems>) {
-    if (!itemData.items) {
+  itemClick({ itemData }: DxContextMenuTypes.ItemClickEvent<ContextMenuItems>): void {
+    if (itemData && !itemData.items) {
       notify(`The "${itemData.text}" item was clicked`, 'success', 1500);
     }
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

@@ -1,9 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxTreeListModule } from 'devextreme-angular';
-import {
-  Service, Task, Employee, Priority,
-} from './app.service';
+import type { DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,35 +19,25 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  tasks: Task[];
+  private readonly service = inject(Service);
 
-  employees: Employee[];
+  readonly tasks = this.service.getTasks();
 
-  priorities: Priority[];
+  readonly employees = this.service.getEmployees();
 
-  statuses: string[];
+  readonly priorities = this.service.getPriorities();
 
-  constructor(service: Service) {
-    this.tasks = service.getTasks();
-    this.employees = service.getEmployees();
-    this.priorities = service.getPriorities();
+  readonly statuses = [
+    'Not Started',
+    'Need Assistance',
+    'In Progress',
+    'Deferred',
+    'Completed',
+  ];
 
-    this.statuses = [
-      'Not Started',
-      'Need Assistance',
-      'In Progress',
-      'Deferred',
-      'Completed',
-    ];
-  }
-
-  getCompletionText(cellInfo) {
+  getCompletionText(cellInfo: DxTreeListTypes.ColumnCustomizeTextArg) {
     return `${cellInfo.valueText}%`;
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

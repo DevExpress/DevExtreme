@@ -1,4 +1,3 @@
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import messageLocalization from '@js/common/core/localization/message';
 import Action from '@js/core/action';
 import config from '@js/core/config';
@@ -21,6 +20,7 @@ import type { dxPopupAnimation, ToolbarItem } from '@js/ui/popup';
 import { current, isFluent } from '@js/ui/themes';
 import errors from '@js/ui/widget/ui.errors';
 import domUtils from '@ts/core/utils/dom';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { PopupProperties } from '@ts/ui/popup/popup';
 import Popup from '@ts/ui/popup/popup';
 
@@ -116,8 +116,8 @@ export const custom = (params: DialogParams): BaseDialog => {
     .html(messageMarkup)
     .attr('id', messageId);
 
-  const onContentReady: PopupProperties['onContentReady'] = (e) => {
-    const component = e.component as Popup;
+  const onContentReady: PopupProperties<Popup>['onContentReady'] = (e) => {
+    const { component } = e;
 
     component.$content()
       ?.addClass(DX_DIALOG_CONTENT_CLASSNAME)
@@ -128,8 +128,8 @@ export const custom = (params: DialogParams): BaseDialog => {
     }
   };
 
-  const onShowing: PopupProperties['onShowing'] = (e) => {
-    const component = e.component as Popup;
+  const onShowing: PopupProperties<Popup>['onShowing'] = (e) => {
+    const { component } = e;
     const bottomToolbar = component.bottomToolbar();
 
     bottomToolbar
@@ -140,15 +140,14 @@ export const custom = (params: DialogParams): BaseDialog => {
     domUtils.resetActiveElement();
   };
 
-  const onShown: PopupProperties['onShown'] = (e) => {
-    const component = e.component as Popup;
+  const onShown: PopupProperties<Popup>['onShown'] = (e) => {
+    const { component } = e;
     const bottomToolbar = component.bottomToolbar();
 
     const $firstButton = bottomToolbar
       ?.find(`.${DX_BUTTON_CLASSNAME}`)
       .first();
 
-    // @ts-expect-error trigger should be typed on type 'EventsEngineType'
     eventsEngine.trigger($firstButton, 'focus');
   };
 
@@ -225,10 +224,9 @@ export const custom = (params: DialogParams): BaseDialog => {
     boundaryOffset: { ...DEFAULT_BOUNDARY_OFFSET },
   };
 
-  const configuration: PopupProperties = {
+  const configuration: PopupProperties<Popup> = {
     animation,
     container: $element,
-    // @ts-expect-error dragAndResizeArea should be typed correctly in popup.d.ts
     dragAndResizeArea: window,
     dragEnabled: ensureDefined(dragEnabled, true),
     height: 'auto',
@@ -237,7 +235,6 @@ export const custom = (params: DialogParams): BaseDialog => {
     onHiding: (): void => { deferred.reject(); },
     onShowing,
     onShown,
-    // @ts-expect-error position should be typed correctly in popup.d.ts
     position: popupPosition,
     rtlEnabled: config().rtlEnabled,
     showCloseButton: showCloseButton ?? false,
@@ -257,7 +254,6 @@ export const custom = (params: DialogParams): BaseDialog => {
     },
   };
 
-  // @ts-expect-error Incorrect constructor usage
   popupInstance = new Popup($element, options);
 
   popupInstance.$wrapper()

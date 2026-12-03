@@ -1,12 +1,13 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxSelectBoxModule, DxDataGridModule } from 'devextreme-angular';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 
 import { locale, loadMessages, formatMessage } from 'devextreme-angular/common/core/localization';
 
 import deMessages from 'devextreme/localization/messages/de.json';
 import ruMessages from 'devextreme/localization/messages/ru.json';
-import { Locale, Payment, Service } from './app.service';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -25,46 +26,40 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  locale: string;
+  private readonly service = inject(Service);
 
-  locales: Locale[];
+  readonly locale = this.getLocale();
 
-  payments: Payment[];
+  readonly payments = this.service.getPayments();
 
-  formatMessage = formatMessage;
+  readonly locales = this.service.getLocales();
 
-  constructor(private service: Service) {
-    this.locale = this.getLocale();
-    this.payments = service.getPayments();
-    this.locales = service.getLocales();
+  readonly formatMessage = formatMessage;
 
+  constructor() {
     this.initMessages();
     locale(this.locale);
   }
 
-  initMessages() {
+  private initMessages(): void {
     loadMessages(deMessages);
     loadMessages(ruMessages);
     loadMessages(this.service.getDictionary());
   }
 
-  changeLocale(data) {
-    this.setLocale(data.value);
+  changeLocale({ value }: DxSelectBoxTypes.ValueChangedEvent): void {
+    this.setLocale(value);
     parent.document.location.reload();
   }
 
-  getLocale() {
+  private getLocale(): string {
     const locale = sessionStorage.getItem('locale');
     return locale != null ? locale : 'en';
   }
 
-  setLocale(locale) {
+  private setLocale(locale: string): void {
     sessionStorage.setItem('locale', locale);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

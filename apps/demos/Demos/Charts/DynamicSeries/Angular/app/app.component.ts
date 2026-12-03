@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
-import { Service, Production } from './app.service';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,20 +17,12 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  productionData: Production[];
-
-  constructor(service: Service) {
-    this.productionData = service.getProductionData();
-  }
+  readonly productionData = inject(Service).getProductionData();
 
   customizeSeries(valueFromNameField: number) {
     return valueFromNameField === 2020
-      ? { type: 'line', label: { visible: true }, color: '#ff3f7a' } : {};
+      ? { type: 'line' as const, label: { visible: true }, color: '#ff3f7a' } : {};
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

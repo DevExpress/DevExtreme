@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
-import { Service, IceHockeyStatistics } from './app.service';
+import { Component, enableProdMode, inject } from '@angular/core';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,36 +18,28 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  title = 'Canadian Men’s National Ice Hockey Team\n at the World Championships';
+  readonly title = 'Canadian Men’s National Ice Hockey Team\n at the World Championships';
 
-  iceHockeyStatistics: IceHockeyStatistics[];
+  readonly iceHockeyStatistics = inject(Service).getIceHockeyStatistics();
 
-  constructor(service: Service) {
-    this.iceHockeyStatistics = service.getIceHockeyStatistics();
-  }
-
-  customizePoint: DxChartTypes.Properties['customizePoint'] = ({ value }) => {
-    const color = {
+  readonly customizePoint: NonNullable<DxChartTypes.Properties['customizePoint']> = ({ value }) => {
+    const color = ({
       1: 'gold',
       2: 'silver',
       3: 'bronse',
-    }[value];
+    } as Record<number, string>)[value];
 
     if (color) {
       return { image: { url: `../../../../images/Charts/PointImage/icon-medal-${color}.png`, width: 20, height: 20 }, visible: true };
     }
-    return null;
+    return {};
   };
 
-  customizeText: DxChartTypes.ValueAxisLabel['customizeText'] = ({ valueText }) => ({
+  readonly customizeText: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ valueText = '' }) => (({
     1: `${valueText}st place`,
     2: `${valueText}nd place`,
     3: `${valueText}rd place`,
-  }[valueText] || `${valueText}th place`);
+  } as Record<string, string>)[valueText] || `${valueText}th place`);
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

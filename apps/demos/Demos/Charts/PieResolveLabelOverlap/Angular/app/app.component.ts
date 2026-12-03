@@ -1,7 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule, DxSelectBoxModule } from 'devextreme-angular';
-import { MedalsInfo, Service } from './app.service';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
+import type { ShiftLabelOverlap } from 'devextreme-angular/common/charts';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,21 +22,13 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  olympicMedals: MedalsInfo[];
+  readonly olympicMedals = inject(Service).getMedalsData();
 
-  resolveOverlappingTypes = ['shift', 'hide', 'none'];
+  readonly resolveOverlappingTypes: ShiftLabelOverlap[] = ['shift', 'hide', 'none'];
 
-  constructor(service: Service) {
-    this.olympicMedals = service.getMedalsData();
-  }
-
-  customizeLabel(arg) {
+  customizeLabel(arg: DxPieChartTypes.PointInfo) {
     return `${arg.argumentText} (${arg.percentText})`;
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

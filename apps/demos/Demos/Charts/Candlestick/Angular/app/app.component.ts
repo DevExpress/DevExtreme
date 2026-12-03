@@ -1,8 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
 
-import { StockPrice, Service } from './app.service';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -18,13 +19,11 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  stockPrices: StockPrice[];
+  readonly stockPrices = inject(Service).getStockPrices();
 
-  constructor(service: Service) {
-    this.stockPrices = service.getStockPrices();
-  }
+  customizeTooltip(pointInfo: DxChartTypes.PointInfo) {
+    const arg = pointInfo as DxChartTypes.CandleStickPointInfo;
 
-  customizeTooltip(arg) {
     return {
       text: `Open: $${arg.openValue}<br/>`
                 + `Close: $${arg.closeValue}<br/>`
@@ -34,8 +33,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

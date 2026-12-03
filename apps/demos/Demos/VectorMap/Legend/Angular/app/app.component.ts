@@ -1,8 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxVectorMapModule } from 'devextreme-angular';
 import * as mapsData from 'devextreme-dist/js/vectormap-data/world.js';
-import { FeatureCollection, Service } from './app.service';
+import type { DxVectorMapTypes } from 'devextreme-angular/ui/vector-map';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -19,49 +20,40 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  worldMap = mapsData.world;
+  private readonly service = inject(Service);
 
-  markers: FeatureCollection;
+  readonly worldMap = mapsData.world;
 
-  populations: Object;
+  readonly markers = this.service.getMarkers();
 
-  constructor(service: Service) {
-    this.markers = service.getMarkers();
-    this.populations = service.getPopulations();
-    this.customizeLayers = this.customizeLayers.bind(this);
-  }
+  private readonly populations = this.service.getPopulations();
 
-  customizeText({ index, start, end }) {
+  readonly customizeText: NonNullable<DxVectorMapTypes.Legend['customizeText']> = ({ index, start, end }) => {
     if (index === 0) {
       return '< 0.5%';
     }
-
     return (index === 5)
       ? '> 3%'
       : `${start}% to ${end}%`;
-  }
+  };
 
-  customizeTooltip = (arg: { attribute: Function }) => ({
+  readonly customizeTooltip = (arg: DxVectorMapTypes.MapLayerElement): Record<string, unknown> => ({
     text: arg.attribute('text'),
   });
 
-  customizeItems = (items: unknown[]) => items.reverse();
+  readonly customizeItems = (items: DxVectorMapTypes.LegendItem[]): DxVectorMapTypes.LegendItem[] => items.reverse();
 
-  customizeLayers(elements: { attribute: Function }[]) {
+  readonly customizeLayers = (elements: DxVectorMapTypes.MapLayerElement[]): void => {
     elements.forEach((element) => {
-      const name = element.attribute('name');
+      const name: string = element.attribute('name');
       const population = this.populations[name];
       if (population) {
         element.attribute('population', population);
       }
     });
-  }
+  };
 
-  customizeMarkers = ({ index }) => ['< 8000K', '8000K to 10000K', '> 10000K'][index];
+  readonly customizeMarkers = ({ index }: { index: number }): string => ['< 8000K', '8000K to 10000K', '> 10000K'][index];
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

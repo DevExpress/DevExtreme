@@ -25,8 +25,8 @@
         [inputAttr]="{ 'aria-label': 'Deferred Product' }"
       >
         <div *dxTemplate="let data of 'dropDownButton'">
-          <dx-load-indicator [visible]="!isLoaded"></dx-load-indicator>
-          <span [hidden]="!isLoaded">
+          <dx-load-indicator [visible]="!isLoaded()"></dx-load-indicator>
+          <span [hidden]="!isLoaded()">
             <img
               alt="Custom icon"
               src="../../../../images/icons/custom-dropbutton-icon.svg"
@@ -46,18 +46,19 @@
         [inputAttr]="{ 'aria-label': 'Templated Product' }"
         [(selectedItem)]="selectedItem"
         [value]="1"
-        showClearButton="true"
+        [showClearButton]="true"
         displayExpr="Name"
         valueExpr="ID"
       >
         <div *dxTemplate="let data of 'dropDownButton'">
-          @if (selectedItem) {
-          <img
-            alt="Custom icon"
-            src="../../../../images/icons/{{ selectedItem.IconSrc }}"
-            class="custom-icon"
-          />
-          <div class="dx-dropdowneditor-icon"></div>
+          @if (selectedItem(); as selectedItem) {
+            <img
+              alt="Custom icon"
+              src="../../../../images/icons/{{ selectedItem.IconSrc }}"
+              class="custom-icon"
+            />
+          } @else {
+            <div class="dx-dropdowneditor-icon"></div>
           }
         </div>
 

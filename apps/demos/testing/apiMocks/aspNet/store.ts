@@ -65,8 +65,8 @@ export const aspNetLoadHandler = (path: string, rows: Row[]): MockHandler => {
   const pattern = pathPattern(path);
 
   return {
-    matches: (req) => pattern.test(req.url) && isValidMethods(req, ['get', 'options']),
-    respond: (req) => (isValidMethods(req, ['options']) ? {} : loadResult(rows, req.url)),
+    matches: (req) => pattern.test(req.url) && isValidMethods(req, ['get']),
+    respond: (req) => loadResult(rows, req.url),
   };
 };
 
@@ -75,9 +75,9 @@ export const aspNetMutationHandler = (path: string): MockHandler => {
 
   return {
     matches: (req) => pattern.test(req.url)
-      && isValidMethods(req, ['post', 'put', 'delete', 'options']),
+      && isValidMethods(req, ['post', 'put', 'delete']),
     respond: (req) => (isValidMethods(req, ['post', 'put'])
-      ? jsonParam(req.body ? req.body.toString() : '', 'values') ?? {}
+      ? jsonParam(req.body ?? '', 'values') ?? {}
       : {}),
   };
 };

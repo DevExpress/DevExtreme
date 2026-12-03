@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
-import { CountryInfo, Service } from './app.service';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,21 +18,13 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  countriesInfo: CountryInfo[];
+  readonly countriesInfo = inject(Service).getCountriesInfo();
 
-  constructor(service: Service) {
-    this.countriesInfo = service.getCountriesInfo();
-  }
-
-  customizeTooltip = ({ percentText, valueText }) => (
+  readonly customizeTooltip = ({ percentText, valueText }: DxChartTypes.StackedPointInfo) => (
     {
       text: `${percentText} - ${valueText}`,
     }
   );
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

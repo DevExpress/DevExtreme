@@ -1,27 +1,10 @@
-/* eslint-disable spellcheck/spell-checker */
-/* eslint-disable new-cap */
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-else-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
@@ -32,11 +15,13 @@ import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isFunction as _isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import {
   normalizeEnum as _normalizeEnum,
   parseScalar as _parseScalar,
   patchFontOptions as _patchFontOptions,
 } from '@ts/viz/core/utils';
+import type { ProjectionInstance } from '@ts/viz/vector_map/projection.main';
 
 const _noop = noop;
 const _extend = extend;
@@ -119,6 +104,8 @@ type MapLayerElementInstance = InstanceType<typeof MapLayerElement>;
 
 type MapLayerInstance = InstanceType<typeof MapLayer>;
 
+type GroupingValueCallback = (proxy: ElementProxy) => ThemeValue;
+
 interface LayerSelection {
   state: Record<number, MapLayerElementInstance | null>;
   single: number;
@@ -141,23 +128,23 @@ interface LayerContext {
   hasSeparateLabel?: boolean;
 }
 
-export function getMaxBound(arr) {
-  return arr.reduce((a, c) => (c ? [_min(a[0], c[0]),
+export function getMaxBound(arr: ThemeValue[]): ThemeValue {
+  return arr.reduce((a: ThemeValue, c: ThemeValue): ThemeValue => (c ? [_min(a[0], c[0]),
     _min(a[1], c[1]),
     _max(a[2], c[2]),
     _max(a[3], c[3])] : a), arr[0]);
 }
 
-function getSelection(selectionMode) {
+function getSelection(selectionMode: ThemeValue): LayerSelection | null {
   let selection: ThemeValue = _normalizeEnum(selectionMode);
   selection = selection in SELECTIONS ? SELECTIONS[selection] : SELECTIONS.single;
   if (selection !== null) {
     selection = { state: {}, single: selection };
   }
-  return selection;
+  return selection as LayerSelection | null;
 }
 
-function getName(opt, index) {
+function getName(opt: ThemeValue[], index: number): ThemeValue {
   return (opt[index] || {}).name;
 }
 
@@ -166,9 +153,9 @@ class EmptySource {
 }
 
 class ArraySource {
-  declare raw: ThemeValue;
+  declare raw: ThemeValue[];
 
-  constructor(raw: ThemeValue) {
+  constructor(raw: ThemeValue[]) {
     this.raw = raw;
   }
 
@@ -189,14 +176,17 @@ class ArraySource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? undefined : this.raw[index].bbox;
   }
 }
 
 class GeoJsonSource {
-  declare raw: ThemeValue;
+  // eslint-disable-next-line spellcheck/spell-checker
+  declare raw: { features: ThemeValue[]; bbox?: number[] };
 
-  constructor(raw: ThemeValue) {
+  // eslint-disable-next-line spellcheck/spell-checker
+  constructor(raw: { features: ThemeValue[]; bbox?: number[] }) {
     this.raw = raw;
   }
 
@@ -217,55 +207,61 @@ class GeoJsonSource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line spellcheck/spell-checker
     return arguments.length === 0 ? this.raw.bbox : this.raw.features[index].bbox;
   }
 }
 
-function isGeoJsonObject(obj) {
+function isGeoJsonObject(obj: ThemeValue): boolean {
   return _isArray(obj.features);
 }
 
-// The problem is that when remote source returns an object (not an array) the data.DataSource internally wraps it into array (of one element)
+// The problem is that when remote source returns an object (not an array) the data.DataSource
+// internally wraps it into array (of one element)
 // So specific `if` clause is required to recognize GeoJson object in the returned `items`
-function unwrapFromDataSource(source) {
-  let sourceType;
+function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | GeoJsonSource {
+  let SourceClass: typeof EmptySource | typeof ArraySource | typeof GeoJsonSource | undefined;
   if (source) {
     if (isGeoJsonObject(source)) {
-      sourceType = GeoJsonSource;
+      SourceClass = GeoJsonSource;
     } else if (source.length === 1 && source[0] && isGeoJsonObject(source[0])) {
-      sourceType = GeoJsonSource;
-      source = source[0];
+      return new GeoJsonSource(source[0]);
     } else if (_isArray(source)) {
-      sourceType = ArraySource;
+      SourceClass = ArraySource;
     }
   }
-  sourceType = sourceType || EmptySource;
-  return new sourceType(source);
+  SourceClass = SourceClass || EmptySource;
+  return new SourceClass(source);
 }
 
-// The first problem is that when our DataSource is updated with an object (not an array) it considers such object a bunch of options.
+// The first problem is that when our DataSource is updated with an object (not an array) it
+// considers such object a bunch of options.
 // So single object has to be wrapped into array in order to be passed to the data.DataSource as is.
-// The second problem is that when our DataSource is updated with `null` or `undefined` it does nothing - callback is not triggered (it is because of charts).
+// The second problem is that when our DataSource is updated with `null` or `undefined` it does
+// nothing - callback is not triggered (it is because of charts).
 // So `null` or `undefined` is changed to empty array.
-function wrapToDataSource(option) {
-  return option ? isGeoJsonObject(option) ? [option] : option : [];
+function wrapToDataSource(option: ThemeValue): ThemeValue {
+  if (!option) {
+    return [];
+  }
+  return isGeoJsonObject(option) ? [option] : option;
 }
 
-function customizeHandles(proxies, callback, widget) {
+function customizeHandles(proxies, callback, widget): void {
   callback.call(widget, proxies);
 }
 
 // TODO: Consider moving it inside a strategy
-function setAreaLabelVisibility(label) {
+function setAreaLabelVisibility(label): void {
   label.text.attr({ visibility: label.size[0] / label.spaceSize[0] < TOLERANCE && label.size[1] / label.spaceSize[1] < TOLERANCE ? null : 'hidden' });
 }
 
 // TODO: Consider moving it inside a strategy
-function setLineLabelVisibility(label) {
+function setLineLabelVisibility(label): void {
   label.text.attr({ visibility: label.size[0] / label.spaceSize[0] < TOLERANCE || label.size[1] / label.spaceSize[1] < TOLERANCE ? null : 'hidden' });
 }
 
-function getDataValue(proxy, dataField) {
+function getDataValue(proxy: ElementProxy, dataField: string): ThemeValue {
   return proxy.attribute(dataField);
 }
 
@@ -278,13 +274,13 @@ const TYPE_TO_TYPE_MAP = {
   MultiPolygon: TYPE_AREA,
 };
 
-function pick(a, b) {
+function pick<T>(a: T | undefined, b: T): T {
   return a !== undefined ? a : b;
 }
 
-function guessTypeByData(sample) {
-  let type = TYPE_TO_TYPE_MAP[sample.type];
-  const coordinates = sample.coordinates;
+function guessTypeByData(sample: ThemeValue): string {
+  let type: string = TYPE_TO_TYPE_MAP[sample.type];
+  const { coordinates } = sample;
   if (!type) {
     if (typeof coordinates[0] === 'number') {
       type = TYPE_MARKER;
@@ -315,13 +311,19 @@ type LayerStrategy = typeof emptyStrategy & {
   elementType?: string;
 };
 
+type MarkerStrategy = LayerStrategy & {
+  _draw: (context: LayerContext, figure: ThemeValue, data: ThemeValue) => void;
+  _getStyles: (styles: ThemeValue, settings: ThemeValue) => void;
+  _setState: (figure: ThemeValue, styles: ThemeValue, state: ThemeValue) => void;
+};
+
 const strategiesByType = {};
 const strategiesByGeometry = {};
 const strategiesByElementType = {};
-let groupByColor;
-let groupBySize;
+let groupByColor: (context: LayerContext) => void;
+let groupBySize: (context: LayerContext, valueCallback?: GroupingValueCallback) => void;
 
-let selectStrategy = function (options, data) {
+let selectStrategy = function (options: ThemeValue, data: ThemeValue): LayerStrategy {
   let type = _normalizeEnum(options.type);
   let elementType = _normalizeEnum(options.elementType);
   let sample;
@@ -330,12 +332,15 @@ let selectStrategy = function (options, data) {
     sample = data.geometry(data.item(0));
     type = strategiesByType[type] ? type : guessTypeByData(sample);
     _extend(strategy, strategiesByType[type]);
-    strategy.fullType = strategy.type = type;
+    strategy.fullType = type;
+    strategy.type = type;
     if (strategiesByGeometry[type]) {
       _extend(strategy, strategiesByGeometry[type](sample));
     }
     if (strategiesByElementType[type]) {
-      elementType = strategiesByElementType[type][elementType] ? elementType : strategiesByElementType[type]._default;
+      elementType = strategiesByElementType[type][elementType]
+        ? elementType
+        : strategiesByElementType[type]._default;
       _extend(strategy, strategiesByElementType[type][elementType]);
       strategy.elementType = elementType;
       strategy.fullType += `:${elementType}`;
@@ -344,7 +349,7 @@ let selectStrategy = function (options, data) {
   return strategy;
 };
 
-function applyElementState(figure, styles, state, field) {
+function applyElementState(figure, styles, state, field): void {
   figure[field].attr(styles[field][state]);
 }
 
@@ -355,18 +360,18 @@ strategiesByType[TYPE_AREA] = {
 
   transformLabel: transformAreaLabel,
 
-  draw(context, figure, data) {
+  draw(context, figure, data): void {
     figure.root = context.renderer.path([], 'area').data(context.dataKey, data);
   },
 
   refresh: _noop,
 
-  getLabelOffset(label) {
+  getLabelOffset(label): number[] {
     setAreaLabelVisibility(label);
     return [0, 0];
   },
 
-  getStyles(settings) {
+  getStyles(settings: ThemeValue): { root: SvgAttributes[] } {
     const color = settings.color || null;
     const borderColor = settings.borderColor || null;
     const borderWidth = pick(settings.borderWidth, null);
@@ -386,13 +391,13 @@ strategiesByType[TYPE_AREA] = {
     };
   },
 
-  setState(figure, styles, state) {
+  setState(figure, styles, state): void {
     applyElementState(figure, styles, state, 'root');
   },
 
   hasLabelsGroup: true,
 
-  updateGrouping(context) {
+  updateGrouping(context): void {
     groupByColor(context);
   },
 
@@ -406,18 +411,18 @@ strategiesByType[TYPE_LINE] = {
 
   transformLabel: transformLineLabel,
 
-  draw(context, figure, data) {
+  draw(context, figure, data): void {
     figure.root = context.renderer.path([], 'line').data(context.dataKey, data);
   },
 
   refresh: _noop,
 
-  getLabelOffset(label) {
+  getLabelOffset(label): number[] {
     setLineLabelVisibility(label);
     return [0, 0];
   },
 
-  getStyles(settings) {
+  getStyles(settings: ThemeValue): { root: SvgAttributes[] } {
     const color = settings.color || settings.borderColor || null;
     const width = pick(settings.borderWidth, null);
     const opacity = pick(settings.opacity, null);
@@ -436,13 +441,13 @@ strategiesByType[TYPE_LINE] = {
     };
   },
 
-  setState(figure, styles, state) {
+  setState(figure, styles, state): void {
     applyElementState(figure, styles, state, 'root');
   },
 
   hasLabelsGroup: true,
 
-  updateGrouping(context) {
+  updateGrouping(context): void {
     groupByColor(context);
   },
 
@@ -454,7 +459,7 @@ strategiesByType[TYPE_MARKER] = {
 
   transform: transformPoint,
 
-  draw(context, figure, data) {
+  draw(this: MarkerStrategy, context, figure, data): void {
     figure.root = context.renderer.g();
     this._draw(context, figure, data);
   },
@@ -463,11 +468,11 @@ strategiesByType[TYPE_MARKER] = {
 
   hasLabelsGroup: false,
 
-  getLabelOffset(label, settings) {
+  getLabelOffset(label, settings): number[] {
     return [_round((label.size[0] + _max(settings.size || 0, 0)) / 2) + 2, 0];
   },
 
-  getStyles(settings) {
+  getStyles(this: MarkerStrategy, settings): { root: { class: string }[] } {
     const styles = {
       root: [
         { class: 'dxm-marker' },
@@ -479,22 +484,25 @@ strategiesByType[TYPE_MARKER] = {
     return styles;
   },
 
-  setState(figure, styles, state) {
+  setState(this: MarkerStrategy, figure, styles, state): void {
     applyElementState(figure, styles, state, 'root');
     this._setState(figure, styles, state);
   },
 
-  updateGrouping(context) {
+  updateGrouping(context): void {
     groupByColor(context);
     groupBySize(context);
   },
 
-  getDefaultColor(ctx, palette) {
+  getDefaultColor(ctx: LayerContext, palette: ThemeValue): ThemeValue {
     return ctx.params.themeManager.getAccentColor(palette);
   },
 };
 
-function projectAreaByGeometry(projection, coordinates) {
+function projectAreaByGeometry(
+  projection: ProjectionInstance,
+  coordinates: ThemeValue,
+): number[][][] {
   return coordinates[0]
     && coordinates[0][0]
     && coordinates[0][0][0]
@@ -503,11 +511,14 @@ function projectAreaByGeometry(projection, coordinates) {
     : projectPolygon(projection, coordinates);
 }
 
-strategiesByGeometry[TYPE_AREA] = function () {
+strategiesByGeometry[TYPE_AREA] = function (): { project: typeof projectAreaByGeometry } {
   return { project: projectAreaByGeometry };
 };
 
-function projectLineByGeometry(projection, coordinates) {
+function projectLineByGeometry(
+  projection: ProjectionInstance,
+  coordinates: ThemeValue,
+): number[][][] {
   return coordinates[0]
     && coordinates[0][0]
     && typeof coordinates[0][0][0] === 'number'
@@ -515,7 +526,7 @@ function projectLineByGeometry(projection, coordinates) {
     : projectLineString(projection, coordinates);
 }
 
-strategiesByGeometry[TYPE_LINE] = function () {
+strategiesByGeometry[TYPE_LINE] = function (): { project: typeof projectLineByGeometry } {
   return { project: projectLineByGeometry };
 };
 
@@ -523,25 +534,25 @@ strategiesByElementType[TYPE_MARKER] = {
   _default: 'dot',
 
   dot: {
-    setup(context) {
+    setup(context): void {
       context.filter = context.renderer.shadowFilter('-40%', '-40%', '180%', '200%', 0, 1, 1, '#000000', 0.2);
     },
 
-    reset(context) {
+    reset(context): void {
       context.filter.dispose();
       context.filter = null;
     },
 
-    _draw(ctx, figure, data) {
+    _draw(ctx, figure, data): void {
       figure.back = ctx.renderer.circle().sharp().data(ctx.dataKey, data).append(figure.root);
       figure.dot = ctx.renderer.circle().sharp().data(ctx.dataKey, data).append(figure.root);
     },
 
-    refresh(ctx, figure, data, proxy, settings) {
+    refresh(ctx, figure, data, proxy, settings): void {
       figure.dot.attr({ filter: settings.shadow ? ctx.filter.id : null });
     },
 
-    _getStyles(styles, style) {
+    _getStyles(styles, style): void {
       const size = style.size > 0 ? _Number(style.size) : 0;
       const hoveredSize = size;
       const selectedSize = size + (style.selectedStep > 0 ? _Number(style.selectedStep) : 0);
@@ -577,22 +588,22 @@ strategiesByElementType[TYPE_MARKER] = {
       ];
     },
 
-    _setState(figure, styles, state) {
+    _setState(figure, styles, state): void {
       applyElementState(figure, styles, state, 'dot');
       applyElementState(figure, styles, state, 'back');
     },
   },
 
   bubble: {
-    _draw(ctx, figure, data) {
+    _draw(ctx, figure, data): void {
       figure.bubble = ctx.renderer.circle().sharp().data(ctx.dataKey, data).append(figure.root);
     },
 
-    refresh(ctx, figure, data, proxy, settings) {
+    refresh(ctx, figure, data, proxy, settings): void {
       figure.bubble.attr({ r: settings.size / 2 });
     },
 
-    _getStyles(styles, style) {
+    _getStyles(styles, style): void {
       const color = style.color || null;
       const borderColor = style.borderColor || null;
       const borderWidth = pick(style.borderWidth, null);
@@ -610,16 +621,17 @@ strategiesByElementType[TYPE_MARKER] = {
       ];
     },
 
-    _setState(figure, styles, state) {
+    _setState(figure, styles, state): void {
       applyElementState(figure, styles, state, 'bubble');
     },
 
-    arrange(context, handles) {
+    arrange(context, handles): void {
       const values: number[] = [];
       let i;
-      const ii = values.length = handles.length;
-      const settings = context.settings;
-      const dataField = settings.dataField;
+      const ii = handles.length;
+      values.length = ii;
+      const { settings } = context;
+      const { dataField } = settings;
       const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
       const maxSize = settings.maxSize > minSize ? _Number(settings.maxSize) : minSize;
 
@@ -627,38 +639,37 @@ strategiesByElementType[TYPE_MARKER] = {
         return;
       }
 
-      for (i = 0; i < ii; ++i) {
+      for (i = 0; i < ii; i += 1) {
         values[i] = _max(getDataValue(handles[i].proxy, dataField) || 0, 0);
       }
       const minValue = _min.apply(null, values);
       const maxValue = _max.apply(null, values);
       const deltaValue = (maxValue - minValue) || 1;
       const deltaSize = maxSize - minSize;
-      for (i = 0; i < ii; ++i) {
-        handles[i]._settings.size = minSize + deltaSize * (values[i] - minValue) / deltaValue;
+      for (i = 0; i < ii; i += 1) {
+        handles[i]._settings.size = minSize + (deltaSize * (values[i] - minValue)) / deltaValue;
       }
     },
 
-    updateGrouping(context) {
-      const dataField = context.settings.dataField;
+    updateGrouping(context): void {
+      const { dataField } = context.settings;
       strategiesByType[TYPE_MARKER].updateGrouping(context);
-      groupBySize(context, (proxy) => getDataValue(proxy, dataField));
+      groupBySize(context, (proxy): ThemeValue => getDataValue(proxy, dataField));
     },
   },
 
   pie: {
-    _draw(ctx, figure, data) {
+    _draw(ctx, figure, data): void {
       figure.pie = ctx.renderer.g().append(figure.root);
       figure.border = ctx.renderer.circle().sharp().data(ctx.dataKey, data).append(figure.root);
     },
 
-    refresh(ctx, figure, data, proxy, settings) {
-      const values = getDataValue(proxy, ctx.settings.dataField) || [];
+    refresh(ctx, figure, data, proxy, settings): void {
+      const values: number[] = getDataValue(proxy, ctx.settings.dataField) || [];
       const colors = settings._colors;
       let sum = 0;
-      const pie = figure.pie;
-      const renderer = ctx.renderer;
-      const dataKey = ctx.dataKey;
+      const { pie } = figure;
+      const { renderer, dataKey } = ctx;
       const r = (settings.size > 0 ? _Number(settings.size) : 0) / 2;
       let start = 90;
       let end = start;
@@ -673,13 +684,13 @@ strategiesByElementType[TYPE_MARKER] = {
 
       values.forEach((item, i) => {
         start = end;
-        end += zeroSum ? sum : (item || 0) / sum * 360;
+        end += zeroSum ? sum : ((item || 0) / sum) * 360;
         renderer.arc(0, 0, 0, r, start, end).attr({ 'stroke-linejoin': 'round', fill: colors[i] }).data(dataKey, data).append(pie);
       });
       figure.border.attr({ r });
     },
 
-    _getStyles(styles, style) {
+    _getStyles(styles, style): void {
       const opacity = pick(style.opacity, null);
       const borderColor = style.borderColor || null;
       const borderWidth = pick(style.borderWidth, null);
@@ -695,19 +706,19 @@ strategiesByElementType[TYPE_MARKER] = {
       ];
     },
 
-    _setState(figure, styles, state) {
+    _setState(figure, styles, state): void {
       applyElementState(figure, styles, state, 'pie');
       applyElementState(figure, styles, state, 'border');
     },
 
-    arrange(context, handles) {
+    arrange(context, handles): void {
       let i;
       const ii = handles.length;
-      const dataField = context.settings.dataField;
+      const { dataField } = context.settings;
       let values;
       let count = 0;
       let palette;
-      for (i = 0; i < ii; ++i) {
+      for (i = 0; i < ii; i += 1) {
         values = getDataValue(handles[i].proxy, dataField);
         if (values && values.length > count) {
           count = values.length;
@@ -727,124 +738,147 @@ strategiesByElementType[TYPE_MARKER] = {
   },
 
   image: {
-    _draw(ctx, figure, data) {
+    _draw(ctx, figure, data): void {
       figure.image = ctx.renderer.image(null, null, null, null, null, 'center')
         .attr({ 'pointer-events': 'visible' })// T567545
         .data(ctx.dataKey, data)
         .append(figure.root);
     },
 
-    refresh(ctx, figure, data, proxy) {
+    refresh(ctx, figure, data, proxy): void {
       figure.image.attr({ href: getDataValue(proxy, ctx.settings.dataField) });
     },
 
-    _getStyles(styles, style) {
+    _getStyles(styles, style): void {
       const size = style.size > 0 ? _Number(style.size) : 0;
       const hoveredSize = size + (style.hoveredStep > 0 ? _Number(style.hoveredStep) : 0);
       const selectedSize = size + (style.selectedStep > 0 ? _Number(style.selectedStep) : 0);
       const opacity = pick(style.opacity, null);
       styles.image = [
         {
-          x: -size / 2, y: -size / 2, width: size, height: size, opacity,
+          x: -size / 2,
+          y: -size / 2,
+          width: size,
+          height: size,
+          opacity,
         },
         {
-          x: -hoveredSize / 2, y: -hoveredSize / 2, width: hoveredSize, height: hoveredSize, opacity: pick(style.hoveredOpacity, opacity),
+          x: -hoveredSize / 2,
+          y: -hoveredSize / 2,
+          width: hoveredSize,
+          height: hoveredSize,
+          opacity: pick(style.hoveredOpacity, opacity),
         },
         {
-          x: -selectedSize / 2, y: -selectedSize / 2, width: selectedSize, height: selectedSize, opacity: pick(style.selectedOpacity, opacity),
+          x: -selectedSize / 2,
+          y: -selectedSize / 2,
+          width: selectedSize,
+          height: selectedSize,
+          opacity: pick(style.selectedOpacity, opacity),
         },
       ];
     },
 
-    _setState(figure, styles, state) {
+    _setState(figure, styles, state): void {
       applyElementState(figure, styles, state, 'image');
     },
   },
 };
 
-function projectPoint(projection, coordinates) {
+function projectPoint(projection: ProjectionInstance, coordinates: number[]): number[] {
   return projection.project(coordinates);
 }
 
-function projectPointList(projection, coordinates) {
+function projectPointList(projection: ProjectionInstance, coordinates: number[][]): number[][] {
   const output: number[][] = [];
   let i;
-  const ii = output.length = coordinates.length;
-  for (i = 0; i < ii; ++i) {
+  const ii = coordinates.length;
+  output.length = ii;
+  for (i = 0; i < ii; i += 1) {
     output[i] = projection.project(coordinates[i]);
   }
   return output;
 }
 
-function projectLineString(projection, coordinates) {
+function projectLineString(projection: ProjectionInstance, coordinates: number[][]): number[][][] {
   return [projectPointList(projection, coordinates)];
 }
 
-function projectPolygon(projection, coordinates) {
+function projectPolygon(projection: ProjectionInstance, coordinates: number[][][]): number[][][] {
   const output: number[][][] = [];
   let i;
-  const ii = output.length = coordinates.length;
-  for (i = 0; i < ii; ++i) {
+  const ii = coordinates.length;
+  output.length = ii;
+  for (i = 0; i < ii; i += 1) {
     output[i] = projectPointList(projection, coordinates[i]);
   }
   return output;
 }
 
-function projectMultiPolygon(projection, coordinates) {
+function projectMultiPolygon(
+  projection: ProjectionInstance,
+  coordinates: number[][][][],
+): number[][][] {
   const output: number[][][][] = [];
   let i;
-  const ii = output.length = coordinates.length;
-  for (i = 0; i < ii; ++i) {
+  const ii = coordinates.length;
+  output.length = ii;
+  for (i = 0; i < ii; i += 1) {
     output[i] = projectPolygon(projection, coordinates[i]);
   }
-  return _concat.apply([], output);
+  return _concat.apply([], output) as number[][][];
 }
 
-function transformPoint(content, projection, coordinates) {
+function transformPoint(content, projection, coordinates): void {
   const data = projection.transform(coordinates);
   content.root.attr({ translateX: data[0], translateY: data[1] });
 }
 
-function transformList(projection, coordinates) {
+function transformList(projection, coordinates): number[] {
   const output: number[] = [];
   let i;
   const ii = coordinates.length;
-  let item;
   let k = 0;
   output.length = 2 * ii;
-  for (i = 0; i < ii; ++i) {
-    item = projection.transform(coordinates[i]);
-    output[k++] = item[0];
-    output[k++] = item[1];
+  for (i = 0; i < ii; i += 1) {
+    const [x, y] = projection.transform(coordinates[i]);
+    output[k] = x;
+    output[k + 1] = y;
+    k += 2;
   }
   return output;
 }
 
-function transformPointList(content, projection, coordinates) {
+function transformPointList(content, projection, coordinates): void {
   const output: number[][] = [];
   let i;
-  const ii = output.length = coordinates.length;
-  for (i = 0; i < ii; ++i) {
+  const ii = coordinates.length;
+  output.length = ii;
+  for (i = 0; i < ii; i += 1) {
     output[i] = transformList(projection, coordinates[i]);
   }
   content.root.attr({ points: output });
 }
 
-function transformAreaLabel(label, projection, coordinates) {
+function transformAreaLabel(label, projection, coordinates): void {
   const data = projection.transform(coordinates[0]);
   label.spaceSize = projection.getSquareSize(coordinates[1]);
   label.text.attr({ translateX: data[0], translateY: data[1] });
   setAreaLabelVisibility(label);
 }
 
-function transformLineLabel(label, projection, coordinates) {
+function transformLineLabel(label, projection, coordinates): void {
   const data = projection.transform(coordinates[0]);
   label.spaceSize = projection.getSquareSize(coordinates[1]);
   label.text.attr({ translateX: data[0], translateY: data[1] });
   setLineLabelVisibility(label);
 }
 
-function getItemSettings(context, proxy, settings) {
+function getItemSettings(
+  context: LayerContext,
+  proxy: ElementProxy,
+  settings: ThemeValue,
+): ThemeValue {
   const result = combineSettings(context.settings, settings);
   applyGrouping(context.grouping, proxy, result);
   if (settings.color === undefined && settings.paletteIndex >= 0) {
@@ -853,7 +887,7 @@ function getItemSettings(context, proxy, settings) {
   return result;
 }
 
-function applyGrouping(grouping, proxy, settings) {
+function applyGrouping(grouping, proxy, settings): void {
   _each(grouping, (name, data) => {
     const index = findGroupingIndex(data.callback(proxy, data.field), data.partition);
     if (index >= 0) {
@@ -862,7 +896,7 @@ function applyGrouping(grouping, proxy, settings) {
   });
 }
 
-function findGroupingIndex(value, partition) {
+function findGroupingIndex(value: number, partition: number[]): number {
   let start = 0;
   let end = partition.length - 1;
   let index = -1;
@@ -885,21 +919,22 @@ function findGroupingIndex(value, partition) {
   return index;
 }
 
-function raiseChanged(context, handle, state, name) {
+function raiseChanged(context, handle, state, name): void {
   context.params.eventTrigger(name, { target: handle.proxy, state });
 }
 
-// This is required because `$.extend` cannot be used - because of the `options.data` which is commonly a very large array
+// This is required because `$.extend` cannot be used - because of the `options.data` which is
+// commonly a very large array
 // TODO: Try to use our simple `extend` instead of `$.extend`
-function combineSettings(common, partial) {
+function combineSettings(common: ThemeValue, partial: ThemeValue): ThemeValue {
   const obj = _extend({}, common, partial);
   obj.label = _extend({}, common.label, obj.label);
   obj.label.font = _extend({}, common.label.font, obj.label.font);
   return obj;
 }
 
-function processCommonSettings(context, options) {
-  const themeManager = context.params.themeManager;
+function processCommonSettings(context: LayerContext, options: ThemeValue): ThemeValue {
+  const { themeManager } = context.params;
   const strategy = context.str;
   const settings = combineSettings(_extend({ label: {}, color: strategy.getDefaultColor(context, options.palette) }, themeManager.theme(`layer:${strategy.fullType}`)), options);
   let colors;
@@ -907,7 +942,7 @@ function processCommonSettings(context, options) {
   let palette;
   if (settings.paletteSize > 0) {
     palette = themeManager.createDiscretePalette(settings.palette, settings.paletteSize);
-    for (i = 0, colors = []; i < settings.paletteSize; ++i) {
+    for (i = 0, colors = []; i < settings.paletteSize; i += 1) {
       colors.push(palette.getColor(i));
     }
     settings._colors = colors;
@@ -915,11 +950,17 @@ function processCommonSettings(context, options) {
   return settings;
 }
 
-function valueCallback(proxy, dataField) {
+function valueCallback(proxy: ElementProxy, dataField: string): ThemeValue {
   return proxy.attribute(dataField);
 }
 
-let performGrouping = function (context, partition, settingField, dataField, valuesCallback) {
+let performGrouping = function (
+  context: LayerContext,
+  partition: number[],
+  settingField: string,
+  dataField: ThemeValue,
+  valuesCallback: (count: number) => ThemeValue[],
+): void {
   let values;
   if (dataField && partition && partition.length > 1) {
     values = valuesCallback(partition.length - 1);
@@ -929,40 +970,47 @@ let performGrouping = function (context, partition, settingField, dataField, val
       partition,
       values,
     };
-    context.params.dataExchanger.set(context.name, settingField, { partition, values, defaultColor: context.settings.color });
+    context.params.dataExchanger.set(context.name, settingField, {
+      partition,
+      values,
+      defaultColor: context.settings.color,
+    });
   }
 };
 
-function dropGrouping(context) {
-  const name = context.name;
-  const dataExchanger = context.params.dataExchanger;
+function dropGrouping(context): void {
+  const { name } = context;
+  const { dataExchanger } = context.params;
   _each(context.grouping, (field) => {
     dataExchanger.set(name, field, null);
   });
   context.grouping = {};
 }
 
-groupByColor = function (context) {
+groupByColor = function (context: LayerContext): void {
   performGrouping(context, context.settings.colorGroups, 'color', context.settings.colorGroupingField, (count) => {
-    const _palette = context.params.themeManager.createDiscretePalette(context.settings.palette, count);
+    const _palette = context.params.themeManager.createDiscretePalette(
+      context.settings.palette,
+      count,
+    );
     let i;
     const list: string[] = [];
-    for (i = 0; i < count; ++i) {
+    for (i = 0; i < count; i += 1) {
       list.push(_palette.getColor(i));
     }
     return list;
   });
 };
 
-groupBySize = function (context, valueCallback) {
-  const settings = context.settings;
-  performGrouping(context, settings.sizeGroups, 'size', valueCallback || settings.sizeGroupingField, (count) => {
+groupBySize = function (context: LayerContext, customValueCallback?: GroupingValueCallback): void {
+  const { settings } = context;
+  performGrouping(context, settings.sizeGroups, 'size', customValueCallback || settings.sizeGroupingField, (count) => {
     const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
     const maxSize = settings.maxSize >= minSize ? _Number(settings.maxSize) : 0;
     let i = 0;
     const sizes: number[] = [];
     if (count > 1) {
-      for (i = 0; i < count; ++i) {
+      for (i = 0; i < count; i += 1) {
         sizes.push((minSize * (count - i - 1) + maxSize * i) / (count - 1));
       }
     } else if (count === 1) {
@@ -972,39 +1020,40 @@ groupBySize = function (context, valueCallback) {
   });
 };
 
-function setFlag(flags, flag, state) {
+function setFlag(flags: number, flag: number, state: boolean): number {
+  let newFlags = flags;
   if (state) {
-    flags |= flag;
+    newFlags |= flag;
   } else {
-    flags &= ~flag;
+    newFlags &= ~flag;
   }
-  return flags;
+  return newFlags;
 }
 
-function hasFlag(flags, flag) {
+function hasFlag(flags, flag): boolean {
   return !!(flags & flag);
 }
 
-function createLayerProxy(layer, name, index) {
-  const proxy = {
+function createLayerProxy(layer: MapLayerInstance, name: string, index: number): LayerProxy {
+  const proxy: LayerProxy = {
     index,
 
     name,
 
-    getElements() {
+    getElements(): ElementProxy[] {
       return layer.getProxies();
     },
 
-    clearSelection() {
+    clearSelection(): LayerProxy {
       layer.clearSelection();
       return proxy;
     },
 
-    getDataSource() {
+    getDataSource(): ThemeValue {
       return layer.getDataSource();
     },
 
-    getBounds() {
+    getBounds(): ThemeValue {
       return layer.getBounds();
     },
   };
@@ -1040,6 +1089,8 @@ let MapLayer = class MapLayer {
 
   declare _disposeDataSource: () => void;
 
+  declare getDataSource: LayerProxy['getDataSource'];
+
   constructor(params: MapLayerParams, container: ThemeValue, name: string, index: number) {
     this._params = params;
     this._onProjection();
@@ -1060,7 +1111,8 @@ let MapLayer = class MapLayer {
     };
     this._container = container;
     this._options = {};
-    // Though the `_handles` field is set in the `_createHandles` it is required here because projection events are fired before data is set
+    // Though the `_handles` field is set in the `_createHandles` it is required here because
+    // projection events are fired before data is set
     this._handles = [];
     // The `_data` field may be accessed in the `setOptions` when data is not set
     this._data = new EmptySource();
@@ -1072,6 +1124,7 @@ let MapLayer = class MapLayer {
   }
 
   _onProjection(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._removeHandlers = that._params.projection.on({
       engine() {
@@ -1129,11 +1182,18 @@ let MapLayer = class MapLayer {
     this._destroyHandles();
     dropGrouping(this._context);
     this._context.root.linkRemove().linkOff();
-    this._context.labelRoot && this._context.labelRoot.linkRemove().linkOff();
+    if (this._context.labelRoot) {
+      this._context.labelRoot.linkRemove().linkOff();
+    }
     this._context.str.reset(this._context);
     this._offProjection();
     // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
-    this._params = this._container = this._context = this.proxy = null;
+    this._params = null;
+    this._container = null;
+    // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
+    this._context = null;
+    // @ts-expect-error dispose releases the parameters, the container, the context and the proxy
+    this.proxy = null;
     return this;
   }
 
@@ -1144,17 +1204,21 @@ let MapLayer = class MapLayer {
   /// #ENDDEBUG
 
   setOptions(options: ThemeValue): void {
-    options = this._options = options || {};
+    const layerOptions = options || {};
+    this._options = layerOptions;
     this._dataSourceLoaded = Deferred();
-    if ('dataSource' in options && options.dataSource !== this._options_dataSource) {
-      this._options_dataSource = options.dataSource;
+    if ('dataSource' in layerOptions && layerOptions.dataSource !== this._options_dataSource) {
+      this._options_dataSource = layerOptions.dataSource;
       this._params.notifyDirty();
-      this._specificDataSourceOption = wrapToDataSource(options.dataSource);
+      this._specificDataSourceOption = wrapToDataSource(layerOptions.dataSource);
       this._refreshDataSource();
     } else if (this._data.count() > 0) {
       this._params.notifyDirty();
-      this._update((options.type !== undefined && options.type !== this._context.str.type)
-                || (options.elementType !== undefined && options.elementType !== this._context.str.elementType));
+      this._update(
+        (layerOptions.type !== undefined && layerOptions.type !== this._context.str.type)
+          || (layerOptions.elementType !== undefined
+            && layerOptions.elementType !== this._context.str.elementType),
+      );
     }
     this._transformCore();
   }
@@ -1164,8 +1228,11 @@ let MapLayer = class MapLayer {
     if (isContextChanged) {
       context.str.reset(context);
       context.root.clear();
-      context.labelRoot && context.labelRoot.clear();
-      this._params.tracker.reset(); // T173037; TODO: There is no need to reset the entire tracker - only its memory about items
+      if (context.labelRoot) {
+        context.labelRoot.clear();
+      }
+      // T173037; TODO: There is no need to reset the entire tracker - only its memory about items
+      this._params.tracker.reset();
       this._destroyHandles();
       context.str = selectStrategy(this._options, this._data);
       context.str.setup(context);
@@ -1180,7 +1247,9 @@ let MapLayer = class MapLayer {
     // Let's not complicate
     if (context.selection) {
       _each(context.selection.state, (_, handle) => {
-        handle && handle.resetSelected();
+        if (handle) {
+          handle.resetSelected();
+        }
       });
     }
     context.selection = getSelection(context.settings.selectionMode);
@@ -1211,18 +1280,28 @@ let MapLayer = class MapLayer {
   }
 
   getBounds(): ThemeValue {
-    return getMaxBound(this._handles.map(({ proxy }) => proxy.coordinates().map((coords) => {
+    return getMaxBound(this._handles.map(({ proxy }): ThemeValue => proxy.coordinates().map((
+      coords: ThemeValue,
+    ): number[] | undefined => {
       if (!_isArray(coords)) {
-        return;
+        return undefined;
       }
 
-      const coordsToBoundsSearch = _isArray(coords[0][0])
-        ? coords.reduce((ac, val) => ac.concat(val), [])
+      const coordsToBoundsSearch: number[][] = _isArray(coords[0][0])
+        ? coords.reduce((ac: number[][], val: number[][]): number[][] => ac.concat(val), [])
         : coords;
 
       const initValue = coordsToBoundsSearch[0];
 
-      return coordsToBoundsSearch.reduce((min, c) => [_min(min[0], c[0]), _min(min[1], c[1]), _max(min[2], c[0]), _max(min[3], c[1])], [initValue[0], initValue[1], initValue[0], initValue[1]]);
+      return coordsToBoundsSearch.reduce(
+        (min, c) => [
+          _min(min[0], c[0]),
+          _min(min[1], c[1]),
+          _max(min[2], c[0]),
+          _max(min[3], c[1]),
+        ],
+        [initValue[0], initValue[1], initValue[0], initValue[1]],
+      );
     })).map(getMaxBound));
   }
 
@@ -1236,31 +1315,37 @@ let MapLayer = class MapLayer {
   }
 
   _createHandles(): void {
-    const handles: MapLayerElementInstance[] = this._handles = [];
+    const handles: MapLayerElementInstance[] = [];
+    this._handles = handles;
     const data = this._data;
     let i;
-    const ii = handles.length = data.count();
+    const ii = data.count();
+    handles.length = ii;
     const context = this._context;
-    const geometry = data.geometry;
-    const attributes = data.attributes;
+    const { geometry, attributes } = data;
     let handle;
     let dataItem;
-    for (i = 0; i < ii; ++i) {
+    for (i = 0; i < ii; i += 1) {
       dataItem = data.item(i);
       handles[i] = new MapLayerElement(context, i, geometry(dataItem), attributes(dataItem));
     }
-    // Customization must be performed before anything else happens to element (that is the idea of customization)
-    _isFunction(this._options.customize) && customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    // Customization must be performed before anything else happens to element (that is the idea of
+    // customization)
+    if (_isFunction(this._options.customize)) {
+      customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
+    }
 
-    for (i = 0; i < ii; ++i) {
+    for (i = 0; i < ii; i += 1) {
       handle = handles[i];
       handle.project();
       handle.draw();
       handle.transform();
     }
     if (context.selection) {
-      _each(context.selection.state, (_, handle) => {
-        handle && handle.restoreSelected();
+      _each(context.selection.state, (_, selectedHandle) => {
+        if (selectedHandle) {
+          selectedHandle.restoreSelected();
+        }
       });
     }
   }
@@ -1269,14 +1354,14 @@ let MapLayer = class MapLayer {
     const handles = this._handles;
     let i;
     const ii = handles.length;
-    for (i = 0; i < ii; ++i) {
+    for (i = 0; i < ii; i += 1) {
       handles[i].refresh();
     }
     if (this._context.settings.label.enabled) {
-      for (i = 0; i < ii; ++i) {
+      for (i = 0; i < ii; i += 1) {
         handles[i].measureLabel();
       }
-      for (i = 0; i < ii; ++i) {
+      for (i = 0; i < ii; i += 1) {
         handles[i].adjustLabel();
       }
     }
@@ -1285,14 +1370,16 @@ let MapLayer = class MapLayer {
   _transformCore(): void {
     const transform = this._params.projection.getTransform();
     this._context.root.attr(transform);
-    this._context.labelRoot && this._context.labelRoot.attr(transform);
+    if (this._context.labelRoot) {
+      this._context.labelRoot.attr(transform);
+    }
   }
 
   _project(): void {
     const handles = this._handles;
     let i;
     const ii = handles.length;
-    for (i = 0; i < ii; ++i) {
+    for (i = 0; i < ii; i += 1) {
       handles[i].project();
     }
   }
@@ -1302,7 +1389,7 @@ let MapLayer = class MapLayer {
     let i;
     const ii = handles.length;
     this._transformCore();
-    for (i = 0; i < ii; ++i) {
+    for (i = 0; i < ii; i += 1) {
       handles[i].transform();
     }
   }
@@ -1331,10 +1418,12 @@ let MapLayer = class MapLayer {
   }
 
   clearSelection(): void {
-    const selection = this._context.selection;
+    const { selection } = this._context;
     if (selection) {
       _each(selection.state, (_, handle) => {
-        handle && handle.setSelected(false);
+        if (handle) {
+          handle.setSelected(false);
+        }
       });
       selection.state = {};
     }
@@ -1343,31 +1432,33 @@ let MapLayer = class MapLayer {
 
 _extend(MapLayer.prototype, DataHelperMixin);
 
-function createProxy(handle, coords, attrs) {
-  const proxy = {
-    coordinates() {
+function createProxy(
+  handle: MapLayerElementInstance,
+  coords: ThemeValue,
+  attrs: Record<string, ThemeValue>,
+): ElementProxy {
+  const proxy: ElementProxy = {
+    coordinates(): ThemeValue {
       return coords;
     },
 
-    attribute(name, value) {
+    attribute(name?: string, value?: ThemeValue): ThemeValue {
       if (arguments.length > 1) {
-        attrs[name] = value;
+        attrs[name as string] = value;
         return proxy;
-      } else {
-        return arguments.length > 0 ? attrs[name] : attrs;
       }
+      return arguments.length > 0 ? attrs[name as string] : attrs;
     },
 
-    selected(state, _noEvent) {
+    selected(state?: boolean, _noEvent?: boolean): ThemeValue {
       if (arguments.length > 0) {
         handle.setSelected(state, _noEvent);
         return proxy;
-      } else {
-        return handle.isSelected();
       }
+      return handle.isSelected();
     },
 
-    applySettings(settings) {
+    applySettings(settings: ThemeValue): ElementProxy {
       handle.update(settings);
       return proxy;
     },
@@ -1400,24 +1491,43 @@ let MapLayerElement = class MapLayerElement {
 
   declare _styles: ThemeValue;
 
-  constructor(context: LayerContext, index: number, geometry: { coordinates: ThemeValue }, attributes: ThemeValue) {
-    const proxy: ElementProxy = this.proxy = createProxy(this, geometry.coordinates, _extend({}, attributes));
+  constructor(
+    context: LayerContext,
+    index: number,
+    geometry: { coordinates: ThemeValue },
+    attributes: ThemeValue,
+  ) {
+    const proxy: ElementProxy = createProxy(
+      this,
+      geometry.coordinates,
+      _extend({}, attributes),
+    );
+    this.proxy = proxy;
     this._ctx = context;
     this._index = index;
-    this._fig = this._label = null;
+    this._fig = null;
+    this._label = null;
     this._state = STATE_DEFAULT;
     this._coordinates = geometry.coordinates;
     this._settings = { label: {} };
     proxy.index = index;
     proxy.layer = context.layer;
-    // TODO: Replace "name" field with one referencing layer index and use layer index (instead of name) as layer id
+    // TODO: Replace "name" field with one referencing layer index and use layer index (instead of
+    // name) as layer id
     // as it is more suitable, simple and consistent
     this._data = { name: context.name, index };
   }
 
   dispose(): this {
     // @ts-expect-error dispose releases the references
-    this._ctx = this.proxy = this._settings = this._fig = this._label = this._data = null;
+    this._ctx = null;
+    // @ts-expect-error dispose releases the references
+    this.proxy = null;
+    this._settings = null;
+    this._fig = null;
+    this._label = null;
+    // @ts-expect-error dispose releases the references
+    this._data = null;
     return this;
   }
 
@@ -1435,7 +1545,7 @@ let MapLayerElement = class MapLayerElement {
 
   draw(): void {
     const context = this._ctx;
-    context.str.draw(context, this._fig = {}, this._data);
+    context.str.draw(context, (this._fig = {}), this._data);
     this._fig.root.append(context.root);
   }
 
@@ -1466,11 +1576,12 @@ let MapLayerElement = class MapLayerElement {
     let label = this._label;
     if (context.settings.label.enabled) {
       if (!label) {
-        label = this._label = {
+        label = {
           root: context.labelRoot || this._fig.root,
           text: context.renderer.text().attr({ class: 'dxm-label' }),
           size: [0, 0],
         };
+        this._label = label;
         if (context.hasSeparateLabel) {
           this._projectLabel();
           this._transformLabel();
@@ -1478,13 +1589,18 @@ let MapLayerElement = class MapLayerElement {
       }
       label.value = _String(this.proxy.text || this.proxy.attribute(labelSettings.dataField) || '');
       if (label.value) {
-        // The data should be set when the element is created but it requires changes in the Renderer
-        label.text.attr({ text: label.value, x: 0, y: 0 }).css(_patchFontOptions(labelSettings.font)).attr({
-          align: 'center',
-          stroke: labelSettings.stroke,
-          'stroke-width': labelSettings['stroke-width'],
-          'stroke-opacity': labelSettings['stroke-opacity'],
-        }).data(context.dataKey, this._data)
+        // The data should be set when the element is created but it requires changes in the
+        // Renderer
+        label.text
+          .attr({ text: label.value, x: 0, y: 0 })
+          .css(_patchFontOptions(labelSettings.font))
+          .attr({
+            align: 'center',
+            stroke: labelSettings.stroke,
+            'stroke-width': labelSettings['stroke-width'],
+            'stroke-opacity': labelSettings['stroke-opacity'],
+          })
+          .data(context.dataKey, this._data)
           .append(label.root);
         label.settings = settings;
       }
@@ -1515,7 +1631,8 @@ let MapLayerElement = class MapLayerElement {
 
   update(settings: ThemeValue): void {
     this._settings = combineSettings(this._settings, settings);
-    // This check is required because the method can be called during the customization stage when DOM content neither is created nor should be changed
+    // This check is required because the method can be called during the customization stage when
+    // DOM content neither is created nor should be changed
     if (this._fig) {
       this.refresh();
       if (this._label && this._label.value) {
@@ -1530,9 +1647,13 @@ let MapLayerElement = class MapLayerElement {
   }
 
   _setForeground(): void {
-    const root = this._fig.root;
+    const { root } = this._fig;
 
-    this._state ? root.toForeground() : root.toBackground();
+    if (this._state) {
+      root.toForeground();
+    } else {
+      root.toBackground();
+    }
   }
 
   setHovered(state: boolean): this {
@@ -1547,10 +1668,10 @@ let MapLayerElement = class MapLayerElement {
     return this;
   }
 
-  setSelected(state: boolean, _noEvent?: boolean): void {
+  setSelected(state: boolean | undefined, _noEvent?: boolean): void {
     const currentState = hasFlag(this._state, STATE_SELECTED);
     const newState = !!state;
-    const selection = this._ctx.selection;
+    const { selection } = this._ctx;
     let tmp;
     if (selection && currentState !== newState) {
       this._state = setFlag(this._state, STATE_SELECTED, newState);
@@ -1560,7 +1681,8 @@ let MapLayerElement = class MapLayerElement {
         tmp.setSelected(false);
       }
       selection.state[selection.single || this._index] = state ? this : null;
-      // This check is required because the method can be called during the customization stage when DOM content neither is created nor should be changed
+      // This check is required because the method can be called during the customization stage when
+      // DOM content neither is created nor should be changed
       if (this._fig) {
         this._setState();
         this._setForeground();
@@ -1585,9 +1707,9 @@ let MapLayerElement = class MapLayerElement {
 };
 
 // http://en.wikipedia.org/wiki/Centroid
-function calculatePolygonCentroid(coordinates) {
+function calculatePolygonCentroid(coordinates): { area: number; center: number[] } {
   let i;
-  const length = coordinates.length;
+  const { length } = coordinates;
   let v1;
   let v2 = coordinates[length - 1];
   let cross;
@@ -1599,7 +1721,7 @@ function calculatePolygonCentroid(coordinates) {
   let minY = Infinity;
   let maxY = -Infinity;
 
-  for (i = 0; i < length; ++i) {
+  for (i = 0; i < length; i += 1) {
     v1 = v2;
     v2 = coordinates[i];
     cross = v1[0] * v2[1] - v2[0] * v1[1];
@@ -1612,17 +1734,15 @@ function calculatePolygonCentroid(coordinates) {
     minY = _min(minY, v2[1]);
     maxY = _max(maxY, v2[1]);
   }
-  // from centroid coords we need subtract the center of bbox coords to get a good geometrical center (T312029)
+  // from centroid coords we need subtract the center of bbox coords to get a good geometrical
+  // center (T312029)
   return {
     area: _abs(area) / 2,
-    center: [
-      2 * cx / 3 / area - (minX + maxX) / 2,
-      2 * cy / 3 / area - (minY + maxY) / 2,
-    ],
+    center: [(2 * cx) / 3 / area - (minX + maxX) / 2, (2 * cy) / 3 / area - (minY + maxY) / 2],
   };
 }
 
-function calculateLineStringData(coordinates) {
+function calculateLineStringData(coordinates): (number | number[])[] {
   let i;
   const ii = coordinates.length;
   let v1;
@@ -1634,7 +1754,7 @@ function calculateLineStringData(coordinates) {
   let min1 = v2[1];
   let max1 = v2[1];
 
-  for (i = 1; i < ii; ++i) {
+  for (i = 1; i < ii; i += 1) {
     v1 = v2;
     v2 = coordinates[i];
     totalLength += _sqrt((v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[1] - v2[1]) * (v1[1] - v2[1]));
@@ -1661,16 +1781,17 @@ function calculateLineStringData(coordinates) {
 }
 
 // TODO: Optimize!
-// There are redundant iterations in the following cycle - interior holes of a polygon should not be taken into account
+// There are redundant iterations in the following cycle - interior holes of a polygon should not be
+// taken into account
 // So there is only centroid to be calculated for each "Polygon"
-function projectAreaLabel(coordinates) {
+function projectAreaLabel(coordinates: number[][][]): number[][] {
   let i;
   const ii = coordinates.length;
   let centroid;
-  let resultCentroid;
+  let resultCentroid: { area: number; center: number[] } | undefined;
   let maxArea = 0;
 
-  for (i = 0; i < ii; ++i) {
+  for (i = 0; i < ii; i += 1) {
     centroid = calculatePolygonCentroid(coordinates[i]);
     if (centroid.area > maxArea) {
       maxArea = centroid.area;
@@ -1678,20 +1799,23 @@ function projectAreaLabel(coordinates) {
     }
   }
   // TODO: Move "_sqrt" to the "calculatePolygonCentroid"
-  return resultCentroid ? [resultCentroid.center, [_sqrt(resultCentroid.area), _sqrt(resultCentroid.area)]] : [[], []];
+  return resultCentroid
+    ? [resultCentroid.center, [_sqrt(resultCentroid.area), _sqrt(resultCentroid.area)]]
+    : [[], []];
 }
 
-function projectLineLabel(coordinates) {
+function projectLineLabel(coordinates: number[][][]): (number | number[])[] {
   let i;
   const ii = coordinates.length;
   let maxLength = 0;
   let data;
-  let resultData;
+  let resultData: (number | number[])[] | undefined;
 
-  for (i = 0; i < ii; ++i) {
+  for (i = 0; i < ii; i += 1) {
     data = calculateLineStringData(coordinates[i]);
-    if (data[2] > maxLength) {
-      maxLength = data[2];
+    const length = data[2];
+    if (length > maxLength) {
+      maxLength = length;
       resultData = data;
     }
   }
@@ -1721,7 +1845,7 @@ export let MapLayerCollection = class MapLayerCollection {
   declare _borderWidth: number;
 
   constructor(params: MapLayerParams) {
-    const renderer = params.renderer;
+    const { renderer } = params;
     this._params = params;
     this._layers = [];
     // TODO: Use Set instance instead of plain object
@@ -1738,11 +1862,22 @@ export let MapLayerCollection = class MapLayerCollection {
     this._clip.dispose();
     this._layers.forEach((l) => l.dispose());
     this._offTracker();
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the elements
-    this._params = this._offTracker = this._layers = this._layerByName = this._clip = this._background = this._container = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // elements
+    this._params = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._offTracker = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._layers = null;
+    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    this._layerByName = null;
+    this._clip = null;
+    this._background = null;
+    this._container = null;
   }
 
   _subscribeToTracker(tracker: LayerTracker, renderer: ThemeValue, eventTrigger: MapLayerParams['eventTrigger']): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     that._offTracker = tracker.on({
       click(arg) {
@@ -1774,7 +1909,14 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   setOptions(options: ThemeValue): void {
-    const optionList = options ? _isArray(options) ? options : [options] : [];
+    let optionList;
+    if (!options) {
+      optionList = [];
+    } else if (_isArray(options)) {
+      optionList = options;
+    } else {
+      optionList = [options];
+    }
     let layers = this._layers;
     let readyCallbacks: ThemeValue[] = [];
     const needToCreateLayers = optionList.length !== layers.length || layers.some((l, i) => {
@@ -1785,11 +1927,14 @@ export let MapLayerCollection = class MapLayerCollection {
     if (needToCreateLayers) {
       this._params.tracker.reset();
       this._layers.forEach((l) => l.dispose());
-      const layerByName = this._layerByName = {};
-      this._layers = layers = [];
-      for (let i = 0, ii = optionList.length; i < ii; ++i) {
+      const layerByName = {};
+      this._layerByName = layerByName;
+      layers = [];
+      this._layers = layers;
+      for (let i = 0, ii = optionList.length; i < ii; i += 1) {
         const name = getName(optionList, i) || `map-layer-${i}`;
-        const layer = layers[i] = new MapLayer(this._params, this._container, name, i);
+        const layer = new MapLayer(this._params, this._container, name, i);
+        layers[i] = layer;
         layerByName[name] = layer;
       }
     }
@@ -1798,14 +1943,19 @@ export let MapLayerCollection = class MapLayerCollection {
       l.setOptions(optionList[i]);
     });
     readyCallbacks = layers.map((l) => l.getDataReadyCallback());
-    readyCallbacks.length && when.apply(undefined, readyCallbacks).done(this._dataReady);
+    if (readyCallbacks.length) {
+      when.apply(undefined, readyCallbacks).done(this._dataReady);
+    }
   }
 
   _updateClip(): void {
     const rect = this._rect;
     const bw = this._borderWidth;
     this._clip.attr({
-      x: rect[0] + bw, y: rect[1] + bw, width: _max(rect[2] - bw * 2, 0), height: _max(rect[3] - bw * 2, 0),
+      x: rect[0] + bw,
+      y: rect[1] + bw,
+      width: _max(rect[2] - bw * 2, 0),
+      height: _max(rect[3] - bw * 2, 0),
     });
   }
 
@@ -1838,27 +1988,27 @@ export let MapLayerCollection = class MapLayerCollection {
 
 /// #DEBUG
 export const _TESTS_MapLayer = MapLayer;
-export const _TESTS_stub_MapLayer = function (stub) {
+export const _TESTS_stub_MapLayer = function (stub: typeof MapLayer): void {
   MapLayer = stub;
 };
 export const _TESTS_selectStrategy = selectStrategy;
-export const _TESTS_stub_selectStrategy = function (stub) {
+export const _TESTS_stub_selectStrategy = function (stub: typeof selectStrategy): void {
   selectStrategy = stub;
 };
 export const _TESTS_MapLayerElement = MapLayerElement;
-export const _TESTS_stub_MapLayerElement = function (stub) {
+export const _TESTS_stub_MapLayerElement = function (stub: typeof MapLayerElement): void {
   MapLayerElement = stub;
 };
 export const _TESTS_createProxy = createProxy;
-export const _TESTS_stub_performGrouping = function (stub) {
+export const _TESTS_stub_performGrouping = function (stub: typeof performGrouping): void {
   performGrouping = stub;
 };
 export const _TESTS_performGrouping = performGrouping;
-export const _TESTS_stub_groupByColor = function (stub) {
+export const _TESTS_stub_groupByColor = function (stub: typeof groupByColor): void {
   groupByColor = stub;
 };
 export const _TESTS_groupByColor = groupByColor;
-export const _TESTS_stub_groupBySize = function (stub) {
+export const _TESTS_stub_groupBySize = function (stub: typeof groupBySize): void {
   groupBySize = stub;
 };
 export const _TESTS_groupBySize = groupBySize;

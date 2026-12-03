@@ -25,6 +25,11 @@ export interface Theme {
 
 export type ThemeSetting = string | Theme;
 
+export interface ThemeRegistration {
+  theme: Theme;
+  baseThemeName?: string;
+}
+
 export type Palette = ReturnType<typeof getPalette>;
 
 export interface BaseThemeManagerOptions {
@@ -145,6 +150,8 @@ export let BaseThemeManager = class BaseThemeManager {
     extend(font, this._font, extend({}, font));
   }
 };
+
+export type BaseThemeManagerInstance = InstanceType<typeof BaseThemeManager>;
 
 /// #DEBUG
 /* eslint-disable-next-line @typescript-eslint/naming-convention

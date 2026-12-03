@@ -1,10 +1,12 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import {
   DxDataGridModule, DxListModule, DxDropDownBoxModule, DxTagBoxModule,
 } from 'devextreme-angular';
-import { createStore, CustomStore } from 'devextreme-aspnet-data-nojquery';
-import { Service, Status } from './app.service';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import type { DxDropDownBoxComponent } from 'devextreme-angular/ui/drop-down-box';
+import { createStore } from 'devextreme-aspnet-data-nojquery';
+import { Service } from './app.service';
 import 'anti-forgery';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,59 +27,62 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  employees: CustomStore;
+  private readonly url = 'https://js.devexpress.com/Demos/NetCore/api/DataGridCustomEditors';
 
-  tasks: CustomStore;
+  readonly statuses = inject(Service).getStatuses();
 
-  statuses: Status[];
+  readonly dropDownOptions = { width: 500 };
 
-  dropDownOptions = { width: 500 };
-
-  editorOptions = {
+  readonly editorOptions = {
     itemTemplate: 'statusTemplate',
   };
 
-  url = 'https://js.devexpress.com/Demos/NetCore/api/DataGridCustomEditors';
+  readonly tasks = createStore({
+    key: 'ID',
+    loadUrl: `${this.url}/Tasks`,
+    updateUrl: `${this.url}/UpdateTask`,
+    insertUrl: `${this.url}/InsertTask`,
+    onBeforeSend(method, ajaxOptions) {
+      ajaxOptions.xhrFields = { withCredentials: true };
+    },
+  });
 
-  constructor(service: Service) {
-    this.statuses = service.getStatuses();
-    this.tasks = createStore({
-      key: 'ID',
-      loadUrl: `${this.url}/Tasks`,
-      updateUrl: `${this.url}/UpdateTask`,
-      insertUrl: `${this.url}/InsertTask`,
-      onBeforeSend(method, ajaxOptions) {
-        ajaxOptions.xhrFields = { withCredentials: true };
-      },
-    });
-    this.employees = createStore({
-      key: 'ID',
-      loadUrl: `${this.url}/Employees`,
-      onBeforeSend(method, ajaxOptions) {
-        ajaxOptions.xhrFields = { withCredentials: true };
-      },
-    });
-  }
+  readonly employees = createStore({
+    key: 'ID',
+    loadUrl: `${this.url}/Employees`,
+    onBeforeSend(method, ajaxOptions) {
+      ajaxOptions.xhrFields = { withCredentials: true };
+    },
+  });
 
   getSelectedRowKeys<T>(value: T): T[] {
     return value !== null && value !== undefined ? [value] : [];
   }
 
-  onSelectionChanged(selectedRowKeys, cellInfo, dropDownBoxComponent) {
+  onSelectionChanged(
+    selectedRowKeys: unknown[],
+    cellInfo: DxDataGridTypes.ColumnEditCellTemplateData,
+    dropDownBoxComponent: DxDropDownBoxComponent['instance'],
+  ) {
     cellInfo.setValue(selectedRowKeys[0]);
     if (selectedRowKeys.length > 0) {
       dropDownBoxComponent.close();
     }
   }
 
-  calculateFilterExpression(filterValue, selectedFilterOperation, target) {
+  calculateFilterExpression(
+    this: DxDataGridTypes.Column,
+    filterValue: number | string,
+    selectedFilterOperation: string | null,
+    target: string,
+  ) {
     if (target === 'search' && typeof (filterValue) === 'string') {
-      return [(this as any).dataField, 'contains', filterValue];
+      return [this.dataField, 'contains', filterValue];
     }
-    return (rowData) => (rowData.AssignedEmployee || []).indexOf(filterValue) !== -1;
+    return (rowData: { AssignedEmployee?: (number | string)[] }) => (rowData.AssignedEmployee || []).indexOf(filterValue) !== -1;
   }
 
-  cellTemplate(container, options) {
+  cellTemplate(container: HTMLElement, options: DxDataGridTypes.ColumnCellTemplateData) {
     const noBreakSpace = '\u00A0';
 
     const assignees = (options.value || []).map(
@@ -90,8 +95,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

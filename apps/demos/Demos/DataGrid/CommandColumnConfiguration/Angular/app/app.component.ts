@@ -1,9 +1,10 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
-  ChangeDetectorRef, Component, enableProdMode, provideZoneChangeDetection,
+  Component, enableProdMode, inject, signal,
 } from '@angular/core';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { Service, Employee, State } from './app.service';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,29 +21,26 @@ type FirstArgument<T> = T extends (...args: any) => any ? Parameters<T>[0] : nev
   ],
 })
 export class AppComponent {
-  employees: Employee[];
+  private readonly service = inject(Service);
 
-  states: State[];
+  readonly employees = signal(this.service.getEmployees());
 
-  constructor(private service: Service, private changeDetectorRef: ChangeDetectorRef) {
-    this.employees = service.getEmployees();
-    this.states = service.getStates();
-  }
+  readonly states = this.service.getStates();
 
-  private static isChief(position: string) {
-    return position && ['CEO', 'CMO'].indexOf(position.trim().toUpperCase()) >= 0;
+  private static isChief(position?: string) {
+    return !!position && ['CEO', 'CMO'].indexOf(position.trim().toUpperCase()) >= 0;
   }
 
   isCloneIconVisible({ row }: FirstArgument<DxDataGridTypes.ColumnButton['visible']>) {
-    return !row.isEditing;
+    return !row?.isEditing;
   }
 
   isCloneIconDisabled({ row }: FirstArgument<DxDataGridTypes.ColumnButton['disabled']>) {
-    return AppComponent.isChief((row.data).Position);
+    return AppComponent.isChief(row?.data.Position);
   }
 
   isDeleteIconVisible({ row }: FirstArgument<DxDataGridTypes.Editing['allowDeleting']>) {
-    return !AppComponent.isChief((row.data as Record<string, string>).Position);
+    return !AppComponent.isChief((row?.data as Record<string, string> | undefined)?.Position);
   }
 
   onRowValidating(e: DxDataGridTypes.RowValidatingEvent) {
@@ -60,18 +58,20 @@ export class AppComponent {
     }
   }
 
-  onCloneIconClick = (e: DxDataGridTypes.ColumnButtonClickEvent) => {
-    const clonedItem = { ...e.row.data, ID: this.service.getMaxID() };
+  readonly onCloneIconClick = ({ row, event }: DxDataGridTypes.ColumnButtonClickEvent) => {
+    if (!row) {
+      return;
+    }
 
-    this.employees.splice(e.row.rowIndex, 0, clonedItem);
-    e.event.preventDefault();
+    const clonedItem = { ...row.data, ID: this.service.getMaxID() };
 
-    this.changeDetectorRef.detectChanges();
+    this.employees.update((employees) => [
+      ...employees.slice(0, row.rowIndex),
+      clonedItem,
+      ...employees.slice(row.rowIndex),
+    ]);
+    event?.preventDefault();
   };
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

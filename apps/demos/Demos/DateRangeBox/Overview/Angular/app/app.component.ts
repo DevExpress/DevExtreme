@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, signal } from '@angular/core';
 import { DxDateRangeBoxModule } from 'devextreme-angular';
+import type { DxDateRangeBoxTypes } from 'devextreme-angular/ui/date-range-box';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -13,8 +14,8 @@ const initialValue: [Date, Date] = [
   new Date(now.getTime() + msInDay * 3),
 ];
 
-function convertRangeToDays([startDate, endDate]) {
-  const diffInDay = Math.floor(Math.abs((endDate - startDate) / msInDay));
+function convertRangeToDays([startDate, endDate]: [Date, Date]) {
+  const diffInDay = Math.floor(Math.abs((endDate.getTime() - startDate.getTime()) / msInDay));
 
   return diffInDay + 1;
 }
@@ -29,36 +30,27 @@ function convertRangeToDays([startDate, endDate]) {
 })
 
 export class AppComponent {
-  currentValue: [Date, Date] = initialValue;
+  readonly currentValue = signal<[Date, Date]>(initialValue);
 
-  initialValue: [Date, Date] = initialValue;
+  readonly initialValue = initialValue;
 
-  min: Date = null;
+  private readonly lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 
-  max: Date = null;
+  readonly min = new Date(now.setDate(1));
 
-  selectedDays: number = convertRangeToDays(initialValue);
+  readonly max = new Date(now.setDate(this.lastDay));
 
-  constructor() {
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  readonly selectedDays = signal(convertRangeToDays(initialValue));
 
-    this.min = new Date(now.setDate(1));
-    this.max = new Date(now.setDate(lastDay));
-  }
-
-  currentValueChanged({ value: [startDate, endDate] }) {
+  currentValueChanged({ value: [startDate, endDate] }: DxDateRangeBoxTypes.ValueChangedEvent) {
     let daysCount = 0;
 
     if (startDate && endDate) {
       daysCount = convertRangeToDays([startDate, endDate]);
     }
 
-    this.selectedDays = daysCount;
+    this.selectedDays.set(daysCount);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

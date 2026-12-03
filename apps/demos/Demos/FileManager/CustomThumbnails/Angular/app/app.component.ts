@@ -1,8 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxFileManagerModule } from 'devextreme-angular';
 
-import { Service, FileItem } from './app.service';
+import type FileSystemItem from 'devextreme/file_management/file_system_item';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -19,13 +20,9 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  fileItems: FileItem[];
+  readonly fileItems = inject(Service).getFileItems();
 
-  constructor(service: Service) {
-    this.fileItems = service.getFileItems();
-  }
-
-  customizeIcon(fileSystemItem) {
+  customizeIcon(fileSystemItem: FileSystemItem): string {
     if (fileSystemItem.isDirectory) { return '../../../../images/thumbnails/folder.svg'; }
 
     const fileExtension = fileSystemItem.getFileExtension();
@@ -42,8 +39,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

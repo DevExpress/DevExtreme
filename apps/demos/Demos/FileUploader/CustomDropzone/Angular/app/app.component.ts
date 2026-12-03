@@ -1,8 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import {
-  ChangeDetectorRef, Component, enableProdMode, provideZoneChangeDetection,
-} from '@angular/core';
+import { Component, enableProdMode, signal } from '@angular/core';
 import { DxFileUploaderModule, DxProgressBarModule } from 'devextreme-angular';
+import type { DxFileUploaderTypes } from 'devextreme-angular/ui/file-uploader';
 import 'anti-forgery';
 
 if (!/localhost/.test(document.location.host)) {
@@ -19,72 +18,62 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  isDropZoneActive = false;
+  readonly isDropZoneActive = signal(false);
 
-  imageSource = '';
+  readonly imageSource = signal('');
 
-  textVisible = true;
+  readonly textVisible = signal(true);
 
-  progressVisible = false;
+  readonly progressVisible = signal(false);
 
-  progressValue = 0;
+  readonly progressValue = signal(0);
 
-  allowedFileExtensions: string[] = ['.jpg', '.jpeg', '.gif', '.png'];
+  readonly allowedFileExtensions: string[] = ['.jpg', '.jpeg', '.gif', '.png'];
 
-  constructor(private changeDetectorRef: ChangeDetectorRef) {
-    this.onDropZoneEnter = this.onDropZoneEnter.bind(this);
-    this.onDropZoneLeave = this.onDropZoneLeave.bind(this);
-    this.onUploaded = this.onUploaded.bind(this);
-    this.onProgress = this.onProgress.bind(this);
-    this.onUploadStarted = this.onUploadStarted.bind(this);
-  }
-
-  onDropZoneEnter({ component, dropZoneElement, event }) {
+  onDropZoneEnter({ component, dropZoneElement, event }: DxFileUploaderTypes.DropZoneEnterEvent) {
     if (dropZoneElement.id === 'dropzone-external') {
-      const items = event.originalEvent.dataTransfer.items;
+      const items = (event?.originalEvent as DragEvent | undefined)?.dataTransfer?.items;
+      if (!items?.length) {
+        return;
+      }
 
-      const allowedFileExtensions = component.option('allowedFileExtensions');
+      const allowedFileExtensions = component.option('allowedFileExtensions') ?? [];
       const draggedFileExtension = `.${items[0].type.replace(/^image\//, '')}`;
 
       const isSingleFileDragged = items.length === 1;
       const isValidFileExtension = allowedFileExtensions.includes(draggedFileExtension);
 
       if (isSingleFileDragged && isValidFileExtension) {
-        this.isDropZoneActive = true;
+        this.isDropZoneActive.set(true);
       }
     }
   }
 
-  onDropZoneLeave(e) {
-    if (e.dropZoneElement.id === 'dropzone-external') { this.isDropZoneActive = false; }
+  onDropZoneLeave(e: DxFileUploaderTypes.DropZoneLeaveEvent) {
+    if (e.dropZoneElement.id === 'dropzone-external') { this.isDropZoneActive.set(false); }
   }
 
-  onUploaded(e) {
+  onUploaded(e: DxFileUploaderTypes.UploadedEvent) {
     const file = e.file;
     const fileReader = new FileReader();
     fileReader.onload = () => {
-      this.isDropZoneActive = false;
-      this.imageSource = fileReader.result as string;
-      this.changeDetectorRef.detectChanges();
+      this.isDropZoneActive.set(false);
+      this.imageSource.set(fileReader.result as string);
     };
     fileReader.readAsDataURL(file);
-    this.textVisible = false;
-    this.progressVisible = false;
-    this.progressValue = 0;
+    this.textVisible.set(false);
+    this.progressVisible.set(false);
+    this.progressValue.set(0);
   }
 
-  onProgress(e) {
-    this.progressValue = e.bytesLoaded / e.bytesTotal * 100;
+  onProgress(e: DxFileUploaderTypes.ProgressEvent) {
+    this.progressValue.set(e.bytesLoaded / e.bytesTotal * 100);
   }
 
   onUploadStarted() {
-    this.imageSource = '';
-    this.progressVisible = true;
+    this.imageSource.set('');
+    this.progressVisible.set(true);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

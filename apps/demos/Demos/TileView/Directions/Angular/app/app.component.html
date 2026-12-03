@@ -1,22 +1,21 @@
 <dx-tile-view
-  #tileView
   [height]="390"
   [baseItemHeight]="120"
   [baseItemWidth]="185"
   width="100%"
   [itemMargin]="10"
-  direction="horizontal"
+  [direction]="direction()"
 >
-  @for(home of homes; track home) {
-  <dxi-tile-view-item
-    [widthRatio]="home.widthRatio"
-    [heightRatio]="home.heightRatio"
-  >
-    <div
-      class="image"
-      [style.background-image]="'url(' + home.ImageSrc + ')'"
-    ></div>
-  </dxi-tile-view-item>
+  @for (home of homes; track home) {
+    <dxi-tile-view-item
+      [widthRatio]="home.widthRatio ?? 1"
+      [heightRatio]="home.heightRatio ?? 1"
+    >
+      <div
+        class="image"
+        [style.background-image]="'url(' + home.ImageSrc + ')'"
+      ></div>
+    </dxi-tile-view-item>
   }
 </dx-tile-view>
 <div class="options">
@@ -26,7 +25,7 @@
     <dx-select-box
       [items]="['horizontal', 'vertical']"
       [inputAttr]="{ 'aria-label': 'Direction' }"
-      [(value)]="tileView.direction"
+      [(value)]="direction"
     >
     </dx-select-box>
   </div>

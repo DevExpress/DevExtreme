@@ -24,18 +24,14 @@ Instructions: The output must be in plain text and should not exceed 2000 charac
   providedIn: 'root',
 })
 export class AiService {
-  chatService: AzureOpenAI;
-
-  constructor() {
-    this.chatService = new AzureOpenAI(AzureOpenAIConfig);
-  }
+  private readonly chatService = new AzureOpenAI(AzureOpenAIConfig);
 
   async getAIResponse(messages: AIMessage[], signal?: AbortSignal) {
     const params = {
       messages,
       model: AzureOpenAIConfig.deployment,
       max_completion_tokens: 1000,
-      temperature: 0.7,
+      reasoning_effort: 'none' as const,
     };
 
     const response = await this.chatService.chat.completions.create(params, { signal });

@@ -1,11 +1,11 @@
 import {
-  ChangeDetectorRef, Component, enableProdMode, provideZoneChangeDetection,
+  Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import Guid from 'devextreme/core/guid';
-import { CustomStore } from 'devextreme-angular/common/data';
 import { DxSelectBoxModule } from 'devextreme-angular';
-import { DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,37 +25,33 @@ type FirstArgument<T> = T extends (...args: any) => any ? Parameters<T>[0] : nev
   ],
 })
 export class AppComponent {
-  dataSource: CustomStore;
+  readonly dataSource = inject(Service).getDataSource();
 
-  newRowPosition: DxDataGridTypes.NewRowPosition = 'viewportTop';
+  readonly newRowPosition = signal<DxDataGridTypes.NewRowPosition>('viewportTop');
 
-  scrollingMode: DxDataGridTypes.DataGridScrollMode = 'standard';
+  readonly scrollingMode = signal<DxDataGridTypes.DataGridScrollMode>('standard');
 
-  changes = [];
+  readonly changes = signal<DxDataGridTypes.DataChange[]>([]);
 
-  editRowKey = null;
+  readonly editRowKey = signal<number | string | null>(null);
 
-  newRowPositionOptions: DxDataGridTypes.NewRowPosition[] = ['first', 'last', 'pageTop', 'pageBottom', 'viewportTop', 'viewportBottom'];
+  readonly newRowPositionOptions: DxDataGridTypes.NewRowPosition[] = ['first', 'last', 'pageTop', 'pageBottom', 'viewportTop', 'viewportBottom'];
 
-  scrollingModeOptions: DxDataGridTypes.DataGridScrollMode[] = ['standard', 'virtual'];
+  readonly scrollingModeOptions: DxDataGridTypes.DataGridScrollMode[] = ['standard', 'virtual'];
 
-  constructor(service: Service, private changeDetectorRef: ChangeDetectorRef) {
-    this.dataSource = service.getDataSource();
-  }
-
-  onAddButtonClick = ({ row }: DxDataGridTypes.ColumnButtonClickEvent) => {
+  readonly onAddButtonClick = ({ row }: DxDataGridTypes.ColumnButtonClickEvent) => {
     const key = new Guid().toString();
-    this.changes = [{
+    this.changes.set([{
       key,
       type: 'insert',
-      insertAfterKey: row.key,
-    }];
-    this.editRowKey = key;
-    this.changeDetectorRef.markForCheck();
+      insertAfterKey: row?.key,
+      data: {},
+    }]);
+    this.editRowKey.set(key);
   };
 
   isAddButtonVisible({ row }: FirstArgument<DxDataGridTypes.ColumnButton['visible']>) {
-    return !row.isEditing;
+    return !row?.isEditing;
   }
 
   async onRowInserted(e: DxDataGridTypes.RowInsertedEvent) {
@@ -63,8 +59,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

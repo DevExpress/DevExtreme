@@ -695,11 +695,6 @@ QUnit.module('default', {
         let shownFired = 0;
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 if(visible) {
                     shownFired++;
@@ -732,22 +727,12 @@ QUnit.module('default', {
         };
 
         class TestComponent1 extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent1';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 visibilityChanged(visible);
             }
         }
 
         class TestComponent2 extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent2';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 visibilityChanged(visible);
             }
@@ -773,11 +758,6 @@ QUnit.module('default', {
         };
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent1';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 visibilityChanged(visible);
             }
@@ -808,11 +788,6 @@ QUnit.module('default', {
         };
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent1';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 visibilityChanged(visible);
             }
@@ -843,11 +818,6 @@ QUnit.module('default', {
         };
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent1';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged(visible) {
                 visibilityChanged(visible);
             }
@@ -873,11 +843,6 @@ QUnit.module('default', {
         let dimensionChanged = 0;
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent';
-                super.ctor(element, options);
-            }
-
             _dimensionChanged(visible) {
                 dimensionChanged++;
             }
@@ -897,11 +862,6 @@ QUnit.module('default', {
         let dimensionChanged = 0;
 
         class TestComponent extends this.TestComponent {
-            ctor(element, options) {
-                this.NAME = 'TestComponent';
-                super.ctor(element, options);
-            }
-
             _visibilityChanged() { }
 
             _dimensionChanged() {
@@ -1293,5 +1253,174 @@ QUnit.module('License check', {
         } finally {
             config({ licenseKey: null });
         }
+    });
+});
+
+QUnit.module('construction order', {
+    afterEach: function() {
+        delete $.fn.dxConstructionOrder;
+    }
+}, () => {
+    QUnit.test('the element and the instance are attached before the options are created, rendering completes before the derived constructor body', function(assert) {
+        const log = [];
+        const element = $('#component').get(0);
+
+        class TestComponent extends DOMComponent {
+            _init() {
+                log.push('_init: element ' + (this.$element().get(0) === element) + ', instance ' + ($(element).dxConstructionOrder('instance') === this));
+                super._init();
+            }
+
+            _initMarkup() {
+                log.push('_initMarkup');
+                super._initMarkup();
+            }
+
+            _render() {
+                log.push('_render');
+                super._render();
+            }
+
+            _useTemplates() {
+                return false;
+            }
+        }
+
+        class Derived extends TestComponent {
+            constructor(el, options) {
+                super(el, options);
+                log.push('derived constructor body: width ' + this.option('width'));
+            }
+        }
+        registerComponent('dxConstructionOrder', Derived);
+
+        const instance = new Derived(element, {
+            width: 100,
+            onInitializing() {
+                log.push('onInitializing: instance ' + ($(element).dxConstructionOrder('instance') === this));
+            },
+            onInitialized() {
+                log.push('onInitialized');
+            }
+        });
+        log.push('constructed');
+
+        assert.deepEqual(log, [
+            'onInitializing: instance true',
+            '_init: element true, instance true',
+            'onInitialized',
+            '_initMarkup',
+            '_render',
+            'derived constructor body: width 100',
+            'constructed'
+        ]);
+
+        instance.dispose();
+    });
+
+    QUnit.test('the postCtor of an included mixin runs after rendering', function(assert) {
+        const log = [];
+
+        class TestComponent extends DOMComponent {
+            _render() {
+                log.push('_render');
+                super._render();
+            }
+
+            _useTemplates() {
+                return false;
+            }
+        }
+        TestComponent.include({
+            postCtor() {
+                log.push('postCtor');
+            }
+        });
+
+        const instance = new TestComponent($('#component'), {
+            onInitialized() {
+                log.push('onInitialized');
+            }
+        });
+
+        assert.deepEqual(log, ['onInitialized', '_render', 'postCtor']);
+
+        instance.dispose();
+    });
+
+    QUnit.test('a ctor member passed to inherit() wraps the base initialization', function(assert) {
+        const log = [];
+
+        const Base = DOMComponent.inherit({
+            ctor(element, options) {
+                log.push('base ctor before');
+                this.callBase(element, options);
+                log.push('base ctor after: width ' + this.option('width'));
+            },
+            _init() {
+                log.push('_init');
+                this.callBase();
+            },
+            _useTemplates() {
+                return false;
+            }
+        });
+        const Derived = Base.inherit({
+            ctor(element, options) {
+                log.push('derived ctor before');
+                this.callBase(element, Object.assign({}, options, { width: 200 }));
+                log.push('derived ctor after');
+            }
+        });
+
+        const instance = new Derived($('#component'), { width: 100 });
+        log.push('constructed');
+
+        assert.deepEqual(log, [
+            'derived ctor before',
+            'base ctor before',
+            '_init',
+            'base ctor after: width 200',
+            'derived ctor after',
+            'constructed'
+        ]);
+
+        instance.dispose();
+    });
+
+    QUnit.test('disposing order on element removal', function(assert) {
+        const log = [];
+        const $element = $('#component');
+
+        class TestComponent extends DOMComponent {
+            _dispose() {
+                log.push('_dispose begin');
+                super._dispose();
+                log.push('_dispose end');
+            }
+
+            _clean() {
+                log.push('_clean');
+                super._clean();
+            }
+
+            _useTemplates() {
+                return false;
+            }
+        }
+
+        const instance = new TestComponent($element, {
+            onDisposing() {
+                log.push('onDisposing');
+            }
+        });
+        instance.on('disposing', () => {
+            log.push('disposing event');
+        });
+
+        $element.remove();
+
+        assert.deepEqual(log, ['_dispose begin', 'disposing event', 'onDisposing', '_clean', '_dispose end']);
+        assert.strictEqual(instance._disposed, true);
     });
 });

@@ -27,13 +27,13 @@
     dataType="date"
   ></dxi-data-grid-column>
 </dx-data-grid>
-@if (selectedEmployee) {
-<div id="employeeInfo">
-  <img
-    class="employeePhoto"
-    [src]="selectedEmployee.Picture"
-    alt="Employee photo"
-  />
-  <p class="employeeNotes">{{ selectedEmployee.Notes }}</p>
-</div>
+@if (selectedEmployee(); as selectedEmployee) {
+  <div id="employeeInfo">
+    <img
+      class="employeePhoto"
+      [src]="selectedEmployee.Picture"
+      alt="Employee photo"
+    />
+    <p class="employeeNotes">{{ selectedEmployee.Notes }}</p>
+  </div>
 }

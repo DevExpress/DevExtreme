@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { Component, enableProdMode, inject } from '@angular/core';
 import { DxTreeMapModule } from 'devextreme-angular';
-import { CitiesPopulation, Service } from './app.service';
+import type { DxTreeMapTypes } from 'devextreme-angular/ui/tree-map';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -17,13 +18,9 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  citiesPopulations: CitiesPopulation[];
+  readonly citiesPopulations = inject(Service).getCitiesPopulations();
 
-  constructor(service: Service) {
-    this.citiesPopulations = service.getCitiesPopulations();
-  }
-
-  customizeTooltip(arg) {
+  customizeTooltip(arg: { node: DxTreeMapTypes.ClickEvent['node']; valueText: string }) {
     const data = arg.node.data;
     let result = null;
 
@@ -38,8 +35,4 @@ export class AppComponent {
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

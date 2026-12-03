@@ -1,5 +1,4 @@
 import { locate, move, resetPosition } from '@js/common/core/animation/translator';
-import eventsEngine from '@js/common/core/events/core/events_engine';
 import messageLocalization from '@js/common/core/localization/message';
 import registerComponent from '@js/core/component_registrator';
 import devices from '@js/core/devices';
@@ -34,6 +33,7 @@ import type { TextBoxType } from '@js/ui/text_box';
 import { current, isMaterial } from '@js/ui/themes';
 import supportUtils from '@ts/core/utils/support';
 import type { OptionChanged } from '@ts/core/widget/types';
+import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import type { DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
 import DropDownList from '@ts/ui/drop_down_editor/drop_down_list';
@@ -772,7 +772,7 @@ class Lookup extends DropDownList<LookupProperties> {
       maxHeight: dropDownOptions.maxHeight,
       showTitle: dropDownOptions.showTitle,
       title: dropDownOptions.title,
-      titleTemplate: this._getTemplateByOption('dropDownOptions.titleTemplate'),
+      titleTemplate: this._getTemplateByOption('dropDownOptions.titleTemplate') as unknown as PopupProperties['titleTemplate'],
       // @ts-expect-error fix on PopoverProperties level
       onTitleRendered: dropDownOptions.onTitleRendered,
       fullScreen: dropDownOptions.fullScreen,
@@ -875,7 +875,6 @@ class Lookup extends DropDownList<LookupProperties> {
     if (args) {
       this._saveValueChangeEvent(args.event);
     }
-    // @ts-expect-error DataExpressionMixin
     this.option('value', this._valueGetter(this._currentSelectedItem()));
     super._applyButtonHandler();
   }
@@ -1053,7 +1052,7 @@ class Lookup extends DropDownList<LookupProperties> {
       ...{
         tabIndex: searchEnabled ? -1 : 0,
         grouped,
-        groupTemplate: this._getTemplateByOption('groupTemplate'),
+        groupTemplate: this._getTemplateByOption('groupTemplate') as unknown as ListBaseProperties['groupTemplate'],
         pullRefreshEnabled,
         useNativeScrolling,
         pullingDownText,
@@ -1290,7 +1289,6 @@ class Lookup extends DropDownList<LookupProperties> {
       return;
     }
 
-    // @ts-expect-error EventsEngine
     eventsEngine.trigger(this._focusTarget(), 'focus');
   }
 

@@ -1,5 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import {
+  Component, computed, enableProdMode, inject, signal,
+} from '@angular/core';
 import {
   DxSelectBoxModule,
   DxCheckBoxModule,
@@ -11,7 +13,8 @@ import {
   DxAutocompleteModule,
 } from 'devextreme-angular';
 
-import { Service, Country } from './app.service';
+import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -35,33 +38,22 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  languages: string[] = [
+  readonly languages: string[] = [
     'Arabic: Right-to-Left direction',
     'English: Left-to-Right direction',
   ];
 
-  displayExpr = 'nameEn';
+  readonly rtlEnabled = signal(false);
 
-  rtlEnabled = false;
+  readonly displayExpr = computed(() => (this.rtlEnabled() ? 'nameAr' : 'nameEn'));
 
-  textValue = 'text';
+  readonly textValue = computed(() => (this.rtlEnabled() ? 'نص' : 'text'));
 
-  europeanUnion: Country[];
+  readonly europeanUnion = inject(Service).getCountries();
 
-  constructor(service: Service) {
-    this.europeanUnion = service.getCountries();
-  }
-
-  onLanguageChanged(data) {
-    const isRTL = data.value === this.languages[0];
-    this.displayExpr = isRTL ? 'nameAr' : 'nameEn';
-    this.rtlEnabled = isRTL;
-    this.textValue = isRTL ? 'نص' : 'text';
+  onLanguageChanged(data: DxSelectBoxTypes.ValueChangedEvent) {
+    this.rtlEnabled.set(data.value === this.languages[0]);
   }
 }
 
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-  ],
-});
+bootstrapApplication(AppComponent);

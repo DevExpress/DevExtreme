@@ -55,7 +55,7 @@ jobs:
         # GitHub annotations so they surface on the run page.
         pnpm --silent --filter flaky-test-reporter run collect -- \
           --repo "${{ github.repository }}" \
-          --workflow testcafe_tests.yml \
+          --workflow playwright_tests.yml \
           --artifact flaky-candidates \
           --branch "${{ github.ref_name }}" \
           --window-hours "$WINDOW_HOURS" \

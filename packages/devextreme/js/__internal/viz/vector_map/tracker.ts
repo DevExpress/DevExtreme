@@ -1,31 +1,23 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
 
 import { domAdapter } from '@ts/core/dom_adapter';
-import { getNavigator, hasProperty } from '@ts/core/utils/window';
+import { hasProperty } from '@ts/core/utils/window';
 import eventsEngine from '@ts/events/core/events_engine';
 import { name as wheelEventName } from '@ts/events/core/wheel';
 import { addNamespace } from '@ts/events/utils/index';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Coords } from '@ts/viz/core/types';
 import { parseScalar } from '@ts/viz/core/utils';
+import type { EventEmitterMethods } from '@ts/viz/vector_map/event_emitter';
 import { makeEventEmitter } from '@ts/viz/vector_map/event_emitter';
 
-const navigator = getNavigator();
 const _math = Math;
 const _abs = _math.abs;
 const _sqrt = _math.sqrt;
@@ -119,13 +111,13 @@ export let Tracker = class Tracker {
 
   declare _eventNames: string[];
 
-  declare _initEvents: () => void;
+  declare _initEvents: OmitThisParameter<EventEmitterMethods['_initEvents']>;
 
-  declare _disposeEvents: () => void;
+  declare _disposeEvents: OmitThisParameter<EventEmitterMethods['_disposeEvents']>;
 
-  declare _fire: (name: string, arg?: ThemeValue) => void;
+  declare _fire: OmitThisParameter<EventEmitterMethods['_fire']>;
 
-  declare on: (handlers: Record<string, (arg: ThemeValue) => void>) => () => void;
+  declare on: OmitThisParameter<EventEmitterMethods['on']>;
 
   constructor(parameters: TrackerParams) {
     this._root = parameters.root;
@@ -142,8 +134,13 @@ export let Tracker = class Tracker {
     this._detachHandlers();
     this._disposeEvents();
     this._focus.dispose();
+    this._root = null;
     // @ts-expect-error dispose releases the root, the focus and the handlers
-    this._root = this._focus = this._docHandlers = this._rootHandlers = null;
+    this._focus = null;
+    // @ts-expect-error dispose releases the root, the focus and the handlers
+    this._docHandlers = null;
+    // @ts-expect-error dispose releases the root, the focus and the handlers
+    this._rootHandlers = null;
   }
 
   _startClick(event: ThemeValue, data: ThemeValue): void {
@@ -179,7 +176,8 @@ export let Tracker = class Tracker {
   _startDrag(event: ThemeValue, data: ThemeValue): void {
     if (!data) { return; }
     const coords = getEventCoords(event);
-    const state = this._dragState = { x: coords.x, y: coords.y, data };
+    const state = { x: coords.x, y: coords.y, data };
+    this._dragState = state;
     this._fire(EVENT_START, { x: state.x, y: state.y, data: state.data });
   }
 
@@ -190,7 +188,11 @@ export let Tracker = class Tracker {
 
     const coords = getEventCoords(event);
     const threshold = isTouchEvent(event) ? DRAG_COORD_THRESHOLD_TOUCH : DRAG_COORD_THRESHOLD_MOUSE;
-    if (state.active || _abs(coords.x - state.x) > threshold || _abs(coords.y - state.y) > threshold) {
+    if (
+      state.active
+      || _abs(coords.x - state.x) > threshold
+      || _abs(coords.y - state.y) > threshold
+    ) {
       state.x = coords.x;
       state.y = coords.y;
       state.active = true;
@@ -223,7 +225,8 @@ export let Tracker = class Tracker {
 
     const coords = getEventCoords(event);
     this._fire(EVENT_ZOOM, { delta, x: coords.x, y: coords.y });
-    lock.time = lock.dirTime = time;
+    lock.time = time;
+    lock.dirTime = time;
   }
 
   _startZoom(event: ThemeValue, data: ThemeValue): void {
@@ -231,7 +234,8 @@ export let Tracker = class Tracker {
       return;
     }
 
-    const state = this._zoomState = this._zoomState || {};
+    const state = this._zoomState || {};
+    this._zoomState = state;
     let coords;
     let pointer2;
 
@@ -240,16 +244,20 @@ export let Tracker = class Tracker {
     if (state.pointer1 === undefined) {
       state.pointer1 = getPointerId(event) || 0;
       coords = getMultitouchEventCoords(event, state.pointer1);
-      state.x1 = state.x1_0 = coords.x;
-      state.y1 = state.y1_0 = coords.y;
+      state.x1_0 = coords.x;
+      state.x1 = state.x1_0;
+      state.y1_0 = coords.y;
+      state.y1 = state.y1_0;
     }
     if (state.pointer2 === undefined) {
       pointer2 = getPointerId(event) || 1;
       if (pointer2 !== state.pointer1) {
         coords = getMultitouchEventCoords(event, pointer2);
         if (coords) {
-          state.x2 = state.x2_0 = coords.x;
-          state.y2 = state.y2_0 = coords.y;
+          state.x2_0 = coords.x;
+          state.x2 = state.x2_0;
+          state.y2_0 = coords.y;
+          state.y2 = state.y2_0;
           state.pointer2 = pointer2;
           state.ready = true;
           this._endDrag();
@@ -294,7 +302,11 @@ export let Tracker = class Tracker {
     if (state.ready) {
       startDistance = getDistance(state.x1_0, state.y1_0, state.x2_0, state.y2_0);
       currentDistance = getDistance(state.x1, state.y1, state.x2, state.y2);
-      this._fire(EVENT_ZOOM, { ratio: currentDistance / startDistance, x: (state.x1_0 + state.x2_0) / 2, y: (state.y1_0 + state.y2_0) / 2 });
+      this._fire(EVENT_ZOOM, {
+        ratio: currentDistance / startDistance,
+        x: (state.x1_0 + state.x2_0) / 2,
+        y: (state.y1_0 + state.y2_0) / 2,
+      });
     }
     this._zoomState = null;
   }
@@ -313,7 +325,11 @@ export let Tracker = class Tracker {
       return;
     }
 
-    if (isTouchEvent(event) !== isTouch || this._hoverTarget === event.target || (this._hoverState && this._hoverState.data === data)) {
+    if (
+      isTouchEvent(event) !== isTouch
+      || this._hoverTarget === event.target
+      || (this._hoverState && this._hoverState.data === data)
+    ) {
       return;
     }
 
@@ -327,7 +343,8 @@ export let Tracker = class Tracker {
 
   _cancelHover(): void {
     const state = this._hoverState;
-    this._hoverState = this._hoverTarget = null;
+    this._hoverState = null;
+    this._hoverTarget = null;
     if (state) {
       this._fire(EVENT_HOVER_OFF, { data: state.data });
     }
@@ -350,7 +367,9 @@ export let Tracker = class Tracker {
     if (isTouchEvent(event) !== isTouch) { return; }
 
     this._focus.turnOff();
-    data && this._focus.turnOn(data, getEventCoords(event));
+    if (data) {
+      this._focus.turnOn(data, getEventCoords(event));
+    }
   }
 
   _cancelFocus(): void {
@@ -358,6 +377,7 @@ export let Tracker = class Tracker {
   }
 
   _createEventHandlers(DATA_KEY: string): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     that._docHandlers = {};
@@ -367,7 +387,9 @@ export let Tracker = class Tracker {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) { return; }
+      if (isTouch && !that._isTouchEnabled) {
+        return;
+      }
       if (data) {
         event.preventDefault();
       }
@@ -383,7 +405,9 @@ export let Tracker = class Tracker {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) { return; }
+      if (isTouch && !that._isTouchEnabled) {
+        return;
+      }
 
       that._moveDrag(event, data);
       that._moveZoom(event);
@@ -395,7 +419,9 @@ export let Tracker = class Tracker {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) { return; }
+      if (isTouch && !that._isTouchEnabled) {
+        return;
+      }
 
       that._endClick(event, data);
       that._endDrag();
@@ -405,7 +431,9 @@ export let Tracker = class Tracker {
     that._rootHandlers[EVENTS.wheel] = function (event): void {
       that._cancelFocus();
 
-      if (!that._isWheelEnabled) { return; }
+      if (!that._isWheelEnabled) {
+        return;
+      }
 
       const data = getData(event);
       if (data) {
@@ -416,15 +444,18 @@ export let Tracker = class Tracker {
     };
     that._wheelLock = { dir: 0 };
 
-    // Actually it is responsibility of the text element wrapper to handle "data" to its span elements (if there are any).
-    // Now to avoid not so necessary complication of renderer text-span issue is handled on the side of the tracker.
+    // Actually it is responsibility of the text element wrapper to handle "data" to its span
+    // elements (if there are any).
+    // Now to avoid not so necessary complication of renderer text-span issue is handled on the side
+    // of the tracker.
     function getData(event: ThemeValue): ThemeValue {
-      const target = event.target;
+      const { target } = event;
       return (target.tagName === 'tspan' ? target.parentNode : target)[DATA_KEY];
     }
   }
 
   _createProjectionHandlers(projection: TrackerProjection): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     projection.on({ center: handler, zoom: handler }); // T247841
     function handler(): void {
@@ -451,7 +482,6 @@ export let Tracker = class Tracker {
   _detachHandlers(): void {
     if (this._isTouchEnabled) {
       this._root.css({ 'touch-action': '', '-webkit-user-select': '' })
-        .off(_addNamespace('MSHoldVisual', _NAME))
         .off(_addNamespace('contextmenu', _NAME));
     }
     eventsEngine.off(domAdapter.getDocument(), this._docHandlers);
@@ -461,11 +491,10 @@ export let Tracker = class Tracker {
   _attachHandlers(): void {
     if (this._isTouchEnabled) {
       this._root.css({ 'touch-action': 'none', '-webkit-user-select': 'none' })
-        .on(_addNamespace('MSHoldVisual', _NAME), (event) => {
-          event.preventDefault();
-        })
         .on(_addNamespace('contextmenu', _NAME), (event) => {
-          isTouchEvent(event) && event.preventDefault();
+          if (isTouchEvent(event)) {
+            event.preventDefault();
+          }
         });
     }
     eventsEngine.on(domAdapter.getDocument(), this._docHandlers);
@@ -491,6 +520,8 @@ let Focus = class Focus {
   declare cancel: () => void;
 
   constructor(fire: FireCallback) {
+    let fireCallback = fire;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- dispose() clears it
     let that = this;
     let _activeData: ThemeValue = null;
     let _data: ThemeValue = null;
@@ -500,7 +531,19 @@ let Focus = class Focus {
 
     that.dispose = function (): void {
       // @ts-expect-error dispose releases the methods, the callback and the state
-      that.turnOn = that.turnOff = that.cancel = that.dispose = that = fire = _activeData = _data = null;
+      that.turnOn = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that.turnOff = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that.cancel = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that.dispose = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      that = null;
+      // @ts-expect-error dispose releases the methods, the callback and the state
+      fireCallback = null;
+      _activeData = null;
+      _data = null;
     };
     that.turnOn = function (data, coords): void {
       if (data === _data && _disabled) { return; }
@@ -510,17 +553,17 @@ let Focus = class Focus {
         _x = coords.x;
         _y = coords.y;
         if (_data === _activeData) {
-          fire(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
+          fireCallback(EVENT_FOCUS_MOVE, { data: _data, x: _x, y: _y });
           onCheck(true);
         } else {
-          fire(EVENT_FOCUS_ON, {
+          fireCallback(EVENT_FOCUS_ON, {
             data: _data, x: _x, y: _y, done: onCheck,
           });
         }
       } else {
         _x = coords.x;
         _y = coords.y;
-        fire(EVENT_FOCUS_ON, {
+        fireCallback(EVENT_FOCUS_ON, {
           data: _data, x: _x, y: _y, done: onCheck,
         });
       }
@@ -534,15 +577,16 @@ let Focus = class Focus {
     that.turnOff = function (): void {
       _data = null;
       if (_activeData && !_disabled) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
         _activeData = null;
       }
     };
     that.cancel = function (): void {
       if (_activeData) {
-        fire(EVENT_FOCUS_OFF, { data: _activeData });
+        fireCallback(EVENT_FOCUS_OFF, { data: _activeData });
       }
-      _activeData = _data = null;
+      _activeData = null;
+      _data = null;
     };
   }
 };
@@ -553,7 +597,6 @@ makeEventEmitter(Tracker);
 const originFocus = Focus;
 
 exports._DEBUG_forceEventMode = function (mode: string): void {
-  // @ts-expect-error setupEvents reads the forced mode from `arguments` in the debug build only
   setupEvents(mode);
 };
 
@@ -573,16 +616,15 @@ function getDistance(x1: number, y1: number, x2: number, y2: number): number {
 }
 
 function isTouchEvent(event: ThemeValue): boolean {
-  const type: string = event.originalEvent.type;
-  const pointerType = event.originalEvent.pointerType;
-  return type.startsWith('touch') || (type.startsWith('MSPointer') && pointerType !== 4) || (type.startsWith('pointer') && pointerType !== 'mouse');
+  const { type, pointerType }: { type: string; pointerType: ThemeValue } = event.originalEvent;
+  return type.startsWith('touch') || (type.startsWith('pointer') && pointerType !== 'mouse');
 }
 
 function selectItem(flags: boolean[], items: string[]): string {
   let i = 0;
   const ii = flags.length;
   let item;
-  for (; i < ii; ++i) {
+  for (; i < ii; i += 1) {
     if (flags[i]) {
       item = items[i];
       break;
@@ -591,30 +633,28 @@ function selectItem(flags: boolean[], items: string[]): string {
   return _addNamespace(item || items[i], _NAME);
 }
 
-function setupEvents(): void {
-  // @ts-expect-error pointerEnabled and msPointerEnabled are legacy non-standard navigator flags
-  let flags = [navigator.pointerEnabled, navigator.msPointerEnabled, hasProperty('ontouchstart')];
+function setupEvents(mode?: string): void {
+  let flags = [hasProperty('ontouchstart')];
   /// #DEBUG
   if (arguments.length) {
-    flags = [
-      arguments[0] === 'pointer',
-      arguments[0] === 'MSPointer',
-      arguments[0] === 'touch',
-    ];
+    flags = [mode === 'touch'];
   }
   /// #ENDDEBUG
   EVENTS = {
-    start: selectItem(flags, ['pointerdown', 'MSPointerDown', 'touchstart mousedown', 'mousedown']),
-    move: selectItem(flags, ['pointermove', 'MSPointerMove', 'touchmove mousemove', 'mousemove']),
-    end: selectItem(flags, ['pointerup', 'MSPointerUp', 'touchend mouseup', 'mouseup']),
+    start: selectItem(flags, ['touchstart mousedown', 'mousedown']),
+    move: selectItem(flags, ['touchmove mousemove', 'mousemove']),
+    end: selectItem(flags, ['touchend mouseup', 'mouseup']),
     wheel: _addNamespace(wheelEventName, _NAME),
   };
 }
 
 function getEventCoords(event: ThemeValue): Coords {
-  const originalEvent = event.originalEvent;
+  const { originalEvent } = event;
   const touch = (originalEvent.touches && originalEvent.touches[0]) || {};
-  return { x: touch.pageX || originalEvent.pageX || event.pageX, y: touch.pageY || originalEvent.pageY || event.pageY };
+  return {
+    x: touch.pageX || originalEvent.pageX || event.pageX,
+    y: touch.pageY || originalEvent.pageY || event.pageY,
+  };
 }
 
 function getPointerId(event: { originalEvent: { pointerId?: number } }): number | undefined {
@@ -622,13 +662,15 @@ function getPointerId(event: { originalEvent: { pointerId?: number } }): number 
 }
 
 function getMultitouchEventCoords(event: ThemeValue, pointerId: number): Coords | null {
-  let originalEvent = event.originalEvent;
+  let { originalEvent } = event;
   if (originalEvent.pointerId !== undefined) {
     originalEvent = originalEvent.pointerId === pointerId ? originalEvent : null;
   } else {
     originalEvent = originalEvent.touches[pointerId];
   }
-  return originalEvent ? { x: originalEvent.pageX || event.pageX, y: originalEvent.pageY || event.pageY } : null;
+  return originalEvent
+    ? { x: originalEvent.pageX || event.pageX, y: originalEvent.pageY || event.pageY }
+    : null;
 }
 
 function adjustWheelDelta(delta: number, lock: ThemeValue): number {

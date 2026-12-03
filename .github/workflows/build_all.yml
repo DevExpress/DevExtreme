@@ -13,11 +13,12 @@ concurrency:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   build:
-    runs-on: devextreme-shr2
-    timeout-minutes: 16
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
+    timeout-minutes: 20
 
     steps:
       - name: Get sources
