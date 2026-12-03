@@ -351,6 +351,19 @@ export class DataController extends modules.Controller {
   }
 
   /**
+   * @extended: editing
+   */
+  protected mergeChanges(changes: DataChange[]): DataChange {
+    if (changes.length === 1) {
+      return changes[0];
+    }
+
+    const repaintChangesOnly = changes.every((change) => change.repaintChangesOnly);
+
+    return { changeType: 'refresh', repaintChangesOnly };
+  }
+
+  /**
    * @extended: selection
    * @protected
    */
@@ -359,12 +372,7 @@ export class DataController extends modules.Controller {
 
     if (changes.length) {
       this.changes = [];
-      const repaintChangesOnly = changes.every((change) => change.repaintChangesOnly);
-      const change: DataChange = changes.length === 1
-        ? changes[0]
-        : { changeType: 'refresh', repaintChangesOnly };
-
-      this.updateItems(change);
+      this.updateItems(this.mergeChanges(changes));
     }
 
     if (this._readyDeferred) {
@@ -811,7 +819,10 @@ export class DataController extends modules.Controller {
     }
   }
 
-  private applyChangeFull(change: DataChange): void {
+  /**
+   * @extended: editing
+   */
+  protected applyChangeFull(change: DataChange): void {
     this._items = (change.items ?? []).slice();
   }
 
@@ -1059,6 +1070,10 @@ export class DataController extends modules.Controller {
       change.isLiveUpdate = true;
     }
 
+    this.fireRowIndicesChanged(oldItems, newIndexByKey);
+  }
+
+  protected fireRowIndicesChanged(oldItems: ProcessedItem[], newIndexByKey: RowIndexByKey): void {
     this.rowIndicesChanged.fire(
       (rowIndex: number): number => this.getRowIndexCorrection(rowIndex, oldItems, newIndexByKey),
     );
