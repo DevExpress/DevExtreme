@@ -1,5 +1,6 @@
 import type { Properties, ViewType } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../../helpers/generateOptionMatrix';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -47,7 +48,7 @@ test.describe('Appointments collector', () => {
       height: 300,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,
@@ -69,7 +70,7 @@ test.describe('Appointments collector', () => {
         ...getSchedulerBaseOptions(view),
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,
@@ -88,7 +89,7 @@ test.describe('Appointments collector', () => {
       views: [{ type: 'month', intervalCount: 2 }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,
@@ -109,7 +110,7 @@ test.describe('Appointments collector', () => {
         rtlEnabled,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

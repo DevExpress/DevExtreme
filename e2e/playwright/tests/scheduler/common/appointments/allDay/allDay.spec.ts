@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -45,7 +46,7 @@ test.describe('Scheduler - All day appointments', () => {
   });
 
   test('it should skip weekend days in timelineWorkWeek', async ({ page }) => {
-    await insertStylesheetRulesToPage(page, '#container .dx-scheduler-cell-sizes-horizontal { width: 4px; }');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal { width: 4px; }`);
 
     await createWidget(
       page,
@@ -99,7 +100,7 @@ test.describe('Scheduler - All day appointments', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(page, 'allDay-unsorted-datasource.png', { element: scheduler.workSpace });
   });

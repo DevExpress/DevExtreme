@@ -1,5 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, enableProdMode, inject } from '@angular/core';
+import {
+  Component, enableProdMode, inject, signal,
+} from '@angular/core';
 import { DxChartModule, DxNumberBoxModule } from 'devextreme-angular';
 
 import { Service } from './app.service';
@@ -21,6 +23,14 @@ if (!/localhost/.test(document.location.host)) {
 })
 export class AppComponent {
   readonly dataSource = inject(Service).generateDataSource();
+
+  readonly argumentCustomPosition = signal(0);
+
+  readonly argumentOffset = signal(0);
+
+  readonly valueCustomPosition = signal(0);
+
+  readonly valueOffset = signal(0);
 }
 
 bootstrapApplication(AppComponent);

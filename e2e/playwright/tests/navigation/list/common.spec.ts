@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,7 +14,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const { selectAll } = list;
     const firstItemRadioButton = list.getItem().radioButton;
 
@@ -34,7 +35,7 @@ test.describe('List', () => {
       selectionMode: 'single',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstItem = list.getItem(0);
 
     await firstItem.element.dispatchEvent('mousedown');
@@ -55,7 +56,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstItemCheckBox = list.getItem().checkBox;
     const secondItemCheckBox = list.getItem(1).checkBox;
     const thirdItemCheckBox = list.getItem(2).checkBox;
@@ -110,7 +111,7 @@ test.describe('List', () => {
       selectionMode: 'all',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const secondItemCheckBox = list.getItem(1).checkBox;
     const selectAllCheckBox = list.selectAll.checkBox;
 
@@ -185,7 +186,7 @@ test.describe('List', () => {
       itemTemplate: ({ value }: { value: string }, _: number, el: JQuery) => el.append($('<b>').text(value)),
     }), undefined, { arg: data });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const firstGroup = list.getGroup();
     const secondGroup = list.getGroup(1);
     const thirdGroup = list.getGroup(2);
@@ -241,7 +242,7 @@ test.describe('List', () => {
       grouped: true,
     }));
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const group = list.getGroup();
 
     await expect(group.getItem(0).element).toHaveText('value11');
@@ -259,7 +260,7 @@ test.describe('List', () => {
       searchEnabled: true,
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
     const { searchInput } = list;
     const firstItem = list.getItem();
     const secondItem = list.getItem(1);
@@ -289,7 +290,7 @@ test.describe('List', () => {
       itemDeleteMode: 'static',
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
 
     await list.focus();
 
@@ -309,7 +310,7 @@ test.describe('List', () => {
       },
     }));
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
 
     await list.focus();
 

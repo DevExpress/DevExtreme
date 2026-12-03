@@ -1,5 +1,6 @@
 import type { Item } from 'devextreme/ui/menu';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { scrollIntoView } from '../../../helpers/dragUtils';
@@ -42,7 +43,7 @@ test.describe('Menu_common', () => {
         await createWidget(page, 'dxMenu', {
           items,
           orientation,
-        }, '#container');
+        }, DEFAULT_SELECTOR);
 
         const menu = new Menu(page);
 
@@ -69,12 +70,12 @@ test.describe('Menu_common', () => {
         const testName = `Menu delimiter ${collision} collision, orientation=${orientation}`;
 
         test(testName, async ({ page }) => {
-          await appendElementTo(page, '#container', 'div', 'menu');
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'menu');
           const additionalStyles: Record<string, string> = {
             bottom: 'justify-content: start;',
             right: 'align-content: start;',
           };
-          await setAttribute(page, '#container', 'style', `width: 500px; height: 500px; display: grid; ${additionalStyles[collision] ?? ''}`);
+          await setAttribute(page, DEFAULT_SELECTOR, 'style', `width: 500px; height: 500px; display: grid; ${additionalStyles[collision] ?? ''}`);
 
           await createWidget(page, 'dxMenu', {
             elementAttr: {
@@ -137,7 +138,7 @@ test.describe('Menu_common', () => {
           },
         ],
         width: '100%',
-      }, '#container');
+      }, DEFAULT_SELECTOR);
 
       const menu = new Menu(page);
 

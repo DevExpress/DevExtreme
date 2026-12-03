@@ -4,6 +4,7 @@ import type { EditorStyle, LabelMode } from 'devextreme/common';
 import type { Properties as DateRangeBoxProperties } from 'devextreme/ui/date_range_box';
 import type { Properties as DropDownEditorProperties } from 'devextreme/ui/drop_down_editor/ui.drop_down_editor';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, insertStylesheetRulesToPage, setAttribute, setClassAttribute,
@@ -30,7 +31,7 @@ const createDateRangeBox = async (
 ): Promise<string> => {
   const id = `dx${randomUUID()}`;
 
-  await appendElementTo(page, '#container', 'div', id);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
   await createWidget(page, 'dxDateRangeBox', {
     width: 500,
@@ -68,11 +69,11 @@ test.describe('DateRangeBox render', () => {
     await createDateRangeBox(page, { value: TEST_VALUE, rtlEnabled: true });
     await createDateRangeBox(page, { value: TEST_VALUE, isValid: false });
 
-    await testScreenshot(page, 'DateRangeBox styles.png', { element: '#container' });
+    await testScreenshot(page, 'DateRangeBox styles.png', { element: DEFAULT_SELECTOR });
   });
 
   test('DateRangeBox with buttons container', async ({ page }) => {
-    await insertStylesheetRulesToPage(page, '#container { display: flex; flex-wrap: wrap; gap: 4px; }');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: flex; flex-wrap: wrap; gap: 4px; }`);
 
     const testButtons: DropDownEditorProperties['buttons'][] = [
       ['clear'],
@@ -93,12 +94,12 @@ test.describe('DateRangeBox render', () => {
       });
     }
 
-    await testScreenshot(page, 'DateRangeBox with buttons container.png', { element: '#container' });
+    await testScreenshot(page, 'DateRangeBox with buttons container.png', { element: DEFAULT_SELECTOR });
   });
 
   labelModes.forEach((labelMode) => {
     test(`Custom placeholders and labels appearance, labelMode=${labelMode}`, async ({ page }) => {
-      await setAttribute(page, '#container', 'style', 'width: 800px; height: 300px; padding-top: 10px;');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 800px; height: 300px; padding-top: 10px;');
 
       const id = await createDateRangeBox(page, {
         labelMode,
@@ -110,19 +111,19 @@ test.describe('DateRangeBox render', () => {
         endDatePlaceholder: 'enter end date',
       });
 
-      await appendElementTo(page, '#container', 'div', id);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
       const dateRangeBox = new DateRangeBox(page, `#${id}`);
 
-      await testScreenshot(page, `Placeholder and label by default labelMode=${labelMode}.png`, { element: '#container' });
+      await testScreenshot(page, `Placeholder and label by default labelMode=${labelMode}.png`, { element: DEFAULT_SELECTOR });
 
       await dateRangeBox.getStartDateBox().input.click();
 
-      await testScreenshot(page, `Placeholder and label on start date input focus labelMode=${labelMode}.png`, { element: '#container' });
+      await testScreenshot(page, `Placeholder and label on start date input focus labelMode=${labelMode}.png`, { element: DEFAULT_SELECTOR });
 
       await dateRangeBox.getEndDateBox().input.click();
 
-      await testScreenshot(page, `Placeholder and label on end date input labelMode=${labelMode} focus.png`, { element: '#container' });
+      await testScreenshot(page, `Placeholder and label on end date input labelMode=${labelMode} focus.png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

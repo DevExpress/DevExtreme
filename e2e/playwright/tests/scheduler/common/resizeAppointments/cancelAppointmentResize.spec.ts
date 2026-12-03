@@ -1,5 +1,6 @@
 import type { Appointment, AppointmentUpdatingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset, finishDrag, startDragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from '../dragAndDrop/init/widget.setup';
@@ -28,7 +29,7 @@ const SCHEDULER_OPTIONS = {
 
 test.describe('Cancel appointment Resizing', () => {
   test('onAppointmentUpdating - newDate should be correct after cancel appointment resize and cellDuration=24h (T1070565)', async ({ page }) => {
-    await createScheduler(page, SCHEDULER_OPTIONS, '#container', (options) => ({
+    await createScheduler(page, SCHEDULER_OPTIONS, DEFAULT_SELECTOR, (options) => ({
       ...options,
       onAppointmentUpdating: (e: AppointmentUpdatingWithDataEvent) => {
         (window as any).newEndDate = e.newData.endDate;
@@ -36,7 +37,7 @@ test.describe('Cancel appointment Resizing', () => {
       },
     }));
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Test Resize');
     const etalonEndDateIso = '2021-06-03T00:00:00Z';
     const getNewEndDate = (): Promise<string> => page.evaluate(() => (window as any).newEndDate);
@@ -55,7 +56,7 @@ test.describe('Cancel appointment Resizing', () => {
   test('on escape - date should not changed when it\'s pressed after resize (T1125615)', async ({ page }) => {
     await createScheduler(page, SCHEDULER_OPTIONS);
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Test Resize');
 
     await dragToOffset(page, resizableAppointment.resizableHandle.right, 50, 0);
@@ -69,7 +70,7 @@ test.describe('Cancel appointment Resizing', () => {
   test('on escape - date should not changed when it\'s pressed during resize (T1125615)', async ({ page }) => {
     await createScheduler(page, SCHEDULER_OPTIONS);
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Test Resize');
 
     await startDragToOffset(page, resizableAppointment.resizableHandle.right, 150, 0);

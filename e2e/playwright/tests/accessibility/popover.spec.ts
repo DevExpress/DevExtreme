@@ -2,6 +2,7 @@ import type { Properties } from 'devextreme/ui/popover';
 import type { ToolbarItem } from 'devextreme/ui/popup';
 import { defaultSelector, testAccessibility, type Configuration } from '../../helpers/accessibility/test';
 import type { A11yCheckOptions } from '../../helpers/accessibility/utils';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 import type { Options } from '../../helpers/generateOptionMatrix';
 import { isFluent } from '../../helpers/themeUtils';
 
@@ -43,7 +44,7 @@ const configuration: Configuration<Properties> = {
   a11yCheckConfig,
   // NOTE: a shown popover wrapper is appended to the viewport (body),
   // so the default '#container' context does not include the overlay markup
-  selector: { include: [['#container'], ['.dx-popover-wrapper']] },
+  selector: { include: [[DEFAULT_SELECTOR], ['.dx-popover-wrapper']] },
 };
 
 testAccessibility(configuration);

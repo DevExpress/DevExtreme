@@ -1,9 +1,8 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 interface Rect {
   width: number;
@@ -46,7 +45,7 @@ test.describe('Appointment Form: Functional', () => {
       recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,TH;COUNT=10',
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, true);
 
     await appointmentPopup.clickRecurrenceSettingsButton();
@@ -72,7 +71,7 @@ test.describe('Appointment Form: Functional', () => {
       recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,TH;COUNT=10',
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, true);
 
     await appointmentPopup.clickRecurrenceSettingsButton();
@@ -101,7 +100,7 @@ test.describe('Appointment Form: Functional', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { contentElement } = scheduler.appointmentPopup;
 
     await scheduler.openAppointmentPopup();
@@ -138,7 +137,7 @@ test.describe('Appointment Form: Functional', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { contentElement } = scheduler.appointmentPopup;
 
     await scheduler.openAppointmentPopup();

@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 import type { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 import { getScreenshotName } from '../timezoneTestingUtils';
 
-const SELECT_SELECTOR = '#container';
 const SCHEDULER_SELECTOR = '#otherContainer';
 const SCREENSHOT_BASE_NAME = 'without-timezone-recurrent';
 const TEST_TIMEZONES = ['Etc/GMT-10', 'Etc/GMT+1', 'Etc/GMT+10'];
@@ -63,7 +63,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
   test('Should correctly display the recurrent weekly appointment without timezone', async ({ page }) => {
     const schedulerTimezone = TEST_TIMEZONES[1];
 
-    await createTimezoneSelect(page, SELECT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
+    await createTimezoneSelect(page, DEFAULT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
         allDay: false,
@@ -81,7 +81,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
       height: 585,
     }, SCHEDULER_SELECTOR);
 
-    const selectBox = page.locator(SELECT_SELECTOR);
+    const selectBox = page.locator(DEFAULT_SELECTOR);
     const schedulerWorkspace = new Scheduler(page, SCHEDULER_SELECTOR).workSpace;
 
     // expected date: 4/28/2021 10:00 AM - 12:00 PM
@@ -111,7 +111,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
   test('Should correctly display the recurrent monthly appointment without timezone', async ({ page }) => {
     const schedulerTimezone = TEST_TIMEZONES[1];
 
-    await createTimezoneSelect(page, SELECT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
+    await createTimezoneSelect(page, DEFAULT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
         allDay: false,
@@ -129,7 +129,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
       height: 585,
     }, SCHEDULER_SELECTOR);
 
-    const selectBox = page.locator(SELECT_SELECTOR);
+    const selectBox = page.locator(DEFAULT_SELECTOR);
     const schedulerWorkspace = new Scheduler(page, SCHEDULER_SELECTOR).workSpace;
 
     // expected date: 4/28/2021 10:00 AM - 12:00 PM
@@ -159,7 +159,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
   test('Should correctly display the recurrent yearly appointment without timezone', async ({ page }) => {
     const schedulerTimezone = TEST_TIMEZONES[1];
 
-    await createTimezoneSelect(page, SELECT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
+    await createTimezoneSelect(page, DEFAULT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
         allDay: false,
@@ -177,7 +177,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
       height: 585,
     }, SCHEDULER_SELECTOR);
 
-    const selectBox = page.locator(SELECT_SELECTOR);
+    const selectBox = page.locator(DEFAULT_SELECTOR);
     const schedulerWorkspace = new Scheduler(page, SCHEDULER_SELECTOR).workSpace;
 
     // expected date: 4/28/2021 10:00 AM - 12:00 PM
@@ -207,7 +207,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
   test('Should correctly display morning weekly recurrent appointment in a greater timezone.', async ({ page }) => {
     const schedulerTimezone = TEST_TIMEZONES[0];
 
-    await createTimezoneSelect(page, SELECT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
+    await createTimezoneSelect(page, DEFAULT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
         text: 'test',
@@ -236,7 +236,7 @@ test.describe('Recurrent appointments without timezone in scheduler with timezon
   test('Should correctly display \'corner\' weekly recurrent appointments in a greater timezone.', async ({ page }) => {
     const schedulerTimezone = TEST_TIMEZONES[0];
 
-    await createTimezoneSelect(page, SELECT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
+    await createTimezoneSelect(page, DEFAULT_SELECTOR, TEST_TIMEZONES, SCHEDULER_SELECTOR);
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
         text: 'test 1',

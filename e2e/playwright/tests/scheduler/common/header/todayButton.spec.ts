@@ -1,8 +1,7 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const indicatorTime = new Date(2023, 3, 27);
 
@@ -13,7 +12,7 @@ test.describe('Scheduler header today button', () => {
       toolbar: { items: ['today', 'dateNavigator', 'viewSwitcher'] },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.toolbar.todayButton.click();
 
@@ -34,7 +33,7 @@ test.describe('Scheduler header today button', () => {
       toolbar: { items: ['today', 'dateNavigator', 'viewSwitcher'] },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.toolbar.todayButton.click();
 

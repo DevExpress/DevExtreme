@@ -3,9 +3,9 @@ import type { BarGaugeBarInfo } from 'devextreme/viz/bar_gauge';
 import type { baseSeriesObject, Properties as ChartProperties } from 'devextreme/viz/chart';
 import type { Item as FunnelItem } from 'devextreme/viz/funnel';
 import type { Properties as VectorMapProperties } from 'devextreme/viz/vector_map';
-import { expect, test } from '../../fixtures';
+import { expect, onlyTheme, test } from '../../fixtures';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
-import { getThemeName } from '../../helpers/themeUtils';
 
 const MODE_DEPENDENT = ['--dxds-color-bg', '--dxds-color-content'];
 const SYSTEM_TIER = ['--dx-global-content', '--dx-surface-overlay', '--dx-focus-rect-outline'];
@@ -374,9 +374,7 @@ const twoChartsInTwoModes = async (page: Page): Promise<void> => {
   await createWidget(page, 'dxChart', CHART, '#dark-chart');
 };
 
-test.describe('Theme modes', () => {
-  test.skip(({ theme }) => getThemeName(theme) !== 'fluent-next', 'fluent-next only');
-
+test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
   test('dxChart paints from a name the page declared, leaving no reference behind', async ({ page }) => {
     await declareTheNamesTheWidgetsRead(page, DECLARED_BLUE, DECLARED_BG);
     await createWidget(page, 'dxChart', {
@@ -881,7 +879,7 @@ test.describe('Theme modes', () => {
     expect(painted, 'the cloud takes --dx-viz-tooltip-bg from the scope of its chart')
       .toBe(await colorOfTheNameIn(page, '#scope', '--dx-viz-tooltip-bg'));
     expect(painted, 'not from the page around the scope')
-      .not.toBe(await colorOfTheNameIn(page, '#container', '--dx-viz-tooltip-bg'));
+      .not.toBe(await colorOfTheNameIn(page, DEFAULT_SELECTOR, '--dx-viz-tooltip-bg'));
     await expect(
       page.locator(`.dx-theme-mode-${oppositeMode}`).filter({ has: page.locator(TOOLTIP) }),
       'the tooltip is attached inside a scope of that mode',

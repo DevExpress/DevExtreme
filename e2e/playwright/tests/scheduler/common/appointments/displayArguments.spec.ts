@@ -4,6 +4,7 @@ import type {
   AppointmentTooltipTemplateData,
 } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -40,9 +41,9 @@ test.describe('Display* arguments in appointment templates and events', () => {
 
           return `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
-      }), '#container', { arg: { timeZone } });
+      }), DEFAULT_SELECTOR, { arg: { timeZone } });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const etalon = '09:30:00 10:00:00';
 
       await scheduler.getDateTableCell(1, 0).dblclick();

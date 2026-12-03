@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { appendElementTo } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -7,8 +8,8 @@ import Scheduler from '../../../../models/scheduler';
 
 test.describe('Drag-n-drop to fake cell', () => {
   test('Should not select cells outside the scheduler(T1040795)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'scheduler');
-    await appendElementTo(page, '#container', 'div', 'fake', {
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scheduler');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'fake', {
       width: '400px', height: '100px',
     });
     await page.evaluate(() => {
@@ -29,7 +30,7 @@ test.describe('Drag-n-drop to fake cell', () => {
       width: 400,
     }, '#scheduler');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const { element } = scheduler.getAppointment('app');
 

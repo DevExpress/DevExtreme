@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -93,13 +94,13 @@ const createChat = async (
 test('Chat tool calls: collapsed', async ({ page }) => {
   await createChat(page);
 
-  await testScreenshot(page, 'Chat tool calls collapsed.png', { element: '#container' });
+  await testScreenshot(page, 'Chat tool calls collapsed.png', { element: DEFAULT_SELECTOR });
 });
 
 test('Chat tool calls: expanded', async ({ page }) => {
   await createChat(page, { expandAll: true, height: 900 });
 
-  await testScreenshot(page, 'Chat tool calls expanded.png', { element: '#container' });
+  await testScreenshot(page, 'Chat tool calls expanded.png', { element: DEFAULT_SELECTOR });
 });
 
 test('Chat tool calls: long result is limited in height', async ({ page }) => {
@@ -107,13 +108,13 @@ test('Chat tool calls: long result is limited in height', async ({ page }) => {
     expandAll: true, height: 1080, texts: { ...ENGLISH_TEXTS, weatherResult: LONG_RESULT },
   });
 
-  await testScreenshot(page, 'Chat tool calls long result.png', { element: '#container' });
+  await testScreenshot(page, 'Chat tool calls long result.png', { element: DEFAULT_SELECTOR });
 });
 
 test('Chat tool calls: disabled', async ({ page }) => {
   await createChat(page, { expandAll: true, disabled: true, height: 900 });
 
-  await testScreenshot(page, 'Chat tool calls disabled.png', { element: '#container' });
+  await testScreenshot(page, 'Chat tool calls disabled.png', { element: DEFAULT_SELECTOR });
 });
 
 test('Chat tool calls: expanded in an Arabic right-to-left chat', async ({ page }) => {
@@ -128,5 +129,5 @@ test('Chat tool calls: expanded in an Arabic right-to-left chat', async ({ page 
     expandAll: true, height: 900, rtlEnabled: true, texts: ARABIC_TEXTS,
   });
 
-  await testScreenshot(page, 'Chat tool calls expanded rtl.png', { element: '#container' });
+  await testScreenshot(page, 'Chat tool calls expanded rtl.png', { element: DEFAULT_SELECTOR });
 });

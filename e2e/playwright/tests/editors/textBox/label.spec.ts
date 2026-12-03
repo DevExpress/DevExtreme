@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { EditorStyle, LabelMode, TextEditorButton } from 'devextreme/common';
 import type { Properties } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, insertStylesheetRulesToPage, removeStylesheetRulesFromPage,
@@ -30,7 +31,7 @@ const INVALID_STATE_CLASS = 'dx-invalid';
 const createTextBox = async (page: Page, options?: Properties, state?: string): Promise<string> => {
   const id = `dx${randomUUID()}`;
 
-  await appendElementTo(page, '#container', 'div', id);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
   await createWidget(page, 'dxTextBox', {
     labelMode: 'floating',
     stylingMode: 'outlined',
@@ -84,13 +85,13 @@ test.describe('TextBox_Label', () => {
         labelMode,
       });
 
-      const textBox = new TextBox(page, '#container');
+      const textBox = new TextBox(page, DEFAULT_SELECTOR);
       const expectedWidth: number | 'none' = expectedWidths[getThemeName(theme)];
 
       await expect(textBox.getLabel())
         .toHaveCSS('max-width', expectedWidth === 'none' ? 'none' : `${expectedWidth}px`);
 
-      await setStyleAttribute(page, '#container', `width: ${initialWidth + deltaWidth}px;`);
+      await setStyleAttribute(page, DEFAULT_SELECTOR, `width: ${initialWidth + deltaWidth}px;`);
 
       await expect(textBox.getLabel())
         .toHaveCSS('max-width', expectedWidth === 'none' ? 'none' : `${expectedWidth + deltaWidth}px`);
@@ -128,7 +129,7 @@ test.describe('TextBox_Label', () => {
 
     await insertStylesheetRulesToPage(page, `.${TEXTBOX_CLASS} { display: inline-block; vertical-align: middle; width: 60px; margin: 5px; }`);
 
-    await testScreenshot(page, 'Textbox render with limited width.png', { element: '#container' });
+    await testScreenshot(page, 'Textbox render with limited width.png', { element: DEFAULT_SELECTOR });
 
     await removeStylesheetRulesFromPage(page);
 
@@ -160,12 +161,12 @@ test.describe('TextBox_Label', () => {
 
     await insertStylesheetRulesToPage(page, `.${TEXTBOX_CLASS} { display: inline-block; vertical-align: middle; width: 260px; margin: 5px; }`);
 
-    await testScreenshot(page, 'Textbox states.png', { element: '#container' });
+    await testScreenshot(page, 'Textbox states.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Textbox with buttons container', async ({ page, theme }) => {
     if (isMaterial(theme)) {
-      await insertStylesheetRulesToPage(page, '#container .dx-widget { font-family: sans-serif }');
+      await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-widget { font-family: sans-serif }`);
     }
 
     for (const stylingMode of stylingModes) {
@@ -177,7 +178,7 @@ test.describe('TextBox_Label', () => {
       }
     }
 
-    await insertStylesheetRulesToPage(page, '#container { display: flex; flex-wrap: wrap; gap: 4px; }');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: flex; flex-wrap: wrap; gap: 4px; }`);
 
     await testScreenshot(page, 'Textbox with buttons container.png');
   });
@@ -194,7 +195,7 @@ test.describe('TextBox_Label', () => {
     test(`TextBox should not be hovered after hover of outside label, stylingMode=${stylingMode}`, async ({ page }) => {
       await createWidget(page, 'dxTextBox', options);
 
-      const textBox = new TextBox(page, '#container');
+      const textBox = new TextBox(page, DEFAULT_SELECTOR);
 
       await textBox.getLabelSpan().hover();
       await textBox.expectHovered(false);
@@ -203,7 +204,7 @@ test.describe('TextBox_Label', () => {
     test(`TextBox should be focused after click on outside label, stylingMode=${stylingMode}`, async ({ page }) => {
       await createWidget(page, 'dxTextBox', options);
 
-      const textBox = new TextBox(page, '#container');
+      const textBox = new TextBox(page, DEFAULT_SELECTOR);
 
       await textBox.getLabelSpan().click();
       await textBox.expectFocused();

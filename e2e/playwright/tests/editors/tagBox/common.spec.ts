@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TagBox from '../../../models/tagBox';
@@ -18,7 +19,7 @@ test.describe('TagBox', () => {
       applyValueMode: 'useButtons',
     });
 
-    const tagBox = new TagBox(page, '#container');
+    const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
     await tagBox.element.click();
 
@@ -69,7 +70,7 @@ test.describe('TagBox', () => {
       applyValueMode: 'useButtons',
     });
 
-    const tagBox = new TagBox(page, '#container');
+    const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
     await tagBox.element.click();
 
@@ -107,7 +108,7 @@ test.describe('TagBox', () => {
         width: 300,
       });
 
-      const tagBox = new TagBox(page, '#container');
+      const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
       // The editor and the body margin are wider than the window. TestCafe scrolled the whole
       // target into view before a click; Playwright scrolls only to the click point, so the focus
@@ -127,10 +128,10 @@ test.describe('TagBox', () => {
       placeholder: 'Choose a value',
     });
 
-    const tagBox = new TagBox(page, '#container');
+    const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
     await tagBox.option('items', [1, 2, 3]);
 
-    await testScreenshot(page, 'TagBox placeholder if value is not choosen.png', { element: '#container' });
+    await testScreenshot(page, 'TagBox placeholder if value is not choosen.png', { element: DEFAULT_SELECTOR });
   });
 });

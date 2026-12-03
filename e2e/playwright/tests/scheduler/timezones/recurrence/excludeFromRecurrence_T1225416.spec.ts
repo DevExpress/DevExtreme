@@ -1,12 +1,12 @@
 import type { Appointment, DayOfWeek } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../helpers/generateOptionMatrix';
 import type { MachineTimezone } from '../../../../helpers/timezones';
 import { getTimezoneTest, MACHINE_TIMEZONES } from '../../../../helpers/timezones';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const MS_IN_MINUTE = 60000;
 const MS_IN_HOUR = MS_IN_MINUTE * 60;
 const APPOINTMENT_TEXT = 'TEST_APPT';
@@ -57,7 +57,7 @@ test.describe('Scheduler exclude from recurrence', () => {
           recurrenceEditMode: 'occurrence',
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         await expect(scheduler.appointments).toHaveCount(appointmentsCount);
 

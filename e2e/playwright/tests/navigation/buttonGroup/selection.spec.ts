@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import ButtonGroup from '../../../models/buttonGroup';
 
@@ -13,7 +14,7 @@ test.describe('ButtonGroup_Selection', () => {
       disabled: true,
     });
 
-    const buttonGroup = new ButtonGroup(page, '#container');
+    const buttonGroup = new ButtonGroup(page, DEFAULT_SELECTOR);
 
     await buttonGroup.option('disabled', false);
 
@@ -37,7 +38,7 @@ test.describe('ButtonGroup_Selection', () => {
       selectedItemKeys: ['Button_1'],
     });
 
-    const buttonGroup = new ButtonGroup(page, '#container');
+    const buttonGroup = new ButtonGroup(page, DEFAULT_SELECTOR);
 
     await buttonGroup.option('disabled', true);
     await buttonGroup.option('disabled', false);

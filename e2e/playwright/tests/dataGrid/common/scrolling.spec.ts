@@ -14,6 +14,7 @@ import DataGrid from '../../../models/dataGrid';
 import { expectClass } from '../../../models/internal/classMatcher';
 import type { ColumnViewTemplateOptions } from '../helpers/asyncTemplates';
 import { collectWarnings } from '../helpers/consoleWarnings';
+import { getFirstDataRow } from '../helpers/getFirstDataRow';
 import { typeText } from '../helpers/typeText';
 import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
 import { salesApiMock } from './apiMocks/salesApiMock';
@@ -1653,129 +1654,129 @@ test.describe('Remote Scrolling', () => {
     await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
-    test('New virtual mode. Navigation to the last row if new row is added (T1069849)', async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        height: 150,
-        keyExpr: 'id',
-        dataSource: [
-          { id: 1 },
-          { id: 2 },
-          { id: 3 },
-          { id: 4 },
-        ],
-        editing: {
-          mode: 'batch',
-          allowAdding: true,
-        },
-        columns: ['id'],
-        scrolling: {
-          mode: 'virtual',
-        },
-      });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
-
-      await addRowButton.click();
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-
-      const lastCell = dataGrid.getDataCell(3, 0);
-
-      // assert
-      await expect(lastCell.element).toHaveText('4');
-
-      await lastCell.expectFocusVisible();
+  test('New virtual mode. Navigation to the last row if new row is added (T1069849)', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', {
+      height: 240,
+      keyExpr: 'id',
+      dataSource: [
+        { id: 1 },
+        { id: 2 },
+        { id: 3 },
+        { id: 4 },
+      ],
+      editing: {
+        mode: 'batch',
+        allowAdding: true,
+      },
+      columns: ['id'],
+      scrolling: {
+        mode: 'virtual',
+      },
     });
 
-    [false, true].forEach((useNative) => {
-      test(`New virtual mode. Virtual rows should not be in view port after switching to the last page with row numbers less than page size (useNative = ${useNative}) (T1085775)`, async ({ page }) => {
-        await page.evaluate(() => {
-          const getItems = (): Record<string, unknown>[] => {
-            const items: Record<string, unknown>[] = [];
-            for (let i = 0; i < 65; i += 1) {
-              items.push({
-                ID: i + 1,
-                Name: `Name ${i + 1}`,
-              });
-            }
-            return items;
-          };
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-          (window as any).myStore = new (window as any).DevExpress.data.ArrayStore({
-            key: 'ID',
-            data: getItems(),
-          });
-        });
+    const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
 
-        await createWidget(page, 'dxDataGrid', (native): Properties => ({
-          dataSource: {
-            key: 'ID',
-            load(loadOptions: LoadOptions) {
-              return new Promise((resolve) => {
-                // The data comes later, like the answer of a server.
-                // eslint-disable-next-line no-restricted-syntax
-                setTimeout(() => {
-                  (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
-                    resolve(data);
-                  });
-                }, 500);
-              });
-            },
-            totalCount(loadOptions: LoadOptions) {
-              return new Promise((resolve) => {
-                // eslint-disable-next-line no-restricted-syntax
-                setTimeout(() => {
-                  (window as any).myStore.totalCount(loadOptions).done((count: number) => {
-                    resolve(count);
-                  });
-                }, 500);
-              });
-            },
-          } as any, // todo check
-          height: 500,
-          remoteOperations: true,
-          scrolling: {
-            mode: 'virtual',
-            useNative: native,
-          },
-          pager: {
-            visible: true,
-          },
-        }), DEFAULT_SELECTOR, { arg: useNative });
+    await addRowButton.click();
+    // The row is inserted and its editor focused after the click returns; Tab before that
+    // moves focus from the toolbar instead of from the new row.
+    await expect(getFirstDataRow(dataGrid).getDataCell(0).getEditor().element).toBeFocused();
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        // The last page loads a moment later, in parts: the state holds the checks made below.
-        const getLastPageState = async (): Promise<[boolean, boolean, unknown]> => {
-          const rows = await dataGrid.apiGetVisibleRows();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
 
-          return [rows.length >= 12, (rows[0]?.key as number) <= 54, rows[rows.length - 1]?.key];
+    const lastCell = dataGrid.getDataCell(3, 0);
+
+    // assert
+    await expect(lastCell.element).toHaveText('4');
+
+    await lastCell.expectFocusVisible();
+  });
+
+  [false, true].forEach((useNative) => {
+    test(`New virtual mode. Virtual rows should not be in view port after switching to the last page with row numbers less than page size (useNative = ${useNative}) (T1085775)`, async ({ page }) => {
+      await page.evaluate(() => {
+        const getItems = (): Record<string, unknown>[] => {
+          const items: Record<string, unknown>[] = [];
+          for (let i = 0; i < 65; i += 1) {
+            items.push({
+              ID: i + 1,
+              Name: `Name ${i + 1}`,
+            });
+          }
+          return items;
         };
+
+        (window as any).myStore = new (window as any).DevExpress.data.ArrayStore({
+          key: 'ID',
+          data: getItems(),
+        });
+      });
+
+      await createWidget(page, 'dxDataGrid', (native): Properties => ({
+        dataSource: {
+          key: 'ID',
+          load(loadOptions: LoadOptions) {
+            return new Promise((resolve) => {
+              // The data comes later, like the answer of a server.
+              // eslint-disable-next-line no-restricted-syntax
+              setTimeout(() => {
+                (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
+                  resolve(data);
+                });
+              }, 500);
+            });
+          },
+          totalCount(loadOptions: LoadOptions) {
+            return new Promise((resolve) => {
+              // eslint-disable-next-line no-restricted-syntax
+              setTimeout(() => {
+                (window as any).myStore.totalCount(loadOptions).done((count: number) => {
+                  resolve(count);
+                });
+              }, 500);
+            });
+          },
+        } as any, // todo check
+        height: 750,
+        remoteOperations: true,
+        scrolling: {
+          mode: 'virtual',
+          useNative: native,
+        },
+        pager: {
+          visible: true,
+        },
+      }), DEFAULT_SELECTOR, { arg: useNative });
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      // The last page loads a moment later, in parts: the state holds the checks made below.
+      const getLastPageState = async (): Promise<[boolean, boolean, unknown]> => {
+        const rows = await dataGrid.apiGetVisibleRows();
+
+        return [rows.length >= 12, (rows[0]?.key as number) <= 54, rows[rows.length - 1]?.key];
+      };
+
+      // assert
+      await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+
+      for (let i = 0; i < 3; i += 1) {
+        // act
+        await dataGrid.getPager().getNavPage('4').click();
+        await expect.poll(getLastPageState).toEqual([true, true, 65]);
+
+        const visibleRows = await dataGrid.apiGetVisibleRows();
 
         // assert
         await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
-
-        for (let i = 0; i < 3; i += 1) {
-          // act
-          await dataGrid.getPager().getNavPage('4').click();
-          await expect.poll(getLastPageState).toEqual([true, true, 65]);
-
-          const visibleRows = await dataGrid.apiGetVisibleRows();
-
-          // assert
-          await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
-          await expectClass(dataGrid.getPager().getNavPage('3'), 'dx-selection');
-          expect(visibleRows.length >= 12).toBe(true);
-          expect((visibleRows[0].key as number) <= 54).toBe(true);
-          expect(visibleRows[visibleRows.length - 1].key).toBe(65);
-        }
-      });
+        await expectClass(dataGrid.getPager().getNavPage('3'), 'dx-selection');
+        expect(visibleRows.length >= 12).toBe(true);
+        expect((visibleRows[0].key as number) <= 54).toBe(true);
+        expect(visibleRows[visibleRows.length - 1].key).toBe(65);
+      }
     });
   });
 

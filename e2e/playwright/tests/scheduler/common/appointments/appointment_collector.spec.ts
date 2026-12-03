@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 
 const dataSource = [{
@@ -41,7 +42,7 @@ test.describe('Appointment Editing', () => {
           (window as any).appointmentCollectorArgsData = data;
           return document.createElement('div');
         },
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
       await expect.poll(() => getRenderedData(page)).toEqual({
         appointmentCount: 1,
@@ -61,7 +62,7 @@ test.describe('Appointment Editing', () => {
           },
         }],
         currentView: widgetView,
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
       await expect.poll(() => getRenderedData(page)).toEqual({
         appointmentCount: 1,

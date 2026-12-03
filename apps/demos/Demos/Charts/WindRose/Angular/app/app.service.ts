@@ -17,7 +17,7 @@ export interface WindRose {
   values: WindValue[];
 }
 
-export class WindDescription {
+export interface WindDescription {
   valueField: string;
 
   name: string;

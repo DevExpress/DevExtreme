@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ProductItem {
+export interface ProductItem {
   id: string;
 
   name: string;
@@ -12,7 +12,7 @@ export class ProductItem {
   disabled?: boolean;
 }
 
-export class Product {
+export interface Product {
   id: string;
 
   name: string;

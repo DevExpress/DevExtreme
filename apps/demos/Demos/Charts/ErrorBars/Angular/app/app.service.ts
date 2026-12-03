@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Weather {
+export interface Weather {
   month: string;
 
   avgT: number;

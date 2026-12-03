@@ -24,7 +24,7 @@ import type { dxPopoverAnimation, Properties } from '@js/ui/popover';
 import { current, isMaterial, isMaterialBased } from '@js/ui/themes';
 import errors from '@js/ui/widget/ui.errors';
 import type { PositionResult } from '@ts/common/core/animation/types';
-import { addAriaDescriptionId, removeAriaDescriptionId } from '@ts/core/utils/dom';
+import { addAriaDescriptionId, contains, removeAriaDescriptionId } from '@ts/core/utils/dom';
 import type { OptionChanged } from '@ts/core/widget/types';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { InternalPositionConfig, OverlayInternalProperties } from '@ts/ui/overlay/overlay';
@@ -303,7 +303,7 @@ class Popover<
     const $targets = this._getAriaDescriptionTargets();
     const targetElement = $targets.first().get(0);
 
-    if (targetElement && domAdapter.getBody().contains(targetElement)) {
+    if (targetElement && contains(domAdapter.getBody(), targetElement)) {
       eventsEngine.trigger($targets.first(), 'focus');
     }
   }

@@ -1,6 +1,7 @@
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { a11yCheckConfig } from './axe_options';
 
@@ -20,7 +21,7 @@ test('Appointment Form with axe', async ({ page }) => {
     currentDate: new Date(2021, 1, 1),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   const appointment = scheduler.getAppointment('App 1');
 

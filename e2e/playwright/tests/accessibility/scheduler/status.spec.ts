@@ -1,5 +1,6 @@
 import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import Scheduler from '../../../models/scheduler';
 import { createWidget } from '../../../helpers/createWidget';
 
@@ -70,7 +71,7 @@ options.forEach(([currentView, title, counts]) => {
     test(`Scheduler should have correct status message [view=${currentView}, count=${appointmentsCount}, indicator=false]`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', { ...schedulerConfig, showCurrentTimeIndicator: false });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await statusCheckEql(scheduler, generalStatus);
     });
@@ -78,7 +79,7 @@ options.forEach(([currentView, title, counts]) => {
     test(`Scheduler should have correct status message [view=${currentView}, count=${appointmentsCount}, indicator=true]`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', { ...schedulerConfig, showCurrentTimeIndicator: true });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.toolbar.navigator.nextButton.click();
       await statusCheck(scheduler, currentView === 'month' ? indicatorOnView : indicatorNotOnView);
@@ -114,7 +115,7 @@ options.forEach(([currentView, title, counts]) => {
       currentDate: today,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await statusCheckEql(scheduler, title);
   });

@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import Chat from '../../../models/chat';
@@ -27,12 +28,12 @@ test.describe('ChatConfirmationPopup', () => {
       rtlEnabled: true,
     });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
 
     await chat.getMessage(2).click({ button: 'right' });
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
 
-    await testScreenshot(page, 'Confirmation popup is shown.png', { element: '#container' });
+    await testScreenshot(page, 'Confirmation popup is shown.png', { element: DEFAULT_SELECTOR });
   });
 });

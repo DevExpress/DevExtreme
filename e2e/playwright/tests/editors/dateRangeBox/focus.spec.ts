@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { addFocusableElementBefore } from '../../../helpers/domUtils';
 import DateRangeBox from '../../../models/dateRangeBox';
@@ -18,7 +19,7 @@ const createDateRangeBoxWithFocusCounters = async (page: Page, options: object):
     onFocusOut() {
       ((window as any).onFocusOutCounter as number) += 1;
     },
-  }), '#container', { arg: options });
+  }), DEFAULT_SELECTOR, { arg: options });
 };
 
 const expectFocusCounters = async (
@@ -76,7 +77,7 @@ test.describe('DateRangeBox focus state', () => {
       width: 500,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
     await expectFocusState(dateRangeBox, true, true, false);
@@ -95,7 +96,7 @@ test.describe('DateRangeBox focus state', () => {
       width: 500,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
     await expectFocusState(dateRangeBox, true, true, false);
@@ -113,7 +114,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.dropDownButton.click();
     await expectFocusState(dateRangeBox, true, true, false);
@@ -125,7 +126,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().element.click();
 
@@ -142,7 +143,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await clickWithOffset(dateRangeBox.element, -20, -20);
 
@@ -168,10 +169,10 @@ test.describe('DateRangeBox focus state', () => {
       width: 500,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
     const focusableElementBeforeDateRangeBox = page.locator('#focusable-start');
 
-    await addFocusableElementBefore(page, '#container');
+    await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -213,7 +214,7 @@ test.describe('DateRangeBox focus state', () => {
       width: 500,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.separator.click();
 
@@ -251,7 +252,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await clickWithOffset(dateRangeBox.element, -20, -20);
 
@@ -275,7 +276,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().element.click();
 
@@ -291,9 +292,9 @@ test.describe('DateRangeBox focus state', () => {
       showClearButton: true,
       value: ['2021/09/17', '2021/10/24'],
       openOnFieldClick: true,
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().element.click();
 
@@ -314,7 +315,7 @@ test.describe('DateRangeBox focus state', () => {
       opened: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
     await dateRangeBox.dropDownButton.click();
@@ -332,7 +333,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -356,7 +357,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -381,7 +382,7 @@ test.describe('DateRangeBox focus state', () => {
       opened: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -407,7 +408,7 @@ test.describe('DateRangeBox focus state', () => {
       opened: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await clickWithOffset(page.locator('body'), -50);
 
@@ -426,7 +427,7 @@ test.describe('DateRangeBox focus state', () => {
       openOnFieldClick: false,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
     await expect(dateRangeBox.getStartDateBox().input).toHaveAttribute('accesskey', 'x');

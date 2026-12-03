@@ -1,11 +1,10 @@
 import type { Locator } from '@playwright/test';
 import type { AppointmentDeletingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { getThemeName } from '../../../../helpers/themeUtils';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 type RectSide = 'left' | 'top';
 
@@ -59,7 +58,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('test-appt');
     const { appointmentTooltip } = scheduler;
 
@@ -99,7 +98,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment0 = scheduler.getAppointment('test-appt', 0);
     const appointment1 = scheduler.getAppointment('test-appt', 1);
     const { appointmentTooltip } = scheduler;
@@ -148,7 +147,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('test-appt');
     const { appointmentTooltip } = scheduler;
     const deleteRecurrenceDialog = scheduler.getDeleteRecurrenceDialog();

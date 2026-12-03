@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -8,7 +9,6 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import type Appointment from '../../../../models/scheduler/appointment';
 
-const SCHEDULER_SELECTOR = '#container';
 const APPOINTMENT_TITLES = {
   usual: 'Usual',
   allDay: 'All-day',
@@ -145,7 +145,7 @@ test.describe('Offset: Resize appointments', () => {
           offset,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
         const allDayAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.allDay);
         const viewType = views[0].type;
@@ -212,7 +212,7 @@ test.describe('Offset: Resize appointments', () => {
         offset,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
       const allDayAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.allDay);
 
@@ -248,7 +248,7 @@ test.describe('Offset: Resize appointments', () => {
         offset,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
 
       await dragToOffset(page, usualAppointment.resizableHandle.left, 200, 0);

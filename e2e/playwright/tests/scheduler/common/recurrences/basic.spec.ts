@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -17,7 +18,7 @@ test.describe('Rendering of the recurrence appointments in  Scheduler ', () => {
       recurrenceEditMode: 'series',
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Simple recurrence appointment');
 
     await testScreenshot(page, 'basic-recurrence-appointment-init.png');
@@ -54,7 +55,7 @@ test.describe('Rendering of the recurrence appointments in  Scheduler ', () => {
       firstDayOfWeek: 1,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.getAppointmentByIndex(0).date)
       .toHaveText('2:00 PM - 2:30 PM');
@@ -88,7 +89,7 @@ test.describe('Rendering of the recurrence appointments in  Scheduler ', () => {
       firstDayOfWeek: 1,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.getAppointmentByIndex(5).date)
       .toHaveText('11:00 AM - 11:30 AM');
@@ -111,7 +112,7 @@ test.describe('Rendering of the recurrence appointments in  Scheduler ', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.getAppointmentByIndex(0).element).toBeAttached();
   });

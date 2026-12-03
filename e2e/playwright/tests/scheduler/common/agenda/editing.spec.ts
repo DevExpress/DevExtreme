@@ -1,8 +1,7 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Agenda:Editing', () => {
   test('It should be possible to delete an appointment', async ({ page }) => {
@@ -30,7 +29,7 @@ test.describe('Agenda:Editing', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('App 1').element.click();
     await scheduler.appointmentTooltip.deleteButton.click();
@@ -69,7 +68,7 @@ test.describe('Agenda:Editing', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.getAppointmentByIndex(0).getResource('Owner')).toHaveText('Samantha Bright');
     await expect(scheduler.getAppointmentByIndex(1).getResource('Owner')).toHaveText('Todd Hoffman');

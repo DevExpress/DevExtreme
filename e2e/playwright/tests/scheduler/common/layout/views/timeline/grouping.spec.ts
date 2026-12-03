@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import Scheduler from '../../../../../../models/scheduler';
 
@@ -25,7 +26,7 @@ test.describe('Scheduler Timeline: Grouping', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.headerPanel.groupCells).toHaveCount(2);
     });

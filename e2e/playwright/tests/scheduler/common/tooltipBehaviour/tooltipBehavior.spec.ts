@@ -1,6 +1,6 @@
 import type { AppointmentTooltipTemplateData } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_BROWSER_SIZE } from '../../../../helpers/const';
+import { DEFAULT_BROWSER_SIZE, DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -58,7 +58,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.collectors.find('7').click();
 
@@ -76,7 +76,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Brochure Design Review');
 
       await appointment.element.click();
@@ -90,7 +90,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Brochure Design Review');
 
       await appointment.element.click();
@@ -115,7 +115,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
           adaptivityEnabled,
         });
 
-        const scheduler = new Scheduler(page, '#container');
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const appointment = scheduler.getAppointment('Brochure Design Review');
         const expectedSelector = adaptivityEnabled
           ? scheduler.appointmentTooltip.mobileElement
@@ -163,7 +163,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         currentDate: new Date(2017, 4, 22),
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const collector = scheduler.collectors.find('2 more');
       const { appointmentTooltip } = scheduler;
 
@@ -242,7 +242,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
         }],
       }));
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const resolveAllRenderDeferred = (): Promise<void> => page.evaluate(() => {
         (window as any).deferreds

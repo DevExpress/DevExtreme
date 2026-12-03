@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ScatterData {
+export interface ScatterData {
   x1: number;
 
   y1: number;
@@ -12,7 +12,7 @@ export class ScatterData {
 
 @Injectable()
 export class Service {
-  random(min, max) {
+  random(min: number, max: number) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 

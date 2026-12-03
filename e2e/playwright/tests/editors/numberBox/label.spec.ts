@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { EditorStyle, TextEditorButton } from 'devextreme/common';
 import type { NumberBoxPredefinedButton, Properties } from 'devextreme/ui/number_box';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -22,7 +23,7 @@ const buttonsList: (TextEditorButton | NumberBoxPredefinedButton)[][] = [
 const createNumberBox = async (page: Page, options?: Properties): Promise<string> => {
   const id = `dx${randomUUID()}`;
 
-  await appendElementTo(page, '#container', 'div', id);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
   await createWidget(page, 'dxNumberBox', {
     value: Math.PI,
     showClearButton: true,
@@ -38,10 +39,10 @@ test.describe('NumberBox_Label', () => {
     test.use({ browserSize: [350, 450] });
 
     test('Label for dxNumberBox', async ({ page, theme }) => {
-      await insertStylesheetRulesToPage(page, '#container { display: flex; flex-direction: column; width: 300px; height: 400px; gap: 8px; }');
+      await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: flex; flex-direction: column; width: 300px; height: 400px; gap: 8px; }`);
 
       if (isMaterial(theme)) {
-        await insertStylesheetRulesToPage(page, '#container .dx-widget, #container .dx-widget input { font-family: sans-serif; }');
+        await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-widget, ${DEFAULT_SELECTOR} .dx-widget input { font-family: sans-serif; }`);
       }
 
       for (const stylingMode of stylingModes) {
@@ -67,7 +68,7 @@ test.describe('NumberBox_Label', () => {
   });
 
   test('NumberBox with buttons container', async ({ page }) => {
-    await insertStylesheetRulesToPage(page, `#container { display: flex; flex-wrap: wrap; } .${NUMBERBOX_CLASS} { width: 220px; margin: 2px; }`);
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: flex; flex-wrap: wrap; } .${NUMBERBOX_CLASS} { width: 220px; margin: 2px; }`);
 
     for (const stylingMode of stylingModes) {
       for (const buttons of buttonsList) {

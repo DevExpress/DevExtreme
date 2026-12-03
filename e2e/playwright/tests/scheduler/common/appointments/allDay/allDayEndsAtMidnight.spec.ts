@@ -1,9 +1,9 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const VIEW_RANGE_HOURS = [
   [undefined, undefined],
   [6, undefined],
@@ -57,7 +57,7 @@ test.describe('Scheduler - All day appointments', () => {
             },
           );
 
-          const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           await testScreenshot(
             page,
@@ -93,7 +93,7 @@ test.describe('Scheduler - All day appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.scrollTo(new Date(2022, 11, 31, 23, 59));
 

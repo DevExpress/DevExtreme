@@ -1,5 +1,6 @@
 import type { ContentTemplateData } from 'devextreme/ui/drop_down_box';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -19,7 +20,7 @@ test.describe('Grid on Drop Down Box', () => {
       }),
     }));
 
-    const dropDownBox = page.locator('#container');
+    const dropDownBox = page.locator(DEFAULT_SELECTOR);
     const overlay = page.locator('.dx-overlay-content').first();
 
     await dropDownBox.click();

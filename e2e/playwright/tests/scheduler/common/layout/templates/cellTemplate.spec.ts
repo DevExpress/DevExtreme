@@ -1,11 +1,10 @@
 import type { DxElement } from 'devextreme/core/element';
 import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 interface DataCellTemplateData {
   startDate: Date;
@@ -32,9 +31,9 @@ test.describe('Layout:Templates:CellTemplate', () => {
           value: new Intl.DateTimeFormat('en-US').format(itemData.date),
         }),
         height: 600,
-      }), SCHEDULER_SELECTOR, { arg: currentView });
+      }), DEFAULT_SELECTOR, { arg: currentView });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,
@@ -62,7 +61,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
       currentView: 'week',
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const firstTableCell = scheduler.headerPanel.headerCells.nth(0);
 
@@ -101,7 +100,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
       currentView: 'week',
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const firstTableCell = scheduler.headerPanel.headerCells.nth(0);
 

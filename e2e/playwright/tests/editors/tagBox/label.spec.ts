@@ -1,5 +1,6 @@
 import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -23,11 +24,11 @@ test.describe('TagBox_Label', () => {
         };
 
         if (isMaterial(theme)) {
-          await insertStylesheetRulesToPage(page, '#container .dx-widget { font-family: sans-serif }');
+          await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-widget { font-family: sans-serif }`);
         }
 
-        await appendElementTo(page, '#container', 'div', 'tagBox1');
-        await appendElementTo(page, '#container', 'div', 'tagBox2');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tagBox1');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tagBox2');
 
         await createWidget(page, 'dxTagBox', {
           ...componentOptions,
@@ -50,7 +51,7 @@ test.describe('TagBox_Label', () => {
         test.use({ browserSize: [300, 400] });
 
         test(`Label should not be cut for dxTagBox in stylingMode=${stylingMode}, labelMode=${labelMode} (T1104913)`, async ({ page }) => {
-          await setStyleAttribute(page, '#container', 'top: 250px;');
+          await setStyleAttribute(page, DEFAULT_SELECTOR, 'top: 250px;');
 
           // The factory runs in the page, so the loop values come in as its argument.
           await createWidget(page, 'dxTagBox', (modes) => ({
@@ -71,9 +72,9 @@ test.describe('TagBox_Label', () => {
               paginate: true,
               pageSize: 20,
             },
-          }), '#container', { arg: { labelMode, stylingMode } });
+          }), DEFAULT_SELECTOR, { arg: { labelMode, stylingMode } });
 
-          const tagBox = new TagBox(page, '#container');
+          const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
           await tagBox.element.click();
 

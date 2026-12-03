@@ -1,5 +1,6 @@
 import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -17,11 +18,11 @@ test.describe('Label', () => {
       label: 'label text',
     });
 
-    const textArea = new TextArea(page, '#container');
+    const textArea = new TextArea(page, DEFAULT_SELECTOR);
 
     await textArea.input.evaluate((element) => { element.scrollTo(0, 20); });
 
-    await testScreenshot(page, 'TextArea label after scroll.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea label after scroll.png', { element: DEFAULT_SELECTOR });
   });
 
   test.describe(() => {
@@ -30,8 +31,8 @@ test.describe('Label', () => {
     stylingModes.forEach((stylingMode) => {
       labelModes.forEach((labelMode) => {
         test(`Label for dxTextArea labelMode=${labelMode} stylingMode=${stylingMode}`, async ({ page }) => {
-          await appendElementTo(page, '#container', 'div', 'textArea1');
-          await appendElementTo(page, '#container', 'div', 'textArea2');
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
           await createWidget(page, 'dxTextArea', {
             width: 100,
