@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, finishDrag, startDragToElement } from '../../../../helpers/dragUtils';
 import { textMatcher } from '../../../../models/internal/textMatcher';
@@ -57,7 +58,7 @@ test.describe('Scheduler Drag-and-Drop Fix', () => {
           e.component.addAppointment(e.itemData);
         },
       },
-    }), '#container', {
+    }), DEFAULT_SELECTOR, {
       arg: {
         group: draggingGroupName,
         options: {
@@ -77,7 +78,7 @@ test.describe('Scheduler Drag-and-Drop Fix', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Book').element;
     const targetCell = scheduler.getDateTableCell(5, 0);
     const draggableItem = page.locator(`.${DRAGGABLE_ITEM_CLASS}`).filter({ hasText: textMatcher('Brochures') });

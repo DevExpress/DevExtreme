@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable no-bitwise */
-/* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
 /* eslint-disable prefer-spread */
 import { registerComponent } from '@ts/core/component_registrator';
@@ -127,16 +125,17 @@ function getLegendItemAction(points: PiePoint[]): string {
 }
 
 function correctPercentValue(value: ThemeValue): number | undefined {
-  if (isNumeric(value)) {
-    if (value > 1) {
-      value = 1;
-    } else if (value < 0) {
-      value = 0;
+  let percentValue = value;
+  if (isNumeric(percentValue)) {
+    if (percentValue > 1) {
+      percentValue = 1;
+    } else if (percentValue < 0) {
+      percentValue = 0;
     }
   } else {
-    value = undefined;
+    percentValue = undefined;
   }
-  const percent: number | undefined = value;
+  const percent: number | undefined = percentValue;
   return percent;
 }
 
@@ -484,9 +483,9 @@ class PieChart extends BaseChart {
     if (seriesByPosition.inside.length > 0) {
       const pointsToResolve = seriesByPosition.inside.reduce<DividedPoints>((r, singleSeries) => {
         const visiblePoints = singleSeries.getVisiblePoints();
-        return visiblePoints.reduce((r, point) => {
-          r.left.push(point);
-          return r;
+        return visiblePoints.reduce((dividedPoints, point) => {
+          dividedPoints.left.push(point);
+          return dividedPoints;
         }, r);
       }, { left: [], right: [] });
       labelsOverlapped = resolveOverlappedLabels(

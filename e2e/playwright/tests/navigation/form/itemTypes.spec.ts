@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -14,7 +15,7 @@ test.describe('Form', () => {
       ],
     }));
 
-    await testScreenshot(page, 'Group caption template.png', { element: '#container' });
+    await testScreenshot(page, 'Group caption template.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TabbedItem', async ({ page }) => {
@@ -34,6 +35,6 @@ test.describe('Form', () => {
       ],
     });
 
-    await testScreenshot(page, 'TabbedItem.png', { element: '#container' });
+    await testScreenshot(page, 'TabbedItem.png', { element: DEFAULT_SELECTOR });
   });
 });

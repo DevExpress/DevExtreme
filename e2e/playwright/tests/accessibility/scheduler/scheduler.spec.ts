@@ -1,6 +1,7 @@
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { a11yCheckConfig } from './axe_options';
 
@@ -10,7 +11,7 @@ test('Scheduler should have right aria attributes after view changed', async ({ 
     currentView: 'month',
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   await expect(scheduler.element).toHaveAttribute('aria-label', /Scheduler\. Month view/);
   await expect(scheduler.getGeneralStatusContainer().first()).toContainText('Scheduler. Month view');
@@ -22,7 +23,7 @@ test('Scheduler should have right aria attributes after view changed', async ({ 
   await expect(scheduler.element).toHaveAttribute('aria-label', /Scheduler\. Week view/);
   await expect(scheduler.getGeneralStatusContainer().first()).toContainText('Scheduler. Week view');
 
-  await a11yCheck(page, a11yCheckConfig, '#container');
+  await a11yCheck(page, a11yCheckConfig, DEFAULT_SELECTOR);
 });
 
 test('Scheduler table elements have right aria attributes', async ({ page }) => {
@@ -32,7 +33,7 @@ test('Scheduler table elements have right aria attributes', async ({ page }) => 
     currentDate: new Date(2021, 3, 29),
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   const tables = scheduler.element.locator('table');
   await expect(tables).toHaveCount(4);
@@ -41,7 +42,7 @@ test('Scheduler table elements have right aria attributes', async ({ page }) => 
     await expect(tables.nth(i)).toHaveAttribute('aria-hidden', 'true');
   }
 
-  await a11yCheck(page, a11yCheckConfig, '#container');
+  await a11yCheck(page, a11yCheckConfig, DEFAULT_SELECTOR);
 });
 
 [
@@ -62,7 +63,7 @@ test('Scheduler table elements have right aria attributes', async ({ page }) => 
       startDayHour: 9,
     });
 
-    await a11yCheck(page, a11yCheckConfig, '#container');
+    await a11yCheck(page, a11yCheckConfig, DEFAULT_SELECTOR);
   });
 });
 
@@ -116,7 +117,7 @@ const groupingCases = [
         height: 800,
       });
 
-      await a11yCheck(page, a11yCheckConfig, '#container');
+      await a11yCheck(page, a11yCheckConfig, DEFAULT_SELECTOR);
     });
   });
 });

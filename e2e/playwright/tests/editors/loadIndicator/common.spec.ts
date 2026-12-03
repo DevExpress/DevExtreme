@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -36,7 +37,7 @@ test.describe('LoadIndicator', () => {
       });
 
       await testScreenshot(page, `LoadIndicator with ${animationType} animation.png`, {
-        element: '#container',
+        element: DEFAULT_SELECTOR,
       });
     });
   });

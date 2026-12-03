@@ -1,8 +1,7 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Agenda:Tooltip', () => {
   test('Tooltip\'s date should be equal to date of current appointment(T1037028)', async ({ page }) => {
@@ -19,7 +18,7 @@ test.describe('Agenda:Tooltip', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentName = 'Text';
 
     for (let index = 0; index < 5; index += 1) {

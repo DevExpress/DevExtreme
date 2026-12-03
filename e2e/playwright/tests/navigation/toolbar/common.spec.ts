@@ -1,6 +1,7 @@
 import type { ToolbarItemComponent } from 'devextreme/common';
 import type { Item, LocateInMenuMode } from 'devextreme/ui/toolbar';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -12,8 +13,8 @@ test.describe('Toolbar_common', () => {
   (['never', 'always'] as LocateInMenuMode[]).forEach((locateInMenu) => {
     [true, false].forEach((rtlEnabled) => {
       test(`Default nested widgets render,items[].locateInMenu=${locateInMenu},rtl=${rtlEnabled}`, async ({ page }) => {
-        await appendElementTo(page, '#container', 'div', 'toolbar');
-        await setAttribute(page, '#container', 'style', 'width: 1184px;');
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
+        await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 1184px;');
 
         const toolbarItems: Item[] = supportedWidgets.map((widgetName) => ({
           location: 'before',
@@ -43,7 +44,7 @@ test.describe('Toolbar_common', () => {
         }, '#toolbar');
 
         const toolbar = new Toolbar(page, '#toolbar');
-        let targetContainer = page.locator('#container');
+        let targetContainer = page.locator(DEFAULT_SELECTOR);
 
         const overflowMenu = toolbar.getOverflowMenu();
 
@@ -64,8 +65,8 @@ test.describe('Toolbar_common', () => {
 
   [true, false].forEach((rtlEnabled) => {
     test(`Default nested widgets render, rtlEnabled: ${rtlEnabled}`, async ({ page }) => {
-      await setAttribute(page, '#container', 'style', 'box-sizing: border-box; width: 400px; height: 400px; padding: 8px;');
-      await appendElementTo(page, '#container', 'div', 'toolbar');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'box-sizing: border-box; width: 400px; height: 400px; padding: 8px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
 
       const toolbarItems: Item[] = supportedWidgets.map((widgetName) => ({
         location: 'before',

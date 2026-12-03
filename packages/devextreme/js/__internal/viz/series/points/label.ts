@@ -1,9 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import formatHelper from '@ts/core/format_helper';
@@ -330,7 +326,9 @@ function selectStrategy(figure: ThemeValue): LabelStrategy {
 }
 
 function disposeItem(obj: ThemeValue, field: string): void {
-  obj[field] && obj[field].dispose();
+  if (obj[field]) {
+    obj[field].dispose();
+  }
   obj[field] = null;
 }
 
@@ -372,11 +370,12 @@ function formatText(data: PointFormatObject, options: LabelTextOptions): string 
     data.reductionValueText = _format(data.reductionValue, format);
   }
 
-  return options.customizeText
-    ? options.customizeText.call(data, data)
-    : options.displayFormat
-      ? processDisplayFormat(options.displayFormat, data)
-      : data.valueText;
+  if (options.customizeText) {
+    return options.customizeText.call(data, data);
+  }
+  return options.displayFormat
+    ? processDisplayFormat(options.displayFormat, data)
+    : data.valueText;
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
@@ -465,15 +464,24 @@ export let Label = class Label {
 
   dispose(): void {
     disposeItem(this, '_group');
-    this._data = this._options = this._textContent = this._visible = this._insideGroup = null;
-    this._text = this._background = this._connector = this._figure = null;
+    this._data = null;
+    this._options = null;
+    this._textContent = null;
+    this._visible = null;
+    this._insideGroup = null;
+    this._text = null;
+    this._background = null;
+    this._connector = null;
+    this._figure = null;
   }
 
   // The following method is required because we support partial visibility for labels
   // entire labels group can be hidden and any particular label can be visible at the same time
   // in order to do that label must have visibility:"visible" attribute
   _setVisibility(value: string, state: boolean): void {
-    this._group && this._group.attr({ visibility: value });
+    if (this._group) {
+      this._group.attr({ visibility: value });
+    }
     this._visible = state;
   }
 
@@ -495,7 +503,9 @@ export let Label = class Label {
     if (this._point.hasValue()) {
       this._holdVisibility = !!holdVisible;
       this._show();
-      correctPosition && this._point.correctLabelPosition(this);
+      if (correctPosition) {
+        this._point.correctLabelPosition(this);
+      }
     }
   }
 
@@ -503,7 +513,8 @@ export let Label = class Label {
     const renderer = this._renderer;
     const container = this._container;
     const options = this._options || {};
-    const text = this._textContent = formatText(this._data, options) || null;
+    const text = formatText(this._data, options) || null;
+    this._textContent = text;
 
     if (text) {
       if (!this._group) {
@@ -519,7 +530,9 @@ export let Label = class Label {
         this._background.attr(options.background);
         // The following is because "this._options" is shared between all labels and so cannot be
         // modified
-        this._color && this._background.attr({ fill: this._color });
+        if (this._color) {
+          this._background.attr({ fill: this._color });
+        }
       } else {
         disposeItem(this, '_background');
       }
@@ -529,7 +542,9 @@ export let Label = class Label {
         this._connector.attr(options.connector);
         // The following is because "this._options" is shared between all labels and so cannot be
         // modified
-        this._color && this._connector.attr({ stroke: this._color });
+        if (this._color) {
+          this._connector.attr({ stroke: this._color });
+        }
       } else {
         disposeItem(this, '_connector');
       }
@@ -550,7 +565,9 @@ export let Label = class Label {
   draw(isVisible: boolean): this {
     if (this._getLabelVisibility(isVisible)) {
       this._show();
-      this._point && this._point.correctLabelPosition(this);
+      if (this._point) {
+        this._point.correctLabelPosition(this);
+      }
     } else {
       this._drawn = false;
       this._hide();
@@ -572,9 +589,13 @@ export let Label = class Label {
 
     this._insideGroup.rotate(rotationAngle, bBox.x + bBox.width / 2, bBox.y + bBox.height / 2);
     // Angle is transformed from svg to right-handed cartesian space
-    bBox = _rotateBBox(bBox, [bBox.x + bBox.width / 2, bBox.y + bBox.height / 2], -rotationAngle);
+    const backgroundBBox = _rotateBBox(
+      bBox,
+      [bBox.x + bBox.width / 2, bBox.y + bBox.height / 2],
+      -rotationAngle,
+    );
 
-    this._bBox = bBox;
+    this._bBox = backgroundBBox;
   }
 
   getFigureCenter(): number[] {
@@ -624,20 +645,26 @@ export let Label = class Label {
         rowCountChanged = true;
         this._rowCount = rowCount;
       }
-      result.textIsEmpty && disposeItem(this, '_background');
+      if (result.textIsEmpty) {
+        disposeItem(this, '_background');
+      }
     }
     this._updateBackground(this._text.getBBox());
     return rowCountChanged;
   }
 
   resetEllipsis(): void {
-    this._text && this._text.restoreText();
+    if (this._text) {
+      this._text.restoreText();
+    }
     this._updateBackground(this._text.getBBox());
   }
 
   setTrackerData(point: ThemeValue): void {
     this._text.data({ 'chart-data-point': point });
-    this._background && this._background.data({ 'chart-data-point': point });
+    if (this._background) {
+      this._background.data({ 'chart-data-point': point });
+    }
   }
 
   hideInsideLabel(this: Label & { _point: LabelPoint }, coords: Coords): boolean {

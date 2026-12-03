@@ -4,7 +4,7 @@ import type { WidgetName } from '../../models/types';
 import { DEFAULT_SELECTOR } from '../const';
 import { createWidget } from '../createWidget';
 import { generateOptionMatrix, type Options } from '../generateOptionMatrix';
-import { changeTheme, resetPageState } from '../testPageUtils';
+import { changeTheme, getTestPageUrl, resetPageState } from '../testPageUtils';
 import { getThemeName } from '../themeUtils';
 import {
   a11yCheck,
@@ -32,7 +32,7 @@ export const test = base.extend<object, A11yWorkerFixtures>({
   }, { scope: 'worker' }],
 
   page: async ({
-    sharedPage: page, theme, browserSize, containerUrl,
+    sharedPage: page, theme, browserSize, libraries,
   }, use) => {
     const [width, height] = browserSize;
     const pageErrors: string[] = [];
@@ -42,8 +42,11 @@ export const test = base.extend<object, A11yWorkerFixtures>({
 
     await page.setViewportSize({ width, height });
 
-    if (page.url() === 'about:blank' || new URL(page.url()).pathname !== containerUrl) {
-      await openContainerPage(page, containerUrl);
+    const url = getTestPageUrl(libraries);
+    const { pathname, search } = new URL(page.url());
+
+    if (`${pathname}${search}` !== url) {
+      await openContainerPage(page, url);
     } else {
       await clearContainerPage(page);
     }

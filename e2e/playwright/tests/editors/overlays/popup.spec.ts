@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import Popup from '../../../models/popup';
@@ -11,7 +12,7 @@ const waitForShownPopups = (page: Page, count: number): Promise<unknown> => page
 );
 
 const createPopupInAnimatedContainer = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'content');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'content');
   await setStyleAttribute(page, '#content', 'width: 100%; height: 100%;');
   await createWidget(page, 'dxPopup', () => ({
     width: 600,
@@ -22,7 +23,7 @@ const createPopupInAnimatedContainer = async (page: Page): Promise<void> => {
     },
   }), undefined, { disableFxAnimation: false });
 
-  await appendElementTo(page, '#container', 'div', 'innerContainer');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'innerContainer');
   await waitForShownPopups(page, 1);
 
   await createWidget(page, 'dxPopup', () => ({
@@ -88,7 +89,7 @@ test.describe('Popup', () => {
       },
     }, undefined, { disableFxAnimation: false });
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
     const content = popup.getContent();
     const boundaryRect = await getRect(page.locator('#otherContainer'));
 

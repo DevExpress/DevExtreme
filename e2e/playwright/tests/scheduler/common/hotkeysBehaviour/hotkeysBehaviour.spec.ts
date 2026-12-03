@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import Button from '../../../../models/button';
 import { textMatcher } from '../../../../models/internal/textMatcher';
 import Scheduler from '../../../../models/scheduler';
@@ -14,7 +15,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const firstAppointment = scheduler.getAppointment('Website Re-Design Plan');
       const secondAppointment = scheduler.getAppointment('Book Flights to San Fran for Sales Trip');
 
@@ -37,7 +38,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Website Re-Design Plan');
 
       await appointment.element.click();
@@ -54,7 +55,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Website Re-Design Plan');
       const { appointmentPopup } = scheduler;
 
@@ -72,7 +73,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
         dataSource,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const collector = scheduler.collectors.find('3');
       const { appointmentPopup, appointmentTooltip } = scheduler;
 
@@ -101,7 +102,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
       },
     });
 
-    const { toolbar } = new Scheduler(page, '#container');
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
     const { navigator, viewSwitcher } = toolbar;
 
     const prevDuration = new Button(page, navigator.prevButton);
@@ -154,7 +155,7 @@ test.describe('Hotkeys for appointments update and navigation', () => {
       },
     });
 
-    const { toolbar } = new Scheduler(page, '#container');
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
     const { navigator, viewSwitcher } = toolbar;
 
     const prevDuration = new Button(page, navigator.prevButton);

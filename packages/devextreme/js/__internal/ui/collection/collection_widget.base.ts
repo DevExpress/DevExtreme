@@ -40,7 +40,7 @@ import type { ActionConfig } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys, WidgetProperties } from '@ts/core/widget/widget';
 import Widget from '@ts/core/widget/widget';
-import DataHelperMixin from '@ts/data/m_data_helper';
+import DataHelperMixin from '@ts/data/data_helper';
 import type { DataHelperMixinMembers } from '@ts/data/types';
 import eventsEngine from '@ts/events/core/events_engine';
 import type DataController from '@ts/ui/collection/data_controller';

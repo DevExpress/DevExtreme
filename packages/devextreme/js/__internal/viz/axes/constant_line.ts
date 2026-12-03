@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
 
 import { isDefined } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
@@ -66,9 +63,9 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
         return this;
       }
       const canvas = axis._getCanvasStartEnd();
-      const parsedValue = this.getParsedValue();
+      const lineValue = this.getParsedValue();
 
-      this.coord = axis._getConstantLinePos(parsedValue, canvas.start, canvas.end);
+      this.coord = axis._getConstantLinePos(lineValue, canvas.start, canvas.end);
 
       const rootGroup = options.displayBehindSeries
         ? axis._axisConstantLineGroups.under
@@ -94,7 +91,7 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
 
       this.line = path.append(rootGroup.inside);
       this.label = labelOptions.visible
-        ? axis._drawConstantLineLabels(parsedValue, labelOptions, this.coord, group)
+        ? axis._drawConstantLineLabels(lineValue, labelOptions, this.coord, group)
         : null;
 
       this.updatePosition();
@@ -107,7 +104,9 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
     },
 
     removeLabel(this: ConstantLine): void {
-      this.label && this.label.remove();
+      if (this.label) {
+        this.label.remove();
+      }
     },
 
     updatePosition(this: ConstantLine, animate?: boolean): void {
@@ -121,17 +120,26 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
 
       this.coord = coord;
       if (animate && storedCoord) {
-        this.label
-          && this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        }
 
-        this.label
-          && this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        }
       } else {
-        this.label
-          && this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        }
         axis._rotateConstantLine(this.line, this.coord);
       }
     },

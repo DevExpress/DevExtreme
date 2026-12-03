@@ -1,5 +1,6 @@
 import type { ButtonType } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   addCaptionTo,
@@ -34,13 +35,13 @@ test.describe('Button', () => {
         ...iconButtons,
       ];
 
-      await setAttribute(page, '#container', 'class', 'dx-theme-generic-typography');
-      await setAttribute(page, '#container', 'style', 'width: fit-content; padding: 8px;');
+      await setAttribute(page, DEFAULT_SELECTOR, 'class', 'dx-theme-generic-typography');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: fit-content; padding: 8px;');
 
       const states = ['default', 'focused', 'hover', 'active', 'selected', 'disabled'];
 
       for (const state of states) {
-        await appendElementTo(page, '#container', 'div', `mode${state}`);
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', `mode${state}`);
         await setAttribute(page, `#mode${state}`, 'style', 'display: flex; gap: 8px; margin-bottom: 16px;');
         await addCaptionTo(page, `#mode${state}`, state);
 
@@ -63,12 +64,12 @@ test.describe('Button', () => {
         }
       }
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
   test('Button in rtl modes', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: fit-content; padding: 8px; display: grid; grid-template-columns: repeat(3, auto); grid-gap: 16px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: fit-content; padding: 8px; display: grid; grid-template-columns: repeat(3, auto); grid-gap: 16px;');
 
     const buttons = [
       { icon: 'find', text: 'Button text' },
@@ -82,7 +83,7 @@ test.describe('Button', () => {
     ];
 
     await Promise.all(buttons.map(
-      (_, index) => appendElementTo(page, '#container', 'div', `button-${index}`),
+      (_, index) => appendElementTo(page, DEFAULT_SELECTOR, 'div', `button-${index}`),
     ));
 
     await Promise.all(buttons.map(
@@ -91,16 +92,16 @@ test.describe('Button', () => {
       }, `#button-${index}`),
     ));
 
-    await testScreenshot(page, 'Button in rtl modes.png', { element: '#container' });
+    await testScreenshot(page, 'Button in rtl modes.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Button: svg icon as background should be fit within icon element (T1178813)', async ({ page }) => {
     await insertStylesheetRulesToPage(page, '.dx-icon-custom { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAB4klEQVR4nO3WTYiPURQG8N/M+ByEjQUxRQpJKSkhFigLo8jGQqGURDZY2CMpliI2PhZslLKxJBaUCCkUMxELja8pwoxuncW7mZn3fe9fb2meuqt7n+c8995z7zmMojVox1G81RDOYhBvmgi+LIKncakJA5cj+ABWNGHgQxg4pyG8xxmM/VcBVuMCXuIbenELe9GFiViH47iLd+jHq0jOBXUDT8a1QoINNX6OMP8Lx+KplkYnHoTARxyOnUzCHOzATXzHHzzHSWzATEzHRtwuGEnzpXExSA8xY5h1bZgwzHwHHodWStZSWBy76sMseTgQwb9gVVnSqSCle8vBuLi+pLWtCvFRkJZnGlgTOk+qEj8FcWqmgd2hc74q8UcQx2ca2BU66Q+phN4gzs40sDJ0XlT9A+4FcX2mgY4oz0nrSBXiiTofxxDYElVyIOpF+shGxNow0IMxLTCxJ37MpHm6DKENz4KwXWtwJ/T2lyXsLJzClMzg3YWaUlqrHfeDeCVOpQ464xUknX1VyYvwtXB3lZ5SrL8a/Kd1G5Zu/A6RVFqXxjFujl4w7e4zXkfvsBXTMA83gpeakyUysClEBmuM/uiWstEVPUJPXEvKj0NYGDVjPg5GtvdF+b2Oua0IPor/G38BnW+XcSzQwtUAAAAASUVORK5CYII="); }');
 
-    await setStyleAttribute(page, '#container', 'width: 300px; height: 200px;');
-    await appendElementTo(page, '#container', 'div', 'button');
-    await appendElementTo(page, '#container', 'div', 'fixedWidthButton');
-    await appendElementTo(page, '#container', 'div', 'iconOnlyButton');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 300px; height: 200px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'button');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'fixedWidthButton');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'iconOnlyButton');
 
     await createWidget(page, 'dxButton', {
       text: 'svg icon',
@@ -117,6 +118,6 @@ test.describe('Button', () => {
       icon: 'custom',
     }, '#iconOnlyButton');
 
-    await testScreenshot(page, 'Button with svg icon as background.png', { element: '#container' });
+    await testScreenshot(page, 'Button with svg icon as background.png', { element: DEFAULT_SELECTOR });
   });
 });

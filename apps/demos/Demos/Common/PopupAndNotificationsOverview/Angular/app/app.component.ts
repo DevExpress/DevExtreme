@@ -7,7 +7,8 @@ import {
   DxButtonModule, DxPopupModule, DxPopoverModule,
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { Service, type House } from './app.service';
+import { Service } from './app.service';
+import type { House } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();

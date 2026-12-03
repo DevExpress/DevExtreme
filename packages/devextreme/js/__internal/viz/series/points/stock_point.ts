@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isNumeric } from '@ts/core/utils/type';
@@ -16,25 +14,36 @@ const _isNumeric = isNumeric;
 
 export default _extend({}, candlestickPoint, {
   _getPoints(this: ChartPoint): (number | null)[] {
-    const that = this;
-    const createPoint = that._options.rotated
+    const createPoint = this._options.rotated
       ? function (x: number, y: number | null): (number | null)[] {
         return [y, x];
       }
       : function (x: number, y: number | null): (number | null)[] {
         return [x, y];
       };
-    const openYExist = _isNumeric(that.openY);
-    const closeYExist = _isNumeric(that.closeY);
-    const { x, width } = that;
-    let points = createPoint(x, that.highY);
-    openYExist && (points = points.concat(createPoint(x, that.openY)));
-    openYExist && (points = points.concat(createPoint(x - width / 2, that.openY)));
-    openYExist && (points = points.concat(createPoint(x, that.openY)));
-    closeYExist && (points = points.concat(createPoint(x, that.closeY)));
-    closeYExist && (points = points.concat(createPoint(x + width / 2, that.closeY)));
-    closeYExist && (points = points.concat(createPoint(x, that.closeY)));
-    points = points.concat(createPoint(x, that.lowY));
+    const openYExist = _isNumeric(this.openY);
+    const closeYExist = _isNumeric(this.closeY);
+    const { x, width } = this;
+    let points = createPoint(x, this.highY);
+    if (openYExist) {
+      points = points.concat(createPoint(x, this.openY));
+    }
+    if (openYExist) {
+      points = points.concat(createPoint(x - width / 2, this.openY));
+    }
+    if (openYExist) {
+      points = points.concat(createPoint(x, this.openY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x, this.closeY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x + width / 2, this.closeY));
+    }
+    if (closeYExist) {
+      points = points.concat(createPoint(x, this.closeY));
+    }
+    points = points.concat(createPoint(x, this.lowY));
     return points;
   },
 

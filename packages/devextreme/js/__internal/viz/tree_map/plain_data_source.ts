@@ -1,9 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
 /* eslint-disable func-names */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -12,7 +9,8 @@ import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 
 const proto = TreeMapBase.prototype;
 
-proto._optionChangesMap.idField = proto._optionChangesMap.parentField = 'NODES_CREATE';
+proto._optionChangesMap.idField = 'NODES_CREATE';
+proto._optionChangesMap.parentField = 'NODES_CREATE';
 
 proto._processDataSourceItems = function (
   this: TreeMapBase,
@@ -47,7 +45,9 @@ proto._processDataSourceItems = function (
   treeFiller({ struct, idField }, rootNodes);
 
   for (item in struct) {
-    struct[item] && rootNodes.push(struct[item]);
+    if (struct[item]) {
+      rootNodes.push(struct[item]);
+    }
   }
 
   return { items: rootNodes, isPlain: true };

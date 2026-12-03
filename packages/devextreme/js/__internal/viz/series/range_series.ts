@@ -1,12 +1,6 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -77,25 +71,25 @@ const baseRangeSeries = {
       series: ChartSeries,
     ): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueFields = series.getValueFields();
       const val1Field = valueFields[0];
       const val2Field = valueFields[1];
 
-      const result = data.reduce<Record<string, ThemeValue>>((result, item) => {
+      const result = data.reduce<Record<string, ThemeValue>>((acc, item) => {
         const val1 = item[val1Field];
         const val2 = item[val2Field];
 
         if (!_isDefined(val1) || !_isDefined(val2)) {
-          return result;
+          return acc;
         }
 
-        result[val1Field] = Math.min(result[val1Field], Math.min(val1, val2));
-        result[val2Field] = Math.max(result[val2Field], Math.max(val1, val2));
+        acc[val1Field] = Math.min(acc[val1Field], Math.min(val1, val2));
+        acc[val2Field] = Math.max(acc[val2Field], Math.max(val1, val2));
 
-        return result;
+        return acc;
       }, {
         [val1Field]: Infinity,
         [val2Field]: -Infinity,
@@ -106,9 +100,10 @@ const baseRangeSeries = {
         if (
           data.filter((i) => i[val1Field] === null && i[val2Field] === null).length === data.length
         ) {
-          result[val1Field] = result[val2Field] = null;
+          result[val1Field] = null;
+          result[val2Field] = null;
         } else {
-          return;
+          return undefined;
         }
       }
 
@@ -197,30 +192,38 @@ const rangeAreaSeries = _extend({}, areaSeries, {
 
   _removeElement(this: ChartSeries, element: AreaElement): void {
     areaSeries._removeElement.call(this, element);
-    element.bottomLine && element.bottomLine.remove();
+    if (element.bottomLine) {
+      element.bottomLine.remove();
+    }
   },
 
   _drawElement(
     this: ChartSeries,
     segment: RangeAreaSegment,
   ): AreaElement {
-    const that = this;
-    const drawnElement = areaSeries._drawElement.call(that, segment);
-    drawnElement.bottomLine = that._bordersGroup && that._createBorderElement(segment.bottomLine, { 'stroke-width': that._styles.normal.border['stroke-width'] }).append(that._bordersGroup);
+    const drawnElement = areaSeries._drawElement.call(this, segment);
+    drawnElement.bottomLine = this._bordersGroup && this._createBorderElement(segment.bottomLine, { 'stroke-width': this._styles.normal.border['stroke-width'] }).append(this._bordersGroup);
 
     return drawnElement;
   },
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
-    const that = this;
-    const elementsGroup = that._elementsGroup;
-    const bordersGroup = that._bordersGroup;
+    const elementsGroup = this._elementsGroup;
+    const bordersGroup = this._bordersGroup;
 
-    elementsGroup && elementsGroup.smartAttr(style.elements);
-    bordersGroup && bordersGroup.attr(style.border);
-    (that._graphics || []).forEach((graphic) => {
-      graphic.line && graphic.line.attr({ 'stroke-width': style.border['stroke-width'] });
-      graphic.bottomLine && graphic.bottomLine.attr({ 'stroke-width': style.border['stroke-width'] });
+    if (elementsGroup) {
+      elementsGroup.smartAttr(style.elements);
+    }
+    if (bordersGroup) {
+      bordersGroup.attr(style.border);
+    }
+    (this._graphics || []).forEach((graphic) => {
+      if (graphic.line) {
+        graphic.line.attr({ 'stroke-width': style.border['stroke-width'] });
+      }
+      if (graphic.bottomLine) {
+        graphic.bottomLine.attr({ 'stroke-width': style.border['stroke-width'] });
+      }
     });
   },
 
@@ -237,9 +240,11 @@ const rangeAreaSeries = _extend({}, areaSeries, {
     areaSeries._updateElement.call(this, element, segment, animate, complete);
 
     if (bottomBorderElement) {
-      animate
-        ? bottomBorderElement.animate(bottomLineParams)
-        : bottomBorderElement.attr(bottomLineParams);
+      if (animate) {
+        bottomBorderElement.animate(bottomLineParams);
+      } else {
+        bottomBorderElement.attr(bottomLineParams);
+      }
     }
   },
 }, baseRangeSeries);
