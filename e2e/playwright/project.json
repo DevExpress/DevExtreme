@@ -35,6 +35,7 @@
         "{projectRoot}/models/**/*",
         "{projectRoot}/reporters/**/*",
         "{projectRoot}/tests/**/*",
+        "{projectRoot}/tools/**/*",
         "{projectRoot}/fixtures.ts",
         "{projectRoot}/playwright.config.ts",
         "{projectRoot}/runner.mjs",

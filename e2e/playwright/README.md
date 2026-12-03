@@ -143,9 +143,9 @@ minutes. Look through the new files before committing them, as with etalons from
 
 ### Etalons from CI
 
-Without a container, CI records the etalons. A test whose etalon does not exist fails, and
-Playwright writes what it rendered in the etalon's place; the workflow collects those files at
-their repository paths into the `playwright-etalons` artifact:
+Without a container, CI records the etalons. Where an etalon does not exist, Playwright writes
+what it rendered in the etalon's place and the job fails on the new file; the workflow collects
+those files at their repository paths into the `playwright-etalons` artifact:
 
 ```bash
 gh run download <run-id> -n playwright-etalons -D ci-etalons
@@ -242,8 +242,9 @@ failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` imag
 failure that only happens on CI can be diagnosed without reproducing it.
 
 On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
-A test that writes a missing etalon gets no retry: Playwright fails it at once, and the job fails on
-the new etalon as well. What a retry that passes means is in [Flaky tests](#flaky-tests).
+A missing etalon does not fail its test: on CI and in the container Playwright writes what it
+rendered (`updateSnapshots: 'missing'`), and the job fails on the new etalon instead. The test
+keeps its retry, which compares against the etalon just written. What a retry that passes means is in [Flaky tests](#flaky-tests).
 
 ## Flaky tests
 

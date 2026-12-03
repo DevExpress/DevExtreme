@@ -73,6 +73,9 @@ export default [
     ignores: [
       'playwright.config.ts',
       'tests/scheduler/**/*.ts',
+      // The tools and their self-tests: the rules are for tests, and a nested Playwright run needs more
+      // than the default timeout.
+      'tools/**',
     ],
     rules: {
       'no-restricted-syntax': ['error', {

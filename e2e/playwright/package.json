@@ -3,6 +3,7 @@
   "version": "27.1.0",
   "scripts": {
     "test": "node ./runner.mjs",
+    "test:tools": "playwright test -c tools/playwright.config.ts",
     "lint": "eslint",
     "type-check": "tsc --noEmit -p tsconfig.json"
   },

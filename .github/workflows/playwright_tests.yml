@@ -307,19 +307,23 @@ jobs:
         retention-days: 1
         if-no-files-found: ignore
 
-    - name: Collect new etalons
+    # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
+    # shots that tools/etalonCollector.ts collected. Two paths would be rooted at their common ancestor.
+    - name: Collect etalons
       if: ${{ always() }}
       run: |
-        mkdir -p "$RUNNER_TEMP/new-etalons"
+        mkdir -p "$RUNNER_TEMP/etalons"
         git ls-files --others --exclude-standard -z -- 'e2e/playwright/tests/**/etalons/*.png' \
-          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/etalons"
+        collected=e2e/playwright/artifacts/collected-etalons
+        if [ -d "$collected" ]; then cp -R "$collected/." "$RUNNER_TEMP/etalons"; fi
 
-    - name: Upload new etalons
+    - name: Upload etalons
       if: ${{ always() }}
       uses: actions/upload-artifact@v7
       with:
         name: playwright-etalons-${{ env.JOB_NAME }}
-        path: ${{ runner.temp }}/new-etalons
+        path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
 
     # Playwright already fails a test that writes a missing etalon (without a retry); this names the new files.
@@ -420,7 +424,7 @@ jobs:
         separate-directories: true
         delete-merged: true
 
-    - name: Merge new etalons
+    - name: Merge etalons
       if: steps.mergeable-artifacts.outputs.etalons == 'true'
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
