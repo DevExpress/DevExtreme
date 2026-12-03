@@ -1513,20 +1513,18 @@ let MapLayer = class MapLayer {
   }
 
   _onProjection(): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._removeHandlers = that._params.projection.on({
-      engine() {
-        that._project();
+    this._removeHandlers = this._params.projection.on({
+      engine: () => {
+        this._project();
       },
-      screen() {
-        that._transform();
+      screen: () => {
+        this._transform();
       },
-      center() {
-        that._transformCore();
+      center: () => {
+        this._transformCore();
       },
-      zoom() {
-        that._transform();
+      zoom: () => {
+        this._transform();
       },
     });
   }
@@ -1861,14 +1859,13 @@ export let MapLayerCollection = class MapLayerCollection {
     this._clip.dispose();
     this._layers.forEach((l) => l.dispose());
     this._offTracker();
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
-    // elements
+    // @ts-expect-error dispose() drops the reference
     this._params = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._offTracker = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._layers = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._layerByName = null;
     this._clip = null;
     this._background = null;
@@ -1876,13 +1873,11 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   _subscribeToTracker(tracker: LayerTracker, renderer: ThemeValue, eventTrigger: MapLayerParams['eventTrigger']): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._offTracker = tracker.on({
-      click(arg) {
+    this._offTracker = tracker.on({
+      click: (arg) => {
         // TODO: Adjust `x` and `y` inside the Tracker
         const offset = renderer.getRootOffset();
-        const layer = that.byName(arg.data.name);
+        const layer = this.byName(arg.data.name);
         arg.$event.x = arg.x - offset.left;
         arg.$event.y = arg.y - offset.top;
         // TODO: Remove the "raiseClick" method
@@ -1892,14 +1887,14 @@ export let MapLayerCollection = class MapLayerCollection {
           eventTrigger('click', { event: arg.$event });
         }
       },
-      'hover-on': function (arg) {
-        const layer = that.byName(arg.data.name);
+      'hover-on': (arg) => {
+        const layer = this.byName(arg.data.name);
         if (layer) {
           layer.hoverItem(arg.data.index, true);
         }
       },
-      'hover-off': function (arg) {
-        const layer = that.byName(arg.data.name);
+      'hover-off': (arg) => {
+        const layer = this.byName(arg.data.name);
         if (layer) {
           layer.hoverItem(arg.data.index, false);
         }

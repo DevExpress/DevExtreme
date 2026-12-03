@@ -431,31 +431,15 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
-// eslint-disable-next-line consistent-return -- the switch covers every position
+const ITEM_ALIGNMENT_BY_TEXT_POSITION: Record<Position, LayoutAlignment> = {
+  [BOTTOM]: { horizontal: CENTER, vertical: TOP },
+  [TOP]: { horizontal: CENTER, vertical: BOTTOM },
+  [LEFT]: { horizontal: RIGHT, vertical: CENTER },
+  [RIGHT]: { horizontal: LEFT, vertical: CENTER },
+};
+
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
-  switch (layoutOptions.itemTextPosition) {
-    case BOTTOM:
-      return {
-        horizontal: CENTER,
-        vertical: TOP,
-      };
-    case TOP:
-      return {
-        horizontal: CENTER,
-        vertical: BOTTOM,
-      };
-    case LEFT:
-      return {
-        horizontal: RIGHT,
-        vertical: CENTER,
-      };
-    case RIGHT:
-      return {
-        horizontal: LEFT,
-        vertical: CENTER,
-      };
-    // no default
-  }
+  return ITEM_ALIGNMENT_BY_TEXT_POSITION[layoutOptions.itemTextPosition];
 }
 
 function getLines(
@@ -513,18 +497,15 @@ function transpose<T>(array: T[][]): (T | undefined)[][] {
 
   return transposeArray;
 }
-// eslint-disable-next-line consistent-return -- the switch covers every position
+const TEXT_ALIGNMENT_BY_POSITION: Record<Position, string> = {
+  [TOP]: CENTER,
+  [BOTTOM]: CENTER,
+  [LEFT]: RIGHT,
+  [RIGHT]: LEFT,
+};
+
 function getAlign(position: Position): string {
-  switch (position) {
-    case TOP:
-    case BOTTOM:
-      return CENTER;
-    case LEFT:
-      return RIGHT;
-    case RIGHT:
-      return LEFT;
-    // no default
-  }
+  return TEXT_ALIGNMENT_BY_POSITION[position];
 }
 
 let getMarkerCreator = function (type: ThemeValue): MarkerCreator {
@@ -761,13 +742,11 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _createItems(items: LegendDataItem[]): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const options = that._options;
-    const renderer = that._renderer;
+    const options = this._options;
+    const renderer = this._renderer;
     const createMarker = getMarkerCreator(options.markerShape);
 
-    that._markersId = {};
+    this._markersId = {};
 
     const templateFunction = !options.markerTemplate
       ? (dataItem: LegendDataItem, group: Element): void => {
@@ -782,16 +761,16 @@ export let Legend = class Legend extends LayoutElement {
       }
       : options.markerTemplate;
 
-    const template = that._widget._getTemplate(templateFunction);
+    const template = this._widget._getTemplate(templateFunction);
 
-    const markersGroup = that._markersGroup;
+    const markersGroup = this._markersGroup;
 
     markersGroup.css(patchFontOptions(options.font));
 
-    that._deferredItems = [];
-    that._templatesGroups = [];
+    this._deferredItems = [];
+    this._templatesGroups = [];
 
-    that._items = (items || []).map((dataItem, i) => {
+    this._items = (items || []).map((dataItem, i) => {
       const stateOfDataItem = dataItem.states;
       const normalState = stateOfDataItem.normal;
       const normalStateFill = normalState.fill;
@@ -808,11 +787,11 @@ export let Legend = class Legend extends LayoutElement {
 
       const markerGroup = renderer.g().attr({ class: 'dxl-marker' }).append(itemGroup);
 
-      that._deferredItems[i] = Deferred();
-      that._templatesGroups.push(markerGroup);
+      this._deferredItems[i] = Deferred();
+      this._templatesGroups.push(markerGroup);
 
       const item: CreatedLegendItem = {
-        label: that._createLabel(dataItem, itemGroup),
+        label: this._createLabel(dataItem, itemGroup),
         marker: markerGroup,
         renderer,
         group: itemGroup,
@@ -825,23 +804,23 @@ export let Legend = class Legend extends LayoutElement {
         itemTextPosition: options.itemTextPosition,
         markerOffset: 0,
         bBoxes: [],
-        renderMarker(state) {
+        renderMarker: (state) => {
           dataItem.marker = getAttributes(item, state, dataItem.size);
           markerGroup.clear();
           template.render({
             model: dataItem,
             container: markerGroup.element,
-            onRendered: that._deferredItems[i].resolve,
+            onRendered: this._deferredItems[i].resolve,
           });
         },
       };
 
       item.renderMarker(states.normal);
 
-      that._createHint(dataItem, itemGroup);
+      this._createHint(dataItem, itemGroup);
 
       if (dataItem.id !== undefined) {
-        that._markersId[dataItem.id] = i;
+        this._markersId[dataItem.id] = i;
       }
 
       return item;
@@ -1214,11 +1193,9 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   getActionCallback(point: { index?: number }): (act: string) => void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    if (that._options.visible) {
-      return function (act) {
-        that[act](point.index);
+    if (this._options.visible) {
+      return (act) => {
+        this[act](point.index);
       };
     }
     return noop;

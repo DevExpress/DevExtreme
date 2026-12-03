@@ -381,57 +381,51 @@ export let ControlBar = class ControlBar {
     this._root.linkRemove().linkOff();
     this._offProjection();
     this._offTracker();
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
-    // callbacks
+    // @ts-expect-error dispose() drops the reference
     this._params = null;
     this._root = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._offProjection = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._offTracker = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._callbacks = null;
   }
 
   _subscribeToProjection(projection: ControlBarProjection): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    function updateZoom(): void {
-      that._adjustZoom(projection.getScaledZoom());
-    }
-    that._offProjection = projection.on({
-      engine() {
-        that._update();
+    const updateZoom = (): void => {
+      this._adjustZoom(projection.getScaledZoom());
+    };
+    this._offProjection = projection.on({
+      engine: () => {
+        this._update();
       },
       zoom: updateZoom,
-      'max-zoom': function () {
-        that._zoomPartition = projection.getZoomScalePartition();
-        that._sliderUnitLength = that._sliderLineLength / that._zoomPartition;
+      'max-zoom': () => {
+        this._zoomPartition = projection.getZoomScalePartition();
+        this._sliderUnitLength = this._sliderLineLength / this._zoomPartition;
         updateZoom();
       },
     });
   }
 
   _subscribeToTracker(tracker: ControlBarTracker): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
     let isActive = false;
-    that._offTracker = tracker.on({
-      start(arg) {
+    this._offTracker = tracker.on({
+      start: (arg) => {
         isActive = arg.data.name === EVENT_TARGET_TYPE;
         if (isActive) {
-          that._processStart(arg.data.index, arg);
+          this._processStart(arg.data.index, arg);
         }
       },
-      move(arg) {
+      move: (arg) => {
         if (isActive) {
-          that._processMove(arg.data.index, arg);
+          this._processMove(arg.data.index, arg);
         }
       },
-      end() {
+      end: () => {
         if (isActive) {
-          that._processEnd();
+          this._processEnd();
           isActive = false;
         }
       },

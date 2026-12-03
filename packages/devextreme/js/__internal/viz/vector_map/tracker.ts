@@ -547,11 +547,8 @@ export let Tracker = class Tracker {
   }
 
   _createEventHandlers(DATA_KEY: string): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    that._docHandlers = {};
-    that._rootHandlers = {};
+    this._docHandlers = {};
+    this._rootHandlers = {};
 
     // Actually it is responsibility of the text element wrapper to handle "data" to its span
     // elements (if there are any).
@@ -562,55 +559,55 @@ export let Tracker = class Tracker {
       return (target.tagName === 'tspan' ? target.parentNode : target)[DATA_KEY];
     }
 
-    that._docHandlers[EVENTS.start] = function (event): void {
+    this._docHandlers[EVENTS.start] = (event): void => {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) {
+      if (isTouch && !this._isTouchEnabled) {
         return;
       }
       if (data) {
         event.preventDefault();
       }
 
-      that._startClick(event, data);
-      that._startDrag(event, data);
-      that._startZoom(event, data);
-      that._startHover(event, data);
-      that._startFocus(event, data);
+      this._startClick(event, data);
+      this._startDrag(event, data);
+      this._startZoom(event, data);
+      this._startHover(event, data);
+      this._startFocus(event, data);
     };
 
-    that._docHandlers[EVENTS.move] = function (event): void {
+    this._docHandlers[EVENTS.move] = (event): void => {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) {
+      if (isTouch && !this._isTouchEnabled) {
         return;
       }
 
-      that._moveDrag(event, data);
-      that._moveZoom(event);
-      that._moveHover(event, data);
-      that._moveFocus(event, data);
+      this._moveDrag(event, data);
+      this._moveZoom(event);
+      this._moveHover(event, data);
+      this._moveFocus(event, data);
     };
 
-    that._docHandlers[EVENTS.end] = function (event): void {
+    this._docHandlers[EVENTS.end] = (event): void => {
       const isTouch = isTouchEvent(event);
       const data = getData(event);
 
-      if (isTouch && !that._isTouchEnabled) {
+      if (isTouch && !this._isTouchEnabled) {
         return;
       }
 
-      that._endClick(event, data);
-      that._endDrag();
-      that._endZoom(event);
+      this._endClick(event, data);
+      this._endDrag();
+      this._endZoom(event);
     };
 
-    that._rootHandlers[EVENTS.wheel] = function (event): void {
-      that._cancelFocus();
+    this._rootHandlers[EVENTS.wheel] = (event): void => {
+      this._cancelFocus();
 
-      if (!that._isWheelEnabled) {
+      if (!this._isWheelEnabled) {
         return;
       }
 
@@ -618,20 +615,17 @@ export let Tracker = class Tracker {
       if (data) {
         event.preventDefault();
         event.stopPropagation(); // T249548
-        that._wheelZoom(event, data);
+        this._wheelZoom(event, data);
       }
     };
-    that._wheelLock = { dir: 0 };
+    this._wheelLock = { dir: 0 };
   }
 
   _createProjectionHandlers(projection: TrackerProjection): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    function handler(): void {
+    const handler = (): void => {
       // `_cancelHover` probably should also be called here but for now let it not be so
-      that._cancelFocus();
-    }
+      this._cancelFocus();
+    };
     projection.on({ center: handler, zoom: handler }); // T247841
   }
 

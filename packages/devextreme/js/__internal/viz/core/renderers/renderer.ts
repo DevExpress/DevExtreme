@@ -1563,18 +1563,16 @@ export let SvgElement = class SvgElement {
   }
 
   _addFixIRICallback(): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const fn = function (): void {
-      fixFuncIri(that, 'fill');
-      fixFuncIri(that, 'clip-path');
-      fixFuncIri(that, 'filter');
+    const fn = (): void => {
+      fixFuncIri(this, 'fill');
+      fixFuncIri(this, 'clip-path');
+      fixFuncIri(this, 'filter');
     };
 
-    that.element._fixFuncIri = fn;
-    fn.renderer = that.renderer;
+    this.element._fixFuncIri = fn;
+    fn.renderer = this.renderer;
     fixFuncIriCallbacks.add(fn);
-    that._addFixIRICallback = function (): void {};
+    this._addFixIRICallback = function (): void {};
   }
 
   _clearChildrenFuncIri(): void {

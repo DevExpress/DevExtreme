@@ -446,13 +446,10 @@ const circularAxes = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance => {
+      const center = this.getCenter();
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      const center = that.getCenter();
-
-      return that._createPathElement(that._getGridPoints().points, gridStyle)
+      return this._createPathElement(this._getGridPoints().points, gridStyle)
         .rotate(tick.coords.angle, center.x, center.y);
     };
   },
@@ -732,13 +729,10 @@ export const linear = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance => {
+      const grid = this._getGridPoints(tick.coords);
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      const grid = that._getGridPoints(tick.coords);
-
-      return that._renderer.circle(grid.cx, grid.cy, grid.r)
+      return this._renderer.circle(grid.cx, grid.cy, grid.r)
         .attr(gridStyle)
         .sharp();
     };
@@ -877,11 +871,13 @@ export const linearSpider = extend({}, linear, {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (
+      tick: PolarTick,
+      gridStyle: SvgAttributes,
+    ): SvgElementInstance => {
+      const { points } = this._getGridPoints(tick.coords);
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      return that._createPathElement(that._getGridPoints(tick.coords).points, gridStyle);
+      return this._createPathElement(points, gridStyle);
     };
   },
 
