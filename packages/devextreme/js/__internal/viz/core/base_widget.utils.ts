@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -129,6 +128,7 @@ function createDeferredHandler(
 
   const handler = function (): void {
     clearTimeout(timeout);
+    // eslint-disable-next-line no-restricted-globals -- debounces resize events
     timeout = setTimeout(callback, 100);
   };
 

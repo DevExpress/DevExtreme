@@ -544,7 +544,7 @@ export default {
 
     function setLastWheelTimer(): void {
       clearTimeout(lastWheelTimer);
-      // eslint-disable-next-line no-restricted-globals
+      // eslint-disable-next-line no-restricted-globals -- blocks page scroll after a wheel zoom
       lastWheelTimer = setTimeout(() => {
         lastWheelTimer = undefined;
       }, SCROLL_PREVENTION_TIMEOUT) as unknown as number;

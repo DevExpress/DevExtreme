@@ -170,6 +170,7 @@ const pieSizeEqualizer = (function (): {
       pies = addToList(pies, pie);
 
       clearTimeout(timers[group]);
+      // eslint-disable-next-line no-restricted-globals -- waits for all pies of the size group
       timers[group] = setTimeout(() => {
         equalize(group, pies);
       });

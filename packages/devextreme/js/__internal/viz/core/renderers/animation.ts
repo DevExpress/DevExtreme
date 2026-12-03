@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -250,6 +249,7 @@ export let AnimationController = class AnimationController {
     }
     if (activeAnimation === 0) {
       this.stop();
+      // eslint-disable-next-line no-restricted-globals -- ends unless an animation starts now
       this._endAnimationTimer = endAnimation && setTimeout(() => {
         if (this._animationCount === 0) {
           endAnimation();
@@ -269,6 +269,7 @@ export let AnimationController = class AnimationController {
     clearTimeout(this._endAnimationTimer ?? undefined);
     if (!this._timerId) {
       clearTimeout(this._startDelay);
+      // eslint-disable-next-line no-restricted-globals -- starts after all animations are added
       this._startDelay = setTimeout(() => {
         this._timerId = 1;
         this._loop();

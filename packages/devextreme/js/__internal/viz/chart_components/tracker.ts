@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -502,6 +501,7 @@ abstract class BaseTracker {
     that._isHolding = false;
     clearTimeout(that._holdTimer);
     if (e.type === pointerEvents.down) {
+      // eslint-disable-next-line no-restricted-globals -- detects a hold gesture
       that._holdTimer = setTimeout(() => {
         that._isHolding = true;
       }, HOLD_TIMEOUT);
@@ -720,6 +720,7 @@ export class ChartTracker extends BaseTracker {
   _setTimeout(callback: () => void, keeper: unknown): void {
     if (this._timeoutKeeper !== keeper) {
       this._resetTimer();
+      // eslint-disable-next-line no-restricted-globals -- delays the hover change
       this._hoverTimeout = setTimeout(() => {
         callback();
         this._timeoutKeeper = null;

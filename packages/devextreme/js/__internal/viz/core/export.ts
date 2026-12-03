@@ -1,6 +1,5 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -308,7 +307,8 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     img.addEventListener('error', removeFrame);
 
     window.addEventListener('afterprint', () => { // T933486
-      setTimeout(removeFrame, 0);// timeout needed for FF
+      // eslint-disable-next-line no-restricted-globals -- Firefox needs the frame in afterprint
+      setTimeout(removeFrame, 0);
     });
 
     img.src = printImageSrc;

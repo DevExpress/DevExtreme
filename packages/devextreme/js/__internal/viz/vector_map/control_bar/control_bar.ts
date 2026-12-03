@@ -1,7 +1,6 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -587,6 +586,7 @@ class MoveCommand {
     }
     function callback(): void {
       commandOwner._callbacks.move([dx, dy]);
+      // eslint-disable-next-line no-restricted-globals -- repeats while the button is pressed
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: MoveCommand): MoveCommand {
@@ -633,6 +633,7 @@ class ZoomCommand {
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
     function callback(): void {
       commandOwner._adjustZoom(commandOwner._zoomFactor + dZoom);
+      // eslint-disable-next-line no-restricted-globals -- repeats while the button is pressed
       timeout = setTimeout(callback, interval);
     }
     this._stop = function (this: ZoomCommand): ZoomCommand {

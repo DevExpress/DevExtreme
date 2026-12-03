@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -184,6 +183,7 @@ class SliderMarker {
       ? currentTextSize
       : textSize;
     textSize = that._textSize;
+    // eslint-disable-next-line no-restricted-globals -- shrinks after the value settles
     that._timeout = setTimeout(() => {
       updateSliderMarker(currentTextSize, rectSize);
       that._textSize = currentTextSize;
