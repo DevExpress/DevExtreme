@@ -4,7 +4,6 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-classes-per-file */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -146,6 +145,176 @@ interface ControlBarLayoutOptions {
   verticalAlignment: string;
 }
 
+function disposeCommand(command: { _owner?: CommandOwner } & Command): void {
+  delete command._owner;
+  command.update = function (): void { };
+  command.finish = function (): void { };
+}
+
+class ResetCommand {
+  declare static flags: number;
+
+  declare _owner: CommandOwner;
+
+  declare _command: string;
+
+  constructor(owner: CommandOwner, command: string) {
+    this._owner = owner;
+    this._command = command;
+  }
+
+  update(command: string): void {
+    if (command !== this._command) {
+      disposeCommand(this);
+    }
+  }
+
+  finish(): void {
+    const flags = this._owner._flags;
+    this._owner._callbacks.reset(!!(flags & FLAG_CENTERING), !!(flags & FLAG_ZOOMING));
+    disposeCommand(this);
+  }
+}
+
+ResetCommand.flags = FLAG_CENTERING | FLAG_ZOOMING;
+
+class MoveCommand {
+  declare static flags: number;
+
+  declare _command: string;
+
+  declare _stop: () => MoveCommand;
+
+  constructor(owner: CommandOwner, command: string) {
+    let commandOwner = owner;
+    this._command = command;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const interval = 100;
+    let dx = 0;
+    let dy = 0;
+    switch (this._command) {
+      case COMMAND_MOVE_UP: dy = -10; break;
+      case COMMAND_MOVE_RIGHT: dx = 10; break;
+      case COMMAND_MOVE_DOWN: dy = 10; break;
+      case COMMAND_MOVE_LEFT: dx = -10; break;
+      default: break;
+    }
+    function callback(): void {
+      commandOwner._callbacks.move([dx, dy]);
+      timeout = setTimeout(callback, interval);
+    }
+    this._stop = function (this: MoveCommand): MoveCommand {
+      clearTimeout(timeout);
+      commandOwner._callbacks.endMove();
+      // @ts-expect-error stopping releases the method and the owner
+      this._stop = null;
+      // @ts-expect-error stopping releases the method and the owner
+      commandOwner = null;
+      return this;
+    };
+    commandOwner._callbacks.beginMove();
+    callback();
+  }
+
+  update(command: string): void {
+    if (this._command !== command) {
+      this.finish();
+    }
+  }
+
+  finish(): void {
+    disposeCommand(this._stop());
+  }
+}
+
+MoveCommand.flags = FLAG_CENTERING;
+
+class ZoomCommand {
+  declare static flags: number;
+
+  declare _owner: CommandOwner;
+
+  declare _command: string;
+
+  declare _stop: () => ZoomCommand;
+
+  constructor(owner: CommandOwner, command: string) {
+    let commandOwner = owner;
+    this._owner = commandOwner;
+    this._command = command;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const interval = 150;
+    const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
+    function callback(): void {
+      commandOwner._adjustZoom(commandOwner._zoomFactor + dZoom);
+      timeout = setTimeout(callback, interval);
+    }
+    this._stop = function (this: ZoomCommand): ZoomCommand {
+      clearTimeout(timeout);
+      // @ts-expect-error stopping releases the method and the owner
+      this._stop = null;
+      // @ts-expect-error stopping releases the method and the owner
+      commandOwner = null;
+      return this;
+    };
+    callback();
+  }
+
+  update(command: string): void {
+    if (this._command !== command) {
+      this.finish();
+    }
+  }
+
+  finish(): void {
+    this._owner._applyZoom();
+    disposeCommand(this._stop());
+  }
+}
+
+ZoomCommand.flags = FLAG_ZOOMING;
+
+class ZoomDragCommand {
+  declare static flags: number;
+
+  declare _owner: CommandOwner;
+
+  declare _zoomFactor: number;
+
+  declare _pos: number;
+
+  constructor(owner: CommandOwner, command: string, arg: TrackerArg) {
+    this._owner = owner;
+    this._zoomFactor = owner._zoomFactor;
+    this._pos = arg.y;
+  }
+
+  update(command: string, arg: TrackerArg): void {
+    const owner = this._owner;
+    owner._adjustZoom(
+      this._zoomFactor + (owner._zoomPartition * (this._pos - arg.y)) / owner._sliderLineLength,
+    );
+  }
+
+  finish(): void {
+    this._owner._applyZoom();
+    disposeCommand(this);
+  }
+}
+
+ZoomDragCommand.flags = FLAG_ZOOMING;
+
+let COMMAND_TO_TYPE_MAP: Record<string, CommandType> = {};
+
+COMMAND_TO_TYPE_MAP[COMMAND_RESET] = ResetCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_DOWN] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_LEFT] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_UP] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_MOVE_RIGHT] = MoveCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_IN] = ZoomCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_OUT] = ZoomCommand;
+COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_DRAG] = ZoomDragCommand;
+
 // eslint-disable-next-line import/no-mutable-exports -- description seam for tests
 export let ControlBar = class ControlBar {
   declare _params: ControlBarParams;
@@ -212,56 +381,51 @@ export let ControlBar = class ControlBar {
     this._root.linkRemove().linkOff();
     this._offProjection();
     this._offTracker();
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
-    // callbacks
+    // @ts-expect-error dispose() drops the reference
     this._params = null;
     this._root = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._offProjection = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._offTracker = null;
-    // @ts-expect-error dispose releases the parameters, the root, the subscriptions and the
+    // @ts-expect-error dispose() drops the reference
     this._callbacks = null;
   }
 
   _subscribeToProjection(projection: ControlBarProjection): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._offProjection = projection.on({
-      engine() {
-        that._update();
+    const updateZoom = (): void => {
+      this._adjustZoom(projection.getScaledZoom());
+    };
+    this._offProjection = projection.on({
+      engine: () => {
+        this._update();
       },
       zoom: updateZoom,
-      'max-zoom': function () {
-        that._zoomPartition = projection.getZoomScalePartition();
-        that._sliderUnitLength = that._sliderLineLength / that._zoomPartition;
+      'max-zoom': () => {
+        this._zoomPartition = projection.getZoomScalePartition();
+        this._sliderUnitLength = this._sliderLineLength / this._zoomPartition;
         updateZoom();
       },
     });
-    function updateZoom(): void {
-      that._adjustZoom(projection.getScaledZoom());
-    }
   }
 
   _subscribeToTracker(tracker: ControlBarTracker): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
     let isActive = false;
-    that._offTracker = tracker.on({
-      start(arg) {
+    this._offTracker = tracker.on({
+      start: (arg) => {
         isActive = arg.data.name === EVENT_TARGET_TYPE;
         if (isActive) {
-          that._processStart(arg.data.index, arg);
+          this._processStart(arg.data.index, arg);
         }
       },
-      move(arg) {
+      move: (arg) => {
         if (isActive) {
-          that._processMove(arg.data.index, arg);
+          this._processMove(arg.data.index, arg);
         }
       },
-      end() {
+      end: () => {
         if (isActive) {
-          that._processEnd();
+          this._processEnd();
           isActive = false;
         }
       },
@@ -530,176 +694,6 @@ export let ControlBar = class ControlBar {
 Object.assign(ControlBar.prototype, {
   _flags: 0,
 });
-
-function disposeCommand(command: { _owner?: CommandOwner } & Command): void {
-  delete command._owner;
-  command.update = function (): void { };
-  command.finish = function (): void { };
-}
-
-class ResetCommand {
-  declare static flags: number;
-
-  declare _owner: CommandOwner;
-
-  declare _command: string;
-
-  constructor(owner: CommandOwner, command: string) {
-    this._owner = owner;
-    this._command = command;
-  }
-
-  update(command: string): void {
-    if (command !== this._command) {
-      disposeCommand(this);
-    }
-  }
-
-  finish(): void {
-    const flags = this._owner._flags;
-    this._owner._callbacks.reset(!!(flags & FLAG_CENTERING), !!(flags & FLAG_ZOOMING));
-    disposeCommand(this);
-  }
-}
-
-ResetCommand.flags = FLAG_CENTERING | FLAG_ZOOMING;
-
-class MoveCommand {
-  declare static flags: number;
-
-  declare _command: string;
-
-  declare _stop: () => MoveCommand;
-
-  constructor(owner: CommandOwner, command: string) {
-    let commandOwner = owner;
-    this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    const interval = 100;
-    let dx = 0;
-    let dy = 0;
-    switch (this._command) {
-      case COMMAND_MOVE_UP: dy = -10; break;
-      case COMMAND_MOVE_RIGHT: dx = 10; break;
-      case COMMAND_MOVE_DOWN: dy = 10; break;
-      case COMMAND_MOVE_LEFT: dx = -10; break;
-      default: break;
-    }
-    function callback(): void {
-      commandOwner._callbacks.move([dx, dy]);
-      timeout = setTimeout(callback, interval);
-    }
-    this._stop = function (this: MoveCommand): MoveCommand {
-      clearTimeout(timeout);
-      commandOwner._callbacks.endMove();
-      // @ts-expect-error stopping releases the method and the owner
-      this._stop = null;
-      // @ts-expect-error stopping releases the method and the owner
-      commandOwner = null;
-      return this;
-    };
-    commandOwner._callbacks.beginMove();
-    callback();
-  }
-
-  update(command: string): void {
-    if (this._command !== command) {
-      this.finish();
-    }
-  }
-
-  finish(): void {
-    disposeCommand(this._stop());
-  }
-}
-
-MoveCommand.flags = FLAG_CENTERING;
-
-class ZoomCommand {
-  declare static flags: number;
-
-  declare _owner: CommandOwner;
-
-  declare _command: string;
-
-  declare _stop: () => ZoomCommand;
-
-  constructor(owner: CommandOwner, command: string) {
-    let commandOwner = owner;
-    this._owner = commandOwner;
-    this._command = command;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    const interval = 150;
-    const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;
-    function callback(): void {
-      commandOwner._adjustZoom(commandOwner._zoomFactor + dZoom);
-      timeout = setTimeout(callback, interval);
-    }
-    this._stop = function (this: ZoomCommand): ZoomCommand {
-      clearTimeout(timeout);
-      // @ts-expect-error stopping releases the method and the owner
-      this._stop = null;
-      // @ts-expect-error stopping releases the method and the owner
-      commandOwner = null;
-      return this;
-    };
-    callback();
-  }
-
-  update(command: string): void {
-    if (this._command !== command) {
-      this.finish();
-    }
-  }
-
-  finish(): void {
-    this._owner._applyZoom();
-    disposeCommand(this._stop());
-  }
-}
-
-ZoomCommand.flags = FLAG_ZOOMING;
-
-class ZoomDragCommand {
-  declare static flags: number;
-
-  declare _owner: CommandOwner;
-
-  declare _zoomFactor: number;
-
-  declare _pos: number;
-
-  constructor(owner: CommandOwner, command: string, arg: TrackerArg) {
-    this._owner = owner;
-    this._zoomFactor = owner._zoomFactor;
-    this._pos = arg.y;
-  }
-
-  update(command: string, arg: TrackerArg): void {
-    const owner = this._owner;
-    owner._adjustZoom(
-      this._zoomFactor + (owner._zoomPartition * (this._pos - arg.y)) / owner._sliderLineLength,
-    );
-  }
-
-  finish(): void {
-    this._owner._applyZoom();
-    disposeCommand(this);
-  }
-}
-
-ZoomDragCommand.flags = FLAG_ZOOMING;
-
-let COMMAND_TO_TYPE_MAP: Record<string, CommandType> = {};
-
-COMMAND_TO_TYPE_MAP[COMMAND_RESET] = ResetCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_DOWN] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_LEFT] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_UP] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_MOVE_RIGHT] = MoveCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_IN] = ZoomCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_OUT] = ZoomCommand;
-COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_DRAG] = ZoomDragCommand;
 
 /// #DEBUG
 const COMMAND_TO_TYPE_MAP__ORIGINAL = COMMAND_TO_TYPE_MAP;

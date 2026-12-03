@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable guard-for-in */
@@ -420,6 +419,32 @@ function getSortByCategories(categories: ThemeValue[]): DataSorter {
   };
 }
 
+function getCategories(
+  data: DataItem[],
+  uniqueArgumentFields: string[],
+  userCategories: ThemeValue[] | false | undefined,
+): ThemeValue[] {
+  const categories: ThemeValue[] = userCategories ? userCategories.slice() : [];
+  const existingValues = new Set(categories.map((item): ThemeValue => item.valueOf()));
+
+  uniqueArgumentFields.forEach((field) => {
+    data.forEach((item) => {
+      const dataItem = item[field];
+      if (!_isDefined(dataItem)) {
+        return;
+      }
+
+      const dataItemValue = dataItem.valueOf();
+      if (!existingValues.has(dataItemValue)) {
+        categories.push(dataItem);
+        existingValues.add(dataItemValue);
+      }
+    });
+  });
+
+  return categories;
+}
+
 function sortData(
   data: DataItem[],
   groupsData: GroupsData,
@@ -464,32 +489,6 @@ function sortData(
   }
 
   return dataByArguments;
-}
-
-function getCategories(
-  data: DataItem[],
-  uniqueArgumentFields: string[],
-  userCategories: ThemeValue[] | false | undefined,
-): ThemeValue[] {
-  const categories: ThemeValue[] = userCategories ? userCategories.slice() : [];
-  const existingValues = new Set(categories.map((item): ThemeValue => item.valueOf()));
-
-  uniqueArgumentFields.forEach((field) => {
-    data.forEach((item) => {
-      const dataItem = item[field];
-      if (!_isDefined(dataItem)) {
-        return;
-      }
-
-      const dataItemValue = dataItem.valueOf();
-      if (!existingValues.has(dataItemValue)) {
-        categories.push(dataItem);
-        existingValues.add(dataItemValue);
-      }
-    });
-  });
-
-  return categories;
 }
 
 function checkArgumentTypeOfGroup(

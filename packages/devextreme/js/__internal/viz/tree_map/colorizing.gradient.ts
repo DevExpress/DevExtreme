@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { BaseThemeManagerInstance } from '@ts/viz/core/base_theme_manager';
 import type { ColorCodeGetter, ColorGetter, ColorizerOptions } from '@ts/viz/tree_map/colorizing';
@@ -62,11 +61,11 @@ function gradientColorizer(
   const palette = themeManager.createGradientPalette(options.palette);
   const getValue = _createColorCodeGetter(options);
 
-  return 'range' in options ? createSimpleColorizer(getColor, getRangeData(options.range || [])) : createGuessingColorizer(getColor, getValue);
-
   function getColor(node: Node, arg: number[]): string | null {
     return palette.getColor((getValue(node) - arg[0]) / arg[1]);
   }
+
+  return 'range' in options ? createSimpleColorizer(getColor, getRangeData(options.range || [])) : createGuessingColorizer(getColor, getValue);
 }
 
 addColorizer('gradient', gradientColorizer);
