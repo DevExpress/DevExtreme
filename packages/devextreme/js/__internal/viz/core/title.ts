@@ -378,15 +378,15 @@ export let Title = class Title extends LayoutElement {
   // BaseWidget_layout_implementation
 };
 
+export type TitleInstance = InstanceType<typeof Title>;
+
+type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
+
 /// #DEBUG
 Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
   return this._options;
 };
 /// #ENDDEBUG
-
-export type TitleInstance = InstanceType<typeof Title>;
-
-type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
 
 export const plugin = {
   name: 'title',
