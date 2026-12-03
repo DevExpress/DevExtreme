@@ -298,8 +298,9 @@ export async function prepareDemoPage(
   return nonce;
 }
 
-// The CSP run adds the policy of csp-policy.js to the demo page: the demo server sends none. The test
-// styles are left out: under the base policy, a <style> added by a script is itself a CSP violation.
+// For a demo without a screenshot test (csp-load.ts): the page keeps its own theme and gets the policy
+// of csp-policy.js. The test styles are left out: the policy has no nonce for them here, so a <style>
+// added by a script is itself a CSP violation.
 export async function prepareCspPage(page: Page, path: string, clientScript: string | null): Promise<void> {
   await page.addInitScript({
     content: [

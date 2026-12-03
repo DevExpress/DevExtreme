@@ -43,8 +43,14 @@ updateConfig({ verbose: false });
 
 const demoPaths = glob.sync('Demos/*/*', { cwd: DEMOS_ROOT }).sort();
 
-// Every demo of the framework, and whether its visualtestrc.json leaves it out of the screenshot tests.
-function listDemos(framework: string): { demo: Demo; ignored: boolean }[] {
+export interface ListedDemo {
+  demo: Demo;
+  // Its visualtestrc.json leaves the demo out of the screenshot tests on CI.
+  ignored: boolean;
+}
+
+// Every demo of the framework.
+export function listDemos(framework: string): ListedDemo[] {
   // The widgets test-code.js reaches through window.DevExpress; the React and Vue bundles expose them only with this script.
   const testGlobalsPath = getTestGlobalsScriptPath(framework);
   const testGlobals = testGlobalsPath ? readFileSync(testGlobalsPath, 'utf8') : null;
@@ -88,11 +94,6 @@ function listDemos(framework: string): { demo: Demo; ignored: boolean }[] {
 
 export function getDemos(framework: string): Demo[] {
   return listDemos(framework).filter(({ ignored }) => !ignored).map(({ demo }) => demo);
-}
-
-// The demos the screenshot tests leave out on CI by their visualtestrc.json.
-export function getIgnoredDemos(framework: string): Demo[] {
-  return listDemos(framework).filter(({ ignored }) => ignored).map(({ demo }) => demo);
 }
 
 // With csp, the page is loaded under the policy of csp-policy.js.
