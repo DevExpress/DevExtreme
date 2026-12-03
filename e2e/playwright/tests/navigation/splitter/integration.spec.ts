@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TabPanel from '../../../models/tabPanel';
@@ -47,16 +48,16 @@ test.describe('Splitter_integration', () => {
         }],
       }));
 
-      const tabPanel = new TabPanel(page, '#container');
+      const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
 
       await tabPanel.getTab(1).click();
       await tabPanel.element.click();
 
-      await testScreenshot(page, 'Splitter in tab content, pane_1.size=`100px`.png', { element: '#container' });
+      await testScreenshot(page, 'Splitter in tab content, pane_1.size=`100px`.png', { element: DEFAULT_SELECTOR });
 
       await page.setViewportSize({ width: 600, height: 400 });
 
-      await testScreenshot(page, 'Splitter in tab content after window resize, pane_1.size=`100px`.png', { element: '#container' });
+      await testScreenshot(page, 'Splitter in tab content after window resize, pane_1.size=`100px`.png', { element: DEFAULT_SELECTOR });
     });
   });
 });

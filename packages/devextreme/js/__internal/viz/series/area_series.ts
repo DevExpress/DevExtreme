@@ -1,9 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -73,16 +68,22 @@ const baseAreaMethods = {
     const areaParams = { points: segment.area };
     const borderElement = element.line;
     if (animate) {
-      borderElement && borderElement.animate(lineParams);
+      if (borderElement) {
+        borderElement.animate(lineParams);
+      }
       element.area.animate(areaParams, {}, complete);
     } else {
-      borderElement && borderElement.attr(lineParams);
+      if (borderElement) {
+        borderElement.attr(lineParams);
+      }
       element.area.attr(areaParams);
     }
   },
 
   _removeElement(element: AreaElement): void {
-    element.line && element.line.remove();
+    if (element.line) {
+      element.line.remove();
+    }
     element.area.remove();
   },
 
@@ -94,12 +95,16 @@ const baseAreaMethods = {
   },
 
   _applyStyle(this: ChartSeries, style: SvgAttributes): void {
-    const that = this;
-
-    that._elementsGroup && that._elementsGroup.smartAttr(style.elements);
-    that._bordersGroup && that._bordersGroup.attr(style.border);
-    (that._graphics || []).forEach((graphic) => {
-      graphic.line && graphic.line.attr({ 'stroke-width': style.border['stroke-width'] }).sharp();
+    if (this._elementsGroup) {
+      this._elementsGroup.smartAttr(style.elements);
+    }
+    if (this._bordersGroup) {
+      this._bordersGroup.attr(style.border);
+    }
+    (this._graphics || []).forEach((graphic) => {
+      if (graphic.line) {
+        graphic.line.attr({ 'stroke-width': style.border['stroke-width'] }).sharp();
+      }
     });
   },
 
@@ -159,10 +164,9 @@ function createAreaPoints(points: SeriesPoint[]): AreaPoint[] {
 }
 const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
-    const that = this;
-    const processedPoints = that._processSinglePointsAreaSegment(points, rotated);
+    const processedPoints = this._processSinglePointsAreaSegment(points, rotated);
     const areaPoints = createAreaPoints(processedPoints);
-    const argAxis = that.getArgumentAxis();
+    const argAxis = this.getArgumentAxis();
 
     if (argAxis.getAxisPosition) {
       const argAxisPosition = argAxis.getAxisPosition();
@@ -171,19 +175,22 @@ const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
       if (axisOptions.visible) {
         areaPoints.forEach((p, i) => {
           if (p) {
-            const index = points.length === 1
-              ? 0
-              : i < points.length
-                ? i
-                : areaPoints.length - 1 - i;
-            rotated
+            let index = areaPoints.length - 1 - i;
+            if (points.length === 1) {
+              index = 0;
+            } else if (i < points.length) {
+              index = i;
+            }
+            if (rotated
               && p.x === points[index].defaultX
-              && p.x === argAxisPosition - argAxis.getAxisShift()
-              && (p.x += edgeOffset);
-            !rotated
+              && p.x === argAxisPosition - argAxis.getAxisShift()) {
+              p.x += edgeOffset;
+            }
+            if (!rotated
               && p.y === points[index].defaultY
-              && p.y === argAxisPosition - argAxis.getAxisShift()
-              && (p.y += edgeOffset);
+              && p.y === argAxisPosition - argAxis.getAxisShift()) {
+              p.y += edgeOffset;
+            }
           }
         });
       }
@@ -216,7 +223,9 @@ const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
     rotated?: boolean,
     lastSegment?: boolean,
   ): AreaSegment {
-    lastSegment && polarLineSeries._closeSegment.call(this, points);
+    if (lastSegment) {
+      polarLineSeries._closeSegment.call(this, points);
+    }
 
     return areaSeries._prepareSegment.call(this, points);
   },
@@ -230,10 +239,10 @@ const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
 const stepAreaSeries = _extend({}, areaSeries, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const stepLineSeries = lineSeriesChart.stepline;
-    points = areaSeries._processSinglePointsAreaSegment(points, rotated);
+    const segmentPoints = areaSeries._processSinglePointsAreaSegment(points, rotated);
     return areaSeries._prepareSegment.call(
       this,
-      stepLineSeries._calculateStepLinePoints.call(this, points),
+      stepLineSeries._calculateStepLinePoints.call(this, segmentPoints),
       rotated,
     );
   },

@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -418,6 +417,7 @@ export let SlidersController = class SlidersController {
   }
 
   beginSelectedAreaMoving(initialPosition: number): MovingHandler {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const sliders = that._sliders;
     const offset = (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - initialPosition;
@@ -557,6 +557,7 @@ export let SlidersController = class SlidersController {
   }
 
   beginSliderMoving(initialIndex: number, initialPosition: number): MovingHandler {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const { translator } = that._params;
     const sliders = that._sliders;

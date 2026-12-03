@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -28,11 +29,11 @@ test.describe('ChatTypingIndicator', () => {
       typingUsers,
     });
 
-    await testScreenshot(page, 'Typing indicator with emptyview.png', { element: '#container' });
+    await testScreenshot(page, 'Typing indicator with emptyview.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Chat: typing indicator with a lot of items', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await insertStylesheetRulesToPage(page, `.${CHAT_TYPINGINDICATOR_CIRCLE_CLASS} { animation: none !important; }`);
 
     const userFirst = createUser(1, 'Marie-Claire Dubois');
@@ -58,7 +59,7 @@ test.describe('ChatTypingIndicator', () => {
   });
 
   test('Chat: typing indicator', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await insertStylesheetRulesToPage(page, `.${CHAT_TYPINGINDICATOR_CIRCLE_CLASS} { animation: none !important; }`);
 
     const userElise = createUser(1, 'Elise Moreau');

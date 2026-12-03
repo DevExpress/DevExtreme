@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDate, isDefined, isFunction } from '@ts/core/utils/type';
@@ -94,10 +91,13 @@ export let Range = class Range {
   declare userBreaks?: ThemeValue[];
 
   constructor(range?: RangeData) {
-    range && extend(this, range);
+    if (range) {
+      extend(this, range);
+    }
   }
 
   addRange(otherRange: RangeData): this {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const { categories } = that;
     const otherCategories = otherRange.categories;
@@ -123,7 +123,9 @@ export let Range = class Range {
         that[valueField],
         that[visibleValueField],
         (value) => {
-          _isDefined(that[valueField]) && (that[valueField] = value);
+          if (_isDefined(that[valueField])) {
+            that[valueField] = value;
+          }
         },
         compare,
       );
@@ -185,6 +187,7 @@ export let Range = class Range {
   }
 
   correctValueZeroLevel(): this {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     if (_isDate(that[maxSelector]) || _isDate(that[minSelector])) {
@@ -192,8 +195,12 @@ export let Range = class Range {
     }
 
     function setZeroLevel(min: string, max: string): void {
-      (that[min] < 0 && that[max] < 0) && (that[max] = 0);
-      (that[min] > 0 && that[max] > 0) && (that[min] = 0);
+      if (that[min] < 0 && that[max] < 0) {
+        that[max] = 0;
+      }
+      if (that[min] > 0 && that[max] > 0) {
+        that[min] = 0;
+      }
     }
 
     setZeroLevel(minSelector, maxSelector);
@@ -202,25 +209,28 @@ export let Range = class Range {
   }
 
   sortCategories(sort?: ThemeValue): void {
-    if (sort === false || !this.categories) {
+    let sortFunction = sort;
+    if (sortFunction === false || !this.categories) {
       return;
     }
 
-    if (Array.isArray(sort)) {
-      const sortValues = sort.map((item): ThemeValue => item.valueOf());
+    if (Array.isArray(sortFunction)) {
+      const sortValues = sortFunction.map((item): ThemeValue => item.valueOf());
       const filteredSeriesCategories = this.categories.filter(
         (item) => !sortValues.includes(item.valueOf()),
       );
-      this.categories = sort.concat(filteredSeriesCategories);
+      this.categories = sortFunction.concat(filteredSeriesCategories);
     } else {
-      const notAFunction = !_isFunction(sort);
+      const notAFunction = !_isFunction(sortFunction);
 
       if (notAFunction && this.dataType !== 'string') {
-        sort = (a, b): number => a.valueOf() - b.valueOf();
+        sortFunction = (a, b): number => a.valueOf() - b.valueOf();
       } else if (notAFunction) {
-        sort = false;
+        sortFunction = false;
       }
-      sort && this.categories.sort(sort);
+      if (sortFunction) {
+        this.categories.sort(sortFunction);
+      }
     }
   }
 };

@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 
@@ -65,7 +66,7 @@ const collectConsoleErrors = (page: Page): string[] => {
 };
 
 const appendScrollViewElement = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'scrollView');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollView');
   await appendElementTo(page, '#scrollView', 'div', 'scrollViewContent', { height: '2000px' });
 };
 

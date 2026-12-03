@@ -1,14 +1,15 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import Toolbar from '../../../models/toolbar';
 import { expectItemHasFocus } from './utils';
 
 const setupThreeButtonsFixture = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'externalBefore');
-  await appendElementTo(page, '#container', 'div', 'toolbar');
-  await appendElementTo(page, '#container', 'div', 'externalAfter');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalBefore');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalAfter');
 
   await createWidget(page, 'dxButton', { text: 'External Before' }, '#externalBefore');
 
@@ -98,8 +99,8 @@ test.describe('Toolbar_keyboard_navigation_nonAPG', () => {
   });
 
   test('Arrow keys are forwarded to the focused widget (dxTabs changes selectedIndex)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'externalBefore');
-    await appendElementTo(page, '#container', 'div', 'toolbar');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'externalBefore');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
 
     await createWidget(page, 'dxButton', { text: 'External Before' }, '#externalBefore');
 

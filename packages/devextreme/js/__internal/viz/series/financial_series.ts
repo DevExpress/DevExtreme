@@ -1,9 +1,5 @@
 /* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -49,21 +45,20 @@ export const stock = _extend({}, scatterSeries, {
   _createGroups: scatterSeries._createGroups,
 
   _setMarkerGroupSettings(this: FinancialSeries): void {
-    const that = this;
-    const markersGroup = that._markersGroup;
-    const styles = that._createPointStyles(that._getMarkerGroupOptions());
+    const markersGroup = this._markersGroup;
+    const styles = this._createPointStyles(this._getMarkerGroupOptions());
     const defaultStyle = _extend(styles.normal, { class: 'default-markers' });
     const defaultPositiveStyle = _extend(styles.positive.normal, { class: 'default-positive-markers' });
     const reductionStyle = _extend(styles.reduction.normal, { class: 'reduction-markers' });
     const reductionPositiveStyle = _extend(styles.reductionPositive.normal, { class: 'reduction-positive-markers' });
     const markerSettings = { class: 'dxc-markers' };
 
-    that._applyMarkerClipRect(markerSettings);
+    this._applyMarkerClipRect(markerSettings);
     markersGroup.attr(markerSettings);
-    that._createGroup('defaultMarkersGroup', markersGroup, markersGroup, defaultStyle);
-    that._createGroup('reductionMarkersGroup', markersGroup, markersGroup, reductionStyle);
-    that._createGroup('defaultPositiveMarkersGroup', markersGroup, markersGroup, defaultPositiveStyle);
-    that._createGroup('reductionPositiveMarkersGroup', markersGroup, markersGroup, reductionPositiveStyle);
+    this._createGroup('defaultMarkersGroup', markersGroup, markersGroup, defaultStyle);
+    this._createGroup('reductionMarkersGroup', markersGroup, markersGroup, reductionStyle);
+    this._createGroup('defaultPositiveMarkersGroup', markersGroup, markersGroup, defaultPositiveStyle);
+    this._createGroup('reductionPositiveMarkersGroup', markersGroup, markersGroup, reductionPositiveStyle);
   },
 
   _setGroupsSettings(this: ChartSeries): void {
@@ -71,17 +66,17 @@ export const stock = _extend({}, scatterSeries, {
   },
 
   _getCreatingPointOptions(this: FinancialSeries): PointOptions {
-    const that = this;
     let defaultPointOptions: FinancialPointOptions;
-    let creatingPointOptions = that._predefinedPointOptions;
+    let creatingPointOptions = this._predefinedPointOptions;
 
     if (!creatingPointOptions) {
       defaultPointOptions = this._getPointOptions();
-      that._predefinedPointOptions = creatingPointOptions = _extend(
+      creatingPointOptions = _extend(
         true,
         { styles: {} },
         defaultPointOptions,
       );
+      this._predefinedPointOptions = creatingPointOptions;
       const normalStyle = {
         'stroke-width': defaultPointOptions.styles
           && defaultPointOptions.styles.normal
@@ -112,18 +107,17 @@ export const stock = _extend({}, scatterSeries, {
   },
 
   _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
-    const that = this;
     let level: string;
-    const valueFields = that.getValueFields();
-    const argumentField = that.getArgumentField();
+    const valueFields = this.getValueFields();
+    const argumentField = this.getArgumentField();
     const openValueField = valueFields[0];
     const highValueField = valueFields[1];
     const lowValueField = valueFields[2];
     const closeValueField = valueFields[3];
 
-    that.level = that._options.reduction.level;
+    this.level = this._options.reduction.level;
 
-    switch (_normalizeEnum(that.level)) {
+    switch (_normalizeEnum(this.level)) {
       case 'open':
         level = openValueField;
         break;
@@ -135,7 +129,7 @@ export const stock = _extend({}, scatterSeries, {
         break;
       default:
         level = closeValueField;
-        that.level = 'close';
+        this.level = 'close';
         break;
     }
 
@@ -160,7 +154,7 @@ export const stock = _extend({}, scatterSeries, {
         closeValue: this._processEmptyValue(data[closeValueField]),
         openValue: this._processEmptyValue(data[openValueField]),
         reductionValue,
-        tag: data[that.getTagField()],
+        tag: data[this.getTagField()],
         isReduction,
         data,
       };
@@ -177,48 +171,47 @@ export const stock = _extend({}, scatterSeries, {
   },
 
   _getDefaultStyle(this: ChartSeries, options: ThemeValue): PointStyles {
-    const that = this;
-    const mainPointColor = extractColor(options.color, true) || that._options.mainSeriesColor;
+    const mainPointColor = extractColor(options.color, true) || this._options.mainSeriesColor;
     return {
-      normal: that._parsePointStyle(options, mainPointColor, mainPointColor),
-      hover: that._parsePointStyle(options.hoverStyle, mainPointColor, mainPointColor),
-      selection: that._parsePointStyle(options.selectionStyle, mainPointColor, mainPointColor),
+      normal: this._parsePointStyle(options, mainPointColor, mainPointColor),
+      hover: this._parsePointStyle(options.hoverStyle, mainPointColor, mainPointColor),
+      selection: this._parsePointStyle(options.selectionStyle, mainPointColor, mainPointColor),
     };
   },
 
   _getReductionStyle(this: ChartSeries, options: ThemeValue): PointStyles {
-    const that = this;
     const reductionColor = options.reduction.color;
     return {
-      normal: that._parsePointStyle(
+      normal: this._parsePointStyle(
         { color: reductionColor, width: options.width, hatching: options.hatching },
         reductionColor,
         reductionColor,
       ),
-      hover: that._parsePointStyle(options.hoverStyle, reductionColor, reductionColor),
-      selection: that._parsePointStyle(options.selectionStyle, reductionColor, reductionColor),
+      hover: this._parsePointStyle(options.hoverStyle, reductionColor, reductionColor),
+      selection: this._parsePointStyle(options.selectionStyle, reductionColor, reductionColor),
     };
   },
 
   _createPointStyles(this: FinancialSeries, pointOptions: ThemeValue): FinancialPointStyles {
-    const that = this;
-    const { innerColor } = that._options;
-    const styles = that._getDefaultStyle(pointOptions);
+    const { innerColor } = this._options;
+    const styles = this._getDefaultStyle(pointOptions);
 
     const positiveStyle = _extend(true, {}, styles);
-    const reductionStyle = that._getReductionStyle(pointOptions);
+    const reductionStyle = this._getReductionStyle(pointOptions);
     const reductionPositiveStyle = _extend(true, {}, reductionStyle);
 
-    positiveStyle.normal.fill = positiveStyle.hover.fill = innerColor;
+    positiveStyle.normal.fill = innerColor;
+    positiveStyle.hover.fill = innerColor;
     positiveStyle.selection.fill = innerColor;
-    reductionPositiveStyle.normal.fill = reductionPositiveStyle.hover.fill = innerColor;
+    reductionPositiveStyle.normal.fill = innerColor;
+    reductionPositiveStyle.hover.fill = innerColor;
     reductionPositiveStyle.selection.fill = innerColor;
 
     return Object.assign(styles, {
       positive: positiveStyle,
       reduction: reductionStyle,
       reductionPositive: reductionPositiveStyle,
-      labelColor: that._options.mainSeriesColor,
+      labelColor: this._options.mainSeriesColor,
     });
   },
 
@@ -235,7 +228,7 @@ export const stock = _extend({}, scatterSeries, {
       series: ChartSeries,
     ): ThemeValue => {
       if (!data.length) {
-        return;
+        return undefined;
       }
       let result: Record<string, ThemeValue> = {};
       const valueFields = series.getValueFields();
@@ -245,14 +238,14 @@ export const stock = _extend({}, scatterSeries, {
       result[highValueField] = -Infinity;
       result[lowValueField] = Infinity;
 
-      result = data.reduce<Record<string, ThemeValue>>((result, item) => {
+      result = data.reduce<Record<string, ThemeValue>>((extremes, item) => {
         if (item[highValueField] !== null) {
-          result[highValueField] = Math.max(result[highValueField], item[highValueField]);
+          extremes[highValueField] = Math.max(extremes[highValueField], item[highValueField]);
         }
         if (item[lowValueField] !== null) {
-          result[lowValueField] = Math.min(result[lowValueField], item[lowValueField]);
+          extremes[lowValueField] = Math.min(extremes[lowValueField], item[lowValueField]);
         }
-        return result;
+        return extremes;
       }, result);
       result[valueFields[0]] = data[0][valueFields[0]];
       result[valueFields[3]] = data[data.length - 1][valueFields[3]];

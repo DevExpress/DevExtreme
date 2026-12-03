@@ -1,11 +1,9 @@
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -108,8 +106,11 @@ export let LoadingIndicator = class LoadingIndicator {
 
   dispose(): void {
     this._group.linkRemove().linkOff();
+    this._group = null;
+    this._rect = null;
+    this._text = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._group = this._rect = this._text = this._states = null;
+    this._states = null;
   }
 
   _transit(stateId: number): void {
@@ -161,6 +162,7 @@ type LoadingIndicatorHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'loading_indicator',
   init(this: LoadingIndicatorHost): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     that._loadingIndicator = new LoadingIndicator({

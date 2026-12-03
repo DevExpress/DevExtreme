@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Item as ButtonGroupItem } from 'devextreme/ui/button_group';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, removeClassAttribute, setClassAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -18,7 +19,7 @@ const stateClasses = [FOCUSED_STATE_CLASS, HOVER_STATE_CLASS, ACTIVE_STATE_CLASS
 
 // Opens the menu, shoots its content, then shoots it again with every list item in each state.
 const testMenuStates = async (page: Page, baseName: string): Promise<void> => {
-  const toolbar = new Toolbar(page, '#container');
+  const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
 
   await toolbar.getOverflowMenu().element.click();
 
@@ -47,8 +48,8 @@ const testMenuStates = async (page: Page, baseName: string): Promise<void> => {
 
 test.describe('Toolbar_OverflowMenu', () => {
   test('Drop down button should lost hover and active state', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'toolbar');
-    await appendElementTo(page, '#container', 'button', 'button', {
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'toolbar');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'button', 'button', {
       width: '50px', height: '50px', backgroundColor: 'steelblue', marginTop: '400px',
     });
 
@@ -109,7 +110,7 @@ test.describe('Toolbar_OverflowMenu', () => {
       ],
     });
 
-    const toolbar = new Toolbar(page, '#container');
+    const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
     const overflowMenu = toolbar.getOverflowMenu();
 
     await overflowMenu.element.click();
@@ -152,7 +153,7 @@ test.describe('Toolbar_OverflowMenu', () => {
       ],
     });
 
-    const toolbar = new Toolbar(page, '#container');
+    const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
     const menu = toolbar.getOverflowMenu();
 
     await menu.element.click();

@@ -2,8 +2,7 @@ import { expect, test } from '../../helpers/accessibility/test';
 import PivotGrid from '../../models/pivotGrid';
 import { createWidget } from '../../helpers/createWidget';
 import { a11yCheck } from '../../helpers/accessibility/utils';
-
-const PIVOT_GRID_SELECTOR = '#container';
+import { DEFAULT_SELECTOR } from '../../helpers/const';
 
 const createConfig = () => ({
   width: 1000,
@@ -72,7 +71,7 @@ const createConfig = () => ({
 test('grid with field panel', async ({ page }) => {
   await createWidget(page, 'dxPivotGrid', createConfig());
 
-  await a11yCheck(page, {}, PIVOT_GRID_SELECTOR);
+  await a11yCheck(page, {}, DEFAULT_SELECTOR);
 });
 
 // The popup/menu widgets are portaled to <body>, outside the harness page
@@ -84,7 +83,7 @@ const overlayA11yOptions = { rules: { region: { enabled: false } } };
 test('field chooser popup', async ({ page }) => {
   await createWidget(page, 'dxPivotGrid', createConfig());
 
-  const pivotGrid = new PivotGrid(page, PIVOT_GRID_SELECTOR);
+  const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
 
   await pivotGrid.getFieldChooserButton().click();
 
@@ -94,7 +93,7 @@ test('field chooser popup', async ({ page }) => {
 test('header filter popup', async ({ page }) => {
   await createWidget(page, 'dxPivotGrid', createConfig());
 
-  const pivotGrid = new PivotGrid(page, PIVOT_GRID_SELECTOR);
+  const pivotGrid = new PivotGrid(page, DEFAULT_SELECTOR);
   const filterIcon = pivotGrid
     .getColumnHeaderArea()
     .getHeaderFilterIcon()
