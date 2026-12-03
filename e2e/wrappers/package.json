@@ -73,7 +73,7 @@
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "2.1.0",
     "testcafe": "catalog:",
-    "typescript": "5.9.3",
+    "typescript": "catalog:angular",
     "vite": "8.1.6"
   },
   "main": "index.js",
