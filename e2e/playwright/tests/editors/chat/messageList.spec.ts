@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { mockDate } from '../../../helpers/mockDate';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,20 +14,20 @@ test.describe('ChatMessageList', () => {
       height: 600,
     });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
 
-    await testScreenshot(page, 'Messagelist empty state.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist empty state.png', { element: DEFAULT_SELECTOR });
 
     await chat.option('rtlEnabled', true);
 
-    await testScreenshot(page, 'Messagelist empty in RTL mode.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist empty in RTL mode.png', { element: DEFAULT_SELECTOR });
 
     await chat.option({
       disabled: true,
       rtlEnabled: false,
     });
 
-    await testScreenshot(page, 'Messagelist empty in disabled state.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist empty in disabled state.png', { element: DEFAULT_SELECTOR });
 
     await chat.option({
       width: 200,
@@ -34,7 +35,7 @@ test.describe('ChatMessageList', () => {
       disabled: false,
     });
 
-    await testScreenshot(page, 'Messagelist empty with limited dimensions.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist empty with limited dimensions.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList appearance with scrollbar', async ({ page }) => {
@@ -55,12 +56,12 @@ test.describe('ChatMessageList', () => {
       },
     }), undefined, { arg: { items, user: userSecond } });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
     const input = chat.getInput();
 
     await chat.messageList.hover();
 
-    await testScreenshot(page, 'Messagelist with a lot of messages.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with a lot of messages.png', { element: DEFAULT_SELECTOR });
 
     await chat.element.evaluate((element) => {
       const instance = ($(element) as any).dxChat('instance');
@@ -71,17 +72,17 @@ test.describe('ChatMessageList', () => {
       });
     });
 
-    await testScreenshot(page, 'Messagelist scrollbar position after call renderMessage().png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist scrollbar position after call renderMessage().png', { element: DEFAULT_SELECTOR });
 
     await input.click();
     await input.pressSequentially(getLongText());
     await page.keyboard.press('Shift+Enter');
 
-    await testScreenshot(page, 'Messagelist scrollbar position after typing in textarea.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist scrollbar position after typing in textarea.png', { element: DEFAULT_SELECTOR });
 
     await page.keyboard.press('Enter');
 
-    await testScreenshot(page, 'Messagelist scrollbar position after send.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist scrollbar position after send.png', { element: DEFAULT_SELECTOR });
 
     const scrollable = chat.getScrollable();
     const { top } = await scrollable.scrollOffset();
@@ -91,7 +92,7 @@ test.describe('ChatMessageList', () => {
     await input.click();
     await input.pressSequentially(getLongText());
 
-    await testScreenshot(page, 'Messagelist scrollbar middle position after typing in textarea.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist scrollbar middle position after typing in textarea.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList should scrolled to the latest messages after being rendered inside an invisible element', async ({ page }) => {
@@ -119,11 +120,11 @@ test.describe('ChatMessageList', () => {
       }],
     }), undefined, { arg: { chatItems: items, user: userSecond } });
 
-    const tabPanel = new TabPanel(page, '#container');
+    const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
 
     await tabPanel.getTab(1).click();
 
-    await testScreenshot(page, 'Messagelist scroll position after rendering in invisible container.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist scroll position after rendering in invisible container.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList with deleted items', async ({ page }) => {
@@ -150,7 +151,7 @@ test.describe('ChatMessageList', () => {
       showDayHeaders: false,
     });
 
-    await testScreenshot(page, 'Messagelist without message template and with deleted messages.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist without message template and with deleted messages.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList with deleted items and custom template', async ({ page }) => {
@@ -183,7 +184,7 @@ test.describe('ChatMessageList', () => {
       },
     }), undefined, { arg: { items, user: userFirst } });
 
-    await testScreenshot(page, 'Messagelist with message template and deleted messages.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with message template and deleted messages.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList with messageTemplate', async ({ page }) => {
@@ -213,16 +214,16 @@ test.describe('ChatMessageList', () => {
       },
     }), undefined, { arg: { items, user: userFirst } });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
     const input = chat.getInput();
 
-    await testScreenshot(page, 'Messagelist with message template.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with message template.png', { element: DEFAULT_SELECTOR });
 
     await input.click();
     await input.pressSequentially('New last message');
     await page.keyboard.press('Enter');
 
-    await testScreenshot(page, 'Messagelist with message template after new message add.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with message template after new message add.png', { element: DEFAULT_SELECTOR });
   });
 
   test('MessageList options showDayHeaders, showUserName and showMessageTimestamp set to false work', async ({ page }) => {
@@ -252,7 +253,7 @@ test.describe('ChatMessageList', () => {
     await testScreenshot(
       page,
       'Messagelist with showDayHeaders, showUserName and showMessageTimestamp options set to false.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
   });
 
@@ -278,13 +279,13 @@ test.describe('ChatMessageList', () => {
       showDayHeaders: false,
     });
 
-    const chat = new Chat(page, '#container');
+    const chat = new Chat(page, DEFAULT_SELECTOR);
 
     await chat.getMessage(2).click({ button: 'right' });
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
 
-    await testScreenshot(page, 'Messagelist with editing context menu.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with editing context menu.png', { element: DEFAULT_SELECTOR });
   });
 });
 
@@ -327,6 +328,6 @@ test.describe('ChatMessageList: dayHeaders', () => {
       height: 600,
     });
 
-    await testScreenshot(page, 'Messagelist with date headers.png', { element: '#container' });
+    await testScreenshot(page, 'Messagelist with date headers.png', { element: DEFAULT_SELECTOR });
   });
 });

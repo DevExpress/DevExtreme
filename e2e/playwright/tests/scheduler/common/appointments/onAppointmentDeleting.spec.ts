@@ -1,5 +1,6 @@
 import type { AppointmentDeletingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -39,9 +40,9 @@ test.describe('onAppointmentDeleting event', () => {
         onAppointmentDeleting: (e: AppointmentDeletingEvent) => {
           e.cancel = cancelValue;
         },
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Brochure Design Review');
       const { appointmentTooltip } = scheduler;
 
@@ -66,9 +67,9 @@ test.describe('onAppointmentDeleting event', () => {
             resolve(cancelValue);
           });
         },
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Brochure Design Review');
       const { appointmentTooltip } = scheduler;
 

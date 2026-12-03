@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setClassAttribute, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -24,7 +25,7 @@ const addCellCaption = async (
 ): Promise<void> => {
   const cellId = `cell-${cellNumber}`;
 
-  await appendElementTo(page, '#container', 'div', cellId);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', cellId);
   await page.evaluate(({ id, text }) => {
     $(`#${id}`).text(text);
   }, { id: cellId, text: `${cellNumber} - ${cellClasses}` });
@@ -37,7 +38,7 @@ test.describe('Calendar', () => {
       value: new Date(2021, 9, 17),
     });
 
-    await testScreenshot(page, 'Calendar with limit width.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with limit width.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Grabbing cursor should be shown during swipe', async ({ page }) => {
@@ -45,7 +46,7 @@ test.describe('Calendar', () => {
       value: new Date(2021, 9, 17),
     });
 
-    const calendar = new Calendar(page, '#container');
+    const calendar = new Calendar(page, DEFAULT_SELECTOR);
 
     await calendar.showGestureCover();
 
@@ -72,7 +73,7 @@ test.describe('Calendar', () => {
       value: new Date(2021, 9, 17),
     });
 
-    const calendar = new Calendar(page, '#container');
+    const calendar = new Calendar(page, DEFAULT_SELECTOR);
 
     await calendar.getView().getMonthCellByDate(new Date(2021, 9, 17)).click();
 
@@ -88,7 +89,7 @@ test.describe('Calendar', () => {
       showWeekNumbers: true,
     });
 
-    await testScreenshot(page, 'Calendar with showWeekNumbers.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with showWeekNumbers.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Calendar with showWeekNumbers rendered correct for last week of year value', async ({ page }) => {
@@ -98,7 +99,7 @@ test.describe('Calendar', () => {
       weekNumberRule: 'firstDay',
     });
 
-    await testScreenshot(page, 'Calendar with showWeekNumbers last week.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with showWeekNumbers last week.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Calendar with showWeekNumbers rendered correct with rtlEnabled', async ({ page }) => {
@@ -108,7 +109,7 @@ test.describe('Calendar', () => {
       rtlEnabled: true,
     });
 
-    await testScreenshot(page, 'Calendar with showWeekNumbers rtl=true.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with showWeekNumbers rtl=true.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Calendar with showWeekNumbers rendered correct with cellTemplate', async ({ page }) => {
@@ -125,7 +126,7 @@ test.describe('Calendar', () => {
       },
     }));
 
-    await testScreenshot(page, 'Calendar with showWeekNumbers and cell template.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with showWeekNumbers and cell template.png', { element: DEFAULT_SELECTOR });
   });
 
   ['multiple', 'range'].forEach((selectionMode) => {
@@ -135,7 +136,7 @@ test.describe('Calendar', () => {
         selectionMode,
       });
 
-      await testScreenshot(page, `Calendar with ${selectionMode} selectionMode.png`, { element: '#container' });
+      await testScreenshot(page, `Calendar with ${selectionMode} selectionMode.png`, { element: DEFAULT_SELECTOR });
     });
 
     test(`Week cell click selection (selectionMode=${selectionMode})`, async ({ page }) => {
@@ -149,13 +150,13 @@ test.describe('Calendar', () => {
 
           return day === 1 || day === 4 || day === 0;
         },
-      }), '#container', { arg: selectionMode });
+      }), DEFAULT_SELECTOR, { arg: selectionMode });
 
-      const calendar = new Calendar(page, '#container');
+      const calendar = new Calendar(page, DEFAULT_SELECTOR);
 
       await calendar.getView().getWeekNumberCellByIndex(3).click();
 
-      await testScreenshot(page, `Week cell click selection (selectionMode=${selectionMode}).png`, { element: '#container' });
+      await testScreenshot(page, `Week cell click selection (selectionMode=${selectionMode}).png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -166,13 +167,13 @@ test.describe('Calendar', () => {
       viewsCount: 2,
     });
 
-    await testScreenshot(page, 'Calendar with multiview.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with multiview.png', { element: DEFAULT_SELECTOR });
   });
 
   ['month', 'year', 'decade', 'century'].forEach((zoomLevel) => {
     test(`Calendar ${zoomLevel} view rendered correct`, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'width: 400px; height: 400px;');
-      await appendElementTo(page, '#container', 'div', 'calendar');
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 400px; height: 400px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', (level) => ({
         value: new Date(2021, 9, 17),
@@ -180,12 +181,12 @@ test.describe('Calendar', () => {
         _todayDate: () => new Date(2023, 9, 17),
       }), '#calendar', { arg: zoomLevel });
 
-      await testScreenshot(page, `Calendar ${zoomLevel} view.png`, { element: '#container' });
+      await testScreenshot(page, `Calendar ${zoomLevel} view.png`, { element: DEFAULT_SELECTOR });
     });
 
     test(`Calendar ${zoomLevel} view rendered correct in RTL`, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'width: 400px; height: 400px;');
-      await appendElementTo(page, '#container', 'div', 'calendar');
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 400px; height: 400px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', (level) => ({
         value: new Date(2021, 9, 17),
@@ -194,12 +195,12 @@ test.describe('Calendar', () => {
         _todayDate: () => new Date(2023, 9, 17),
       }), '#calendar', { arg: zoomLevel });
 
-      await testScreenshot(page, `Calendar ${zoomLevel} view in RTL mode.png`, { element: '#container' });
+      await testScreenshot(page, `Calendar ${zoomLevel} view in RTL mode.png`, { element: DEFAULT_SELECTOR });
     });
 
     test(`Calendar ${zoomLevel} view with today button rendered correct`, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'width: 600px; height: 800px;');
-      await appendElementTo(page, '#container', 'div', 'calendar');
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 600px; height: 800px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', (level) => ({
         value: new Date(2021, 9, 17),
@@ -210,7 +211,7 @@ test.describe('Calendar', () => {
         _todayDate: () => new Date(2023, 9, 17),
       }), '#calendar', { arg: zoomLevel });
 
-      await testScreenshot(page, `Calendar ${zoomLevel} view with today button.png`, { element: '#container' });
+      await testScreenshot(page, `Calendar ${zoomLevel} view with today button.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -223,15 +224,15 @@ test.describe('Calendar', () => {
       disabledDates: [new Date(2021, 9, 18)],
     });
 
-    await testScreenshot(page, 'Calendar with disabled dates.png', { element: '#container' });
+    await testScreenshot(page, 'Calendar with disabled dates.png', { element: DEFAULT_SELECTOR });
   });
 
   [CALENDAR_CELL_CLASS, CALENDAR_TODAY_CLASS].forEach((cellClass) => {
     const testName = `Calendar ${cellClass === CALENDAR_TODAY_CLASS ? 'today ' : ''}cell styles`;
 
     test(testName, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'width: 600px; height: 800px;');
-      await appendElementTo(page, '#container', 'div', 'calendar');
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 600px; height: 800px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', {
         currentDate: new Date(2021, 9, 15),
@@ -271,7 +272,7 @@ test.describe('Calendar', () => {
         }
       }
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -279,8 +280,8 @@ test.describe('Calendar', () => {
     const testName = `Calendar ${zoomLevel} view cell styles`;
 
     test(testName, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'width: 600px; height: 800px;');
-      await appendElementTo(page, '#container', 'div', 'calendar');
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 600px; height: 800px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', (level) => ({
         currentDate: new Date(2021, 9, 17),
@@ -311,7 +312,7 @@ test.describe('Calendar', () => {
         cellOffset += 1;
       }
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
 
     test(`Calendar with range selectionMode rendered correct (maxZoomLevel=${zoomLevel})`, async ({ page }) => {
@@ -321,7 +322,7 @@ test.describe('Calendar', () => {
         maxZoomLevel: zoomLevel,
       });
 
-      await testScreenshot(page, `Calendar with range selection (maxZoomLevel=${zoomLevel}).png`, { element: '#container' });
+      await testScreenshot(page, `Calendar with range selection (maxZoomLevel=${zoomLevel}).png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

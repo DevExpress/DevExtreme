@@ -1,11 +1,10 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { isMaterial, isMaterialBased } from '../../../../helpers/themeUtils';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Scheduler header: material theme', () => {
   // visual: material.blue.light
@@ -16,7 +15,7 @@ test.describe('Scheduler header: material theme', () => {
       height: 580,
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     const expectedClass = isMaterialBased(theme) ? 'dx-button-mode-text' : 'dx-button-mode-contained';
 
@@ -25,9 +24,7 @@ test.describe('Scheduler header: material theme', () => {
     await expect(toolbar.navigator.nextButton).toHaveClass(classMatcher(expectedClass));
   });
 
-  test.describe('generic theme', () => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic theme', onlyTheme('generic.light'), () => {
     test('viewSwitcher dropdown button popup should have a specified class', async ({ page, theme }) => {
       await createWidget(page, 'dxScheduler', {
         currentView: 'day',
@@ -35,7 +32,7 @@ test.describe('Scheduler header: material theme', () => {
         height: 580,
       });
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
       const dropDownButton = toolbar.viewSwitcher.getDropDownButton();
 
       const viewSwitcherDropDownButtonContent = '.dx-scheduler-view-switcher-dropdown-button-content';
@@ -47,9 +44,7 @@ test.describe('Scheduler header: material theme', () => {
     });
   });
 
-  test.describe('material theme', () => {
-    test.use({ theme: 'material.blue.light' });
-
+  test.describe('material theme', onlyTheme('material.blue.light'), () => {
     test('The toolbar should not display if the config is empty', async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         currentDate: new Date(2020, 2, 2),
@@ -59,7 +54,7 @@ test.describe('Scheduler header: material theme', () => {
         toolbar: { items: [] },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(page, 'scheduler-with-empty-toolbar-config.png');
 

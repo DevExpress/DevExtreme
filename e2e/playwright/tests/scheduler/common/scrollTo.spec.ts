@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const createScheduler = async (page: Page, options): Promise<void> => createWidget(page, 'dxScheduler', options);
 
@@ -56,7 +55,7 @@ test.describe('Scheduler: ScrollTo', () => {
       height: 580,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const views = [{ name: 'week', initValue: 0 }, { name: 'day', initValue: 0 }];
 
@@ -94,7 +93,7 @@ test.describe('Scheduler: ScrollTo', () => {
       height: 580,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentView', 'week');
     await scheduler.option('useNative', true);
@@ -121,7 +120,7 @@ test.describe('Scheduler: ScrollTo', () => {
       height: 580,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentView', 'week');
     await scheduler.option('useNative', true);
@@ -152,7 +151,7 @@ test.describe('Scheduler: ScrollTo', () => {
       height: 580,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentView', 'week');
     await scheduler.option('useNative', true);
@@ -182,7 +181,7 @@ test.describe('Scheduler: ScrollTo', () => {
       height: 580,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     const views = [{ name: 'timelineDay' }, { name: 'timelineWeek' }];
 
@@ -225,7 +224,7 @@ test.describe('Scheduler: ScrollTo', () => {
       rtlEnabled: true,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentView', 'timelineWeek');
     await scheduler.option('useNative', true);
@@ -327,7 +326,7 @@ test.describe('Scheduler: ScrollTo', () => {
         height: 580,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.scrollTo(targetDate);
 

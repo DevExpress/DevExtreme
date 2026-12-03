@@ -1,4 +1,5 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -11,7 +12,7 @@ test.describe('Scheduler: Virtual scrolling', () => {
 
   test('Cell width set in css should be correct for virtual scrolling after scroll down (T1287345)', async ({ page }) => {
     await insertStylesheetRulesToPage(page, `
-    #container .dx-scheduler-cell-sizes-horizontal {
+    ${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal {
         width: 200px !important;
     }`);
 
@@ -25,7 +26,7 @@ test.describe('Scheduler: Virtual scrolling', () => {
       height: 300,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scrollTo(page, 0, 3000);
     await waitForViewportRender(scheduler);

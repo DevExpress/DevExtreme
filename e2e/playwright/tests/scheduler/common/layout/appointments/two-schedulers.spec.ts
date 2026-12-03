@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToOffset } from '../../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -55,7 +56,7 @@ test.describe('Layout:Appointments:two-schedulers', () => {
       height: 400,
     }, '#otherContainer');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(page, 'before-dragging(T1020820).png');
 

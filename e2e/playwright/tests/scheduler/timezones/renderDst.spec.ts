@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { generateOptionMatrix } from '../../../helpers/generateOptionMatrix';
@@ -7,14 +8,13 @@ import type { MachineTimezone } from '../../../helpers/timezones';
 import { getTimezoneTest, MACHINE_TIMEZONES, normalizeTimezoneName } from '../../../helpers/timezones';
 import Scheduler from '../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 // TODO remove first two selectors after fix of the currentTimeIndicator option
 const CUSTOM_CSS = `
-#container .dx-scheduler-header-panel-cell {
+${DEFAULT_SELECTOR} .dx-scheduler-header-panel-cell {
   color: rgba(0,0,0,.54);
 }
 
-#container .dx-scheduler-header-panel-cell::before {
+${DEFAULT_SELECTOR} .dx-scheduler-header-panel-cell::before {
   display: none;
 }
 
@@ -72,7 +72,7 @@ test.describe('Scheduler render during DST', () => {
           height: 800,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const timezoneName = normalizeTimezoneName(timezone);
 
         await testScreenshot(
@@ -120,7 +120,7 @@ test.describe('Scheduler render during DST', () => {
           height: 800,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const timezoneName = normalizeTimezoneName(timezone);
 
         await testScreenshot(

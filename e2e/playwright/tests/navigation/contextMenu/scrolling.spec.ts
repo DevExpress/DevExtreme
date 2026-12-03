@@ -1,5 +1,6 @@
 import type { Item } from 'devextreme/ui/context_menu';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -9,7 +10,7 @@ test.describe('ContextMenu_common', () => {
   test.use({ browserSize: [500, 500] });
 
   test('ContextMenu items render', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'contextMenu');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'contextMenu');
 
     const items: Item[] = new Array(99).fill(null).map((_, idx) => ({ text: `item ${idx}` }));
 

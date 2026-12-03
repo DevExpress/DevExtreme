@@ -1,11 +1,10 @@
-import { test } from '../../../../../../fixtures';
+import { onlyTheme, test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
 
-test.describe('Layout:Appointments:allDayExpr', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Layout:Appointments:allDayExpr', onlyTheme('generic.light'), () => {
   [{
     config: {
       allDayExpr: 'AllDay',
@@ -36,7 +35,7 @@ test.describe('Layout:Appointments:allDayExpr', () => {
         ...config,
       });
 
-      const { toolbar, workSpace } = new Scheduler(page, '#container');
+      const { toolbar, workSpace } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

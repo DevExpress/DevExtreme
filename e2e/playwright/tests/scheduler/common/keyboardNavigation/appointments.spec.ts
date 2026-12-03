@@ -1,12 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { textMatcher } from '../../../../models/internal/textMatcher';
 import Scheduler from '../../../../models/scheduler';
 import { generateAppointmentsWithResources, resources } from '../../helpers/generateAppointmentsWithResources';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const resourceCount = 30;
 
@@ -46,7 +45,7 @@ const getConfig = () => ({
   currentDate: new Date(2021, 1, 2),
 });
 
-const cellStyles = '#container .dx-scheduler-cell-sizes-vertical { height: 100px; } #container .dx-scheduler-cell-sizes-horizontal { width: 150px; }';
+const cellStyles = `${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-vertical { height: 100px; } ${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal { width: 150px; }`;
 
 const createScheduler = async (page: Page, scrollingMode: string): Promise<void> => {
   await insertStylesheetRulesToPage(page, cellStyles);
@@ -64,7 +63,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus next appointment on single tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('Tab');
@@ -75,7 +74,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus next appointment on 5 tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('Tab');
@@ -90,7 +89,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus prev appointment on single shift+tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const lastAppointmentText = `[Appointment ${appointmentCount}]`;
       const prevAppointmentText = `[Appointment ${appointmentCount - 1}]`;
@@ -106,7 +105,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus prev appointment on 5 shift+tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const lastAppointmentText = `[Appointment ${appointmentCount}]`;
       const prevAppointmentText = `[Appointment ${appointmentCount - 5}]`;
@@ -126,7 +125,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus last appointment on End (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('End');
@@ -137,7 +136,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus first appointment on Home (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.scrollTo(new Date(2021, 1, 5), { resourceId: resourceCount });
 
@@ -150,7 +149,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus first appointment in the next group by tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.scrollTo(new Date(2021, 1, 5), { resourceId: 1 });
 
@@ -163,7 +162,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`focus last appointment in the prev group by shift+tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 15]').element.click();
       await page.keyboard.press('Shift+Tab');
@@ -174,7 +173,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`should focus appointment after close edit popup (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('Tab');
@@ -187,7 +186,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`first appointment should be focusable when navigating by tab second time (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('Tab');
@@ -200,7 +199,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`should not reset scroll after appointment focus and scrolling down (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 1]').element.click();
       await page.keyboard.press('Tab');
@@ -212,7 +211,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     test(`should focus next appointment on tab after any appointment was clicked (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scheduler.getAppointment('[Appointment 15]').element.click();
       await page.keyboard.press('Tab');
@@ -224,7 +223,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
   test('should focus first visible appointment on tab (virtual scrolling)', async ({ page }) => {
     await createScheduler(page, 'virtual');
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scrollWorkSpace(scheduler, 0, 1000);
     await scheduler.toolbar.viewSwitcher.element.click();
@@ -236,7 +235,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
   test('should focus first rendered appointment on tab (standard scrolling)', async ({ page }) => {
     await createScheduler(page, 'standard');
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scrollWorkSpace(scheduler, 0, 1000);
     await scheduler.toolbar.viewSwitcher.element.click();
@@ -262,7 +261,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
   test('should focus next appointment after deleting appointment by Delete key', async ({ page }) => {
     await createWidget(page, 'dxScheduler', getDeleteFocusConfig());
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Appointment 2').element.click();
     await page.keyboard.press('Delete');
@@ -274,7 +273,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
   test('should focus previous appointment after deleting the last appointment by Delete key', async ({ page }) => {
     await createWidget(page, 'dxScheduler', getDeleteFocusConfig());
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Appointment 3').element.click();
     await page.keyboard.press('Delete');
@@ -291,7 +290,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
       ],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Appointment 1').element.click();
     await page.keyboard.press('Delete');
@@ -313,7 +312,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Recurring Appointment', 2).element.click();
     await page.keyboard.press('Delete');
