@@ -1,4 +1,3 @@
-
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';

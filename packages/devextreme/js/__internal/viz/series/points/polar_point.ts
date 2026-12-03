@@ -1,4 +1,3 @@
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';

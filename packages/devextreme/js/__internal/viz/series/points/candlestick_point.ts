@@ -42,7 +42,9 @@ export default _extend({}, barPoint, {
       };
     const { width } = this;
     const highCoord = this.highY;
-    const max = Math.abs(highCoord - openCoord) < Math.abs(highCoord - closeCoord) ? openCoord : closeCoord;
+    const max = Math.abs(highCoord - openCoord) < Math.abs(highCoord - closeCoord)
+      ? openCoord
+      : closeCoord;
     const min = max === closeCoord ? openCoord : closeCoord;
     let points: (number | null)[];
 

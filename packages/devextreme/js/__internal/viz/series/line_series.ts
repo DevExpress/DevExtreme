@@ -754,13 +754,8 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
           const x2 = (-b + sqrt(d)) / (2 * a);
           const y1 = k * x1 + y0;
           const y2 = k * x2 + y0;
-          if (isInsideInterval(prevPoint, point, { x: x1, y: y1 })) {
-            coords = { x: x1, y: y1 };
-          } else if (isInsideInterval(prevPoint, point, { x: x2, y: y2 })) {
-            coords = { x: x2, y: y2 };
-          } else {
-            coords = undefined;
-          }
+          coords = [{ x: x1, y: y1 }, { x: x2, y: y2 }]
+            .find((candidate) => isInsideInterval(prevPoint, point, candidate));
         }
       }
     }

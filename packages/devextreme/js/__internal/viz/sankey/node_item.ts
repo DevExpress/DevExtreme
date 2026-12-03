@@ -1,4 +1,3 @@
-
 import type { Coordinates } from '@js/core/renderer';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { isDefined } from '@ts/core/utils/type';
