@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -175,18 +173,6 @@ const FORCE_RENDER_REFRESH_ACTION_OPTIONS = [
 
 const FONT = 'font';
 
-function checkHeightRollingStock(rollingStocks: RollingStock[], stubCanvas: StubCanvas): void {
-  const canvasSize = stubCanvas.end - stubCanvas.start;
-  let size = 0;
-  rollingStocks.forEach((rollingStock) => {
-    size += rollingStock.getBoundingRect().width;
-  });
-
-  while (canvasSize < size) {
-    size -= findAndKillSmallValue(rollingStocks);
-  }
-}
-
 function findAndKillSmallValue(rollingStocks: (RollingStock | null)[]): number {
   const smallestObject = rollingStocks.reduce<SmallestRollingStock>((prev, rollingStock, index) => {
     if (!rollingStock) return prev;
@@ -210,73 +196,16 @@ function findAndKillSmallValue(rollingStocks: (RollingStock | null)[]): number {
   return width;
 }
 
-function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
-  let overlap = false;
-
-  for (let i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
-    for (let j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
-      if (i !== j && checkStacksOverlapping(rollingStocks[i], rollingStocks[j], true)) {
-        overlap = true;
-        break;
-      }
-    }
-    if (overlap) break;
-  }
-  return overlap;
-}
-
-function resolveLabelOverlappingInOneDirection(
-  points: (PointInstance | PiePoint | null | undefined)[],
-  canvas: Canvas,
-  isRotated: boolean,
-  isInverted: boolean,
-  shiftFunction: ShiftFunction,
-  customSorting: SortingMethodParams = () => 0,
-): boolean {
-  const rollingStocks: RollingStock[] = [];
-  const stubCanvas: StubCanvas = {
-    start: isRotated ? canvas.left : canvas.top,
-    end: isRotated ? canvas.width - canvas.right : canvas.height - canvas.bottom,
-  };
-  let hasStackedSeries = false;
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let sortRollingStocks: RollingStock[];
-
-  points.forEach((p) => {
-    if (!p) return;
-
-    hasStackedSeries = hasStackedSeries
-      || p.series.isStackedSeries()
-      || p.series.isFullStackedSeries();
-    p.getLabels().forEach((l) => {
-      if (l.isVisible()) {
-        rollingStocks.push(new RollingStock(l as RollingStockLabel, isRotated, shiftFunction));
-      }
-    });
+function checkHeightRollingStock(rollingStocks: RollingStock[], stubCanvas: StubCanvas): void {
+  const canvasSize = stubCanvas.end - stubCanvas.start;
+  let size = 0;
+  rollingStocks.forEach((rollingStock) => {
+    size += rollingStock.getBoundingRect().width;
   });
 
-  if (hasStackedSeries) {
-    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
-    if (Number(!isRotated) ^ Number(isInverted)) {
-      rollingStocks.reverse();
-    }
-
-    sortRollingStocks = isInverted ? rollingStocks : sortRollingStocksByValue(rollingStocks);
-  } else {
-    const rollingStocksTmp = rollingStocks.slice();
-    sortRollingStocks = rollingStocks.sort((a, b) => customSorting(a, b)
-      || (a.getInitialPosition() - b.getInitialPosition())
-      || (rollingStocksTmp.indexOf(a) - rollingStocksTmp.indexOf(b)));
+  while (canvasSize < size) {
+    size -= findAndKillSmallValue(rollingStocks);
   }
-
-  if (!checkStackOverlap(sortRollingStocks)) return false;
-  checkHeightRollingStock(sortRollingStocks, stubCanvas);
-
-  prepareOverlapStacks(sortRollingStocks);
-
-  sortRollingStocks.reverse();
-  moveRollingStock(sortRollingStocks, stubCanvas);
-  return true;
 }
 
 function checkStacksOverlapping(
@@ -295,6 +224,21 @@ function checkStacksOverlapping(
     : true;
 
   return firstRect.end > secondRect.start && oppositeOverlapping;
+}
+
+function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
+  let overlap = false;
+
+  for (let i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
+    for (let j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
+      if (i !== j && checkStacksOverlapping(rollingStocks[i], rollingStocks[j], true)) {
+        overlap = true;
+        break;
+      }
+    }
+    if (overlap) break;
+  }
+  return overlap;
 }
 
 function sortRollingStocksByValue(rollingStocks: RollingStock[]): RollingStock[] {
@@ -358,6 +302,60 @@ function moveRollingStock(rollingStocks: (RollingStock | null)[], canvas: StubCa
       currentRollingStock?.setRollingStockInCanvas(canvas);
     }
   }
+}
+
+function resolveLabelOverlappingInOneDirection(
+  points: (PointInstance | PiePoint | null | undefined)[],
+  canvas: Canvas,
+  isRotated: boolean,
+  isInverted: boolean,
+  shiftFunction: ShiftFunction,
+  customSorting: SortingMethodParams = () => 0,
+): boolean {
+  const rollingStocks: RollingStock[] = [];
+  const stubCanvas: StubCanvas = {
+    start: isRotated ? canvas.left : canvas.top,
+    end: isRotated ? canvas.width - canvas.right : canvas.height - canvas.bottom,
+  };
+  let hasStackedSeries = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let sortRollingStocks: RollingStock[];
+
+  points.forEach((p) => {
+    if (!p) return;
+
+    hasStackedSeries = hasStackedSeries
+      || p.series.isStackedSeries()
+      || p.series.isFullStackedSeries();
+    p.getLabels().forEach((l) => {
+      if (l.isVisible()) {
+        rollingStocks.push(new RollingStock(l as RollingStockLabel, isRotated, shiftFunction));
+      }
+    });
+  });
+
+  if (hasStackedSeries) {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
+    if (Number(!isRotated) ^ Number(isInverted)) {
+      rollingStocks.reverse();
+    }
+
+    sortRollingStocks = isInverted ? rollingStocks : sortRollingStocksByValue(rollingStocks);
+  } else {
+    const rollingStocksTmp = rollingStocks.slice();
+    sortRollingStocks = rollingStocks.sort((a, b) => customSorting(a, b)
+      || (a.getInitialPosition() - b.getInitialPosition())
+      || (rollingStocksTmp.indexOf(a) - rollingStocksTmp.indexOf(b)));
+  }
+
+  if (!checkStackOverlap(sortRollingStocks)) return false;
+  checkHeightRollingStock(sortRollingStocks, stubCanvas);
+
+  prepareOverlapStacks(sortRollingStocks);
+
+  sortRollingStocks.reverse();
+  moveRollingStock(sortRollingStocks, stubCanvas);
+  return true;
 }
 
 function getLegendFields(

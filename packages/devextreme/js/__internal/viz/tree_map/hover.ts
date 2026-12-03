@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/states';
@@ -61,11 +60,6 @@ expand(proto, '_changeGroupSettings', function (this: TreeMapBase) {
   }
 });
 
-proto._applyHoverState = function (this: TreeMapBase, index, state): void {
-  setNodeStateRecursive(this._nodes[index], STATE_CODE, state);
-  this._eventTrigger('hoverChanged', { node: this._nodes[index].proxy });
-};
-
 function setNodeStateRecursive(node, code, state): void {
   const nodes = node.isNode() && node.nodes;
   const ii = nodes?.length;
@@ -75,6 +69,11 @@ function setNodeStateRecursive(node, code, state): void {
     setNodeStateRecursive(nodes[i], code, state);
   }
 }
+
+proto._applyHoverState = function (this: TreeMapBase, index, state): void {
+  setNodeStateRecursive(this._nodes[index], STATE_CODE, state);
+  this._eventTrigger('hoverChanged', { node: this._nodes[index].proxy });
+};
 
 proto._hoverNode = function (this: TreeMapBase, index): void {
   const currentIndex = this._hoverIndex;

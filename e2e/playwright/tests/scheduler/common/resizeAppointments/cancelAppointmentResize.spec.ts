@@ -1,8 +1,13 @@
+import type { Appointment, AppointmentUpdatingEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset, finishDrag, startDragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from '../dragAndDrop/init/widget.setup';
+
+type AppointmentUpdatingWithDataEvent = AppointmentUpdatingEvent & {
+  readonly newData: Appointment;
+};
 
 const SCHEDULER_OPTIONS = {
   timeZone: 'Etc/GMT',
@@ -26,7 +31,7 @@ test.describe('Cancel appointment Resizing', () => {
   test('onAppointmentUpdating - newDate should be correct after cancel appointment resize and cellDuration=24h (T1070565)', async ({ page }) => {
     await createScheduler(page, SCHEDULER_OPTIONS, DEFAULT_SELECTOR, (options) => ({
       ...options,
-      onAppointmentUpdating: (e) => {
+      onAppointmentUpdating: (e: AppointmentUpdatingWithDataEvent) => {
         (window as any).newEndDate = e.newData.endDate;
         e.cancel = true;
       },

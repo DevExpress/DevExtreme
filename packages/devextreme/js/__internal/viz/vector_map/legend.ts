@@ -1,4 +1,3 @@
-/* eslint-disable func-names */
 /* eslint-disable max-classes-per-file -- the legends control and its legend */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -91,13 +90,11 @@ let Legend = class Legend extends _BaseLegend {
           : { ...data, color: paintedColor(data.color, parameters.renderer.root.element) };
       },
     });
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._params = parameters;
-    that._root = root;
-    parameters.layoutControl.addItem(that);
-    that._onDataChanged = function (data): void {
-      that._updateData(data);
+    this._params = parameters;
+    this._root = root;
+    parameters.layoutControl.addItem(this);
+    this._onDataChanged = (data): void => {
+      this._updateData(data);
     };
   }
 

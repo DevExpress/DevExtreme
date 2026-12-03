@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -246,12 +244,12 @@ function accumulate(
   return val1 + val2 + (val1 && val2 ? auxSpacing : 0);
 }
 
-function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
-  return pickMaxValue(src1[field], src2[field]);
-}
-
 function pickMaxValue(val1?: number, val2?: number): number {
   return Math.max(val1 || 0, val2 || 0);
+}
+
+function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
+  return pickMaxValue(src1[field], src2[field]);
 }
 
 function getAxisMargins(axis: AxisLikeElement): Bounds {

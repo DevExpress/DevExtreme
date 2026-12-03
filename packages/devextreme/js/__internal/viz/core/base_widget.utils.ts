@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { version } from '@js/core/version';
 import { resizeObserverSingleton } from '@ts/core/resize_observer';
@@ -42,6 +41,12 @@ export function createEventTrigger(
   let getCallback = callbackGetter;
   let triggers: Record<string, EventCallback> = {};
 
+  function createEvent(name: string): void {
+    const eventInfo = events[name];
+
+    triggers[eventInfo.name] = getCallback(name, eventInfo.actionSettings);
+  }
+
   each(events, (name, info) => {
     if (info.name) {
       createEvent(name);
@@ -49,6 +54,11 @@ export function createEventTrigger(
   });
   // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let changes: EventsMap | null | undefined;
+
+  function triggerEvent(name: string, arg?: ThemeValue, complete?: () => void): void {
+    triggers[name](arg);
+    complete?.();
+  }
   triggerEvent.change = function (name: string): boolean {
     const eventInfo = events[name];
     if (eventInfo) {
@@ -74,17 +84,6 @@ export function createEventTrigger(
   };
 
   return triggerEvent;
-
-  function createEvent(name: string): void {
-    const eventInfo = events[name];
-
-    triggers[eventInfo.name] = getCallback(name, eventInfo.actionSettings);
-  }
-
-  function triggerEvent(name: string, arg?: ThemeValue, complete?: () => void): void {
-    triggers[name](arg);
-    complete?.();
-  }
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
@@ -107,17 +106,6 @@ export let createIncidentOccurred = function (
   };
 };
 
-function getResizeManager(
-  resizeCallback: () => void,
-): (observe: ResizeSubscription, unsubscribe: ResizeSubscription) => () => void {
-  return (observe, unsubscribe): () => void => {
-    const { handler, dispose } = createDeferredHandler(resizeCallback, unsubscribe);
-
-    observe(handler);
-    return dispose;
-  };
-}
-
 function createDeferredHandler(
   callback: () => void,
   unsubscribe: ResizeSubscription,
@@ -137,6 +125,17 @@ function createDeferredHandler(
       clearTimeout(timeout);
       unsubscribe(handler);
     },
+  };
+}
+
+function getResizeManager(
+  resizeCallback: () => void,
+): (observe: ResizeSubscription, unsubscribe: ResizeSubscription) => () => void {
+  return (observe, unsubscribe): () => void => {
+    const { handler, dispose } = createDeferredHandler(resizeCallback, unsubscribe);
+
+    observe(handler);
+    return dispose;
   };
 }
 

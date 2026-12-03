@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDate, isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -92,42 +90,40 @@ export let Range = class Range {
   }
 
   addRange(otherRange: RangeData): this {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const { categories } = that;
+    const { categories } = this;
     const otherCategories = otherRange.categories;
-    const isDiscrete = that[axisTypeSelector] === 'discrete';
+    const isDiscrete = this[axisTypeSelector] === 'discrete';
 
-    const compareAndReplaceByField = function (field: string, compare: ValueComparer): void {
+    const compareAndReplaceByField = (field: string, compare: ValueComparer): void => {
       compareAndReplace(
-        that[field],
+        this[field],
         otherRange[field],
         (value) => {
-          that[field] = value;
+          this[field] = value;
         },
         compare,
       );
     };
 
-    const controlValuesByVisibleBounds = function (
+    const controlValuesByVisibleBounds = (
       valueField: string,
       visibleValueField: string,
       compare: ValueComparer,
-    ): void {
+    ): void => {
       compareAndReplace(
-        that[valueField],
-        that[visibleValueField],
+        this[valueField],
+        this[visibleValueField],
         (value) => {
-          if (isDefined(that[valueField])) {
-            that[valueField] = value;
+          if (isDefined(this[valueField])) {
+            this[valueField] = value;
           }
         },
         compare,
       );
     };
 
-    const checkField = function (field: string): void {
-      that[field] = that[field] || otherRange[field];
+    const checkField = (field: string): void => {
+      this[field] = this[field] || otherRange[field];
     };
 
     checkField('invert');
@@ -136,10 +132,10 @@ export let Range = class Range {
     checkField('dataType');
     checkField('isSpacedMargin');
 
-    if (that[axisTypeSelector] === 'logarithmic') {
+    if (this[axisTypeSelector] === 'logarithmic') {
       checkField(baseSelector);
     } else {
-      that[baseSelector] = undefined;
+      this[baseSelector] = undefined;
     }
 
     compareAndReplaceByField(minSelector, otherLessThan);
@@ -161,17 +157,17 @@ export let Range = class Range {
     }
 
     if (categories === undefined) {
-      that.categories = otherCategories;
+      this.categories = otherCategories;
     } else {
-      that.categories = otherCategories ? unique(categories.concat(otherCategories)) : categories;
+      this.categories = otherCategories ? unique(categories.concat(otherCategories)) : categories;
     }
 
-    if (that[axisTypeSelector] === 'logarithmic') {
+    if (this[axisTypeSelector] === 'logarithmic') {
       checkField('allowNegatives');
       compareAndReplaceByField('linearThreshold', otherLessThan);
     }
 
-    return that;
+    return this;
   }
 
   isEmpty(): boolean {
@@ -182,25 +178,22 @@ export let Range = class Range {
   }
 
   correctValueZeroLevel(): this {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    if (isDate(that[maxSelector]) || isDate(that[minSelector])) {
-      return that;
+    if (isDate(this[maxSelector]) || isDate(this[minSelector])) {
+      return this;
     }
 
-    function setZeroLevel(min: string, max: string): void {
-      if (that[min] < 0 && that[max] < 0) {
-        that[max] = 0;
+    const setZeroLevel = (min: string, max: string): void => {
+      if (this[min] < 0 && this[max] < 0) {
+        this[max] = 0;
       }
-      if (that[min] > 0 && that[max] > 0) {
-        that[min] = 0;
+      if (this[min] > 0 && this[max] > 0) {
+        this[min] = 0;
       }
-    }
+    };
 
     setZeroLevel(minSelector, maxSelector);
     setZeroLevel(minVisibleSelector, maxVisibleSelector);
-    return that;
+    return this;
   }
 
   sortCategories(sort?: ThemeValue): void {

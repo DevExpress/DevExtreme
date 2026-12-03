@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
@@ -77,6 +76,15 @@ function validateMargin(margin: ThemeValue): Bounds {
 function checkRect(rect: number[], boundingRect: BBox): boolean {
   return rect[2] - rect[0] < boundingRect.width || rect[3] - rect[1] < boundingRect.height;
 }
+
+function processTitleOptions(options: ThemeValue): ThemeValue {
+  const newOptions = _isString(options) ? { text: options } : options || {};
+  newOptions.subtitle = _isString(newOptions.subtitle)
+    ? { text: newOptions.subtitle }
+    : newOptions.subtitle || {};
+  return newOptions;
+}
+
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
@@ -366,23 +374,15 @@ export let Title = class Title extends LayoutElement {
   // BaseWidget_layout_implementation
 };
 
+export type TitleInstance = InstanceType<typeof Title>;
+
+type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
+
 /// #DEBUG
 Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
   return this._options;
 };
 /// #ENDDEBUG
-
-function processTitleOptions(options: ThemeValue): ThemeValue {
-  const newOptions = _isString(options) ? { text: options } : options || {};
-  newOptions.subtitle = _isString(newOptions.subtitle)
-    ? { text: newOptions.subtitle }
-    : newOptions.subtitle || {};
-  return newOptions;
-}
-
-export type TitleInstance = InstanceType<typeof Title>;
-
-type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
 
 export const plugin = {
   name: 'title',

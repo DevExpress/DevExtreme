@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -28,6 +27,14 @@ nodeProto.statesMap = { 0: 0 };
 
 nodeProto.additionalStates = [];
 
+function buildAdditionalStates(states, base, source, list): void {
+  const ii = list.length;
+
+  for (let i = 0; i < ii; i += 1) {
+    states[list[i]] = _extend({}, base, source[list[i]]);
+  }
+}
+
 nodeProto._buildState = function (this: Node, state: ThemeValue, extra: ThemeValue): ThemeValue {
   const states = { 0: baseBuildState(state[0], extra) };
 
@@ -51,11 +58,3 @@ nodeProto.setState = function (this: Node, code, state): void {
   }
   this.ctx.change(['TILES']);
 };
-
-function buildAdditionalStates(states, base, source, list): void {
-  const ii = list.length;
-
-  for (let i = 0; i < ii; i += 1) {
-    states[list[i]] = _extend({}, base, source[list[i]]);
-  }
-}

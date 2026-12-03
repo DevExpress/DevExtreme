@@ -4,7 +4,9 @@ import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 
-const generateData = (rowCount: number) => new Array(rowCount).fill(null).map((_, idx) => ({
+const generateData = (
+  rowCount: number,
+): { A: string; B: string; C: string }[] => new Array(rowCount).fill(null).map((_, idx) => ({
   A: `A_${idx}`,
   B: `B_${idx}`,
   C: `C_${idx}`,

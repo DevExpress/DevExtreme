@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Size } from '@ts/viz/core/types';
@@ -157,26 +156,24 @@ type LoadingIndicatorHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'loading_indicator',
   init(this: LoadingIndicatorHost): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    that._loadingIndicator = new LoadingIndicator({
-      eventTrigger: that._eventTrigger,
-      renderer: that._renderer,
-      notify,
-    });
-    that._scheduleLoadingIndicatorHiding();
-    function notify(state: boolean): void {
+    const notify = (state: boolean): void => {
       // This flag is used to suppress redundant `_optionChanged` notifications caused by the
       // mechanism that synchronizes the `loadingIndicator.show` option and the loading indicator
       // visibility
-      that._skipLoadingIndicatorOptions = true;
-      that.option('loadingIndicator', { show: state });
-      that._skipLoadingIndicatorOptions = false;
+      this._skipLoadingIndicatorOptions = true;
+      this.option('loadingIndicator', { show: state });
+      this._skipLoadingIndicatorOptions = false;
       if (state) {
-        that._stopCurrentHandling();
+        this._stopCurrentHandling();
       }
-    }
+    };
+
+    this._loadingIndicator = new LoadingIndicator({
+      eventTrigger: this._eventTrigger,
+      renderer: this._renderer,
+      notify,
+    });
+    this._scheduleLoadingIndicatorHiding();
   },
   dispose(this: LoadingIndicatorHost): void {
     this._loadingIndicator.dispose();

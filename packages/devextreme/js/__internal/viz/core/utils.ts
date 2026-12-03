@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
 import type { Properties as ChartProperties } from '@js/viz/chart';
@@ -676,6 +675,54 @@ export function convertVisualRangeObject(
   return [visualRange.startValue, visualRange.endValue];
 }
 
+export function getLogExt(
+  value: number,
+  base: number,
+  allowNegatives = false,
+  linearThreshold?: number,
+): number {
+  if (!allowNegatives) {
+    return getLog(value, base);
+  }
+  if (value === 0) {
+    return 0;
+  }
+  const transformValue = getLog(abs(value), base) - ((linearThreshold as number) - 1);
+  if (transformValue < 0) {
+    return 0;
+  }
+  return adjust(
+    mathSign(value) * transformValue,
+    Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
+  );
+}
+
+export function raiseToExt(
+  value: number,
+  base: number,
+  allowNegatives = false,
+  linearThreshold?: number,
+): number {
+  if (!allowNegatives) {
+    return raiseTo(value, base);
+  }
+
+  if (value === 0) {
+    return 0;
+  }
+
+  const transformValue = raiseTo(abs(value) + ((linearThreshold as number) - 1), base);
+
+  if (transformValue < 0) {
+    return 0;
+  }
+
+  return adjust(
+    mathSign(value) * transformValue,
+    Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
+  );
+}
+
 export function getAddFunction(
   range: Pick<RangeInstance, 'dataType' | 'axisType' | 'base'>,
   correctZeroLevel: boolean,
@@ -774,52 +821,8 @@ export function adjustVisualRange(
   };
 }
 
-export function getLogExt(
-  value: number,
-  base: number,
-  allowNegatives = false,
-  linearThreshold?: number,
-): number {
-  if (!allowNegatives) {
-    return getLog(value, base);
-  }
-  if (value === 0) {
-    return 0;
-  }
-  const transformValue = getLog(abs(value), base) - ((linearThreshold as number) - 1);
-  if (transformValue < 0) {
-    return 0;
-  }
-  return adjust(
-    mathSign(value) * transformValue,
-    Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
-  );
-}
-
-export function raiseToExt(
-  value: number,
-  base: number,
-  allowNegatives = false,
-  linearThreshold?: number,
-): number {
-  if (!allowNegatives) {
-    return raiseTo(value, base);
-  }
-
-  if (value === 0) {
-    return 0;
-  }
-
-  const transformValue = raiseTo(abs(value) + ((linearThreshold as number) - 1), base);
-
-  if (transformValue < 0) {
-    return 0;
-  }
-
-  return adjust(
-    mathSign(value) * transformValue,
-    Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
-  );
+export function valueOf(value: ThemeValue): ThemeValue {
+  return value && value.valueOf();
 }
 
 export function rangesAreEqual(
@@ -835,10 +838,6 @@ export function rangesAreEqual(
   }
   return valueOf(range.startValue) === valueOf(rangeFromOptions.startValue)
     && valueOf(range.endValue) === valueOf(rangeFromOptions.endValue);
-}
-
-export function valueOf(value: ThemeValue): ThemeValue {
-  return value && value.valueOf();
 }
 
 export function pointInCanvas(canvas: Bounds, x: number, y: number): boolean {

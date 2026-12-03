@@ -1,3 +1,4 @@
+import type { ButtonStyle } from 'devextreme/common';
 import type { ButtonType, Item } from 'devextreme/ui/button_group';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
@@ -20,7 +21,7 @@ test.describe('ButtonGroup', () => {
     await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: fit-content; padding: 8px; display: flex; gap: 16px; flex-direction: column;');
     await setAttribute(page, DEFAULT_SELECTOR, 'class', 'dx-theme-generic-typography');
 
-    const stylingModes = ['text', 'outlined', 'contained'];
+    const stylingModes: ButtonStyle[] = ['text', 'outlined', 'contained'];
 
     await Promise.all(stylingModes.map((mode) => appendElementTo(page, DEFAULT_SELECTOR, 'div', `buttongroup-${mode}`)));
     await Promise.all(stylingModes.map((stylingMode) => createWidget(page, 'dxButtonGroup', {

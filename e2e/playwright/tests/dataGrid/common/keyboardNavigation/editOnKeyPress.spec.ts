@@ -6,7 +6,7 @@ import DataGrid from '../../../../models/dataGrid';
 import { makeRowsViewTemplatesAsync } from '../../helpers/asyncTemplates';
 
 test.describe('Keyboard Navigation - editOnKeyPress', () => {
-  ['input', 'div'].forEach((name) => {
+  (['input', 'div'] as const).forEach((name) => {
     test(`should render edit cell template without errors, template: ${name}`, async ({ page }) => {
       await createWidget(page, 'dxDataGrid', (templateName) => {
         const templates = {

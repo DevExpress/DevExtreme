@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { each } from '@ts/core/utils/iterator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Bounds } from '@ts/viz/core/types';
@@ -152,17 +149,6 @@ function adjustCellSizes(cells: LayoutCell[]): void {
   });
 }
 
-function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
-  let hasHiddenItems = false;
-  adjustCellSizes(cells);
-  each(cells, (_, cell) => {
-    if (cell.items) {
-      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
-    }
-  });
-  return hasHiddenItems;
-}
-
 function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): boolean {
   const cellRect = cell.rect;
   const cellWidth = cellRect[2] - cellRect[0];
@@ -228,6 +214,17 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
   return hasHiddenItems;
 }
 
+function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
+  let hasHiddenItems = false;
+  adjustCellSizes(cells);
+  each(cells, (_, cell) => {
+    if (cell.items) {
+      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
+    }
+  });
+  return hasHiddenItems;
+}
+
 function applyLayout(canvas: Bounds, items: LayoutItem[]): void {
   const cells = createCells(canvas, items);
   if (adjustCellsAndApplyLayout(cells)) {
@@ -248,13 +245,11 @@ export let LayoutControl = class LayoutControl {
   declare _canvas: LayoutCanvas;
 
   constructor(widget: LayoutWidget) {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._items = [];
-    that._suspended = 0;
-    that._widget = widget;
-    that._updateLayout = function (): void {
-      that._update();
+    this._items = [];
+    this._suspended = 0;
+    this._widget = widget;
+    this._updateLayout = (): void => {
+      this._update();
     };
   }
 

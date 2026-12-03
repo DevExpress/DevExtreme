@@ -1,3 +1,4 @@
+import type { ShowingEvent } from 'devextreme/ui/context_menu';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -17,14 +18,14 @@ test.describe('ContextMenu', () => {
       items: [{ text: 'item1' }],
       showEvent: 'dxclick',
       target,
-      onShowing: (e) => {
+      onShowing: (e: ShowingEvent) => {
         if (!(window as any).isItemAdded) {
           // The item arrives while the menu is open, the way a late answer would add it.
           // eslint-disable-next-line no-restricted-syntax
           setTimeout(() => {
             (window as any).isItemAdded = true;
             const items = e.component.option('items');
-            items.push({ text: 'item 2' });
+            items!.push({ text: 'item 2' });
             e.component.option('items', items);
           }, 1000);
         }

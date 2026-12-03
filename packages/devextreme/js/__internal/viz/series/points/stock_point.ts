@@ -22,22 +22,18 @@ export default extend({}, candlestickPoint, {
     const { x, width } = this;
     let points = createPoint(x, this.highY);
     if (openYExist) {
-      points = points.concat(createPoint(x, this.openY));
-    }
-    if (openYExist) {
-      points = points.concat(createPoint(x - width / 2, this.openY));
-    }
-    if (openYExist) {
-      points = points.concat(createPoint(x, this.openY));
+      points = points.concat(
+        createPoint(x, this.openY),
+        createPoint(x - width / 2, this.openY),
+        createPoint(x, this.openY),
+      );
     }
     if (closeYExist) {
-      points = points.concat(createPoint(x, this.closeY));
-    }
-    if (closeYExist) {
-      points = points.concat(createPoint(x + width / 2, this.closeY));
-    }
-    if (closeYExist) {
-      points = points.concat(createPoint(x, this.closeY));
+      points = points.concat(
+        createPoint(x, this.closeY),
+        createPoint(x + width / 2, this.closeY),
+        createPoint(x, this.closeY),
+      );
     }
     points = points.concat(createPoint(x, this.lowY));
     return points;

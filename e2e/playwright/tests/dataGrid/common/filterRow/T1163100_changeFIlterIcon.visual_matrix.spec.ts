@@ -5,7 +5,9 @@ import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 
-const generateTestData = (rowCount: number) => new Array(rowCount)
+const generateTestData = (
+  rowCount: number,
+): { dataA: string; dataB: string; dataC: string; dataD: string }[] => new Array(rowCount)
   .fill(null)
   .map((_, idx) => ({
     dataA: `A_${idx}`,

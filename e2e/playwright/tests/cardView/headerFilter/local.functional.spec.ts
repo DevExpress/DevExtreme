@@ -92,7 +92,7 @@ test.describe('HeaderFilter.LocalDataSource.Functional', () => {
         {
           caption: 'Computed',
           allowFiltering: true,
-          calculateFieldValue: (data) => `${data.A}_${data.B}`,
+          calculateFieldValue: (data: { A: string; B: string }) => `${data.A}_${data.B}`,
         },
       ],
       headerFilter: {

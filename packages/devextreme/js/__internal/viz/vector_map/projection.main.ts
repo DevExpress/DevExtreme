@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the projection and its engine */
 
@@ -77,6 +76,163 @@ function parseAndClampArray(
   ];
 }
 
+function returnArray(value: number[]): () => number[] {
+  return () => value.slice();
+}
+
+function findMinMax(p1: number[], p2: number[]): { min: number[]; max: number[] } {
+  return {
+    min: [Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1])],
+    max: [Math.max(p1[0], p2[0]), Math.max(p1[1], p2[1])],
+  };
+}
+
+function setMinMax(engine: EngineInstance, p1: number[], p2: number[]): void {
+  const { min, max } = findMinMax(p1, p2);
+  engine.min = returnArray(min);
+  engine.max = returnArray(max);
+}
+
+function invertVerticalAxis(pair: number[]): number[] {
+  return [pair[0], -pair[1]];
+}
+
+function createProjectMethod(method: ProjectMethod): ProjectMethod {
+  return (arg) => invertVerticalAxis(method(arg));
+}
+
+function createUnprojectMethod(method: ProjectMethod): ProjectMethod {
+  return (arg) => method(invertVerticalAxis(arg));
+}
+
+function returnValue<T>(value: T): () => T {
+  return () => value;
+}
+
+function createProjectUnprojectMethods(
+  project: ProjectMethod,
+  unproject: ProjectMethod,
+  p1: number[],
+  p2: number[],
+  delta: number,
+): Required<Pick<EngineParameters, 'from' | 'to'>> {
+  const x0 = (p1[0] + p2[0]) / 2 - delta / 2;
+  const y0 = (p1[1] + p2[1]) / 2 - delta / 2;
+  const k = 2 / delta;
+  return {
+    to(coordinates: number[]): number[] {
+      const [projectedX, projectedY] = project(coordinates);
+      return [-1 + (projectedX - x0) * k, -1 + (projectedY - y0) * k];
+    },
+    from(coordinates: number[]): number[] {
+      return unproject([x0 + (coordinates[0] + 1) / k, y0 + (coordinates[1] + 1) / k]);
+    },
+  };
+}
+
+const Engine = class {
+  declare min: () => number[];
+
+  declare max: () => number[];
+
+  declare isInvertible: () => boolean;
+
+  declare project: ProjectMethod;
+
+  declare unproject: ProjectMethod;
+
+  declare original: () => EngineInstance;
+
+  declare source: () => EngineParameters;
+
+  declare ar: () => number;
+
+  declare center: () => number[];
+
+  constructor(parameters: EngineParameters) {
+    const project = createProjectMethod(parameters.to);
+    const unproject = parameters.from
+      ? createUnprojectMethod(parameters.from)
+      : returnValue(DEFAULT_CENTER);
+
+    this.project = project;
+    this.unproject = unproject;
+    this.original = returnValue(this);
+    this.source = function (): EngineParameters {
+      return extend({}, parameters);
+    };
+    this.isInvertible = returnValue(!!parameters.from);
+    this.ar = returnValue(parameters.aspectRatio > 0 ? Number(parameters.aspectRatio) : 1);
+    this.center = returnArray(unproject([0, 0]));
+    setMinMax(this, [
+      unproject([-1, 0])[0],
+      unproject([0, +1])[1],
+    ], [
+      unproject([+1, 0])[0],
+      unproject([0, -1])[1],
+    ]);
+  }
+
+  aspectRatio(aspectRatio: ThemeValue): EngineInstance {
+    const engine = new Engine(extend(this.source(), { aspectRatio }));
+    engine.original = this.original;
+    engine.min = this.min;
+    engine.max = this.max;
+    return engine;
+  }
+
+  bounds(bounds: number[] | null | undefined): EngineInstance {
+    const projectionBounds = bounds || [];
+    const parameters = this.source();
+    const min = this.min();
+    const max = this.max();
+    const b1 = parseAndClampArray([projectionBounds[0], projectionBounds[1]], min, max, min);
+    const b2 = parseAndClampArray([projectionBounds[2], projectionBounds[3]], min, max, max);
+    const p1 = parameters.to(b1);
+    const p2 = parameters.to(b2);
+    const delta = Math.min(
+      Math.abs(p2[0] - p1[0]) > MIN_BOUNDS_RANGE ? Math.abs(p2[0] - p1[0]) : 2,
+      Math.abs(p2[1] - p1[1]) > MIN_BOUNDS_RANGE ? Math.abs(p2[1] - p1[1]) : 2,
+    );
+
+    if (delta < 2) {
+      extend(
+        parameters,
+        createProjectUnprojectMethods(
+          parameters.to,
+          parameters.from as ProjectMethod,
+          p1,
+          p2,
+          delta,
+        ),
+      );
+    }
+    const engine = new Engine(parameters);
+
+    engine.original = this.original;
+    setMinMax(engine, b1, b2);
+    return engine;
+  }
+};
+
+export const projection = function (parameters: ThemeValue): EngineInstance | null {
+  return parameters && parameters.to ? new Engine(parameters) : null;
+};
+
+const projectionsCache: Record<string, EngineInstance> = {};
+
+projection.get = function (name: string): EngineInstance | null {
+  return projectionsCache[name] || null;
+};
+
+projection.add = function (name: string, engine: ThemeValue): typeof projection {
+  const projectionEngine = (engine instanceof Engine && engine) || projection(engine);
+  if (!projectionsCache[name] && projectionEngine) {
+    projectionsCache[name] = projectionEngine;
+  }
+  return projection; // For chaining
+};
+
 function getEngine(engine?: ThemeValue): EngineInstance {
   return (
     (engine instanceof Engine && engine)
@@ -84,6 +240,42 @@ function getEngine(engine?: ThemeValue): EngineInstance {
     || projection(engine)
     || projection.get(DEFAULT_ENGINE_NAME) as EngineInstance
   );
+}
+
+function selectFarthestPoint(
+  point1: number,
+  point2: number,
+  basePoint1: number,
+  basePoint2: number,
+): number {
+  const basePoint = (basePoint1 + basePoint2) / 2;
+  return Math.abs(point1 - basePoint) > Math.abs(point2 - basePoint) ? point1 : point2;
+}
+
+function selectClosestPoint(
+  point1: number,
+  point2: number,
+  basePoint1: number,
+  basePoint2: number,
+): number {
+  const basePoint = (basePoint1 + basePoint2) / 2;
+  return Math.abs(point1 - basePoint) < Math.abs(point2 - basePoint) ? point1 : point2;
+}
+
+function getZoomAndCenterFromViewport(
+  project: ProjectMethod,
+  unproject: ProjectMethod,
+  viewport: number[],
+): [number, number[]] {
+  const lt = project([viewport[0], viewport[3]]);
+  const lb = project([viewport[0], viewport[1]]);
+  const rt = project([viewport[2], viewport[3]]);
+  const rb = project([viewport[2], viewport[1]]);
+  const l = selectClosestPoint(lt[0], lb[0], rt[0], rb[0]);
+  const r = selectClosestPoint(rt[0], rb[0], lt[0], lb[0]);
+  const t = selectClosestPoint(lt[1], rt[1], lb[1], rb[1]);
+  const b = selectClosestPoint(lb[1], rb[1], lt[1], rt[1]);
+  return [2 / Math.max(Math.abs(l - r), Math.abs(t - b)), unproject([(l + r) / 2, (t + b) / 2])];
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
@@ -454,199 +646,6 @@ Object.assign(Projection.prototype, {
 });
 
 makeEventEmitter(Projection);
-
-function selectFarthestPoint(
-  point1: number,
-  point2: number,
-  basePoint1: number,
-  basePoint2: number,
-): number {
-  const basePoint = (basePoint1 + basePoint2) / 2;
-  return Math.abs(point1 - basePoint) > Math.abs(point2 - basePoint) ? point1 : point2;
-}
-
-function selectClosestPoint(
-  point1: number,
-  point2: number,
-  basePoint1: number,
-  basePoint2: number,
-): number {
-  const basePoint = (basePoint1 + basePoint2) / 2;
-  return Math.abs(point1 - basePoint) < Math.abs(point2 - basePoint) ? point1 : point2;
-}
-
-function getZoomAndCenterFromViewport(
-  project: ProjectMethod,
-  unproject: ProjectMethod,
-  viewport: number[],
-): [number, number[]] {
-  const lt = project([viewport[0], viewport[3]]);
-  const lb = project([viewport[0], viewport[1]]);
-  const rt = project([viewport[2], viewport[3]]);
-  const rb = project([viewport[2], viewport[1]]);
-  const l = selectClosestPoint(lt[0], lb[0], rt[0], rb[0]);
-  const r = selectClosestPoint(rt[0], rb[0], lt[0], lb[0]);
-  const t = selectClosestPoint(lt[1], rt[1], lb[1], rb[1]);
-  const b = selectClosestPoint(lb[1], rb[1], lt[1], rt[1]);
-  return [2 / Math.max(Math.abs(l - r), Math.abs(t - b)), unproject([(l + r) / 2, (t + b) / 2])];
-}
-
-function setMinMax(engine: EngineInstance, p1: number[], p2: number[]): void {
-  const { min, max } = findMinMax(p1, p2);
-  engine.min = returnArray(min);
-  engine.max = returnArray(max);
-}
-
-const Engine = class {
-  declare min: () => number[];
-
-  declare max: () => number[];
-
-  declare isInvertible: () => boolean;
-
-  declare project: ProjectMethod;
-
-  declare unproject: ProjectMethod;
-
-  declare original: () => EngineInstance;
-
-  declare source: () => EngineParameters;
-
-  declare ar: () => number;
-
-  declare center: () => number[];
-
-  constructor(parameters: EngineParameters) {
-    const project = createProjectMethod(parameters.to);
-    const unproject = parameters.from
-      ? createUnprojectMethod(parameters.from)
-      : returnValue(DEFAULT_CENTER);
-
-    this.project = project;
-    this.unproject = unproject;
-    this.original = returnValue(this);
-    this.source = function (): EngineParameters {
-      return extend({}, parameters);
-    };
-    this.isInvertible = returnValue(!!parameters.from);
-    this.ar = returnValue(parameters.aspectRatio > 0 ? Number(parameters.aspectRatio) : 1);
-    this.center = returnArray(unproject([0, 0]));
-    setMinMax(this, [
-      unproject([-1, 0])[0],
-      unproject([0, +1])[1],
-    ], [
-      unproject([+1, 0])[0],
-      unproject([0, -1])[1],
-    ]);
-  }
-
-  aspectRatio(aspectRatio: ThemeValue): EngineInstance {
-    const engine = new Engine(extend(this.source(), { aspectRatio }));
-    engine.original = this.original;
-    engine.min = this.min;
-    engine.max = this.max;
-    return engine;
-  }
-
-  bounds(bounds: number[] | null | undefined): EngineInstance {
-    const projectionBounds = bounds || [];
-    const parameters = this.source();
-    const min = this.min();
-    const max = this.max();
-    const b1 = parseAndClampArray([projectionBounds[0], projectionBounds[1]], min, max, min);
-    const b2 = parseAndClampArray([projectionBounds[2], projectionBounds[3]], min, max, max);
-    const p1 = parameters.to(b1);
-    const p2 = parameters.to(b2);
-    const delta = Math.min(
-      Math.abs(p2[0] - p1[0]) > MIN_BOUNDS_RANGE ? Math.abs(p2[0] - p1[0]) : 2,
-      Math.abs(p2[1] - p1[1]) > MIN_BOUNDS_RANGE ? Math.abs(p2[1] - p1[1]) : 2,
-    );
-
-    if (delta < 2) {
-      extend(
-        parameters,
-        createProjectUnprojectMethods(
-          parameters.to,
-          parameters.from as ProjectMethod,
-          p1,
-          p2,
-          delta,
-        ),
-      );
-    }
-    const engine = new Engine(parameters);
-
-    engine.original = this.original;
-    setMinMax(engine, b1, b2);
-    return engine;
-  }
-};
-
-function invertVerticalAxis(pair: number[]): number[] {
-  return [pair[0], -pair[1]];
-}
-
-function createProjectMethod(method: ProjectMethod): ProjectMethod {
-  return (arg) => invertVerticalAxis(method(arg));
-}
-
-function createUnprojectMethod(method: ProjectMethod): ProjectMethod {
-  return (arg) => method(invertVerticalAxis(arg));
-}
-
-function returnValue<T>(value: T): () => T {
-  return () => value;
-}
-
-function returnArray(value: number[]): () => number[] {
-  return () => value.slice();
-}
-
-function findMinMax(p1: number[], p2: number[]): { min: number[]; max: number[] } {
-  return {
-    min: [Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1])],
-    max: [Math.max(p1[0], p2[0]), Math.max(p1[1], p2[1])],
-  };
-}
-
-export const projection = function (parameters: ThemeValue): EngineInstance | null {
-  return parameters && parameters.to ? new Engine(parameters) : null;
-};
-
-const projectionsCache: Record<string, EngineInstance> = {};
-
-projection.get = function (name: string): EngineInstance | null {
-  return projectionsCache[name] || null;
-};
-
-projection.add = function (name: string, engine: ThemeValue): typeof projection {
-  const projectionEngine = (engine instanceof Engine && engine) || projection(engine);
-  if (!projectionsCache[name] && projectionEngine) {
-    projectionsCache[name] = projectionEngine;
-  }
-  return projection; // For chaining
-};
-
-function createProjectUnprojectMethods(
-  project: ProjectMethod,
-  unproject: ProjectMethod,
-  p1: number[],
-  p2: number[],
-  delta: number,
-): Required<Pick<EngineParameters, 'from' | 'to'>> {
-  const x0 = (p1[0] + p2[0]) / 2 - delta / 2;
-  const y0 = (p1[1] + p2[1]) / 2 - delta / 2;
-  const k = 2 / delta;
-  return {
-    to(coordinates: number[]): number[] {
-      const [projectedX, projectedY] = project(coordinates);
-      return [-1 + (projectedX - x0) * k, -1 + (projectedY - y0) * k];
-    },
-    from(coordinates: number[]): number[] {
-      return unproject([x0 + (coordinates[0] + 1) / k, y0 + (coordinates[1] + 1) / k]);
-    },
-  };
-}
 
 /// #DEBUG
 export { Engine as _TESTS_Engine };

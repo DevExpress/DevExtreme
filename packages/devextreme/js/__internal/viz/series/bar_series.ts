@@ -118,10 +118,8 @@ const baseBarSeriesMethods = {
   },
 
   _animate(this: SeriesInstance, firstDrawing?: boolean): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const complete = function (): void {
-      that._animateComplete();
+    const complete = (): void => {
+      this._animateComplete();
     };
     const animateFunc = function (drawnPoints: SeriesPoint[], onComplete: () => void): void {
       const lastPointIndex = drawnPoints.length - 1;
@@ -129,7 +127,7 @@ const baseBarSeriesMethods = {
         point.animate(i === lastPointIndex ? onComplete : undefined, point.getMarkerCoords());
       });
     };
-    that._animatePoints(firstDrawing, complete, animateFunc);
+    this._animatePoints(firstDrawing, complete, animateFunc);
   },
 
   getValueRangeInitialValue: areaSeries.getValueRangeInitialValue,

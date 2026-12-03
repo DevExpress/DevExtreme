@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the data sources and the layer classes */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
@@ -338,6 +337,93 @@ function applyElementState(figure, styles, state, field): void {
   figure[field].attr(styles[field][state]);
 }
 
+function transformList(projection, coordinates): number[] {
+  const output: number[] = [];
+  const ii = coordinates.length;
+  let k = 0;
+  output.length = 2 * ii;
+  for (let i = 0; i < ii; i += 1) {
+    const [x, y] = projection.transform(coordinates[i]);
+    output[k] = x;
+    output[k + 1] = y;
+    k += 2;
+  }
+  return output;
+}
+
+function transformPointList(content, projection, coordinates): void {
+  const output: number[][] = [];
+  const ii = coordinates.length;
+  output.length = ii;
+  for (let i = 0; i < ii; i += 1) {
+    output[i] = transformList(projection, coordinates[i]);
+  }
+  content.root.attr({ points: output });
+}
+
+function transformAreaLabel(label, projection, coordinates): void {
+  const data = projection.transform(coordinates[0]);
+  label.spaceSize = projection.getSquareSize(coordinates[1]);
+  label.text.attr({ translateX: data[0], translateY: data[1] });
+  setAreaLabelVisibility(label);
+}
+
+// http://en.wikipedia.org/wiki/Centroid
+function calculatePolygonCentroid(coordinates): { area: number; center: number[] } {
+  const { length } = coordinates;
+  let v2 = coordinates[length - 1];
+  let cx = 0;
+  let cy = 0;
+  let area = 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (let i = 0; i < length; i += 1) {
+    const v1 = v2;
+    v2 = coordinates[i];
+    const cross = v1[0] * v2[1] - v2[0] * v1[1];
+    area += cross;
+    cx += (v1[0] + v2[0]) * cross;
+    cy += (v1[1] + v2[1]) * cross;
+
+    minX = Math.min(minX, v2[0]);
+    maxX = Math.max(maxX, v2[0]);
+    minY = Math.min(minY, v2[1]);
+    maxY = Math.max(maxY, v2[1]);
+  }
+  // from centroid coords we need subtract the center of bbox coords to get a good geometrical
+  // center (T312029)
+  return {
+    area: Math.abs(area) / 2,
+    center: [(2 * cx) / 3 / area - (minX + maxX) / 2, (2 * cy) / 3 / area - (minY + maxY) / 2],
+  };
+}
+
+// TODO: Optimize!
+// There are redundant iterations in the following cycle - interior holes of a polygon should not be
+// taken into account
+// So there is only centroid to be calculated for each "Polygon"
+function projectAreaLabel(coordinates: number[][][]): number[][] {
+  const ii = coordinates.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let resultCentroid: { area: number; center: number[] } | undefined;
+  let maxArea = 0;
+
+  for (let i = 0; i < ii; i += 1) {
+    const centroid = calculatePolygonCentroid(coordinates[i]);
+    if (centroid.area > maxArea) {
+      maxArea = centroid.area;
+      resultCentroid = centroid;
+    }
+  }
+  // TODO: Move "_sqrt" to the "calculatePolygonCentroid"
+  return resultCentroid
+    ? [resultCentroid.center, [Math.sqrt(resultCentroid.area), Math.sqrt(resultCentroid.area)]]
+    : [[], []];
+}
+
 strategiesByType[TYPE_AREA] = {
   projectLabel: projectAreaLabel,
 
@@ -389,6 +475,90 @@ strategiesByType[TYPE_AREA] = {
   getDefaultColor: noop,
 };
 
+function transformLineLabel(label, projection, coordinates): void {
+  const data = projection.transform(coordinates[0]);
+  label.spaceSize = projection.getSquareSize(coordinates[1]);
+  label.text.attr({ translateX: data[0], translateY: data[1] });
+  setLineLabelVisibility(label);
+}
+
+function findGroupingIndex(value: number, partition: number[]): number {
+  let start = 0;
+  let end = partition.length - 1;
+  if (!(partition[start] <= value && value <= partition[end])) {
+    return -1;
+  }
+  if (value === partition[end]) {
+    return end - 1;
+  }
+  while (end - start > 1) {
+    const middle = Math.floor((start + end) / 2);
+    if (value < partition[middle]) {
+      end = middle;
+    } else {
+      start = middle;
+    }
+  }
+  return start;
+}
+
+function calculateLineStringData(coordinates): [number[], number[], number] | [] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let i;
+  const ii = coordinates.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let v1;
+  let v2 = coordinates[0] || [];
+  let totalLength = 0;
+  const items = [0];
+  let min0 = v2[0];
+  let max0 = v2[0];
+  let min1 = v2[1];
+  let max1 = v2[1];
+
+  for (i = 1; i < ii; i += 1) {
+    v1 = v2;
+    v2 = coordinates[i];
+    totalLength += Math.sqrt((v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[1] - v2[1]) * (v1[1] - v2[1]));
+    items[i] = totalLength;
+    min0 = Math.min(min0, v2[0]);
+    max0 = Math.max(max0, v2[0]);
+    min1 = Math.min(min1, v2[1]);
+    max1 = Math.max(max1, v2[1]);
+  }
+  i = findGroupingIndex(totalLength / 2, items);
+  v1 = coordinates[i];
+  v2 = coordinates[i + 1];
+  const t = (totalLength / 2 - items[i]) / (items[i + 1] - items[i]);
+  return ii ? [
+    [
+      v1[0] * (1 - t) + v2[0] * t,
+      v1[1] * (1 - t) + v2[1] * t,
+    ], [
+      max0 - min0,
+      max1 - min1,
+    ],
+    totalLength,
+  ] : [];
+}
+
+function projectLineLabel(coordinates: number[][][]): (number | number[])[] {
+  const ii = coordinates.length;
+  let maxLength = 0;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let resultData: (number | number[])[] | undefined;
+
+  for (let i = 0; i < ii; i += 1) {
+    const data = calculateLineStringData(coordinates[i]);
+    const length = data[2];
+    if (length !== undefined && length > maxLength) {
+      maxLength = length;
+      resultData = data;
+    }
+  }
+  return resultData || [[], []];
+}
+
 strategiesByType[TYPE_LINE] = {
   projectLabel: projectLineLabel,
 
@@ -439,6 +609,15 @@ strategiesByType[TYPE_LINE] = {
   getDefaultColor: noop,
 };
 
+function projectPoint(projection: ProjectionInstance, coordinates: number[]): number[] {
+  return projection.project(coordinates);
+}
+
+function transformPoint(content, projection, coordinates): void {
+  const data = projection.transform(coordinates);
+  content.root.attr({ translateX: data[0], translateY: data[1] });
+}
+
 strategiesByType[TYPE_MARKER] = {
   project: projectPoint,
 
@@ -484,6 +663,39 @@ strategiesByType[TYPE_MARKER] = {
   },
 };
 
+function projectPointList(projection: ProjectionInstance, coordinates: number[][]): number[][] {
+  const output: number[][] = [];
+  const ii = coordinates.length;
+  output.length = ii;
+  for (let i = 0; i < ii; i += 1) {
+    output[i] = projection.project(coordinates[i]);
+  }
+  return output;
+}
+
+function projectPolygon(projection: ProjectionInstance, coordinates: number[][][]): number[][][] {
+  const output: number[][][] = [];
+  const ii = coordinates.length;
+  output.length = ii;
+  for (let i = 0; i < ii; i += 1) {
+    output[i] = projectPointList(projection, coordinates[i]);
+  }
+  return output;
+}
+
+function projectMultiPolygon(
+  projection: ProjectionInstance,
+  coordinates: number[][][][],
+): number[][][] {
+  const output: number[][][][] = [];
+  const ii = coordinates.length;
+  output.length = ii;
+  for (let i = 0; i < ii; i += 1) {
+    output[i] = projectPolygon(projection, coordinates[i]);
+  }
+  return Array.prototype.concat.apply([], output) as number[][][];
+}
+
 function projectAreaByGeometry(
   projection: ProjectionInstance,
   coordinates: ThemeValue,
@@ -499,6 +711,10 @@ function projectAreaByGeometry(
 strategiesByGeometry[TYPE_AREA] = function (): { project: typeof projectAreaByGeometry } {
   return { project: projectAreaByGeometry };
 };
+
+function projectLineString(projection: ProjectionInstance, coordinates: number[][]): number[][][] {
+  return [projectPointList(projection, coordinates)];
+}
 
 function projectLineByGeometry(
   projection: ProjectionInstance,
@@ -768,88 +984,23 @@ strategiesByElementType[TYPE_MARKER] = {
   },
 };
 
-function projectPoint(projection: ProjectionInstance, coordinates: number[]): number[] {
-  return projection.project(coordinates);
+function applyGrouping(grouping, proxy, settings): void {
+  each(grouping, (name, data) => {
+    const index = findGroupingIndex(data.callback(proxy, data.field), data.partition);
+    if (index >= 0) {
+      settings[name] = data.values[index];
+    }
+  });
 }
 
-function projectPointList(projection: ProjectionInstance, coordinates: number[][]): number[][] {
-  const output: number[][] = [];
-  const ii = coordinates.length;
-  output.length = ii;
-  for (let i = 0; i < ii; i += 1) {
-    output[i] = projection.project(coordinates[i]);
-  }
-  return output;
-}
-
-function projectLineString(projection: ProjectionInstance, coordinates: number[][]): number[][][] {
-  return [projectPointList(projection, coordinates)];
-}
-
-function projectPolygon(projection: ProjectionInstance, coordinates: number[][][]): number[][][] {
-  const output: number[][][] = [];
-  const ii = coordinates.length;
-  output.length = ii;
-  for (let i = 0; i < ii; i += 1) {
-    output[i] = projectPointList(projection, coordinates[i]);
-  }
-  return output;
-}
-
-function projectMultiPolygon(
-  projection: ProjectionInstance,
-  coordinates: number[][][][],
-): number[][][] {
-  const output: number[][][][] = [];
-  const ii = coordinates.length;
-  output.length = ii;
-  for (let i = 0; i < ii; i += 1) {
-    output[i] = projectPolygon(projection, coordinates[i]);
-  }
-  return Array.prototype.concat.apply([], output) as number[][][];
-}
-
-function transformPoint(content, projection, coordinates): void {
-  const data = projection.transform(coordinates);
-  content.root.attr({ translateX: data[0], translateY: data[1] });
-}
-
-function transformList(projection, coordinates): number[] {
-  const output: number[] = [];
-  const ii = coordinates.length;
-  let k = 0;
-  output.length = 2 * ii;
-  for (let i = 0; i < ii; i += 1) {
-    const [x, y] = projection.transform(coordinates[i]);
-    output[k] = x;
-    output[k + 1] = y;
-    k += 2;
-  }
-  return output;
-}
-
-function transformPointList(content, projection, coordinates): void {
-  const output: number[][] = [];
-  const ii = coordinates.length;
-  output.length = ii;
-  for (let i = 0; i < ii; i += 1) {
-    output[i] = transformList(projection, coordinates[i]);
-  }
-  content.root.attr({ points: output });
-}
-
-function transformAreaLabel(label, projection, coordinates): void {
-  const data = projection.transform(coordinates[0]);
-  label.spaceSize = projection.getSquareSize(coordinates[1]);
-  label.text.attr({ translateX: data[0], translateY: data[1] });
-  setAreaLabelVisibility(label);
-}
-
-function transformLineLabel(label, projection, coordinates): void {
-  const data = projection.transform(coordinates[0]);
-  label.spaceSize = projection.getSquareSize(coordinates[1]);
-  label.text.attr({ translateX: data[0], translateY: data[1] });
-  setLineLabelVisibility(label);
+// This is required because `$.extend` cannot be used - because of the `options.data` which is
+// commonly a very large array
+// TODO: Try to use our simple `extend` instead of `$.extend`
+function combineSettings(common: ThemeValue, partial: ThemeValue): ThemeValue {
+  const obj = extend({}, common, partial);
+  obj.label = extend({}, common.label, obj.label);
+  obj.label.font = extend({}, common.label.font, obj.label.font);
+  return obj;
 }
 
 function getItemSettings(
@@ -865,47 +1016,8 @@ function getItemSettings(
   return result;
 }
 
-function applyGrouping(grouping, proxy, settings): void {
-  each(grouping, (name, data) => {
-    const index = findGroupingIndex(data.callback(proxy, data.field), data.partition);
-    if (index >= 0) {
-      settings[name] = data.values[index];
-    }
-  });
-}
-
-function findGroupingIndex(value: number, partition: number[]): number {
-  let start = 0;
-  let end = partition.length - 1;
-  if (!(partition[start] <= value && value <= partition[end])) {
-    return -1;
-  }
-  if (value === partition[end]) {
-    return end - 1;
-  }
-  while (end - start > 1) {
-    const middle = Math.floor((start + end) / 2);
-    if (value < partition[middle]) {
-      end = middle;
-    } else {
-      start = middle;
-    }
-  }
-  return start;
-}
-
 function raiseChanged(context, handle, state, name): void {
   context.params.eventTrigger(name, { target: handle.proxy, state });
-}
-
-// This is required because `$.extend` cannot be used - because of the `options.data` which is
-// commonly a very large array
-// TODO: Try to use our simple `extend` instead of `$.extend`
-function combineSettings(common: ThemeValue, partial: ThemeValue): ThemeValue {
-  const obj = extend({}, common, partial);
-  obj.label = extend({}, common.label, obj.label);
-  obj.label.font = extend({}, common.label.font, obj.label.font);
-  return obj;
 }
 
 function processCommonSettings(context: LayerContext, options: ThemeValue): ThemeValue {
@@ -1037,6 +1149,277 @@ function createLayerProxy(layer: MapLayerInstance, name: string, index: number):
   return proxy;
 }
 
+function createProxy(
+  handle: MapLayerElementInstance,
+  coords: ThemeValue,
+  attrs: Record<string, ThemeValue>,
+): ElementProxy {
+  const proxy: ElementProxy = {
+    coordinates(): ThemeValue {
+      return coords;
+    },
+
+    attribute(name?: string, value?: ThemeValue): ThemeValue {
+      if (arguments.length > 1) {
+        attrs[name as string] = value;
+        return proxy;
+      }
+      return arguments.length > 0 ? attrs[name as string] : attrs;
+    },
+
+    selected(state?: boolean, _noEvent?: boolean): ThemeValue {
+      if (arguments.length > 0) {
+        handle.setSelected(state, _noEvent);
+        return proxy;
+      }
+      return handle.isSelected();
+    },
+
+    applySettings(settings: ThemeValue): ElementProxy {
+      handle.update(settings);
+      return proxy;
+    },
+  };
+  return proxy;
+}
+
+let MapLayerElement = class MapLayerElement {
+  declare proxy: ElementProxy;
+
+  declare _ctx: LayerContext;
+
+  declare _index: number;
+
+  declare _fig: ThemeValue;
+
+  declare _label: ThemeValue;
+
+  declare _state: number;
+
+  declare _coordinates: ThemeValue;
+
+  declare _settings: ThemeValue;
+
+  declare _data: { name: string; index: number };
+
+  declare _projection: ThemeValue;
+
+  declare _labelProjection: ThemeValue;
+
+  declare _styles: ThemeValue;
+
+  constructor(
+    context: LayerContext,
+    index: number,
+    geometry: { coordinates: ThemeValue },
+    attributes: ThemeValue,
+  ) {
+    const proxy: ElementProxy = createProxy(
+      this,
+      geometry.coordinates,
+      extend({}, attributes),
+    );
+    this.proxy = proxy;
+    this._ctx = context;
+    this._index = index;
+    this._fig = null;
+    this._label = null;
+    this._state = STATE_DEFAULT;
+    this._coordinates = geometry.coordinates;
+    this._settings = { label: {} };
+    proxy.index = index;
+    proxy.layer = context.layer;
+    // TODO: Replace "name" field with one referencing layer index and use layer index (instead of
+    // name) as layer id
+    // as it is more suitable, simple and consistent
+    this._data = { name: context.name, index };
+  }
+
+  dispose(): this {
+    // @ts-expect-error dispose releases the references
+    this._ctx = null;
+    // @ts-expect-error dispose releases the references
+    this.proxy = null;
+    this._settings = null;
+    this._fig = null;
+    this._label = null;
+    // @ts-expect-error dispose releases the references
+    this._data = null;
+    return this;
+  }
+
+  project(): void {
+    const context = this._ctx;
+    this._projection = context.str.project(context.projection, this._coordinates);
+    if (context.hasSeparateLabel && this._label) {
+      this._projectLabel();
+    }
+  }
+
+  _projectLabel(): void {
+    this._labelProjection = this._ctx.str.projectLabel(this._projection);
+  }
+
+  draw(): void {
+    const context = this._ctx;
+    context.str.draw(context, (this._fig = {}), this._data);
+    this._fig.root.append(context.root);
+  }
+
+  transform(): void {
+    const context = this._ctx;
+    context.str.transform(this._fig, context.projection, this._projection);
+    if (context.hasSeparateLabel && this._label) {
+      this._transformLabel();
+    }
+  }
+
+  _transformLabel(): void {
+    this._ctx.str.transformLabel(this._label, this._ctx.projection, this._labelProjection);
+  }
+
+  refresh(): void {
+    const strategy = this._ctx.str;
+    const settings = getItemSettings(this._ctx, this.proxy, this._settings);
+    this._styles = strategy.getStyles(settings);
+    strategy.refresh(this._ctx, this._fig, this._data, this.proxy, settings);
+    this._refreshLabel(settings);
+    this._setState();
+  }
+
+  _refreshLabel(settings: ThemeValue): void {
+    const context = this._ctx;
+    const labelSettings = settings.label;
+    let label = this._label;
+    if (context.settings.label.enabled) {
+      if (!label) {
+        label = {
+          root: context.labelRoot || this._fig.root,
+          text: context.renderer.text().attr({ class: 'dxm-label' }),
+          size: [0, 0],
+        };
+        this._label = label;
+        if (context.hasSeparateLabel) {
+          this._projectLabel();
+          this._transformLabel();
+        }
+      }
+      label.value = String(this.proxy.text || this.proxy.attribute(labelSettings.dataField) || '');
+      if (label.value) {
+        // The data should be set when the element is created but it requires changes in the
+        // Renderer
+        label.text
+          .attr({ text: label.value, x: 0, y: 0 })
+          .css(_patchFontOptions(labelSettings.font))
+          .attr({
+            align: 'center',
+            stroke: labelSettings.stroke,
+            'stroke-width': labelSettings['stroke-width'],
+            'stroke-opacity': labelSettings['stroke-opacity'],
+          })
+          .data(context.dataKey, this._data)
+          .append(label.root);
+        label.settings = settings;
+      }
+    } else if (label) {
+      label.text.remove();
+      this._label = null;
+    }
+  }
+
+  measureLabel(): void {
+    const label = this._label;
+    if (label.value) {
+      const bBox = label.text.getBBox();
+      label.size = [bBox.width, bBox.height, -bBox.y - bBox.height / 2];
+    }
+  }
+
+  adjustLabel(): void {
+    const label = this._label;
+    if (label.value) {
+      const offset = this._ctx.str.getLabelOffset(label, label.settings);
+      label.settings = null;
+      label.text.attr({ x: offset[0], y: offset[1] + label.size[2] });
+    }
+  }
+
+  update(settings: ThemeValue): void {
+    this._settings = combineSettings(this._settings, settings);
+    // This check is required because the method can be called during the customization stage when
+    // DOM content neither is created nor should be changed
+    if (this._fig) {
+      this.refresh();
+      if (this._label && this._label.value) {
+        this.measureLabel();
+        this.adjustLabel();
+      }
+    }
+  }
+
+  _setState(): void {
+    this._ctx.str.setState(this._fig, this._styles, STATE_TO_INDEX[this._state]);
+  }
+
+  _setForeground(): void {
+    const { root } = this._fig;
+
+    if (this._state) {
+      root.toForeground();
+    } else {
+      root.toBackground();
+    }
+  }
+
+  setHovered(state: boolean): this {
+    const currentState = hasFlag(this._state, STATE_HOVERED);
+    const newState = !!state;
+    if (this._ctx.hover && currentState !== newState) {
+      this._state = setFlag(this._state, STATE_HOVERED, newState);
+      this._setState();
+      this._setForeground();
+      raiseChanged(this._ctx, this, newState, 'hoverChanged');
+    }
+    return this;
+  }
+
+  setSelected(state: boolean | undefined, _noEvent?: boolean): void {
+    const currentState = hasFlag(this._state, STATE_SELECTED);
+    const newState = !!state;
+    const { selection } = this._ctx;
+    if (selection && currentState !== newState) {
+      this._state = setFlag(this._state, STATE_SELECTED, newState);
+      const tmp = selection.state[selection.single];
+      selection.state[selection.single] = null; // This is to prevent stack overflow
+      if (tmp) {
+        tmp.setSelected(false);
+      }
+      selection.state[selection.single || this._index] = state ? this : null;
+      // This check is required because the method can be called during the customization stage when
+      // DOM content neither is created nor should be changed
+      if (this._fig) {
+        this._setState();
+        this._setForeground();
+        if (!_noEvent) {
+          raiseChanged(this._ctx, this, newState, 'selectionChanged');
+        }
+      }
+    }
+  }
+
+  isSelected(): boolean {
+    return hasFlag(this._state, STATE_SELECTED);
+  }
+
+  resetSelected(): void {
+    this._state = setFlag(this._state, STATE_SELECTED, false);
+  }
+
+  restoreSelected(): void {
+    this._fig.root.toForeground();
+  }
+};
+
 let MapLayer = class MapLayer {
   declare _params: MapLayerParams;
 
@@ -1101,20 +1484,18 @@ let MapLayer = class MapLayer {
   }
 
   _onProjection(): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._removeHandlers = that._params.projection.on({
-      engine() {
-        that._project();
+    this._removeHandlers = this._params.projection.on({
+      engine: () => {
+        this._project();
       },
-      screen() {
-        that._transform();
+      screen: () => {
+        this._transform();
       },
-      center() {
-        that._transformCore();
+      center: () => {
+        this._transformCore();
       },
-      zoom() {
-        that._transform();
+      zoom: () => {
+        this._transform();
       },
     });
   }
@@ -1403,390 +1784,6 @@ let MapLayer = class MapLayer {
 
 extend(MapLayer.prototype, DataHelperMixin);
 
-function createProxy(
-  handle: MapLayerElementInstance,
-  coords: ThemeValue,
-  attrs: Record<string, ThemeValue>,
-): ElementProxy {
-  const proxy: ElementProxy = {
-    coordinates(): ThemeValue {
-      return coords;
-    },
-
-    attribute(name?: string, value?: ThemeValue): ThemeValue {
-      if (arguments.length > 1) {
-        attrs[name as string] = value;
-        return proxy;
-      }
-      return arguments.length > 0 ? attrs[name as string] : attrs;
-    },
-
-    selected(state?: boolean, _noEvent?: boolean): ThemeValue {
-      if (arguments.length > 0) {
-        handle.setSelected(state, _noEvent);
-        return proxy;
-      }
-      return handle.isSelected();
-    },
-
-    applySettings(settings: ThemeValue): ElementProxy {
-      handle.update(settings);
-      return proxy;
-    },
-  };
-  return proxy;
-}
-
-let MapLayerElement = class MapLayerElement {
-  declare proxy: ElementProxy;
-
-  declare _ctx: LayerContext;
-
-  declare _index: number;
-
-  declare _fig: ThemeValue;
-
-  declare _label: ThemeValue;
-
-  declare _state: number;
-
-  declare _coordinates: ThemeValue;
-
-  declare _settings: ThemeValue;
-
-  declare _data: { name: string; index: number };
-
-  declare _projection: ThemeValue;
-
-  declare _labelProjection: ThemeValue;
-
-  declare _styles: ThemeValue;
-
-  constructor(
-    context: LayerContext,
-    index: number,
-    geometry: { coordinates: ThemeValue },
-    attributes: ThemeValue,
-  ) {
-    const proxy: ElementProxy = createProxy(
-      this,
-      geometry.coordinates,
-      extend({}, attributes),
-    );
-    this.proxy = proxy;
-    this._ctx = context;
-    this._index = index;
-    this._fig = null;
-    this._label = null;
-    this._state = STATE_DEFAULT;
-    this._coordinates = geometry.coordinates;
-    this._settings = { label: {} };
-    proxy.index = index;
-    proxy.layer = context.layer;
-    // TODO: Replace "name" field with one referencing layer index and use layer index (instead of
-    // name) as layer id
-    // as it is more suitable, simple and consistent
-    this._data = { name: context.name, index };
-  }
-
-  dispose(): this {
-    // @ts-expect-error dispose releases the references
-    this._ctx = null;
-    // @ts-expect-error dispose releases the references
-    this.proxy = null;
-    this._settings = null;
-    this._fig = null;
-    this._label = null;
-    // @ts-expect-error dispose releases the references
-    this._data = null;
-    return this;
-  }
-
-  project(): void {
-    const context = this._ctx;
-    this._projection = context.str.project(context.projection, this._coordinates);
-    if (context.hasSeparateLabel && this._label) {
-      this._projectLabel();
-    }
-  }
-
-  _projectLabel(): void {
-    this._labelProjection = this._ctx.str.projectLabel(this._projection);
-  }
-
-  draw(): void {
-    const context = this._ctx;
-    context.str.draw(context, (this._fig = {}), this._data);
-    this._fig.root.append(context.root);
-  }
-
-  transform(): void {
-    const context = this._ctx;
-    context.str.transform(this._fig, context.projection, this._projection);
-    if (context.hasSeparateLabel && this._label) {
-      this._transformLabel();
-    }
-  }
-
-  _transformLabel(): void {
-    this._ctx.str.transformLabel(this._label, this._ctx.projection, this._labelProjection);
-  }
-
-  refresh(): void {
-    const strategy = this._ctx.str;
-    const settings = getItemSettings(this._ctx, this.proxy, this._settings);
-    this._styles = strategy.getStyles(settings);
-    strategy.refresh(this._ctx, this._fig, this._data, this.proxy, settings);
-    this._refreshLabel(settings);
-    this._setState();
-  }
-
-  _refreshLabel(settings: ThemeValue): void {
-    const context = this._ctx;
-    const labelSettings = settings.label;
-    let label = this._label;
-    if (context.settings.label.enabled) {
-      if (!label) {
-        label = {
-          root: context.labelRoot || this._fig.root,
-          text: context.renderer.text().attr({ class: 'dxm-label' }),
-          size: [0, 0],
-        };
-        this._label = label;
-        if (context.hasSeparateLabel) {
-          this._projectLabel();
-          this._transformLabel();
-        }
-      }
-      label.value = String(this.proxy.text || this.proxy.attribute(labelSettings.dataField) || '');
-      if (label.value) {
-        // The data should be set when the element is created but it requires changes in the
-        // Renderer
-        label.text
-          .attr({ text: label.value, x: 0, y: 0 })
-          .css(_patchFontOptions(labelSettings.font))
-          .attr({
-            align: 'center',
-            stroke: labelSettings.stroke,
-            'stroke-width': labelSettings['stroke-width'],
-            'stroke-opacity': labelSettings['stroke-opacity'],
-          })
-          .data(context.dataKey, this._data)
-          .append(label.root);
-        label.settings = settings;
-      }
-    } else if (label) {
-      label.text.remove();
-      this._label = null;
-    }
-  }
-
-  measureLabel(): void {
-    const label = this._label;
-    if (label.value) {
-      const bBox = label.text.getBBox();
-      label.size = [bBox.width, bBox.height, -bBox.y - bBox.height / 2];
-    }
-  }
-
-  adjustLabel(): void {
-    const label = this._label;
-    if (label.value) {
-      const offset = this._ctx.str.getLabelOffset(label, label.settings);
-      label.settings = null;
-      label.text.attr({ x: offset[0], y: offset[1] + label.size[2] });
-    }
-  }
-
-  update(settings: ThemeValue): void {
-    this._settings = combineSettings(this._settings, settings);
-    // This check is required because the method can be called during the customization stage when
-    // DOM content neither is created nor should be changed
-    if (this._fig) {
-      this.refresh();
-      if (this._label && this._label.value) {
-        this.measureLabel();
-        this.adjustLabel();
-      }
-    }
-  }
-
-  _setState(): void {
-    this._ctx.str.setState(this._fig, this._styles, STATE_TO_INDEX[this._state]);
-  }
-
-  _setForeground(): void {
-    const { root } = this._fig;
-
-    if (this._state) {
-      root.toForeground();
-    } else {
-      root.toBackground();
-    }
-  }
-
-  setHovered(state: boolean): this {
-    const currentState = hasFlag(this._state, STATE_HOVERED);
-    const newState = !!state;
-    if (this._ctx.hover && currentState !== newState) {
-      this._state = setFlag(this._state, STATE_HOVERED, newState);
-      this._setState();
-      this._setForeground();
-      raiseChanged(this._ctx, this, newState, 'hoverChanged');
-    }
-    return this;
-  }
-
-  setSelected(state: boolean | undefined, _noEvent?: boolean): void {
-    const currentState = hasFlag(this._state, STATE_SELECTED);
-    const newState = !!state;
-    const { selection } = this._ctx;
-    if (selection && currentState !== newState) {
-      this._state = setFlag(this._state, STATE_SELECTED, newState);
-      const tmp = selection.state[selection.single];
-      selection.state[selection.single] = null; // This is to prevent stack overflow
-      if (tmp) {
-        tmp.setSelected(false);
-      }
-      selection.state[selection.single || this._index] = state ? this : null;
-      // This check is required because the method can be called during the customization stage when
-      // DOM content neither is created nor should be changed
-      if (this._fig) {
-        this._setState();
-        this._setForeground();
-        if (!_noEvent) {
-          raiseChanged(this._ctx, this, newState, 'selectionChanged');
-        }
-      }
-    }
-  }
-
-  isSelected(): boolean {
-    return hasFlag(this._state, STATE_SELECTED);
-  }
-
-  resetSelected(): void {
-    this._state = setFlag(this._state, STATE_SELECTED, false);
-  }
-
-  restoreSelected(): void {
-    this._fig.root.toForeground();
-  }
-};
-
-// http://en.wikipedia.org/wiki/Centroid
-function calculatePolygonCentroid(coordinates): { area: number; center: number[] } {
-  const { length } = coordinates;
-  let v2 = coordinates[length - 1];
-  let cx = 0;
-  let cy = 0;
-  let area = 0;
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-
-  for (let i = 0; i < length; i += 1) {
-    const v1 = v2;
-    v2 = coordinates[i];
-    const cross = v1[0] * v2[1] - v2[0] * v1[1];
-    area += cross;
-    cx += (v1[0] + v2[0]) * cross;
-    cy += (v1[1] + v2[1]) * cross;
-
-    minX = Math.min(minX, v2[0]);
-    maxX = Math.max(maxX, v2[0]);
-    minY = Math.min(minY, v2[1]);
-    maxY = Math.max(maxY, v2[1]);
-  }
-  // from centroid coords we need subtract the center of bbox coords to get a good geometrical
-  // center (T312029)
-  return {
-    area: Math.abs(area) / 2,
-    center: [(2 * cx) / 3 / area - (minX + maxX) / 2, (2 * cy) / 3 / area - (minY + maxY) / 2],
-  };
-}
-
-function calculateLineStringData(coordinates): [number[], number[], number] | [] {
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-  let i;
-  const ii = coordinates.length;
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-  let v1;
-  let v2 = coordinates[0] || [];
-  let totalLength = 0;
-  const items = [0];
-  let min0 = v2[0];
-  let max0 = v2[0];
-  let min1 = v2[1];
-  let max1 = v2[1];
-
-  for (i = 1; i < ii; i += 1) {
-    v1 = v2;
-    v2 = coordinates[i];
-    totalLength += Math.sqrt((v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[1] - v2[1]) * (v1[1] - v2[1]));
-    items[i] = totalLength;
-    min0 = Math.min(min0, v2[0]);
-    max0 = Math.max(max0, v2[0]);
-    min1 = Math.min(min1, v2[1]);
-    max1 = Math.max(max1, v2[1]);
-  }
-  i = findGroupingIndex(totalLength / 2, items);
-  v1 = coordinates[i];
-  v2 = coordinates[i + 1];
-  const t = (totalLength / 2 - items[i]) / (items[i + 1] - items[i]);
-  return ii ? [
-    [
-      v1[0] * (1 - t) + v2[0] * t,
-      v1[1] * (1 - t) + v2[1] * t,
-    ], [
-      max0 - min0,
-      max1 - min1,
-    ],
-    totalLength,
-  ] : [];
-}
-
-// TODO: Optimize!
-// There are redundant iterations in the following cycle - interior holes of a polygon should not be
-// taken into account
-// So there is only centroid to be calculated for each "Polygon"
-function projectAreaLabel(coordinates: number[][][]): number[][] {
-  const ii = coordinates.length;
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-  let resultCentroid: { area: number; center: number[] } | undefined;
-  let maxArea = 0;
-
-  for (let i = 0; i < ii; i += 1) {
-    const centroid = calculatePolygonCentroid(coordinates[i]);
-    if (centroid.area > maxArea) {
-      maxArea = centroid.area;
-      resultCentroid = centroid;
-    }
-  }
-  // TODO: Move "_sqrt" to the "calculatePolygonCentroid"
-  return resultCentroid
-    ? [resultCentroid.center, [Math.sqrt(resultCentroid.area), Math.sqrt(resultCentroid.area)]]
-    : [[], []];
-}
-
-function projectLineLabel(coordinates: number[][][]): (number | number[])[] {
-  const ii = coordinates.length;
-  let maxLength = 0;
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-  let resultData: (number | number[])[] | undefined;
-
-  for (let i = 0; i < ii; i += 1) {
-    const data = calculateLineStringData(coordinates[i]);
-    const length = data[2];
-    if (length !== undefined && length > maxLength) {
-      maxLength = length;
-      resultData = data;
-    }
-  }
-  return resultData || [[], []];
-}
-
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let MapLayerCollection = class MapLayerCollection {
   declare _params: MapLayerParams;
@@ -1827,14 +1824,13 @@ export let MapLayerCollection = class MapLayerCollection {
     this._clip.dispose();
     this._layers.forEach((l) => l.dispose());
     this._offTracker();
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
-    // elements
+    // @ts-expect-error dispose() drops the reference
     this._params = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._offTracker = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._layers = null;
-    // @ts-expect-error dispose releases the parameters, the subscription, the layers and the
+    // @ts-expect-error dispose() drops the reference
     this._layerByName = null;
     this._clip = null;
     this._background = null;
@@ -1842,13 +1838,11 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   _subscribeToTracker(tracker: LayerTracker, renderer: ThemeValue, eventTrigger: MapLayerParams['eventTrigger']): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._offTracker = tracker.on({
-      click(arg) {
+    this._offTracker = tracker.on({
+      click: (arg) => {
         // TODO: Adjust `x` and `y` inside the Tracker
         const offset = renderer.getRootOffset();
-        const layer = that.byName(arg.data.name);
+        const layer = this.byName(arg.data.name);
         arg.$event.x = arg.x - offset.left;
         arg.$event.y = arg.y - offset.top;
         // TODO: Remove the "raiseClick" method
@@ -1858,14 +1852,14 @@ export let MapLayerCollection = class MapLayerCollection {
           eventTrigger('click', { event: arg.$event });
         }
       },
-      'hover-on': function (arg) {
-        const layer = that.byName(arg.data.name);
+      'hover-on': (arg) => {
+        const layer = this.byName(arg.data.name);
         if (layer) {
           layer.hoverItem(arg.data.index, true);
         }
       },
-      'hover-off': function (arg) {
-        const layer = that.byName(arg.data.name);
+      'hover-off': (arg) => {
+        const layer = this.byName(arg.data.name);
         if (layer) {
           layer.hoverItem(arg.data.index, false);
         }

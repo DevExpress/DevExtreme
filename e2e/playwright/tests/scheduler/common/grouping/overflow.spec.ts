@@ -5,9 +5,9 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 
 test.describe('Scheduler: Grouping overflow', () => {
-  ['week', 'month'].forEach((viewType) => {
-    ['vertical', 'horizontal'].forEach((groupOrientation) => {
-      ['hidden', 'allDay'].forEach((allDayPanelMode) => {
+  (['week', 'month'] as const).forEach((viewType) => {
+    (['vertical', 'horizontal'] as const).forEach((groupOrientation) => {
+      (['hidden', 'allDay'] as const).forEach((allDayPanelMode) => {
         [[9, 14, 60], [0, 24, 360]].forEach(([startDayHour, endDayHour, cellDuration]) => {
           const allParams = `${viewType}-${groupOrientation}-${allDayPanelMode}-${startDayHour}-${endDayHour}`;
 

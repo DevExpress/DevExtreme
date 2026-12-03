@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/states';
@@ -72,11 +71,14 @@ TreeMapBase.addChange({
   option: 'selectionMode',
 });
 
-expand(proto, '_applyTilesAppearance', function (this: TreeMapBase) {
-  if (this._selectionList.length) {
-    bringSelectedTilesToForeground(this._nodes, this._selectionList);
-  }
-});
+function leafToFront(content): void {
+  content.toForeground();
+}
+
+function groupToFront(content): void {
+  content.outer.toForeground();
+  content.inner.toForeground();
+}
 
 const tileToFront = [leafToFront, groupToFront];
 
@@ -89,14 +91,11 @@ function bringSelectedTilesToForeground(nodes, selectionList): void {
   }
 }
 
-function leafToFront(content): void {
-  content.toForeground();
-}
-
-function groupToFront(content): void {
-  content.outer.toForeground();
-  content.inner.toForeground();
-}
+expand(proto, '_applyTilesAppearance', function (this: TreeMapBase) {
+  if (this._selectionList.length) {
+    bringSelectedTilesToForeground(this._nodes, this._selectionList);
+  }
+});
 
 proto._applySelectionState = function (this: TreeMapBase, index, state): void {
   const node = this._nodes[index];

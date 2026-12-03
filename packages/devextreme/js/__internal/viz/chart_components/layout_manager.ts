@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -52,6 +50,15 @@ function getLabelLayout(point: ThemeValue): ThemeValue {
     return point._label.getBoundingRect();
   }
   return undefined;
+}
+
+function getLengthFromCenter(
+  x: number,
+  y: number,
+  paneCenterX: number,
+  paneCenterY: number,
+): number {
+  return sqrt((x - paneCenterX) * (x - paneCenterX) + (y - paneCenterY) * (y - paneCenterY));
 }
 
 function getPieRadius(
@@ -158,15 +165,6 @@ function correctLabelRadius(
       });
     }
   }
-}
-
-function getLengthFromCenter(
-  x: number,
-  y: number,
-  paneCenterX: number,
-  paneCenterY: number,
-): number {
-  return sqrt((x - paneCenterX) * (x - paneCenterX) + (y - paneCenterY) * (y - paneCenterY));
 }
 
 function getInnerRadius({ type, innerRadius }: ThemeValue): number {

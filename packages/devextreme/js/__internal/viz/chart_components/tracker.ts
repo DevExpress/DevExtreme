@@ -361,15 +361,13 @@ abstract class BaseTracker {
     if (this._outHandler) {
       return;
     }
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const handler = function (e: EmitterEvent): void {
-      const rootOffset = that._renderer.getRootOffset();
+    const handler = (e: EmitterEvent): void => {
+      const rootOffset = this._renderer.getRootOffset();
       const x = Math.floor(e.pageX - rootOffset.left);
       const y = Math.floor(e.pageY - rootOffset.top);
-      if (!inCanvas(that._mainCanvas, x, y) && !that._isCursorOnTooltip(e)) {
-        that._pointerOut();
-        that._disableOutHandler();
+      if (!inCanvas(this._mainCanvas, x, y) && !this._isCursorOnTooltip(e)) {
+        this._pointerOut();
+        this._disableOutHandler();
       }
     };
 

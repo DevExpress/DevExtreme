@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { VisualRange } from '@js/common/charts';
@@ -176,6 +175,26 @@ function isLineSeries(series: SeriesInstance): boolean {
   return series.type.toLowerCase().includes('line') || series.type.toLowerCase().includes('area');
 }
 
+function getViewPortFilter(viewport: Viewport): ViewportFilter {
+  if (viewport.categories) {
+    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
+      result[category.valueOf()] = true;
+      return result;
+    }, {});
+    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
+  }
+  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
+    return (): boolean => true;
+  }
+  if (!isDefined(viewport.endValue)) {
+    return (argument): boolean => argument >= viewport.startValue;
+  }
+  if (!isDefined(viewport.startValue)) {
+    return (argument): boolean => argument <= viewport.endValue;
+  }
+  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
+}
+
 function getViewportReducer(series: ChartSeries): ViewportReducer {
   const rangeCalculator = getRangeCalculator(series.valueAxisType);
   const argumentAxis = series.getArgumentAxis();
@@ -249,26 +268,6 @@ function getViewportReducer(series: ChartSeries): ViewportReducer {
 
     return range;
   };
-}
-
-function getViewPortFilter(viewport: Viewport): ViewportFilter {
-  if (viewport.categories) {
-    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
-      result[category.valueOf()] = true;
-      return result;
-    }, {});
-    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
-  }
-  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
-    return (): boolean => true;
-  }
-  if (!isDefined(viewport.endValue)) {
-    return (argument): boolean => argument >= viewport.startValue;
-  }
-  if (!isDefined(viewport.startValue)) {
-    return (argument): boolean => argument <= viewport.endValue;
-  }
-  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
 }
 
 export default {

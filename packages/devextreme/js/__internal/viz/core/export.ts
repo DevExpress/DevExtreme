@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
 import {
@@ -244,18 +243,6 @@ function getCreatorFunc(format: string): ExportDataCreator {
   return imageExporter.getData;
 }
 
-function print(imageSrc: string, options: PrintOptions): void {
-  const { document } = getWindow();
-  const iFrame = document.createElement('iframe');
-  iFrame.onload = setPrint(imageSrc, options);
-  iFrame.style.position = 'fixed';
-  iFrame.style.width = '0';
-  iFrame.style.height = '0';
-  iFrame.style.right = '0';
-  iFrame.style.bottom = '0';
-  document.body.appendChild(iFrame);
-}
-
 function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
   iFrameBody.style.width = A4WidthCm;
 
@@ -311,6 +298,18 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
 
     img.src = printImageSrc;
   };
+}
+
+function print(imageSrc: string, options: PrintOptions): void {
+  const { document } = getWindow();
+  const iFrame = document.createElement('iframe');
+  iFrame.onload = setPrint(imageSrc, options);
+  iFrame.style.position = 'fixed';
+  iFrame.style.width = '0';
+  iFrame.style.height = '0';
+  iFrame.style.right = '0';
+  iFrame.style.bottom = '0';
+  document.body.appendChild(iFrame);
 }
 
 function getItemAttributes(
@@ -454,24 +453,64 @@ export const exportFromMarkup = function (
   _export(markup, options as ExportOptions, getCreatorFunc(options.format));
 };
 
-export const getMarkup = (
-  widgets: ExportWidgetsParams[0],
-): string => combineMarkups(widgets).root.outerHTML;
+function wrapItemsToElement(
+  width: number,
+  height: number,
+  backgroundColor: string,
+  { exportItems, options, compactView }: {
+    exportItems: ExportItemsInfo;
+    options: CombineMarkupsOptions;
+    compactView: boolean;
+  },
+): SvgDomElement {
+  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
+  const getVOffset = (item: ExportItem): number => {
+    const align = options.verticalAlignment;
+    const dy = exportItems.rowHeights[item.r] - item.height;
 
-export const exportWidgets = function (
-  widgets: ExportWidgetsParams[0],
-  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
-): void {
-  const exportOptions = options || {};
-  const markupInfo = combineMarkups(widgets, {
-    gridLayout: exportOptions.gridLayout,
-    verticalAlignment: exportOptions.verticalAlignment,
-    horizontalAlignment: exportOptions.horizontalAlignment,
+    let alignOffset = 0;
+    if (align === 'bottom') {
+      alignOffset = dy;
+    } else if (align === 'center') {
+      alignOffset = dy / 2;
+    }
+    return exportItems.rowOffsets[item.r] + alignOffset;
+  };
+  const getHOffset = (item: ExportItem): number => {
+    if (compactView) {
+      return item.hOffset;
+    }
+
+    const align = options.horizontalAlignment;
+    const colWidth = exportItems.itemWidth;
+    const dx = colWidth - item.width;
+
+    let alignOffset = 0;
+    if (align === 'right') {
+      alignOffset = dx;
+    } else if (align === 'center') {
+      alignOffset = dx / 2;
+    }
+    return item.c * colWidth + alignOffset;
+  };
+
+  exportItems.items.forEach((item) => {
+    const container = rendererWrapper.createGroup();
+
+    container.attr({
+      translateX: getHOffset(item),
+      translateY: getVOffset(item),
+    });
+    container.element.appendChild(item.node);
+    container.append();
   });
-  exportOptions.width = markupInfo.width;
-  exportOptions.height = markupInfo.height;
-  exportFromMarkup(markupInfo.root, exportOptions);
-};
+
+  const result = rendererWrapper.getRootContent();
+
+  rendererWrapper.dispose();
+
+  return result;
+}
 
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let combineMarkups = function (
@@ -574,64 +613,24 @@ export let combineMarkups = function (
   };
 };
 
-function wrapItemsToElement(
-  width: number,
-  height: number,
-  backgroundColor: string,
-  { exportItems, options, compactView }: {
-    exportItems: ExportItemsInfo;
-    options: CombineMarkupsOptions;
-    compactView: boolean;
-  },
-): SvgDomElement {
-  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
-  const getVOffset = (item: ExportItem): number => {
-    const align = options.verticalAlignment;
-    const dy = exportItems.rowHeights[item.r] - item.height;
+export const getMarkup = (
+  widgets: ExportWidgetsParams[0],
+): string => combineMarkups(widgets).root.outerHTML;
 
-    let alignOffset = 0;
-    if (align === 'bottom') {
-      alignOffset = dy;
-    } else if (align === 'center') {
-      alignOffset = dy / 2;
-    }
-    return exportItems.rowOffsets[item.r] + alignOffset;
-  };
-  const getHOffset = (item: ExportItem): number => {
-    if (compactView) {
-      return item.hOffset;
-    }
-
-    const align = options.horizontalAlignment;
-    const colWidth = exportItems.itemWidth;
-    const dx = colWidth - item.width;
-
-    let alignOffset = 0;
-    if (align === 'right') {
-      alignOffset = dx;
-    } else if (align === 'center') {
-      alignOffset = dx / 2;
-    }
-    return item.c * colWidth + alignOffset;
-  };
-
-  exportItems.items.forEach((item) => {
-    const container = rendererWrapper.createGroup();
-
-    container.attr({
-      translateX: getHOffset(item),
-      translateY: getVOffset(item),
-    });
-    container.element.appendChild(item.node);
-    container.append();
+export const exportWidgets = function (
+  widgets: ExportWidgetsParams[0],
+  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
+): void {
+  const exportOptions = options || {};
+  const markupInfo = combineMarkups(widgets, {
+    gridLayout: exportOptions.gridLayout,
+    verticalAlignment: exportOptions.verticalAlignment,
+    horizontalAlignment: exportOptions.horizontalAlignment,
   });
-
-  const result = rendererWrapper.getRootContent();
-
-  rendererWrapper.dispose();
-
-  return result;
-}
+  exportOptions.width = markupInfo.width;
+  exportOptions.height = markupInfo.height;
+  exportFromMarkup(markupInfo.root, exportOptions);
+};
 
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ExportMenu = class ExportMenu {

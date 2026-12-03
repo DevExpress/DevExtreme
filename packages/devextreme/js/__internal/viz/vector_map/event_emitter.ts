@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import type { CallbackInterface } from '@ts/core/utils/callbacks';
 import { Callbacks } from '@ts/core/utils/callbacks';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -35,12 +33,13 @@ const eventEmitterMethods = {
     for (const name of Object.keys(handlers)) {
       events[name].add(handlers[name]);
     }
-    return dispose;
+
     function dispose(): void {
       for (const name of Object.keys(handlers)) {
         events[name].remove(handlers[name]);
       }
     }
+    return dispose;
   },
 
   _fire(this: EventEmitterHost, name: string, arg?: ThemeValue): void {

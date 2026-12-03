@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
@@ -80,6 +79,10 @@ function pickValue(value: ThemeValue, map: Record<string, number>, defaultValue:
   return val in map ? map[val] : defaultValue;
 }
 
+function bringToEdge(primary: number): number {
+  return primary < 2 ? 0 : 2;
+}
+
 function normalizeLayoutOptions(options: LayoutTargetOptions): NormalizedLayoutOptions {
   const side = pickValue(options.side, sideMap, 1);
   const alignment = [
@@ -96,10 +99,6 @@ function normalizeLayoutOptions(options: LayoutTargetOptions): NormalizedLayoutO
     header: options.header,
     position: options.position,
   };
-}
-
-function bringToEdge(primary: number): number {
-  return primary < 2 ? 0 : 2;
 }
 
 function getConjugateSide(side: number): number {
@@ -175,112 +174,6 @@ function processBackward(
   }
 }
 
-class Layout {
-  declare _targets: LayoutTarget[];
-
-  declare _cache: LayoutItem[];
-
-  constructor() {
-    this._targets = [];
-  }
-
-  dispose(): void {
-    // @ts-expect-error dispose() drops the reference
-    this._targets = null;
-  }
-
-  add(target: LayoutTarget): void {
-    this._targets.push(target);
-  }
-
-  // Note on possible improvement.
-  // "createTargets" part depends on options of a target while the following cycle depends on
-  // container size - those areas do not intersect.
-  // When any of options are changed targets have to be recreated and cycle has to be executed. But
-  // when container size is changed there is no
-  // need to recreate targets - only cycle has to be executed.
-  forward(targetRect: number[], minSize: number[]): number[] {
-    const rect = targetRect.slice();
-    const targets = createTargets(this._targets);
-    const ii = targets.length;
-    const cache: LayoutItem[] = [];
-
-    for (let i = 0; i < ii; i += 1) {
-      if (processForward(targets[i], rect, minSize)) {
-        cache.push(targets[i]);
-      } else {
-        targets[i].element.freeSpace();
-      }
-    }
-    this._cache = cache.reverse();
-    return rect;
-  }
-
-  backward(targetRect: number[], alignmentRect: number[], size: number[] = [0, 0]): number[] {
-    let backwardRect = targetRect.slice();
-    const fitRect = targetRect.slice();
-    const targets = this._cache;
-    let targetSide = 0;
-
-    const ii = targets.length;
-
-    for (let i = 0; i < ii; i += 1) {
-      const target = targets[i];
-      if (target.side !== targetSide) {
-        backwardRect = targetRect.slice();
-      }
-      processBackward(target, backwardRect, alignmentRect, fitRect, size, targetRect);
-      targetSide = target.side;
-    }
-
-    return size;
-  }
-}
-
-function createTargets(targets: LayoutTarget[]): LayoutItem[] {
-  const ii = targets.length;
-  let collection: LayoutItem[] = [];
-  /* eslint-disable-next-line @typescript-eslint/init-declarations --
-     holds the options, then the item */
-  let layout;
-
-  for (let i = 0; i < ii; i += 1) {
-    layout = targets[i].layoutOptions();
-    if (layout) {
-      layout = normalizeLayoutOptions(layout);
-      layout.element = targets[i];
-      collection.push(layout);
-    }
-  }
-  collection.sort((a, b) => b.side - a.side || a.priority - b.priority);
-
-  collection = processWeakItems(collection);
-
-  return collection;
-}
-
-function processWeakItems(collection: LayoutItem[]): LayoutItem[] {
-  const weakItem = collection.filter((item) => item.weak === true)[0];
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let headerItem;
-
-  if (weakItem) {
-    [headerItem] = collection.filter(
-      (item) => weakItem.primary === item.primary
-        && item.side === weakItem.side
-        && item !== weakItem,
-    );
-  }
-
-  if (weakItem && headerItem) {
-    return [makeHeader(headerItem, weakItem)].concat(
-      collection.filter((item) => !(item === headerItem || item === weakItem)),
-    );
-  }
-
-  return collection;
-}
-
 function processBackwardHeaderRect(element: LayoutItem, rect: number[]): number[] {
   const rectCopy = rect.slice();
   const itemRect = processRectBackward(element, rectCopy, rectCopy);
@@ -348,6 +241,112 @@ function makeHeader(header: LayoutItem, weakElement: LayoutItem): LayoutItem {
       },
     },
   } as LayoutItem;
+}
+
+function processWeakItems(collection: LayoutItem[]): LayoutItem[] {
+  const weakItem = collection.filter((item) => item.weak === true)[0];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let headerItem;
+
+  if (weakItem) {
+    [headerItem] = collection.filter(
+      (item) => weakItem.primary === item.primary
+        && item.side === weakItem.side
+        && item !== weakItem,
+    );
+  }
+
+  if (weakItem && headerItem) {
+    return [makeHeader(headerItem, weakItem)].concat(
+      collection.filter((item) => !(item === headerItem || item === weakItem)),
+    );
+  }
+
+  return collection;
+}
+
+function createTargets(targets: LayoutTarget[]): LayoutItem[] {
+  const ii = targets.length;
+  let collection: LayoutItem[] = [];
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     holds the options, then the item */
+  let layout;
+
+  for (let i = 0; i < ii; i += 1) {
+    layout = targets[i].layoutOptions();
+    if (layout) {
+      layout = normalizeLayoutOptions(layout);
+      layout.element = targets[i];
+      collection.push(layout);
+    }
+  }
+  collection.sort((a, b) => b.side - a.side || a.priority - b.priority);
+
+  collection = processWeakItems(collection);
+
+  return collection;
+}
+
+class Layout {
+  declare _targets: LayoutTarget[];
+
+  declare _cache: LayoutItem[];
+
+  constructor() {
+    this._targets = [];
+  }
+
+  dispose(): void {
+    // @ts-expect-error dispose() drops the reference
+    this._targets = null;
+  }
+
+  add(target: LayoutTarget): void {
+    this._targets.push(target);
+  }
+
+  // Note on possible improvement.
+  // "createTargets" part depends on options of a target while the following cycle depends on
+  // container size - those areas do not intersect.
+  // When any of options are changed targets have to be recreated and cycle has to be executed. But
+  // when container size is changed there is no
+  // need to recreate targets - only cycle has to be executed.
+  forward(targetRect: number[], minSize: number[]): number[] {
+    const rect = targetRect.slice();
+    const targets = createTargets(this._targets);
+    const ii = targets.length;
+    const cache: LayoutItem[] = [];
+
+    for (let i = 0; i < ii; i += 1) {
+      if (processForward(targets[i], rect, minSize)) {
+        cache.push(targets[i]);
+      } else {
+        targets[i].element.freeSpace();
+      }
+    }
+    this._cache = cache.reverse();
+    return rect;
+  }
+
+  backward(targetRect: number[], alignmentRect: number[], size: number[] = [0, 0]): number[] {
+    let backwardRect = targetRect.slice();
+    const fitRect = targetRect.slice();
+    const targets = this._cache;
+    let targetSide = 0;
+
+    const ii = targets.length;
+
+    for (let i = 0; i < ii; i += 1) {
+      const target = targets[i];
+      if (target.side !== targetSide) {
+        backwardRect = targetRect.slice();
+      }
+      processBackward(target, backwardRect, alignmentRect, fitRect, size, targetRect);
+      targetSide = target.side;
+    }
+
+    return size;
+  }
 }
 
 export default Layout;

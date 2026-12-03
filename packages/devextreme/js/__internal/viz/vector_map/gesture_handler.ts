@@ -73,29 +73,27 @@ export let GestureHandler = class GestureHandler {
   }
 
   _subscribeToTracker(tracker: GestureTracker): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
     let isActive = false;
-    that._offTracker = tracker.on({
-      start(arg) {
+    this._offTracker = tracker.on({
+      start: (arg) => {
         // TODO: This is an implicit dependency on the ControlBar which must be removed
         isActive = arg.data.name !== 'control-bar';
         if (isActive) {
-          that._processStart(arg);
+          this._processStart(arg);
         }
       },
-      move(arg) {
+      move: (arg) => {
         if (isActive) {
-          that._processMove(arg);
+          this._processMove(arg);
         }
       },
-      end() {
+      end: () => {
         if (isActive) {
-          that._processEnd();
+          this._processEnd();
         }
       },
-      zoom(arg) {
-        that._processZoom(arg);
+      zoom: (arg) => {
+        this._processZoom(arg);
       },
 
     });

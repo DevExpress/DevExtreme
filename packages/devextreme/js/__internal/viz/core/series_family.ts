@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -72,6 +71,53 @@ function isStackExist(series: ChartSeries[], arg: string): boolean {
     (s) => !s.getOptions().ignoreEmptyPoints
       || s.getPointsByArg(arg, true).some((point) => point.hasValue()),
   );
+}
+
+function calculateParams(
+  barsArea: number,
+  count: number,
+  percentWidth?: number,
+  fixedBarWidth?: number,
+): BarParameters {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let spacing;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let width;
+
+  if (fixedBarWidth) {
+    width = Math.min(fixedBarWidth, barsArea / count);
+    spacing = count > 1 ? round((barsArea - round(width) * count) / (count - 1)) : 0;
+  } else if (isDefined(percentWidth)) {
+    width = (barsArea * percentWidth) / count;
+    spacing = count > 1 ? round((barsArea - barsArea * percentWidth) / (count - 1)) : 0;
+  } else {
+    spacing = round((barsArea / count) * 0.2);
+    width = (barsArea - spacing * (count - 1)) / count;
+  }
+
+  return {
+    width: width > 1 ? round(width) : 1,
+    spacing,
+    middleIndex: count / 2,
+    rawWidth: width,
+  };
+}
+
+function getOffset(stackIndex: number, parameters: BarParameters): number {
+  const width = parameters.rawWidth < 1 ? parameters.rawWidth : parameters.width;
+  return (
+    (stackIndex - parameters.middleIndex + 0.5) * width
+    - (parameters.middleIndex - stackIndex - 0.5) * parameters.spacing
+  );
+}
+
+function correctPointCoordinates(points: PointInstance[], width: number, offset: number): void {
+  _each(points, (_, point) => {
+    point.correctCoordinates({
+      width,
+      offset,
+    });
+  });
 }
 
 function correctStackCoordinates(
@@ -185,53 +231,6 @@ function adjustBarSeriesDimensionsCore(
         barsArea,
         seriesStackIndexCallback,
       );
-    });
-  });
-}
-
-function calculateParams(
-  barsArea: number,
-  count: number,
-  percentWidth?: number,
-  fixedBarWidth?: number,
-): BarParameters {
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let spacing;
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let width;
-
-  if (fixedBarWidth) {
-    width = Math.min(fixedBarWidth, barsArea / count);
-    spacing = count > 1 ? round((barsArea - round(width) * count) / (count - 1)) : 0;
-  } else if (isDefined(percentWidth)) {
-    width = (barsArea * percentWidth) / count;
-    spacing = count > 1 ? round((barsArea - barsArea * percentWidth) / (count - 1)) : 0;
-  } else {
-    spacing = round((barsArea / count) * 0.2);
-    width = (barsArea - spacing * (count - 1)) / count;
-  }
-
-  return {
-    width: width > 1 ? round(width) : 1,
-    spacing,
-    middleIndex: count / 2,
-    rawWidth: width,
-  };
-}
-
-function getOffset(stackIndex: number, parameters: BarParameters): number {
-  const width = parameters.rawWidth < 1 ? parameters.rawWidth : parameters.width;
-  return (
-    (stackIndex - parameters.middleIndex + 0.5) * width
-    - (parameters.middleIndex - stackIndex - 0.5) * parameters.spacing
-  );
-}
-
-function correctPointCoordinates(points: PointInstance[], width: number, offset: number): void {
-  _each(points, (_, point) => {
-    point.correctCoordinates({
-      width,
-      offset,
     });
   });
 }
@@ -394,6 +393,22 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
   });
 }
 
+function updateFullStackedSeriesValues(series: ChartSeries[], stackKeepers: StackKeepers): void {
+  _each(series, (_, singleSeries) => {
+    const stackName = String(singleSeries.getStackName ? singleSeries.getStackName() : 'default');
+
+    _each(singleSeries.getPoints(), (index, point) => {
+      const stackSum = getAbsStackSumByArg(stackKeepers, stackName, point.argument.valueOf());
+      if (stackSum !== 0) {
+        point.value /= stackSum;
+        if (isNumeric(point.minValue)) {
+          point.minValue /= stackSum;
+        }
+      }
+    });
+  });
+}
+
 function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   const series = getVisibleSeries(this);
   const stack = this._stackKeepers;
@@ -440,22 +455,6 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
   if (this.fullStacked) {
     updateFullStackedSeriesValues(series, stackKeepers);
   }
-}
-
-function updateFullStackedSeriesValues(series: ChartSeries[], stackKeepers: StackKeepers): void {
-  _each(series, (_, singleSeries) => {
-    const stackName = String(singleSeries.getStackName ? singleSeries.getStackName() : 'default');
-
-    _each(singleSeries.getPoints(), (index, point) => {
-      const stackSum = getAbsStackSumByArg(stackKeepers, stackName, point.argument.valueOf());
-      if (stackSum !== 0) {
-        point.value /= stackSum;
-        if (isNumeric(point.minValue)) {
-          point.minValue /= stackSum;
-        }
-      }
-    });
-  });
 }
 
 function updateRangeSeriesValues(this: SeriesFamilyInstance): void {

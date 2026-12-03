@@ -9,6 +9,7 @@
       "dom"
     ],
     "noEmit": true,
+    "noImplicitAny": true,
     "types": [
       "jquery",
       "node"

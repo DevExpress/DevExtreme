@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -99,17 +97,15 @@ const bubbleSeries = extend({}, scatterSeries, {
   },
 
   _animate(this: ChartSeries): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const lastPointIndex = that._drawnPoints.length - 1;
-    const labelsGroup = that._labelsGroup;
-    const labelAnimFunc = function (): void {
+    const lastPointIndex = this._drawnPoints.length - 1;
+    const labelsGroup = this._labelsGroup;
+    const labelAnimFunc = (): void => {
       if (labelsGroup) {
-        labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+        labelsGroup.animate({ opacity: 1 }, { duration: this._defaultDuration });
       }
     };
 
-    each(that._drawnPoints || [], (i, p) => {
+    each(this._drawnPoints || [], (i, p) => {
       p.animate(i === lastPointIndex ? labelAnimFunc : undefined, {
         r: p.bubbleSize,
         translateX: p.x,
