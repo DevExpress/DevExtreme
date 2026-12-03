@@ -1,4 +1,5 @@
 import type { Properties } from 'devextreme/ui/data_grid';
+import type { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -26,7 +27,7 @@ test.describe('Header Panel', () => {
               width: 200,
               items: ['Name', 'Category'],
               value: 'Name',
-              onValueChanged(e) {
+              onValueChanged(e: ValueChangedEvent) {
                 const gridInstance = ($(gridSelector) as any).dxDataGrid('instance');
                 gridInstance.clearGrouping();
                 gridInstance.columnOption(e.value, 'groupIndex', 0);

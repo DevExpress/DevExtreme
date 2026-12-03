@@ -1,3 +1,4 @@
+import type { RequestParams } from 'devextreme/common/ai-integration';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
@@ -47,7 +48,7 @@ const aiColumnsGrid = ({ data, aiColumns, responseDelay }: AIColumnsGridConfig):
         ...mode && { mode },
         prompt,
         aiIntegration: new (window as any).DevExpress.aiIntegration.AIIntegration({
-          sendRequest(request) {
+          sendRequest(request: RequestParams) {
             return {
               promise: new Promise<string>((resolve) => {
                 const result: Record<string, string> = {};

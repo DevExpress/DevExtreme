@@ -36,7 +36,7 @@ test.describe('Menu_common', () => {
   test.describe(() => {
     test.use({ browserSize: [500, 500] });
 
-    ['horizontal', 'vertical'].forEach((orientation) => {
+    (['horizontal', 'vertical'] as const).forEach((orientation) => {
       const testName = `Menu delimiter, orientation=${orientation}`;
 
       test(testName, async ({ page }) => {
@@ -65,13 +65,13 @@ test.describe('Menu_common', () => {
   test.describe(() => {
     test.use({ browserSize: [515, 515] });
 
-    ['horizontal', 'vertical'].forEach((orientation) => {
+    (['horizontal', 'vertical'] as const).forEach((orientation) => {
       ['bottom', 'right', 'bottom right'].forEach((collision) => {
         const testName = `Menu delimiter ${collision} collision, orientation=${orientation}`;
 
         test(testName, async ({ page }) => {
           await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'menu');
-          const additionalStyles = {
+          const additionalStyles: Record<string, string> = {
             bottom: 'justify-content: start;',
             right: 'align-content: start;',
           };

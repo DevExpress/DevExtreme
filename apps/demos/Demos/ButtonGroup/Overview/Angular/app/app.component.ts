@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxButtonGroupModule } from 'devextreme-angular';
+import type { DxButtonGroupTypes } from 'devextreme-angular/ui/button-group';
 import notify from 'devextreme/ui/notify';
 
 import { Service } from './app.service';
@@ -27,7 +28,7 @@ export class AppComponent {
 
   readonly fontStyles = this.service.getFontStyles();
 
-  itemClick(e) {
+  itemClick(e: DxButtonGroupTypes.ItemClickEvent): void {
     notify({ message: `The "${e.itemData.hint}" button was clicked`, width: 320 }, 'success', 1000);
   }
 }

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { Properties } from 'devextreme/ui/data_grid';
+import type { Column, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../helpers/accessibility/test';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
@@ -62,7 +62,7 @@ test('Accessibility: Scrollable should have focusable element when navigate thro
   await expectReady(dataGrid);
 
   const columnsByFixing: boolean[] = await page.evaluate(
-    () => (window as any).widget.getVisibleColumns().map((column) => column.fixed),
+    () => (window as any).widget.getVisibleColumns().map((column: Column) => column.fixed),
   );
 
   // focus through headers

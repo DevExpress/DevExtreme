@@ -10,7 +10,7 @@ const createCardView = async (page: Page, selectionMode?: 'multiple'): Promise<v
     dataSource: new Array(6).fill(undefined).map((_, idx) => ({ id: idx })),
     columns: ['id'],
     keyExpr: 'id',
-    onKeyDown: ({ handled, event: { key } }) => {
+    onKeyDown: ({ handled, event: { key } }: { handled: boolean; event: KeyboardEvent }) => {
       (window as any).onKeyDownArgs.push({ handled, key });
     },
     ...mode ? { selection: { mode } } : {},

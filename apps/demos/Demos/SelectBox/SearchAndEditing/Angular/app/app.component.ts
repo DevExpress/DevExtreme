@@ -6,7 +6,8 @@ import { DxNumberBoxModule, DxCheckBoxModule, DxSelectBoxModule } from 'devextre
 import type { SimplifiedSearchMode } from 'devextreme-angular/common';
 import { DataSource } from 'devextreme-angular/common/data';
 import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { Service, type SimpleProduct } from './app.service';
+import { Service } from './app.service';
+import type { SimpleProduct } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();

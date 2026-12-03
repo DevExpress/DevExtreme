@@ -34,7 +34,7 @@ const createScheduler = async (page: Page, options = {}): Promise<void> => {
   });
 };
 
-const getResourcesDataSource = (count: number) => new Array(count)
+const getResourcesDataSource = (count: number): { id: number; name: string }[] => new Array(count)
   .fill(null)
   .map((_, idx) => ({
     id: idx,
@@ -101,6 +101,7 @@ test.describe('Scheduler: Workspace', () => {
       dataSource: [],
       groups: ['priorityId'],
       resources: [{
+        // @ts-expect-error private option
         field: 'priorityId',
         dataSource: [{ id: 1, color: 'black' }],
       }],

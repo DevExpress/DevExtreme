@@ -1,3 +1,4 @@
+import type { Position } from 'devextreme/common';
 import type { Item } from 'devextreme/ui/tab_panel';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
@@ -35,7 +36,7 @@ test.describe('TabPanel_common', () => {
 
       await createWidget(page, 'dxTabPanel', (options: { dataSource: Item[]; width: number }) => ({
         ...options,
-        itemTemplate: (_, __, itemElement) => {
+        itemTemplate: (_: Item, __: number, itemElement: JQuery) => {
           ($('<div>').css('marginTop', '10px') as any)
             .dxTabs({
               items: [
@@ -150,7 +151,6 @@ test.describe('TabPanel_common', () => {
       width: 400,
       showNavButtons: true,
       selectedIndex: 2,
-      useInkRipple: false,
     });
 
     const rightNavButton = page.locator(`.${TABS_RIGHT_NAV_BUTTON_CLASS}`);
@@ -165,7 +165,7 @@ test.describe('TabPanel_common', () => {
     await testScreenshot(page, 'TabPanel left navigation button hovered.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['top', 'right', 'bottom', 'left'].forEach((tabsPosition) => {
+  (['top', 'right', 'bottom', 'left'] as const).forEach((tabsPosition) => {
     const testName = `TabPanel without focus,tabsPosition=${tabsPosition}`;
 
     test(testName, async ({ page }) => {
@@ -197,7 +197,6 @@ test.describe('TabPanel_common', () => {
         height: 250,
         width: 450,
         tabsPosition,
-        useInkRipple: false,
       };
 
       await createWidget(page, 'dxTabPanel', tabPanelOptions, '#tabpanel');
@@ -231,7 +230,6 @@ test.describe('TabPanel_common', () => {
       dataSource,
       height: 250,
       width: 450,
-      useInkRipple: false,
     });
 
     const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
@@ -239,7 +237,7 @@ test.describe('TabPanel_common', () => {
     await testScreenshot(page, 'TabPanel item focus when clicking on multiview.png', { element: DEFAULT_SELECTOR });
   });
 
-  const positions = ['top', 'left', 'right', 'bottom'];
+  const positions: Position[] = ['top', 'left', 'right', 'bottom'];
 
   positions.forEach((tabsPosition) => {
     test(`TabPanel border appearance when it placed inside the content of TabPanel with=${tabsPosition}`, async ({ page }) => {
@@ -257,8 +255,8 @@ test.describe('TabPanel_common', () => {
 
       await createWidget(page, 'dxTabPanel', (arg: {
         dataSource: Item[];
-        tabsPosition: string;
-        positions: string[];
+        tabsPosition: Position;
+        positions: Position[];
       }) => ({
         dataSource: arg.dataSource,
         height: 700,
@@ -303,13 +301,12 @@ test.describe('TabPanel_common', () => {
       dataSource,
       height: 250,
       width: 900,
-      useInkRipple: false,
     });
 
     await testScreenshot(page, 'TabPanel tabs min-width.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['left', 'right'].forEach((tabsPosition) => {
+  (['left', 'right'] as const).forEach((tabsPosition) => {
     test(`TabPanel should be shown correctly even if there is only one tab (tabsPosition=${tabsPosition})`, async ({ page }) => {
       const dataSource: Item[] = [
         {

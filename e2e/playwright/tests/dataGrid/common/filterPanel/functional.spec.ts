@@ -52,7 +52,7 @@ test.describe('Filtering', () => {
               icon: 'check',
               hasValue: false,
               calculateFilterExpression() {
-                function getOrderDay(rowData: { OrderDate: string }) {
+                function getOrderDay(rowData: { OrderDate: string }): number {
                   return (new Date(rowData.OrderDate)).getDay();
                 }
 
@@ -68,7 +68,7 @@ test.describe('Filtering', () => {
             dataType: 'date',
             calculateFilterExpression(value, selectedFilterOperations, target) {
               if (target === 'headerFilter' && value === 'weekends') {
-                function getOrderDay(rowData: { OrderDate: string }) {
+                function getOrderDay(rowData: { OrderDate: string }): number {
                   return (new Date(rowData.OrderDate)).getDay();
                 }
 

@@ -176,6 +176,7 @@ test.describe('Appointment resources', () => {
         }],
         resources: [
           {
+            // @ts-expect-error private option
             field: 'ownerId',
             dataSource: [
               {
@@ -196,9 +197,6 @@ test.describe('Appointment resources', () => {
             ],
           },
         ],
-        scrolling: {
-          orientation: 'vertical',
-        },
         height: 600,
       });
 

@@ -47,27 +47,34 @@ const createTextBox = async (page: Page, options?: Properties, state?: string): 
   return id;
 };
 
+interface LabelWidthCase {
+  labelMode: LabelMode;
+  expectedWidths: Record<string, number | 'none'>;
+}
+
+const LABEL_WIDTH_CASES: LabelWidthCase[] = [
+  {
+    labelMode: 'static',
+    expectedWidths: {
+      generic: 82, material: 68, fluent: 74, 'fluent-next': 74,
+    },
+  },
+  {
+    labelMode: 'floating',
+    expectedWidths: {
+      generic: 82, material: 68, fluent: 74, 'fluent-next': 74,
+    },
+  },
+  {
+    labelMode: 'outside',
+    expectedWidths: {
+      generic: 'none', material: 'none', fluent: 'none', 'fluent-next': 'none',
+    },
+  },
+];
+
 test.describe('TextBox_Label', () => {
-  [
-    {
-      labelMode: 'static',
-      expectedWidths: {
-        generic: 82, material: 68, fluent: 74, 'fluent-next': 74,
-      },
-    },
-    {
-      labelMode: 'floating',
-      expectedWidths: {
-        generic: 82, material: 68, fluent: 74, 'fluent-next': 74,
-      },
-    },
-    {
-      labelMode: 'outside',
-      expectedWidths: {
-        generic: 'none', material: 'none', fluent: 'none', 'fluent-next': 'none',
-      },
-    },
-  ].forEach(({ labelMode, expectedWidths }) => {
+  LABEL_WIDTH_CASES.forEach(({ labelMode, expectedWidths }) => {
     test(`Label max-width should be changed after container width was changed, labelMode is ${labelMode}`, async ({ page, theme }) => {
       const initialWidth = 100;
       const deltaWidth = 300;
@@ -177,7 +184,7 @@ test.describe('TextBox_Label', () => {
   });
 
   stylingModes.forEach((stylingMode) => {
-    const options = {
+    const options: Properties = {
       value: 'text',
       label: 'Label text',
       labelMode: 'outside',

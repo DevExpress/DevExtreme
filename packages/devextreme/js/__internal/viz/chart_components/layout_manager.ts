@@ -1,11 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
@@ -59,6 +54,7 @@ function getLabelLayout(point: ThemeValue): ThemeValue {
   if (point._label.isVisible() && point._label.getLayoutOptions().position !== 'inside') {
     return point._label.getBoundingRect();
   }
+  return undefined;
 }
 
 function getPieRadius(
@@ -68,9 +64,11 @@ function getPieRadius(
   accessibleRadius: number,
   minR: number,
 ): number {
+  let radius = accessibleRadius;
   series.some((singleSeries) => singleSeries
     .getVisiblePoints()
     .reduce((radiusIsFound: boolean, point: ThemeValue): boolean => {
+      let isRadiusFound = radiusIsFound;
       const labelBBox = getLabelLayout(point);
       if (labelBBox) {
         const xCoords = getNearestCoord(
@@ -84,20 +82,20 @@ function getPieRadius(
           paneCenterY,
         );
 
-        accessibleRadius = _min(
+        radius = _min(
           _max(
             getLengthFromCenter(xCoords, yCoords, paneCenterX, paneCenterY)
                 - RADIAL_LABEL_INDENT,
             minR,
           ),
-          accessibleRadius,
+          radius,
         );
-        radiusIsFound = true;
+        isRadiusFound = true;
       }
-      return radiusIsFound;
+      return isRadiusFound;
     }, false));
 
-  return accessibleRadius;
+  return radius;
 }
 
 function getSizeLabels(series: ThemeValue[]): LabelSizes {
@@ -105,11 +103,12 @@ function getSizeLabels(series: ThemeValue[]): LabelSizes {
     let maxWidth = singleSeries
       .getVisiblePoints()
       .reduce((width: number, point: ThemeValue): number => {
+        let labelWidth = width;
         const labelBBox = getLabelLayout(point);
-        if (labelBBox && labelBBox.width > width) {
-          width = labelBBox.width;
+        if (labelBBox && labelBBox.width > labelWidth) {
+          labelWidth = labelBBox.width;
         }
-        return width;
+        return labelWidth;
       }, 0);
 
     let rWidth = maxWidth;
@@ -144,7 +143,9 @@ function correctLabelRadius(
 
   for (i = 0; i < series.length; i += 1) {
     if (sizes[i] === 0) {
-      curRadius && (curRadius += rSizes[i - 1]);
+      if (curRadius) {
+        curRadius += rSizes[i - 1];
+      }
     } else {
       curRadius = floor(curRadius ? curRadius + rSizes[i - 1] : radius);
       series[i].correctLabelRadius(curRadius);
@@ -172,7 +173,10 @@ function getLengthFromCenter(
 }
 
 function getInnerRadius({ type, innerRadius }: ThemeValue): number {
-  return type === 'pie' ? 0 : _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
+  if (type === 'pie') {
+    return 0;
+  }
+  return _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
 }
 
 function getAverageLabelWidth(
@@ -200,29 +204,30 @@ function correctAvailableRadius(
   paneCenterX: number,
   paneCenterY: number,
 ): number {
+  let radius = availableRadius;
   const sizeLabels = getSizeLabels(series);
   let averageWidthLabels;
   const fullRadiusWithLabels = getFullRadiusWithLabels(paneCenterX, canvas, sizeLabels);
 
   if (fullRadiusWithLabels < minR) {
-    availableRadius = minR;
-    averageWidthLabels = getAverageLabelWidth(paneCenterX, availableRadius, canvas, sizeLabels);
+    radius = minR;
+    averageWidthLabels = getAverageLabelWidth(paneCenterX, radius, canvas, sizeLabels);
   } else {
-    availableRadius = _min(
-      getPieRadius(series, paneCenterX, paneCenterY, availableRadius, minR),
+    radius = _min(
+      getPieRadius(series, paneCenterX, paneCenterY, radius, minR),
       fullRadiusWithLabels,
     );
   }
   correctLabelRadius(
     sizeLabels,
-    availableRadius + RADIAL_LABEL_INDENT,
+    radius + RADIAL_LABEL_INDENT,
     series,
     canvas,
     averageWidthLabels,
     paneCenterX,
   );
 
-  return availableRadius;
+  return radius;
 }
 
 function toLayoutElementCoords(canvas: Canvas): ThemeValue {
@@ -256,7 +261,8 @@ let LayoutManager = class LayoutManager {
     let minR;
 
     if (_isNumber(piePercentage)) {
-      availableRadius = minR = (piePercentage * _min(canvas.height, canvas.width)) / 2;
+      availableRadius = (piePercentage * _min(canvas.height, canvas.width)) / 2;
+      minR = availableRadius;
     } else {
       availableRadius = _min(paneSpaceWidth, paneSpaceHeight) / 2;
       minR = this._options.minPiePercentage * availableRadius;

@@ -1,4 +1,3 @@
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -33,7 +32,11 @@ function wrapGroupColorGetter(getter: ColorGetter): ColorGetter {
   return function (node) {
     const parent: Node | false = !node.isNode() && node.parent;
 
-    return parent ? (parent._groupColor = parent._groupColor || getter(parent)) : undefined;
+    if (!parent) {
+      return undefined;
+    }
+    parent._groupColor = parent._groupColor || getter(parent);
+    return parent._groupColor;
   };
 }
 
