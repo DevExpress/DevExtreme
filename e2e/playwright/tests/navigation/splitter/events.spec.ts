@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToOffset } from '../../../helpers/dragUtils';
 import Splitter from '../../../models/splitter';
@@ -15,7 +16,7 @@ test.describe('Splitter_events', () => {
       dataSource: [{ size: '200px' }, { size: '200px' }],
     }));
 
-    const splitter = new Splitter(page, '#container');
+    const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
     await dragToOffset(page, splitter.getResizeHandles().nth(0), 100, 0);
 

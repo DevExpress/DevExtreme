@@ -1,5 +1,6 @@
 import type { ButtonType, Item } from 'devextreme/ui/button_group';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -16,18 +17,18 @@ const items: Item[] = [
 
 test.describe('ButtonGroup', () => {
   test('ButtonGroup styling', async ({ page }) => {
-    await setStyleAttribute(page, '#container', 'width: fit-content; padding: 8px; display: flex; gap: 16px; flex-direction: column;');
-    await setAttribute(page, '#container', 'class', 'dx-theme-generic-typography');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: fit-content; padding: 8px; display: flex; gap: 16px; flex-direction: column;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'class', 'dx-theme-generic-typography');
 
     const stylingModes = ['text', 'outlined', 'contained'];
 
-    await Promise.all(stylingModes.map((mode) => appendElementTo(page, '#container', 'div', `buttongroup-${mode}`)));
+    await Promise.all(stylingModes.map((mode) => appendElementTo(page, DEFAULT_SELECTOR, 'div', `buttongroup-${mode}`)));
     await Promise.all(stylingModes.map((stylingMode) => createWidget(page, 'dxButtonGroup', {
       items,
       stylingMode,
       selectionMode: 'none',
     }, `#buttongroup-${stylingMode}`)));
 
-    await testScreenshot(page, 'ButtonGroup styling.png', { element: '#container' });
+    await testScreenshot(page, 'ButtonGroup styling.png', { element: DEFAULT_SELECTOR });
   });
 });

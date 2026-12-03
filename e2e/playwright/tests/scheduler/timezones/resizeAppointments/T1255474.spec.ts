@@ -1,4 +1,5 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { getTimezoneTest, MACHINE_TIMEZONES } from '../../../../helpers/timezones';
@@ -27,7 +28,7 @@ test.describe('Resize appointment that cross DTC time', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment(appointmentText);
 
     await dragToOffset(page, appointment.resizableHandle.right, 100, 0);

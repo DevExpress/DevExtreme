@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -39,7 +40,7 @@ test.describe('Scheduler: Virtual Scrolling with Zooming', () => {
       groups: ['resourceId'],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     // TODO: views[0] is day view and we have a bug in its CSS
     // It is not advisable to create screenshots for incorrect layout

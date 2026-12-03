@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Splitter from '../../../models/splitter';
 
@@ -21,7 +22,7 @@ test.describe('Splitter_integration', () => {
         }],
       });
 
-      const splitter = new Splitter(page, '#container');
+      const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
       await expect.poll(() => splitter.getItem(2).evaluate((item) => item.clientWidth)).toBe(300);
 

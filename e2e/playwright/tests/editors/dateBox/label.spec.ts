@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo, hasHorizontalScroll, insertStylesheetRulesToPage, setStyleAttribute,
@@ -13,14 +14,14 @@ const visibleLabelModes = ['floating', 'static', 'outside'];
 
 test.describe('DateBox_Label', () => {
   test('Symbol parts in label should not be cropped', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'dateBox');
-    await setStyleAttribute(page, '#container', 'box-sizing: border-box; width: 300px; height: 600px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateBox');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'box-sizing: border-box; width: 300px; height: 600px; padding: 8px;');
 
     for (const stylingMode of stylingModes) {
       for (const labelMode of visibleLabelModes) {
         const id = `dx${randomUUID()}`;
 
-        await appendElementTo(page, '#container', 'div', id);
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
         await createWidget(page, 'dxDateBox', {
           label: 'qwerty QWERTY 1234567890',
@@ -31,9 +32,9 @@ test.describe('DateBox_Label', () => {
       }
     }
 
-    await expect.poll(() => hasHorizontalScroll(page.locator('#container'))).toBe(false);
+    await expect.poll(() => hasHorizontalScroll(page.locator(DEFAULT_SELECTOR))).toBe(false);
 
-    await testScreenshot(page, 'Datebox label symbols.png', { element: '#container' });
+    await testScreenshot(page, 'Datebox label symbols.png', { element: DEFAULT_SELECTOR });
   });
 
   test('DateBox with buttons container', async ({ page }) => {
@@ -48,7 +49,7 @@ test.describe('DateBox_Label', () => {
         for (const isValid of [true, false]) {
           const id = `dx${randomUUID()}`;
 
-          await appendElementTo(page, '#container', 'div', id);
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', id);
 
           await createWidget(page, 'dxDateBox', {
             value: new Date(2021, 9, 17),
@@ -61,7 +62,7 @@ test.describe('DateBox_Label', () => {
       }
     }
 
-    await insertStylesheetRulesToPage(page, `#container { display: flex; flex-wrap: wrap; } .${DATEBOX_CLASS} { width: 220px; margin: 2px; }`);
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} { display: flex; flex-wrap: wrap; } .${DATEBOX_CLASS} { width: 220px; margin: 2px; }`);
 
     await testScreenshot(page, 'DateBox render with buttons container.png');
   });

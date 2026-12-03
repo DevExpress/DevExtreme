@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import type Calendar from '../../../models/calendar';
 import DateRangeBox from '../../../models/dateRangeBox';
@@ -16,7 +17,7 @@ const createDateRangeBox = async (page: Page, options: object): Promise<void> =>
     onValueChanged() {
       ((window as any).onValueChangedCounter as number) += 1;
     },
-  }), '#container', { arg: options });
+  }), DEFAULT_SELECTOR, { arg: options });
 };
 
 const expectOpened = async (dateRangeBox: DateRangeBox, opened = true): Promise<void> => {
@@ -42,7 +43,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -74,7 +75,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -119,7 +120,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -157,7 +158,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -181,7 +182,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -205,7 +206,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -247,7 +248,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -271,7 +272,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -295,7 +296,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -340,7 +341,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -364,7 +365,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -388,7 +389,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -420,7 +421,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       showClearButton: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await expectOpened(dateRangeBox);
 
@@ -442,7 +443,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       showClearButton: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -474,7 +475,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'instantly\')', () => {
       showClearButton: true,
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -517,7 +518,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -553,7 +554,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -578,7 +579,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -622,7 +623,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -664,7 +665,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -694,7 +695,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -721,7 +722,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -762,7 +763,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -790,7 +791,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -818,7 +819,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -862,7 +863,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -890,7 +891,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getEndDateBox().input.click();
 
@@ -920,7 +921,7 @@ test.describe('DateRangeBox behavior (applyValueMode=\'useButtons\')', () => {
       },
     });
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 

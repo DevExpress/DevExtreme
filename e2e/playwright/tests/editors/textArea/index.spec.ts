@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -7,7 +8,7 @@ const text = 'Lorem Ipsum is simply dummy text of the printing and typesetting i
 
 test.describe('TextArea_Height', () => {
   test('TextArea should have correct height when height is 7em & maxHeight is 5em', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px; height: 400px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px; height: 400px;');
 
     const config = {
       maxHeight: '5em',
@@ -16,8 +17,8 @@ test.describe('TextArea_Height', () => {
       value: text,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -29,11 +30,11 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: false,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, height=7em & maxHeight=5em.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, height=7em & maxHeight=5em.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TextArea should have correct height when height is 5em & maxHeight is 7em', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px; height: 400px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px; height: 400px;');
 
     const config = {
       maxHeight: '7em',
@@ -42,8 +43,8 @@ test.describe('TextArea_Height', () => {
       value: text,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -55,11 +56,11 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: false,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, height=5em & maxHeight=7em.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, height=5em & maxHeight=7em.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TextArea should have correct height when maxHeight is 5em', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px; height: 400px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px; height: 400px;');
 
     const config = {
       maxHeight: '5em',
@@ -67,8 +68,8 @@ test.describe('TextArea_Height', () => {
       value: text,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -80,11 +81,11 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: false,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, maxHeight=5em.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, maxHeight=5em.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TextArea with font-size style has correct height when maxHeight option is 5em', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px; height: 400px; font-size: 12px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px; height: 400px; font-size: 12px;');
 
     const config = {
       maxHeight: '5em',
@@ -92,8 +93,8 @@ test.describe('TextArea_Height', () => {
       value: text,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -105,11 +106,11 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: false,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, maxHeight=5em, font-size=12px.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, maxHeight=5em, font-size=12px.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TextArea has correct height when maxHeight is not defined', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px;');
 
     const config = {
       width: '100%',
@@ -117,8 +118,8 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: true,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -129,11 +130,11 @@ test.describe('TextArea_Height', () => {
       value: text + text,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, maxHeight is not defined.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, maxHeight is not defined.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Height of TextArea input should have the correct height when the maxHeight option is set to 80px (T1221869)', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'width: 300px; height: 400px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 300px; height: 400px;');
 
     const config = {
       value: text,
@@ -142,8 +143,8 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: true,
     };
 
-    await appendElementTo(page, '#container', 'div', 'textArea1');
-    await appendElementTo(page, '#container', 'div', 'textArea2');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
     await createWidget(page, 'dxTextArea', {
       ...config,
@@ -155,6 +156,6 @@ test.describe('TextArea_Height', () => {
       autoResizeEnabled: false,
     }, '#textArea2');
 
-    await testScreenshot(page, 'TextArea appearance, maxHeight=80px.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea appearance, maxHeight=80px.png', { element: DEFAULT_SELECTOR });
   });
 });

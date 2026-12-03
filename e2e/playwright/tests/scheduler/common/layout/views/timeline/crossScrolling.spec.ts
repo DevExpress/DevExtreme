@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { classMatcher } from '../../../../../../models/internal/classMatcher';
 import Scheduler, { CLASS } from '../../../../../../models/scheduler';
@@ -60,7 +61,7 @@ test.describe('Scheduler Timeline: Cross-Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toHaveClass(classMatcher(CLASS.workspaceBothScrollbar));
   });

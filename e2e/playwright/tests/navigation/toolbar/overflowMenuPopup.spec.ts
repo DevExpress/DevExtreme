@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -22,7 +23,7 @@ test.describe('Toolbar_OverflowMenu_Popup', () => {
       items: generateItems(40),
     });
 
-    const toolbar = new Toolbar(page, '#container');
+    const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
     const overflowMenu = toolbar.getOverflowMenu();
 
     await overflowMenu.element.click();
@@ -40,7 +41,7 @@ test.describe('Toolbar_OverflowMenu_Popup', () => {
       width: 50,
     });
 
-    const toolbar = new Toolbar(page, '#container');
+    const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
     const overflowMenu = toolbar.getOverflowMenu();
 
     await overflowMenu.element.click();
@@ -55,7 +56,7 @@ test.describe('Toolbar_OverflowMenu_Popup', () => {
         rtlEnabled,
       });
 
-      const toolbar = new Toolbar(page, '#container');
+      const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
       const overflowMenu = toolbar.getOverflowMenu();
 
       await overflowMenu.element.click();
@@ -64,14 +65,14 @@ test.describe('Toolbar_OverflowMenu_Popup', () => {
     });
 
     test(`Popup above container should be limited in height,rtlEnabled=${rtlEnabled}`, async ({ page }) => {
-      await setAttribute(page, '#container', 'style', 'margin-top: 200px');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'margin-top: 200px');
 
       await createWidget(page, 'dxToolbar', {
         items: generateItems(40),
         rtlEnabled,
       });
 
-      const toolbar = new Toolbar(page, '#container');
+      const toolbar = new Toolbar(page, DEFAULT_SELECTOR);
       const overflowMenu = toolbar.getOverflowMenu();
 
       await overflowMenu.element.click();

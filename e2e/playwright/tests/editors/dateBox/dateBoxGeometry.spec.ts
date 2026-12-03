@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DateBox from '../../../models/dateBox';
@@ -17,7 +18,7 @@ test.describe('DateBox (datetime) geometry (T896846)', () => {
       value: new Date(1.5e12),
     });
 
-    const dateBox = new DateBox(page, '#container');
+    const dateBox = new DateBox(page, DEFAULT_SELECTOR);
 
     await dateBox.option('opened', true);
 

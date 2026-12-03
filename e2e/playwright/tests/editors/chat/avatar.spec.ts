@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, expectImagesLoaded } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -7,7 +8,7 @@ import { avatarUrl, createUser, generateMessages } from './data';
 
 test.describe('ChatAvatar', () => {
   test('Chat: avatar', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const initialsUserFirst = createUser(1, 'First User');
     const initialsUserSecond = createUser(2, 'Second User');
@@ -35,7 +36,7 @@ test.describe('ChatAvatar', () => {
   });
 
   test('Chat: showAvatar set to false', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const userFirst = createUser(1, 'First User');
     const userSecond = createUser(2, 'Second User');

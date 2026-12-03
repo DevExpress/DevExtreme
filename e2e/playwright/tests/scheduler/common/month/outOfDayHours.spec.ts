@@ -1,8 +1,7 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Scheduler: take into account start and end day hour', () => {
   test('Should show appointment in month view', async ({ page }) => {
@@ -24,7 +23,7 @@ test.describe('Scheduler: take into account start and end day hour', () => {
       currentView: 'month',
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     await expect(scheduler.getAppointment('test').element).toBeAttached();
   });
 
@@ -47,7 +46,7 @@ test.describe('Scheduler: take into account start and end day hour', () => {
       currentView: 'month',
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     await expect(scheduler.getAppointment('test').element).toHaveCount(0);
   });
 });
