@@ -50,6 +50,7 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   engine.io@<6.6.12: ^6.6.12
   "terser@>=5.0.0 <5.51.3": ^5.51.3
+  "tar@>=7.0.0 <8.0.2": 8.0.2
 catalog:
   axe-core: ^4.12.1
   inferno: ^8.2.3
