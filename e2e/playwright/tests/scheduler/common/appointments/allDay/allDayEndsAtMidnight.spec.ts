@@ -11,7 +11,10 @@ const VIEW_RANGE_HOURS = [
   [6, 18],
 ];
 
-const setViewOptions = (startDayHour?: number, endDayHour?: number) => {
+const setViewOptions = (
+  startDayHour?: number,
+  endDayHour?: number,
+): { startDayHour?: number; endDayHour?: number } => {
   const viewOptions: { startDayHour?: number; endDayHour?: number } = {};
   if (startDayHour) viewOptions.startDayHour = startDayHour;
   if (endDayHour) viewOptions.endDayHour = endDayHour;

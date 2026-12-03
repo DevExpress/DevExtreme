@@ -36,7 +36,7 @@ const ERROR_LINES = 8;
 // A load that hangs must leave the second attempt its share of the test timeout.
 const LOAD_TIMEOUT = 50000;
 
-updateConfig({ explicitTestArgs: [], verbose: false });
+updateConfig({ verbose: false });
 
 // The page is not waited for its stylesheets, as the screenshot tests do: a stylesheet blocked by the
 // policy never loads, and its report is all the test needs.

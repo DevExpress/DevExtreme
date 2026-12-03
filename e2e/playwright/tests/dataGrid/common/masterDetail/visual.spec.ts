@@ -1,9 +1,10 @@
-import type { Properties } from 'devextreme/ui/data_grid';
+import type { MasterDetailTemplateData, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
+import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
 
 test.describe('Master detail.Visual', () => {
   test('Checkbox align right in masterdetail (T1045321)', async ({ page }) => {
@@ -194,7 +195,7 @@ test.describe('Master detail.Visual', () => {
 
           // eslint-disable-next-line no-underscore-dangle
           grid._getTemplate = () => ({
-            render(options) {
+            render(options: ColumnViewTemplateOptions<MasterDetailTemplateData>) {
               // The template renders after the grid, like an asynchronous template of a framework.
               // eslint-disable-next-line no-restricted-syntax
               setTimeout(() => {

@@ -1,10 +1,11 @@
+import type { ToolbarItem } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 
-const buttons = Array.from({ length: 4 }).map((_, index) => ({
+const buttons = Array.from({ length: 4 }).map((_, index): ToolbarItem => ({
   location: 'before',
   locateInMenu: 'auto',
   widget: 'dxButton',

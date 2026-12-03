@@ -1,4 +1,8 @@
 import type { Page } from '@playwright/test';
+import type { BarGaugeBarInfo } from 'devextreme/viz/bar_gauge';
+import type { baseSeriesObject, Properties as ChartProperties } from 'devextreme/viz/chart';
+import type { Item as FunnelItem } from 'devextreme/viz/funnel';
+import type { Properties as VectorMapProperties } from 'devextreme/viz/vector_map';
 import { expect, onlyTheme, test } from '../../fixtures';
 import { DEFAULT_SELECTOR } from '../../helpers/const';
 import { createWidget } from '../../helpers/createWidget';
@@ -47,7 +51,7 @@ const setScopeMode = (
   }
 }, { target: selector, scopeMode: mode, refresh: tell });
 
-const CHART = {
+const CHART: ChartProperties = {
   dataSource: [{ month: 'a', sales: 1 }, { month: 'b', sales: 2 }],
   series: [{ type: 'bar', argumentField: 'month', valueField: 'sales' }],
   legend: { visible: false },
@@ -55,7 +59,7 @@ const CHART = {
   size: { width: 220, height: 160 },
 };
 
-const MAP_WITH_LABELLED_MARKERS = {
+const MAP_WITH_LABELLED_MARKERS: VectorMapProperties = {
   layers: [{
     type: 'marker',
     dataSource: {
@@ -130,11 +134,11 @@ const colorsHandedOutByTheWidget = (page: Page): Promise<(string | undefined)[]>
     const items = widget.getAllItems?.() ?? [];
 
     return [
-      ...series.flatMap((one) => [
+      ...series.flatMap((one: baseSeriesObject) => [
         one.getColor(),
         ...one.getAllPoints().map((point) => point.getColor()),
       ]),
-      ...items.map((item) => item.getColor()),
+      ...items.map((item: FunnelItem) => item.getColor()),
     ];
   });
 
@@ -441,7 +445,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
         argumentField: 'a',
         valueField: 'v',
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -455,7 +458,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       ...{
         dataSource: [{ source: 'A', target: 'X', weight: 1 }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -468,7 +470,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       ...{
         dataSource: [{ name: 'a', value: 1 }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -488,7 +489,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
           label: { enabled: true, dataField: 'text' },
         }],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -501,7 +501,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       ...{
         dataSource: [1, 4, 2],
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -515,7 +514,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
         value: 40,
         target: 60,
       },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -640,7 +638,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       dataSource: [{ a: 'x', v: 1 }],
       series: [{ argumentField: 'a', valueField: 'v' }],
       legend: {
-        customizeText(info) {
+        customizeText(info: { seriesName?: unknown; seriesIndex?: number; seriesColor?: string }) {
           if (info.seriesIndex === 0) {
             (window as any).handedToTheCallbacks.seriesColor = info.seriesColor;
           }
@@ -654,7 +652,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       dataSource: [{ a: 'x', v: 1 }, { a: 'y', v: 2 }],
       series: [{ argumentField: 'a', valueField: 'v' }],
       legend: {
-        customizeText(info) {
+        customizeText(info: { pointName?: unknown; pointIndex?: number; pointColor?: string }) {
           if (info.pointIndex === 0) {
             (window as any).handedToTheCallbacks.pointColor = info.pointColor;
           }
@@ -668,9 +666,9 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       values: [30, 60],
       legend: {
         visible: true,
-        customizeText(info) {
-          if (info.item.index === 0) {
-            (window as any).handedToTheCallbacks.barColor = info.item.color;
+        customizeText(info: { item?: BarGaugeBarInfo; text?: string }) {
+          if (info.item!.index === 0) {
+            (window as any).handedToTheCallbacks.barColor = info.item!.color;
           }
           return String(info.text);
         },
@@ -696,7 +694,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       }],
       legends: [{
         source: { layer: 'markers', grouping: 'color' },
-        customizeText(info) {
+        customizeText(info: { index?: number; color?: string }) {
           if (info.index === 0) {
             (window as any).handedToTheCallbacks.groupColor = info.color;
           }
@@ -710,7 +708,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
       valueIndicator: { type: 'rangeBar' },
       tooltip: {
         enabled: true,
-        customizeTooltip(info) {
+        customizeTooltip(info: { color?: string; valueText?: string }) {
           (window as any).handedToTheCallbacks.indicatorColor = info.color;
           return { text: String(info.valueText) };
         },
@@ -751,7 +749,6 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
     await createWidget(page, 'dxSankey', {
       dataSource: [{ source: 'A', target: 'X', weight: 1 }],
       link: { colorMode: 'gradient' },
-      animation: { enabled: false },
       size: { width: 220, height: 160 },
     });
 
@@ -856,7 +853,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
     await render(page, `<div class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     await expect(page.locator('.dx-popup-wrapper')).not.toHaveCount(0);
@@ -915,7 +912,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
     await render(page, `<div id="scope" class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     const painted = (): Promise<string> => valueAt(page, '.dx-popup-wrapper', '--dxds-color-bg');
@@ -1005,7 +1002,7 @@ test.describe('Theme modes', onlyTheme('fluent-next.blue.light'), () => {
     await render(page, `<div id="scope" class="dx-theme-mode-${oppositeMode}"><div id="owner"></div></div>`);
 
     await createWidget(page, 'dxPopup', {
-      visible: true, width: 100, height: 100, animation: null,
+      visible: true, width: 100, height: 100, animation: {},
     }, '#owner');
 
     const asOpened = await valueAt(page, '.dx-popup-wrapper', '--dxds-color-bg');

@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import type { EditorStyle, LabelMode } from 'devextreme/common';
+import type { Properties } from 'devextreme/ui/date_box';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -9,8 +11,8 @@ import { testScreenshot } from '../../../helpers/screenshots';
 
 const DATEBOX_CLASS = 'dx-datebox';
 
-const stylingModes = ['outlined', 'underlined', 'filled'];
-const visibleLabelModes = ['floating', 'static', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
+const visibleLabelModes: LabelMode[] = ['floating', 'static', 'outside'];
 
 test.describe('DateBox_Label', () => {
   test('Symbol parts in label should not be cropped', async ({ page }) => {
@@ -45,7 +47,7 @@ test.describe('DateBox_Label', () => {
         [{ name: 'custom', location: 'after', options: { icon: 'home' } }, 'clear', 'dropDown'],
         ['clear', { name: 'custom', location: 'after', options: { icon: 'home' } }, 'dropDown'],
         ['clear', 'dropDown', { name: 'custom', location: 'after', options: { icon: 'home' } }],
-      ]) {
+      ] satisfies Properties['buttons'][]) {
         for (const isValid of [true, false]) {
           const id = `dx${randomUUID()}`;
 

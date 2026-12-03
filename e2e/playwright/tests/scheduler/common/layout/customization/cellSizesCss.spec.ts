@@ -107,7 +107,7 @@ test.describe('Scheduler: Layout Customization: Cell Sizes CSS classes', () => {
           const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           const cell = scheduler.getDateTableCell(0, 0);
-          const getCellSize = () => cell.evaluate((element) => {
+          const getCellSize = (): Promise<Pick<DOMRect, 'width' | 'height'>> => cell.evaluate((element) => {
             const { width, height } = element.getBoundingClientRect();
 
             return { width, height };
