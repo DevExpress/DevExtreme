@@ -1,3 +1,5 @@
+import $ from 'jquery';
+
 const WINDOWS_SCALE_ZOOM = 1.25;
 const FRACTIONAL_WINDOW_HEIGHT = 481.6;
 
@@ -17,5 +19,5 @@ export function createWindowWithOwnModule(modulePath, onReady) {
             window.ownModule = import('${modulePath}');
         </script>`);
 
-    document.getElementById('qunit-fixture').appendChild(frame);
+    $('#qunit-fixture').append(frame);
 }

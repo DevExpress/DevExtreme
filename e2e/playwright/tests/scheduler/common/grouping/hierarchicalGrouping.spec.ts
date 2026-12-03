@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -46,7 +47,7 @@ const createScheduler = async (
       groupOrientation: arg.groupOrientation,
     }],
     currentView: arg.view,
-  }), '#container', {
+  }), DEFAULT_SELECTOR, {
     arg: {
       appointments: hierarchicalAppointments,
       rooms: hierarchicalRooms,
@@ -71,7 +72,7 @@ const runScreenshotTest = (
     await createScheduler(page, view, groupOrientation, rtlEnabled);
 
     if (shouldScrollToMiddleGroup(view, groupOrientation)) {
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scrollToDate(page, new Date(2021, 3, 26, 12), { roomId: 201 });
       await expect.poll(async () => (await scheduler.getHeaderScroll()).left)

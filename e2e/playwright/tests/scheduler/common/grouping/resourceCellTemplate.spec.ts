@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -28,9 +29,9 @@ test.describe('ResourceCellTemplate', () => {
         label: 'Resource',
       }],
       height: 600,
-    }), '#container', { arg: currentDate });
+    }), DEFAULT_SELECTOR, { arg: currentDate });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const groupHeader = scheduler.getGroupCell();
 
     await expect(groupHeader).toHaveText('Custom resource text');

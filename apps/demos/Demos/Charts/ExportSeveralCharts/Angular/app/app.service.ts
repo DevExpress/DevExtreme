@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Medals {
+export interface Medals {
   country: string;
 
   medals: number;

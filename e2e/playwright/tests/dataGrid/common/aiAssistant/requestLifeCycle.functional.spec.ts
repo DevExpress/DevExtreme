@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL } from '../../../../helpers/const';
 import {
   baseGrid,
   createGridWithAIAssistant,
@@ -13,7 +12,7 @@ import {
   submit,
 } from './testHelpers';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const sortNameAsc = { actions: [{ name: 'sorting', args: { dataField: 'name', sortOrder: 'asc' } }] };
 

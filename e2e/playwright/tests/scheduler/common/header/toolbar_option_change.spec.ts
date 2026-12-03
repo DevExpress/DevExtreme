@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const createScheduler = async (page: Page): Promise<void> => createWidget(page, 'dxScheduler', {
   views: ['day', 'week'],
@@ -26,7 +25,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should change toolbar item location', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar.items[0].location', 'after');
 
@@ -34,7 +33,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should change toolbar', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar', { items: [{ template: 'Custom text' }] });
 
@@ -42,7 +41,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should hide and show toolbar', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar.visible', false);
     await scheduler.toolbar.expectInvisible();
@@ -51,7 +50,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should change toolbar items', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar.items', buttons);
 
@@ -59,7 +58,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should change toolbar item option', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar.items[0].options.text', 'Changed text');
 
@@ -67,7 +66,7 @@ test.describe('Scheduler: Toolbar options change', () => {
   });
 
   test('Scheduler should change toolbar options / integration', async ({ page }) => {
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('toolbar.items', buttons);
     await scheduler.option('toolbar.multiline', true);

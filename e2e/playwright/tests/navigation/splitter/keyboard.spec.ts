@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Splitter from '../../../models/splitter';
 
@@ -14,7 +15,7 @@ test.describe('Splitter_keyboard', () => {
       ],
     });
 
-    const splitter = new Splitter(page, '#container');
+    const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
     await splitter.getResizeHandles().nth(0).click();
 
@@ -38,7 +39,7 @@ test.describe('Splitter_keyboard', () => {
       ],
     });
 
-    const splitter = new Splitter(page, '#container');
+    const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
     await splitter.getResizeHandles().nth(1).click();
 
@@ -63,7 +64,7 @@ test.describe('Splitter_keyboard', () => {
         ],
       });
 
-      const splitter = new Splitter(page, '#container');
+      const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
       await splitter.getResizeHandle(0).getCollapsePrev().click();
 

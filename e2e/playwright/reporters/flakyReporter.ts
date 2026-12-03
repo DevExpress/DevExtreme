@@ -3,7 +3,7 @@ import path from 'node:path';
 import type {
   FullConfig, Reporter, Suite, TestCase,
 } from '@playwright/test/reporter';
-import { DEFAULT_THEME, readEnv, UNSTABLE_TAG } from '../helpers/const';
+import { DEFAULT_THEME, readEnv } from '../helpers/const';
 
 // The shape tools/flaky-test-reporter reads (FlakyCandidate there).
 interface FlakyCandidate {
@@ -13,12 +13,7 @@ interface FlakyCandidate {
   componentFolder: string;
   timezone: string;
   platform: string;
-  verdict: 'passed' | 'failed';
-  baseBranch?: string;
-}
-
-interface QuarantinedRun {
-  test: string;
+  verdict: 'passed';
   baseBranch?: string;
 }
 
@@ -27,8 +22,7 @@ interface FlakyReporterOptions {
 }
 
 // The title path starts with the root suite and the project; the file path that follows keeps two
-// tests with the same title apart, and leaving the project out keeps a test's history when it
-// moves between the stable and the unstable project.
+// tests with the same title apart.
 const getTestName = (test: TestCase): string => test.titlePath().slice(2).join(' › ');
 
 const escapeWorkflowCommand = (value: string): string => value
@@ -69,29 +63,17 @@ export default class FlakyReporter implements Reporter {
       baseBranch,
     };
 
-    const candidates: FlakyCandidate[] = [];
-    const quarantined: QuarantinedRun[] = [];
-
-    (this.rootSuite?.allTests() ?? []).forEach((test) => {
-      const name = getTestName(test);
-      const outcome = test.outcome();
-      const isQuarantined = test.tags.includes(UNSTABLE_TAG);
-
-      if (isQuarantined && outcome !== 'skipped') {
-        quarantined.push({ test: name, baseBranch });
-      }
-
-      if (outcome === 'flaky') {
-        candidates.push({ test: name, ...context, verdict: 'passed' });
+    const candidates = (this.rootSuite?.allTests() ?? [])
+      .filter((test) => test.outcome() === 'flaky')
+      .map((test): FlakyCandidate => {
+        const name = getTestName(test);
         annotateFlaky(name);
-      } else if (outcome === 'unexpected' && isQuarantined) {
-        candidates.push({ test: name, ...context, verdict: 'failed' });
-      }
-    });
+        return { test: name, ...context, verdict: 'passed' };
+      });
 
-    if (candidates.length > 0 || quarantined.length > 0) {
+    if (candidates.length > 0) {
       fs.mkdirSync(path.dirname(this.outputFile), { recursive: true });
-      fs.writeFileSync(this.outputFile, `${JSON.stringify({ candidates, quarantined }, null, 2)}\n`);
+      fs.writeFileSync(this.outputFile, `${JSON.stringify({ candidates }, null, 2)}\n`);
     }
   }
 }

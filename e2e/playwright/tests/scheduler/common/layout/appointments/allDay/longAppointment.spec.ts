@@ -1,4 +1,5 @@
 import { test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
@@ -19,7 +20,7 @@ test.describe('Layout:Appointments:AllDay', () => {
       height: 600,
     });
 
-    const { workSpace, toolbar } = new Scheduler(page, '#container');
+    const { workSpace, toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     await toolbar.navigator.prevButton.click();
 
@@ -53,7 +54,7 @@ test.describe('Layout:Appointments:AllDay', () => {
       height: 600,
     });
 
-    const { workSpace, toolbar } = new Scheduler(page, '#container');
+    const { workSpace, toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     await toolbar.navigator.prevButton.click();
 

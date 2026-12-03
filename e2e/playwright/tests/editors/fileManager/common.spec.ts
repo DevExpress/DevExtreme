@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
@@ -12,7 +13,7 @@ test.describe('FileManager', () => {
 
     await page.locator('.dx-filemanager-toolbar-viewmode-item').click();
 
-    await testScreenshot(page, 'drop down width.png', { element: '#container' });
+    await testScreenshot(page, 'drop down width.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Details view, focused row actions button', async ({ page }) => {
@@ -45,7 +46,7 @@ test.describe('FileManager', () => {
     await testScreenshot(
       page,
       'details view focused row actions button.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
   });
 });

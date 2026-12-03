@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class DataItem {
+export interface DataItem {
   country: string;
 
   commodity: string;
@@ -22,7 +22,7 @@ const data: DataItem[] = [
   { country: 'Germany', commodity: 'Biomass', total: 45000 },
 ];
 
-const cache = {};
+const cache: Record<string, DataItem[]> = {};
 
 @Injectable()
 export class Service {

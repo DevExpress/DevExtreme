@@ -18,7 +18,7 @@ import { tabbable } from '@ts/core/utils/selectors';
 import type { OptionChanged } from '@ts/core/widget/types';
 import eventsEngine from '@ts/events/core/events_engine';
 import DropDownEditor, { type DropDownEditorInternalProperties } from '@ts/ui/drop_down_editor/drop_down_editor';
-import DataExpressionMixin from '@ts/ui/editor/m_data_expression';
+import DataExpressionMixin from '@ts/ui/editor/data_expression';
 import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 import type { PositioningEvent } from '@ts/ui/overlay/overlay';
 import { getElementMaxHeightByWindow } from '@ts/ui/overlay/utils';

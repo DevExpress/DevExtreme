@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import dataSource from './init/widget.data';
@@ -17,7 +18,7 @@ test.describe('Resize appointments with virtual scrolling', () => {
       scrolling: { mode: 'virtual' },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToOffset(page, resizableAppointment.resizableHandle.right, 400, 0);

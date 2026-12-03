@@ -19,7 +19,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly relativeMasses = inject(Service).getRelativeMasses();
 
-  readonly customizePoint = ({ data: { type } }) => (
+  readonly customizePoint = ({ data: { type } }: { data: { type: 'Star' | 'Satellite' } }) => (
     {
       Star: {
         color: 'red',

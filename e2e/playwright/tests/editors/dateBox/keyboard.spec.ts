@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import DateBox from '../../../models/dateBox';
@@ -15,9 +16,9 @@ const expectOpened = async (dateBox: DateBox, opened = true): Promise<void> => {
 };
 
 const createFocusableElements = async (page: Page, state: string): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'firstFocusableElement');
-  await appendElementTo(page, '#container', 'div', 'dateBox');
-  await appendElementTo(page, '#container', 'div', 'lastFocusableElement');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'firstFocusableElement');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateBox');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'lastFocusableElement');
 
   await createWidget(page, 'dxButton', {
     text: `First ${state} Element`,
@@ -35,7 +36,7 @@ test.describe('DateBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateBox = new DateBox(page, '#container');
+    const dateBox = new DateBox(page, DEFAULT_SELECTOR);
 
     await dateBox.input.click();
 
@@ -80,7 +81,7 @@ test.describe('DateBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateBox = new DateBox(page, '#container');
+    const dateBox = new DateBox(page, DEFAULT_SELECTOR);
 
     await dateBox.input.click();
 
@@ -101,7 +102,7 @@ test.describe('DateBox keyboard navigation', () => {
       applyValueMode: 'useButtons',
     });
 
-    const dateBox = new DateBox(page, '#container');
+    const dateBox = new DateBox(page, DEFAULT_SELECTOR);
 
     await dateBox.input.click();
 
@@ -418,9 +419,9 @@ test.describe('DateBox keyboard navigation', () => {
       calendarOptions: {
         focusStateEnabled: false,
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
-    const dateBox = new DateBox(page, '#container');
+    const dateBox = new DateBox(page, DEFAULT_SELECTOR);
 
     await dateBox.input.click();
 

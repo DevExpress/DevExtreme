@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import Form from '../../../models/form';
@@ -34,7 +35,7 @@ test.describe('Radio Group Validation Message', () => {
       }],
     });
 
-    const form = new Form(page, '#container');
+    const form = new Form(page, DEFAULT_SELECTOR);
 
     await form.validate();
 
@@ -42,6 +43,6 @@ test.describe('Radio Group Validation Message', () => {
 
     await radioGroup.focus();
 
-    await testScreenshot(page, 'RadioGroup horizontal validation.png', { element: '#container' });
+    await testScreenshot(page, 'RadioGroup horizontal validation.png', { element: DEFAULT_SELECTOR });
   });
 });

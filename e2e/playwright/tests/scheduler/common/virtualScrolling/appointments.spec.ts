@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -27,7 +28,7 @@ test.describe('Scheduler: Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { element } = scheduler.getAppointment('', 0);
 
     await setStyleAttribute(page, element, 'background-color: red;');
@@ -74,7 +75,7 @@ test.describe('Scheduler: Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scrollToDate(page, new Date('2024-11-12T09:00:00+0100'));
     await waitForViewportRender(scheduler);
