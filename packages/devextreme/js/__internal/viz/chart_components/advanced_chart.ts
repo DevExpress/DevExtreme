@@ -139,7 +139,8 @@ function getAxisTypes(
   return { valueAxisType, valueType };
 }
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+description subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
 description chart widgets override these prototype members as methods */
 export interface AdvancedChart {
@@ -161,6 +162,7 @@ export interface AdvancedChart {
   _getSeriesForPane(paneName: string): ChartSeries[];
   _prepareAxisOptions(typeSelector: string, userOptions: ThemeValue, rotated?: boolean): ThemeValue;
 }
+/* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
 description chart widgets override these prototype members as methods */
