@@ -46,8 +46,6 @@ function updateValue(node, value): void {
 }
 
 proto._createProxyType = function (this: TreeMapBase): void {
-  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-  const that = this;
   let nodes: Node[];
 
   class Proxy {
@@ -153,19 +151,19 @@ proto._createProxyType = function (this: TreeMapBase): void {
     }
   }
 
-  that._extendProxyType(Proxy.prototype);
+  this._extendProxyType(Proxy.prototype);
 
   // TODO: Find a way to make the following methods exist one per module rather then one per
   // instance
-  that._handlers.beginBuildNodes = function (): void {
-    nodes = that._nodes;
-    that._root.proxy = new Proxy(that._root);
+  this._handlers.beginBuildNodes = (): void => {
+    nodes = this._nodes;
+    this._root.proxy = new Proxy(this._root);
   };
-  that._handlers.buildNode = function (node): void {
+  this._handlers.buildNode = function (node): void {
     node.proxy = new Proxy(node);
   };
-  that._handlers.endBuildNodes = function (): void {
-    that._eventTrigger('nodesInitialized', { root: that._root.proxy });
+  this._handlers.endBuildNodes = (): void => {
+    this._eventTrigger('nodesInitialized', { root: this._root.proxy });
   };
 };
 

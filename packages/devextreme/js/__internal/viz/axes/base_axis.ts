@@ -874,17 +874,14 @@ export let Axis = class Axis {
   }
 
   _getGridLineDrawer(): (tick: Tick, gridStyle: SvgAttributes) => SvgElementInstance | null {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    return function (tick, gridStyle): SvgElementInstance | null {
-      const grid = that._getGridPoints(tick.coords);
+    return (tick, gridStyle): SvgElementInstance | null => {
+      const grid = this._getGridPoints(tick.coords);
 
       if (grid.points) {
-        return that._createPathElement(
+        return this._createPathElement(
           grid.points,
           gridStyle,
-          that.getSharpDirectionByCoords(tick.coords),
+          this.getSharpDirectionByCoords(tick.coords),
         );
       }
       return null;
@@ -1423,14 +1420,12 @@ export let Axis = class Axis {
   }
 
   getMargins(): Bounds {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
     const {
       position, offset, customPosition, placeholderSize, grid, tick, crosshairMargin,
-    } = that._options;
+    } = this._options;
     const isDefinedCustomPositionOption = isDefined(customPosition);
-    const boundaryPosition = that.getResolvedBoundaryPosition();
-    const canvas = that.getCanvas();
+    const boundaryPosition = this.getResolvedBoundaryPosition();
+    const canvas = this.getCanvas();
     const cLeft = canvas.left;
     const cTop = canvas.top;
     const cRight = canvas.width - canvas.right;
@@ -1439,21 +1434,21 @@ export let Axis = class Axis {
       (grid.visible && grid.width) || 0,
       (tick.visible && tick.width) || 0,
     );
-    const constantLineAboveSeries = that._axisConstantLineGroups.above;
-    const constantLineUnderSeries = that._axisConstantLineGroups.under;
-    const boxes = [that._axisElementsGroup,
+    const constantLineAboveSeries = this._axisConstantLineGroups.above;
+    const constantLineUnderSeries = this._axisConstantLineGroups.under;
+    const boxes = [this._axisElementsGroup,
       constantLineAboveSeries.outside1, constantLineAboveSeries.outside2,
       constantLineUnderSeries.outside1, constantLineUnderSeries.outside2,
-      that._axisLineGroup,
+      this._axisLineGroup,
     ]
       .map((group): ThemeValue => group && group.getBBox())
-      .concat((function (group: SvgElementInstance): ThemeValue {
+      .concat(((group: SvgElementInstance): ThemeValue => {
         const box = group && group.getBBox();
 
         if (!box || box.isEmpty) {
           return box;
         }
-        if (that._isHorizontal) {
+        if (this._isHorizontal) {
           box.x = cLeft;
           box.width = cRight - cLeft;
         } else {
@@ -1461,13 +1456,13 @@ export let Axis = class Axis {
           box.height = cBottom - cTop;
         }
         return box;
-      })(that._axisTitleGroup));
+      })(this._axisTitleGroup));
 
     const margins = calculateCanvasMargins(boxes, canvas);
 
     margins[position] += crosshairMargin;
 
-    if (that.hasNonBoundaryPosition() && isDefinedCustomPositionOption) {
+    if (this.hasNonBoundaryPosition() && isDefinedCustomPositionOption) {
       margins[boundaryPosition] = 0;
     }
     if (placeholderSize) {
@@ -1476,14 +1471,14 @@ export let Axis = class Axis {
 
     if (edgeMarginCorrection) {
       if (
-        that._isHorizontal
+        this._isHorizontal
         && canvas.right < edgeMarginCorrection
         && margins.right < edgeMarginCorrection
       ) {
         margins.right = edgeMarginCorrection;
       }
       if (
-        !that._isHorizontal
+        !this._isHorizontal
         && canvas.bottom < edgeMarginCorrection
         && margins.bottom < edgeMarginCorrection
       ) {
@@ -1492,7 +1487,7 @@ export let Axis = class Axis {
     }
 
     if (!isDefinedCustomPositionOption && isDefined(offset)) {
-      const moveByOffset = that.customPositionIsBoundary()
+      const moveByOffset = this.customPositionIsBoundary()
                 && ((offset > 0 && (boundaryPosition === LEFT || boundaryPosition === TOP))
                 || (offset < 0 && (boundaryPosition === RIGHT || boundaryPosition === BOTTOM)));
       margins[boundaryPosition] -= moveByOffset ? offset : 0;

@@ -1,6 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
+
 /* eslint-disable @typescript-eslint/naming-convention */
 
 import { each } from '@ts/core/utils/iterator';
@@ -259,13 +259,11 @@ export let LayoutControl = class LayoutControl {
   declare _canvas: LayoutCanvas;
 
   constructor(widget: LayoutWidget) {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._items = [];
-    that._suspended = 0;
-    that._widget = widget;
-    that._updateLayout = function (): void {
-      that._update();
+    this._items = [];
+    this._suspended = 0;
+    this._widget = widget;
+    this._updateLayout = (): void => {
+      this._update();
     };
   }
 
