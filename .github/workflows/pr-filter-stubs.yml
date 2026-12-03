@@ -223,6 +223,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
+  qunit_tests16:
+    name: 'ui-jquery'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  qunit_tests17:
+    name: 'ui.widgets-jquery'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  qunit_tests18:
+    name: 'ui.editors-jquery'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  qunit_tests19:
+    name: 'ui.grid-jquery'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  qunit_tests20:
+    name: 'ui.scheduler-jquery'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
   # visual-tests-demos.yml
   demos_visual_tests1:
     name: 'jquery(1/3)-screenshots-material.blue.light'
