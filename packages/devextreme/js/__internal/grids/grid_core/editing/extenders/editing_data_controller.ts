@@ -9,7 +9,6 @@ import type {
   RowIndexByKey,
   UpdateChange,
 } from '@ts/grids/grid_core/data_controller/types';
-import { getRowKey } from '@ts/grids/grid_core/data_controller/utils/row_changes';
 import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
 import type { ModuleType, OptionChanged, RowKey } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
@@ -18,102 +17,7 @@ import { EDITING_EDITROWKEY_OPTION_NAME } from '../const';
 import type { EditingController } from '../editing';
 import { isCellModified } from '../editing_utils';
 import type { EditingDataChange, EditingDataControllerExtension } from '../types';
-
-// Rows whose keys JSON can't serialize (e.g. BigInt) or repeat can't be told apart
-const getDistinctRowKeys = (items: ProcessedItem[]): string[] | undefined => {
-  try {
-    const rowKeys = items.map(getRowKey);
-
-    return new Set(rowKeys).size === rowKeys.length ? rowKeys : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-const serializeKey = (key: RowKey): string | undefined => {
-  try {
-    return JSON.stringify(key);
-  } catch {
-    return undefined;
-  }
-};
-
-// A key JSON can't serialize matches no saved key
-const createIsSavedKey = (savedRowKeys: RowKey[]): (key: RowKey) => boolean => {
-  const savedKeys = new Set(savedRowKeys.map(serializeKey));
-
-  savedKeys.delete(undefined);
-
-  return (key: RowKey): boolean => savedKeys.has(serializeKey(key));
-};
-
-// Rows inserted or removed only shift the others, so just rows on both sides are reference points
-const countKeptRowsBeforeAffectedRows = (
-  rowKeys: string[],
-  rowKeysOnOtherSide: Set<string>,
-  affectedRowKeys: Set<string>,
-): Map<string, number> => {
-  const counts = new Map<string, number>();
-  let keptRowCount = 0;
-
-  rowKeys.forEach((rowKey) => {
-    if (affectedRowKeys.has(rowKey)) {
-      counts.set(rowKey, keptRowCount);
-    } else if (rowKeysOnOtherSide.has(rowKey)) {
-      keptRowCount += 1;
-    }
-  });
-
-  return counts;
-};
-
-// Saved rows that trade places pass no kept row, so their order among the saved rows
-// that stay between the same kept rows counts too
-const orderAffectedRowsBetweenKeptRows = (
-  rowKeys: string[],
-  keptRowCounts: Map<string, number>,
-  keptRowCountsOnOtherSide: Map<string, number>,
-): Map<string, number> => {
-  const orders = new Map<string, number>();
-  const rowCountsBetweenKeptRows = new Map<number, number>();
-
-  rowKeys.forEach((rowKey) => {
-    const keptRowCount = keptRowCounts.get(rowKey);
-
-    if (keptRowCount !== undefined && keptRowCount === keptRowCountsOnOtherSide.get(rowKey)) {
-      const order = rowCountsBetweenKeptRows.get(keptRowCount) ?? 0;
-
-      orders.set(rowKey, order);
-      rowCountsBetweenKeptRows.set(keptRowCount, order + 1);
-    }
-  });
-
-  return orders;
-};
-
-const findMovedRowKeys = (
-  oldRowKeys: string[],
-  newRowKeys: string[],
-  affectedRowKeys: Set<string>,
-): Set<string> => {
-  const oldCounts = countKeptRowsBeforeAffectedRows(
-    oldRowKeys,
-    new Set(newRowKeys),
-    affectedRowKeys,
-  );
-  const newCounts = countKeptRowsBeforeAffectedRows(
-    newRowKeys,
-    new Set(oldRowKeys),
-    affectedRowKeys,
-  );
-  const oldOrders = orderAffectedRowsBetweenKeptRows(oldRowKeys, oldCounts, newCounts);
-  const newOrders = orderAffectedRowsBetweenKeptRows(newRowKeys, newCounts, oldCounts);
-
-  return new Set(newRowKeys.filter((rowKey) => newCounts.has(rowKey) && (
-    newCounts.get(rowKey) !== oldCounts.get(rowKey)
-    || newOrders.get(rowKey) !== oldOrders.get(rowKey)
-  )));
-};
+import { createIsSavedKey, findMovedRowKeys, getDistinctRowKeys } from '../utils/moved_rows';
 
 export const editingDataControllerExtender = <TBase extends ModuleType<DataController>>(
   Base: TBase,
