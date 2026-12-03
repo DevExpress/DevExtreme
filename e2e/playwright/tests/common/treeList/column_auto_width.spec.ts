@@ -113,8 +113,9 @@ test.describe('Columns Auto Width', () => {
   });
 
   test('columns should update auto width after loadDescendants call', async ({ page }) => {
-    await createWidget(page, 'dxTreeList', ({ config, data }) => ({
+    await createWidget(page, 'dxTreeList', ({ config, data }): Properties => ({
       ...config,
+      // @ts-expect-error load-only data source
       dataSource: {
         key: 'id',
         load: (loadOptions: any) => {

@@ -2,9 +2,9 @@
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
+import { loadThemeFonts } from '../../../../helpers/loadThemeFonts';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import TreeList from '../../../../models/treeList';
-import { loadThemeFonts } from '../../../dataGrid/helpers/loadThemeFonts';
 
 const getItems = (): Record<string, unknown>[] => new Array(20).fill(null).map((_, index) => {
   const item: Record<string, unknown> = {

@@ -34,7 +34,7 @@ test.describe('Treelist - Editing', () => {
       focusedRowEnabled: true,
       expandedRowKeys: [1],
       onKeyDown(e) {
-        if (e.event.ctrlKey && e.event.key === 'Enter') {
+        if (e.event!.ctrlKey && e.event!.key === 'Enter') {
           const currentSelectedParentTaskId = e.component.getNodeByKey(
             e.component.option('focusedRowKey'),
           )?.parent?.key;

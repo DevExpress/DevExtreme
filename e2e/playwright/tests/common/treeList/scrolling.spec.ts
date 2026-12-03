@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/tree_list';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -44,7 +45,7 @@ test.describe('Virtual Scrolling', () => {
 
     await page.setViewportSize({ width: 550, height: 700 });
 
-    await createWidget(page, 'dxTreeList', ({ data }) => ({
+    await createWidget(page, 'dxTreeList', ({ data }): Properties => ({
       dataSource: data,
       rootValue: -1,
       columnMinWidth: 80,
@@ -63,6 +64,7 @@ test.describe('Virtual Scrolling', () => {
         enabled: true,
         type: 'custom',
         customSave: () => {},
+        // @ts-expect-error synchronous state, which the types don't allow
         customLoad: () => ({
           pageIndex: 50,
         }),

@@ -178,6 +178,7 @@ test.describe('TreeList - Markup', () => {
       rowAlternationEnabled: true,
       repaintChangesOnly: true,
       columnFixing: {
+        // @ts-expect-error private option
         legacyMode: true,
       },
       columns: [{ dataField: 'id', fixed: true }, 'text'],
@@ -191,7 +192,7 @@ test.describe('TreeList - Markup', () => {
     await testScreenshot(page, 'T1291705-row-alternation-after-expanding-node-when-there-is-fixed-column-and-repaintChangesOnly=true', { element: treeList.element });
   });
 
-  ['single', 'multiple'].forEach((selectionMode) => {
+  (['single', 'multiple'] as const).forEach((selectionMode) => {
     ['single-line', 'multiple-line'].forEach((contentType) => {
       [false, true].forEach((rtlEnabled) => {
         test(

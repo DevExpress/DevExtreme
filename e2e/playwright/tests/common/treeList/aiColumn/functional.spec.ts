@@ -1,3 +1,5 @@
+import type { RequestParams } from 'devextreme/common/ai-integration';
+import type { Properties } from 'devextreme/ui/tree_list';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -36,7 +38,9 @@ interface AIColumnsTreeListConfig {
 }
 
 // Runs in the page. Each AI column answers every row with "Response <name> for <prompt>".
-const aiColumnsTreeList = ({ data, aiColumns, responseDelay }: AIColumnsTreeListConfig) => ({
+const aiColumnsTreeList = ({
+  data, aiColumns, responseDelay,
+}: AIColumnsTreeListConfig): Properties => ({
   dataSource: data,
   keyExpr: 'id',
   parentIdExpr: 'parentId',
@@ -46,14 +50,14 @@ const aiColumnsTreeList = ({ data, aiColumns, responseDelay }: AIColumnsTreeList
     { dataField: 'name', caption: 'Name' },
     { dataField: 'value', caption: 'Value' },
     ...aiColumns.map(({ caption, prompt, mode }) => ({
-      type: 'ai',
+      type: 'ai' as const,
       caption,
       name: caption,
       ai: {
         ...mode && { mode },
         prompt,
         aiIntegration: new (window as any).DevExpress.aiIntegration.AIIntegration({
-          sendRequest(request) {
+          sendRequest(request: RequestParams) {
             return {
               promise: new Promise<string>((resolve) => {
                 const result: Record<string, string> = {};

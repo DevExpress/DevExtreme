@@ -1,8 +1,12 @@
+import type { ColumnCellTemplateData } from 'devextreme/ui/tree_list';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TreeList from '../../../models/treeList';
+import type { ColumnViewTemplateOptions } from '../../dataGrid/helpers/asyncTemplates';
+
+type CellTemplateOptions = ColumnViewTemplateOptions<ColumnCellTemplateData>;
 
 const getItems = (): Record<string, unknown>[] => {
   const items: Record<string, unknown>[] = [];
@@ -42,7 +46,7 @@ test.describe('Public methods', () => {
           integrationOptions: {
             templates: {
               testCellTemplate: {
-                render({ model, container, onRendered }) {
+                render({ model, container, onRendered }: CellTemplateOptions) {
                   // The template renders after the grid, like a framework's asynchronous template.
                   // eslint-disable-next-line no-restricted-syntax
                   setTimeout(() => {

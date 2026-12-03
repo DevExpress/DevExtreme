@@ -34,7 +34,7 @@ const createTreeList = async (page: Page): Promise<void> => createWidget(page, '
         {
           hint: 'button_1',
           icon: 'edit',
-          onClick: (e) => $(e.event.target).attr('has-been-clicked', 'true'),
+          onClick: (e) => $(e.event!.target).attr('has-been-clicked', 'true'),
         },
         {
           hint: 'button_2',

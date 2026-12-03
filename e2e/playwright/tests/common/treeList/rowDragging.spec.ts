@@ -32,6 +32,7 @@ test.describe('Row dragging', () => {
       wordWrapEnabled: true,
       showBorders: true,
       columnFixing: {
+        // @ts-expect-error private option
         legacyMode: true,
       },
       columns: [

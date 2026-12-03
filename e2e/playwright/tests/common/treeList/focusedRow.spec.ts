@@ -33,11 +33,9 @@ const createTreeList = (page: Page, config: Properties = {}): Promise<void> => c
         localStorage.setItem('mystate', JSON.stringify(state));
       },
       customLoad: () => {
-        let state = localStorage.getItem('mystate');
-        if (state) {
-          state = JSON.parse(state);
-        }
-        return state;
+        const state = localStorage.getItem('mystate');
+
+        return state ? JSON.parse(state) : state;
       },
     },
     focusedRowEnabled: true,
