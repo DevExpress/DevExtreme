@@ -154,8 +154,7 @@ export let BaseThemeManager = class BaseThemeManager {
 export type BaseThemeManagerInstance = InstanceType<typeof BaseThemeManager>;
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_BaseThemeManager(value: typeof BaseThemeManager): void {
   BaseThemeManager = value;
 }

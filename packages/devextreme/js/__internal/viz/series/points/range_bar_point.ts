@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -8,9 +7,7 @@ import barPoint from '@ts/viz/series/points/bar_point';
 import type { ChartPoint, TooltipParams } from '@ts/viz/series/points/base_point';
 import rangeSymbolPointMethods from '@ts/viz/series/points/range_symbol_point';
 
-const _extend = extend;
-
-export default _extend({}, barPoint, {
+export default extend({}, barPoint, {
   deleteLabel: rangeSymbolPointMethods.deleteLabel,
 
   _getFormatObject: rangeSymbolPointMethods._getFormatObject,

@@ -1,6 +1,5 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -33,18 +32,10 @@ import type { LabelPointPosition, LabelRect } from '@ts/viz/series/points/label'
 import { Label } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _extend = extend;
-
-const _math = Math;
-const _abs = _math.abs;
-const _min = _math.min;
-const _max = _math.max;
-const _round = _math.round;
-
 const DEFAULT_IMAGE_WIDTH = 20;
 const DEFAULT_IMAGE_HEIGHT = 20;
 
-export default _extend({}, symbolPoint, {
+export default extend({}, symbolPoint, {
   deleteLabel(this: ChartPoint): void {
     this._topLabel.dispose();
     // @ts-expect-error deleteLabel() drops the labels until _updateLabelOptions() creates new ones
@@ -177,9 +168,9 @@ export default _extend({}, symbolPoint, {
     const isTop = location === 'top';
     if (!this._options.rotated) {
       x = this.x;
-      y = isTop ? _min(this.y, this.minY) : _max(this.y, this.minY);
+      y = isTop ? Math.min(this.y, this.minY) : Math.max(this.y, this.minY);
     } else {
-      x = isTop ? _max(this.x, this.minX) : _min(this.x, this.minX);
+      x = isTop ? Math.max(this.x, this.minX) : Math.min(this.x, this.minX);
       y = this.y;
     }
     return { x, y };
@@ -200,7 +191,7 @@ export default _extend({}, symbolPoint, {
     const visibleArea = this.series.getValueAxis().getVisibleArea();
     const minBound = visibleArea[0];
     const maxBound = visibleArea[1];
-    let delta = _round(
+    let delta = Math.round(
       (topCoords[coordSelector] + topCoords[valueSelector] - bottomCoords[coordSelector]) / 2,
     );
     let coord1 = topCoords[coordSelector] - delta;
@@ -324,13 +315,13 @@ export default _extend({}, symbolPoint, {
 
   _getSettingsForTwoMarkers(this: ChartPoint, style: SvgAttributes): TwoMarkersSettings {
     const options = this._options;
-    const x = options.rotated ? _min(this.x, this.minX) : this.x;
-    const y = options.rotated ? this.y : _min(this.y, this.minY);
+    const x = options.rotated ? Math.min(this.x, this.minX) : this.x;
+    const y = options.rotated ? this.y : Math.min(this.y, this.minY);
     const radius = style.r;
     const points = this._populatePointShape(options.symbol, radius);
     const settings = {
-      top: _extend({ translateX: x + this.width, translateY: y, r: radius }, style),
-      bottom: _extend({ translateX: x, translateY: y + this.height, r: radius }, style),
+      top: extend({ translateX: x + this.width, translateY: y, r: radius }, style),
+      bottom: extend({ translateX: x, translateY: y + this.height, r: radius }, style),
     };
 
     if (points) {
@@ -397,8 +388,8 @@ export default _extend({}, symbolPoint, {
     const { rotated } = this._options;
 
     return {
-      translateX: rotated ? _min(this.x, this.minX) - radius : this.x - radius,
-      translateY: rotated ? this.y - radius : _min(this.y, this.minY) - radius,
+      translateX: rotated ? Math.min(this.x, this.minX) - radius : this.x - radius,
+      translateY: rotated ? this.y - radius : Math.min(this.y, this.minY) - radius,
       width: this.width + 2 * radius,
       height: this.height + 2 * radius,
     };
@@ -407,8 +398,8 @@ export default _extend({}, symbolPoint, {
   isInVisibleArea(this: ChartPoint): boolean {
     const { rotated } = this._options;
     const argument = !rotated ? this.x : this.y;
-    const maxValue = !rotated ? _max(this.minY, this.y) : _max(this.minX, this.x);
-    const minValue = !rotated ? _min(this.minY, this.y) : _min(this.minX, this.x);
+    const maxValue = !rotated ? Math.max(this.minY, this.y) : Math.max(this.minX, this.x);
+    const minValue = !rotated ? Math.min(this.minY, this.y) : Math.min(this.minX, this.x);
     let tmp;
     let visibleTopMarker;
     let visibleBottomMarker;
@@ -444,13 +435,13 @@ export default _extend({}, symbolPoint, {
     let x;
     let y;
     const { rotated } = this._options;
-    const minValue = !rotated ? _min(this.y, this.minY) : _min(this.x, this.minX);
+    const minValue = !rotated ? Math.min(this.y, this.minY) : Math.min(this.x, this.minX);
     const side = !rotated ? 'height' : 'width';
     const visibleArea = this._getVisibleArea();
     const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
     const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
-    const min = _max(minVisible, minValue);
-    const max = _min(maxVisible, minValue + this[side]);
+    const min = Math.max(minVisible, minValue);
+    const max = Math.min(maxVisible, minValue + this[side]);
 
     if (!rotated) {
       x = this.x;
@@ -466,8 +457,8 @@ export default _extend({}, symbolPoint, {
     const { rotated } = this._options;
     symbolPoint._translate.call(this);
 
-    this.height = rotated ? 0 : _abs(this.minY - this.y);
-    this.width = rotated ? _abs(this.x - this.minX) : 0;
+    this.height = rotated ? 0 : Math.abs(this.minY - this.y);
+    this.width = rotated ? Math.abs(this.x - this.minX) : 0;
   },
 
   hasCoords(this: ChartPoint): boolean {
@@ -506,13 +497,13 @@ export default _extend({}, symbolPoint, {
 
     if (rotated) {
       coords.yValue = argument;
-      if (_abs(vx - x) < _abs(minX - x)) {
+      if (Math.abs(vx - x) < Math.abs(minX - x)) {
         coords.xValue = value;
       } else {
         coords.x = minX;
         coords.xValue = minValue;
       }
-    } else if (_abs(vy - y) >= _abs(minY - y)) {
+    } else if (Math.abs(vy - y) >= Math.abs(minY - y)) {
       coords.y = minY;
       coords.yValue = minValue;
     }

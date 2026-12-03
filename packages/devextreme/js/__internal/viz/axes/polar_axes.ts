@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -68,8 +67,6 @@ export type PolarAxis = AxisInstance & {
 const {
   PI, abs, atan, round,
 } = Math;
-const _min = Math.min;
-const _max = Math.max;
 
 const xyAxesLinear = xyAxes.linear;
 
@@ -150,7 +147,7 @@ const circularAxes = {
   },
 
   _updateRadius(this: PolarAxis, canvas: Canvas): void {
-    const rad = _min(
+    const rad = Math.min(
       canvas.width - canvas.left - canvas.right,
       canvas.height - canvas.top - canvas.bottom,
     ) / 2;
@@ -211,7 +208,7 @@ const circularAxes = {
 
   getMargins(this: PolarAxis): Bounds {
     const tickOptions = this._options.tick;
-    const tickOuterLength = _max(
+    const tickOuterLength = Math.max(
       tickOptions.visible ? tickOptions.length / 2 + tickOptions.shift : 0,
       0,
     );
@@ -518,7 +515,7 @@ const circularAxes = {
       (2 * atan(maxLabelBox.width / (2 * radius - maxLabelBox.height)) * 180) / PI,
     );
 
-    return constants.getTicksCountInRange(this._majorTicks, 'angle', _max(angle1, angle2));
+    return constants.getTicksCountInRange(this._majorTicks, 'angle', Math.max(angle1, angle2));
   },
 
   _checkBoundedLabelsOverlapping(
@@ -861,7 +858,7 @@ export const linear = {
       : function (box: BBox): number {
         return box.height;
       };
-    const maxLabelLength = boxes.reduce((prevValue, box) => _max(prevValue, func(box)), 0);
+    const maxLabelLength = boxes.reduce((prevValue, box) => Math.max(prevValue, func(box)), 0);
 
     return constants.getTicksCountInRange(this._majorTicks, quarter === 2 || quarter === 4 ? 'x' : 'y', maxLabelLength);
   },

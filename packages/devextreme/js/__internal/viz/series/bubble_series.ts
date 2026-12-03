@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -21,12 +20,8 @@ const areaSeries = areaChart.area;
 const chartBarSeries = barChart.bar;
 const polarBarSeries = barPolar.bar;
 
-const _extend = extend;
-const _each = each;
-const _noop = noop;
-
-const bubbleSeries = _extend({}, scatterSeries, {
-  _calculateErrorBars: _noop,
+const bubbleSeries = extend({}, scatterSeries, {
+  _calculateErrorBars: noop,
 
   _getMainColor: chartBarSeries._getMainColor,
 
@@ -46,9 +41,9 @@ const bubbleSeries = _extend({}, scatterSeries, {
 
   _setMarkerGroupSettings: polarBarSeries._setMarkerGroupSettings,
 
-  areErrorBarsVisible: _noop,
+  areErrorBarsVisible: noop,
 
-  _createErrorBarGroup: _noop,
+  _createErrorBarGroup: noop,
 
   _checkData(
     this: ChartSeries,
@@ -114,7 +109,7 @@ const bubbleSeries = _extend({}, scatterSeries, {
       }
     };
 
-    _each(that._drawnPoints || [], (i, p) => {
+    each(that._drawnPoints || [], (i, p) => {
       p.animate(i === lastPointIndex ? labelAnimFunc : undefined, {
         r: p.bubbleSize,
         translateX: p.x,

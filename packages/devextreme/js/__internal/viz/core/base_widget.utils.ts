@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { version } from '@js/core/version';
@@ -165,14 +164,16 @@ export function createResizeHandler(
 /// #DEBUG
 export { createEventTrigger as DEBUG_createEventTrigger };
 
-export const DEBUG_createIncidentOccurred = createIncidentOccurred;
+const originalCreateIncidentOccurred = createIncidentOccurred;
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_stub_createIncidentOccurred(stub: typeof createIncidentOccurred): void {
   createIncidentOccurred = stub;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_restore_createIncidentOccurred(): void {
-  createIncidentOccurred = DEBUG_createIncidentOccurred;
+  createIncidentOccurred = originalCreateIncidentOccurred;
 }
 
 export { createResizeHandler as DEBUG_createResizeHandler };

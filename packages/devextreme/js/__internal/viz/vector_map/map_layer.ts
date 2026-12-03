@@ -2,7 +2,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -22,11 +21,6 @@ import {
 } from '@ts/viz/core/utils';
 import type { ProjectionInstance } from '@ts/viz/vector_map/projection.main';
 
-const _noop = noop;
-const _extend = extend;
-const _each = each;
-const _concat = Array.prototype.concat;
-
 const TYPE_AREA = 'area';
 const TYPE_LINE = 'line';
 const TYPE_MARKER = 'marker';
@@ -43,15 +37,6 @@ const SELECTIONS = {
   single: -1,
   multiple: NaN,
 };
-
-const _isArray = Array.isArray;
-const _Number = Number;
-const _String = String;
-const _abs = Math.abs;
-const _round = Math.round;
-const _min = Math.min;
-const _max = Math.max;
-const _sqrt = Math.sqrt;
 
 interface LayerTracker {
   on: (handlers: Record<string, (arg: ThemeValue) => void>) => () => void;
@@ -128,10 +113,10 @@ interface LayerContext {
 }
 
 export function getMaxBound(arr: ThemeValue[]): ThemeValue {
-  return arr.reduce((a: ThemeValue, c: ThemeValue): ThemeValue => (c ? [_min(a[0], c[0]),
-    _min(a[1], c[1]),
-    _max(a[2], c[2]),
-    _max(a[3], c[3])] : a), arr[0]);
+  return arr.reduce((a: ThemeValue, c: ThemeValue): ThemeValue => (c ? [Math.min(a[0], c[0]),
+    Math.min(a[1], c[1]),
+    Math.max(a[2], c[2]),
+    Math.max(a[3], c[3])] : a), arr[0]);
 }
 
 function getSelection(selectionMode: ThemeValue): LayerSelection | null {
@@ -212,7 +197,7 @@ class GeoJsonSource {
 }
 
 function isGeoJsonObject(obj: ThemeValue): boolean {
-  return _isArray(obj.features);
+  return Array.isArray(obj.features);
 }
 
 // The problem is that when remote source returns an object (not an array) the data.DataSource
@@ -225,7 +210,7 @@ function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | G
       SourceClass = GeoJsonSource;
     } else if (source.length === 1 && source[0] && isGeoJsonObject(source[0])) {
       return new GeoJsonSource(source[0]);
-    } else if (_isArray(source)) {
+    } else if (Array.isArray(source)) {
       SourceClass = ArraySource;
     }
   }
@@ -293,15 +278,15 @@ function guessTypeByData(sample: ThemeValue): string {
 }
 
 const emptyStrategy = {
-  setup: _noop,
+  setup: noop,
 
-  reset: _noop,
+  reset: noop,
 
-  arrange: _noop,
+  arrange: noop,
 
-  updateGrouping: _noop,
+  updateGrouping: noop,
 
-  getDefaultColor: _noop,
+  getDefaultColor: noop,
 };
 
 type LayerStrategy = typeof emptyStrategy & {
@@ -326,21 +311,21 @@ let selectStrategy = function (options: ThemeValue, data: ThemeValue): LayerStra
   let type = _normalizeEnum(options.type);
   let elementType = _normalizeEnum(options.elementType);
   let sample;
-  const strategy: LayerStrategy = _extend({}, emptyStrategy);
+  const strategy: LayerStrategy = extend({}, emptyStrategy);
   if (data.count() > 0) {
     sample = data.geometry(data.item(0));
     type = strategiesByType[type] ? type : guessTypeByData(sample);
-    _extend(strategy, strategiesByType[type]);
+    extend(strategy, strategiesByType[type]);
     strategy.fullType = type;
     strategy.type = type;
     if (strategiesByGeometry[type]) {
-      _extend(strategy, strategiesByGeometry[type](sample));
+      extend(strategy, strategiesByGeometry[type](sample));
     }
     if (strategiesByElementType[type]) {
       elementType = strategiesByElementType[type][elementType]
         ? elementType
         : strategiesByElementType[type]._default;
-      _extend(strategy, strategiesByElementType[type][elementType]);
+      extend(strategy, strategiesByElementType[type][elementType]);
       strategy.elementType = elementType;
       strategy.fullType += `:${elementType}`;
     }
@@ -363,7 +348,7 @@ strategiesByType[TYPE_AREA] = {
     figure.root = context.renderer.path([], 'area').data(context.dataKey, data);
   },
 
-  refresh: _noop,
+  refresh: noop,
 
   getLabelOffset(label): number[] {
     setAreaLabelVisibility(label);
@@ -400,7 +385,7 @@ strategiesByType[TYPE_AREA] = {
     groupByColor(context);
   },
 
-  getDefaultColor: _noop,
+  getDefaultColor: noop,
 };
 
 strategiesByType[TYPE_LINE] = {
@@ -414,7 +399,7 @@ strategiesByType[TYPE_LINE] = {
     figure.root = context.renderer.path([], 'line').data(context.dataKey, data);
   },
 
-  refresh: _noop,
+  refresh: noop,
 
   getLabelOffset(label): number[] {
     setLineLabelVisibility(label);
@@ -450,7 +435,7 @@ strategiesByType[TYPE_LINE] = {
     groupByColor(context);
   },
 
-  getDefaultColor: _noop,
+  getDefaultColor: noop,
 };
 
 strategiesByType[TYPE_MARKER] = {
@@ -463,12 +448,12 @@ strategiesByType[TYPE_MARKER] = {
     this._draw(context, figure, data);
   },
 
-  refresh: _noop,
+  refresh: noop,
 
   hasLabelsGroup: false,
 
   getLabelOffset(label, settings): number[] {
-    return [_round((label.size[0] + _max(settings.size || 0, 0)) / 2) + 2, 0];
+    return [Math.round((label.size[0] + Math.max(settings.size || 0, 0)) / 2) + 2, 0];
   },
 
   getStyles(this: MarkerStrategy, settings): { root: { class: string }[] } {
@@ -552,11 +537,11 @@ strategiesByElementType[TYPE_MARKER] = {
     },
 
     _getStyles(styles, style): void {
-      const size = style.size > 0 ? _Number(style.size) : 0;
+      const size = style.size > 0 ? Number(style.size) : 0;
       const hoveredSize = size;
-      const selectedSize = size + (style.selectedStep > 0 ? _Number(style.selectedStep) : 0);
-      const hoveredBackSize = hoveredSize + (style.backStep > 0 ? _Number(style.backStep) : 0);
-      const selectedBackSize = selectedSize + (style.backStep > 0 ? _Number(style.backStep) : 0);
+      const selectedSize = size + (style.selectedStep > 0 ? Number(style.selectedStep) : 0);
+      const hoveredBackSize = hoveredSize + (style.backStep > 0 ? Number(style.backStep) : 0);
+      const selectedBackSize = selectedSize + (style.backStep > 0 ? Number(style.backStep) : 0);
       const color = style.color || null;
       const borderColor = style.borderColor || null;
       const borderWidth = pick(style.borderWidth, null);
@@ -631,18 +616,18 @@ strategiesByElementType[TYPE_MARKER] = {
       values.length = ii;
       const { settings } = context;
       const { dataField } = settings;
-      const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
-      const maxSize = settings.maxSize > minSize ? _Number(settings.maxSize) : minSize;
+      const minSize = settings.minSize > 0 ? Number(settings.minSize) : 0;
+      const maxSize = settings.maxSize > minSize ? Number(settings.maxSize) : minSize;
 
       if (settings.sizeGroups) {
         return;
       }
 
       for (i = 0; i < ii; i += 1) {
-        values[i] = _max(getDataValue(handles[i].proxy, dataField) || 0, 0);
+        values[i] = Math.max(getDataValue(handles[i].proxy, dataField) || 0, 0);
       }
-      const minValue = _min(...values);
-      const maxValue = _max(...values);
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
       const deltaValue = (maxValue - minValue) || 1;
       const deltaSize = maxSize - minSize;
       for (i = 0; i < ii; i += 1) {
@@ -669,7 +654,7 @@ strategiesByElementType[TYPE_MARKER] = {
       let sum = 0;
       const { pie } = figure;
       const { renderer, dataKey } = ctx;
-      const r = (settings.size > 0 ? _Number(settings.size) : 0) / 2;
+      const r = (settings.size > 0 ? Number(settings.size) : 0) / 2;
       let start = 90;
       let end = start;
       let zeroSum = false;
@@ -729,7 +714,7 @@ strategiesByElementType[TYPE_MARKER] = {
 
         context.settings._colors = values;
         context.grouping.color = {
-          callback: _noop, field: '', partition: [], values: [],
+          callback: noop, field: '', partition: [], values: [],
         };
         context.params.dataExchanger.set(context.name, 'color', { partition: [], values });
       }
@@ -749,9 +734,9 @@ strategiesByElementType[TYPE_MARKER] = {
     },
 
     _getStyles(styles, style): void {
-      const size = style.size > 0 ? _Number(style.size) : 0;
-      const hoveredSize = size + (style.hoveredStep > 0 ? _Number(style.hoveredStep) : 0);
-      const selectedSize = size + (style.selectedStep > 0 ? _Number(style.selectedStep) : 0);
+      const size = style.size > 0 ? Number(style.size) : 0;
+      const hoveredSize = size + (style.hoveredStep > 0 ? Number(style.hoveredStep) : 0);
+      const selectedSize = size + (style.selectedStep > 0 ? Number(style.selectedStep) : 0);
       const opacity = pick(style.opacity, null);
       styles.image = [
         {
@@ -825,7 +810,7 @@ function projectMultiPolygon(
   for (i = 0; i < ii; i += 1) {
     output[i] = projectPolygon(projection, coordinates[i]);
   }
-  return _concat.apply([], output) as number[][][];
+  return Array.prototype.concat.apply([], output) as number[][][];
 }
 
 function transformPoint(content, projection, coordinates): void {
@@ -887,7 +872,7 @@ function getItemSettings(
 }
 
 function applyGrouping(grouping, proxy, settings): void {
-  _each(grouping, (name, data) => {
+  each(grouping, (name, data) => {
     const index = findGroupingIndex(data.callback(proxy, data.field), data.partition);
     if (index >= 0) {
       settings[name] = data.values[index];
@@ -926,16 +911,16 @@ function raiseChanged(context, handle, state, name): void {
 // commonly a very large array
 // TODO: Try to use our simple `extend` instead of `$.extend`
 function combineSettings(common: ThemeValue, partial: ThemeValue): ThemeValue {
-  const obj = _extend({}, common, partial);
-  obj.label = _extend({}, common.label, obj.label);
-  obj.label.font = _extend({}, common.label.font, obj.label.font);
+  const obj = extend({}, common, partial);
+  obj.label = extend({}, common.label, obj.label);
+  obj.label.font = extend({}, common.label.font, obj.label.font);
   return obj;
 }
 
 function processCommonSettings(context: LayerContext, options: ThemeValue): ThemeValue {
   const { themeManager } = context.params;
   const strategy = context.str;
-  const settings = combineSettings(_extend({ label: {}, color: strategy.getDefaultColor(context, options.palette) }, themeManager.theme(`layer:${strategy.fullType}`)), options);
+  const settings = combineSettings(extend({ label: {}, color: strategy.getDefaultColor(context, options.palette) }, themeManager.theme(`layer:${strategy.fullType}`)), options);
   let colors;
   let i;
   let palette;
@@ -980,7 +965,7 @@ let performGrouping = function (
 function dropGrouping(context): void {
   const { name } = context;
   const { dataExchanger } = context.params;
-  _each(context.grouping, (field) => {
+  each(context.grouping, (field) => {
     dataExchanger.set(name, field, null);
   });
   context.grouping = {};
@@ -988,14 +973,14 @@ function dropGrouping(context): void {
 
 groupByColor = function (context: LayerContext): void {
   performGrouping(context, context.settings.colorGroups, 'color', context.settings.colorGroupingField, (count) => {
-    const _palette = context.params.themeManager.createDiscretePalette(
+    const palette = context.params.themeManager.createDiscretePalette(
       context.settings.palette,
       count,
     );
     let i;
     const list: string[] = [];
     for (i = 0; i < count; i += 1) {
-      list.push(_palette.getColor(i));
+      list.push(palette.getColor(i));
     }
     return list;
   });
@@ -1004,8 +989,8 @@ groupByColor = function (context: LayerContext): void {
 groupBySize = function (context: LayerContext, customValueCallback?: GroupingValueCallback): void {
   const { settings } = context;
   performGrouping(context, settings.sizeGroups, 'size', customValueCallback || settings.sizeGroupingField, (count) => {
-    const minSize = settings.minSize > 0 ? _Number(settings.minSize) : 0;
-    const maxSize = settings.maxSize >= minSize ? _Number(settings.maxSize) : 0;
+    const minSize = settings.minSize > 0 ? Number(settings.minSize) : 0;
+    const maxSize = settings.maxSize >= minSize ? Number(settings.maxSize) : 0;
     let i = 0;
     const sizes: number[] = [];
     if (count > 1) {
@@ -1245,7 +1230,7 @@ let MapLayer = class MapLayer {
     // Otherwise it would require some stack-like structure to keep selected items
     // Let's not complicate
     if (context.selection) {
-      _each(context.selection.state, (_, handle) => {
+      each(context.selection.state, (_, handle) => {
         if (handle) {
           handle.resetSelected();
         }
@@ -1282,11 +1267,11 @@ let MapLayer = class MapLayer {
     return getMaxBound(this._handles.map(({ proxy }): ThemeValue => proxy.coordinates().map((
       coords: ThemeValue,
     ): number[] | undefined => {
-      if (!_isArray(coords)) {
+      if (!Array.isArray(coords)) {
         return undefined;
       }
 
-      const coordsToBoundsSearch: number[][] = _isArray(coords[0][0])
+      const coordsToBoundsSearch: number[][] = Array.isArray(coords[0][0])
         ? coords.reduce((ac: number[][], val: number[][]): number[][] => ac.concat(val), [])
         : coords;
 
@@ -1294,10 +1279,10 @@ let MapLayer = class MapLayer {
 
       return coordsToBoundsSearch.reduce(
         (min, c) => [
-          _min(min[0], c[0]),
-          _min(min[1], c[1]),
-          _max(min[2], c[0]),
-          _max(min[3], c[1]),
+          Math.min(min[0], c[0]),
+          Math.min(min[1], c[1]),
+          Math.max(min[2], c[0]),
+          Math.max(min[3], c[1]),
         ],
         [initValue[0], initValue[1], initValue[0], initValue[1]],
       );
@@ -1341,7 +1326,7 @@ let MapLayer = class MapLayer {
       handle.transform();
     }
     if (context.selection) {
-      _each(context.selection.state, (_, selectedHandle) => {
+      each(context.selection.state, (_, selectedHandle) => {
         if (selectedHandle) {
           selectedHandle.restoreSelected();
         }
@@ -1419,7 +1404,7 @@ let MapLayer = class MapLayer {
   clearSelection(): void {
     const { selection } = this._context;
     if (selection) {
-      _each(selection.state, (_, handle) => {
+      each(selection.state, (_, handle) => {
         if (handle) {
           handle.setSelected(false);
         }
@@ -1429,7 +1414,7 @@ let MapLayer = class MapLayer {
   }
 };
 
-_extend(MapLayer.prototype, DataHelperMixin);
+extend(MapLayer.prototype, DataHelperMixin);
 
 function createProxy(
   handle: MapLayerElementInstance,
@@ -1499,7 +1484,7 @@ let MapLayerElement = class MapLayerElement {
     const proxy: ElementProxy = createProxy(
       this,
       geometry.coordinates,
-      _extend({}, attributes),
+      extend({}, attributes),
     );
     this.proxy = proxy;
     this._ctx = context;
@@ -1586,7 +1571,7 @@ let MapLayerElement = class MapLayerElement {
           this._transformLabel();
         }
       }
-      label.value = _String(this.proxy.text || this.proxy.attribute(labelSettings.dataField) || '');
+      label.value = String(this.proxy.text || this.proxy.attribute(labelSettings.dataField) || '');
       if (label.value) {
         // The data should be set when the element is created but it requires changes in the
         // Renderer
@@ -1728,15 +1713,15 @@ function calculatePolygonCentroid(coordinates): { area: number; center: number[]
     cx += (v1[0] + v2[0]) * cross;
     cy += (v1[1] + v2[1]) * cross;
 
-    minX = _min(minX, v2[0]);
-    maxX = _max(maxX, v2[0]);
-    minY = _min(minY, v2[1]);
-    maxY = _max(maxY, v2[1]);
+    minX = Math.min(minX, v2[0]);
+    maxX = Math.max(maxX, v2[0]);
+    minY = Math.min(minY, v2[1]);
+    maxY = Math.max(maxY, v2[1]);
   }
   // from centroid coords we need subtract the center of bbox coords to get a good geometrical
   // center (T312029)
   return {
-    area: _abs(area) / 2,
+    area: Math.abs(area) / 2,
     center: [(2 * cx) / 3 / area - (minX + maxX) / 2, (2 * cy) / 3 / area - (minY + maxY) / 2],
   };
 }
@@ -1756,12 +1741,12 @@ function calculateLineStringData(coordinates): (number | number[])[] {
   for (i = 1; i < ii; i += 1) {
     v1 = v2;
     v2 = coordinates[i];
-    totalLength += _sqrt((v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[1] - v2[1]) * (v1[1] - v2[1]));
+    totalLength += Math.sqrt((v1[0] - v2[0]) * (v1[0] - v2[0]) + (v1[1] - v2[1]) * (v1[1] - v2[1]));
     items[i] = totalLength;
-    min0 = _min(min0, v2[0]);
-    max0 = _max(max0, v2[0]);
-    min1 = _min(min1, v2[1]);
-    max1 = _max(max1, v2[1]);
+    min0 = Math.min(min0, v2[0]);
+    max0 = Math.max(max0, v2[0]);
+    min1 = Math.min(min1, v2[1]);
+    max1 = Math.max(max1, v2[1]);
   }
   i = findGroupingIndex(totalLength / 2, items);
   v1 = coordinates[i];
@@ -1799,7 +1784,7 @@ function projectAreaLabel(coordinates: number[][][]): number[][] {
   }
   // TODO: Move "_sqrt" to the "calculatePolygonCentroid"
   return resultCentroid
-    ? [resultCentroid.center, [_sqrt(resultCentroid.area), _sqrt(resultCentroid.area)]]
+    ? [resultCentroid.center, [Math.sqrt(resultCentroid.area), Math.sqrt(resultCentroid.area)]]
     : [[], []];
 }
 
@@ -1911,7 +1896,7 @@ export let MapLayerCollection = class MapLayerCollection {
     let optionList;
     if (!options) {
       optionList = [];
-    } else if (_isArray(options)) {
+    } else if (Array.isArray(options)) {
       optionList = options;
     } else {
       optionList = [options];
@@ -1953,14 +1938,14 @@ export let MapLayerCollection = class MapLayerCollection {
     this._clip.attr({
       x: rect[0] + bw,
       y: rect[1] + bw,
-      width: _max(rect[2] - bw * 2, 0),
-      height: _max(rect[3] - bw * 2, 0),
+      width: Math.max(rect[2] - bw * 2, 0),
+      height: Math.max(rect[3] - bw * 2, 0),
     });
   }
 
   setBackgroundOptions(options: ThemeValue): void {
     this._background.attr({ stroke: options.borderColor, 'stroke-width': options.borderWidth, fill: options.color });
-    this._borderWidth = _max(options.borderWidth, 0);
+    this._borderWidth = Math.max(options.borderWidth, 0);
     this._updateClip();
   }
 
@@ -1986,6 +1971,7 @@ export let MapLayerCollection = class MapLayerCollection {
 };
 
 /// #DEBUG
+/* eslint-disable @typescript-eslint/naming-convention -- names used by the tests */
 export const _TESTS_MapLayer = MapLayer;
 export const _TESTS_stub_MapLayer = function (stub: typeof MapLayer): void {
   MapLayer = stub;
@@ -2012,9 +1998,11 @@ export const _TESTS_stub_groupBySize = function (stub: typeof groupBySize): void
 };
 export const _TESTS_groupBySize = groupBySize;
 export const _TESTS_findGroupingIndex = findGroupingIndex;
+/* eslint-enable @typescript-eslint/naming-convention */
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_MapLayerCollection(value: typeof MapLayerCollection): void {
   MapLayerCollection = value;
 }

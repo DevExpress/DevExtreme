@@ -2,7 +2,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -221,11 +220,6 @@ interface ZoomResults {
 export type AxisInstance = InstanceType<typeof Axis>;
 
 const { convertTicksToValues } = constants;
-const _math = Math;
-const _abs = _math.abs;
-const _max = _math.max;
-const _min = _math.min;
-const _isArray = Array.isArray;
 
 const DEFAULT_AXIS_LABEL_SPACING = 5;
 const MAX_GRID_BORDER_ADHENSION = 4;
@@ -448,9 +442,9 @@ function validateAxisOptions(options: ThemeValue): void {
 }
 
 function getOptimalAngle(boxes: ThemeValue[], labelOpt: ThemeValue): number {
-  const angle = (_math.asin((boxes[0].height + labelOpt.minSpacing) / (boxes[1].x - boxes[0].x))
+  const angle = (Math.asin((boxes[0].height + labelOpt.minSpacing) / (boxes[1].x - boxes[0].x))
       * 180)
-    / _math.PI;
+    / Math.PI;
   return angle < 45 ? -45 : -90;
 }
 
@@ -945,8 +939,8 @@ export let Axis = class Axis {
 
     if (
       !isDefined(value)
-      || value < _min(canvasStart, canvasEnd)
-      || value > _max(canvasStart, canvasEnd)
+      || value < Math.min(canvasStart, canvasEnd)
+      || value > Math.max(canvasStart, canvasEnd)
     ) {
       return undefined;
     }
@@ -1086,14 +1080,14 @@ export let Axis = class Axis {
 
     if (this._isHorizontal) {
       x = fromPoint;
-      y = _min(positionFrom, positionTo);
+      y = Math.min(positionFrom, positionTo);
       width = toPoint - fromPoint;
-      height = _abs(positionFrom - positionTo);
+      height = Math.abs(positionFrom - positionTo);
     } else {
-      x = _min(positionFrom, positionTo);
+      x = Math.min(positionFrom, positionTo);
       y = fromPoint;
-      width = _abs(positionFrom - positionTo);
-      height = _abs(fromPoint - toPoint);
+      width = Math.abs(positionFrom - positionTo);
+      height = Math.abs(fromPoint - toPoint);
     }
 
     return {
@@ -1146,9 +1140,9 @@ export let Axis = class Axis {
         )
         : tick.labelBBox;
       return {
-        width: _max(size.width || 0, bBox.width),
-        height: _max(size.height || 0, bBox.height),
-        offset: _max(size.offset || 0, tick.labelOffset || 0),
+        width: Math.max(size.width || 0, bBox.width),
+        height: Math.max(size.height || 0, bBox.height),
+        offset: Math.max(size.offset || 0, tick.labelOffset || 0),
       };
     }, {});
     let additionalOffset = 0;
@@ -1436,7 +1430,7 @@ export let Axis = class Axis {
     const cTop = canvas.top;
     const cRight = canvas.width - canvas.right;
     const cBottom = canvas.height - canvas.bottom;
-    const edgeMarginCorrection = _max(
+    const edgeMarginCorrection = Math.max(
       (grid.visible && grid.width) || 0,
       (tick.visible && tick.width) || 0,
     );
@@ -1669,10 +1663,10 @@ export let Axis = class Axis {
     const options = this._options;
 
     if (!options || (options.type !== constants.logarithmic)) {
-      return _abs(value - prevValue);
+      return Math.abs(value - prevValue);
     }
     const { allowNegatives, linearThreshold } = new Range(this.getTranslator().getBusinessRange());
-    return _abs(
+    return Math.abs(
       getLog(value, options.logarithmBase, allowNegatives, linearThreshold)
         - getLog(prevValue, options.logarithmBase, allowNegatives, linearThreshold),
     );
@@ -2684,7 +2678,7 @@ export let Axis = class Axis {
     }
     addToArgs(this._aggregationInterval);
 
-    return this._calculateWorkWeekInterval(_min.apply(this, minArgs));
+    return this._calculateWorkWeekInterval(Math.min.apply(this, minArgs));
   }
 
   _calculateWorkWeekInterval(businessInterval: number): number {
@@ -2791,11 +2785,11 @@ export let Axis = class Axis {
     const percentStick = margins.percentStick && !this.isArgumentAxis;
 
     if (percentStick) {
-      if (_abs(dataRange.max) === 1) {
+      if (Math.abs(dataRange.max) === 1) {
         maxPadding = 0;
       }
 
-      if (_abs(dataRange.min) === 1) {
+      if (Math.abs(dataRange.min) === 1) {
         minPadding = 0;
       }
     }
@@ -2829,8 +2823,14 @@ export let Axis = class Axis {
 
       const invertMultiplier = firstTickPosition > lastTickPosition ? -1 : 1;
 
-      const minTickPadding = _max(invertMultiplier * (canvasStartEnd.start - firstTickPosition), 0);
-      const maxTickPadding = _max(invertMultiplier * (lastTickPosition - canvasStartEnd.end), 0);
+      const minTickPadding = Math.max(
+        invertMultiplier * (canvasStartEnd.start - firstTickPosition),
+        0,
+      );
+      const maxTickPadding = Math.max(
+        invertMultiplier * (lastTickPosition - canvasStartEnd.end),
+        0,
+      );
 
       if (minTickPadding > minPadding || maxTickPadding > maxPadding) {
         const commonPadding = maxTickPadding + minTickPadding;
@@ -2841,8 +2841,8 @@ export let Axis = class Axis {
         if (maxTickPadding >= maxPadding) {
           maxValue = ticks[length - 1].value;
         }
-        minPadding = _max(minTickPadding, minPadding) / coeff;
-        maxPadding = _max(maxTickPadding, maxPadding) / coeff;
+        minPadding = Math.max(minTickPadding, minPadding) / coeff;
+        maxPadding = Math.max(maxTickPadding, maxPadding) / coeff;
       }
     }
 
@@ -2915,8 +2915,8 @@ export let Axis = class Axis {
     let correctedMax;
 
     const correctZeroLevel = (minPoint: number, maxPoint: number): void => {
-      const minExpectedPadding = _abs(canvasStartEnd.start - minPoint);
-      const maxExpectedPadding = _abs(canvasStartEnd.end - maxPoint);
+      const minExpectedPadding = Math.abs(canvasStartEnd.start - minPoint);
+      const maxExpectedPadding = Math.abs(canvasStartEnd.end - maxPoint);
 
       const coeff = this._getConvertIntervalCoefficient(
         minExpectedPadding + maxExpectedPadding,
@@ -3252,7 +3252,7 @@ export let Axis = class Axis {
       range.endValue = this.validateUnit(range.endValue);
     }
 
-    return convertVisualRangeObject(range, !_isArray(optionValue));
+    return convertVisualRangeObject(range, !Array.isArray(optionValue));
   }
 
   _validateOptions(options: ThemeValue): void {
@@ -3418,7 +3418,7 @@ export let Axis = class Axis {
         endValue,
       };
     }
-    if (_isArray(args[0])) {
+    if (Array.isArray(args[0])) {
       [visualRange] = args;
     } else if (isPlainObject(args[0])) {
       visualRange = extend({}, args[0]);
@@ -3600,7 +3600,7 @@ export let Axis = class Axis {
       ? translator.translate(visualRange.endValue)
       : translator.translate(visualRange.startValue);
 
-    return _abs(visualRangePoint - extremePoint) < SCROLL_THRESHOLD;
+    return Math.abs(visualRangePoint - extremePoint) < SCROLL_THRESHOLD;
   }
 
   getViewport(): ThemeValue {
@@ -3700,7 +3700,7 @@ export let Axis = class Axis {
         if (ignoreOverlapping) {
           step = 2;
         }
-        this._applyLabelMode(displayMode, _max(step, 2), boxes, labelOpt);
+        this._applyLabelMode(displayMode, Math.max(step, 2), boxes, labelOpt);
         break;
       default:
         this._applyLabelOverlapping(boxes, overlappingMode, step, behavior);
@@ -3851,7 +3851,7 @@ export let Axis = class Axis {
     const canvas = this._getCanvasStartEnd();
     const breaks = this._seriesData ? this._seriesData.breaks || [] : [];
     const breaksLength = breaks.length;
-    const screenDelta = _abs(canvas.start - canvas.end);
+    const screenDelta = Math.abs(canvas.start - canvas.end);
 
     return screenDelta - (breaksLength ? breaks[breaksLength - 1].cumulativeWidth : 0);
   }
@@ -3932,6 +3932,7 @@ Object.assign(Axis.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Axis(value: typeof Axis): void {
   Axis = value;
 }

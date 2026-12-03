@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { debug } from '@ts/core/utils/console';
@@ -39,11 +38,6 @@ interface Converter {
   transform: (v: number, b: number) => number;
   getTicks: (this: Converter, interval: number, tickValues: number[], base: number) => TickValues;
 }
-
-const _math = Math;
-const _floor = _math.floor;
-const _max = _math.max;
-const _abs = _math.abs;
 
 function getValueAxesPerPanes(valueAxes: AxisInstance[]): Record<string, AxisInstance[]> {
   const result: Record<string, AxisInstance[]> = {};
@@ -102,7 +96,7 @@ function convertAxisInfo(axisInfo: AxisInfo, converter: Converter): void {
   axisInfo.oldMinValue = converter.transform(axisInfo.oldMinValue, base);
   axisInfo.maxValue = converter.transform(axisInfo.maxValue, base);
   axisInfo.oldMaxValue = converter.transform(axisInfo.oldMaxValue, base);
-  axisInfo.tickInterval = _math.round(axisInfo.tickInterval);
+  axisInfo.tickInterval = Math.round(axisInfo.tickInterval);
 
   if (axisInfo.tickInterval < 1) {
     axisInfo.tickInterval = 1;
@@ -142,7 +136,7 @@ function populateAxesInfo(axes: AxisInstance[]): AxisInfo[] {
       let maxValue = startValue < endValue ? endValue : startValue;
 
       if (minValue === maxValue && isDefined(synchronizedValue)) {
-        tickInterval = _abs(majorTicks[0] - synchronizedValue) || 1;
+        tickInterval = Math.abs(majorTicks[0] - synchronizedValue) || 1;
         minValue = majorTicks[0] - tickInterval;
         maxValue = majorTicks[0] + tickInterval;
       }
@@ -177,7 +171,7 @@ function populateAxesInfo(axes: AxisInstance[]): AxisInfo[] {
 
 function updateTickValues(axesInfo: AxisInfo[]): void {
   const maxTicksCount = axesInfo.reduce(
-    (max, axisInfo) => _max(max, axisInfo.tickValues.length),
+    (max, axisInfo) => Math.max(max, axisInfo.tickValues.length),
     0,
   );
 
@@ -193,11 +187,11 @@ function updateTickValues(axesInfo: AxisInfo[]): void {
       axisInfo.tickValues = [axisInfo.baseTickValue];
     } else {
       if (tickValues.length > 1 && tickInterval) {
-        ticksMultiplier = _floor((maxTicksCount + 1) / tickValues.length);
+        ticksMultiplier = Math.floor((maxTicksCount + 1) / tickValues.length);
         ticksCount = ticksMultiplier > 1
-          ? _floor((maxTicksCount + 1) / ticksMultiplier)
+          ? Math.floor((maxTicksCount + 1) / ticksMultiplier)
           : maxTicksCount;
-        additionalStartTicksCount = _floor((ticksCount - tickValues.length) / 2);
+        additionalStartTicksCount = Math.floor((ticksCount - tickValues.length) / 2);
 
         while (additionalStartTicksCount > 0 && (tickValues[0] !== 0)) {
           tickValues.unshift(adjust(tickValues[0] - tickInterval));
@@ -265,8 +259,8 @@ function calculatePaddings(axesInfo: AxisInfo[]): Paddings {
       ? (axisInfo.oldMaxValue - axisInfo.maxValue) / getAxisRange(axisInfo)
       : 0;
 
-    startPadding = _max(startPadding, inverted ? maxPadding : minPadding);
-    endPadding = _max(endPadding, inverted ? minPadding : maxPadding);
+    startPadding = Math.max(startPadding, inverted ? maxPadding : minPadding);
+    endPadding = Math.max(endPadding, inverted ? minPadding : maxPadding);
   });
   return {
     start: startPadding,
@@ -353,9 +347,12 @@ function correctAfterSynchronize(axesInfo: AxisInfo[]): void {
     if (info.oldMaxValue - info.oldMinValue === 0) {
       invalidAxisInfo.push(info);
     } else if (!isDefined(correctValue) && !isDefined(info.synchronizedValue)) {
-      correctValue = _abs(
+      correctValue = Math.abs(
         (info.maxValue - info.minValue)
-          / (info.tickValues[_floor(info.tickValues.length / 2)] - info.minValue || info.maxValue),
+          / (
+            info.tickValues[Math.floor(info.tickValues.length / 2)] - info.minValue
+            || info.maxValue
+          ),
       );
     }
   });

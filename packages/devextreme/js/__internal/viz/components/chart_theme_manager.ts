@@ -303,8 +303,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_ThemeManager(value: typeof ThemeManager): void {
   ThemeManager = value;
 }

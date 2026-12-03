@@ -1,15 +1,10 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 import { normalizeEnum as _normalizeEnum } from './utils';
-
-const _min = Math.min;
-const _max = Math.max;
-const _round = Math.round;
 
 const ALIGN_START = 0;
 const ALIGN_MIDDLE = 1;
@@ -72,13 +67,13 @@ interface LayoutItem extends NormalizedLayoutOptions {
 }
 
 slicersMap[ALIGN_START] = function (a, b, size): number[] {
-  return [a, _min(b, a + size)];
+  return [a, Math.min(b, a + size)];
 };
 slicersMap[ALIGN_MIDDLE] = function (a, b, size): number[] {
-  return [_max(a, (a + b - size) / 2), _min(b, (a + b + size) / 2)];
+  return [Math.max(a, (a + b - size) / 2), Math.min(b, (a + b + size) / 2)];
 };
 slicersMap[ALIGN_END] = function (a, b, size): number[] {
-  return [_max(a, b - size), b];
+  return [Math.max(a, b - size), b];
 };
 
 function pickValue(value: ThemeValue, map: Record<string, number>, defaultValue: number): number {
@@ -145,16 +140,16 @@ function processRectBackward(item: LayoutItem, rect: number[], alignmentRect: nu
     alignmentRect[2 + secondarySide],
     item.size[secondarySide],
   );
-  itemRect[primarySide] = _round(itemRect[2 + primarySide] = rect[item.primary + primarySide] + (item.position === 'inside' ? getShrink(item.primary, item.size[primarySide]) : 0));
-  itemRect[item.primary + primarySide] = _round(
+  itemRect[primarySide] = Math.round(itemRect[2 + primarySide] = rect[item.primary + primarySide] + (item.position === 'inside' ? getShrink(item.primary, item.size[primarySide]) : 0));
+  itemRect[item.primary + primarySide] = Math.round(
     rect[item.primary + primarySide] - getShrink(item.primary, item.size[primarySide]),
   );
 
   if (item.position !== 'inside') {
     rect[item.primary + primarySide] = itemRect[item.primary + primarySide];
   }
-  itemRect[secondarySide] = _round(secondary[0]);
-  itemRect[2 + secondarySide] = _round(secondary[1]);
+  itemRect[secondarySide] = Math.round(secondary[0]);
+  itemRect[2 + secondarySide] = Math.round(secondary[1]);
 
   return itemRect;
 }

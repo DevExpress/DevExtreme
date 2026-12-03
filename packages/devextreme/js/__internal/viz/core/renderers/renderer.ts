@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
@@ -2895,26 +2894,32 @@ export const refreshPaths = function (): void {
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_SvgElement(value: typeof SvgElement): void {
   SvgElement = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_RectSvgElement(value: typeof RectSvgElement): void {
   RectSvgElement = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_PathSvgElement(value: typeof PathSvgElement): void {
   PathSvgElement = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_ArcSvgElement(value: typeof ArcSvgElement): void {
   ArcSvgElement = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_TextSvgElement(value: typeof TextSvgElement): void {
   TextSvgElement = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Renderer(value: typeof Renderer): void {
   Renderer = value;
 }

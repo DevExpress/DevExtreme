@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -21,8 +20,6 @@ import type {
 } from './base_series';
 import type { PointData, PointInstance as SeriesPoint } from './points/base_point';
 import { chart as scatterSeries } from './scatter_series';
-
-const _extend = extend;
 
 type RangeAreaSegment = AreaSegment & { bottomLine: Coords[] };
 const barSeries = barChart.bar;
@@ -145,8 +142,8 @@ const baseRangeSeries = {
     return oppositeCoord;
   },
 };
-const rangeBarSeries = _extend({}, barSeries, baseRangeSeries);
-const rangeAreaSeries = _extend({}, areaSeries, {
+const rangeBarSeries = extend({}, barSeries, baseRangeSeries);
+const rangeAreaSeries = extend({}, areaSeries, {
   _drawPoint(this: ChartSeries, options: DrawPointOptions): void {
     const { point } = options;
 

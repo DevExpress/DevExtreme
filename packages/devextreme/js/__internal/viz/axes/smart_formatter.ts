@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -41,7 +40,6 @@ interface FormatRangeOptions {
   axisOptions: Pick<SmartFormatterOptions, 'dataType' | 'type' | 'logarithmBase'>;
 }
 
-const _format = formatHelper.format;
 const { abs, floor } = Math;
 
 const EXPONENTIAL = 'exponential';
@@ -174,10 +172,10 @@ function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): s
   } else if (log10Tick < -4) {
     type = EXPONENTIAL;
   } else {
-    return _format(adjust(tick), localeOnlyFormat) as string;
+    return formatHelper.format(adjust(tick), localeOnlyFormat) as string;
   }
 
-  return _format(
+  return formatHelper.format(
     tick,
     withFormatLocale({ type, precision: 0 }, localeOnlyFormat?.locale),
   ) as string;
@@ -294,19 +292,19 @@ function formatDateRange(startValue: Date, endValue: Date, tickInterval: ThemeVa
       getDatesDifferences(startValue, endValue),
       tickInterval,
     );
-    const value = _format(startValue, rangeFormat);
+    const value = formatHelper.format(startValue, rangeFormat);
 
     if (value) {
       values.push(value);
     }
   } else {
     const rangeFormat = getHighDiffFormat(getDatesDifferences(startValue, endValue));
-    const highValue = _format(startValue, rangeFormat);
+    const highValue = formatHelper.format(startValue, rangeFormat);
 
     if (highValue) {
       values.push(highValue);
     }
-    values.push(`${_format(startValue, diffFormat)} - ${_format(endValue, diffFormat)}`);
+    values.push(`${formatHelper.format(startValue, diffFormat)} - ${formatHelper.format(endValue, diffFormat)}`);
   }
 
   return values.join(', ');
@@ -390,7 +388,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
     ? withFormatLocale(format, localeOnlyFormat?.locale)
     : applyDataTypePreset(localeOnlyFormat, globalFormatDataType);
 
-  return _format(tickValue, format) as string;
+  return formatHelper.format(tickValue, format) as string;
 }
 
 export function formatRange({

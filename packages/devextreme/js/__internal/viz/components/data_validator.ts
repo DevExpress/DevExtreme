@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
@@ -73,8 +72,6 @@ const LOGARITHMIC = 'logarithmic';
 const VALUE_TYPE = 'valueType';
 const ARGUMENT_TYPE = 'argumentType';
 const axisTypeParser = enumParser([STRING, NUMERIC, DATETIME]);
-
-const _isArray = Array.isArray;
 
 function groupingValues(
   data: DataItem[],
@@ -608,7 +605,7 @@ function checkAxisType(groupsData: GroupsData, incidentOccurred: IncidentOccurre
 function verifyData(source: ThemeValue, incidentOccurred: IncidentOccurred): DataItem[] {
   const data: DataItem[] = [];
   const sourceIsDefined = _isDefined(source);
-  let hasError = sourceIsDefined && !_isArray(source);
+  let hasError = sourceIsDefined && !Array.isArray(source);
   let i;
   let ii;
   let k;
@@ -665,6 +662,7 @@ export let validateData = function (
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_validateData(value: typeof validateData): void {
   validateData = value;
 }

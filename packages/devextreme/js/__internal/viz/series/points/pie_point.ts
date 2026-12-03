@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
@@ -30,16 +29,11 @@ import type {
 import type { LabelLayoutOptions, LabelRect } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _extend = extend;
-const _round = Math.round;
-const _sqrt = Math.sqrt;
-const _acos = Math.acos;
 const DEG = 180 / Math.PI;
-const _abs = Math.abs;
 
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
-export default _extend({}, symbolPoint, {
+export default extend({}, symbolPoint, {
   _updateData(this: PiePoint, data: PointData, argumentChanged?: boolean): void {
     symbolPoint._updateData.call(this, data);
     if (argumentChanged || !_isDefined(this._visible)) {
@@ -152,7 +146,7 @@ export default _extend({}, symbolPoint, {
 
     return {
       x,
-      y: _round(this.centerY - rad * angleFunctions.sin - bBox.height / 2),
+      y: Math.round(this.centerY - rad * angleFunctions.sin - bBox.height / 2),
     };
   },
 
@@ -215,7 +209,7 @@ export default _extend({}, symbolPoint, {
     let coord: Coords | LabelRect = this._correctLabelCoord(bBox, moveLabelsFromCenter);
 
     coord = this._checkHorizontalLabelPosition(coord, bBox, this._getVisibleArea());
-    this._label.shift(_round(coord.x), _round(bBox.y));
+    this._label.shift(Math.round(coord.x), Math.round(bBox.y));
   },
 
   _checkVerticalLabelPosition(
@@ -306,13 +300,13 @@ export default _extend({}, symbolPoint, {
     const seriesStyle = this._options.styles.normal;
     const strokeWidthBy2 = seriesStyle['stroke-width'] / 2;
     const borderWidth = this.series.getOptions().containerBackgroundColor === seriesStyle.stroke
-      ? _round(strokeWidthBy2)
-      : _round(-strokeWidthBy2);
-    const angleFunctions = _getCosAndSin(_round(this.middleAngle));
+      ? Math.round(strokeWidthBy2)
+      : Math.round(-strokeWidthBy2);
+    const angleFunctions = _getCosAndSin(Math.round(this.middleAngle));
 
     return {
-      x: _round(this.centerX + (rad - borderWidth) * angleFunctions.cos),
-      y: _round(this.centerY - (rad - borderWidth) * angleFunctions.sin),
+      x: Math.round(this.centerX + (rad - borderWidth) * angleFunctions.cos),
+      y: Math.round(this.centerY - (rad - borderWidth) * angleFunctions.sin),
       angle: this.middleAngle,
     };
   },
@@ -384,7 +378,7 @@ export default _extend({}, symbolPoint, {
     let markerStyle = style;
 
     if (!animationEnabled) {
-      markerStyle = _extend({
+      markerStyle = extend({
         x: this.centerX,
         y: this.centerY,
         outerRadius: this.radiusOuter,
@@ -448,7 +442,7 @@ export default _extend({}, symbolPoint, {
   coordsIn(this: PiePoint, x: number, y: number): boolean {
     const lx = x - this.centerX;
     const ly = y - this.centerY;
-    const r = _sqrt(lx * lx + ly * ly);
+    const r = Math.sqrt(lx * lx + ly * ly);
     const fromAngle = this.fromAngle % 360;
     const toAngle = this.toAngle % 360;
     let angle;
@@ -457,13 +451,13 @@ export default _extend({}, symbolPoint, {
       return false;
     }
 
-    angle = _acos(lx / r) * DEG * (ly > 0 ? -1 : 1);
+    angle = Math.acos(lx / r) * DEG * (ly > 0 ? -1 : 1);
 
     if (angle < 0) {
       angle += 360;
     }
 
-    if (fromAngle === toAngle && _abs(this.toAngle - this.fromAngle) > 1E-4) {
+    if (fromAngle === toAngle && Math.abs(this.toAngle - this.fromAngle) > 1E-4) {
       return true;
     }
     return fromAngle >= toAngle

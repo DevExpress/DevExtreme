@@ -119,8 +119,7 @@ export let RangeView = class RangeView {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_RangeView(value: typeof RangeView): void {
   RangeView = value;
 }

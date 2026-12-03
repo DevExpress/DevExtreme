@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -227,13 +226,13 @@ export const plugin = {
     // Of course this looks dirty - but cleaning it is another task. For now it has been just
     // extracted from BaseWidget with minimal changes.
     if (proto._dataSourceChangedHandler) {
-      const { _dataSourceChangedHandler } = proto;
+      const { _dataSourceChangedHandler: baseDataSourceChangedHandler } = proto;
       proto._dataSourceChangedHandler = function (
         this: LoadingIndicatorHost,
         ...args: unknown[]
       ): void {
         this._scheduleLoadingIndicatorHiding();
-        _dataSourceChangedHandler.apply(this, args);
+        baseDataSourceChangedHandler.apply(this, args);
       };
     }
     constructor.addChange({
@@ -249,9 +248,9 @@ export const plugin = {
       isOptionChange: true,
     });
     proto._eventsMap.onLoadingIndicatorReady = { name: 'loadingIndicatorReady' };
-    const { _drawn } = proto;
+    const { _drawn: baseDrawn } = proto;
     proto._drawn = function (this: LoadingIndicatorHost, ...args: unknown[]): void {
-      _drawn.apply(this, args);
+      baseDrawn.apply(this, args);
       if (this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
       }
@@ -261,6 +260,7 @@ export const plugin = {
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_LoadingIndicator(value: typeof LoadingIndicator): void {
   LoadingIndicator = value;
 }

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -25,12 +24,6 @@ import type {
 import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _math = Math;
-const _abs = _math.abs;
-const _min = _math.min;
-const _max = _math.max;
-const _round = _math.round;
-
 const DEFAULT_FINANCIAL_TRACKER_MARGIN = 2;
 
 export default _extend({}, barPoint, {
@@ -49,7 +42,7 @@ export default _extend({}, barPoint, {
       };
     const { width } = this;
     const highCoord = this.highY;
-    const max = _abs(highCoord - openCoord) < _abs(highCoord - closeCoord) ? openCoord : closeCoord;
+    const max = Math.abs(highCoord - openCoord) < Math.abs(highCoord - closeCoord) ? openCoord : closeCoord;
     const min = max === closeCoord ? openCoord : closeCoord;
     let points: (number | null)[];
 
@@ -197,15 +190,15 @@ export default _extend({}, barPoint, {
     }
 
     if (rotated) {
-      x = _min(lowY, highY);
+      x = Math.min(lowY, highY);
       y = this.x - this.width / 2;
-      width = _abs(lowY - highY);
+      width = Math.abs(lowY - highY);
       height = this.width;
     } else {
       x = this.x - this.width / 2;
-      y = _min(lowY, highY);
+      y = Math.min(lowY, highY);
       width = this.width;
-      height = _abs(lowY - highY);
+      height = Math.abs(lowY - highY);
     }
 
     return {
@@ -227,8 +220,8 @@ export default _extend({}, barPoint, {
       lowY = this._truncateCoord(lowY, valVisibleArea);
     }
     const bBox = {
-      x: !rotated ? x - _round(width / 2) : lowY,
-      y: !rotated ? highY : x - _round(width / 2),
+      x: !rotated ? x - Math.round(width / 2) : lowY,
+      y: !rotated ? highY : x - Math.round(width / 2),
       width: !rotated ? width : highY - lowY,
       height: !rotated ? lowY - highY : width,
     };
@@ -249,14 +242,14 @@ export default _extend({}, barPoint, {
 
   getTooltipParams(this: ChartPoint, location?: string): TooltipParams | undefined {
     if (this.graphic) {
-      const minValue = _min(this.lowY, this.highY);
-      const maxValue = _max(this.lowY, this.highY);
+      const minValue = Math.min(this.lowY, this.highY);
+      const maxValue = Math.max(this.lowY, this.highY);
       const visibleArea = this._getVisibleArea();
       const { rotated } = this._options;
       const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
       const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
-      const min = _max(minVisible, minValue);
-      const max = _min(maxVisible, maxValue);
+      const min = Math.max(minVisible, minValue);
+      const max = Math.min(maxVisible, maxValue);
 
       const centerCoord: TooltipParams = this.getCenterCoord();
 
@@ -273,14 +266,14 @@ export default _extend({}, barPoint, {
     if (this.graphic) {
       let x;
       let y;
-      const minValue = _min(this.lowY, this.highY);
-      const maxValue = _max(this.lowY, this.highY);
+      const minValue = Math.min(this.lowY, this.highY);
+      const maxValue = Math.max(this.lowY, this.highY);
       const visibleArea = this._getVisibleArea();
       const { rotated } = this._options;
       const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
       const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
-      const min = _max(minVisible, minValue);
-      const max = _min(maxVisible, maxValue);
+      const min = Math.max(minVisible, minValue);
+      const max = Math.min(maxVisible, maxValue);
       const center = min + (max - min) / 2;
 
       if (rotated) {
@@ -335,19 +328,19 @@ export default _extend({}, barPoint, {
     let coords: CrosshairData;
     let coord = 'low';
 
-    if (_abs(this.lowY - origY) < _abs(Number(this.closeY) - origY)) {
+    if (Math.abs(this.lowY - origY) < Math.abs(Number(this.closeY) - origY)) {
       yValue = this.lowY;
     } else {
       yValue = this.closeY;
       coord = 'close';
     }
 
-    if (_abs(Number(yValue) - origY) >= _abs(Number(this.openY) - origY)) {
+    if (Math.abs(Number(yValue) - origY) >= Math.abs(Number(this.openY) - origY)) {
       yValue = this.openY;
       coord = 'open';
     }
 
-    if (_abs(Number(yValue) - origY) >= _abs(this.highY - origY)) {
+    if (Math.abs(Number(yValue) - origY) >= Math.abs(this.highY - origY)) {
       yValue = this.highY;
       coord = 'high';
     }

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
 import { isFunction as _isFunction } from '@ts/core/utils/type';
@@ -39,8 +38,6 @@ export interface RowData {
   count: number;
   side: number;
 }
-
-const _round = Math.round;
 
 const algorithms: Record<string, TilingAlgorithm> = {};
 let defaultAlgorithm: TilingAlgorithm;
@@ -114,7 +111,7 @@ export function calculateRectangles(
   for (i = head, ii = head + rowData.count; i < ii; i += 1) {
     rect = variedSidePart.slice();
     rect[static1] = position;
-    delta = _round((side * nodes[i].value) / sum) || 0;
+    delta = Math.round((side * nodes[i].value) / sum) || 0;
     sum -= nodes[i].value;
     side -= delta;
     position += dir * delta;

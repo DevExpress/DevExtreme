@@ -1,7 +1,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { noop } from '@ts/core/utils/common';
@@ -13,11 +12,11 @@ import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 const proto = TreeMapBase.prototype;
 const nodeProto = Node.prototype;
 const handlers = proto._handlers;
-const _calculateState = handlers.calculateState;
-const { _buildState } = nodeProto;
+const baseCalculateState = handlers.calculateState;
+const { _buildState: baseBuildState } = nodeProto;
 
 handlers.calculateState = function (options: ThemeValue): Record<number, ThemeValue> {
-  const states = { 0: _calculateState(options) };
+  const states = { 0: baseCalculateState(options) };
 
   handlers.calculateAdditionalStates(states, options);
   return states;
@@ -32,7 +31,7 @@ nodeProto.statesMap = { 0: 0 };
 nodeProto.additionalStates = [];
 
 nodeProto._buildState = function (this: Node, state: ThemeValue, extra: ThemeValue): ThemeValue {
-  const states = { 0: _buildState(state[0], extra) };
+  const states = { 0: baseBuildState(state[0], extra) };
 
   if (this.additionalStates.length) {
     buildAdditionalStates(states, states[0], state, this.additionalStates);

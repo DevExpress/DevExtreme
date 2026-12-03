@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { dxTreeMapNode } from '@js/viz/tree_map';
@@ -43,23 +42,23 @@ proto._createProxyType = function (this: TreeMapBase): void {
     }
 
     getChild(index: number): Proxy | null {
-      const _nodes = nodes[this._id].nodes;
-      return _nodes ? _nodes[index].proxy as Proxy : null;
+      const children = nodes[this._id].nodes;
+      return children ? children[index].proxy as Proxy : null;
     }
 
     getChildrenCount(): number {
-      const _nodes = nodes[this._id].nodes;
-      return _nodes ? _nodes.length : 0;
+      const children = nodes[this._id].nodes;
+      return children ? children.length : 0;
     }
 
     getAllChildren(): Proxy[] {
-      const _nodes: ThemeValue = nodes[this._id].nodes;
+      const children: ThemeValue = nodes[this._id].nodes;
       let i;
-      const ii = _nodes?.length;
+      const ii = children?.length;
       const list: Proxy[] = [];
 
       for (i = 0; i < ii; i += 1) {
-        list.push(_nodes[i].proxy);
+        list.push(children[i].proxy);
       }
       return list;
     }
@@ -172,15 +171,15 @@ function updateValue(node, value): void {
 
 proto._extendProxyType = noop;
 
-const { _resetNodes } = proto;
+const { _resetNodes: baseResetNodes } = proto;
 proto._resetNodes = function (this: TreeMapBase): void {
-  _resetNodes.call(this);
+  baseResetNodes.call(this);
   this._eventTrigger('nodesRendering', { node: this._topNode.proxy });
 };
 
-const _updateStyles = nodeProto.updateStyles;
+const baseUpdateStyles = nodeProto.updateStyles;
 nodeProto.updateStyles = function (this: Node): void {
-  _updateStyles.call(this);
+  baseUpdateStyles.call(this);
   if (this._custom) {
     this._partialState = (!this.ctx.forceReset && this._partialState)
       || this.ctx.calculateState(this._custom);
@@ -188,11 +187,11 @@ nodeProto.updateStyles = function (this: Node): void {
   }
 };
 
-const _updateLabelStyle = nodeProto.updateLabelStyle;
+const baseUpdateLabelStyle = nodeProto.updateLabelStyle;
 nodeProto.updateLabelStyle = function (this: Node): void {
   const custom = this._custom;
 
-  _updateLabelStyle.call(this);
+  baseUpdateLabelStyle.call(this);
   if (custom?.label) {
     this._partialLabelState = (!this.ctx.forceReset && this._partialLabelState)
       || calculatePartialLabelState(this, custom.label);

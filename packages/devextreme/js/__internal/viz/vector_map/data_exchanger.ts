@@ -54,8 +54,7 @@ export let DataExchanger = class DataExchanger {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_DataExchanger(value: typeof DataExchanger): void {
   DataExchanger = value;
 }

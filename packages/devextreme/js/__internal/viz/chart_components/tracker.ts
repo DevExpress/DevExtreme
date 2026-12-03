@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file */
@@ -59,7 +58,6 @@ interface HoverModeTarget {
   getOptions: () => { hoverMode?: string };
 }
 
-const _floor = Math.floor;
 const eventsConsts = consts.events;
 const statesConsts = consts.states;
 
@@ -369,8 +367,8 @@ abstract class BaseTracker {
     const that = this;
     const handler = function (e: EmitterEvent): void {
       const rootOffset = that._renderer.getRootOffset();
-      const x = _floor(e.pageX - rootOffset.left);
-      const y = _floor(e.pageY - rootOffset.top);
+      const x = Math.floor(e.pageX - rootOffset.left);
+      const y = Math.floor(e.pageY - rootOffset.top);
       if (!inCanvas(that._mainCanvas, x, y) && !that._isCursorOnTooltip(e)) {
         that._pointerOut();
         that._disableOutHandler();
@@ -492,8 +490,8 @@ abstract class BaseTracker {
   _pointerHandler(e: TrackerEvent): void {
     const that: BaseTracker = e.data.tracker;
     const rootOffset = that._renderer.getRootOffset();
-    const x = _floor(e.pageX - rootOffset.left);
-    const y = _floor(e.pageY - rootOffset.top);
+    const x = Math.floor(e.pageX - rootOffset.left);
+    const y = Math.floor(e.pageY - rootOffset.top);
     const canvas = that._getCanvas(x, y);
     let series = getData(e, SERIES_DATA);
     let point = getData(e, POINT_DATA) || series?.getPointByCoord(x, y);
@@ -592,8 +590,8 @@ abstract class BaseTracker {
     }
 
     const rootOffset = that._renderer.getRootOffset();
-    const x = _floor(e.pageX - rootOffset.left);
-    const y = _floor(e.pageY - rootOffset.top);
+    const x = Math.floor(e.pageX - rootOffset.left);
+    const y = Math.floor(e.pageY - rootOffset.top);
     let point = getData(e, POINT_DATA);
     const series = that._stuckSeries || getData(e, SERIES_DATA) || point?.series;
     const axis = that._argumentAxis;

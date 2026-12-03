@@ -1,10 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-
-const _ln = Math.log;
-const _LN2 = Math.LN2;
 
 interface PointerArg {
   x: number;
@@ -145,7 +141,7 @@ export let GestureHandler = class GestureHandler {
       if (arg.delta) {
         delta = arg.delta;
       } else if (arg.ratio) {
-        delta = _ln(arg.ratio) / _LN2;
+        delta = Math.log(arg.ratio) / Math.LN2;
       }
       if (this._centeringEnabled) {
         screenPosition = this._renderer.getRootOffset();
@@ -161,6 +157,7 @@ export let GestureHandler = class GestureHandler {
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_GestureHandler(value: typeof GestureHandler): void {
   GestureHandler = value;
 }

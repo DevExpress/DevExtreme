@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
@@ -298,6 +297,7 @@ export let createAnnotations = function (
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const __test_utils = {
   stub_createAnnotations(
     this: { old_createAnnotations: typeof createAnnotations },

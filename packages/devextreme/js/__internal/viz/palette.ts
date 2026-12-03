@@ -1,7 +1,6 @@
 /* eslint-disable max-depth */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -637,16 +636,20 @@ export function getGradientPalette(
 }
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const _DEBUG_palettes = palettes;
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getAccentColor(value: typeof getAccentColor): void {
   getAccentColor = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_createPalette(value: typeof createPalette): void {
   createPalette = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getDiscretePalette(value: typeof getDiscretePalette): void {
   getDiscretePalette = value;
 }

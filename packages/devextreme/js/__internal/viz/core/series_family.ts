@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -58,7 +57,6 @@ type SeriesFamilyInstance = InstanceType<typeof SeriesFamily>;
 const {
   round, abs, sqrt,
 } = Math;
-const _min = Math.min;
 
 const DEFAULT_BAR_GROUP_PADDING = 0.3;
 
@@ -201,7 +199,7 @@ function calculateParams(
   let width;
 
   if (fixedBarWidth) {
-    width = _min(fixedBarWidth, barsArea / count);
+    width = Math.min(fixedBarWidth, barsArea / count);
     spacing = count > 1 ? round((barsArea - round(width) * count) / (count - 1)) : 0;
   } else if (isDefined(percentWidth)) {
     width = (barsArea * percentWidth) / count;
@@ -520,7 +518,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const options = this._options;
   const visibleAreaX = series[0].getArgumentAxis().getVisibleArea();
   const visibleAreaY = series[0].getValueAxis().getVisibleArea();
-  const min = _min(visibleAreaX[1] - visibleAreaX[0], visibleAreaY[1] - visibleAreaY[0]);
+  const min = Math.min(visibleAreaX[1] - visibleAreaX[0], visibleAreaY[1] - visibleAreaY[0]);
   const minBubbleArea = options.minBubbleSize ** 2;
   const maxBubbleArea = (min * options.maxBubbleSize) ** 2;
   const equalBubbleSize = (min * options.maxBubbleSize + options.minBubbleSize) / 2;
@@ -662,6 +660,7 @@ Object.assign(SeriesFamily.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_SeriesFamily(value: typeof SeriesFamily): void {
   SeriesFamily = value;
 }

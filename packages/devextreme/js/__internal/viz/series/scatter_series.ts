@@ -1,7 +1,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -34,11 +33,6 @@ import rangeCalculator from './helpers/range_data_calculator';
 import type {
   PointData, PointInstance as SeriesPoint, PointOptions, PointStyle, PointStyles,
 } from './points/base_point';
-
-const math = Math;
-const _abs = math.abs;
-const _sqrt = math.sqrt;
-const _max = math.max;
 
 const DEFAULT_TRACKER_WIDTH = 12;
 const DEFAULT_DURATION = 400;
@@ -677,14 +671,14 @@ const baseScatterMethods = {
             break;
           case STANDARD_DEVIATION:
             meanValue = sum(valueArray) / valueArrayLength;
-            floatErrorValue *= _sqrt(variance(valueArray, meanValue));
+            floatErrorValue *= Math.sqrt(variance(valueArray, meanValue));
             processDataItem = function (_: number, item: PointData): void {
               item.lowError = meanValue - floatErrorValue;
               item.highError = meanValue + floatErrorValue;
             };
             break;
           case STANDARD_ERROR:
-            floatErrorValue *= _sqrt(
+            floatErrorValue *= Math.sqrt(
               variance(valueArray, sum(valueArray) / valueArrayLength)
                   / valueArrayLength,
             );
@@ -704,7 +698,7 @@ const baseScatterMethods = {
     const pointOptions = this._getCreatingPointOptions();
     const { styles } = pointOptions;
     const maxSize = [styles.normal, styles.hover, styles.selection]
-      .reduce((max, style) => _max(max, Number(style.r) * 2 + style['stroke-width']), 0);
+      .reduce((max, style) => Math.max(max, Number(style.r) * 2 + style['stroke-width']), 0);
 
     options.size = pointOptions.visible ? maxSize : 0;
     options.sizePointNormalState = pointOptions.visible
@@ -841,9 +835,9 @@ const chart = _extend({}, baseScatterMethods, {
       } while ((pCoord >= 0 || nCoord < cat.length) && !point);
 
       if (Array.isArray(point)) {
-        minDistance = _abs(point[0][oppositeCoordName] - oppositeCoord);
+        minDistance = Math.abs(point[0][oppositeCoordName] - oppositeCoord);
         _each(point, (i, p) => {
-          const distance = _abs(p[oppositeCoordName] - oppositeCoord);
+          const distance = Math.abs(p[oppositeCoordName] - oppositeCoord);
           if (minDistance >= distance) {
             minDistance = distance;
             point = p;

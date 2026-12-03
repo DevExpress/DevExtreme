@@ -1,5 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { Coordinates } from '@js/core/renderer';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -87,8 +86,6 @@ function compileLabelAttrs(
   filter: ThemeValue,
   node: Node,
 ): { attr: Record<string, ThemeValue>; css: ThemeValue } {
-  const _patchFontOptions = patchFontOptions;
-
   if (labelOptions.useNodeColors) {
     labelOptions.font.color = node.fill;
   }
@@ -113,7 +110,7 @@ function compileLabelAttrs(
 
   return {
     attr,
-    css: _patchFontOptions(labelOptions.font),
+    css: patchFontOptions(labelOptions.font),
   };
 }
 

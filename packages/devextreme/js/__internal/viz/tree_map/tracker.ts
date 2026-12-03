@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/hover';
@@ -16,7 +15,8 @@ const DATA_KEY_BASE = '__treemap_data_';
 let dataKeyModifier = 0;
 const proto = TreeMapBase.prototype;
 /// #DEBUG
-// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+/* eslint-disable-next-line import/no-mutable-exports, @typescript-eslint/naming-convention --
+   seam for tests */
 let _TESTS_dataKey;
 /// #ENDDEBUG
 proto._eventsMap.onClick = { name: 'click' };

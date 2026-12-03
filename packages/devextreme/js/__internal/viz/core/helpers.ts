@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/init-declarations */
 
 import { noop } from '@ts/core/utils/common';
@@ -175,9 +174,9 @@ function addPlugin(this: ThemeValue, plugin: Plugin): void {
 
 export const replaceInherit = isServerSide
   ? function (widget: ThemeValue): void {
-    const _inherit = widget.inherit;
+    const baseInherit = widget.inherit;
     widget.inherit = function (this: ThemeValue, ...args: unknown[]): typeof BaseWidget {
-      const result: typeof BaseWidget = _inherit.apply(this, args);
+      const result: typeof BaseWidget = baseInherit.apply(this, args);
       const proto: ThemeValue = result.prototype;
       [
         '_plugins',
@@ -201,7 +200,7 @@ export const replaceInherit = isServerSide
     widget.addPlugin = noop;
   }
   : function (widget: ThemeValue): void {
-    const _inherit = widget.inherit;
+    const baseInherit = widget.inherit;
     widget.inherit = function (this: ThemeValue, ...args: unknown[]): typeof BaseWidget {
       let proto = this.prototype;
       const plugins = proto._plugins;
@@ -215,7 +214,7 @@ export const replaceInherit = isServerSide
       const optionChangesOrder = proto._optionChangesOrder;
       const layoutChangesOrder = proto._layoutChangesOrder;
       const customChangesOrder = proto._customChangesOrder;
-      const result: typeof BaseWidget = _inherit.apply(this, args);
+      const result: typeof BaseWidget = baseInherit.apply(this, args);
 
       proto = result.prototype;
       proto._plugins = combineLists(plugins, proto._plugins);

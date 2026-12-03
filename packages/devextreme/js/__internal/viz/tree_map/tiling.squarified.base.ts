@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { RowData, TilingData, TilingItem } from '@ts/viz/tree_map/tiling';
 import { buildSidesData, calculateRectangles, getStaticSideIndex } from '@ts/viz/tree_map/tiling';
@@ -21,13 +20,10 @@ interface StepContext {
   staticSideIndex?: 0 | 1;
 }
 
-const _max = Math.max;
-const _round = Math.round;
-
 function compare(a: TilingItem, b: TilingItem): number { return b.value - a.value; }
 
 function getAspectRatio(value: number): number {
-  return _max(value, 1 / value);
+  return Math.max(value, 1 / value);
 }
 
 function findAppropriateCollection(
@@ -64,7 +60,7 @@ function findAppropriateCollection(
       break;
     }
   }
-  return { sum, count: i - head, side: _round(coeff * sum) };
+  return { sum, count: i - head, side: Math.round(coeff * sum) };
 }
 
 function getArea(rect: number[]): number {

@@ -2,7 +2,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -151,8 +150,6 @@ export type XYAxis = AxisInstance & {
 };
 
 const { getNextDateUnit, correctDateWithUnitBeginning } = dateUtils;
-const _math = Math;
-const _max = _math.max;
 const TOP = constants.top;
 const BOTTOM = constants.bottom;
 const LEFT = constants.left;
@@ -262,24 +259,24 @@ function getMarkerFormat(
 }
 
 function getMaxSide(act: (box: BBox) => number, boxes: BBox[]): number {
-  return boxes.reduce((prevValue, box) => _max(prevValue, act(box)), 0);
+  return boxes.reduce((prevValue, box) => Math.max(prevValue, act(box)), 0);
 }
 
 function getDistanceByAngle(bBox: Size, rotationAngle: number): number {
   let angle = rotationAngle;
-  angle = _math.abs(angle);
+  angle = Math.abs(angle);
   angle = (angle % 180) >= 90 ? 90 - (angle % 90) : angle % 90;
-  const a = angle * (_math.PI / 180);
+  const a = angle * (Math.PI / 180);
 
-  if (a >= _math.atan(bBox.height / bBox.width)) {
-    return bBox.height / _math.abs(_math.sin(a));
+  if (a >= Math.atan(bBox.height / bBox.width)) {
+    return bBox.height / Math.abs(Math.sin(a));
   }
   return bBox.width;
 }
 
 function getMaxConstantLinePadding(constantLines: ThemeValue[]): number {
   return constantLines.reduce(
-    (padding: number, options) => _max(padding, options.paddingTopBottom),
+    (padding: number, options) => Math.max(padding, options.paddingTopBottom),
     0,
   );
 }
@@ -297,11 +294,11 @@ function getConstantLineLabelMarginForVerticalAlignment(
 }
 
 function getLeftMargin(bBox: BBox): number {
-  return _math.abs(bBox.x) || 0;
+  return Math.abs(bBox.x) || 0;
 }
 
 function getRightMargin(bBox: BBox): number {
-  return _math.abs(bBox.width - _math.abs(bBox.x)) || 0;
+  return Math.abs(bBox.width - Math.abs(bBox.x)) || 0;
 }
 
 function generateRangesOnPoints(
@@ -376,15 +373,15 @@ function generateAutoBreaks(
   const ranges = generateRangesOnPoints(sortedAllPoints, edgePoints, getRange)
     .filter(({ length }) => !!length)
     .sort((a, b) => b.length - a.length);
-  const epsilon = _math.min.apply(
+  const epsilon = Math.min.apply(
     null,
     ranges.map((r) => r.length),
   ) / 1000;
-  const _maxAutoBreakCount = isDefined(maxAutoBreakCount)
-    ? _math.min(maxAutoBreakCount, ranges.length)
+  const autoBreakCount = isDefined(maxAutoBreakCount)
+    ? Math.min(maxAutoBreakCount, ranges.length)
     : ranges.length;
 
-  for (let i = 0; i < _maxAutoBreakCount; i += 1) {
+  for (let i = 0; i < autoBreakCount; i += 1) {
     if (ranges[i].length >= minDiff) {
       if (visibleRange <= ranges[i].length) {
         break;
@@ -903,7 +900,7 @@ export default {
             }
           } else {
             if (axisPosition === labelVerticalAlignment) {
-              maxLabel = _max(maxLabel, box.height + paddingTopBottom);
+              maxLabel = Math.max(maxLabel, box.height + paddingTopBottom);
             }
 
             translateX = item.coord - box.x - box.width / 2;
@@ -932,7 +929,7 @@ export default {
           }
         } else {
           if (axisPosition === labelHorizontalAlignment) {
-            maxLabel = _max(maxLabel, box.width + paddingLeftRight);
+            maxLabel = Math.max(maxLabel, box.width + paddingLeftRight);
           }
 
           translateY = item.coord - box.y - box.height / 2;
@@ -1021,8 +1018,8 @@ export default {
         : 0;
       const height = labelHeight + titleHeight;
       const margins: Bounds = {
-        left: _max(getLeftMargin(labelBox), getLeftMargin(constantLinesBox)),
-        right: _max(getRightMargin(labelBox), getRightMargin(constantLinesBox)),
+        left: Math.max(getLeftMargin(labelBox), getLeftMargin(constantLinesBox)),
+        right: Math.max(getRightMargin(labelBox), getRightMargin(constantLinesBox)),
         top: (options.position === 'top' ? height : 0) + getConstantLineLabelMarginForVerticalAlignment(constantLineOptions, 'top', constantLinesHeight),
         bottom: (options.position !== 'top' ? height : 0) + getConstantLineLabelMarginForVerticalAlignment(constantLineOptions, 'bottom', constantLinesHeight),
       };

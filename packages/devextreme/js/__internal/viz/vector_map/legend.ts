@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -11,9 +10,6 @@ import type { LegendDataItem } from '@ts/viz/components/legend';
 import { Legend as _BaseLegend } from '@ts/viz/components/legend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
-
-const _extend = extend;
-const _each = each;
 
 const unknownSource = { category: 'UNKNOWN', name: 'UNKNOWN' };
 
@@ -161,7 +157,7 @@ let Legend = class Legend extends _BaseLegend {
   }
 };
 
-_extend(Legend.prototype, {
+extend(Legend.prototype, {
   locate: _BaseLegend.prototype.shift,
 });
 
@@ -178,7 +174,7 @@ export let LegendsControl = class LegendsControl {
   }
 
   dispose(): void {
-    _each(this._items, (_, item) => {
+    each(this._items, (_, item) => {
       item.dispose();
     });
     // @ts-expect-error dispose() drops the references
@@ -204,7 +200,7 @@ export let LegendsControl = class LegendsControl {
     }
     params.layoutControl.suspend();
     for (i = 0; i < ii; i += 1) {
-      items[i].setOptions(_extend(true, {}, theme, optionList[i]));
+      items[i].setOptions(extend(true, {}, theme, optionList[i]));
     }
     params.layoutControl.resume();
   }
@@ -214,16 +210,19 @@ export let LegendsControl = class LegendsControl {
 const originalLegend = Legend;
 export { Legend as _TESTS_Legend };
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function _TESTS_stubLegendType(stub: typeof Legend): void {
   Legend = stub;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function _TESTS_restoreLegendType(): void {
   Legend = originalLegend;
 }
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_LegendsControl(value: typeof LegendsControl): void {
   LegendsControl = value;
 }

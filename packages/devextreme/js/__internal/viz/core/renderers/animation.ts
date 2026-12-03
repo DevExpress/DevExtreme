@@ -333,8 +333,7 @@ export let AnimationController = class AnimationController {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_AnimationController(value: typeof AnimationController): void {
   AnimationController = value;
 }

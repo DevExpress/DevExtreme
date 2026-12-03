@@ -1,5 +1,4 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -248,7 +247,6 @@ export interface CrosshairData {
 }
 
 const mixins: Record<string, PointMixin> = {};
-const _extend = extend;
 
 const statesConsts = consts.states;
 const SYMBOL_POINT = 'symbolPoint';
@@ -1154,7 +1152,7 @@ export let Point = class Point {
         sharedTooltipValuesArray.push(`${formatObject.seriesName}: ${formatObject.valueText}`);
       });
 
-      _extend(tooltipFormatObject, {
+      extend(tooltipFormatObject, {
         points: tooltipStackPointsFormatObject,
         valueText: sharedTooltipValuesArray.join('\n'),
         stackName: this.series.getStackName() || null,
@@ -1259,6 +1257,7 @@ Object.assign(Point.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Point(value: typeof Point): void {
   Point = value;
 }

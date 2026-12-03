@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -522,19 +521,19 @@ export let Plaque = class {
         if (isDefined(offsetY)) {
           y = arrowAnchorY + offsetY;
         } else {
-          const y_top = arrowAnchorY - options.arrowLength - size.height / 2 - offset;
-          const y_bottom = arrowAnchorY + options.arrowLength + size.height / 2 + offset;
-          const topOverflows = y_top - size.height / 2 - tm < bounds.yt;
+          const yTop = arrowAnchorY - options.arrowLength - size.height / 2 - offset;
+          const yBottom = arrowAnchorY + options.arrowLength + size.height / 2 + offset;
+          const topOverflows = yTop - size.height / 2 - tm < bounds.yt;
 
           if (bounds.height < size.height + options.arrowLength) {
             y = round(bounds.yt + size.height / 2);
-          } else if (topOverflows && y_bottom + size.height / 2 + bm < bounds.yb) {
-            y = y_bottom;
+          } else if (topOverflows && yBottom + size.height / 2 + bm < bounds.yb) {
+            y = yBottom;
             arrowAnchorY += offset;
           } else if (topOverflows) {
             y = round(bounds.yt + size.height / 2);
           } else {
-            y = y_top;
+            y = yTop;
             arrowAnchorY -= offset;
           }
         }
@@ -677,6 +676,7 @@ export let Plaque = class {
 export type PlaqueInstance = InstanceType<typeof Plaque>;
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Plaque(value: typeof Plaque): void {
   Plaque = value;
 }

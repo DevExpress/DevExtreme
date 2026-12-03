@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { BaseThemeManagerInstance } from '@ts/viz/core/base_theme_manager';
@@ -9,9 +8,6 @@ import { addColorizer, createColorCodeGetter as _createColorCodeGetter } from '@
 import type Node from '@ts/viz/tree_map/node';
 
 type RangeColorGetter = (node: Node, range: number[]) => string | null;
-
-const _min = Math.min;
-const _max = Math.max;
 
 function createSimpleColorizer(getColor: RangeColorGetter, range: number[]): ColorGetter {
   return function (node) {
@@ -35,7 +31,7 @@ function calculateRange(nodes: Node[], getValue: ColorCodeGetter): number[] {
       codes.push(code);
     }
   }
-  return getRangeData([_min(...codes), _max(...codes)]);
+  return getRangeData([Math.min(...codes), Math.max(...codes)]);
 }
 
 function createGuessingColorizer(
