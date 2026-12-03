@@ -349,6 +349,19 @@ export class DataController extends modules.Controller {
   }
 
   /**
+   * @extended: editing
+   */
+  protected mergeChanges(changes: DataChange[]): DataChange {
+    if (changes.length === 1) {
+      return changes[0];
+    }
+
+    const repaintChangesOnly = changes.every((change) => change.repaintChangesOnly);
+
+    return { changeType: 'refresh', repaintChangesOnly };
+  }
+
+  /**
    * @extended: selection
    * @protected
    */
@@ -357,12 +370,7 @@ export class DataController extends modules.Controller {
 
     if (changes.length) {
       this.changes = [];
-      const repaintChangesOnly = changes.every((change) => change.repaintChangesOnly);
-      const change: DataChange = changes.length === 1
-        ? changes[0]
-        : { changeType: 'refresh', repaintChangesOnly };
-
-      this.updateItems(change);
+      this.updateItems(this.mergeChanges(changes));
     }
 
     if (this._readyDeferred) {

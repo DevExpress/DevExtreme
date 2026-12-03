@@ -26,8 +26,6 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
 > => class EditingDataControllerExtender extends Base {
   public _editingController!: EditingController;
 
-  private mergedSavedRowKeys?: RowKey[];
-
   public init(): void {
     this._editingController = this.getController('editing');
     super.init();
@@ -86,8 +84,7 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
     change: EditingDataChange = { changeType: 'refresh' },
     isDataChanged?: boolean,
   ): void {
-    const savedRowKeys = this._editingController.getRefreshingSavedRowKeys()
-      ?? this.mergedSavedRowKeys;
+    const savedRowKeys = this._editingController.getRefreshingSavedRowKeys();
 
     if (savedRowKeys) {
       change.savedRowKeys ??= savedRowKeys;
@@ -96,18 +93,15 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
     super.updateItems(change, isDataChanged);
   }
 
-  protected _endUpdateCore(): void {
-    const savedRowKeys = this.changes.flatMap(
-      (change: EditingDataChange) => change.savedRowKeys ?? [],
-    );
+  protected mergeChanges(changes: EditingDataChange[]): EditingDataChange {
+    const change: EditingDataChange = super.mergeChanges(changes);
+    const savedRowKeys = changes.flatMap((queuedChange) => queuedChange.savedRowKeys ?? []);
 
-    this.mergedSavedRowKeys = savedRowKeys.length ? savedRowKeys : undefined;
-
-    try {
-      super._endUpdateCore();
-    } finally {
-      this.mergedSavedRowKeys = undefined;
+    if (savedRowKeys.length) {
+      change.savedRowKeys ??= savedRowKeys;
     }
+
+    return change;
   }
 
   protected applyChangeFull(change: EditingDataChange): void {
