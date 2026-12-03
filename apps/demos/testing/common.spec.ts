@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 import {
   FRAMEWORKS,
   shouldRunFramework,
@@ -12,6 +12,20 @@ import { listDemos, loadDemo, type ListedDemo } from '../utils/visual-tests/play
 import { knownWarnings } from './known-warnings';
 import { skippedTests } from './skipped-tests';
 
+// A resource the policy blocks can keep a demo from settling. The test then ends by its timeout before
+// it checks the violations, so they are reported next to the timeout.
+const test = base.extend<{ cspViolations: Set<string> }>({
+  cspViolations: async ({ page }, use, testInfo) => {
+    const violations = await collectCspViolations(page);
+
+    await use(violations);
+
+    if (testInfo.status === 'timedOut') {
+      expect([...violations], 'CSP violations').toEqual([]);
+    }
+  },
+});
+
 Object.values(FRAMEWORKS).forEach((approach) => {
   if (!shouldRunFramework(approach)) { return; }
 
@@ -21,8 +35,7 @@ Object.values(FRAMEWORKS).forEach((approach) => {
 
   test.describe(approach, () => {
     demos.filter(hasScreenshotTest).forEach(({ demo }) => {
-      test(demo.testName, async ({ page }) => {
-        const cspViolations = await collectCspViolations(page);
+      test(demo.testName, async ({ page, cspViolations }) => {
         const pageErrors = await loadDemo(page, demo, true);
 
         const consoleMessages = (await getConsoleMessages(page))
