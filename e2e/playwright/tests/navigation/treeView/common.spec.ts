@@ -138,7 +138,7 @@ test.describe('TreeView', () => {
       height: 350,
       searchEnabled: true,
       items,
-      itemTemplate(item) {
+      itemTemplate(item: { fullName: string; position: string }) {
         return `<div>${item.fullName} (${item.position})</div>`;
       },
     }), undefined, { arg: employees });
@@ -153,7 +153,7 @@ test.describe('TreeView', () => {
   });
 
   [true, false].forEach((rtlEnabled) => {
-    ['selectAll', 'normal', 'none'].forEach((showCheckBoxesMode) => {
+    (['selectAll', 'normal', 'none'] as const).forEach((showCheckBoxesMode) => {
       const testName = `TreeView selection showCheckBoxesMode=${showCheckBoxesMode},rtl=${rtlEnabled}`;
 
       test(testName, async ({ page }) => {
@@ -165,7 +165,7 @@ test.describe('TreeView', () => {
           selectionMode: 'multiple',
           showCheckBoxesMode: mode,
           rtlEnabled: rtl,
-          itemTemplate(item) {
+          itemTemplate(item: { fullName: string; position: string }) {
             return `<div>${item.fullName} (${item.position})</div>`;
           },
         }), undefined, { arg: { items: employees, mode: showCheckBoxesMode, rtl: rtlEnabled } });
@@ -175,7 +175,7 @@ test.describe('TreeView', () => {
     });
   });
 
-  ['normal', 'none'].forEach((showCheckBoxesMode) => {
+  (['normal', 'none'] as const).forEach((showCheckBoxesMode) => {
     const testName = `Treeview with custom icons showCheckBoxesMode=${showCheckBoxesMode}`;
 
     test(testName, async ({ page }) => {
@@ -185,7 +185,7 @@ test.describe('TreeView', () => {
         showCheckBoxesMode: mode,
         expandIcon: 'add',
         collapseIcon: 'minus',
-        itemTemplate(item) {
+        itemTemplate(item: { fullName: string; position: string }) {
           return `<div>${item.fullName} (${item.position})</div>`;
         },
       }), undefined, { arg: { items: employees, mode: showCheckBoxesMode } });

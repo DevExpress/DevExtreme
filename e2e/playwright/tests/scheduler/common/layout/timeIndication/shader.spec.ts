@@ -25,6 +25,7 @@ const createScheduler = async (
     height: 400,
     width: 700,
     startDayHour: 5,
+    // @ts-expect-error private option
     indicatorTime: new Date(2021, 7, 1, 6),
     currentView: 'day',
     resources: [{

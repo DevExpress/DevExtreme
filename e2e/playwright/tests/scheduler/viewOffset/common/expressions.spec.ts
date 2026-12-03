@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -26,9 +27,9 @@ const APPOINTMENTS = {
 };
 
 test.describe('Offset: Appointment expressions', () => {
-  [
+  ([
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.week },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       180,

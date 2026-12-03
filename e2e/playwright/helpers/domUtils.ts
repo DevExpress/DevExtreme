@@ -65,7 +65,9 @@ export const appendElementTo = async (
     const element = document.createElement(tag);
 
     element.setAttribute('id', elementId);
-    Object.entries(elementStyle).forEach(([key, value]) => { element.style[key] = value; });
+    Object.entries(elementStyle).forEach(([key, value]) => {
+      (element.style as unknown as Record<string, string>)[key] = value;
+    });
 
     document.querySelector(parent)?.appendChild(element);
   },

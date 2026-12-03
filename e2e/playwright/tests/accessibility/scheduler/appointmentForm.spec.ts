@@ -12,7 +12,9 @@ test('Appointment Form with axe', async ({ page }) => {
     timeZone: 'UTC',
     dataSource: [{
       text: 'App 1',
+      // @ts-expect-error numeric date
       startDate: Date.UTC(2021, 1, 1, 12),
+      // @ts-expect-error numeric date
       endDate: Date.UTC(2021, 1, 1, 13),
     }],
     currentView: 'week',

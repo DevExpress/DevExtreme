@@ -1,11 +1,15 @@
 /* eslint-disable no-param-reassign -- customizeColumns changes the columns it gets */
 import type { Locator } from '@playwright/test';
+import type { ColumnHeaderCellTemplateData } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
+import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
 import { getData } from '../../helpers/generateDataSourceData';
+
+type HeaderCellTemplateOptions = ColumnViewTemplateOptions<ColumnHeaderCellTemplateData>;
 
 const FOUR_FIELDS = [{
   field1: 'test1',
@@ -1129,11 +1133,11 @@ test.describe('Keyboard Navigation - Column Reordering', () => {
         integrationOptions: {
           templates: {
             testHeaderCellTemplate: {
-              render({ model, container, onRendered }) {
+              render({ model, container, onRendered }: HeaderCellTemplateOptions) {
                 // The template renders after the grid, like a framework's asynchronous template.
                 // eslint-disable-next-line no-restricted-syntax
                 setTimeout(() => {
-                  container.append($('<b/>').text(model.column.caption));
+                  container.append($('<b/>').text(model.column.caption!));
                   onRendered();
                 }, 100);
               },

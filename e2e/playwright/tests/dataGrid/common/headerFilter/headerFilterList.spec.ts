@@ -3,8 +3,12 @@ import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import HeaderFilter from '../../../../models/dataGrid/headers/headerFilter';
+import type List from '../../../../models/list';
+import type ListItem from '../../../../models/list/item';
 
-const openHeaderFilterAndGetList = async (dataGrid: DataGrid) => {
+const openHeaderFilterAndGetList = async (
+  dataGrid: DataGrid,
+): Promise<{ list: List; firstListItem: ListItem; secondListItem: ListItem }> => {
   const headerCell = dataGrid.getHeaders()
     .getHeaderRow(0)
     .getHeaderCell(0);

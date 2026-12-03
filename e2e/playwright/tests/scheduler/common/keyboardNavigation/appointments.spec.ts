@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties, ScrollMode } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -19,7 +20,7 @@ const dataSource = generateAppointmentsWithResources({
 
 const appointmentCount = dataSource.length;
 
-const getConfig = () => ({
+const getConfig = (): Properties => ({
   views: [
     {
       type: 'timelineWorkWeek',
@@ -47,7 +48,7 @@ const getConfig = () => ({
 
 const cellStyles = `${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-vertical { height: 100px; } ${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal { width: 150px; }`;
 
-const createScheduler = async (page: Page, scrollingMode: string): Promise<void> => {
+const createScheduler = async (page: Page, scrollingMode: ScrollMode): Promise<void> => {
   await insertStylesheetRulesToPage(page, cellStyles);
   await createWidget(page, 'dxScheduler', { ...getConfig(), scrolling: { mode: scrollingMode } });
 };
@@ -59,7 +60,7 @@ const scrollWorkSpace = async (scheduler: Scheduler, x: number, y: number): Prom
 };
 
 test.describe('KeyboardNavigation.Appointments', () => {
-  ['virtual', 'standard'].forEach((scrollingMode) => {
+  (['virtual', 'standard'] as const).forEach((scrollingMode) => {
     test(`focus next appointment on single tab (${scrollingMode} scrolling)`, async ({ page }) => {
       await createScheduler(page, scrollingMode);
 
@@ -244,7 +245,7 @@ test.describe('KeyboardNavigation.Appointments', () => {
     await scheduler.getAppointment('[Appointment 1]').expectState('focused');
   });
 
-  const getDeleteFocusConfig = () => ({
+  const getDeleteFocusConfig = (): Properties => ({
     dataSource: [
       { text: 'Appointment 1', startDate: new Date(2021, 1, 2, 9), endDate: new Date(2021, 1, 2, 10) },
       { text: 'Appointment 2', startDate: new Date(2021, 1, 2, 10), endDate: new Date(2021, 1, 2, 11) },

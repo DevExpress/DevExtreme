@@ -5,7 +5,7 @@ import { testScreenshot } from '../../../helpers/screenshots';
 const THEMED = { tag: ['@material.blue.light', '@generic.light'] };
 
 test.describe('Pagination', () => {
-  ['full', 'compact'].forEach((displayMode) => {
+  (['full', 'compact'] as const).forEach((displayMode) => {
     [undefined, 'Total {2} items. Page {0} of {1}'].forEach((infoText) => {
       [true, false].forEach((showInfo) => {
         [true, false].forEach((showNavigationButtons) => {

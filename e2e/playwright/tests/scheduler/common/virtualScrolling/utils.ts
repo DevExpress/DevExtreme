@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect } from '../../../../fixtures';
 import type Scheduler from '../../../../models/scheduler';
 
@@ -61,7 +62,7 @@ export const views = [{
   intervalCount: 3,
 }, {
   type: 'timelineMonth',
-}];
+}] satisfies Properties['views'];
 
 export const verticalViews = views
   .map((view) => ({
