@@ -3,10 +3,10 @@ import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { startDragToOffset } from '../../../../helpers/dragUtils';
+import { loadThemeFonts } from '../../../../helpers/loadThemeFonts';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { insertStylesToSuppressGroupPanelFocusOutline } from '../../helpers/domUtils';
-import { loadThemeFonts } from '../../helpers/loadThemeFonts';
 import { defaultConfig } from '../helpers/data';
 
 test.describe('FixedColumns - Grouping', () => {
