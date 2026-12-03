@@ -6,8 +6,8 @@ import type { Item } from '@js/ui/diagram';
 import type { ComponentProperties } from '@ts/core/widget/component';
 import { Component } from '@ts/core/widget/component';
 import type Store from '@ts/data/abstract_store';
+import { DataHelperMixin } from '@ts/data/data_helper';
 import type { DataSource } from '@ts/data/data_source/data_source';
-import { DataHelperMixin } from '@ts/data/m_data_helper';
 import type { DataHelperMixinMembers } from '@ts/data/types';
 import type Diagram from '@ts/ui/diagram/ui.diagram';
 

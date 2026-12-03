@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-import { DataHelperMixin } from '__internal/data/m_data_helper';
+import { DataHelperMixin } from '__internal/data/data_helper';
 import type { ComponentProperties } from '@ts/core/widget/component';
 import { Component } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';

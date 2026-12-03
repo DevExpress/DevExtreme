@@ -12,7 +12,7 @@ import {
   compileGetter,
   toComparable,
 } from '@ts/core/utils/data';
-import DataHelperMixin from '@ts/data/m_data_helper';
+import DataHelperMixin from '@ts/data/data_helper';
 import type { DataExpressionMixinMembers } from '@ts/ui/editor/types';
 
 interface DataExpressionHost extends DataExpressionMixinMembers<DataSource> {
