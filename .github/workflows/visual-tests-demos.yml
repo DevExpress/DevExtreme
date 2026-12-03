@@ -334,6 +334,12 @@ jobs:
       working-directory: apps/demos
       run: pnpm run ts-check-react
 
+    - name: Demos - Check Playwright TS
+      id: ts_playwright
+      continue-on-error: true
+      working-directory: apps/demos
+      run: pnpm run ts-check-playwright
+
     - name: Run lint on all demos
       id: lint_all
       continue-on-error: true
@@ -366,6 +372,7 @@ jobs:
       env:
         TS_VUE_OUTCOME: ${{ steps.ts_vue.outcome }}
         TS_REACT_OUTCOME: ${{ steps.ts_react.outcome }}
+        TS_PLAYWRIGHT_OUTCOME: ${{ steps.ts_playwright.outcome }}
         LINT_ALL_OUTCOME: ${{ steps.lint_all.outcome }}
         GENERATED_JS_OUTCOME: ${{ steps.generated_js.outcome }}
       run: |
@@ -374,6 +381,7 @@ jobs:
         for check in \
           "Demos - Check Vue TS:$TS_VUE_OUTCOME" \
           "Demos - Check React TS:$TS_REACT_OUTCOME" \
+          "Demos - Check Playwright TS:$TS_PLAYWRIGHT_OUTCOME" \
           "Run lint on all demos:$LINT_ALL_OUTCOME" \
           "Check generated JS demos:$GENERATED_JS_OUTCOME"; do
           name="${check%%:*}"

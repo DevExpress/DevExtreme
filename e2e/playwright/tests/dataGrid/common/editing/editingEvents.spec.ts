@@ -137,7 +137,7 @@ test.describe('Editing events', () => {
             'Are you sure?',
             'Confirm changes',
           );
-          dialog.done((confirm) => resolve(!confirm));
+          dialog.done((confirm: boolean) => resolve(!confirm));
         });
       },
     }));

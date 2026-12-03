@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -75,7 +76,7 @@ test.describe('T1118059', () => {
       onAppointmentDeleting: () => { (window as any).eventName = 'onAppointmentDeleting'; },
       appointmentDragging: {
         group: 'appointmentsGroup',
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
       },

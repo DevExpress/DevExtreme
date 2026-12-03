@@ -152,15 +152,19 @@ test.describe('Appointment Form: Recurrence Form', () => {
             iconsShowMode: 'both',
             labelMode: 'static',
             items: [
+              // @ts-expect-error item by name
               'mainGroup',
               {
                 name: 'recurrenceGroup',
                 items: [
+                  // @ts-expect-error item by name
                   'recurrenceStartDateGroup',
+                  // @ts-expect-error item by name
                   'recurrenceRuleGroup',
                   {
                     name: 'recurrenceEndGroup',
                     items: [
+                      // @ts-expect-error item by name
                       'recurrenceEndIcon',
                       {
                         name: 'recurrenceEndEditor',

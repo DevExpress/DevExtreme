@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { CellTemplateData, DisabledDate } from 'devextreme/ui/calendar';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -116,11 +117,11 @@ test.describe('Calendar', () => {
     await createWidget(page, 'dxCalendar', () => ({
       value: new Date(2022, 0, 1),
       showWeekNumbers: true,
-      cellTemplate(cellData, cellIndex) {
+      cellTemplate(cellData: CellTemplateData, cellIndex: number) {
         const italic = $('<span>').css('font-style', 'italic')
-          .text(cellData.text);
+          .text(cellData.text!);
         const bold = $('<span>').css('font-weight', '900')
-          .text(cellData.text);
+          .text(cellData.text!);
 
         return cellIndex === -1 ? bold : italic;
       },
@@ -129,7 +130,7 @@ test.describe('Calendar', () => {
     await testScreenshot(page, 'Calendar with showWeekNumbers and cell template.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['multiple', 'range'].forEach((selectionMode) => {
+  (['multiple', 'range'] as const).forEach((selectionMode) => {
     test(`Calendar with ${selectionMode} selectionMode rendered correct`, async ({ page }) => {
       await createWidget(page, 'dxCalendar', {
         value: [new Date(2023, 0, 5), new Date(2023, 0, 17), new Date(2023, 1, 2)],
@@ -145,7 +146,7 @@ test.describe('Calendar', () => {
         selectionMode: mode,
         showWeekNumbers: true,
         firstDayOfWeek: 1,
-        disabledDates: ({ date }) => {
+        disabledDates: ({ date }: DisabledDate) => {
           const day = date.getDay();
 
           return day === 1 || day === 4 || day === 0;
@@ -164,13 +165,14 @@ test.describe('Calendar', () => {
     await createWidget(page, 'dxCalendar', {
       value: [new Date(2023, 0, 5), new Date(2023, 1, 14)],
       selectionMode: 'range',
+      // @ts-expect-error private option
       viewsCount: 2,
     });
 
     await testScreenshot(page, 'Calendar with multiview.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['month', 'year', 'decade', 'century'].forEach((zoomLevel) => {
+  (['month', 'year', 'decade', 'century'] as const).forEach((zoomLevel) => {
     test(`Calendar ${zoomLevel} view rendered correct`, async ({ page }) => {
       await setStyleAttribute(page, DEFAULT_SELECTOR, 'width: 400px; height: 400px;');
       await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
@@ -235,6 +237,7 @@ test.describe('Calendar', () => {
       await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'calendar');
 
       await createWidget(page, 'dxCalendar', {
+        // @ts-expect-error private option
         currentDate: new Date(2021, 9, 15),
       }, '#calendar');
 
@@ -276,7 +279,7 @@ test.describe('Calendar', () => {
     });
   });
 
-  ['year', 'decade', 'century'].forEach((zoomLevel) => {
+  (['year', 'decade', 'century'] as const).forEach((zoomLevel) => {
     const testName = `Calendar ${zoomLevel} view cell styles`;
 
     test(testName, async ({ page }) => {

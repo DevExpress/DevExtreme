@@ -70,6 +70,7 @@ test.describe('Scheduler header - View switcher', () => {
           },
           'viewSwitcher',
         ],
+        // @ts-expect-error private option
         allowKeyboardNavigation: false,
       },
     });

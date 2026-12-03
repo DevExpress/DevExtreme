@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import Scheduler from '../../../models/scheduler';
@@ -24,11 +25,11 @@ const appointments = [
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const statusCheck = async (scheduler: Scheduler, status: string) => {
+const statusCheck = async (scheduler: Scheduler, status: string): Promise<void> => {
   await expect(scheduler.element).toHaveAttribute('aria-label', new RegExp(escapeRegExp(status)));
   await expect(scheduler.getGeneralStatusContainer().first()).toContainText(status);
 };
-const statusCheckEql = async (scheduler: Scheduler, status: string) => {
+const statusCheckEql = async (scheduler: Scheduler, status: string): Promise<void> => {
   await expect(scheduler.element).toHaveAttribute('aria-label', new RegExp(status));
   await expect(scheduler.getGeneralStatusContainer().first()).toHaveText(new RegExp(status));
 };
@@ -59,7 +60,7 @@ options.forEach(([currentView, title, counts]) => {
           type: 'week',
           intervalCount: 2,
         },
-      ],
+      ] satisfies Properties['views'],
       currentView,
       indicatorTime: today,
       currentDate: today,
@@ -109,6 +110,7 @@ options.forEach(([currentView, title, counts]) => {
       }],
       views: ['timelineWeek', 'week'],
       currentView,
+      // @ts-expect-error private option
       indicatorTime: today,
       currentDate: today,
     });

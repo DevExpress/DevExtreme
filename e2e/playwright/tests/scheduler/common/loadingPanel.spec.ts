@@ -1,3 +1,4 @@
+import type { AppointmentUpdatingEvent } from 'devextreme/ui/scheduler';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -22,7 +23,7 @@ test.describe('Scheduler loading panel', () => {
       startDayHour: 9,
       endDayHour: 14,
       height: 600,
-      onAppointmentUpdating: (e) => {
+      onAppointmentUpdating: (e: AppointmentUpdatingEvent) => {
         e.cancel = new Promise(() => {});
       },
     }), DEFAULT_SELECTOR, { arg: INITIAL_APPOINTMENT_TITLE });
