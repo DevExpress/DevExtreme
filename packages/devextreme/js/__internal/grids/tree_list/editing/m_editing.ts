@@ -8,9 +8,10 @@ import { extend } from '@js/core/utils/extend';
 import { isDefined } from '@js/core/utils/type';
 import errors from '@js/ui/widget/ui.errors';
 import type { DataController } from '@ts/grids/grid_core/data_controller/data_controller';
+import type { ProcessedItem } from '@ts/grids/grid_core/data_controller/types';
 import { editingDataControllerExtender } from '@ts/grids/grid_core/editing/extenders/editing_data_controller';
 import { editingModule } from '@ts/grids/grid_core/editing/m_editing';
-import type { ModuleType } from '@ts/grids/grid_core/m_types';
+import type { ModuleType, RowKey } from '@ts/grids/grid_core/m_types';
 import gridCoreUtils from '@ts/grids/grid_core/m_utils';
 
 import type { RowsView } from '../../grid_core/views/m_rows_view';
@@ -20,6 +21,15 @@ const TREELIST_EXPAND_ICON_CONTAINER_CLASS = 'dx-treelist-icon-container';
 const SELECT_CHECKBOX_CLASS = 'dx-select-checkbox';
 
 const DATA_EDIT_DATA_INSERT_TYPE = 'insert';
+
+interface TreeNode {
+  key: RowKey;
+  parent?: TreeNode;
+}
+
+interface TreeListProcessedItem extends ProcessedItem {
+  node?: TreeNode;
+}
 
 class EditingController extends editingModule.controllers.editing {
   protected _generateNewItem(key) {
@@ -239,6 +249,23 @@ const data = (Base: ModuleType<DataController>) => class TreeListEditingDataCont
     this._editingController.refresh();
     // @ts-expect-error
     return super.changeRowExpand.apply(this, arguments);
+  }
+
+  // A saved node moves with its subtree
+  public isRowAffectedBySave(
+    item: TreeListProcessedItem,
+    isSavedKey: (key: RowKey) => boolean,
+  ): boolean {
+    let { node } = item;
+
+    while (node) {
+      if (isSavedKey(node.key)) {
+        return true;
+      }
+      node = node.parent;
+    }
+
+    return super.isRowAffectedBySave(item, isSavedKey);
   }
 };
 

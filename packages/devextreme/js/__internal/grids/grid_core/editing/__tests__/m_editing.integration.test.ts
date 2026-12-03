@@ -343,4 +343,21 @@ describe('DataGrid editing', () => {
       expect(dataSourceWithTasks[0].Tasks).toBe(tasks);
     });
   });
+
+  describe('Keys that can\'t be serialized to JSON (T1338844)', () => {
+    it('should save a row', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: BigInt(1), name: 'Item 1' }, { id: BigInt(2), name: 'Item 2' }],
+        columns: ['name'],
+        editing: { mode: 'batch', allowUpdating: true },
+      });
+
+      instance.cellValue(0, 0, 'Changed item');
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.hasEditData()).toBe(false);
+      expect(instance.cellValue(0, 0)).toBe('Changed item');
+    });
+  });
 });

@@ -30,6 +30,7 @@ import type { Column } from '@ts/grids/grid_core/columns_controller/types';
 import type { DataController } from '@ts/grids/grid_core/data_controller/data_controller';
 import type { RowIndexCorrection } from '@ts/grids/grid_core/data_controller/types';
 import type { EditingController } from '@ts/grids/grid_core/editing/m_editing';
+import type { NormalizedEditCellOptions } from '@ts/grids/grid_core/editing/types';
 import type { RowsView } from '@ts/grids/grid_core/views/m_rows_view';
 import type { RowsViewScrollEvent } from '@ts/grids/grid_core/views/types';
 import type { VirtualScrollingDataControllerExtension } from '@ts/grids/grid_core/virtual_scrolling/index';
@@ -2068,6 +2069,13 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     };
   }
 
+  public syncFocusedCellWithEditCell(visibleRowIndex: number, visibleColumnIndex: number): void {
+    this.silentUpdateFocusedCellPosition({
+      rowIndex: visibleRowIndex + this._dataController.getRowIndexOffset(),
+      columnIndex: visibleColumnIndex + this.getColumnIndexOffset(visibleColumnIndex),
+    });
+  }
+
   private _getNewPositionByCode(cellPosition, elementType, code) {
     let { columnIndex } = cellPosition;
     let { rowIndex } = cellPosition;
@@ -3214,6 +3222,22 @@ const editing = (Base: ModuleType<EditingController>) => class EditingController
     }
 
     return isCellEditing;
+  }
+
+  protected _prepareEditCell(parameters: NormalizedEditCellOptions): boolean {
+    const isPrepared = super._prepareEditCell(parameters);
+    const editRowIndex = this._getVisibleEditRowIndex();
+    const isEditCellInDataRow = this._getEditRowIndexCorrection() === 0;
+
+    // A save before editing starts can move the edit cell away from the focused one (T1338844)
+    if (isPrepared && isEditCellInDataRow && editRowIndex >= 0) {
+      this._keyboardNavigationController.syncFocusedCellWithEditCell(
+        editRowIndex,
+        parameters.columnIndex,
+      );
+    }
+
+    return isPrepared;
   }
 
   public editRow(rowIndex) {
