@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Position } from '@js/common';
@@ -403,6 +402,11 @@ function isCircle(type: ThemeValue): boolean {
 function inRect(rect: Bounds, x: number, y: number): boolean {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
+
+function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
+  layoutOptions.altCountItem += 1;
+  return _ceil(countItems / layoutOptions.altCountItem);
+}
 function checkLinesSize(
   lines: LegendLine[],
   layoutOptions: ItemsLayoutOptions,
@@ -444,11 +448,6 @@ function checkLinesSize(
   }
 
   return undefined;
-}
-
-function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
-  layoutOptions.altCountItem += 1;
-  return _ceil(countItems / layoutOptions.altCountItem);
 }
 
 function getLineLength(line: LegendLine, layoutOptions: ItemsLayoutOptions): number {
@@ -1102,6 +1101,10 @@ export let Legend = class Legend extends LayoutElement {
     let measure = layoutOptions.altMeasure;
     lines.forEach((line) => setMaxInLine(line, measure));
     measure = layoutOptions.measure;
+
+    function processLine(line: (LegendLineItem | undefined)[]): void {
+      setMaxInLine(line, measure);
+    }
     if (layoutOptions.itemsAlignment) {
       if (layoutOptions.markerOffset) {
         for (i = 0; i < lines.length;) {
@@ -1112,10 +1115,6 @@ export let Legend = class Legend extends LayoutElement {
       }
     } else {
       transpose(lines).forEach(processLine);
-    }
-
-    function processLine(line: (LegendLineItem | undefined)[]): void {
-      setMaxInLine(line, measure);
     }
   }
 

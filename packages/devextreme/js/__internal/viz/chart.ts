@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 
@@ -248,12 +247,12 @@ function accumulate(
   return val1 + val2 + (val1 && val2 ? auxSpacing : 0);
 }
 
-function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
-  return pickMaxValue(src1[field], src2[field]);
-}
-
 function pickMaxValue(val1?: number, val2?: number): number {
   return Math.max(val1 || 0, val2 || 0);
+}
+
+function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
+  return pickMaxValue(src1[field], src2[field]);
 }
 
 function getAxisMargins(axis: AxisLikeElement): Bounds {

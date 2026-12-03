@@ -3,7 +3,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
@@ -81,6 +80,15 @@ function validateMargin(margin: ThemeValue): Bounds {
 function checkRect(rect: number[], boundingRect: BBox): boolean {
   return rect[2] - rect[0] < boundingRect.width || rect[3] - rect[1] < boundingRect.height;
 }
+
+function processTitleOptions(options: ThemeValue): ThemeValue {
+  const newOptions = _isString(options) ? { text: options } : options || {};
+  newOptions.subtitle = _isString(newOptions.subtitle)
+    ? { text: newOptions.subtitle }
+    : newOptions.subtitle || {};
+  return newOptions;
+}
+
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 
@@ -375,14 +383,6 @@ Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
   return this._options;
 };
 /// #ENDDEBUG
-
-function processTitleOptions(options: ThemeValue): ThemeValue {
-  const newOptions = _isString(options) ? { text: options } : options || {};
-  newOptions.subtitle = _isString(newOptions.subtitle)
-    ? { text: newOptions.subtitle }
-    : newOptions.subtitle || {};
-  return newOptions;
-}
 
 export type TitleInstance = InstanceType<typeof Title>;
 

@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
 import type { FormatObject } from '@js/common/core/localization';
@@ -55,6 +54,24 @@ const INTERVALS_MAP = {
   shorttime: 'hour',
   longtime: 'second',
 };
+
+function resetDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
+  const dateUnitInterval = dateUnitIntervals[intervalIndex];
+
+  if (differences[dateUnitInterval]) {
+    differences[dateUnitInterval] = false;
+    differences.count -= 1;
+  }
+}
+
+function setDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
+  const dateUnitInterval = dateUnitIntervals[intervalIndex];
+
+  if (differences[dateUnitInterval] === false) {
+    differences[dateUnitInterval] = true;
+    differences.count += 1;
+  }
+}
 
 function patchFirstTickDiff(differences: DatesDifferences, tickFormatIndex: number): void {
   for (let i = tickFormatIndex; i < dateUnitIntervals.length - 1; i += 1) {
@@ -109,24 +126,6 @@ function getDatesDifferences(
     setDateUnitInterval(prevDifferences, tickFormatIndex);
   }
   return prevDifferences;
-}
-
-function resetDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
-  const dateUnitInterval = dateUnitIntervals[intervalIndex];
-
-  if (differences[dateUnitInterval]) {
-    differences[dateUnitInterval] = false;
-    differences.count -= 1;
-  }
-}
-
-function setDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
-  const dateUnitInterval = dateUnitIntervals[intervalIndex];
-
-  if (differences[dateUnitInterval] === false) {
-    differences[dateUnitInterval] = true;
-    differences.count += 1;
-  }
 }
 
 function getNoZeroIndex(str: string): number {

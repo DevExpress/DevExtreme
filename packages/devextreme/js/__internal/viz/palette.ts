@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { PaletteColorSet } from '@js/common/charts';
@@ -214,17 +213,6 @@ export function currentPalette(name?: string): string | undefined {
   return undefined;
 }
 
-export function generateColors(
-  palette: PaletteSource,
-  count: number,
-  options: GenerationOptions = { keepLastColorInEnd: false },
-): string[] {
-  options.type = options.baseColorSet;
-  options.extensionMode = options.paletteExtensionMode;
-
-  return createPalette(palette, options).generateColors(count);
-}
-
 export function getPalette(
   palette: PaletteSource,
   parameters: GetPaletteParameters & { type: PaletteColorSet },
@@ -309,6 +297,30 @@ class RingBuf {
       ind = 0;
     };
   }
+}
+
+function getLightness(color: Color): number {
+  return color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
+}
+
+function getNewColor(currentColor: string, step: number): string {
+  const newColor = new Color(fallbackOf(currentColor)).alter(step);
+  const lightness = getLightness(newColor);
+  let shift = step;
+  if (lightness > 200 || lightness < 55) {
+    shift = -step / 2;
+  }
+  return shiftChannels(currentColor, shift);
+}
+
+function getAlteredPalette(originalPalette: string[], step: number): string[] {
+  const palette: string[] = [];
+  let i: number;
+  const ii = originalPalette.length;
+  for (i = 0; i < ii; i += 1) {
+    palette.push(getNewColor(originalPalette[i], step));
+  }
+  return palette;
 }
 
 function getAlternateColorsStrategy(
@@ -560,44 +572,16 @@ export let createPalette = function (
   return paletteObj;
 };
 
-function getAlteredPalette(originalPalette: string[], step: number): string[] {
-  const palette: string[] = [];
-  let i: number;
-  const ii = originalPalette.length;
-  for (i = 0; i < ii; i += 1) {
-    palette.push(getNewColor(originalPalette[i], step));
-  }
-  return palette;
+export function generateColors(
+  palette: PaletteSource,
+  count: number,
+  options: GenerationOptions = { keepLastColorInEnd: false },
+): string[] {
+  options.type = options.baseColorSet;
+  options.extensionMode = options.paletteExtensionMode;
+
+  return createPalette(palette, options).generateColors(count);
 }
-
-function getNewColor(currentColor: string, step: number): string {
-  const newColor = new Color(fallbackOf(currentColor)).alter(step);
-  const lightness = getLightness(newColor);
-  let shift = step;
-  if (lightness > 200 || lightness < 55) {
-    shift = -step / 2;
-  }
-  return shiftChannels(currentColor, shift);
-}
-
-function getLightness(color: Color): number {
-  return color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
-}
-
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let getDiscretePalette = function (
-  source: PaletteSource,
-  size: number,
-  themeDefaultPalette?: PaletteSource,
-): ColorGetter<number> {
-  const palette = size > 0 ? createDiscreteColors(getPalette(source, { type: 'gradientSet', themeDefault: themeDefaultPalette }), size) : [];
-
-  return {
-    getColor(index): string | null {
-      return palette[index] || null;
-    },
-  };
-};
 
 function createDiscreteColors(source: string[], count: number): string[] {
   const colorCount = count - 1;
@@ -621,6 +605,21 @@ function createDiscreteColors(source: string[], count: number): string[] {
   }
   return gradient;
 }
+
+// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+export let getDiscretePalette = function (
+  source: PaletteSource,
+  size: number,
+  themeDefaultPalette?: PaletteSource,
+): ColorGetter<number> {
+  const palette = size > 0 ? createDiscreteColors(getPalette(source, { type: 'gradientSet', themeDefault: themeDefaultPalette }), size) : [];
+
+  return {
+    getColor(index): string | null {
+      return palette[index] || null;
+    },
+  };
+};
 
 export function getGradientPalette(
   source: PaletteSource,
