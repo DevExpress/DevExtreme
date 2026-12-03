@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -21,7 +22,7 @@ const config = {
 
 interface WidgetArg {
   config: typeof config;
-  view: string;
+  view: ViewType;
 }
 
 const getRenderedData = (page: Page): Promise<unknown> => page.evaluate(
@@ -29,7 +30,7 @@ const getRenderedData = (page: Page): Promise<unknown> => page.evaluate(
 );
 
 test.describe('Appointment Editing', () => {
-  ['day', 'week', 'month', 'timelineDay', 'timelineWeek', 'timelineMonth'].forEach((view) => {
+  (['day', 'week', 'month', 'timelineDay', 'timelineWeek', 'timelineMonth'] as const).forEach((view) => {
     const arg: WidgetArg = { config, view };
 
     test(`appointmentCollectorTemplate should render with appointments data on ${view} view`, async ({ page }) => {

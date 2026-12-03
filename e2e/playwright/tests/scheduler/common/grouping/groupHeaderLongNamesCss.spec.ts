@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -45,7 +46,7 @@ const dataSource = [
   },
 ];
 
-const DEFAULT_OPTIONS = {
+const DEFAULT_OPTIONS: Properties = {
   currentDate: new Date(2021, 3, 21),
   height: 600,
   width: 1000,

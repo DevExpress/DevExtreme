@@ -55,7 +55,7 @@ export const generateMessages = (
       ? getLongText(useLineBreaks)
       : getShortText(useLineBreaks);
 
-    const getAuthor = () => {
+    const getAuthor = (): User => {
       if (n > 1) {
         return i >= length ? userSecond : userFirst;
       }

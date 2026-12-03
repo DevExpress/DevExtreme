@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -72,13 +73,13 @@ const getScreenshotName = (
   startDayHour: number,
   endDayHour: number,
   firstDay?: number,
-) => `view_markup_usual-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
+): string => `view_markup_usual-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
 
-const getViewWithCorrectCellDuration = (
-  view: { type: string; cellDuration?: number },
+const getViewWithCorrectCellDuration = <TView extends { type: string; cellDuration?: number }>(
+  view: TView,
   startDayHour: number,
   endDayHour: number,
-): { type: string; cellDuration?: number } => {
+): TView => {
   switch (view.type) {
     case 'timelineWeek':
     case 'timelineWorkWeek':
@@ -92,7 +93,7 @@ const getViewWithCorrectCellDuration = (
 };
 
 test.describe('Offset: Markup usual appointments', () => {
-  [
+  ([
     { views: [{ type: 'day', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.day },
     { views: [{ type: 'week', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.week },
     { views: [{ type: 'workWeek', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.week },
@@ -105,7 +106,7 @@ test.describe('Offset: Markup usual appointments', () => {
     { views: [{ type: 'timelineWorkWeek', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.timelineWeek },
     { views: [{ type: 'timelineWorkWeek', firstDayOfWeek: 3 }], dataSource: APPOINTMENTS.timelineWeekWithFirstDay },
     { views: [{ type: 'timelineMonth', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.month },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,

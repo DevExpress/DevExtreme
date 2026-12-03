@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import type { LoadOptions } from 'devextreme/common/data';
+import type { Appointment, Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -31,9 +33,10 @@ const pushDataToStore = async (
 const createSchedulerWithLoadOptions = async (
   page: Page,
   groupByDate: boolean,
-): Promise<void> => createWidget(page, 'dxScheduler', (groupByDateArg: boolean) => ({
+): Promise<void> => createWidget(page, 'dxScheduler', (groupByDateArg: boolean): Properties => ({
+  // @ts-expect-error load-only data source
   dataSource: {
-    load: (loadOptions) => {
+    load: (loadOptions: LoadOptions) => {
       const { startDate, endDate } = loadOptions;
 
       // added dates to global scope because there isn't another acceptable way to test them
@@ -72,7 +75,7 @@ test.describe('Scheduler - DataSource loading', () => {
             endDate: new Date(2021, 3, 28, 11, 30),
           },
         ],
-        postProcess: (items) => [items[0]],
+        postProcess: (items: Appointment[]) => [items[0]],
       },
       views: ['workWeek'],
       currentView: 'workWeek',

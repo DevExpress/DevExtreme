@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { describeManualTest, testScreenshot } from '../../../utils/visual-tests/playwright/manual-test';
 
 const RADIO_GROUP_CLASS = 'dx-radiogroup';
@@ -7,7 +7,7 @@ const RADIO_BUTTON_CLASS = 'dx-radiobutton';
 const TOOLBAR_CLASS = 'dx-toolbar';
 const BUTTON_CLASS = 'dx-button';
 
-const getElements = (page: Page) => {
+const getElements = (page: Page): { menuButton: Locator; openedStateModes: Locator; positions: Locator } => {
   const optionsGroup = page.locator(`.${RADIO_GROUP_CLASS}`);
 
   return {

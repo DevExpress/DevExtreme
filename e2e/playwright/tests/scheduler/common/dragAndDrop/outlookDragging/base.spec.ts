@@ -389,7 +389,6 @@ test.describe('Outlook dragging base tests', () => {
       currentDate: new Date(2021, 1, 2),
       cellDuration: 1440,
       height: 300,
-      with: 500,
     });
 
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
