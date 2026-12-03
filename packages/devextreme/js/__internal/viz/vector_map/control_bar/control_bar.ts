@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
@@ -705,13 +704,13 @@ COMMAND_TO_TYPE_MAP[COMMAND_ZOOM_DRAG] = ZoomDragCommand;
 /// #DEBUG
 const COMMAND_TO_TYPE_MAP__ORIGINAL = COMMAND_TO_TYPE_MAP;
 
-exports._TESTS_stubCommandToTypeMap = function (map: Record<string, CommandType>): void {
+export function _TESTS_stubCommandToTypeMap(map: Record<string, CommandType>): void {
   COMMAND_TO_TYPE_MAP = map;
-};
+}
 
-exports._TESTS_restoreCommandToTypeMap = function (): void {
+export function _TESTS_restoreCommandToTypeMap(): void {
   COMMAND_TO_TYPE_MAP = COMMAND_TO_TYPE_MAP__ORIGINAL;
-};
+}
 /// #ENDDEBUG
 
 /// #DEBUG

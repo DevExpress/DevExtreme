@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -168,13 +167,13 @@ export { createEventTrigger as DEBUG_createEventTrigger };
 
 export const DEBUG_createIncidentOccurred = createIncidentOccurred;
 
-exports.DEBUG_stub_createIncidentOccurred = function (stub: typeof createIncidentOccurred): void {
+export function DEBUG_stub_createIncidentOccurred(stub: typeof createIncidentOccurred): void {
   createIncidentOccurred = stub;
-};
+}
 
-exports.DEBUG_restore_createIncidentOccurred = function (): void {
+export function DEBUG_restore_createIncidentOccurred(): void {
   createIncidentOccurred = DEBUG_createIncidentOccurred;
-};
+}
 
 export { createResizeHandler as DEBUG_createResizeHandler };
 /// #ENDDEBUG

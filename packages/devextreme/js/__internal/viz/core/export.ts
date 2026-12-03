@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -1078,11 +1077,13 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_combineMarkups = function (value: typeof combineMarkups): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_combineMarkups(value: typeof combineMarkups): void {
   combineMarkups = value;
-};
+}
 
-exports.DEBUG_set_ExportMenu = function (value: typeof ExportMenu): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_ExportMenu(value: typeof ExportMenu): void {
   ExportMenu = value;
-};
+}
 /// #ENDDEBUG

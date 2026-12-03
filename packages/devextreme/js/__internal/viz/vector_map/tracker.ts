@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -596,19 +595,19 @@ makeEventEmitter(Tracker);
 /// #DEBUG
 const originFocus = Focus;
 
-exports._DEBUG_forceEventMode = function (mode: string): void {
+export function _DEBUG_forceEventMode(mode: string): void {
   setupEvents(mode);
-};
+}
 
 export { Focus };
 
-exports._DEBUG_stubFocusType = function (focusType: typeof Focus): void {
+export function _DEBUG_stubFocusType(focusType: typeof Focus): void {
   Focus = focusType;
-};
+}
 
-exports._DEBUG_restoreFocusType = function (): void {
+export function _DEBUG_restoreFocusType(): void {
   Focus = originFocus;
-};
+}
 /// #ENDDEBUG
 
 function getDistance(x1: number, y1: number, x2: number, y2: number): number {

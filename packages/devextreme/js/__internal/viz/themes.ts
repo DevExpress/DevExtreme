@@ -1,7 +1,5 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -313,7 +311,7 @@ export {
   widgetsCache,
 };
 
-exports.resetCurrentTheme = function (): void {
+export function resetCurrentTheme(): void {
   currentThemeName = null;
-};
+}
 /// #ENDDEBUG

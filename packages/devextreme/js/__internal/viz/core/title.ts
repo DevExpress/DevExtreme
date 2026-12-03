@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -420,7 +419,7 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_title = function (value: typeof Title): void {
+export function DEBUG_set_title(value: typeof Title): void {
   Title = value;
-};
+}
 /// #ENDDEBUG

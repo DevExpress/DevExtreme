@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -1588,17 +1587,17 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports._setLegend = function (value: typeof Legend): void {
+export function _setLegend(value: typeof Legend): void {
   Legend = value;
-};
+}
 
 const __getMarkerCreator = getMarkerCreator;
-exports._DEBUG_stubMarkerCreator = function (callback: MarkerCreator): void {
+export function _DEBUG_stubMarkerCreator(callback: MarkerCreator): void {
   getMarkerCreator = function (): MarkerCreator {
     return callback;
   };
-};
-exports._DEBUG_restoreMarkerCreator = function (): void {
+}
+export function _DEBUG_restoreMarkerCreator(): void {
   getMarkerCreator = __getMarkerCreator;
-};
+}
 /// #ENDDEBUG

@@ -1,4 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -214,13 +213,13 @@ export let LegendsControl = class LegendsControl {
 const originalLegend = Legend;
 export { Legend as _TESTS_Legend };
 
-exports._TESTS_stubLegendType = function (stub): void {
+export function _TESTS_stubLegendType(stub: typeof Legend): void {
   Legend = stub;
-};
+}
 
-exports._TESTS_restoreLegendType = function (): void {
+export function _TESTS_restoreLegendType(): void {
   Legend = originalLegend;
-};
+}
 /// #ENDDEBUG
 
 /// #DEBUG

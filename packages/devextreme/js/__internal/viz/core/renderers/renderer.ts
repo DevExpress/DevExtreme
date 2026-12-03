@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
@@ -2891,36 +2890,27 @@ export const refreshPaths = function (): void {
 };
 
 /// #DEBUG
-const DEBUG_set_SvgElement = function (value: typeof SvgElement): void {
+export function DEBUG_set_SvgElement(value: typeof SvgElement): void {
   SvgElement = value;
-};
+}
 
-const DEBUG_set_RectSvgElement = function (value: typeof RectSvgElement): void {
+export function DEBUG_set_RectSvgElement(value: typeof RectSvgElement): void {
   RectSvgElement = value;
-};
+}
 
-const DEBUG_set_PathSvgElement = function (value: typeof PathSvgElement): void {
+export function DEBUG_set_PathSvgElement(value: typeof PathSvgElement): void {
   PathSvgElement = value;
-};
+}
 
-const DEBUG_set_ArcSvgElement = function (value: typeof ArcSvgElement): void {
+export function DEBUG_set_ArcSvgElement(value: typeof ArcSvgElement): void {
   ArcSvgElement = value;
-};
+}
 
-const DEBUG_set_TextSvgElement = function (value: typeof TextSvgElement): void {
+export function DEBUG_set_TextSvgElement(value: typeof TextSvgElement): void {
   TextSvgElement = value;
-};
+}
 
-const DEBUG_set_Renderer = function (value: typeof Renderer): void {
+export function DEBUG_set_Renderer(value: typeof Renderer): void {
   Renderer = value;
-};
-/// #ENDDEBUG
-
-/// #DEBUG
-exports.DEBUG_set_ArcSvgElement = DEBUG_set_ArcSvgElement;
-exports.DEBUG_set_Renderer = DEBUG_set_Renderer;
-exports.DEBUG_set_PathSvgElement = DEBUG_set_PathSvgElement;
-exports.DEBUG_set_RectSvgElement = DEBUG_set_RectSvgElement;
-exports.DEBUG_set_SvgElement = DEBUG_set_SvgElement;
-exports.DEBUG_set_TextSvgElement = DEBUG_set_TextSvgElement;
+}
 /// #ENDDEBUG
