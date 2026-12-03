@@ -459,8 +459,10 @@ const rowsView = (
 
   private setStickyOffsetsForGroupCells(): void {
     const groupColumns = this._columnsController.getGroupColumns();
-    let columns = this.getColumns();
-    let widths = this.getColumnWidths();
+    const visibleColumns = this.getColumns();
+    const visibleWidths = this.getColumnWidths();
+    let columns = visibleColumns;
+    let widths = visibleWidths;
     const columnsCountBeforeGroups = this._getColumnsCountBeforeGroups(columns);
 
     const rtlEnabled = this.option('rtlEnabled');
@@ -487,12 +489,33 @@ const rowsView = (
         .find(`.${VIEW_CLASSES.groupCell}[aria-colindex='${columnIndex + 1}']`);
 
       for (let i = 0; i < $cells.length; i += 1) {
-        const cell = $cells.get<HTMLElement>(i);
+        const cell = $cells.get<HTMLTableCellElement>(i);
         const container = $(cell).find('.dx-datagrid-group-row-container').get<HTMLElement>(0);
+        const fixedStartColumnCount = this.getFixedStartColumnCount(
+          visibleColumns,
+          columnIndex,
+          columnIndex + cell.colSpan,
+        );
+        const fixedStartWidth = visibleWidths
+          .slice(columnIndex, columnIndex + fixedStartColumnCount)
+          .reduce((sum, width) => sum + width, 0);
         Object.assign(cell.style, styleProps);
         Object.assign(container.style, styleProps);
+        container.style.minWidth = fixedStartWidth ? `${fixedStartWidth}px` : '';
       }
     });
+  }
+
+  private getFixedStartColumnCount(
+    columns: Column[],
+    startIndex: number,
+    endIndex: number,
+  ): number {
+    const notFixedColumnIndex = columns
+      .slice(startIndex, endIndex)
+      .findIndex((column) => !column.fixed || column.fixedPosition === StickyPosition.Sticky);
+
+    return notFixedColumnIndex < 0 ? endIndex - startIndex : notFixedColumnIndex;
   }
 
   protected _resizeCore(): void {
@@ -571,13 +594,18 @@ const rowsView = (
         && column.command !== 'virtual'
         && this.hasAlignByColumnSummaryItems(columnIndex, options),
     );
-    const hasFixedDataColumn = columns
-      .slice(groupCellStartIndex, columns.length - alignByColumnCellCount)
-      .some((column) => !column.command
-        && Boolean(column.fixed)
+    const groupCellEndIndex = columns.length - alignByColumnCellCount;
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      groupCellStartIndex,
+      groupCellEndIndex,
+    );
+    const hasFixedColumnAfterFixedStart = columns
+      .slice(groupCellStartIndex + fixedStartColumnCount, groupCellEndIndex)
+      .some((column) => Boolean(column.fixed)
         && !needToDisableStickyColumn(this._columnsController, column));
 
-    return hasAlignedSummaryItems && !hasFixedDataColumn;
+    return hasAlignedSummaryItems && !hasFixedColumnAfterFixedStart;
   }
 
   protected _handleScroll(e: RowsViewScrollEvent): void {

@@ -98,10 +98,22 @@ describe('Sticky columns: group row with aligned group summaries', () => {
     });
   });
 
-  describe('when a data column is fixed inside the group cell', () => {
-    it('should keep the group cell background (T1338898)', async () => {
+  describe('when a data column is fixed at the start of the group cell', () => {
+    it('should make the group cell transparent (T1338898)', async () => {
       const { component } = await createGrid({
         columns: getColumns({ company: { fixed: true, fixedPosition: 'left' } }),
+      });
+
+      const groupCell = component.getGroupRow(0).getGroupCell();
+
+      expect(groupCell.classList.contains(TRANSPARENT_GROUP_CELL_CLASS)).toBe(true);
+    });
+  });
+
+  describe('when a sticky column is inside the group cell', () => {
+    it('should keep the group cell background (T1338898)', async () => {
+      const { component } = await createGrid({
+        columns: getColumns({ phone: { fixed: true, fixedPosition: 'sticky' } }),
       });
 
       const groupCell = component.getGroupRow(0).getGroupCell();
