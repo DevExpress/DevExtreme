@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -104,7 +103,9 @@ export class Tracker {
 
     function moveHandler(e: ThemeValue): void {
       processHover(e, parameters);
-      parameters.widget._getOption('tooltip').enabled && processTooltip(e, parameters);
+      if (parameters.widget._getOption('tooltip').enabled) {
+        processTooltip(e, parameters);
+      }
     }
   }
 

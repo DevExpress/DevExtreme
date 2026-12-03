@@ -2,9 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -95,13 +92,13 @@ function getDatesDifferences(
   nextDate?: Date,
   tickIntervalFormat?: ThemeValue,
 ): DatesDifferences {
-  tickIntervalFormat = INTERVALS_MAP[tickIntervalFormat] || tickIntervalFormat;
+  const intervalFormat = INTERVALS_MAP[tickIntervalFormat] || tickIntervalFormat;
 
-  const tickFormatIndex = dateUnitIntervals.indexOf(tickIntervalFormat);
+  const tickFormatIndex = dateUnitIntervals.indexOf(intervalFormat);
 
   if (nextDate) {
     const nextDifferences = dateUtils.getDatesDifferences(curDate, nextDate);
-    if (nextDifferences[tickIntervalFormat]) {
+    if (nextDifferences[intervalFormat]) {
       patchFirstTickDiff(nextDifferences, tickFormatIndex);
     }
     return nextDifferences;
@@ -159,13 +156,14 @@ function splitDecimalNumber(value: number): string[] {
 }
 
 function createFormat(type: ThemeValue): FormatObject {
+  let formatType = type;
   let formatter;
 
-  if (isFunction(type)) {
-    formatter = type;
-    type = null;
+  if (isFunction(formatType)) {
+    formatter = formatType;
+    formatType = null;
   }
-  return { type, formatter };
+  return { type: formatType, formatter };
 }
 
 function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): string {
@@ -233,9 +231,9 @@ function getFormatWithModifier(
   tickInterval: number,
 ): { precision: number; type: string } {
   const tickIntervalIndex = floor(log10(tickInterval));
-  let tickIndex;
   let precision = 0;
-  let actualIndex = tickIndex = floor(log10(abs(tick)));
+  const tickIndex = floor(log10(abs(tick)));
+  let actualIndex = tickIndex;
 
   if (tickIndex - tickIntervalIndex >= 2) {
     actualIndex = tickIntervalIndex;
@@ -321,7 +319,7 @@ function processDateInterval(
   if (isObject(interval)) {
     const units: Record<string, number> = interval;
     const dateUnits = Object.keys(units);
-    const sum = dateUnits.reduce((sum, k) => units[k] + sum, 0);
+    const sum = dateUnits.reduce((partialSum, k) => units[k] + partialSum, 0);
     if (sum === 1) {
       const dateUnit = dateUnits.filter((k) => units[k] === 1)[0];
       return dateUnit.slice(0, dateUnit.length - 1);
@@ -331,20 +329,21 @@ function processDateInterval(
 }
 
 export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions): string {
+  let tickValue = tick;
   let { tickInterval } = options;
-  const stringTick = abs(tick).toString();
+  const stringTick = abs(tickValue).toString();
   let { format } = options.labelOptions;
   let localeOnlyFormat;
   const { ticks } = options;
   const isLogarithmic = options.type === 'logarithmic';
   const globalFormatDataType = options.dataType === 'datetime' ? 'datetime' : 'number';
 
-  if (ticks.length === 1 && ticks.indexOf(tick) === 0 && !isDefined(tickInterval)) {
-    tickInterval = abs(tick) >= 1 ? 1 : adjust(1 - abs(tick), tick);
+  if (ticks.length === 1 && ticks.indexOf(tickValue) === 0 && !isDefined(tickInterval)) {
+    tickInterval = abs(tickValue) >= 1 ? 1 : adjust(1 - abs(tickValue), tickValue);
   }
 
-  if (Object.is(tick, -0)) {
-    tick = 0;
+  if (Object.is(tickValue, -0)) {
+    tickValue = 0;
   }
 
   if (!isDefined(format)) {
@@ -356,35 +355,35 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
     format = undefined;
   }
 
-  if (!isDefined(format) && options.type !== 'discrete' && tick && (options.logarithmBase === 10 || !isLogarithmic)) {
+  if (!isDefined(format) && options.type !== 'discrete' && tickValue && (options.logarithmBase === 10 || !isLogarithmic)) {
     if (options.dataType !== 'datetime' && isDefined(tickInterval)) {
-      if (ticks.length && !ticks.includes(tick)) {
-        const indexOfTick = getTransitionTickIndex(ticks, tick);
-        tickInterval = adjust(abs(tick - ticks[indexOfTick]), tick);
+      if (ticks.length && !ticks.includes(tickValue)) {
+        const indexOfTick = getTransitionTickIndex(ticks, tickValue);
+        tickInterval = adjust(abs(tickValue - ticks[indexOfTick]), tickValue);
       }
 
       if (isLogarithmic) {
-        return formatLogarithmicNumber(tick, localeOnlyFormat);
+        return formatLogarithmicNumber(tickValue, localeOnlyFormat);
       }
       let separatedTickInterval = splitDecimalNumber(tickInterval);
       if (Number(separatedTickInterval) < 2) {
-        separatedTickInterval = splitDecimalNumber(tick);
+        separatedTickInterval = splitDecimalNumber(tickValue);
       }
       if (separatedTickInterval.length > 1 && !isExponential(tickInterval)) {
         format = {
           type: formats[0],
           precision: separatedTickInterval[1].length,
         };
-      } else if (isExponential(tickInterval) && (stringTick.includes('.') || isExponential(tick))) {
+      } else if (isExponential(tickInterval) && (stringTick.includes('.') || isExponential(tickValue))) {
         format = {
           type: EXPONENTIAL,
-          precision: getFormatExponential(tick, tickInterval),
+          precision: getFormatExponential(tickValue, tickInterval),
         };
       } else {
-        format = getFormatWithModifier(tick, tickInterval);
+        format = getFormatWithModifier(tickValue, tickInterval);
       }
     } else if (options.dataType === 'datetime') {
-      format = getDateTimeFormat(tick, options);
+      format = getDateTimeFormat(tickValue, options);
     }
   }
 
@@ -392,7 +391,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
     ? withFormatLocale(format, localeOnlyFormat?.locale)
     : applyDataTypePreset(localeOnlyFormat, globalFormatDataType);
 
-  return _format(tick, format) as string;
+  return _format(tickValue, format) as string;
 }
 
 export function formatRange({
