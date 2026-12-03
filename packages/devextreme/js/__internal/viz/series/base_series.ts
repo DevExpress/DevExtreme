@@ -453,7 +453,7 @@ function getValueChecker(
   return (value) => value > 0;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Series = class Series {
   declare fullState: number;
 

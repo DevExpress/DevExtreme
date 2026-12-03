@@ -96,7 +96,7 @@ function getEngine(engine?: ThemeValue): EngineInstance {
   );
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Projection = class Projection {
   declare _minZoom: number;
 

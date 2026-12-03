@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
@@ -1425,6 +1424,7 @@ function buildLink(
 }
 
 // SvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let SvgElement = class SvgElement {
   declare renderer: RendererInstance;
 
@@ -1836,6 +1836,7 @@ function removeFuncIriCallback(callback?: FuncIriCallback): void {
 // SvgElement
 
 // PathSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let PathSvgElement = class PathSvgElement extends SvgElement {
   declare type: string;
 
@@ -1888,6 +1889,7 @@ type PathSvgElementInstance = InstanceType<typeof PathSvgElement>;
 // PathSvgElement
 
 // ArcSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ArcSvgElement = class ArcSvgElement extends SvgElement {
   constructor(renderer: RendererInstance) {
     super(renderer, 'path', 'arc');
@@ -1964,6 +1966,7 @@ type ArcSvgElementInstance = InstanceType<typeof ArcSvgElement>;
 // ArcSvgElement
 
 // RectSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let RectSvgElement = class RectSvgElement extends SvgElement {
   declare _originalX?: number;
 
@@ -2051,6 +2054,7 @@ type RectSvgElementInstance = InstanceType<typeof RectSvgElement>;
 // RectSvgElement
 
 // TextSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let TextSvgElement = class TextSvgElement extends SvgElement {
   declare element: SvgTextDomElement;
 
@@ -2304,6 +2308,7 @@ function unlinkItem(target: SvgElementInstance): void {
   updateIndexes(items, i);
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Renderer = class Renderer {
   declare root: SvgElementInstance;
 

@@ -45,7 +45,7 @@ interface TooltipViewerParams {
 }
 
 // TODO: Somehow it should be merged with the core.Tooltip
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let TooltipViewer = class TooltipViewer {
   declare _offTracker: () => void;
 

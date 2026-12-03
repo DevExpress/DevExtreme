@@ -56,7 +56,7 @@ function merge(a: ThemeValue, b: ThemeValue): ThemeValue {
   return a !== undefined ? a : b;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let RangeView = class RangeView {
   declare _params: RangeViewParams;
 

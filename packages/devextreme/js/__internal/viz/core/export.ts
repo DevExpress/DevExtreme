@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -474,6 +473,7 @@ export const exportWidgets = function (
   exportFromMarkup(markupInfo.root, exportOptions);
 };
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let combineMarkups = function (
   widgets: ThemeValue,
   options: CombineMarkupsOptions = { },
@@ -633,6 +633,7 @@ function wrapItemsToElement(
   return result;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ExportMenu = class ExportMenu {
   declare _renderer: RendererInstance;
 

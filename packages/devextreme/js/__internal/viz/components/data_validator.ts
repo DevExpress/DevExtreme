@@ -630,7 +630,7 @@ function verifyData(source: ThemeValue, incidentOccurred: IncidentOccurred): Dat
   return data;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let validateData = function (
   data: ThemeValue,
   groupsData: GroupsData,

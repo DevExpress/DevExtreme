@@ -235,7 +235,7 @@ function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let _Translator2d = class _Translator2d {
   declare _options: Translator2DOptions;
 

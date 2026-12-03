@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -20,6 +19,7 @@ const DATA_KEY_BASE = '__funnel_data_';
 let dataKeyModifier = 0;
 const proto = Funnel.prototype;
 /// #DEBUG
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let _TESTS_dataKey;
 /// #ENDDEBUG
 proto._eventsMap.onItemClick = { name: 'itemClick' };

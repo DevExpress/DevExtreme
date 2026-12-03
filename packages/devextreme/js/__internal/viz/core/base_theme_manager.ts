@@ -48,7 +48,7 @@ function getThemePart(theme: ThemeValue, path?: string): ThemeValue {
   return themePart;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let BaseThemeManager = class BaseThemeManager {
   _themeSection?: string;
 

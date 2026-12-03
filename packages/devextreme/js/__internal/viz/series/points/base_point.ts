@@ -307,7 +307,7 @@ function isNoneMode(mode: unknown): boolean {
   return _normalizeEnum(mode) === 'none';
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Point = class Point {
   declare fullState: number;
 

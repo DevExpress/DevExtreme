@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -80,6 +79,7 @@ function validateMargin(margin: ThemeValue): Bounds {
 function checkRect(rect: number[], boundingRect: BBox): boolean {
   return rect[2] - rect[0] < boundingRect.width || rect[3] - rect[1] < boundingRect.height;
 }
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 

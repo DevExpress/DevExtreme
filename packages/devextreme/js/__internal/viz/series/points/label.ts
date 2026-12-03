@@ -378,7 +378,7 @@ function formatText(data: PointFormatObject, options: LabelTextOptions): string 
     : data.valueText;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Label = class Label {
   declare static _DEBUG_formatText: typeof formatText;
 

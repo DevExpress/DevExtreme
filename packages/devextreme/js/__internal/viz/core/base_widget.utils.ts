@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -89,6 +88,7 @@ export function createEventTrigger(
   }
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createIncidentOccurred = function (
   widgetName: string,
   eventTrigger: EventTrigger,

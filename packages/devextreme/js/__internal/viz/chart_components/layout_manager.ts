@@ -239,7 +239,7 @@ function toLayoutElementCoords(canvas: Canvas): ThemeValue {
   });
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let LayoutManager = class LayoutManager {
   declare _options: ThemeValue;
 

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -83,6 +82,7 @@ let EVENTS: EventNames;
 
 setupEvents();
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _root: ThemeValue;
 
@@ -509,6 +509,7 @@ Object.assign(Tracker.prototype, {
   ],
 });
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let Focus = class Focus {
   declare dispose: () => void;
 

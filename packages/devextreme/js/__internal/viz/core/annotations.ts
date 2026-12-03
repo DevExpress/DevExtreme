@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -256,6 +255,7 @@ function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationI
   return typeof image === 'string' ? { url: image } : image;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: AnnotationConfig[],

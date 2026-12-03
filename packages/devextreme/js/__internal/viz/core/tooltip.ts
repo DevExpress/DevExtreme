@@ -1,4 +1,3 @@
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { Color } from '@ts/color';
@@ -138,6 +137,7 @@ function removeElements(elements: CoreRenderer[]): void {
   elements.forEach((el) => el.remove());
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tooltip = class Tooltip {
   declare _eventTrigger: EventTrigger;
 

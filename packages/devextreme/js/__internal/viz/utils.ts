@@ -1,7 +1,6 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 
 import type { CommonPaneSettings } from '@js/viz/chart';
 import { each as _each } from '@ts/core/utils/iterator';
@@ -30,6 +29,7 @@ interface PrepareSegmentRectPoints {
 
 const { floor } = Math;
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   left,
   top,

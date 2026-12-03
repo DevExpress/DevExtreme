@@ -75,7 +75,7 @@ function parseZoomAndPanOption(option: ThemeValue): ZoomAndPanMode {
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ThemeManager = class ThemeManager extends BaseThemeManager {
   declare _themeSection: string;
 

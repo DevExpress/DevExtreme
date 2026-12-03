@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -66,6 +65,7 @@ function buildData(partition: number[], values: ThemeValue[], field: string): Le
   return list;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let Legend = class Legend extends _BaseLegend {
   declare _params: LegendParameters;
 
@@ -165,6 +165,7 @@ _extend(Legend.prototype, {
   locate: _BaseLegend.prototype.shift,
 });
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LegendsControl = class LegendsControl {
   declare _params: LegendParameters;
 

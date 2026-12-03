@@ -79,7 +79,7 @@ const processSeriesFamilies = function (
   return families;
 };
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let SeriesDataSource = class SeriesDataSource {
   declare _themeManager: ChartThemeManagerInstance;
 

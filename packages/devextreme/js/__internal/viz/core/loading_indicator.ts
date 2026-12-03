@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -35,6 +34,7 @@ interface LoadingIndicatorState {
   complete: () => void;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LoadingIndicator = class LoadingIndicator {
   declare _group: ThemeValue;
 

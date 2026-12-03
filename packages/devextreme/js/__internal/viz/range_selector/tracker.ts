@@ -291,7 +291,7 @@ function initializeSliderEvents(
   return docEvents;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _state: TrackerState;
 

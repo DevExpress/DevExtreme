@@ -84,7 +84,7 @@ export const degreesToRadians = function (value: number): number {
 
 //  Calculates sin and cos for <angle> in degrees
 //  Expects number, no validation
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getCosAndSin = function (angle: number): { cos: number; sin: number } {
   const angleInRadians = degreesToRadians(angle);
   return { cos: _cos(angleInRadians), sin: _sin(angleInRadians) };
@@ -340,7 +340,7 @@ export const enumParser = function <T extends string>(
   };
 };
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let patchFontOptions = function (options?: Font | null): SvgAttributes {
   const fontOptions: SvgAttributes = {};
   each(options || {}, (key: string, value) => {
@@ -523,7 +523,7 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let updatePanesCanvases = function (panes: Pane[], canvas: Canvas, rotated: boolean): void {
   let distributedSpace = 0;
   const padding = PANE_PADDING;
@@ -860,7 +860,7 @@ export function pointInCanvas(canvas: Bounds, x: number, y: number): boolean {
   return x >= canvas.left && x <= canvas.right && y >= canvas.top && y <= canvas.bottom;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getNextDefsSvgId = (): string => {
   const id = `DevExpress_${numDefsSvgElements}`;
   numDefsSvgElements += 1;

@@ -48,7 +48,7 @@ interface GestureInteraction {
   zoomingEnabled: boolean;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let GestureHandler = class GestureHandler {
   declare _projection: GestureProjection;
 

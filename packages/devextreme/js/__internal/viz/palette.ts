@@ -281,7 +281,7 @@ export function registerPalette(name: string, palette: string[] | PaletteSet | u
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getAccentColor = function (
   palette: PaletteSource,
   themeDefault?: PaletteSource,
@@ -510,7 +510,7 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createPalette = function (
   palette: PaletteSource,
   parameters?: PaletteOptions,
@@ -584,7 +584,7 @@ function getLightness(color: Color): number {
   return color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getDiscretePalette = function (
   source: PaletteSource,
   size: number,

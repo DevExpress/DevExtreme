@@ -528,7 +528,7 @@ function getConstantLineSharpDirection(
   return Math.max(axisCanvas.start, axisCanvas.end) !== coord ? 1 : -1;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Axis = class Axis {
   declare _renderer: RendererInstance;
 
