@@ -1,14 +1,9 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable guard-for-in */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
 /* eslint-disable no-restricted-syntax */
 
 import type { Properties as ChartProperties } from '@js/viz/chart';
@@ -101,11 +96,14 @@ function groupingValues(
 
 function processGroups(groups: ValueGroup[]): void {
   groups.forEach((group) => {
-    group.valueType = group.valueAxisType = null;
+    group.valueType = null;
+    group.valueAxisType = null;
     group.series.forEach((series) => {
       series.updateDataType({});
     });
-    group.valueAxis && group.valueAxis.resetTypes(VALUE_TYPE);
+    if (group.valueAxis) {
+      group.valueAxis.resetTypes(VALUE_TYPE);
+    }
   });
 }
 
@@ -128,9 +126,11 @@ function sortValues<T>(data: T[], asc: boolean, selector: (item: T) => ThemeValu
 }
 
 function resetArgumentAxes(axes?: AxisInstance[]): void {
-  axes && axes.forEach((axis) => {
-    axis.resetTypes(ARGUMENT_TYPE);
-  });
+  if (axes) {
+    axes.forEach((axis) => {
+      axis.resetTypes(ARGUMENT_TYPE);
+    });
+  }
 }
 
 function parseCategories(categories: ThemeValue[], parser: UnitParser): ThemeValue[] {
@@ -138,7 +138,9 @@ function parseCategories(categories: ThemeValue[], parser: UnitParser): ThemeVal
 
   categories.forEach((category) => {
     const parsedCategory = parser(category);
-    parsedCategory !== undefined && newArray.push(parsedCategory);
+    if (parsedCategory !== undefined) {
+      newArray.push(parsedCategory);
+    }
   });
   return newArray;
 }
@@ -186,13 +188,13 @@ function correctAxisType(
   ) {
     incidentOccurred('E2002');
   }
-  return axisType === LOGARITHMIC
-    ? LOGARITHMIC
-    : hasCategories || axisType === DISCRETE || type === STRING
-      ? DISCRETE
-      : axisType === SEMIDISCRETE
-        ? SEMIDISCRETE
-        : CONTINUOUS;
+  if (axisType === LOGARITHMIC) {
+    return LOGARITHMIC;
+  }
+  if (hasCategories || axisType === DISCRETE || type === STRING) {
+    return DISCRETE;
+  }
+  return axisType === SEMIDISCRETE ? SEMIDISCRETE : CONTINUOUS;
 }
 
 // Do we really need this one if all it is only for logarithmic case?
@@ -260,7 +262,9 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
     list.push([field, cache[field]]);
   }
 
-  list.length && parseAxisCategories(groupsData, categoryParsers);
+  if (list.length) {
+    parseAxisCategories(groupsData, categoryParsers);
+  }
 
   return list;
 }
@@ -310,20 +314,22 @@ function groupMinSlices(
   valueField: string,
   smallValuesGrouping: PieChartSeries['smallValuesGrouping'],
 ): void {
-  smallValuesGrouping = smallValuesGrouping || {};
+  const groupingOptions = smallValuesGrouping || {};
 
-  const { mode } = smallValuesGrouping;
+  const { mode } = groupingOptions;
   const others: DataItem = {};
 
   if (!mode || mode === 'none') { return; }
-  others[argumentField] = String(smallValuesGrouping.groupName || 'others');
+  others[argumentField] = String(groupingOptions.groupName || 'others');
   others[valueField] = 0;
 
   const data = sortValues(originalData.slice(), false, (a): ThemeValue => a[valueField]);
 
-  groupingValues(data, others, valueField, mode === 'smallValueThreshold' ? findIndexByThreshold(data, valueField, smallValuesGrouping.threshold) : smallValuesGrouping.topCount);
+  groupingValues(data, others, valueField, mode === 'smallValueThreshold' ? findIndexByThreshold(data, valueField, groupingOptions.threshold) : groupingOptions.topCount);
 
-  others[valueField] && originalData.push(others);
+  if (others[valueField]) {
+    originalData.push(others);
+  }
 }
 
 function groupPieData(data: DataItem[], groupsData: GroupsData): void {
@@ -420,20 +426,21 @@ function sortData(
   options: DataPrepareSettings,
   uniqueArgumentFields: string[],
 ): Record<string, DataItem[]> {
+  let sortedData = data;
   const dataByArguments: Record<string, DataItem[]> = {};
   const isDiscrete = groupsData.argumentAxisType === DISCRETE;
   const userCategories = isDiscrete
     && groupsData.argumentOptions
     && groupsData.argumentOptions.categories;
-  let sortFunction: DataSorter = function (data) { return data; };
+  let sortFunction: DataSorter = function (unsortedData) { return unsortedData; };
   const sortingMethodOption = options.sortingMethod;
   let reSortCategories: boolean | undefined;
 
   if (!userCategories && _isFunction(sortingMethodOption)) {
-    data = sortByCallback(data, sortingMethodOption);
+    sortedData = sortByCallback(sortedData, sortingMethodOption);
   }
   if (isDiscrete) {
-    groupsData.categories = getCategories(data, uniqueArgumentFields, userCategories);
+    groupsData.categories = getCategories(sortedData, uniqueArgumentFields, userCategories);
   }
 
   if (
@@ -449,7 +456,7 @@ function sortData(
   }
 
   uniqueArgumentFields.forEach((field) => {
-    dataByArguments[field] = sortFunction(data, field);
+    dataByArguments[field] = sortFunction(sortedData, field);
   });
 
   if (reSortCategories) {
@@ -518,8 +525,12 @@ function checkType(
 
     group.valueType = valueTypeGroup;
     groupsData.argumentType = argumentTypeGroup;
-    !valueTypeGroup && groupsWithUndefinedValueType.push(group);
-    !argumentTypeGroup && groupsWithUndefinedArgumentType.push(group);
+    if (!valueTypeGroup) {
+      groupsWithUndefinedValueType.push(group);
+    }
+    if (!argumentTypeGroup) {
+      groupsWithUndefinedArgumentType.push(group);
+    }
   });
 
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {
@@ -628,23 +639,25 @@ export let validateData = function (
   incidentOccurred: IncidentOccurred,
   options: DataPrepareSettings,
 ): Record<string, DataItem[]> {
-  data = verifyData(data, incidentOccurred);
+  let validData = data;
+  validData = verifyData(validData, incidentOccurred);
 
-  groupsData.argumentType = groupsData.argumentAxisType = null;
+  groupsData.argumentType = null;
+  groupsData.argumentAxisType = null;
 
   processGroups(groupsData.groups);
   resetArgumentAxes(groupsData.argumentAxes);
 
-  checkType(data, groupsData, options.checkTypeForAllData);
+  checkType(validData, groupsData, options.checkTypeForAllData);
   checkAxisType(groupsData, incidentOccurred);
 
   if (options.convertToAxisDataType) {
-    data = parse(data, prepareParsers(groupsData, incidentOccurred));
+    validData = parse(validData, prepareParsers(groupsData, incidentOccurred));
   }
-  groupPieData(data, groupsData);
+  groupPieData(validData, groupsData);
 
   const dataByArgumentFields = sortData(
-    data,
+    validData,
     groupsData,
     options,
     getUniqueArgumentFields(groupsData),

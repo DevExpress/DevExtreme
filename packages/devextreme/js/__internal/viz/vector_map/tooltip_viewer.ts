@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -73,10 +72,12 @@ export let TooltipViewer = class TooltipViewer {
           layer = layerCollection.byName(arg.data.name);
           proxy = layer && layer.getProxy(arg.data.index);
           const callback = (result: boolean): void => {
-            result && arg.done(result);
+            if (result) {
+              arg.done(result);
+            }
           };
-          proxy
-            && callback(
+          if (proxy) {
+            callback(
               tooltip.show(
                 proxy,
                 { x: arg.x, y: arg.y, offset: TOOLTIP_OFFSET },
@@ -85,6 +86,7 @@ export let TooltipViewer = class TooltipViewer {
                 callback,
               ),
             );
+          }
         }
       },
       // There are no checks for `tooltip.isEnabled()` in the following two handlers because they

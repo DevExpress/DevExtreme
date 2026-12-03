@@ -1,8 +1,5 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Coordinates } from '@js/core/renderer';
 import { isDefined } from '@ts/core/utils/type';
@@ -61,16 +58,18 @@ function compileAttrs(
   const baseBorder = itemBaseOptions.border;
   const borderVisible = isDefined(border.visible) ? border.visible : baseBorder.visible;
   const borderWidth = isDefined(border.width) ? border.width : baseBorder.width;
-  const borderOpacity = isDefined(border.opacity)
-    ? border.opacity
-    : isDefined(baseBorder.opacity)
-      ? baseBorder.opacity
-      : 1;
-  const opacity = isDefined(itemOptions.opacity)
-    ? itemOptions.opacity
-    : isDefined(itemBaseOptions.opacity)
-      ? itemBaseOptions.opacity
-      : 1;
+  let borderOpacity = 1;
+  if (isDefined(border.opacity)) {
+    borderOpacity = border.opacity;
+  } else if (isDefined(baseBorder.opacity)) {
+    borderOpacity = baseBorder.opacity;
+  }
+  let opacity = 1;
+  if (isDefined(itemOptions.opacity)) {
+    opacity = itemOptions.opacity;
+  } else if (isDefined(itemBaseOptions.opacity)) {
+    opacity = itemBaseOptions.opacity;
+  }
 
   return {
     fill: itemOptions.color || color,
@@ -185,7 +184,9 @@ class Node {
       });
     } else {
       this.widget._links.forEach((link) => {
-        link.isAdjacentNodeHovered() && link.adjacentNodeHover(false);
+        if (link.isAdjacentNodeHovered()) {
+          link.adjacentNodeHover(false);
+        }
       });
       this.hideTooltip();
     }
@@ -200,7 +201,9 @@ class Node {
     }
 
     this.widget._suspend();
-    state && this.widget.clearHover();
+    if (state) {
+      this.widget.clearHover();
+    }
     this.setState(1, state);
     this.widget._eventTrigger('nodeHoverChanged', { target: this });
     this.widget._resume();
@@ -211,9 +214,9 @@ class Node {
   }
 
   showTooltip(coords?: number[]): void {
-    this.widget._getOption('hoverEnabled', true)
-      && this.widget._tooltip
-      && this.widget._tooltip.show(
+    if (this.widget._getOption('hoverEnabled', true)
+      && this.widget._tooltip) {
+      this.widget._tooltip.show(
         {
           type: 'node',
           info: {
@@ -231,10 +234,13 @@ class Node {
         },
         typeof coords !== 'undefined' ? { x: coords[0], y: coords[1] } : this.coords,
       );
+    }
   }
 
   hideTooltip(): void {
-    this.widget._tooltip && this.widget._tooltip.hide();
+    if (this.widget._tooltip) {
+      this.widget._tooltip.hide();
+    }
   }
 
   getLabelAttributes(

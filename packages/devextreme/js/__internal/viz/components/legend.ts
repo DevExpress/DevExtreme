@@ -1,16 +1,9 @@
 /* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Position } from '@js/common';
@@ -199,7 +192,7 @@ interface LegendSettings {
 
 function getState(state: ThemeValue, color: ThemeValue, stateName: string): ThemeValue {
   if (!state) {
-    return;
+    return undefined;
   }
   const colorFromAction = state.fill;
 
@@ -439,6 +432,7 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
+// eslint-disable-next-line consistent-return -- the switch covers every position
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
   switch (layoutOptions.itemTextPosition) {
     case BOTTOM:
@@ -484,16 +478,17 @@ function getLines(
     tableLine.firstLine = lines[lines.length - 1];
     tableLine.secondLine = lines[lines.length - 2];
   } else {
-    tableLine.firstLine = tableLine.secondLine = lines[lines.length - 1];
+    tableLine.secondLine = lines[lines.length - 1];
+    tableLine.firstLine = tableLine.secondLine;
   }
 
   return tableLine;
 }
 
 function setMaxInLine(line: (LegendLineItem | undefined)[], measure: 'width' | 'height'): void {
-  const maxLineSize = line.reduce((maxLineSize, item) => {
-    const itemMeasure = item ? item[measure] : maxLineSize;
-    return _max(maxLineSize, itemMeasure);
+  const maxLineSize = line.reduce((currentMax, item) => {
+    const itemMeasure = item ? item[measure] : currentMax;
+    return _max(currentMax, itemMeasure);
   }, 0);
 
   line.forEach((item) => {
@@ -519,6 +514,7 @@ function transpose<T>(array: T[][]): (T | undefined)[][] {
 
   return transposeArray;
 }
+// eslint-disable-next-line consistent-return -- the switch covers every position
 function getAlign(position: Position): string {
   switch (position) {
     case TOP:
@@ -626,15 +622,17 @@ export let Legend = class Legend extends LayoutElement {
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
-    data ??= [];
-    options = this._options = parseOptions(
+    let legendData = data;
+    legendData ??= [];
+    const legendOptions = parseOptions(
       options,
       this._textField,
       this._allowInsidePosition,
     ) || {};
-    const initMarkerSize = options.markerSize;
+    this._options = legendOptions;
+    const initMarkerSize = legendOptions.markerSize;
     this._updated = true;
-    this._data = data.map((dataItem) => {
+    this._data = legendData.map((dataItem) => {
       dataItem.size = _Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
       dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
       Object.defineProperty(dataItem.marker, 'size', {
@@ -650,7 +648,8 @@ export let Legend = class Legend extends LayoutElement {
           return dataItem.states.normal.opacity;
         },
         set(value) {
-          dataItem.states.normal.opacity = dataItem.states.hover.opacity = value;
+          dataItem.states.normal.opacity = value;
+          dataItem.states.hover.opacity = value;
           dataItem.states.selection.opacity = value;
         },
       });
@@ -658,8 +657,8 @@ export let Legend = class Legend extends LayoutElement {
       return dataItem;
     });
 
-    if (options.customizeItems) {
-      this._data = options.customizeItems(data.slice()) || data;
+    if (legendOptions.customizeItems) {
+      this._data = legendOptions.customizeItems(legendData.slice()) || legendData;
     }
 
     this._boundingRect = {
@@ -681,8 +680,8 @@ export let Legend = class Legend extends LayoutElement {
     }
 
     if (this._title) {
-      const titleOptions = options.title;
-      themeManagerTitleOptions.horizontalAlignment = getTitleHorizontalAlignment(options);
+      const titleOptions = legendOptions.title;
+      themeManagerTitleOptions.horizontalAlignment = getTitleHorizontalAlignment(legendOptions);
       this._title.update(themeManagerTitleOptions, titleOptions);
     }
 
@@ -743,7 +742,9 @@ export let Legend = class Legend extends LayoutElement {
       maxBBoxHeight = _max(maxBBoxHeight, bBox.height);
     });
     if (options.equalRowHeight) {
-      this._items.forEach((item) => item.bBox.height = maxBBoxHeight);
+      this._items.forEach((item) => {
+        item.bBox.height = maxBBoxHeight;
+      });
     }
   }
 
@@ -761,6 +762,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _createItems(items: LegendDataItem[]): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const options = that._options;
     const renderer = that._renderer;
@@ -875,9 +877,19 @@ export let Legend = class Legend extends LayoutElement {
   erase(): this {
     const insideLegendGroup = this._insideLegendGroup;
 
-    insideLegendGroup && insideLegendGroup.dispose();
+    if (insideLegendGroup) {
+      insideLegendGroup.dispose();
+    }
     // @ts-expect-error erase() drops the drawn state
-    this._insideLegendGroup = this._markersGroup = this._x1 = this._x2 = this._y2 = this._y2 = null;
+    this._insideLegendGroup = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._markersGroup = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._x1 = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._x2 = null;
+    // @ts-expect-error erase() drops the drawn state
+    this._y2 = null;
     return this;
   }
 
@@ -887,11 +899,17 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _moveInInitialValues(): void {
-    this._title.hasText() && this._title.shift(0, 0);
-    this._legendGroup && this._legendGroup.move(0, 0);
-    this._background && this._background.attr({
-      x: 0, y: 0, width: 0, height: 0,
-    });
+    if (this._title.hasText()) {
+      this._title.shift(0, 0);
+    }
+    if (this._legendGroup) {
+      this._legendGroup.move(0, 0);
+    }
+    if (this._background) {
+      this._background.attr({
+        x: 0, y: 0, width: 0, height: 0,
+      });
+    }
   }
 
   applySelected(id: number): this {
@@ -1189,12 +1207,15 @@ export let Legend = class Legend extends LayoutElement {
     const verticalPadding = this._background ? 2 * this._options.paddingTopBottom : 0;
 
     box.height = markerBox.height + titleBox.height + verticalPadding;
-    titleBox.width > box.width && (box.width = titleBox.width);
+    if (titleBox.width > box.width) {
+      box.width = titleBox.width;
+    }
 
     return box;
   }
 
   getActionCallback(point: { index?: number }): (act: string) => void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     if (that._options.visible) {
       return function (act) {
@@ -1245,8 +1266,12 @@ export let Legend = class Legend extends LayoutElement {
       });
     }
 
-    this._title && this._shiftTitle(this._boundingRect.widthWithoutMargins);
-    this._markersGroup && this._shiftMarkers();
+    if (this._title) {
+      this._shiftTitle(this._boundingRect.widthWithoutMargins);
+    }
+    if (this._markersGroup) {
+      this._shiftMarkers();
+    }
 
     if (this._insideLegendGroup) box = this._legendGroup.getBBox();
     this._x1 = box.x;
@@ -1318,13 +1343,15 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   getItemByCoord(x: number, y: number): LegendItemTracker | null {
+    let localX = x;
+    let localY = y;
     const items = this._items;
     const legendGroup = this._insideLegendGroup;
-    x -= legendGroup.attr('translateX');
-    y -= legendGroup.attr('translateY');
+    localX -= legendGroup.attr('translateX');
+    localY -= legendGroup.attr('translateY');
 
     for (const item of items) {
-      if (inRect(item.tracker, x, y)) {
+      if (inRect(item.tracker, localX, localY)) {
         return item.tracker;
       }
     }
@@ -1332,11 +1359,23 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   dispose(): this {
-    this._title && this._title.dispose();
+    if (this._title) {
+      this._title.dispose();
+    }
     // @ts-expect-error dispose() drops the references
-    this._legendGroup = this._insideLegendGroup = this._title = this._renderer = null;
+    this._legendGroup = null;
     // @ts-expect-error dispose() drops the references
-    this._options = this._data = this._items = null;
+    this._insideLegendGroup = null;
+    // @ts-expect-error dispose() drops the references
+    this._title = null;
+    // @ts-expect-error dispose() drops the references
+    this._renderer = null;
+    // @ts-expect-error dispose() drops the references
+    this._options = null;
+    // @ts-expect-error dispose() drops the references
+    this._data = null;
+    // @ts-expect-error dispose() drops the references
+    this._items = null;
 
     return this;
   }
@@ -1391,16 +1430,15 @@ type LegendHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'legend',
   init(this: LegendHost): void {
-    const that = this;
     const group = this._renderer.g()
       .attr({
         class: `${this._rootClassPrefix}-legend`,
       })
       .enableLinks()
-      .append(that._renderer.root);
+      .append(this._renderer.root);
 
-    that._legend = new Legend({
-      renderer: that._renderer,
+    this._legend = new Legend({
+      renderer: this._renderer,
       group,
       widget: this,
       itemGroupClass: `${this._rootClassPrefix}-item`,
@@ -1414,13 +1452,12 @@ export const plugin = {
       },
     });
 
-    that._layout.add(that._legend);
+    this._layout.add(this._legend);
   },
   extenders: {
     _applyTilesAppearance(this: LegendHost): void {
-      const that = this;
       this._items.forEach((item) => {
-        that._applyLegendItemStyle(item.id, item.getState());
+        this._applyLegendItemStyle(item.id, item.getState());
       });
     },
     _buildNodes(this: LegendHost): void {

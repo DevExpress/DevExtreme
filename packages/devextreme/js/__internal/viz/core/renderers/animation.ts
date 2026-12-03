@@ -1,11 +1,6 @@
 /* eslint-disable max-classes-per-file */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -52,11 +47,11 @@ type AnimationTick = (this: Animation, now: number) => unknown;
 
 export const noop = function (): void { };
 export const easingFunctions: Record<string, EasingFunction> = {
-  easeOutCubic(pos, start, end) {
-    return pos === 1 ? end : (1 - (1 - pos) ** 3) * (end - start) + +start;
+  easeOutCubic(pos, startValue, end) {
+    return pos === 1 ? end : (1 - (1 - pos) ** 3) * (end - startValue) + +startValue;
   },
-  linear(pos, start, end) {
-    return pos === 1 ? end : pos * (end - start) + +start;
+  linear(pos, startValue, end) {
+    return pos === 1 ? end : pos * (end - startValue) + +startValue;
   },
 };
 
@@ -99,14 +94,16 @@ export const animationSvgStep: AnimationSteps = {
     const { to } = params;
     const current = {};
     for (const i in from) {
-      current[i] = currentParams[i] = easing(progress, from[i], to[i]);
+      currentParams[i] = easing(progress, from[i], to[i]);
+      current[i] = currentParams[i];
     }
     elem.attr(current);
   },
 
   base(elem, params, progress, easing, currentParams, attributeName) {
     const obj = {};
-    obj[attributeName] = currentParams[attributeName] = easing(progress, params.from, params.to);
+    currentParams[attributeName] = easing(progress, params.from, params.to);
+    obj[attributeName] = currentParams[attributeName];
     elem.attr(obj);
   },
 
@@ -118,26 +115,27 @@ export const animationSvgStep: AnimationSteps = {
 };
 
 function step(this: Animation, now: number): unknown {
-  const that = this;
-  const animateStep = that._animateStep;
+  const animateStep = this._animateStep;
   let attrName;
-  that._progress = that._calcProgress(now);
+  this._progress = this._calcProgress(now);
 
-  for (attrName in that.params) {
+  for (attrName in this.params) {
     const anim = animateStep[attrName] || animateStep.base;
     anim(
-      that.element,
-      that.params[attrName],
-      that._progress,
-      that._easing,
-      that._currentParams,
+      this.element,
+      this.params[attrName],
+      this._progress,
+      this._easing,
+      this._currentParams,
       attrName,
     );
   }
 
-  that.options.step && that.options.step(that._easing(that._progress, 0, 1), that._progress);
+  if (this.options.step) {
+    this.options.step(this._easing(this._progress, 0, 1), this._progress);
+  }
 
-  if (that._progress === 1) return that.stop();
+  if (this._progress === 1) return this.stop();
 
   return true;
 }
@@ -201,10 +199,15 @@ export class Animation {
     const { options } = this;
     const animateStep = this._animateStep;
 
-    this.stop = this.tick = noop;
+    this.stop = noop;
+    this.tick = noop;
 
-    animateStep.complete && animateStep.complete(this.element, this._currentParams);
-    options.complete && !disableComplete && options.complete();
+    if (animateStep.complete) {
+      animateStep.complete(this.element, this._currentParams);
+    }
+    if (options.complete && !disableComplete) {
+      options.complete();
+    }
   }
 }
 
@@ -275,13 +278,19 @@ export let AnimationController = class AnimationController {
 
   animateElement(elem: AnimatedElement, params: AnimationParams, options: AnimationOptions): void {
     if (elem && params && options) {
-      elem.animation && elem.animation.stop();
+      if (elem.animation) {
+        elem.animation.stop();
+      }
       this.addAnimation(elem.animation = new Animation(elem, params, options));
     }
   }
 
   onEndAnimation(endAnimation: () => void): void {
-    this._animationCount ? this._endAnimation = endAnimation : endAnimation();
+    if (this._animationCount) {
+      this._endAnimation = endAnimation;
+    } else {
+      endAnimation();
+    }
   }
 
   dispose(): void {
@@ -315,7 +324,9 @@ export let AnimationController = class AnimationController {
         delete animations[an];
       }
     }
-    !hasUnstoppableInAnimations && this.stop();
+    if (!hasUnstoppableInAnimations) {
+      this.stop();
+    }
   }
 };
 

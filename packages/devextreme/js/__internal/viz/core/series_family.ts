@@ -1,13 +1,8 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -92,11 +87,11 @@ function correctStackCoordinates(
   barsArea: number,
   seriesStackIndexCallback: StackIndexCallback,
 ): void {
-  series.forEach((series) => {
+  series.forEach((singleSeries) => {
     const stackIndex = seriesStackIndexCallback(currentStacks.indexOf(stack), currentStacks.length);
-    const points = series.getPointsByArg(arg, true);
-    const barPadding = validateBarPadding(series.getOptions().barPadding);
-    const { barWidth } = series.getOptions();
+    const points = singleSeries.getPointsByArg(arg, true);
+    const barPadding = validateBarPadding(singleSeries.getOptions().barPadding);
+    const { barWidth } = singleSeries.getOptions();
     let offset = getOffset(stackIndex, parameters);
     let { width } = parameters;
     let extraParameters;
@@ -113,7 +108,7 @@ function correctStackCoordinates(
         barWidth,
       );
       width = extraParameters.width;
-      if (!series.getBarOverlapGroup()) {
+      if (!singleSeries.getBarOverlapGroup()) {
         offset = getOffset(stackIndex, extraParameters);
       }
     }
@@ -152,11 +147,12 @@ function adjustBarSeriesDimensionsCore(
 
   interval = argumentAxis?.getTranslator().getInterval(interval);
 
-  const barsArea = barGroupWidth
-    ? interval > barGroupWidth
-      ? barGroupWidth
-      : interval
-    : interval * (1 - validateBarGroupPadding(options.barGroupPadding));
+  let barsArea;
+  if (barGroupWidth) {
+    barsArea = interval > barGroupWidth ? barGroupWidth : interval;
+  } else {
+    barsArea = interval * (1 - validateBarGroupPadding(options.barGroupPadding));
+  }
 
   series.forEach((s, i) => {
     const stackName = getStackName(s) || i.toString();
@@ -305,9 +301,8 @@ function getFirstValueSign(series: ChartSeries): number {
 }
 
 function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const { negativesAsZeroes } = that._options;
-  const series = getVisibleSeries(that);
+  const { negativesAsZeroes } = this._options;
+  const series = getVisibleSeries(this);
   const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
@@ -377,14 +372,18 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
     singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
       point.resetHoles();
-      !point._skipSetLeftHole && point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
-      !point._skipSetRightHole && point.setHole(holes.right[argument] || (holesStack.right[argument] && 0), 'right');
+      if (!point._skipSetLeftHole) {
+        point.setHole(holes.left[argument] || (holesStack.left[argument] && 0), 'left');
+      }
+      if (!point._skipSetRightHole) {
+        point.setHole(holes.right[argument] || (holesStack.right[argument] && 0), 'right');
+      }
       point._skipSetLeftHole = null;
       point._skipSetRightHole = null;
     });
   });
 
-  that._stackKeepers = stackKeepers;
+  this._stackKeepers = stackKeepers;
   series.forEach((singleSeries) => {
     singleSeries.getPoints().forEach((point) => {
       const argument = point.argument.valueOf();
@@ -398,9 +397,8 @@ function adjustStackedSeriesValues(this: SeriesFamilyInstance): void {
 }
 
 function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const series = getVisibleSeries(that);
-  const stack = that._stackKeepers;
+  const series = getVisibleSeries(this);
+  const stack = this._stackKeepers;
   const stackKeepers: StackKeepers = {
     positive: {},
     negative: {},
@@ -418,7 +416,7 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
       let value = point.initialValue && point.initialValue.valueOf();
       const argument = point.argument.valueOf();
 
-      if (that.fullStacked) {
+      if (this.fullStacked) {
         value = (value / getAbsStackSumByArg(stack, stackName, argument)) || 0;
       }
 
@@ -428,9 +426,8 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
         point.value,
       );
       const valueType = getValueType(updateValue);
-      const currentStack = (stackKeepers[valueType][
-        stackName
-      ] = stackKeepers[valueType][stackName] || {});
+      const currentStack = stackKeepers[valueType][stackName] || {};
+      stackKeepers[valueType][stackName] = currentStack;
 
       if (currentStack[argument]) {
         point.minValue = currentStack[argument];
@@ -442,7 +439,7 @@ function updateStackedSeriesValues(this: SeriesFamilyInstance): void {
     });
   });
 
-  if (that.fullStacked) {
+  if (this.fullStacked) {
     updateFullStackedSeriesValues(series, stackKeepers);
   }
 }
@@ -464,14 +461,13 @@ function updateFullStackedSeriesValues(series: ChartSeries[], stackKeepers: Stac
 }
 
 function updateRangeSeriesValues(this: SeriesFamilyInstance): void {
-  const that = this;
-  const series = getVisibleSeries(that);
+  const series = getVisibleSeries(this);
   _each(series, (_, singleSeries) => {
     const { minBarSize } = singleSeries.getOptions();
     const valueAxisTranslator = singleSeries.getValueAxis().getTranslator();
     const minShownBusinessValue = minBarSize && valueAxisTranslator.getMinBarSize(minBarSize);
     if (minShownBusinessValue) {
-      _each(singleSeries.getPoints(), (_, point) => {
+      _each(singleSeries.getPoints(), (pointIndex, point) => {
         if (!point.hasValue()) {
           return;
         }
@@ -538,7 +534,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   let sizeProportion;
 
   _each(series, (_, seriesItem) => {
-    _each(seriesItem.getPoints(), (_, point) => {
+    _each(seriesItem.getPoints(), (pointIndex, point) => {
       maxPointSize = maxPointSize > point.size ? maxPointSize : point.size;
       minPointSize = minPointSize < point.size ? minPointSize : point.size;
     });
@@ -547,7 +543,7 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const areaDispersion = abs(maxBubbleArea - minBubbleArea);
 
   _each(series, (_, seriesItem) => {
-    _each(seriesItem.getPoints(), (_, point) => {
+    _each(seriesItem.getPoints(), (pointIndex, point) => {
       if (maxPointSize === minPointSize) {
         pointSize = round(equalBubbleSize);
       } else {

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -313,7 +312,8 @@ function makeHeader(header: LayoutItem, weakElement: LayoutItem): LayoutItem {
         targetSize[primary] -= weakSize[primary];
         const headerSize = header.element.measure(targetSize.slice());
         headerSize[side] = Math.max(headerSize[side], weakSize[side]);
-        result[side] = weakSize[side] = headerSize[side];
+        weakSize[side] = headerSize[side];
+        result[side] = weakSize[side];
 
         weakElement.size = weakSize;
         header.size = headerSize;
