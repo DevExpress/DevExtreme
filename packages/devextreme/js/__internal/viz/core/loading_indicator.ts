@@ -4,7 +4,6 @@
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Size } from '@ts/viz/core/types';
@@ -165,12 +164,6 @@ export const plugin = {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
-    that._loadingIndicator = new LoadingIndicator({
-      eventTrigger: that._eventTrigger,
-      renderer: that._renderer,
-      notify,
-    });
-    that._scheduleLoadingIndicatorHiding();
     function notify(state: boolean): void {
       // This flag is used to suppress redundant `_optionChanged` notifications caused by the
       // mechanism that synchronizes the `loadingIndicator.show` option and the loading indicator
@@ -182,6 +175,13 @@ export const plugin = {
         that._stopCurrentHandling();
       }
     }
+
+    that._loadingIndicator = new LoadingIndicator({
+      eventTrigger: that._eventTrigger,
+      renderer: that._renderer,
+      notify,
+    });
+    that._scheduleLoadingIndicatorHiding();
   },
   dispose(this: LoadingIndicatorHost): void {
     this._loadingIndicator.dispose();

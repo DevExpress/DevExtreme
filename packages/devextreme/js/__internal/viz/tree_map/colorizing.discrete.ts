@@ -1,25 +1,10 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { BaseThemeManagerInstance, Palette } from '@ts/viz/core/base_theme_manager';
 import type { ColorGetter, ColorizerOptions } from '@ts/viz/tree_map/colorizing';
 import { addColorizer } from '@ts/viz/tree_map/colorizing';
 import type Node from '@ts/viz/tree_map/node';
-
-function discreteColorizer(
-  options: ColorizerOptions,
-  themeManager: BaseThemeManagerInstance,
-  root: Node,
-): ColorGetter {
-  const palette = themeManager.createPalette(options.palette, {
-    useHighlight: true,
-    extensionMode: options.paletteExtensionMode,
-    count: options.colorizeGroups ? getNodesCount(root) : getLeafsCount(root),
-  });
-
-  return (options.colorizeGroups ? discreteGroupColorizer : discreteLeafColorizer)(palette, root);
-}
 
 function getLeafsCount(root: Node): number {
   const allNodes = (root.nodes as Node[]).slice();
@@ -90,6 +75,20 @@ function discreteGroupColorizer(palette: Palette, root: Node): ColorGetter {
   return function (node) {
     return colors[node._id];
   };
+}
+
+function discreteColorizer(
+  options: ColorizerOptions,
+  themeManager: BaseThemeManagerInstance,
+  root: Node,
+): ColorGetter {
+  const palette = themeManager.createPalette(options.palette, {
+    useHighlight: true,
+    extensionMode: options.paletteExtensionMode,
+    count: options.colorizeGroups ? getNodesCount(root) : getLeafsCount(root),
+  });
+
+  return (options.colorizeGroups ? discreteGroupColorizer : discreteLeafColorizer)(palette, root);
 }
 
 addColorizer('discrete', discreteColorizer);

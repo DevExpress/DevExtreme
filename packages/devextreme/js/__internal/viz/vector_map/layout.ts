@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { each } from '@ts/core/utils/iterator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -164,17 +163,6 @@ function adjustCellSizes(cells: LayoutCell[]): void {
   });
 }
 
-function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
-  let hasHiddenItems = false;
-  adjustCellSizes(cells);
-  _each(cells, (_, cell) => {
-    if (cell.items) {
-      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
-    }
-  });
-  return hasHiddenItems;
-}
-
 function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): boolean {
   const cellRect = cell.rect;
   const cellWidth = cellRect[2] - cellRect[0];
@@ -237,6 +225,17 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     cell.rect = [totalL, totalT, totalR, totalB];
     cell.items = null;
   }
+  return hasHiddenItems;
+}
+
+function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
+  let hasHiddenItems = false;
+  adjustCellSizes(cells);
+  _each(cells, (_, cell) => {
+    if (cell.items) {
+      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
+    }
+  });
   return hasHiddenItems;
 }
 

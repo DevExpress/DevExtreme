@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type {
@@ -372,6 +371,14 @@ function updateGridsPosition(ticks: Tick[], animate?: boolean): void {
   callAction(ticks, 'updateGridPosition', animate);
 }
 
+function removeInvalidTick(ticks: Tick[], i: number): boolean {
+  if (ticks[i].coords.x === null || ticks[i].coords.y === null) {
+    ticks.splice(i, 1);
+    return true;
+  }
+  return false;
+}
+
 function cleanUpInvalidTicks(ticks: Tick[]): void {
   let i = ticks.length - 1;
   for (i; i >= 0; i -= 1) {
@@ -386,14 +393,6 @@ function cleanUpInvalidTicks(ticks: Tick[]): void {
       break;
     }
   }
-}
-
-function removeInvalidTick(ticks: Tick[], i: number): boolean {
-  if (ticks[i].coords.x === null || ticks[i].coords.y === null) {
-    ticks.splice(i, 1);
-    return true;
-  }
-  return false;
 }
 
 function validateAxisOptions(options: ThemeValue): void {

@@ -10,7 +10,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -369,35 +368,6 @@ const buildArcPath: (...args: ArcParams) => string = function (
   ].join(' ');
 };
 
-function buildPathSegments(points: ThemeValue, type: string): PathSegment[] {
-  let list: PathSegment[] = [['M', 0, 0]];
-  switch (type) {
-    case 'line':
-      list = buildLineSegments(points);
-      break;
-    case 'area':
-      list = buildLineSegments(points, true);
-      break;
-    case 'bezier':
-      list = buildCurveSegments(points);
-      break;
-    case 'bezierarea':
-      list = buildCurveSegments(points, true);
-      break;
-    default:
-      break;
-  }
-  return list;
-}
-
-function buildLineSegments(points: ThemeValue, close?: boolean): PathSegment[] {
-  return buildSegments(points, buildSimpleLineSegment, close);
-}
-
-function buildCurveSegments(points: ThemeValue, close?: boolean): PathSegment[] {
-  return buildSegments(points, buildSimpleCurveSegment, close);
-}
-
 function buildSegments(
   points: ThemeValue,
   buildSimpleSegment: (
@@ -452,6 +422,10 @@ function buildSimpleLineSegment(
   return list;
 }
 
+function buildLineSegments(points: ThemeValue, close?: boolean): PathSegment[] {
+  return buildSegments(points, buildSimpleLineSegment, close);
+}
+
 function buildSimpleCurveSegment(
   points: ThemeValue,
   close: boolean | undefined,
@@ -502,6 +476,31 @@ function buildSimpleCurveSegment(
   return list;
 }
 
+function buildCurveSegments(points: ThemeValue, close?: boolean): PathSegment[] {
+  return buildSegments(points, buildSimpleCurveSegment, close);
+}
+
+function buildPathSegments(points: ThemeValue, type: string): PathSegment[] {
+  let list: PathSegment[] = [['M', 0, 0]];
+  switch (type) {
+    case 'line':
+      list = buildLineSegments(points);
+      break;
+    case 'area':
+      list = buildLineSegments(points, true);
+      break;
+    case 'bezier':
+      list = buildCurveSegments(points);
+      break;
+    case 'bezierarea':
+      list = buildCurveSegments(points, true);
+      break;
+    default:
+      break;
+  }
+  return list;
+}
+
 function combinePathParam(segments: PathSegment[]): string {
   const d: (number | string)[] = [];
   let k = 0;
@@ -518,31 +517,6 @@ function combinePathParam(segments: PathSegment[]): string {
     }
   }
   return d.join(' ');
-}
-
-function compensateSegments(
-  oldSegments: PathSegment[],
-  newSegments: PathSegment[],
-  type: string,
-): PathSegment[] | undefined {
-  const oldLength = oldSegments.length;
-  const newLength = newSegments.length;
-  let i;
-  let originalNewSegments: PathSegment[] | undefined;
-  // eslint-disable-next-line @typescript-eslint/prefer-includes
-  const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
-
-  if (oldLength === 0) {
-    for (i = 0; i < newLength; i += 1) {
-      oldSegments.push(newSegments[i].slice(0));
-    }
-  } else if (oldLength < newLength) {
-    makeEqualSegments(oldSegments, newSegments, type);
-  } else if (oldLength > newLength) {
-    originalNewSegments = newSegments.slice(0);
-    makeEqualSegments(newSegments, oldSegments, type);
-  }
-  return originalNewSegments;
 }
 
 function prepareConstSegment(constSeg: PathSegment, type: string): void {
@@ -597,6 +571,31 @@ function makeEqualAreaSegments(short: PathSegment[], long: PathSegment[], type: 
       short.splice(j + 3, 0, constsSeg2);
     }
   }
+}
+
+function compensateSegments(
+  oldSegments: PathSegment[],
+  newSegments: PathSegment[],
+  type: string,
+): PathSegment[] | undefined {
+  const oldLength = oldSegments.length;
+  const newLength = newSegments.length;
+  let i;
+  let originalNewSegments: PathSegment[] | undefined;
+  // eslint-disable-next-line @typescript-eslint/prefer-includes
+  const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
+
+  if (oldLength === 0) {
+    for (i = 0; i < newLength; i += 1) {
+      oldSegments.push(newSegments[i].slice(0));
+    }
+  } else if (oldLength < newLength) {
+    makeEqualSegments(oldSegments, newSegments, type);
+  } else if (oldLength > newLength) {
+    originalNewSegments = newSegments.slice(0);
+    makeEqualSegments(newSegments, oldSegments, type);
+  }
+  return originalNewSegments;
 }
 
 function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T {
@@ -793,6 +792,18 @@ function orderHtmlTree(
     }
   }
   return lineIndex;
+}
+
+function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeValue {
+  const parsedHeight1 = parseFloat(fontSize1);
+  const parsedHeight2 = parseFloat(fontSize2);
+  const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
+  const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
+
+  if (height1 > height2) {
+    return !isNaN(parsedHeight1) ? fontSize1 : height1;
+  }
+  return !isNaN(parsedHeight2) ? fontSize2 : height2;
 }
 
 function adjustLineHeights(items: TextItem[]): void {
@@ -998,6 +1009,18 @@ function getEllipsisString(
   return hideOverflowEllipsis && ellipsisMaxWidth === 0 ? '' : ELLIPSIS;
 }
 
+function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
+  const newText = text.value.substr(0, index) + insertString;
+  text.value = newText;
+  text.tspan.textContent = newText;
+  if (text.stroke) {
+    text.stroke.textContent = newText;
+  }
+  if (insertString === ELLIPSIS) {
+    text.hasEllipsis = true;
+  }
+}
+
 function setEllipsis(text: TextItem, ellipsisMaxWidth: number, options: TextOverflowOptions): void {
   const ellipsis = getEllipsisString(ellipsisMaxWidth, options);
   if (text.value.length && text.tspan.parentNode) {
@@ -1084,8 +1107,21 @@ function wordWrap(
   return [{ commonLength: wholeText.length, parts }].concat(restLines);
 }
 
+function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
+  return item.inherits ? maxLengthFontSize(item.height, defaultValue) : item.height || defaultValue;
+}
+
 function calculateLineHeight(line: TextLine, lineHeight: number): number {
   return line.parts.reduce((height, text) => max(height, getItemLineHeight(text, lineHeight)), 0);
+}
+
+function removeTextSpan(text: TextItem): void {
+  if (text.tspan.parentNode) {
+    text.tspan.parentNode.removeChild(text.tspan);
+  }
+  if (text.stroke && text.stroke.parentNode) {
+    text.stroke.parentNode.removeChild(text.stroke);
+  }
 }
 
 function setMaxHeight(
@@ -1206,27 +1242,6 @@ function applyOverflowRules(
   )[0];
 }
 
-function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
-  const newText = text.value.substr(0, index) + insertString;
-  text.value = newText;
-  text.tspan.textContent = newText;
-  if (text.stroke) {
-    text.stroke.textContent = newText;
-  }
-  if (insertString === ELLIPSIS) {
-    text.hasEllipsis = true;
-  }
-}
-
-function removeTextSpan(text: TextItem): void {
-  if (text.tspan.parentNode) {
-    text.tspan.parentNode.removeChild(text.tspan);
-  }
-  if (text.stroke && text.stroke.parentNode) {
-    text.stroke.parentNode.removeChild(text.stroke);
-  }
-}
-
 function createTextNodes(
   wrapper: TextSvgElementInstance,
   text: ThemeValue,
@@ -1273,10 +1288,6 @@ function setTextNodeAttribute(item: TextItem, name: string, value: ThemeValue): 
   }
 }
 
-function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
-  return item.inherits ? maxLengthFontSize(item.height, defaultValue) : item.height || defaultValue;
-}
-
 function locateTextNodes(wrapper: TextSvgElementInstance): void {
   if (!wrapper._texts) return;
   const items = wrapper._texts;
@@ -1312,18 +1323,6 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
       setTextNodeAttribute(item, 'dx', (direction * round(((maxTextWidth - textWidth) / 2) * 10)) / 10);
     }
   }
-}
-
-function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeValue {
-  const parsedHeight1 = parseFloat(fontSize1);
-  const parsedHeight2 = parseFloat(fontSize2);
-  const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
-  const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
-
-  if (height1 > height2) {
-    return !isNaN(parsedHeight1) ? fontSize1 : height1;
-  }
-  return !isNaN(parsedHeight2) ? fontSize2 : height2;
 }
 
 function strokeTextNodes(wrapper: TextSvgElementInstance): void {
@@ -1423,6 +1422,80 @@ function buildLink(
   return {
     is: false, name, after, virtual: true,
   };
+}
+
+// paths modifier
+const fixFuncIriCallbacks = (function (): FuncIriCallbacks {
+  let callbacks: FuncIriCallback[] = [];
+
+  return {
+    add(fn): void {
+      callbacks.push(fn);
+    },
+    remove(fn): void {
+      callbacks = callbacks.filter((el) => el !== fn);
+    },
+    removeByRenderer(renderer): void {
+      callbacks = callbacks.filter((el) => el.renderer !== renderer);
+    },
+    fire(): void {
+      callbacks.forEach((fn) => { fn(); });
+    },
+  };
+}());
+
+function removeFuncIriCallback(callback?: FuncIriCallback): void {
+  fixFuncIriCallbacks.remove(callback);
+}
+
+// TextSvgElement
+
+function updateIndexes(items: LinkedItem[], k: number): void {
+  let i;
+  let item;
+  i = k;
+  item = items[i];
+  while (item) {
+    item._link.i = i;
+    i += 1;
+    item = items[i];
+  }
+}
+
+function linkItem(target: LinkedItem, container: SvgElementInstance): void {
+  const items = container._links;
+  const key = target._link.after || container._linkAfter;
+  target._link.after = key;
+  let i;
+  let item;
+  if (key) {
+    i = 0;
+    item = items[i];
+    while (item && item._link.name !== key) {
+      i += 1;
+      item = items[i];
+    }
+    if (item) {
+      i += 1;
+      item = items[i];
+      while (item && item._link.after === key) {
+        i += 1;
+        item = items[i];
+      }
+    }
+  } else {
+    i = items.length;
+  }
+  items.splice(i, 0, target);
+  updateIndexes(items, i);
+}
+
+function unlinkItem(target: SvgElementInstance): void {
+  let i;
+  const items = target._link.to._links;
+  for (i = 0; items[i] !== target; i += 1);
+  items.splice(i, 1);
+  updateIndexes(items, i);
 }
 
 // SvgElement
@@ -1829,10 +1902,6 @@ type ShadowFilterElement = SvgElementInstance
   & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
 
 type SvgElementWithId = SvgElementInstance & Required<Pick<SvgElementInstance, 'id'>>;
-
-function removeFuncIriCallback(callback?: FuncIriCallback): void {
-  fixFuncIriCallbacks.remove(callback);
-}
 // SvgElement
 
 // PathSvgElement
@@ -2255,54 +2324,9 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 };
 
 export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
-// TextSvgElement
 
-function updateIndexes(items: LinkedItem[], k: number): void {
-  let i;
-  let item;
-  i = k;
-  item = items[i];
-  while (item) {
-    item._link.i = i;
-    i += 1;
-    item = items[i];
-  }
-}
-
-function linkItem(target: LinkedItem, container: SvgElementInstance): void {
-  const items = container._links;
-  const key = target._link.after || container._linkAfter;
-  target._link.after = key;
-  let i;
-  let item;
-  if (key) {
-    i = 0;
-    item = items[i];
-    while (item && item._link.name !== key) {
-      i += 1;
-      item = items[i];
-    }
-    if (item) {
-      i += 1;
-      item = items[i];
-      while (item && item._link.after === key) {
-        i += 1;
-        item = items[i];
-      }
-    }
-  } else {
-    i = items.length;
-  }
-  items.splice(i, 0, target);
-  updateIndexes(items, i);
-}
-
-function unlinkItem(target: SvgElementInstance): void {
-  let i;
-  const items = target._link.to._links;
-  for (i = 0; items[i] !== target; i += 1);
-  items.splice(i, 1);
-  updateIndexes(items, i);
+function getHatchingHash({ color, hatching }: SvgAttributes): string {
+  return `@${color}::${hatching.step}:${hatching.width}:${hatching.opacity}:${hatching.direction}`;
 }
 
 export let Renderer = class Renderer {
@@ -2861,30 +2885,6 @@ export let Renderer = class Renderer {
 };
 
 export type RendererInstance = InstanceType<typeof Renderer>;
-
-function getHatchingHash({ color, hatching }: SvgAttributes): string {
-  return `@${color}::${hatching.step}:${hatching.width}:${hatching.opacity}:${hatching.direction}`;
-}
-
-// paths modifier
-const fixFuncIriCallbacks = (function (): FuncIriCallbacks {
-  let callbacks: FuncIriCallback[] = [];
-
-  return {
-    add(fn): void {
-      callbacks.push(fn);
-    },
-    remove(fn): void {
-      callbacks = callbacks.filter((el) => el !== fn);
-    },
-    removeByRenderer(renderer): void {
-      callbacks = callbacks.filter((el) => el.renderer !== renderer);
-    },
-    fire(): void {
-      callbacks.forEach((fn) => { fn(); });
-    },
-  };
-}());
 
 export const refreshPaths = function (): void {
   fixFuncIriCallbacks.fire();

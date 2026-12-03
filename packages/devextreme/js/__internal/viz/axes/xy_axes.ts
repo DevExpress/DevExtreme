@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -404,6 +403,83 @@ function generateAutoBreaks(
   return breaks;
 }
 
+function getPoints(
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  offset: number,
+  isWaved: boolean,
+): number[] {
+  let start = breakStart;
+  if (!isWaved) {
+    return [positionFrom, start + offset, positionTo, start + offset];
+  }
+
+  start += offset;
+
+  let currentPosition: number;
+  const topPoint = start + WAVED_LINE_TOP;
+  const centerPoint = start + WAVED_LINE_CENTER;
+  const bottomPoint = start + WAVED_LINE_BOTTOM;
+  const points = [[positionFrom, centerPoint]];
+
+  for (
+    currentPosition = positionFrom;
+    currentPosition < positionTo + WAVED_LINE_LENGTH;
+    currentPosition += WAVED_LINE_LENGTH
+  ) {
+    points.push([
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 12,
+      centerPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 24,
+      centerPoint,
+    ]);
+  }
+  return ([] as number[]).concat.apply([], points);
+}
+
+function getLineDrawer(
+  renderer: RendererInstance,
+  root: SvgElementInstance,
+  rotatePoints: (points: number[]) => number[],
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  isWaved: boolean,
+): LineDrawer {
+  const elementType = isWaved ? 'bezier' : 'line';
+  const group = renderer.g().append(root);
+
+  return function (offset: number, attr: SvgAttributes): void {
+    renderer
+      .path(
+        rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)),
+        elementType,
+      )
+      .attr(attr)
+      .append(group);
+  };
+}
+
+function rotateLine(lineCoords: number[]): number[] {
+  const points: number[] = [];
+  let i;
+
+  for (i = 0; i < lineCoords.length; i += 2) {
+    points.push(lineCoords[i + 1]);
+    points.push(lineCoords[i]);
+  }
+  return points;
+}
+
 export default {
   linear: {
     _getStep(this: XYAxis, boxes: BBox[], rotationAngle?: number): number {
@@ -671,6 +747,12 @@ export default {
       let dateMarkers: DateMarker[] = [];
       let dateMarker: DateMarker | undefined;
 
+      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || that._majorTicks.length <= 1) {
+        return [];
+      }
+
+      const markersAreaTop = that._axisPosition + options.marker.topIndent;
+
       function draw(
         markerDate: Date,
         format: ThemeValue,
@@ -684,11 +766,6 @@ export default {
         }, viewport);
       }
 
-      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || that._majorTicks.length <= 1) {
-        return [];
-      }
-
-      const markersAreaTop = that._axisPosition + options.marker.topIndent;
       const tickInterval = dateUtils.getDateUnitInterval(this._tickInterval);
       const markerInterval = getMarkerInterval(tickInterval);
 
@@ -1819,80 +1896,3 @@ export default {
     },
   },
 };
-
-function getLineDrawer(
-  renderer: RendererInstance,
-  root: SvgElementInstance,
-  rotatePoints: (points: number[]) => number[],
-  positionFrom: number,
-  breakStart: number,
-  positionTo: number,
-  isWaved: boolean,
-): LineDrawer {
-  const elementType = isWaved ? 'bezier' : 'line';
-  const group = renderer.g().append(root);
-
-  return function (offset: number, attr: SvgAttributes): void {
-    renderer
-      .path(
-        rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)),
-        elementType,
-      )
-      .attr(attr)
-      .append(group);
-  };
-}
-
-function getPoints(
-  positionFrom: number,
-  breakStart: number,
-  positionTo: number,
-  offset: number,
-  isWaved: boolean,
-): number[] {
-  let start = breakStart;
-  if (!isWaved) {
-    return [positionFrom, start + offset, positionTo, start + offset];
-  }
-
-  start += offset;
-
-  let currentPosition: number;
-  const topPoint = start + WAVED_LINE_TOP;
-  const centerPoint = start + WAVED_LINE_CENTER;
-  const bottomPoint = start + WAVED_LINE_BOTTOM;
-  const points = [[positionFrom, centerPoint]];
-
-  for (
-    currentPosition = positionFrom;
-    currentPosition < positionTo + WAVED_LINE_LENGTH;
-    currentPosition += WAVED_LINE_LENGTH
-  ) {
-    points.push([
-      currentPosition + 6,
-      topPoint,
-      currentPosition + 6,
-      topPoint,
-      currentPosition + 12,
-      centerPoint,
-      currentPosition + 18,
-      bottomPoint,
-      currentPosition + 18,
-      bottomPoint,
-      currentPosition + 24,
-      centerPoint,
-    ]);
-  }
-  return ([] as number[]).concat.apply([], points);
-}
-
-function rotateLine(lineCoords: number[]): number[] {
-  const points: number[] = [];
-  let i;
-
-  for (i = 0; i < lineCoords.length; i += 2) {
-    points.push(lineCoords[i + 1]);
-    points.push(lineCoords[i]);
-  }
-  return points;
-}
