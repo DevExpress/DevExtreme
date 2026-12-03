@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { CallbackInterface } from '@ts/core/utils/callbacks';
@@ -15,11 +14,10 @@ interface EventEmitterHost {
 const eventEmitterMethods = {
   _initEvents(this: EventEmitterHost): void {
     const names = this._eventNames;
-    let i;
     const ii = names.length;
     const events = {};
     this._events = events;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       events[names[i]] = Callbacks();
     }
   },

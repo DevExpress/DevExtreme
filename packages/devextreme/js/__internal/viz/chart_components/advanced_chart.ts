@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -88,7 +87,9 @@ function setAxisVisualRangeByOption(
   isDirectOption: boolean,
   index?: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let options: { skipEventRising?: boolean; allowPartialUpdate?: boolean } | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let visualRange: ThemeValue;
 
   if (isDirectOption) {
@@ -252,6 +253,7 @@ export class AdvancedChart extends BaseChart {
     const valueAxesPopulatedOptions: ThemeValue[] = [];
     const axisNames: string[] = [];
     let valueAxesCounter = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let paneWithNonVirtualAxis: string;
     const crosshairMargins = this._getCrosshairMargins();
 
@@ -442,6 +444,7 @@ export class AdvancedChart extends BaseChart {
   _processSeriesFamilies(): void {
     const types: string[] = [];
     const families: InstanceType<typeof SeriesFamily>[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let paneSeries: ChartSeries[];
     const themeManager = this._themeManager;
     const negativesAsZeroes = themeManager.getOptions('negativesAsZeroes');
@@ -890,6 +893,7 @@ export class AdvancedChart extends BaseChart {
     let axes: AxisInstance[] = [];
 
     if (isDirectOption) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let axisPath: string | undefined;
       if (arg.fullName) {
         axisPath = arg.fullName.slice(0, arg.fullName.indexOf('.'));
@@ -912,6 +916,7 @@ export class AdvancedChart extends BaseChart {
   _optionChanged(arg: ThemeValue): void {
     if (!this._optionChangedLocker) {
       const optionName = 'visualRange';
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let isDirectOption: boolean | undefined;
       if (arg.fullName.split('.').indexOf(optionName) > 0) {
         isDirectOption = true;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -91,14 +90,13 @@ function correctStackCoordinates(
     const { barWidth } = singleSeries.getOptions();
     let offset = getOffset(stackIndex, parameters);
     let { width } = parameters;
-    let extraParameters;
 
     if (stackIndex === -1) {
       return;
     }
 
     if (isDefined(barPadding) || isDefined(barWidth)) {
-      extraParameters = calculateParams(
+      const extraParameters = calculateParams(
         barsArea,
         currentStacks.length,
         1 - Number(barPadding),
@@ -128,6 +126,7 @@ function adjustBarSeriesDimensionsCore(
   const seriesInStacks: Record<string, ChartSeries[]> = {};
   const { barGroupWidth } = options;
   const argumentAxis = series[0]?.getArgumentAxis();
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let interval;
 
   if (series[0]?.useAggregation()) {
@@ -144,6 +143,7 @@ function adjustBarSeriesDimensionsCore(
 
   interval = argumentAxis?.getTranslator().getInterval(interval);
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let barsArea;
   if (barGroupWidth) {
     barsArea = interval > barGroupWidth ? barGroupWidth : interval;
@@ -195,7 +195,9 @@ function calculateParams(
   percentWidth?: number,
   fixedBarWidth?: number,
 ): BarParameters {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let spacing;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let width;
 
   if (fixedBarWidth) {
@@ -284,6 +286,7 @@ function adjustBarSeriesDimensions(this: SeriesFamilyInstance): void {
 
 function getFirstValueSign(series: ChartSeries): number {
   const points = series.getPoints();
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let value;
   for (const point of points) {
     value = point.initialValue && point.initialValue.valueOf();
@@ -524,8 +527,11 @@ function adjustBubbleSeriesDimensions(this: SeriesFamilyInstance): void {
   const equalBubbleSize = (min * options.maxBubbleSize + options.minBubbleSize) / 2;
   let minPointSize = Infinity;
   let maxPointSize = -Infinity;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let pointSize;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let bubbleArea;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let sizeProportion;
 
   _each(series, (_, seriesItem) => {

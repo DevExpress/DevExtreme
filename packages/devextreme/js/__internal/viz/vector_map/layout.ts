@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -124,12 +123,10 @@ function adjustCellSizes(cells: LayoutCell[]): void {
     const cell = cells[index];
     const otherCell1 = cells[index - 1];
     const otherCell2 = cells[index + 1];
-    let size1;
-    let size2;
     if (cell.items) {
       if (!otherCell1.items && !otherCell2.items) {
-        size1 = cell.rect[0] - otherCell1.rect[2];
-        size2 = otherCell2.rect[0] - cell.rect[2];
+        const size1 = cell.rect[0] - otherCell1.rect[2];
+        const size2 = otherCell2.rect[0] - cell.rect[2];
         if (size1 > size2 && size1 / size2 >= 2) {
           cell.rect[0] -= size1;
           cell.right = true;
@@ -297,6 +294,7 @@ export let LayoutControl = class LayoutControl {
   }
 
   _update(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let canvas;
     if (this._suspended === 0) {
       canvas = this._canvas;

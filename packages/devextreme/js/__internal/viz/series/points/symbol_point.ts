@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -276,6 +275,7 @@ export default {
     renderer: RendererInstance,
     pointSettings: SvgAttributes,
   ): SvgElementInstance | undefined {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let marker: SvgElementInstance | undefined;
     const { symbol } = this._options;
 
@@ -330,6 +330,7 @@ export default {
   _getGraphicBBox(this: SymbolPoint): BBox {
     const options = this._options;
     const { x, y } = this;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let bBox: BBox;
 
     if (options.visible) {
@@ -560,7 +561,6 @@ export default {
     const options = this._options;
     const errorBarOptions = options.errorBars;
     const points: number[][] = [];
-    let settings;
     const pos = this._errorBarPos;
     let high = this._highErrorCoord;
     let low = this._lowErrorCoord;
@@ -604,7 +604,7 @@ export default {
         });
       }
 
-      settings = this._getErrorBarSettings(errorBarOptions);
+      const settings = this._getErrorBarSettings(errorBarOptions);
       if (!this._errorBar) {
         this._errorBar = renderer.path(points, 'line').attr(settings).append(group);
       } else {
@@ -745,12 +745,11 @@ export default {
     const style = this._getStyle();
     const options = this._options;
     const { r } = style;
-    let extraSpace: number;
     const { symbol } = options;
     const isSquare = symbol === 'square';
     const isTriangle = symbol === 'triangle' || symbol === 'triangleDown' || symbol === 'triangleUp';
     if (options.visible && !options.image && r) {
-      extraSpace = style['stroke-width'] / 2;
+      const extraSpace: number = style['stroke-width'] / 2;
       return (isSquare || isTriangle ? 1.4 * r : r) + extraSpace;
     }
     return 0;
@@ -762,6 +761,7 @@ export default {
     style: SvgAttributes,
   ): void {
     const options = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let settings;
     const { image } = options;
     const visibility = !this.isVisible() ? { visibility: 'hidden' } : {};

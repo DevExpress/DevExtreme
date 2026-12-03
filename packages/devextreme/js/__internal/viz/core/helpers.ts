@@ -1,5 +1,4 @@
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
 
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -54,11 +53,10 @@ class Flags {
   }
 
   add(codes: string[]): void {
-    let i;
     const ii = codes.length;
     const flags = this._flags;
 
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       flags[codes[i]] = 1;
     }
   }
@@ -115,10 +113,10 @@ function addChange(this: WidgetConstructor, settings: ChangeSettings): void {
 
 function createChainExecutor(): ChainExecutor {
   const executeChain = function (this: unknown, ...args: unknown[]): unknown {
-    let i;
     const ii = executeChain._chain.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let result;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       result = executeChain._chain[i].apply(this, args);
     }
 

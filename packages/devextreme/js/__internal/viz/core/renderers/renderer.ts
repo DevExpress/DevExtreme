@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file -- the SVG element classes and their renderer */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { Coordinates } from '@js/core/renderer';
@@ -264,6 +263,7 @@ export function getFuncIri(id: string | null, pathModified?: boolean): string | 
 }
 
 function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
   // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
   for (key in source) {
@@ -400,11 +400,9 @@ function buildSegments(
   ) => PathSegment[],
   close: boolean | undefined,
 ): PathSegment[] {
-  let i;
-  let ii;
   const list: PathSegment[] = [];
   if (points[0]?.length) {
-    for (i = 0, ii = points.length; i < ii; i += 1) {
+    for (let i = 0, ii = points.length; i < ii; i += 1) {
       buildSimpleSegment(points[i], close, list);
     }
   } else {
@@ -450,7 +448,6 @@ function buildSimpleCurveSegment(
   close: boolean | undefined,
   list: PathSegment[],
 ): PathSegment[] {
-  let i;
   let k = list.length;
   const ii = (points || []).length;
   if (ii) {
@@ -458,7 +455,7 @@ function buildSimpleCurveSegment(
     if (points[0].x !== undefined) {
       list[k] = ['M', points[0].x, points[0].y];
       k += 1;
-      for (i = 1; i < ii; i += 3) {
+      for (let i = 1; i < ii; i += 3) {
         list[k] = [
           'C',
           points[i].x,
@@ -473,7 +470,7 @@ function buildSimpleCurveSegment(
     } else {
       list[k] = ['M', points[0], points[1]];
       k += 1;
-      for (i = 2; i < ii; i += 6) {
+      for (let i = 2; i < ii; i += 6) {
         list[k] = [
           'C',
           points[i],
@@ -498,14 +495,10 @@ function buildSimpleCurveSegment(
 function combinePathParam(segments: PathSegment[]): string {
   const d: (number | string)[] = [];
   let k = 0;
-  let i;
   const ii = segments.length;
-  let segment;
-  let j;
-  let jj;
-  for (i = 0; i < ii; i += 1) {
-    segment = segments[i];
-    for (j = 0, jj = segment.length; j < jj; j += 1) {
+  for (let i = 0; i < ii; i += 1) {
+    const segment = segments[i];
+    for (let j = 0, jj = segment.length; j < jj; j += 1) {
       d[k] = segment[j];
       k += 1;
     }
@@ -520,13 +513,13 @@ function compensateSegments(
 ): PathSegment[] | undefined {
   const oldLength = oldSegments.length;
   const newLength = newSegments.length;
-  let i;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let originalNewSegments: PathSegment[] | undefined;
   // eslint-disable-next-line @typescript-eslint/prefer-includes
   const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
 
   if (oldLength === 0) {
-    for (i = 0; i < newLength; i += 1) {
+    for (let i = 0; i < newLength; i += 1) {
       oldSegments.push(newSegments[i].slice(0));
     }
   } else if (oldLength < newLength) {
@@ -571,18 +564,14 @@ function makeEqualLineSegments(short: PathSegment[], long: PathSegment[], type: 
 }
 
 function makeEqualAreaSegments(short: PathSegment[], long: PathSegment[], type: string): void {
-  let i;
-  let head;
   const shortLength = short.length;
   const longLength = long.length;
-  let constsSeg1;
-  let constsSeg2;
 
   if ((shortLength - 1) % 2 === 0 && (longLength - 1) % 2 === 0) {
-    i = (shortLength - 1) / 2 - 1;
-    head = short.slice(0, i + 1);
-    constsSeg1 = head[head.length - 1].slice(0);
-    constsSeg2 = short.slice(i + 1)[0].slice(0);
+    const i = (shortLength - 1) / 2 - 1;
+    const head = short.slice(0, i + 1);
+    const constsSeg1 = head[head.length - 1].slice(0);
+    const constsSeg2 = short.slice(i + 1)[0].slice(0);
     prepareConstSegment(constsSeg1, type);
     prepareConstSegment(constsSeg2, type);
     for (let j = i; j < (longLength - 1) / 2 - 1; j += 1) {
@@ -594,7 +583,9 @@ function makeEqualAreaSegments(short: PathSegment[], long: PathSegment[], type: 
 
 function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T {
   const elemStyles = that._styles;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let value;
 
   const cssStyles = styles || {};
@@ -634,15 +625,17 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
   const attrsToSet = attrs || {};
   const settings = that._settings;
   const attributes = {};
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let value;
   const elem = that.element;
   const { renderer } = that;
   const { rtl } = renderer;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let hasTransformations;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let recalculateDashStyle;
-  let sw;
-  let i;
 
   if (!isObjectArgument(attrsToSet)) {
     if (attrsToSet in settings) {
@@ -691,7 +684,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
 
   if (recalculateDashStyle && ('dashStyle' in settings)) {
     value = settings.dashStyle;
-    sw = ('_originalSW' in that ? that._originalSW : settings[KEY_STROKE_WIDTH]) || 1;
+    const sw = ('_originalSW' in that ? that._originalSW : settings[KEY_STROKE_WIDTH]) || 1;
     key = 'stroke-dasharray';
 
     value = value === null ? '' : normalizeEnum(value);
@@ -701,7 +694,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
     } else {
       value = value.replace(/longdash/g, '8,3,').replace(/dash/g, '4,3,').replace(/dot/g, '1,3,').replace(/,$/, '')
         .split(',');
-      i = value.length;
+      let i = value.length;
       while (i > 0) {
         i -= 1;
         value[i] = parseInt(value[i], 10) * sw;
@@ -725,11 +718,8 @@ function orderHtmlTree(
   parentClassName: string,
 ): number {
   let lineIndex = line;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let style;
-  let realStyle;
-  let i;
-  let ii;
-  let nodes;
 
   if (node.wholeText !== undefined) {
     list.push({
@@ -758,7 +748,7 @@ function orderHtmlTree(
       default:
         break;
     }
-    realStyle = node.style;
+    const realStyle = node.style;
     if (realStyle.color) {
       style.fill = realStyle.color;
     }
@@ -774,7 +764,7 @@ function orderHtmlTree(
     if (realStyle.textDecoration) {
       style[KEY_TEXT_DECORATION] = realStyle.textDecoration;
     }
-    for (i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
+    for (let i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
       lineIndex = orderHtmlTree(
         list,
         lineIndex,
@@ -788,12 +778,9 @@ function orderHtmlTree(
 }
 
 function adjustLineHeights(items: TextItem[]): void {
-  let i;
-  let ii;
   let currentItem = items[0];
-  let item;
-  for (i = 1, ii = items.length; i < ii; i += 1) {
-    item = items[i];
+  for (let i = 1, ii = items.length; i < ii; i += 1) {
+    const item = items[i];
     if (item.line === currentItem.line) {
       // T177039
       currentItem.height = maxLengthFontSize(currentItem.height, item.height);
@@ -842,11 +829,8 @@ function parseMultiline(text: string): TextItem[] {
 }
 
 function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'stroke'): void {
-  let i;
-  let ii;
-  let item;
-  for (i = 0, ii = items.length; i < ii; i += 1) {
-    item = items[i];
+  for (let i = 0, ii = items.length; i < ii; i += 1) {
+    const item = items[i];
     item[fieldName] = createElement('tspan');
     item[fieldName].appendChild(domAdapter.createTextNode(item.value));
     if (item.style) {
@@ -860,6 +844,7 @@ function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'st
 }
 
 function cloneAndRemoveAttrs(node: ThemeValue): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let clone;
   if (node) {
     clone = node.cloneNode();
@@ -895,10 +880,8 @@ function getIndexForEllipsis(
   startBox: number,
   endBox: number,
 ): number | undefined {
-  let k;
-  let kk;
   if (startBox <= maxWidth && endBox > maxWidth) {
-    for (k = 1, kk = text.value.length; k <= kk; k += 1) {
+    for (let k = 1, kk = text.value.length; k <= kk; k += 1) {
       if (startBox + text.tspan.getSubStringLength(0, k) > maxWidth) {
         return k - 1;
       }
@@ -920,14 +903,15 @@ function prepareLines(
   maxWidth: number,
 ): TextLine[] {
   let lines: TextLine[] = [];
-  let i;
-  let ii;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let text;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let startBox;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let endBox;
 
   if (texts) {
-    for (i = 0, ii = texts.length; i < ii; i += 1) {
+    for (let i = 0, ii = texts.length; i < ii; i += 1) {
       text = texts[i];
       if (!lines[text.line]) {
         text.startBox = 0;
@@ -1012,12 +996,14 @@ function wordWrap(
   lastStepBreakIndex?: number,
 ): TextLine[] {
   const wholeText = text.value;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let breakIndex;
   if (options.wordWrap !== 'none') {
     breakIndex = options.wordWrap === 'normal' ? getSpaceBreakIndex(text, maxWidth) : getWordBreakIndex(text, maxWidth);
   }
 
   let restLines: TextLine[] = [];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let restText;
 
   if (isFinite(breakIndex) && !(lastStepBreakIndex === 0 && breakIndex === 0)) {
@@ -1221,8 +1207,8 @@ function createTextNodes(
   text: ThemeValue,
   isStroked: boolean,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let items;
-  let parsedHtml;
 
   wrapper._texts = null;
   wrapper.clear();
@@ -1231,7 +1217,7 @@ function createTextNodes(
 
   const textValue = `${text}`;
   if (!wrapper.renderer.encodeHtml && (/<[a-z][\s\S]*>/i.test(textValue) || textValue.includes('&'))) {
-    parsedHtml = removeExtraAttrs(textValue);
+    const parsedHtml = removeExtraAttrs(textValue);
     items = parseHTML(parsedHtml);
     /// #DEBUG
     wrapper.DEBUG_parsedHtml = parsedHtml;
@@ -1271,12 +1257,10 @@ function locateTextNodes(wrapper: TextSvgElementInstance): void {
   const items = wrapper._texts;
   const { x } = wrapper._settings;
   const lineHeight = wrapper._getLineHeight();
-  let i;
-  let ii;
   let item = items[0];
   setTextNodeAttribute(item, 'x', x);
   setTextNodeAttribute(item, 'y', wrapper._settings.y);
-  for (i = 1, ii = items.length; i < ii; i += 1) {
+  for (let i = 1, ii = items.length; i < ii; i += 1) {
     item = items[i];
     if (parseFloat(item.height) >= 0) {
       setTextNodeAttribute(item, 'x', x);
@@ -1321,11 +1305,8 @@ function strokeTextNodes(wrapper: TextSvgElementInstance): void {
   const stroke = wrapper._settings[KEY_STROKE];
   const strokeWidth = wrapper._settings[KEY_STROKE_WIDTH];
   const strokeOpacity = wrapper._settings[KEY_STROKE_OPACITY] || 1;
-  let tspan;
-  let i;
-  let ii;
-  for (i = 0, ii = items.length; i < ii; i += 1) {
-    tspan = items[i].stroke;
+  for (let i = 0, ii = items.length; i < ii; i += 1) {
+    const tspan = items[i].stroke;
     tspan.setAttribute(KEY_STROKE, stroke);
     tspan.setAttribute(KEY_STROKE_WIDTH, strokeWidth);
     tspan.setAttribute(KEY_STROKE_OPACITY, strokeOpacity);
@@ -1340,8 +1321,8 @@ function baseAnimate<T extends SvgElementInstance>(
   complete?: () => void,
 ): T {
   const animationOptions = options || {};
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let key;
-  let value;
   const { renderer } = that;
   const settings = that._settings;
   const animationParams: SvgAttributes = {};
@@ -1363,7 +1344,7 @@ function baseAnimate<T extends SvgElementInstance>(
   if (renderer.animationEnabled()) {
     // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
     for (key in params) {
-      value = params[key];
+      const value = params[key];
       if (/^(translate(X|Y)|rotate[XY]?|scale(X|Y))$/i.test(key)) {
         animationParams.transform = animationParams.transform || { from: {}, to: {} };
         animationParams.transform.from[key] = key in settings
@@ -1497,9 +1478,9 @@ export let SvgElement = class SvgElement {
 
   _clearChildrenFuncIri(): void {
     const clearChildren = function (element: FuncIriNode): void {
-      let i;
-
-      for (i = 0; i < element.childNodes.length; i += 1) {
+      /* eslint-disable-next-line @typescript-eslint/prefer-for-of --
+         not every server DOM iterates DOM collections */
+      for (let i = 0; i < element.childNodes.length; i += 1) {
         removeFuncIriCallback(element.childNodes[i]._fixFuncIri);
         clearChildren(element.childNodes[i]);
       }
@@ -1539,9 +1520,8 @@ export let SvgElement = class SvgElement {
   checkLinks(): void {
     let count = 0;
     const links = this._links;
-    let i;
     const ii = links.length;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       if (!links[i]._link.virtual) {
         count += 1;
       }
@@ -1580,9 +1560,10 @@ export let SvgElement = class SvgElement {
   linkAppend(): this {
     const link = this._link;
     const items = link.to._links;
-    let i;
+    let i = Number(link.i) + 1;
+    /* eslint-disable-next-line @typescript-eslint/init-declarations --
+       the links are typed without elements */
     let next;
-    i = Number(link.i) + 1;
     next = items[i];
     while (next && !next._link.is) {
       i += 1;
@@ -1648,7 +1629,9 @@ export let SvgElement = class SvgElement {
 
   _applyTransformation(): void {
     const tr = this._settings;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let rotateX;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let rotateY;
     const transformations: string[] = [];
     const sharpMode = tr.sharp;
@@ -1727,6 +1710,7 @@ export let SvgElement = class SvgElement {
 
   _getElementBBox(): BBox {
     const elem = this.element;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the try block below
     let bBox: BBox | undefined;
 
     try {
@@ -1784,6 +1768,7 @@ export let SvgElement = class SvgElement {
   data(values: SvgAttributes): this;
   data(obj: ThemeValue, val?: ThemeValue): this {
     const elem = this.element;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let key;
     if (val !== undefined) {
       elem[obj] = val;
@@ -1842,11 +1827,10 @@ export let PathSvgElement = class PathSvgElement extends SvgElement {
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
-    let segments;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
-      segments = newAttrs.segments;
+      let { segments } = newAttrs;
       if ('points' in newAttrs) {
         segments = buildPathSegments(newAttrs.points, this.type);
         delete newAttrs.points;
@@ -1862,12 +1846,10 @@ export let PathSvgElement = class PathSvgElement extends SvgElement {
 
   animate(params: SvgAttributes, options?: ElementAnimationOptions, complete?: () => void): this {
     const curSegments = this.segments || [];
-    let newSegments;
-    let endSegments;
 
     if (this.renderer.animationEnabled() && 'points' in params) {
-      newSegments = buildPathSegments(params.points, this.type);
-      endSegments = compensateSegments(curSegments, newSegments, this.type);
+      const newSegments = buildPathSegments(params.points, this.type);
+      const endSegments = compensateSegments(curSegments, newSegments, this.type);
 
       params.segments = { from: curSegments, to: newSegments, end: endSegments };
       delete params.points;
@@ -1892,32 +1874,26 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
     const settings = this._settings;
-    let x;
-    let y;
-    let innerRadius;
-    let outerRadius;
-    let startAngle;
-    let endAngle;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
       if ('x' in newAttrs || 'y' in newAttrs || 'innerRadius' in newAttrs || 'outerRadius' in newAttrs || 'startAngle' in newAttrs || 'endAngle' in newAttrs) {
-        x = 'x' in newAttrs ? newAttrs.x : settings.x;
+        const x = 'x' in newAttrs ? newAttrs.x : settings.x;
         settings.x = x;
         delete newAttrs.x;
-        y = 'y' in newAttrs ? newAttrs.y : settings.y;
+        const y = 'y' in newAttrs ? newAttrs.y : settings.y;
         settings.y = y;
         delete newAttrs.y;
-        innerRadius = 'innerRadius' in newAttrs ? newAttrs.innerRadius : settings.innerRadius;
+        const innerRadius = 'innerRadius' in newAttrs ? newAttrs.innerRadius : settings.innerRadius;
         settings.innerRadius = innerRadius;
         delete newAttrs.innerRadius;
-        outerRadius = 'outerRadius' in newAttrs ? newAttrs.outerRadius : settings.outerRadius;
+        const outerRadius = 'outerRadius' in newAttrs ? newAttrs.outerRadius : settings.outerRadius;
         settings.outerRadius = outerRadius;
         delete newAttrs.outerRadius;
-        startAngle = 'startAngle' in newAttrs ? newAttrs.startAngle : settings.startAngle;
+        const startAngle = 'startAngle' in newAttrs ? newAttrs.startAngle : settings.startAngle;
         settings.startAngle = startAngle;
         delete newAttrs.startAngle;
-        endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
+        const endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
         settings.endAngle = endAngle;
         delete newAttrs.endAngle;
         newAttrs.d = buildArcPath(
@@ -1976,13 +1952,16 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let width;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let height;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let sw;
-    let maxSW;
-    let newSW;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
@@ -2023,8 +2002,8 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
         }
 
         // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
-        maxSW = ~~((width < height ? width : height) / 2);
-        newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
+        const maxSW = ~~((width < height ? width : height) / 2);
+        const newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
 
         newAttrs.x = x + newSW / 2;
         newAttrs.y = y + newSW / 2;
@@ -2065,6 +2044,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   attr(name: string): ThemeValue;
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let isResetRequired;
 
     if (!isObjectArgument(attrs)) {
@@ -2127,14 +2107,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
   applyEllipsis(maxWidth: number): boolean {
     let availableWidth = maxWidth;
-    let lines;
     let hasEllipsis = false;
-    let i;
-    let ii;
-    let lineParts;
-    let j;
-    let jj;
-    let text;
 
     this.restoreText();
 
@@ -2146,14 +2119,14 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
       } else {
         availableWidth -= ellipsisWidth;
       }
-      lines = prepareLines(this.element, this._texts, availableWidth);
+      const lines = prepareLines(this.element, this._texts, availableWidth);
 
       /* eslint-disable max-depth -- the nested steps share the loop state */
-      for (i = 0, ii = lines.length; i < ii; i += 1) {
-        lineParts = lines[i].parts;
+      for (let i = 0, ii = lines.length; i < ii; i += 1) {
+        const lineParts = lines[i].parts;
         if (lines[i].commonLength !== 1) {
-          for (j = 0, jj = lineParts.length; j < jj; j += 1) {
-            text = lineParts[j];
+          for (let j = 0, jj = lineParts.length; j < jj; j += 1) {
+            const text = lineParts[j];
             if (isDefined(text.endIndex)) {
               setNewText(text, text.endIndex);
               hasEllipsis = true;
@@ -2256,10 +2229,8 @@ export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
 // TextSvgElement
 
 function updateIndexes(items: LinkedItem[], k: number): void {
-  let i;
-  let item;
-  i = k;
-  item = items[i];
+  let i = k;
+  let item = items[i];
   while (item) {
     item._link.i = i;
     i += 1;
@@ -2271,11 +2242,11 @@ function linkItem(target: LinkedItem, container: SvgElementInstance): void {
   const items = container._links;
   const key = target._link.after || container._linkAfter;
   target._link.after = key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let i;
-  let item;
   if (key) {
     i = 0;
-    item = items[i];
+    let item = items[i];
     while (item && item._link.name !== key) {
       i += 1;
       item = items[i];
@@ -2296,6 +2267,7 @@ function linkItem(target: LinkedItem, container: SvgElementInstance): void {
 }
 
 function unlinkItem(target: SvgElementInstance): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let i;
   const items = target._link.to._links;
   for (i = 0; items[i] !== target; i += 1);
@@ -2410,6 +2382,7 @@ export let Renderer = class Renderer {
   }
 
   dispose(): this {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let key;
     this.root.dispose();
     this._defs.dispose();
@@ -2816,20 +2789,18 @@ export let Renderer = class Renderer {
   lockDefsElements(attrs: SvgAttributes, ref: string | null | undefined, type: string): string {
     let patternRef = ref;
     const storage = this._defsElementsStorage;
-    let storageItem: DefsStorageItem | undefined;
     const hash = type === 'pattern' ? getHatchingHash(attrs) : LIGHTENING_HASH;
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
-    let pattern: SvgElementWithId;
 
     if (!patternRef || storage.refToHash.get(patternRef) !== hash) {
       if (patternRef) {
         this.releaseDefsElements(patternRef);
       }
-      storageItem = storage.byHash.get(hash);
+      let storageItem: DefsStorageItem | undefined = storage.byHash.get(hash);
       if (!storageItem) {
         const { nextId } = storage;
         storage.nextId += 1;
-        pattern = method.call(this, attrs, storage.baseId, nextId);
+        const pattern: SvgElementWithId = method.call(this, attrs, storage.baseId, nextId);
         storageItem = { pattern, count: 0 };
         storage.byHash.set(hash, storageItem);
         storage.refToHash.set(pattern.id, hash);

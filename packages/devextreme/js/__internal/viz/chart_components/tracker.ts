@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -317,11 +316,10 @@ abstract class BaseTracker {
   }
 
   _showTooltip(point?: WidgetPoint | null): void {
-    let tooltipFormatObject: ThemeValue;
     const eventData = { target: point };
 
     if (point?.getOptions()) {
-      tooltipFormatObject = point.getTooltipFormatObject(
+      const tooltipFormatObject: ThemeValue = point.getTooltipFormatObject(
         this._tooltip,
         this._tooltip.isShared() && this._chart.getStackedPoints(point),
       );
@@ -416,11 +414,10 @@ abstract class BaseTracker {
 
   _hoverLegendItem(x: number, y: number): void {
     const item = this._legend.getItemByCoord(x, y);
-    let series: WidgetSeries;
     const legendHoverMode = correctLegendHoverMode(this._legend.getOptions().hoverMode);
 
     if (item) {
-      series = this._storedSeries[Number(item.id)];
+      const series: WidgetSeries = this._storedSeries[Number(item.id)];
       if (!series.isHovered() || series.lastHoverMode !== legendHoverMode) {
         this._setHoveredSeries(series, legendHoverMode);
       }
@@ -461,6 +458,7 @@ abstract class BaseTracker {
   }
 
   _resetHoveredArgument(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let hoverMode: string;
 
     if (isDefined(this._hoveredArgument)) {

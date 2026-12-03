@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -203,11 +202,10 @@ class Layout {
   forward(targetRect: number[], minSize: number[]): number[] {
     const rect = targetRect.slice();
     const targets = createTargets(this._targets);
-    let i;
     const ii = targets.length;
     const cache: LayoutItem[] = [];
 
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       if (processForward(targets[i], rect, minSize)) {
         cache.push(targets[i]);
       } else {
@@ -223,13 +221,11 @@ class Layout {
     const fitRect = targetRect.slice();
     const targets = this._cache;
     let targetSide = 0;
-    let target;
-    let i;
 
     const ii = targets.length;
 
-    for (i = 0; i < ii; i += 1) {
-      target = targets[i];
+    for (let i = 0; i < ii; i += 1) {
+      const target = targets[i];
       if (target.side !== targetSide) {
         backwardRect = targetRect.slice();
       }
@@ -242,12 +238,13 @@ class Layout {
 }
 
 function createTargets(targets: LayoutTarget[]): LayoutItem[] {
-  let i;
   const ii = targets.length;
   let collection: LayoutItem[] = [];
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     holds the options, then the item */
   let layout;
 
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     layout = targets[i].layoutOptions();
     if (layout) {
       layout = normalizeLayoutOptions(layout);
@@ -264,6 +261,7 @@ function createTargets(targets: LayoutTarget[]): LayoutItem[] {
 
 function processWeakItems(collection: LayoutItem[]): LayoutItem[] {
   const weakItem = collection.filter((item) => item.weak === true)[0];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let headerItem;
 
   if (weakItem) {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import { extend } from '@ts/core/utils/extend';
@@ -269,11 +268,16 @@ export let Crosshair = class Crosshair {
   ): CrosshairLabel[] {
     const canvas = this._canvas;
     const renderer = this._renderer;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let text;
     const labels: CrosshairLabel[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let background;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let currentLabelPos;
     const labelOptions = options.label;
 
@@ -292,6 +296,8 @@ export let Crosshair = class Crosshair {
           x = canvas.left;
           y = currentLabelPos;
         }
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let align;
         if (position === TOP || position === BOTTOM) {
           align = CENTER;
@@ -404,12 +410,10 @@ export let Crosshair = class Crosshair {
 
   _getClipRectForPane(x: number, y: number): CrosshairPane['clipRect'] {
     const panes = this._panes;
-    let i;
-    let coords;
-    for (i = 0; i < panes.length; i += 1) {
-      coords = panes[i].coords;
+    for (const pane of panes) {
+      const { coords } = pane;
       if (coords.left <= x && coords.right >= x && coords.top <= y && coords.bottom >= y) {
-        return panes[i].clipRect;
+        return pane.clipRect;
       }
     }
     return { id: null };

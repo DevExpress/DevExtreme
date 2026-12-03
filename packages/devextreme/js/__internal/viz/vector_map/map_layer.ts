@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -202,6 +201,7 @@ function isGeoJsonObject(obj: ThemeValue): boolean {
 // internally wraps it into array (of one element)
 // So specific `if` clause is required to recognize GeoJson object in the returned `items`
 function unwrapFromDataSource(source: ThemeValue): EmptySource | ArraySource | GeoJsonSource {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let SourceClass: typeof EmptySource | typeof ArraySource | typeof GeoJsonSource | undefined;
   if (source) {
     if (isGeoJsonObject(source)) {
@@ -302,16 +302,19 @@ type MarkerStrategy = LayerStrategy & {
 const strategiesByType = {};
 const strategiesByGeometry = {};
 const strategiesByElementType = {};
+/* eslint-disable-next-line @typescript-eslint/init-declarations --
+   set after the functions that read it */
 let groupByColor: (context: LayerContext) => void;
+/* eslint-disable-next-line @typescript-eslint/init-declarations --
+   set after the functions that read it */
 let groupBySize: (context: LayerContext, valueCallback?: GroupingValueCallback) => void;
 
 let selectStrategy = function (options: ThemeValue, data: ThemeValue): LayerStrategy {
   let type = _normalizeEnum(options.type);
   let elementType = _normalizeEnum(options.elementType);
-  let sample;
   const strategy: LayerStrategy = extend({}, emptyStrategy);
   if (data.count() > 0) {
-    sample = data.geometry(data.item(0));
+    const sample = data.geometry(data.item(0));
     type = strategiesByType[type] ? type : guessTypeByData(sample);
     extend(strategy, strategiesByType[type]);
     strategy.fullType = type;
@@ -609,7 +612,6 @@ strategiesByElementType[TYPE_MARKER] = {
 
     arrange(context, handles): void {
       const values: number[] = [];
-      let i;
       const ii = handles.length;
       values.length = ii;
       const { settings } = context;
@@ -621,14 +623,14 @@ strategiesByElementType[TYPE_MARKER] = {
         return;
       }
 
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         values[i] = Math.max(getDataValue(handles[i].proxy, dataField) || 0, 0);
       }
       const minValue = Math.min(...values);
       const maxValue = Math.max(...values);
       const deltaValue = (maxValue - minValue) || 1;
       const deltaSize = maxSize - minSize;
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         handles[i]._settings.size = minSize + (deltaSize * (values[i] - minValue)) / deltaValue;
       }
     },
@@ -694,20 +696,19 @@ strategiesByElementType[TYPE_MARKER] = {
     },
 
     arrange(context, handles): void {
-      let i;
       const ii = handles.length;
       const { dataField } = context.settings;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
       let values;
       let count = 0;
-      let palette;
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         values = getDataValue(handles[i].proxy, dataField);
         if (values && values.length > count) {
           count = values.length;
         }
       }
       if (count > 0) {
-        palette = context.params.themeManager.createPalette(context.settings.palette, { useHighlight: true, extensionMode: 'alternate' });
+        const palette = context.params.themeManager.createPalette(context.settings.palette, { useHighlight: true, extensionMode: 'alternate' });
         values = palette.generateColors(count);
 
         context.settings._colors = values;
@@ -773,10 +774,9 @@ function projectPoint(projection: ProjectionInstance, coordinates: number[]): nu
 
 function projectPointList(projection: ProjectionInstance, coordinates: number[][]): number[][] {
   const output: number[][] = [];
-  let i;
   const ii = coordinates.length;
   output.length = ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     output[i] = projection.project(coordinates[i]);
   }
   return output;
@@ -788,10 +788,9 @@ function projectLineString(projection: ProjectionInstance, coordinates: number[]
 
 function projectPolygon(projection: ProjectionInstance, coordinates: number[][][]): number[][][] {
   const output: number[][][] = [];
-  let i;
   const ii = coordinates.length;
   output.length = ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     output[i] = projectPointList(projection, coordinates[i]);
   }
   return output;
@@ -802,10 +801,9 @@ function projectMultiPolygon(
   coordinates: number[][][][],
 ): number[][][] {
   const output: number[][][][] = [];
-  let i;
   const ii = coordinates.length;
   output.length = ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     output[i] = projectPolygon(projection, coordinates[i]);
   }
   return Array.prototype.concat.apply([], output) as number[][][];
@@ -818,11 +816,10 @@ function transformPoint(content, projection, coordinates): void {
 
 function transformList(projection, coordinates): number[] {
   const output: number[] = [];
-  let i;
   const ii = coordinates.length;
   let k = 0;
   output.length = 2 * ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     const [x, y] = projection.transform(coordinates[i]);
     output[k] = x;
     output[k + 1] = y;
@@ -833,10 +830,9 @@ function transformList(projection, coordinates): number[] {
 
 function transformPointList(content, projection, coordinates): void {
   const output: number[][] = [];
-  let i;
   const ii = coordinates.length;
   output.length = ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     output[i] = transformList(projection, coordinates[i]);
   }
   content.root.attr({ points: output });
@@ -881,7 +877,6 @@ function applyGrouping(grouping, proxy, settings): void {
 function findGroupingIndex(value: number, partition: number[]): number {
   let start = 0;
   let end = partition.length - 1;
-  let middle;
   if (!(partition[start] <= value && value <= partition[end])) {
     return -1;
   }
@@ -889,7 +884,7 @@ function findGroupingIndex(value: number, partition: number[]): number {
     return end - 1;
   }
   while (end - start > 1) {
-    middle = Math.floor((start + end) / 2);
+    const middle = Math.floor((start + end) / 2);
     if (value < partition[middle]) {
       end = middle;
     } else {
@@ -917,11 +912,12 @@ function processCommonSettings(context: LayerContext, options: ThemeValue): Them
   const { themeManager } = context.params;
   const strategy = context.str;
   const settings = combineSettings(extend({ label: {}, color: strategy.getDefaultColor(context, options.palette) }, themeManager.theme(`layer:${strategy.fullType}`)), options);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let colors;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let i;
-  let palette;
   if (settings.paletteSize > 0) {
-    palette = themeManager.createDiscretePalette(settings.palette, settings.paletteSize);
+    const palette = themeManager.createDiscretePalette(settings.palette, settings.paletteSize);
     for (i = 0, colors = []; i < settings.paletteSize; i += 1) {
       colors.push(palette.getColor(i));
     }
@@ -941,9 +937,8 @@ let performGrouping = function (
   dataField: ThemeValue,
   valuesCallback: (count: number) => ThemeValue[],
 ): void {
-  let values;
   if (dataField && partition && partition.length > 1) {
-    values = valuesCallback(partition.length - 1);
+    const values = valuesCallback(partition.length - 1);
     context.grouping[settingField] = {
       callback: _isFunction(dataField) ? dataField : valueCallback,
       field: dataField,
@@ -973,9 +968,8 @@ groupByColor = function (context: LayerContext): void {
       context.settings.palette,
       count,
     );
-    let i;
     const list: string[] = [];
-    for (i = 0; i < count; i += 1) {
+    for (let i = 0; i < count; i += 1) {
       list.push(palette.getColor(i));
     }
     return list;
@@ -1301,15 +1295,12 @@ let MapLayer = class MapLayer {
     const handles: MapLayerElementInstance[] = [];
     this._handles = handles;
     const data = this._data;
-    let i;
     const ii = data.count();
     handles.length = ii;
     const context = this._context;
     const { geometry, attributes } = data;
-    let handle;
-    let dataItem;
-    for (i = 0; i < ii; i += 1) {
-      dataItem = data.item(i);
+    for (let i = 0; i < ii; i += 1) {
+      const dataItem = data.item(i);
       handles[i] = new MapLayerElement(context, i, geometry(dataItem), attributes(dataItem));
     }
     // Customization must be performed before anything else happens to element (that is the idea of
@@ -1318,8 +1309,8 @@ let MapLayer = class MapLayer {
       customizeHandles(this.getProxies(), this._options.customize, this._params.widget);
     }
 
-    for (i = 0; i < ii; i += 1) {
-      handle = handles[i];
+    for (let i = 0; i < ii; i += 1) {
+      const handle = handles[i];
       handle.project();
       handle.draw();
       handle.transform();
@@ -1335,16 +1326,15 @@ let MapLayer = class MapLayer {
 
   _updateHandles(): void {
     const handles = this._handles;
-    let i;
     const ii = handles.length;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       handles[i].refresh();
     }
     if (this._context.settings.label.enabled) {
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         handles[i].measureLabel();
       }
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         handles[i].adjustLabel();
       }
     }
@@ -1360,19 +1350,17 @@ let MapLayer = class MapLayer {
 
   _project(): void {
     const handles = this._handles;
-    let i;
     const ii = handles.length;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       handles[i].project();
     }
   }
 
   _transform(): void {
     const handles = this._handles;
-    let i;
     const ii = handles.length;
     this._transformCore();
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       handles[i].transform();
     }
   }
@@ -1595,18 +1583,16 @@ let MapLayerElement = class MapLayerElement {
 
   measureLabel(): void {
     const label = this._label;
-    let bBox;
     if (label.value) {
-      bBox = label.text.getBBox();
+      const bBox = label.text.getBBox();
       label.size = [bBox.width, bBox.height, -bBox.y - bBox.height / 2];
     }
   }
 
   adjustLabel(): void {
     const label = this._label;
-    let offset;
     if (label.value) {
-      offset = this._ctx.str.getLabelOffset(label, label.settings);
+      const offset = this._ctx.str.getLabelOffset(label, label.settings);
       label.settings = null;
       label.text.attr({ x: offset[0], y: offset[1] + label.size[2] });
     }
@@ -1655,10 +1641,9 @@ let MapLayerElement = class MapLayerElement {
     const currentState = hasFlag(this._state, STATE_SELECTED);
     const newState = !!state;
     const { selection } = this._ctx;
-    let tmp;
     if (selection && currentState !== newState) {
       this._state = setFlag(this._state, STATE_SELECTED, newState);
-      tmp = selection.state[selection.single];
+      const tmp = selection.state[selection.single];
       selection.state[selection.single] = null; // This is to prevent stack overflow
       if (tmp) {
         tmp.setSelected(false);
@@ -1691,11 +1676,8 @@ let MapLayerElement = class MapLayerElement {
 
 // http://en.wikipedia.org/wiki/Centroid
 function calculatePolygonCentroid(coordinates): { area: number; center: number[] } {
-  let i;
   const { length } = coordinates;
-  let v1;
   let v2 = coordinates[length - 1];
-  let cross;
   let cx = 0;
   let cy = 0;
   let area = 0;
@@ -1704,10 +1686,10 @@ function calculatePolygonCentroid(coordinates): { area: number; center: number[]
   let minY = Infinity;
   let maxY = -Infinity;
 
-  for (i = 0; i < length; i += 1) {
-    v1 = v2;
+  for (let i = 0; i < length; i += 1) {
+    const v1 = v2;
     v2 = coordinates[i];
-    cross = v1[0] * v2[1] - v2[0] * v1[1];
+    const cross = v1[0] * v2[1] - v2[0] * v1[1];
     area += cross;
     cx += (v1[0] + v2[0]) * cross;
     cy += (v1[1] + v2[1]) * cross;
@@ -1726,8 +1708,10 @@ function calculatePolygonCentroid(coordinates): { area: number; center: number[]
 }
 
 function calculateLineStringData(coordinates): (number | number[])[] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let i;
   const ii = coordinates.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let v1;
   let v2 = coordinates[0] || [];
   let totalLength = 0;
@@ -1768,14 +1752,13 @@ function calculateLineStringData(coordinates): (number | number[])[] {
 // taken into account
 // So there is only centroid to be calculated for each "Polygon"
 function projectAreaLabel(coordinates: number[][][]): number[][] {
-  let i;
   const ii = coordinates.length;
-  let centroid;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let resultCentroid: { area: number; center: number[] } | undefined;
   let maxArea = 0;
 
-  for (i = 0; i < ii; i += 1) {
-    centroid = calculatePolygonCentroid(coordinates[i]);
+  for (let i = 0; i < ii; i += 1) {
+    const centroid = calculatePolygonCentroid(coordinates[i]);
     if (centroid.area > maxArea) {
       maxArea = centroid.area;
       resultCentroid = centroid;
@@ -1788,13 +1771,15 @@ function projectAreaLabel(coordinates: number[][][]): number[][] {
 }
 
 function projectLineLabel(coordinates: number[][][]): (number | number[])[] {
-  let i;
   const ii = coordinates.length;
   let maxLength = 0;
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     the data tuple is typed as an array */
   let data;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let resultData: (number | number[])[] | undefined;
 
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     data = calculateLineStringData(coordinates[i]);
     const length = data[2];
     if (length > maxLength) {
@@ -1892,6 +1877,7 @@ export let MapLayerCollection = class MapLayerCollection {
   }
 
   setOptions(options: ThemeValue): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let optionList;
     if (!options) {
       optionList = [];

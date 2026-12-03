@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import formatHelper from '@ts/core/format_helper';
@@ -76,6 +75,7 @@ const LABEL_BACKGROUND_PADDING_Y = 4;
 
 function getClosestCoord(point: number[], coords: number[][]): number[] {
   let closestDistance = Infinity;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let closestCoord;
   each(coords, (_, coord) => {
     const x = point[0] - coord[0];
@@ -124,6 +124,7 @@ const barPointStrategy: LabelStrategy = {
     const y1 = rotatedBBox.y;
     const yc = y1 + rotatedBBox.height / 2;
     const y2 = y1 + rotatedBBox.height - 1;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let labelPoints: number[][];
     const isRectangular = (Math.abs(angle) % 90) === 0;
 
@@ -249,6 +250,7 @@ const piePointStrategy: LabelStrategy = {
       [[xr, yb], [xl, yb]],
       [[xl, yb], [xl, yt]],
     ];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let points: number[][];
     const cosSin = _getCosAndSin(angle);
 
@@ -609,12 +611,10 @@ export let Label = class Label {
     const strategy = this._strategy || selectStrategy(figure);
     const bBox = this._shiftBBox(this._bBoxWithoutRotation);
     const rotatedBBox = this.getBoundingRect();
-    let labelPoint;
     let points: ThemeValue = [];
-    let isHorizontal;
 
     if (!strategy.isLabelInside(bBox, figure, options.position !== 'inside')) {
-      isHorizontal = strategy.isHorizontal(bBox, figure);
+      const isHorizontal = strategy.isHorizontal(bBox, figure);
       const figureCenter = this.getFigureCenter();
       points = strategy.prepareLabelPoints(
         bBox,
@@ -623,7 +623,7 @@ export let Label = class Label {
         -options.rotationAngle || 0,
         figureCenter,
       );
-      labelPoint = getClosestCoord(figureCenter, points);
+      const labelPoint = getClosestCoord(figureCenter, points);
       points = strategy.findFigurePoint(figure, labelPoint, isHorizontal);
       points = points.concat(labelPoint);
     }

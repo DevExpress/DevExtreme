@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -211,6 +210,7 @@ function getTemplateFunction(
   options: AnnotationConfig,
   widget: AnnotationsHost,
 ): AnnotationConfig['template'] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let template: AnnotationConfig['template'];
   if (options.type === 'text') {
     template = function (item: AnnotationTemplateItem, groupElement: Element): void {
@@ -327,6 +327,7 @@ const chartPlugin = {
       const argAxis = this.getArgumentAxis();
       const argument = argAxis.validateUnit(annotation.argument);
       let axis = this.getValueAxis(annotation.axis);
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
       let pane = axis?.pane;
 
@@ -462,7 +463,9 @@ const polarChartPlugin = {
       let argument = argAxis.validateUnit(annotation.argument);
       const value = this.getValueAxis().validateUnit(annotation.value);
       const { radius, angle } = annotation;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let pointCoords;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
 
       if (annotation.series) {

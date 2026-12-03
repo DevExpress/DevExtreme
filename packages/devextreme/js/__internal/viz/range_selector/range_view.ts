@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -78,7 +77,6 @@ export let RangeView = class RangeView {
   ): void {
     const { renderer, root } = this._params;
     const canvasWidth = canvas.width - canvas.left;
-    let seriesGroup;
 
     const background = backgroundOption || {};
     root.clear();
@@ -111,7 +109,7 @@ export let RangeView = class RangeView {
         }
       }
       if (seriesDataSource && seriesDataSource.isShowChart()) {
-        seriesGroup = renderer.g().attr({ class: 'dxrs-series-group' }).append(root);
+        const seriesGroup = renderer.g().attr({ class: 'dxrs-series-group' }).append(root);
         drawSeriesView(seriesGroup, seriesDataSource, canvas, isAnimationEnabled);
       }
     }

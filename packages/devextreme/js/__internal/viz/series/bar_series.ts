@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -211,6 +210,7 @@ const barSeries = extend({}, chartSeries, baseBarSeriesMethods, {
     const points = this.getPoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {

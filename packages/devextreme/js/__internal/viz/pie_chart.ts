@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-plusplus */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
@@ -327,11 +326,10 @@ class PieChart extends BaseChart {
   }
 
   _getLayoutSeries(series: PieSeries[], drawOptions: PieDrawOptions): PieLayout {
-    let layout: PieLayout;
     const canvas = this._canvas;
     let drawnLabels = false;
 
-    layout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
+    let layout: PieLayout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
     series.forEach((singleSeries) => {
       singleSeries.correctPosition(layout, canvas);
       drawnLabels = singleSeries.drawLabelsWOPoints() || drawnLabels;
@@ -376,13 +374,14 @@ class PieChart extends BaseChart {
   _updateSeriesDimensions(drawOptions: PieDrawOptions): void {
     const visibleSeries = this._getVisibleSeries() as PieSeries[];
     const lengthVisibleSeries = visibleSeries.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let innerRad: number;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let delta: number;
-    let layout: PieLayout;
     const { sizeGroupLayout } = drawOptions;
 
     if (lengthVisibleSeries) {
-      layout = sizeGroupLayout
+      const layout: PieLayout = sizeGroupLayout
         ? this._getLayoutSeriesForEqualPies(visibleSeries, sizeGroupLayout)
         : this._getLayoutSeries(visibleSeries, drawOptions);
 
@@ -451,7 +450,9 @@ class PieChart extends BaseChart {
 
   _locateLabels(resolveLabelOverlapping: string): void {
     let iterationCount = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let labelsWereOverlapped: unknown;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let wordWrapApplied: boolean | undefined;
     do {
       wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');

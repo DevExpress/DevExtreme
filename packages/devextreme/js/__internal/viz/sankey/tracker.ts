@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { TrackerParameters } from '@ts/viz/components/tracker';
@@ -16,8 +15,8 @@ const proto = Sankey.prototype;
 const DATA_KEY_BASE = '__sankey_data_';
 let dataKeyModifier = 0;
 /// #DEBUG
-/* eslint-disable-next-line import/no-mutable-exports, @typescript-eslint/naming-convention --
-   seam for tests */
+/* eslint-disable-next-line import/no-mutable-exports, @typescript-eslint/naming-convention,
+   @typescript-eslint/init-declarations -- seam for tests */
 let _TESTS_dataKey;
 /// #ENDDEBUG
 

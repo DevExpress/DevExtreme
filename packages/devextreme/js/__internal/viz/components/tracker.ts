@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -138,10 +137,9 @@ function processHover(e: ThemeValue, params: TrackerParameters): void {
 
 function processTooltip(e: ThemeValue, params: TrackerParameters): void {
   const id = params.getData(e, true);
-  let coords;
 
   if (id >= 0) {
-    coords = _eventData(e);
+    const coords = _eventData(e);
     params.getNode(id).showTooltip([coords.x, coords.y]);
   } else {
     params.widget.hideTooltip();

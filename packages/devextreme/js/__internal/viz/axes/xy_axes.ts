@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -170,8 +169,6 @@ const TICKS_CORRECTIONS = {
 
 function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterval: string): void {
   let datesInterval = tickInterval;
-  let dateUnitInterval;
-  let i;
 
   if (datesInterval === 'week') {
     datesInterval = 'day';
@@ -180,8 +177,7 @@ function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterva
     datesInterval = 'month';
   }
   if (datesDifferences[datesInterval]) {
-    for (i = 0; i < dateUtils.dateUnitIntervals.length; i += 1) {
-      dateUnitInterval = dateUtils.dateUnitIntervals[i];
+    for (const dateUnitInterval of dateUtils.dateUnitIntervals) {
       if (datesDifferences[dateUnitInterval]) {
         datesDifferences[dateUnitInterval] = false;
         datesDifferences.count -= 1;
@@ -199,12 +195,11 @@ function sortingBreaks(breaks: AxisBreak[]): AxisBreak[] {
 
 function getMarkerDates(min: Date, max: Date, markerInterval: 0 | TimeInterval): Date[] {
   const origMin = min;
-  let dates: Date[];
 
   const startDate = correctDateWithUnitBeginning(min, markerInterval);
   const endDate = correctDateWithUnitBeginning(max, markerInterval);
 
-  dates = dateUtils.getSequenceByInterval(startDate, endDate, markerInterval) as Date[];
+  let dates: Date[] = dateUtils.getSequenceByInterval(startDate, endDate, markerInterval) as Date[];
   if (dates.length && origMin > dates[0]) {
     dates = dates.slice(1);
   }
@@ -304,18 +299,13 @@ function generateRangesOnPoints(
   edgePoints: number[],
   getRange: (a: number, b: number) => number,
 ): PointsRange[] {
-  let i;
-  let length;
   let maxRange: PointsRange | null = null;
   const ranges: PointsRange[] = [];
-  let curValue: number;
-  let prevValue: number;
-  let curRange: number;
 
-  for (i = 1, length = points.length; i < length; i += 1) {
-    curValue = points[i];
-    prevValue = points[i - 1];
-    curRange = getRange(curValue, prevValue);
+  for (let i = 1, { length } = points; i < length; i += 1) {
+    const curValue: number = points[i];
+    const prevValue: number = points[i - 1];
+    const curRange: number = getRange(curValue, prevValue);
 
     /* eslint-disable-next-line @typescript-eslint/prefer-includes --
     description indexOf never matches NaN, includes would */
@@ -481,6 +471,7 @@ export default {
       const isHorizontal = this._isHorizontal;
       const { tickOrientation } = this._options;
       const labelPosition = this._options.label.position;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tickStartCoord: number;
 
       if (isDefined(tickOrientation)) {
@@ -525,6 +516,7 @@ export default {
       const fromStartToEnd = horizontal || this._options.position === LEFT;
       const canvasStart = fromStartToEnd ? canvas.start : canvas.end;
       const canvasEnd = fromStartToEnd ? canvas.end : canvas.start;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let coord;
       if (align === LEFT) {
         coord = canvasStart;
@@ -607,6 +599,7 @@ export default {
       const markerOptions: DateMarkerSettings = this._options.marker;
       const { invert } = this._translator.getBusinessRange();
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let pathElement: SvgElementInstance | null | undefined;
 
       if (options.x === null) return undefined;
@@ -664,7 +657,6 @@ export default {
       const viewport = that._getViewportRange();
       const minBound = viewport.minVisible;
       let dateMarkers: DateMarker[] = [];
-      let dateMarker: DateMarker | undefined;
 
       function draw(
         markerDate: Date,
@@ -708,7 +700,7 @@ export default {
         }, []);
 
         if (minBound < markerDates[0]) {
-          dateMarker = draw(
+          const dateMarker: DateMarker | undefined = draw(
             minBound,
             getMarkerFormat(minBound, markerDates[0], tickInterval, markerInterval),
             true,
@@ -739,6 +731,7 @@ export default {
         }
       }
 
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
       let prevDateMarker: DateMarker | undefined;
       dateMarkers.forEach((marker) => {
         if (marker.cropped) {
@@ -871,7 +864,11 @@ export default {
         const labelIsInside = labelOptions.position === 'inside';
         const { label } = item;
         const box = item.labelBBox;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let translateX;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let translateY;
 
         if (label === null || box.isEmpty) {
@@ -1249,7 +1246,9 @@ export default {
       const orthogonalPositions = this._orthogonalPositions;
       const isHorizontal = this._isHorizontal;
       const { horizontalAlignment, verticalAlignment } = stripLabelOptions;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let x;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let y;
 
       if (isHorizontal) {
@@ -1276,6 +1275,7 @@ export default {
     },
 
     _getTranslatedValue(this: XYAxis, value: ThemeValue, offset?: number): Coords {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let interval;
       if (this._options.type === 'semidiscrete') {
         interval = this._options.tickInterval;
@@ -1300,6 +1300,7 @@ export default {
     },
 
     _getSkippedCategory(this: XYAxis, ticks: Tick[]): ThemeValue {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let skippedCategory;
 
       if (this._options.type === constants.discrete && this._tickOffset && ticks.length !== 0) {
@@ -1320,7 +1321,6 @@ export default {
       return breaks.reduce((result: VisibleAxisBreak[], currentBreak) => {
         let { from, to } = currentBreak;
         const lastResult = result[result.length - 1];
-        let newBreak: VisibleAxisBreak;
 
         if (!isDefined(from) || !isDefined(to)) {
           return result;
@@ -1343,7 +1343,7 @@ export default {
           from = from >= minVisible ? from : minVisible;
           to = to <= maxVisible ? to : maxVisible;
           if (to - from < maxVisible - minVisible) {
-            newBreak = {
+            const newBreak: VisibleAxisBreak = {
               from,
               to,
               cumulativeWidth: (lastResult?.cumulativeWidth ?? 0) + breakSize,
@@ -1427,6 +1427,7 @@ export default {
     _createBreakClipRect(this: XYAxis, from: number, to: number): string | undefined {
       const canvas = this._canvas;
       const clipWidth = to - from;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let clipRect: SvgElementInstance;
 
       if (this._isHorizontal) {
@@ -1463,11 +1464,16 @@ export default {
     drawScaleBreaks(this: XYAxis, customCanvas?: { start: number; end: number }): void {
       const options = this._options;
       const { breakStyle, position } = options;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let positionFrom: number;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let positionTo: number;
       const breaks = this._translator.getBusinessRange().breaks || [];
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionGroup: SvgElementInstance;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionBreakFrom: number;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionBreakTo: number;
 
       this._disposeBreaksGroup();
@@ -1567,6 +1573,7 @@ export default {
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const orthogonalAxisType = orthogonalAxis.getOptions().type;
       let validPosition = orthogonalAxis.validateUnit(resolvedPosition);
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let currentPosition: number;
 
       /* eslint-disable-next-line @typescript-eslint/prefer-includes --
@@ -1852,14 +1859,13 @@ function getPoints(
 
   start += offset;
 
-  let currentPosition: number;
   const topPoint = start + WAVED_LINE_TOP;
   const centerPoint = start + WAVED_LINE_CENTER;
   const bottomPoint = start + WAVED_LINE_BOTTOM;
   const points = [[positionFrom, centerPoint]];
 
   for (
-    currentPosition = positionFrom;
+    let currentPosition: number = positionFrom;
     currentPosition < positionTo + WAVED_LINE_LENGTH;
     currentPosition += WAVED_LINE_LENGTH
   ) {
@@ -1883,9 +1889,8 @@ function getPoints(
 
 function rotateLine(lineCoords: number[]): number[] {
   const points: number[] = [];
-  let i;
 
-  for (i = 0; i < lineCoords.length; i += 2) {
+  for (let i = 0; i < lineCoords.length; i += 2) {
     points.push(lineCoords[i + 1]);
     points.push(lineCoords[i]);
   }

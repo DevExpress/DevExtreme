@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-classes-per-file -- the control bar and its commands */
@@ -500,9 +499,8 @@ export let ControlBar = class ControlBar {
   }
 
   _processStart(command: string, arg: TrackerArg): void {
-    let CommandClass: CommandType | undefined;
     if (this._isActive) {
-      CommandClass = COMMAND_TO_TYPE_MAP[command];
+      const CommandClass: CommandType | undefined = COMMAND_TO_TYPE_MAP[command];
       // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this._command = CommandClass && CommandClass.flags & this._flags
         ? new CommandClass(this, command, arg)
@@ -573,6 +571,7 @@ class MoveCommand {
   constructor(owner: CommandOwner, command: string) {
     let commandOwner = owner;
     this._command = command;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 100;
     let dx = 0;
@@ -628,6 +627,7 @@ class ZoomCommand {
     let commandOwner = owner;
     this._owner = commandOwner;
     this._command = command;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const interval = 150;
     const dZoom = this._command === COMMAND_ZOOM_IN ? 1 : -1;

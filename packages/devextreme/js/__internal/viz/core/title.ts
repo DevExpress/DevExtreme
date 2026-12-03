@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -54,6 +53,7 @@ function pickMarginValue(value: ThemeValue): number {
 
 function validateMargin(margin: ThemeValue): Bounds {
   let validMargin = margin;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: Bounds;
   if (validMargin >= 0) {
     result = {
@@ -162,10 +162,9 @@ export let Title = class Title extends LayoutElement {
     const titleElement = this._titleElement;
     const subtitleElement = this._subtitleElement;
     const testText = 'A';
-    let titleBox;
 
     titleElement.attr({ text: testText, y: 0 }).css(_patchFontOptions(options.font));
-    titleBox = titleElement.getBBox(); // for multiline text
+    let titleBox = titleElement.getBBox(); // for multiline text
     this._baseLineCorrection = titleBox.height + titleBox.y;
 
     titleElement.attr({ text: options.text });

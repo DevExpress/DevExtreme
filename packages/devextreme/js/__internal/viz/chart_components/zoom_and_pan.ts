@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { EmitterEvent, EmitterEventPointer } from '@ts/events/core/emitter';
@@ -243,6 +241,7 @@ export default {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const chart = this;
     const renderer = this._renderer;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let lastWheelTimer: number | undefined;
 
     function getAxesCopy(zoomAndPan: ZoomAndPan, actionField: ZoomAction): AxisInstance[] {
@@ -568,6 +567,8 @@ export default {
           && e[`${normalizeEnum(options.panKey)}Key` as 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'];
         const { dragToZoom } = options;
 
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let action: ZoomAction | null | undefined;
 
         e._cancelPreventDefault = true;
@@ -765,6 +766,8 @@ export default {
         };
         const coords = calcCenterForDrag(e);
         let axesZoomed = false;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let targetAxes: XYAxis[] | undefined;
         if (options.valueAxis.zoom) {
           targetAxes = chart._valueAxes.filter((axis) => checkCoords(

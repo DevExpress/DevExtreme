@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -32,7 +31,9 @@ export default extend({}, barPoint, {
 
   getTooltipParams(this: ChartPoint, location?: string): TooltipParams {
     const edgeLocation = location === 'edge';
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
 
     if (this._options.rotated) {

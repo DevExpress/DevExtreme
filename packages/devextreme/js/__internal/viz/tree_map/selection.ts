@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -52,6 +51,8 @@ TreeMapBase.addChange({
   handler(this: TreeMapBase) {
     const option = _normalizeEnum(this._getOption('selectionMode', true));
     const selectionList = this._selectionList;
+    /* eslint-disable-next-line @typescript-eslint/init-declarations --
+       pop() is typed number | undefined */
     let tmp;
 
     let mode = MODE_SINGLE;
@@ -83,12 +84,10 @@ expand(proto, '_applyTilesAppearance', function (this: TreeMapBase) {
 const tileToFront = [leafToFront, groupToFront];
 
 function bringSelectedTilesToForeground(nodes, selectionList): void {
-  let i;
   const ii = selectionList.length;
-  let node;
 
-  for (i = 0; i < ii; i += 1) {
-    node = nodes[selectionList[i]];
+  for (let i = 0; i < ii; i += 1) {
+    const node = nodes[selectionList[i]];
     tileToFront[Number(node.isNode())](node.tile);
   }
 }
@@ -110,14 +109,14 @@ proto._applySelectionState = function (this: TreeMapBase, index, state): void {
 };
 
 proto._selectNode = function (this: TreeMapBase, index, state): void {
-  let selectionList;
-  let k;
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     pop() is typed number | undefined */
   let tmp;
 
   if (this._selectionMode !== MODE_NONE) {
     this._context.suspend();
-    selectionList = this._selectionList;
-    k = selectionList.indexOf(index);
+    const selectionList = this._selectionList;
+    const k = selectionList.indexOf(index);
     if (state && k === -1) {
       if (this._selectionMode === MODE_SINGLE && selectionList.length) {
         tmp = selectionList.pop();
@@ -135,12 +134,11 @@ proto._selectNode = function (this: TreeMapBase, index, state): void {
 
 proto.clearSelection = function (this: TreeMapBase): void {
   const selectionList = this._selectionList;
-  let i;
   const ii = selectionList.length;
 
   if (this._selectionMode !== MODE_NONE) {
     this._context.suspend();
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       this._applySelectionState(selectionList[i], false);
     }
     selectionList.length = 0;

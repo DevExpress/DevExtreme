@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -90,6 +89,7 @@ export default extend({}, symbolPoint, {
   },
 
   _getLabelPosition(this: ChartPoint, markerType?: LabelPointPosition): string {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let position: string;
     const labelsInside = this._options.label.position === 'inside';
 
@@ -145,6 +145,7 @@ export default extend({}, symbolPoint, {
     const options = this._options;
     const images = this._getImage(options.image);
     const image = location === 'top' ? this._checkImage(images.top) : this._checkImage(images.bottom);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let bBox: BBox;
     const coord = this._getPositionFromLocation(location);
 
@@ -162,7 +163,9 @@ export default extend({}, symbolPoint, {
   },
 
   _getPositionFromLocation(this: ChartPoint, location?: LabelPointPosition): Coords {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
     const isTop = location === 'top';
     if (!this._options.rotated) {
@@ -399,8 +402,9 @@ export default extend({}, symbolPoint, {
     const argument = !rotated ? this.x : this.y;
     const maxValue = !rotated ? Math.max(this.minY, this.y) : Math.max(this.minX, this.x);
     const minValue = !rotated ? Math.min(this.minY, this.y) : Math.min(this.minX, this.x);
-    let tmp;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visibleTopMarker;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visibleBottomMarker;
     let visibleRangeArea = true;
 
@@ -419,7 +423,7 @@ export default extend({}, symbolPoint, {
       visibleTopMarker = (visibleValArea[0] <= minValue) && (visibleValArea[1] > minValue);
       visibleBottomMarker = (visibleValArea[0] < maxValue) && (visibleValArea[1] >= maxValue);
       if (rotated) {
-        tmp = visibleTopMarker;
+        const tmp = visibleTopMarker;
         visibleTopMarker = visibleBottomMarker;
         visibleBottomMarker = tmp;
       }
@@ -431,7 +435,9 @@ export default extend({}, symbolPoint, {
   },
 
   getTooltipParams(this: ChartPoint): TooltipParams {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
     const { rotated } = this._options;
     const minValue = !rotated ? Math.min(this.y, this.minY) : Math.min(this.x, this.minX);

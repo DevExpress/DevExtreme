@@ -1,6 +1,5 @@
 /* eslint-disable max-classes-per-file -- the controller and its animations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
 
 import { cancelAnimationFrame, requestAnimationFrame } from '@ts/common/core/animation/frame';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -56,17 +55,13 @@ export const animationSvgStep: AnimationSteps = {
   segments(elem, params, progress, easing, currentParams) {
     const { from } = params;
     const { to } = params;
-    let curSeg;
-    let seg;
-    let i;
-    let j;
     const segments: ThemeValue[][] = [];
 
-    for (i = 0; i < from.length; i += 1) {
-      curSeg = from[i];
-      seg = [curSeg[0]];
+    for (let i = 0; i < from.length; i += 1) {
+      const curSeg = from[i];
+      const seg = [curSeg[0]];
       if (curSeg.length > 1) {
-        for (j = 1; j < curSeg.length; j += 1) {
+        for (let j = 1; j < curSeg.length; j += 1) {
           seg.push(easing(progress, curSeg[j], to[i][j]));
         }
       }
@@ -234,6 +229,7 @@ export let AnimationController = class AnimationController {
     const animations = this._animations;
     let activeAnimation = 0;
     const now = new Date().getTime();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let an;
     const endAnimation = this._endAnimation;
 
@@ -310,15 +306,16 @@ export let AnimationController = class AnimationController {
   }
 
   lock(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let an;
     const animations = this._animations;
-    let unstoppable; // T261694
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let hasUnstoppableInAnimations;
 
     /* eslint-disable-next-line no-restricted-syntax, guard-for-in --
        a callback of a finished animation can stop the others */
     for (an in animations) {
-      unstoppable = animations[an].options.unstoppable;
+      const { unstoppable } = animations[an].options; // T261694
       hasUnstoppableInAnimations = hasUnstoppableInAnimations || unstoppable;
       if (!unstoppable) {
         animations[an].stop(true);

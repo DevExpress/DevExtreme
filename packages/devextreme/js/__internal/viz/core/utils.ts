@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
@@ -94,11 +93,10 @@ export const getDistance = function (x1: number, y1: number, x2: number, y2: num
 
 export const getDecimalOrder = function (number: number): number {
   let n = abs(number);
-  let cn: number;
   if (!isNaN(n)) {
     if (n > 0) {
       n = log(n) / LN10;
-      cn = ceil(n);
+      const cn: number = ceil(n);
       return cn - n < DECIMAL_ORDER_THRESHOLD ? cn : floor(n);
     }
     return 0;
@@ -113,6 +111,7 @@ export const getAppropriateFormat = function (
 ): { type: string; precision: number } | null {
   const order = Math.max(getDecimalOrder(start), getDecimalOrder(end));
   let precision = -getDecimalOrder(abs(end - start) / count);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let format: string;
 
   if (!isNaN(order) && !isNaN(precision)) {
@@ -297,6 +296,7 @@ export const decreaseGaps = function (
   decrease: number,
 ): number {
   let remainingDecrease = decrease;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let arrayGaps: number[];
   do {
     arrayGaps = selectByKeys(object, keys);
@@ -319,9 +319,7 @@ export const enumParser = function <T extends string>(
   values: T[],
 ): <D = undefined>(value: unknown, defaultValue?: D) => T | D {
   const stored: Partial<Record<string, number>> = {};
-  let i: number;
-  let ii: number;
-  for (i = 0, ii = values.length; i < ii; i += 1) {
+  for (let i = 0, ii = values.length; i < ii; i += 1) {
     stored[normalizeEnum(values[i])] = 1;
   }
   return function <D = undefined>(value: unknown, defaultValue?: D): T | D {
@@ -388,16 +386,13 @@ export const processSeriesTemplate = function (
   const { nameField } = seriesTemplate;
   const generatedSeries: Record<PropertyKey, TemplateSeries> = {};
   const seriesOrder: PropertyKey[] = [];
-  let series: TemplateSeries | undefined;
   let i = 0;
-  let length: number;
-  let data: Record<string, ThemeValue>;
 
   const templateItems = items || [];
-  for (length = templateItems.length; i < length; i += 1) {
-    data = templateItems[i];
+  for (let { length } = templateItems; i < length; i += 1) {
+    const data: Record<string, ThemeValue> = templateItems[i];
     if (nameField in data) {
-      series = generatedSeries[data[nameField]];
+      let series: TemplateSeries | undefined = generatedSeries[data[nameField]];
       if (!series) {
         series = {
           name: data[nameField],
@@ -428,7 +423,6 @@ export const getCategoriesInfo = function (
   const categoriesValue = map(categories, (category): string | number => category?.valueOf());
   let indexStartValue = categoriesValue.indexOf(start.valueOf());
   let indexEndValue = categoriesValue.indexOf(end.valueOf());
-  let swapBuf: number;
   let inverted = false;
 
   if (indexStartValue < 0) {
@@ -438,7 +432,7 @@ export const getCategoriesInfo = function (
     indexEndValue = categories.length - 1;
   }
   if (indexEndValue < indexStartValue) {
-    swapBuf = indexEndValue;
+    const swapBuf: number = indexEndValue;
     indexEndValue = indexStartValue;
     indexStartValue = swapBuf;
     inverted = true;
@@ -604,6 +598,7 @@ export function normalizeArcParams(
 ): ArcParams {
   let start = startAngle;
   let end = endAngle;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let isCircle: boolean | undefined;
   let noArc = true;
   const angleDiff = Number(roundValue(end, 3)) - Number(roundValue(start, 3));

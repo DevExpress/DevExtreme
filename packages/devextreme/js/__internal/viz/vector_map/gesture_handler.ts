@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 interface PointerArg {
@@ -134,8 +132,11 @@ export let GestureHandler = class GestureHandler {
   }
 
   _processZoom(arg: ZoomArg): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let delta;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let screenPosition;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
     if (this._zoomingEnabled) {
       if (arg.delta) {

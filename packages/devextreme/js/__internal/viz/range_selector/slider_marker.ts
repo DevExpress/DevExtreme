@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -168,7 +167,6 @@ class SliderMarker {
   _update(): void {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
-    let textSize: TextSize;
 
     clearTimeout(that._timeout);
 
@@ -177,7 +175,7 @@ class SliderMarker {
     const currentTextSize = that._getTextSize();
     const rectSize = that._getRectSize(currentTextSize);
 
-    textSize = that._textSize || currentTextSize;
+    let textSize: TextSize = that._textSize || currentTextSize;
     that._textSize = currentTextSize.width > textSize.width
       || currentTextSize.height > textSize.height
       ? currentTextSize

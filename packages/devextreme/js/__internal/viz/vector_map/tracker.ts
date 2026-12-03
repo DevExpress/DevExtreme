@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -71,6 +70,7 @@ interface DragState extends Coords {
   active?: boolean;
 }
 
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let EVENTS: EventNames;
 
 setupEvents();
@@ -148,14 +148,12 @@ export let Tracker = class Tracker {
 
   _endClick(event: ThemeValue, data: ThemeValue): void {
     const state = this._clickState;
-    let threshold;
-    let coords;
 
     if (!state) { return; }
 
     if (data && Date.now() - state.time <= CLICK_TIME_THRESHOLD) {
-      threshold = state.threshold;
-      coords = getEventCoords(event);
+      const { threshold } = state;
+      const coords = getEventCoords(event);
       if (Math.abs(coords.x - state.x) <= threshold && Math.abs(coords.y - state.y) <= threshold) {
         this._fire(EVENT_CLICK, {
           data, x: coords.x, y: coords.y, $event: event,
@@ -228,8 +226,8 @@ export let Tracker = class Tracker {
 
     const state = this._zoomState || {};
     this._zoomState = state;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
-    let pointer2;
 
     if (state.pointer1 && state.pointer2) { return; }
 
@@ -242,7 +240,7 @@ export let Tracker = class Tracker {
       state.y1 = state.y1_0;
     }
     if (state.pointer2 === undefined) {
-      pointer2 = getPointerId(event) || 1;
+      const pointer2 = getPointerId(event) || 1;
       if (pointer2 !== state.pointer1) {
         coords = getMultitouchEventCoords(event, pointer2);
         if (coords) {
@@ -260,6 +258,7 @@ export let Tracker = class Tracker {
 
   _moveZoom(event: ThemeValue): void {
     const state = this._zoomState;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
 
     if (!state || !isTouchEvent(event)) {
@@ -284,16 +283,14 @@ export let Tracker = class Tracker {
 
   _endZoom(event: ThemeValue): void {
     const state = this._zoomState;
-    let startDistance;
-    let currentDistance;
 
     if (!state || !isTouchEvent(event)) {
       return;
     }
 
     if (state.ready) {
-      startDistance = getDistance(state.x1_0, state.y1_0, state.x2_0, state.y2_0);
-      currentDistance = getDistance(state.x1, state.y1, state.x2, state.y2);
+      const startDistance = getDistance(state.x1_0, state.y1_0, state.x2_0, state.y2_0);
+      const currentDistance = getDistance(state.x1, state.y1, state.x2, state.y2);
       this._fire(EVENT_ZOOM, {
         ratio: currentDistance / startDistance,
         x: (state.x1_0 + state.x2_0) / 2,
@@ -519,7 +516,9 @@ let Focus = class Focus {
     let activeData: ThemeValue = null;
     let currentData: ThemeValue = null;
     let disabled = false;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let focusX;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let focusY;
 
     that.dispose = function (): void {
@@ -619,6 +618,7 @@ function isTouchEvent(event: ThemeValue): boolean {
 function selectItem(flags: boolean[], items: string[]): string {
   let i = 0;
   const ii = flags.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let item;
   for (; i < ii; i += 1) {
     if (flags[i]) {

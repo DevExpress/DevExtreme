@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -46,6 +45,7 @@ export default _extend({}, barPoint, {
       ? openCoord
       : closeCoord;
     const min = max === closeCoord ? openCoord : closeCoord;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let points: (number | null)[];
 
     if (min === max) {
@@ -89,6 +89,7 @@ export default _extend({}, barPoint, {
   },
 
   _getPoints(this: ChartPoint): (number | null)[] {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let points: (number | null)[];
     const closeCoord = this.closeY;
     const openCoord = this.openY;
@@ -155,6 +156,7 @@ export default _extend({}, barPoint, {
   },
 
   _getMarkerGroup(this: FinancialPoint, group: MarkersGroup): SvgElementInstance | undefined {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let markerGroup: SvgElementInstance | undefined;
 
     if (this._isReduction && this._isPositive) {
@@ -177,9 +179,13 @@ export default _extend({}, barPoint, {
   _getSettingsForTracker(this: ChartPoint): BBox {
     let { highY, lowY } = this;
     const { rotated } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let width;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let height;
 
     if (highY === lowY) {
@@ -266,7 +272,9 @@ export default _extend({}, barPoint, {
   },
   getCenterCoord(this: ChartPoint): Coords | undefined {
     if (this.graphic) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let x;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let y;
       const minValue = Math.min(this.lowY, this.highY);
       const maxValue = Math.max(this.lowY, this.highY);
@@ -325,8 +333,10 @@ export default _extend({}, barPoint, {
   getCrosshairData(this: ChartPoint, x: number, y: number): CrosshairData {
     const { rotated } = this._options;
     const origY = rotated ? x : y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let yValue: number | null;
     const { argument } = this;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords: CrosshairData;
     let coord = 'low';
 

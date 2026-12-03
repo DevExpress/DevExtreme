@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
@@ -121,6 +119,7 @@ const baseRangeSeries = {
     const points = this.getPoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {

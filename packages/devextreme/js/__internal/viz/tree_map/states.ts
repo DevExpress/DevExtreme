@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -54,10 +53,9 @@ nodeProto.setState = function (this: Node, code, state): void {
 };
 
 function buildAdditionalStates(states, base, source, list): void {
-  let i;
   const ii = list.length;
 
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     states[list[i]] = _extend({}, base, source[list[i]]);
   }
 }

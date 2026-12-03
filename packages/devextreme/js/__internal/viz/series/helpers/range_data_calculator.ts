@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -284,6 +283,8 @@ export default {
           categories: data.map((item): ThemeValue => item.argument),
         };
       } else {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let interval: number | undefined;
         if (data.length > 1) {
           const i1 = series.getArgumentAxis().calculateInterval(data[0].argument, data[1].argument);

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -281,7 +280,9 @@ function getSizeItem(
 ): Size {
   const defaultXMargin = 7;
   const defaultTopMargin = 4;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let width;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let height;
 
   switch (options.itemTextPosition) {
@@ -453,6 +454,7 @@ function getInitPositionForDirection(
   maxLineLength: number,
 ): number {
   const lineLength = getLineLength(line, layoutOptions);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let initPosition: number;
 
   switch (layoutOptions.itemsAlignment) {
@@ -537,13 +539,11 @@ function setMaxInLine(line: (LegendLineItem | undefined)[], measure: 'width' | '
 function transpose<T>(array: T[][]): (T | undefined)[][] {
   const width = array.length;
   const height = array[0].length;
-  let i;
-  let j;
   const transposeArray: (T | undefined)[][] = [];
 
-  for (i = 0; i < height; i += 1) {
+  for (let i = 0; i < height; i += 1) {
     transposeArray[i] = [];
-    for (j = 0; j < width; j += 1) {
+    for (let j = 0; j < width; j += 1) {
       transposeArray[i][j] = array[j][i];
     }
   }
@@ -1020,6 +1020,7 @@ export let Legend = class Legend extends LayoutElement {
     let iteration = 0;
     const layoutOptions = this._getItemsLayoutOptions();
     const countItems = this._items.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let lines: LegendLine[];
 
     do {
@@ -1062,7 +1063,9 @@ export let Legend = class Legend extends LayoutElement {
         },
         itemIndex: i,
       };
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let firstItem: LegendLineItem;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let secondItem: LegendLineItem;
       const offsetDirection = layoutOptions.markerOffset ? 'altOffset' : 'offset';
 
@@ -1081,13 +1084,12 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _alignLines(lines: LegendLine[], layoutOptions: ItemsLayoutOptions): void {
-    let i;
     let measure = layoutOptions.altMeasure;
     lines.forEach((line) => setMaxInLine(line, measure));
     measure = layoutOptions.measure;
     if (layoutOptions.itemsAlignment) {
       if (layoutOptions.markerOffset) {
-        for (i = 0; i < lines.length;) {
+        for (let i = 0; i < lines.length;) {
           const pair = [lines[i], lines[i + 1]];
           i += 2;
           transpose(pair).forEach(processLine);

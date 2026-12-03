@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import { dateUtils } from '@ts/core/utils/date';
@@ -138,17 +137,13 @@ function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBr
     return value;
   };
   const array: TranslatorBreak[] = [];
-  let br;
-  let transformFrom;
-  let transformTo;
-  let i;
   const { length } = breaks;
   let sum = 0;
 
-  for (i = 0; i < length; i += 1) {
-    br = breaks[i];
-    transformFrom = transform(br.from);
-    transformTo = transform(br.to);
+  for (let i = 0; i < length; i += 1) {
+    const br = breaks[i];
+    const transformFrom = transform(br.from);
+    const transformTo = transform(br.to);
     sum += transformTo - transformFrom;
     array.push({
       trFrom: transformFrom,
@@ -342,16 +337,12 @@ let Translator2D = class Translator2D {
   _translateBreaks(): void {
     const breaks = this._breaks;
     const size = this._options.breaksSize;
-    let i;
-    let b;
-    let end;
-    let length;
     if (breaks === undefined) {
       return;
     }
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      b = breaks[i];
-      end = this.translate(b.to);
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const b = breaks[i];
+      const end = this.translate(b.to);
       b.end = end;
       b.start = !this.isInverted() ? end - Number(size) : end + Number(size);
     }
@@ -364,11 +355,7 @@ let Translator2D = class Translator2D {
     end: string,
     methods: BreaksCheckingMethods,
   ): BreakPosition {
-    let i;
-    let length;
     let prop: BreakPosition = { length: 0, breaksSize: undefined, inBreak: false };
-    let br;
-    let prevBreak;
     const lastBreak = breaks[breaks.length - 1];
 
     if (methods.isStartSide(pos, breaks, start, end)) {
@@ -377,9 +364,9 @@ let Translator2D = class Translator2D {
       return { length: lastBreak.length, breaksSize: lastBreak.cumulativeWidth, inBreak: false };
     }
 
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      br = breaks[i];
-      prevBreak = breaks[i - 1];
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const br = breaks[i];
+      const prevBreak = breaks[i - 1];
       if (methods.isInBreak(pos, br, start, end)) {
         prop.inBreak = true;
         prop.break = br;
@@ -415,6 +402,7 @@ let Translator2D = class Translator2D {
     this._canvasOptions = canvasOptions;
     const canvas = this._canvas;
     const breaks = this._breaks;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let length;
     canvasOptions.startPadding = canvas.startPadding || 0;
     canvasOptions.endPadding = canvas.endPadding || 0;
@@ -499,6 +487,7 @@ let Translator2D = class Translator2D {
     const { minVisible } = range;
     const { maxVisible } = range;
     const canvasPositionCenterMiddle = startPoint + canvasOptions.canvasLength / 2;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let canvasPositionDefault;
 
     if (minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible) {
@@ -616,7 +605,9 @@ let Translator2D = class Translator2D {
     const minPoint = this.to(isInverted ? fullRange.endValue : fullRange.startValue);
     const maxPoint = this.to(isInverted ? fullRange.startValue : fullRange.endValue);
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let min;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let max;
 
     if (minPoint > newStart) {
@@ -747,12 +738,11 @@ let Translator2D = class Translator2D {
 
   getCorrectValue(value: ThemeValue, direction: number): ThemeValue {
     const breaks = this._breaks;
-    let prop;
 
     const parsedValue = this.fromValue(value);
 
     if (breaks) {
-      prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      const prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);
       }

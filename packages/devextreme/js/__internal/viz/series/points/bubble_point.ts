@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { extend } from '@ts/core/utils/extend';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance,
@@ -97,6 +95,7 @@ export default extend({}, symbolPoint, {
   },
 
   _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords: Coords;
 
     if (label.getLayoutOptions().position === 'inside') {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -111,11 +110,10 @@ export let LoadingIndicator = class LoadingIndicator {
   }
 
   _transit(stateId: number): void {
-    let state: LoadingIndicatorState;
     if (this._state !== stateId) {
       this._state = stateId;
       this._isHiding = false;
-      state = this._states[stateId];
+      const state: LoadingIndicatorState = this._states[stateId];
       this._rect.stopAnimation().animate({ opacity: state.opacity }, {
         complete: state.complete,
         easing: ANIMATION_EASING,

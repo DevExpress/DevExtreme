@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import type { Properties as SankeyProperties } from '@js/viz/sankey';
 import type { BBox } from '@ts/viz/core/types';
 import validatorModule from '@ts/viz/sankey/data_validator';
@@ -211,6 +209,7 @@ export const layout: SankeyLayout = {
         / (this._weightPerPixel as number)
         + nodePadding * (nodesInCascade - 1);
 
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let cascadeAlign;
 
       if (Array.isArray(options.nodeAlign)) {

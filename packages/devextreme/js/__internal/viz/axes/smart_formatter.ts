@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { TimeInterval } from '@js/common/charts';
@@ -128,14 +127,11 @@ function getNoZeroIndex(str: string): number {
 }
 
 function getTransitionTickIndex(ticks: ThemeValue[], value: ThemeValue): number {
-  let i;
-  let curDiff;
-  let minDiff;
   let nearestTickIndex = 0;
 
-  minDiff = abs(value - ticks[0]);
-  for (i = 1; i < ticks.length; i += 1) {
-    curDiff = abs(value - ticks[i]);
+  let minDiff = abs(value - ticks[0]);
+  for (let i = 1; i < ticks.length; i += 1) {
+    const curDiff = abs(value - ticks[i]);
     if (curDiff < minDiff) {
       minDiff = curDiff;
       nearestTickIndex = i;
@@ -151,6 +147,7 @@ function splitDecimalNumber(value: number): string[] {
 
 function createFormat(type: ThemeValue): FormatObject {
   let formatType = type;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let formatter;
 
   if (isFunction(formatType)) {
@@ -162,6 +159,7 @@ function createFormat(type: ThemeValue): FormatObject {
 
 function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): string {
   const log10Tick = log10(abs(tick));
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let type;
 
   if (log10Tick > 0) {
@@ -183,7 +181,9 @@ function getDateTimeFormat(
   { showTransition, ticks, tickInterval }: SmartFormatterOptions,
 ): FormatObject {
   let typeFormat: ThemeValue = dateUtils.getDateFormatByTickInterval(tickInterval);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let prevDateIndex;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let nextDateIndex;
 
   if (showTransition && ticks.length) {
@@ -327,6 +327,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
   let { tickInterval } = options;
   const stringTick = abs(tickValue).toString();
   let { format } = options.labelOptions;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let localeOnlyFormat;
   const { ticks } = options;
   const isLogarithmic = options.type === 'logarithmic';

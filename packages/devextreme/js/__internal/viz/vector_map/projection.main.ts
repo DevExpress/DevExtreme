@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -176,6 +175,7 @@ export let Projection = class Projection {
 
     const screenAR = width / height;
     const boundsAR = Math.abs(max[0] - min[0]) / Math.abs(max[1] - min[1]);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correction;
     if (
       isNaN(boundsAR)

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -19,6 +18,7 @@ proto._eventsMap.onNodesRendering = { name: 'nodesRendering' };
 proto._createProxyType = function (this: TreeMapBase): void {
   // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let nodes: Node[];
 
   class Proxy {
@@ -53,11 +53,10 @@ proto._createProxyType = function (this: TreeMapBase): void {
 
     getAllChildren(): Proxy[] {
       const children: ThemeValue = nodes[this._id].nodes;
-      let i;
       const ii = children?.length;
       const list: Proxy[] = [];
 
-      for (i = 0; i < ii; i += 1) {
+      for (let i = 0; i < ii; i += 1) {
         list.push(children[i].proxy);
       }
       return list;
@@ -150,10 +149,9 @@ function change(node, codes): void {
 
 function collectNodes(node, list): void {
   const { nodes } = node;
-  let i;
   const ii = nodes?.length;
 
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     list.push(nodes[i].proxy);
     collectNodes(nodes[i], list);
   }

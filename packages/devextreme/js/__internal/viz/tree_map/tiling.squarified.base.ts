@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { RowData, TilingData, TilingItem } from '@ts/viz/tree_map/tiling';
@@ -32,20 +31,17 @@ function findAppropriateCollection(
   context: CollectionContext,
 ): RowData {
   let bestAspectRatio = Infinity;
-  let nextAspectRatio;
   let sum = 0;
-  let nextSum;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let i;
-  let j;
   const ii = nodes.length;
   const coeff = context.areaToValue / context.staticSide;
-  let totalAspectRatio;
 
   for (i = head; i < ii;) {
-    nextSum = sum + nodes[i].value;
-    totalAspectRatio = context.staticSide / coeff / nextSum;
-    nextAspectRatio = 0;
-    for (j = head; j <= i; j += 1) {
+    const nextSum = sum + nodes[i].value;
+    const totalAspectRatio = context.staticSide / coeff / nextSum;
+    let nextAspectRatio = 0;
+    for (let j = head; j <= i; j += 1) {
       nextAspectRatio = context.accumulate(
         nextAspectRatio,
         getAspectRatio((totalAspectRatio * nodes[j].value) / nextSum),
@@ -88,7 +84,6 @@ export default function (
 ): void {
   const { items } = data;
   const ii = items.length;
-  let i;
   const context: StepContext = {
     sum: data.sum,
     rect: data.rect,
@@ -99,7 +94,7 @@ export default function (
     context.staticSideIndex = getStaticSideIndex(context.rect);
   }
   items.sort(compare);
-  for (i = 0; i < ii;) {
+  for (let i = 0; i < ii;) {
     i = doStep(items, i, context);
   }
 }

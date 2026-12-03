@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -66,11 +65,9 @@ export let TooltipViewer = class TooltipViewer {
   ): void {
     this._offTracker = tracker.on({
       'focus-on': function (arg) {
-        let layer;
-        let proxy;
         if (tooltip.isEnabled()) {
-          layer = layerCollection.byName(arg.data.name);
-          proxy = layer && layer.getProxy(arg.data.index);
+          const layer = layerCollection.byName(arg.data.name);
+          const proxy = layer && layer.getProxy(arg.data.index);
           const callback = (result: boolean): void => {
             if (result) {
               arg.done(result);

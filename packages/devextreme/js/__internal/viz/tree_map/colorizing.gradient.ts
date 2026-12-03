@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -20,13 +19,11 @@ function getRangeData(range: number[]): number[] {
 }
 
 function calculateRange(nodes: Node[], getValue: ColorCodeGetter): number[] {
-  let i;
   const ii = nodes.length;
   const codes: number[] = [];
-  let code;
 
-  for (i = 0; i < ii; i += 1) {
-    code = getValue(nodes[i]);
+  for (let i = 0; i < ii; i += 1) {
+    const code = getValue(nodes[i]);
     if (isFinite(code)) {
       codes.push(code);
     }

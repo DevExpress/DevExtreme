@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -69,11 +68,10 @@ proto._applyHoverState = function (this: TreeMapBase, index, state): void {
 
 function setNodeStateRecursive(node, code, state): void {
   const nodes = node.isNode() && node.nodes;
-  let i;
   const ii = nodes?.length;
 
   node.setState(code, state);
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     setNodeStateRecursive(nodes[i], code, state);
   }
 }

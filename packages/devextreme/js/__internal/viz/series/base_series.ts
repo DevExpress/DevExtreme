@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -1323,10 +1322,8 @@ export let Series = class Series {
   }
 
   _resetType(seriesType: string | undefined, widgetType: string): void {
-    let methods;
-
     if (seriesType) {
-      methods = seriesNS.mixins[widgetType][seriesType];
+      const methods = seriesNS.mixins[widgetType][seriesType];
       for (const methodName of Object.keys(methods ?? {})) {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
@@ -1480,12 +1477,16 @@ export let Series = class Series {
   customizePoint(point: SeriesPoint, pointData: PointData): void {
     const options = this._options;
     const { customizePoint } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customizeObject;
-    let pointOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customLabelOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customOptions;
     const { customizeLabel } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let useLabelCustomOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let usePointCustomOptions;
 
     if (customizeLabel && customizeLabel.call) {
@@ -1506,7 +1507,7 @@ export let Series = class Series {
     }
 
     if (useLabelCustomOptions || usePointCustomOptions) {
-      pointOptions = this._parsePointOptions(
+      const pointOptions = this._parsePointOptions(
         this._preparePointOptions(customOptions),
         customLabelOptions || options.label,
         pointData,

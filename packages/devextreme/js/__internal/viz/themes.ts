@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -36,6 +35,7 @@ const themes: Record<string, Theme> = {};
 const themesMapping: Record<string, string> = {};
 const themesSchemeMapping: Record<string, string> = {};
 let currentThemeName: string | null = null;
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let defaultTheme!: string;
 let nextCacheUid = 0;
 const widgetsCache: Record<string, ThemeCacheItem> = {};

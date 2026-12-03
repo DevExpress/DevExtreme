@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { BaseThemeManagerInstance } from '@ts/viz/core/base_theme_manager';
@@ -8,7 +7,6 @@ import { addColorizer, createColorCodeGetter as _createColorCodeGetter } from '@
 function getPaletteIndex(value: number, items: number[]): number {
   let start = 0;
   let end = items.length - 1;
-  let middle;
   if (!(items[start] <= value && value <= items[end])) {
     return -1;
   }
@@ -16,7 +14,7 @@ function getPaletteIndex(value: number, items: number[]): number {
     return end - 1;
   }
   while (end - start > 1) {
-    middle = Math.floor((start + end) / 2);
+    const middle = Math.floor((start + end) / 2);
     if (value < items[middle]) {
       end = middle;
     } else {

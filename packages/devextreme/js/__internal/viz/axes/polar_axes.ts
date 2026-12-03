@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -73,6 +72,7 @@ const xyAxesLinear = xyAxes.linear;
 const HALF_PI_ANGLE = 90;
 
 function getPolarQuarter(angle: number): number | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let quarter: number | undefined;
 
   const normalizedAngle = normalizeAngle(angle);
@@ -612,23 +612,23 @@ export const circularSpider = extend({}, circularAxes, {
   ): { points: number[] } {
     const center = this.getCenter();
     const spiderTicks = this.getSpiderTicks();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let firstTick;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let lastTick;
-    let nextTick;
-    let currentTick;
     const points: number[] = [];
     let i = 0;
     const len = spiderTicks.length;
 
     while (i < len) {
-      currentTick = spiderTicks[i].coords;
+      const currentTick = spiderTicks[i].coords;
       if (currentTick.angle >= fromAngle && currentTick.angle <= toAngle) {
         if (!firstTick) {
           firstTick = (spiderTicks[i - 1] || spiderTicks[spiderTicks.length - 1]).coords;
           points.push((currentTick.x + firstTick.x) / 2, (currentTick.y + firstTick.y) / 2);
         }
         points.push(currentTick.x, currentTick.y);
-        nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
+        const nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
         lastTick = { x: (currentTick.x + nextTick.x) / 2, y: (currentTick.y + nextTick.y) / 2 };
       }
       i += 1;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -199,6 +198,7 @@ const palettes: Record<string, PaletteSet> = {
   },
 };
 
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let currentPaletteName: string | undefined;
 
 export function currentPalette(): string;
@@ -239,6 +239,7 @@ export function getPalette(
   const paletteColors = palette
     || (currentPaletteName === undefined ? paletteParameters.themeDefault : currentPalette());
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: PaletteSet | undefined;
   const { type } = paletteParameters;
   if (Array.isArray(paletteColors)) {
@@ -256,7 +257,6 @@ export function getPalette(
 
 export function registerPalette(name: string, palette: string[] | PaletteSet | undefined): void {
   const item: PaletteSet = {};
-  let paletteName: string;
 
   if (Array.isArray(palette)) {
     item.simpleSet = palette.slice(0);
@@ -274,7 +274,7 @@ export function registerPalette(name: string, palette: string[] | PaletteSet | u
     item.accentColor = item.simpleSet && item.simpleSet[0];
   }
   if (item.simpleSet || item.indicatingSet || item.gradientSet) {
-    paletteName = normalizeEnum(name);
+    const paletteName: string = normalizeEnum(name);
     extend(palettes[paletteName] = palettes[paletteName] || {}, item);
   }
 }
@@ -392,16 +392,14 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
     const groupSize = Math.floor(count / colorsCount);
     let extraItems = count - colorsCount * groupSize;
     let i = startIndex;
-    let middleIndex;
-    let size;
 
     while (i < startIndex + count) {
-      size = groupSize;
+      let size = groupSize;
       if (extraItems > 0) {
         size += 1;
         extraItems -= 1;
       }
-      middleIndex = size > 2 ? Math.floor(size / 2) : 0;
+      const middleIndex = size > 2 ? Math.floor(size / 2) : 0;
 
       distribution.push(i + middleIndex);
       i += size;
@@ -516,6 +514,7 @@ export let createPalette = function (
 
   const extensionMode = (paletteParameters.extensionMode || '').toLowerCase();
   const colors = getPalette(palette, { type: paletteParameters.type || 'simpleSet', themeDefault: themeDefaultPalette });
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let extensionStrategy: ExtensionStrategy;
 
   if (extensionMode === 'alternate') {
@@ -558,9 +557,8 @@ export let createPalette = function (
 
 function getAlteredPalette(originalPalette: string[], step: number): string[] {
   const palette: string[] = [];
-  let i: number;
   const ii = originalPalette.length;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     palette.push(getNewColor(originalPalette[i], step));
   }
   return palette;
@@ -599,7 +597,6 @@ function createDiscreteColors(source: string[], count: number): string[] {
   const colorCount = count - 1;
   const sourceCount = source.length - 1;
   const gradient: string[] = [];
-  let i: number;
 
   function addColor(pos: number): void {
     const k = sourceCount * pos;
@@ -609,7 +606,7 @@ function createDiscreteColors(source: string[], count: number): string[] {
   }
 
   if (colorCount > 0) {
-    for (i = 0; i <= colorCount; i += 1) {
+    for (let i = 0; i <= colorCount; i += 1) {
       addColor(i / colorCount);
     }
   } else {

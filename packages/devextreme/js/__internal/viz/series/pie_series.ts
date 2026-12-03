@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -209,6 +208,7 @@ export const pie = extend({}, barSeries, {
     const isClockWise = options.segmentsDirection !== 'anticlockwise';
     const shiftedAngle = isFinite(options.startAngle) ? normalizeAngle(options.startAngle) : 0;
     const { minSegmentSize } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let percent;
     let correction = 0;
     let zeroTotalCorrection = 0;
@@ -220,6 +220,7 @@ export const pie = extend({}, barSeries, {
 
     each(isClockWise ? points : points.concat([]).reverse(), (_, point) => {
       const val = point.isVisible() ? zeroTotalCorrection || point.normalInitialValue : 0;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let updatedZeroValue: number | undefined;
 
       if (
@@ -247,6 +248,7 @@ export const pie = extend({}, barSeries, {
   arrangePoints(this: PieSeries): void {
     const originalPoints = this._points || [];
     const { minSegmentSize } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minShownValue: number | undefined;
     let isAllPointsNegative = true;
     let i = 0;
@@ -325,6 +327,7 @@ export const pie = extend({}, barSeries, {
     const completeFunc = function (): void {
       that._animateComplete();
     };
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let animatePoint: (p: PiePoint, i: number) => void;
 
     if (firstDrawing) {

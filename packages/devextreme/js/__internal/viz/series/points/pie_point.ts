@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
@@ -128,7 +126,9 @@ export default extend({}, symbolPoint, {
     const angleFunctions = _getCosAndSin(this.middleAngle);
     const { radiusInner, radiusOuter } = this;
     const columnsPosition = position === 'columns';
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let rad;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
     if (position === 'inside') {
       rad = radiusInner + (radiusOuter - radiusInner) / 2 + radialOffset;
@@ -445,13 +445,12 @@ export default extend({}, symbolPoint, {
     const r = Math.sqrt(lx * lx + ly * ly);
     const fromAngle = this.fromAngle % 360;
     const toAngle = this.toAngle % 360;
-    let angle;
 
     if (r < this.radiusInner || r > this.radiusOuter || r === 0) {
       return false;
     }
 
-    angle = Math.acos(lx / r) * DEG * (ly > 0 ? -1 : 1);
+    let angle = Math.acos(lx / r) * DEG * (ly > 0 ? -1 : 1);
 
     if (angle < 0) {
       angle += 360;

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { CommonPaneSettings } from '@js/viz/chart';
@@ -54,6 +53,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   const bottom = rectTop + rectHeight;
   const points: number[][] = [];
   let segments: number[] = [];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let segmentSequence: BorderSide[];
   let visiblyOpt = 0;
   let prevSegmentVisibility = 0;

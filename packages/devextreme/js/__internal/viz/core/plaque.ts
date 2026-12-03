@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -145,6 +143,7 @@ function getCloudPoints(
 
   const radius = Math.min(width / 2, height / 2, cornerRadius);
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let points: string | undefined;
 
   leftTopCorner[1] += radius;
@@ -183,6 +182,7 @@ function getCloudPoints(
 
     points = buildPath(leftTopCorner, getArc(radius, 1, -1), arrowArc, 'L', rightBottomCorner, getArc(radius, -1, 1), 'L', leftBottomCorner, getArc(radius, -1, -1));
   } else if (anchorX > xr && anchorY >= yt && anchorY <= yb) { // 4
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let arrowArc: string | undefined;
 
     if (

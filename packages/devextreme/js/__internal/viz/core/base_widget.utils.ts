@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -48,6 +47,7 @@ export function createEventTrigger(
       createEvent(name);
     }
   });
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let changes: EventsMap | null | undefined;
   triggerEvent.change = function (name: string): boolean {
     const eventInfo = events[name];
@@ -122,6 +122,7 @@ function createDeferredHandler(
   callback: () => void,
   unsubscribe: ResizeSubscription,
 ): { handler: () => void; dispose: () => void } {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   const handler = function (): void {
@@ -144,6 +145,7 @@ export function createResizeHandler(
   redrawOnResize: boolean | string | undefined,
   resize: () => void,
 ): (() => void) | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let disposeHandler: (() => void) | undefined;
   const resizeManager = getResizeManager(resize);
 

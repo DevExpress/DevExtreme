@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
@@ -36,6 +35,7 @@ function getNearestCoord(
   secondCoord: number,
   pointCenterCoord: number,
 ): number {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let nearestCoord: number;
   if (pointCenterCoord < firstCoord) {
     nearestCoord = firstCoord;
@@ -133,12 +133,12 @@ function correctLabelRadius(
   averageWidthLabels: number | undefined,
   centerX: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
   let curRadius;
-  let i;
   let runningWidth = 0;
   const { sizes, rSizes } = labelSizes;
 
-  for (i = 0; i < series.length; i += 1) {
+  for (let i = 0; i < series.length; i += 1) {
     if (sizes[i] === 0) {
       if (curRadius) {
         curRadius += rSizes[i - 1];
@@ -203,6 +203,7 @@ function correctAvailableRadius(
 ): number {
   let radius = availableRadius;
   const sizeLabels = getSizeLabels(series);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let averageWidthLabels;
   const fullRadiusWithLabels = getFullRadiusWithLabels(paneCenterX, canvas, sizeLabels);
 
@@ -254,7 +255,9 @@ let LayoutManager = class LayoutManager {
     const paneCenterX = paneSpaceWidth / 2 + canvas.left;
     const paneCenterY = paneSpaceHeight / 2 + canvas.top;
     const { piePercentage } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let availableRadius;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minR;
 
     if (_isNumber(piePercentage)) {
@@ -299,6 +302,7 @@ let LayoutManager = class LayoutManager {
 
   correctPieLabelRadius(series: ThemeValue[], layout: PieLayout, canvas: Canvas): void {
     const sizeLabels = getSizeLabels(series);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let averageWidthLabels;
     const radius = layout.radiusOuter + RADIAL_LABEL_INDENT;
     const availableLabelWidth = layout.centerX - canvas.left - radius;

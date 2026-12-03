@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -281,10 +280,9 @@ const baseScatterMethods = {
 
   _createErrorBarGroup(this: SeriesInstance, animationEnabled: boolean): void {
     const errorBarOptions = this._options.valueErrorBar;
-    let settings;
 
     if (this.areErrorBarsVisible()) {
-      settings = {
+      const settings = {
         class: 'dxc-error-bars',
         stroke: errorBarOptions.color,
         'stroke-width': errorBarOptions.lineWidth,
@@ -304,18 +302,18 @@ const baseScatterMethods = {
   },
 
   _getCreatingPointOptions(this: SeriesInstance): PointOptions {
-    let defaultPointOptions: PointOptions;
     let creatingPointOptions = this._predefinedPointOptions;
-    let normalStyle: PointStyle | Record<string, never>;
     if (!creatingPointOptions) {
-      defaultPointOptions = this._getPointOptions();
+      const defaultPointOptions: PointOptions = this._getPointOptions();
       creatingPointOptions = _extend(
         true,
         { styles: {} },
         defaultPointOptions,
       );
       this._predefinedPointOptions = creatingPointOptions;
-      normalStyle = (defaultPointOptions.styles && defaultPointOptions.styles.normal) || {};
+      const normalStyle: PointStyle | Record<string, never> = (
+        defaultPointOptions.styles && defaultPointOptions.styles.normal
+      ) || {};
 
       creatingPointOptions.styles = creatingPointOptions.styles || {};
       creatingPointOptions.styles.normal = {
@@ -417,7 +415,9 @@ const baseScatterMethods = {
     const argumentField = this.getArgumentField();
     const tagField = this.getTagField();
     const areErrorBarsVisible = this.areErrorBarsVisible();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let lowValueField;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let highValueField;
 
     if (areErrorBarsVisible) {
@@ -601,12 +601,9 @@ const baseScatterMethods = {
     const options = this._options;
     const errorBarsOptions = options.valueErrorBar;
     const valueFields = [options.valueField || 'val'];
-    let lowValueField;
-    let highValueField;
 
     if (errorBarsOptions) {
-      lowValueField = errorBarsOptions.lowValueField;
-      highValueField = errorBarsOptions.highValueField;
+      const { lowValueField, highValueField } = errorBarsOptions;
       if (_isString(lowValueField)) {
         valueFields.push(lowValueField);
       }
@@ -627,12 +624,17 @@ const baseScatterMethods = {
     const errorBarType = _normalizeEnum(errorBarsOptions.type);
     let floatErrorValue = parseFloat(String(errorBarsOptions.value));
     const valueField = this.getValueFields()[0];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let value;
     const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
     const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let valueArray;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let valueArrayLength;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let meanValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let processDataItem;
     const addSubError = function (_i: number, item: PointData): void {
       value = item.value;
@@ -715,7 +717,9 @@ const baseScatterMethods = {
 
 const chart = _extend({}, baseScatterMethods, {
   drawTrackers(this: ChartSeries): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let trackers;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let trackersGroup;
     const segments = this._segments || [];
     const { rotated } = this._options;
@@ -822,6 +826,7 @@ const chart = _extend({}, baseScatterMethods, {
     let nCoord = pCoord;
     const cat = this._trackersTranslator;
     let point: SeriesPoint | SeriesPoint[] | null | undefined = null;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minDistance: number;
     const oppositeCoord = this._options.rotated ? x : y;
     const oppositeCoordName = this._options.rotated ? 'vx' : 'vy';
@@ -872,6 +877,7 @@ const polar = _extend({}, baseScatterMethods, {
   drawTrackers(this: PolarSeries): void {
     chart.drawTrackers.call(this);
     const cat = this._trackersTranslator;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let index;
 
     if (!this.isVisible()) {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
@@ -1013,23 +1012,22 @@ export let Axis = class Axis {
       result.push(cat.valueOf());
       return result;
     }, []);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let start;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let end;
-    let swap;
-    let startCategoryIndex;
-    let endCategoryIndex;
 
     if (!isContinuous) {
       if (isDefined(stripStart) && isDefined(stripEnd)) {
         const parsedStartValue = this.parser(stripStart);
         const parsedEndValue = this.parser(stripEnd);
-        startCategoryIndex = categories.indexOf(parsedStartValue?.valueOf() ?? undefined);
-        endCategoryIndex = categories.indexOf(parsedEndValue?.valueOf() ?? undefined);
+        const startCategoryIndex = categories.indexOf(parsedStartValue?.valueOf() ?? undefined);
+        const endCategoryIndex = categories.indexOf(parsedEndValue?.valueOf() ?? undefined);
         if (startCategoryIndex === -1 || endCategoryIndex === -1) {
           return { from: 0, to: 0, outOfCanvas: true };
         }
         if (startCategoryIndex > endCategoryIndex) {
-          swap = stripEnd;
+          const swap = stripEnd;
           stripEnd = stripStart;
           stripStart = swap;
         }
@@ -1068,9 +1066,13 @@ export let Axis = class Axis {
     fromPoint: number,
     toPoint: number,
   ): SvgAttributes {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let width;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let height;
     const orthogonalPositions = this._orthogonalPositions;
     const positionFrom = orthogonalPositions.start;
@@ -1183,7 +1185,9 @@ export let Axis = class Axis {
     const axisPosition = this._axisPosition;
     const { labelCoords } = tick;
     const labelX = labelCoords.x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translateX;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translateY;
 
     if (this._isHorizontal) {
@@ -1503,6 +1507,7 @@ export let Axis = class Axis {
   }
 
   _setType(axisType: string, drawingType: string): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let axisTypeMethods;
 
     switch (axisType) {
@@ -1954,6 +1959,7 @@ export let Axis = class Axis {
   getVisualRangeLength(range?: ThemeValue): number {
     const currentBusinessRange = range || this._translator.getBusinessRange();
     const { type } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let length: number;
     if (type === constants.logarithmic) {
       length = adjust(
@@ -2135,6 +2141,7 @@ export let Axis = class Axis {
       ? extend(true, {}, businessRange, range || {})
       : range || businessRange;
     const { type, logarithmBase } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let center;
 
     if (
@@ -2718,6 +2725,7 @@ export let Axis = class Axis {
     let minPadding = 0;
     let maxPadding = 0;
     let interval = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let rangeInterval;
 
     if (!screenDelta) {
@@ -2739,7 +2747,9 @@ export let Axis = class Axis {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minPercentPadding;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let maxPercentPadding;
 
     const maxPaddingValue = (screenDelta * MAX_MARGIN_VALUE) / 2;
@@ -2805,7 +2815,9 @@ export let Axis = class Axis {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let maxValue;
 
     if (options.type !== constants.discrete
@@ -2905,9 +2917,13 @@ export let Axis = class Axis {
     const dataRange = this._getViewportRange();
     const screenDelta = this._getScreenDelta();
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let start;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let end;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correctedMin;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correctedMax;
 
     const correctZeroLevel = (minPoint: number, maxPoint: number): void => {
@@ -3098,8 +3114,11 @@ export let Axis = class Axis {
   }
 
   _applyWordWrap(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let convertedTickInterval;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textWidth;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textHeight;
     const options = this._options;
     const tickInterval = this._tickInterval;
@@ -3388,6 +3407,7 @@ export let Axis = class Axis {
   visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
 
   visualRange(...args: ThemeValue[]): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visualRange;
 
     if (args.length === 0) {
@@ -3536,6 +3556,7 @@ export let Axis = class Axis {
     const translator = this._translator;
     let minZoom = options.minVisualRangeLength;
     let correctedRange = range;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visualRange;
 
     let isOvercoming = actionType === 'zoom' && zoomFactor >= 1;
@@ -3577,7 +3598,9 @@ export let Axis = class Axis {
   }
 
   isExtremePosition(isMax: boolean): boolean {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let extremeDataValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let seriesData;
 
     if (this._options.type === 'discrete') {
@@ -3619,8 +3642,10 @@ export let Axis = class Axis {
   ): BBox {
     const options = this._options;
     const widthAxis = options.visible ? options.width : 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let ticks;
     const indent = withIndents ? options.label.indentFromAxis + (options.tick.length * 0.5) : 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let tickInterval;
     const viewportRange = this._getViewportRange();
 
@@ -3682,6 +3707,7 @@ export let Axis = class Axis {
       rotationAngle: labelOpt.rotationAngle,
       staggeringSpacing: labelOpt.staggeringSpacing,
     };
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let notRecastStep;
     const boxes = this._majorTicks.map((tick) => tick.labelBBox);
     let step = this._getStep(boxes);
@@ -3745,8 +3771,11 @@ export let Axis = class Axis {
     const majorTicks = this._majorTicks;
     const labelOpt = this._options.label;
     const angle = behavior.rotationAngle;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let labelHeight;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let alignment;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let func;
     switch (mode) {
       case ROTATE:
@@ -3876,6 +3905,7 @@ export let Axis = class Axis {
 
   // T642779, T714928, T810801
   getCategoriesSorter(argCategories?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let sort;
     if (this.isArgumentAxis) {
       sort = argCategories;
