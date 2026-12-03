@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { addCaptionTo, appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -8,12 +9,12 @@ import { waitFont } from './utils';
 test.describe('Form', () => {
   test('SimpleItem: item1_cSpan_2', async ({ page }) => {
     await waitFont(page);
-    await setAttribute(page, '#container', 'style', 'width: 500px;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 500px;');
 
     for (let colCount = 1; colCount <= 4; colCount += 1) {
       const formId = `form${colCount}`;
 
-      await appendElementTo(page, '#container', 'div', formId);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', formId);
       await addCaptionTo(page, `#${formId}`, `colCount = ${colCount}`);
 
       await createWidget(page, 'dxForm', {
@@ -24,7 +25,7 @@ test.describe('Form', () => {
       }, `#${formId}`);
     }
 
-    await testScreenshot(page, 'SimpleItem,item1_cSpan_2.png', { element: '#container' });
+    await testScreenshot(page, 'SimpleItem,item1_cSpan_2.png', { element: DEFAULT_SELECTOR });
   });
 
   [[1, 2], [2, 1], [2, 2]].forEach(([colSpan1, colSpan2]) => {
@@ -32,12 +33,12 @@ test.describe('Form', () => {
 
     test(testName, async ({ page }) => {
       await waitFont(page);
-      await setAttribute(page, '#container', 'style', 'width: 600px;');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 600px;');
 
       for (let colCount = 1; colCount <= 4; colCount += 1) {
         const formId = `form${colCount}`;
 
-        await appendElementTo(page, '#container', 'div', formId);
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', formId);
         await addCaptionTo(page, `#${formId}`, `colCount = ${colCount}`);
 
         await createWidget(page, 'dxForm', {
@@ -51,7 +52,7 @@ test.describe('Form', () => {
         }, `#${formId}`);
       }
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -68,12 +69,12 @@ test.describe('Form', () => {
           grid-auto-flow: column;
           grid-gap: 30px;
           width: 960px;`;
-        await setAttribute(page, '#container', 'style', containerStyle);
+        await setAttribute(page, DEFAULT_SELECTOR, 'style', containerStyle);
 
         for (let colCount = 1; colCount <= 3; colCount += 1) {
           const formId = `form${colCount + 1}`;
 
-          await appendElementTo(page, '#container', 'div', formId);
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', formId);
           await addCaptionTo(page, `#${formId}`, `colCount = ${colCount}`);
 
           await createWidget(page, 'dxForm', {
@@ -84,7 +85,7 @@ test.describe('Form', () => {
           }, `#${formId}`);
         }
 
-        await testScreenshot(page, `${testName}.png`, { element: '#container' });
+        await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
       });
     });
   });
@@ -113,7 +114,7 @@ test.describe('Form', () => {
         }],
       });
 
-      await testScreenshot(page, `Form with labelLocation=${labelLocation}.png`, { element: '#container' });
+      await testScreenshot(page, `Form with labelLocation=${labelLocation}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -191,7 +192,7 @@ test.describe('Form', () => {
 
       await waitFont(page);
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -237,13 +238,13 @@ test.describe('Form', () => {
       ],
     }));
 
-    const form = new Form(page, '#container');
+    const form = new Form(page, DEFAULT_SELECTOR);
 
     await waitFont(page);
     await form.validate();
 
     await page.setViewportSize({ width: 400, height: 800 });
 
-    await testScreenshot(page, 'form_validation_errors_after_resize.png', { element: '#container' });
+    await testScreenshot(page, 'form_validation_errors_after_resize.png', { element: DEFAULT_SELECTOR });
   });
 });

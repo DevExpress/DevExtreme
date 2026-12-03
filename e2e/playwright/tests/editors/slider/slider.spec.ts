@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { setClassAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,7 +14,7 @@ test.describe('Slider', () => {
       },
     });
 
-    await testScreenshot(page, 'slider-appearance.png', { element: '#container' });
+    await testScreenshot(page, 'slider-appearance.png', { element: DEFAULT_SELECTOR });
   });
 
   [
@@ -25,19 +26,19 @@ test.describe('Slider', () => {
       await createWidget(page, 'dxSlider', { value: 40, isValid: false });
 
       if (handleClass) {
-        await setClassAttribute(page, '#container .dx-slider-handle', handleClass);
+        await setClassAttribute(page, `${DEFAULT_SELECTOR} .dx-slider-handle`, handleClass);
       }
 
-      await testScreenshot(page, `slider-invalid-${name}.png`, { element: '#container' });
+      await testScreenshot(page, `slider-invalid-${name}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
   test('RangeSlider invalid, start hover, end focused', async ({ page }) => {
     await createWidget(page, 'dxRangeSlider', { start: 20, end: 80, isValid: false });
 
-    await setClassAttribute(page, '#container .dx-rangeslider-start-handle', 'dx-state-hover');
-    await setClassAttribute(page, '#container .dx-rangeslider-end-handle', 'dx-state-focused');
+    await setClassAttribute(page, `${DEFAULT_SELECTOR} .dx-rangeslider-start-handle`, 'dx-state-hover');
+    await setClassAttribute(page, `${DEFAULT_SELECTOR} .dx-rangeslider-end-handle`, 'dx-state-focused');
 
-    await testScreenshot(page, 'rangeslider-invalid-states.png', { element: '#container' });
+    await testScreenshot(page, 'rangeslider-invalid-states.png', { element: DEFAULT_SELECTOR });
   });
 });

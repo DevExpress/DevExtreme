@@ -1,5 +1,6 @@
 import type { Orientation, ViewType } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../helpers/generateOptionMatrix';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -62,7 +63,7 @@ test.describe('Scheduler: Virtual scrolling (many cells)', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       await waitForAppointmentsRender(scheduler);
 
       await testScreenshot(page, buildScreenshotName(viewType, groupOrientation, 'start'), { element: scheduler.element });

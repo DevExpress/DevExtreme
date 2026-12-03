@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -17,7 +18,7 @@ const renderChatsWithBubbleCounts = async (
   page: Page,
   options: Record<string, unknown>,
 ): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'chat-wrapper');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat-wrapper');
   await setStyleAttribute(page, '#chat-wrapper', CHAT_WRAPPER_STYLES);
 
   const userFirst = createUser(1, 'First');
@@ -44,7 +45,7 @@ const renderChatsWithBubbleCounts = async (
 
 test.describe('ChatMessageGroup', () => {
   test('Chat: MessageGroup, avatar rendering', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const userFirst = createUser(1, 'First');
     const items = generateMessages(3, userFirst);
@@ -62,7 +63,7 @@ test.describe('ChatMessageGroup', () => {
   });
 
   test('Chat: MessageGroup, information', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const userFirst = createUser(1, getLongText());
     const userSecond = createUser(2, getLongText());
@@ -80,7 +81,7 @@ test.describe('ChatMessageGroup', () => {
   });
 
   test('Chat: MessageGroup, bubbles', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await createWidget(page, 'dxChat', {
       width: 400,
       height: 600,
@@ -125,7 +126,7 @@ test.describe('ChatMessageGroup', () => {
   });
 
   test('MessageGroup with edited messages', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
 
     const userFirst = createUser(1, 'First');
     const userSecond = createUser(2, 'Second');

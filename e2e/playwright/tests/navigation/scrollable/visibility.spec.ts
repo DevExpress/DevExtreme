@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -17,7 +18,7 @@ test.describe('Scrollable_visibility_integration', () => {
               await insertStylesheetRulesToPage(page, PINNED_SCROLLBAR_THUMB_STYLE);
             }
 
-            await appendElementTo(page, '#container', 'div', 'scrollable');
+            await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollable');
 
             await appendElementTo(page, '#scrollable', 'div', 'content', {
               width: '200px', height: '200px', backgroundColor: 'skyblue',
