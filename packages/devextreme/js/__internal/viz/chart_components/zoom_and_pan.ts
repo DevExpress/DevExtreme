@@ -1,7 +1,3 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { EmitterEvent, EmitterEventPointer } from '@ts/events/core/emitter';
@@ -129,10 +125,6 @@ const GESTURE_TIMEOUT = 300;
 const MIN_DRAG_DELTA = 5;
 export const SCROLL_PREVENTION_TIMEOUT = 500;
 
-const _min = Math.min;
-const _max = Math.max;
-const _abs = Math.abs;
-
 function canvasToRect(canvas: Canvas): BBox {
   return {
     x: canvas.left,
@@ -247,6 +239,7 @@ export default {
   name: 'zoom_and_pan',
   init(this: ZoomAndPanHost): void {
     const renderer = this._renderer;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let lastWheelTimer: number | undefined;
 
     const getAxesCopy = (zoomAndPan: ZoomAndPan, actionField: ZoomAction): AxisInstance[] => {
@@ -443,8 +436,11 @@ export default {
       let zoomStarted: boolean | number = true;
 
       if (actionData.fallback) {
-        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && finishAxesZoom(this._argumentAxes, rotated ? 'y' : 'x', actionData, this.getArgumentAxis()));
-        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && finishAxesZoom(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
+        const argumentAxesZoomed = options.argumentAxis[actionField]
+          && finishAxesZoom(this._argumentAxes, rotated ? 'y' : 'x', actionData, this.getArgumentAxis());
+        const valueAxesZoomed = options.valueAxis[actionField]
+          && finishAxesZoom(actionData.valueAxes, rotated ? 'x' : 'y', actionData);
+        zoomStarted = argumentAxesZoomed || valueAxesZoomed;
       } else {
         const axes = getAxesCopy(zoomAndPan, actionField);
 
@@ -507,8 +503,8 @@ export default {
     function getPointerCoord(rect: BBox, e: ZoomEvent): Coords {
       const rootOffset = renderer.getRootOffset();
       return {
-        x: _min(_max(e.pageX - rootOffset.left, rect.x), rect.width + rect.x),
-        y: _min(_max(e.pageY - rootOffset.top, rect.y), rect.height + rect.y),
+        x: Math.min(Math.max(e.pageX - rootOffset.left, rect.x), rect.width + rect.x),
+        y: Math.min(Math.max(e.pageY - rootOffset.top, rect.y), rect.height + rect.y),
       };
     }
 
@@ -519,8 +515,8 @@ export default {
       const y1 = e.pointers[0].pageY;
       const y2 = e.pointers[1].pageY;
       return {
-        x: _min(x1, x2) + _abs(x2 - x1) / 2 - rootOffset.left,
-        y: _min(y1, y2) + _abs(y2 - y1) / 2 - rootOffset.top,
+        x: Math.min(x1, x2) + Math.abs(x2 - x1) / 2 - rootOffset.left,
+        y: Math.min(y1, y2) + Math.abs(y2 - y1) / 2 - rootOffset.top,
       };
     }
 
@@ -542,7 +538,7 @@ export default {
 
     function setLastWheelTimer(): void {
       clearTimeout(lastWheelTimer);
-      // eslint-disable-next-line no-restricted-globals
+      // eslint-disable-next-line no-restricted-globals -- blocks page scroll after a wheel zoom
       lastWheelTimer = setTimeout(() => {
         lastWheelTimer = undefined;
       }, SCROLL_PREVENTION_TIMEOUT) as unknown as number;
@@ -569,6 +565,8 @@ export default {
           && e[`${normalizeEnum(options.panKey)}Key` as 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'];
         const { dragToZoom } = options;
 
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let action: ZoomAction | null | undefined;
 
         e._cancelPreventDefault = true;
@@ -623,10 +621,10 @@ export default {
           const zoomVal = options.valueAxis.zoom;
 
           const rect = {
-            x: _min(startCoords.x, curCoords.x),
-            y: _min(startCoords.y, curCoords.y),
-            width: _abs(startCoords.x - curCoords.x),
-            height: _abs(startCoords.y - curCoords.y),
+            x: Math.min(startCoords.x, curCoords.x),
+            y: Math.min(startCoords.y, curCoords.y),
+            width: Math.abs(startCoords.x - curCoords.x),
+            height: Math.abs(startCoords.y - curCoords.y),
           };
 
           if (!zoomArg || !zoomVal) {
@@ -677,7 +675,7 @@ export default {
           axisOption: ZoomAndPanOptions['argumentAxis'],
           coords: { curCoord: number; startCoord: number },
         ): boolean => axisOption.zoom
-          && _abs(coords.curCoord - coords.startCoord) > MIN_DRAG_DELTA;
+          && Math.abs(coords.curCoord - coords.startCoord) > MIN_DRAG_DELTA;
 
         const panIsEmpty = actionData && actionData.action === 'pan' && !actionData.fallback && actionData.offset.x === 0 && actionData.offset.y === 0;
 
@@ -765,7 +763,9 @@ export default {
           return { startValue: zoom.min, endValue: zoom.max };
         };
         const coords = calcCenterForDrag(e);
-        let axesZoomed: boolean | number = false;
+        let axesZoomed = false;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let targetAxes: XYAxis[] | undefined;
         if (options.valueAxis.zoom) {
           targetAxes = this._valueAxes.filter((axis) => checkCoords(
@@ -791,7 +791,7 @@ export default {
               ));
             }
           }
-          axesZoomed = Number(axesZoomed) | Number(zoomAxes(
+          axesZoomed = zoomAxes(
             e,
             targetAxes,
             getRange,
@@ -799,7 +799,7 @@ export default {
             {
               coord: rotated ? coords.x : coords.y,
             },
-          ));
+          );
         }
         if (options.argumentAxis.zoom) {
           const canZoom = this._argumentAxes.some((axis) => {
@@ -809,8 +809,7 @@ export default {
             }
             return false;
           });
-          axesZoomed = Number(axesZoomed)
-            | Number(canZoom
+          const argumentAxesZoomed = canZoom
             && zoomAxes(
               e,
               this._argumentAxes,
@@ -818,7 +817,8 @@ export default {
               Number(e.delta) > 0,
               { coord: rotated ? coords.y : coords.x },
               this.getArgumentAxis(),
-            ));
+            );
+          axesZoomed = axesZoomed || argumentAxesZoomed;
         }
 
         const isPanningAvailable = targetAxes

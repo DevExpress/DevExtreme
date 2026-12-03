@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
@@ -20,6 +19,7 @@ export type Colorizer = (
 export type ColorCodeGetter = (node: Node) => number;
 
 const colorizers: Record<string, Colorizer> = {};
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let defaultColorizerName: string;
 
 function wrapLeafColorGetter(getter: ColorGetter): ColorGetter {

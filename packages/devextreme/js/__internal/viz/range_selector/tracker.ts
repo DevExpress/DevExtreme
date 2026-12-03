@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -125,8 +124,10 @@ function initializeAreaEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let initialPosition;
   let movingHandler: MovingHandler | null = null;
 
@@ -141,16 +142,14 @@ function initializeAreaEvents(
   }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
-      let position;
-      let offset;
       if (isTouchEvent !== isTouchEventArgs(e)) return;
 
       if (!isLeftButtonPressed(e)) {
         cancel(e);
       }
       if (isActive) {
-        position = getEventPageX(e);
-        offset = getRootOffsetLeft();
+        const position = getEventPageX(e);
+        const offset = getRootOffsetLeft();
         if (movingHandler) {
           movingHandler(position - offset, e);
         } else if (
@@ -166,9 +165,8 @@ function initializeAreaEvents(
       }
     },
     [pointerEvents.up](e: ThemeValue): void {
-      let position;
       if (isActive) {
-        position = getEventPageX(e);
+        const position = getEventPageX(e);
         if (
           !movingHandler
           && state.moveSelectedRangeByClick
@@ -197,6 +195,7 @@ function initializeSelectedAreaEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
@@ -242,6 +241,7 @@ function initializeSliderEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
@@ -291,7 +291,7 @@ function initializeSliderEvents(
   return docEvents;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _state: TrackerState;
 
@@ -339,8 +339,7 @@ export let Tracker = class Tracker {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Tracker(value: typeof Tracker): void {
   Tracker = value;
 }

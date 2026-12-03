@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the indicators of the circular gauge */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Coords } from '@ts/viz/core/types';

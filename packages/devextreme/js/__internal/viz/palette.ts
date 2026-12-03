@@ -1,7 +1,4 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { PaletteColorSet } from '@js/common/charts';
@@ -200,6 +197,7 @@ const palettes: Record<string, PaletteSet> = {
   },
 };
 
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let currentPaletteName: string | undefined;
 
 export function currentPalette(): string;
@@ -229,6 +227,7 @@ export function getPalette(
   const paletteColors = palette
     || (currentPaletteName === undefined ? paletteParameters.themeDefault : currentPalette());
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: PaletteSet | undefined;
   const { type } = paletteParameters;
   if (Array.isArray(paletteColors)) {
@@ -246,7 +245,6 @@ export function getPalette(
 
 export function registerPalette(name: string, palette: string[] | PaletteSet | undefined): void {
   const item: PaletteSet = {};
-  let paletteName: string;
 
   if (Array.isArray(palette)) {
     item.simpleSet = palette.slice(0);
@@ -264,12 +262,12 @@ export function registerPalette(name: string, palette: string[] | PaletteSet | u
     item.accentColor = item.simpleSet && item.simpleSet[0];
   }
   if (item.simpleSet || item.indicatingSet || item.gradientSet) {
-    paletteName = normalizeEnum(name);
+    const paletteName: string = normalizeEnum(name);
     extend(palettes[paletteName] = palettes[paletteName] || {}, item);
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getAccentColor = function (
   palette: PaletteSource,
   themeDefault?: PaletteSource,
@@ -315,9 +313,8 @@ function getNewColor(currentColor: string, step: number): string {
 
 function getAlteredPalette(originalPalette: string[], step: number): string[] {
   const palette: string[] = [];
-  let i: number;
   const ii = originalPalette.length;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     palette.push(getNewColor(originalPalette[i], step));
   }
   return palette;
@@ -406,16 +403,14 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
     const groupSize = Math.floor(count / colorsCount);
     let extraItems = count - colorsCount * groupSize;
     let i = startIndex;
-    let middleIndex;
-    let size;
 
     while (i < startIndex + count) {
-      size = groupSize;
+      let size = groupSize;
       if (extraItems > 0) {
         size += 1;
         extraItems -= 1;
       }
-      middleIndex = size > 2 ? Math.floor(size / 2) : 0;
+      const middleIndex = size > 2 ? Math.floor(size / 2) : 0;
 
       distribution.push(i + middleIndex);
       i += size;
@@ -446,18 +441,16 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
   function blendColors(paletteWithEmptyColors: string[], paletteLength: number): string[] {
     for (let i = 0; i < paletteLength; i += 1) {
       const color = paletteWithEmptyColors[i];
-      if (!color) {
-        const color1 = paletteWithEmptyColors[i - 1];
-        if (color1) {
-          const c2 = getColorAndDistance(
-            paletteWithEmptyColors,
-            i,
-            paletteLength,
-          ) as [string, number];
+      const color1 = paletteWithEmptyColors[i - 1];
+      if (!color && color1) {
+        const c2 = getColorAndDistance(
+          paletteWithEmptyColors,
+          i,
+          paletteLength,
+        ) as [string, number];
 
-          for (let j = 0; j < c2[1]; j += 1, i += 1) {
-            paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
-          }
+        for (let j = 0; j < c2[1]; j += 1, i += 1) {
+          paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
         }
       }
     }
@@ -522,7 +515,7 @@ function getColorMixer(palette: string[], parameters: PaletteOptions): Extension
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createPalette = function (
   palette: PaletteSource,
   parameters?: PaletteOptions,
@@ -532,6 +525,7 @@ export let createPalette = function (
 
   const extensionMode = (paletteParameters.extensionMode || '').toLowerCase();
   const colors = getPalette(palette, { type: paletteParameters.type || 'simpleSet', themeDefault: themeDefaultPalette });
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let extensionStrategy: ExtensionStrategy;
 
   if (extensionMode === 'alternate') {
@@ -587,7 +581,6 @@ function createDiscreteColors(source: string[], count: number): string[] {
   const colorCount = count - 1;
   const sourceCount = source.length - 1;
   const gradient: string[] = [];
-  let i: number;
 
   function addColor(pos: number): void {
     const k = sourceCount * pos;
@@ -597,7 +590,7 @@ function createDiscreteColors(source: string[], count: number): string[] {
   }
 
   if (colorCount > 0) {
-    for (i = 0; i <= colorCount; i += 1) {
+    for (let i = 0; i <= colorCount; i += 1) {
       addColor(i / colorCount);
     }
   } else {
@@ -606,7 +599,7 @@ function createDiscreteColors(source: string[], count: number): string[] {
   return gradient;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getDiscretePalette = function (
   source: PaletteSource,
   size: number,
@@ -636,16 +629,20 @@ export function getGradientPalette(
 }
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const _DEBUG_palettes = palettes;
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getAccentColor(value: typeof getAccentColor): void {
   getAccentColor = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_createPalette(value: typeof createPalette): void {
   createPalette = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getDiscretePalette(value: typeof getDiscretePalette): void {
   getDiscretePalette = value;
 }

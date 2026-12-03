@@ -1,8 +1,4 @@
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type {
@@ -220,11 +216,6 @@ interface ZoomResults {
 export type AxisInstance = InstanceType<typeof Axis>;
 
 const { convertTicksToValues } = constants;
-const _math = Math;
-const _abs = _math.abs;
-const _max = _math.max;
-const _min = _math.min;
-const _isArray = Array.isArray;
 
 const DEFAULT_AXIS_LABEL_SPACING = 5;
 const MAX_GRID_BORDER_ADHENSION = 4;
@@ -447,9 +438,9 @@ function validateAxisOptions(options: ThemeValue): void {
 }
 
 function getOptimalAngle(boxes: ThemeValue[], labelOpt: ThemeValue): number {
-  const angle = (_math.asin((boxes[0].height + labelOpt.minSpacing) / (boxes[1].x - boxes[0].x))
+  const angle = (Math.asin((boxes[0].height + labelOpt.minSpacing) / (boxes[1].x - boxes[0].x))
       * 180)
-    / _math.PI;
+    / Math.PI;
   return angle < 45 ? -45 : -90;
 }
 
@@ -527,7 +518,7 @@ function getConstantLineSharpDirection(
   return Math.max(axisCanvas.start, axisCanvas.end) !== coord ? 1 : -1;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Axis = class Axis {
   declare _renderer: RendererInstance;
 
@@ -941,8 +932,8 @@ export let Axis = class Axis {
 
     if (
       !isDefined(value)
-      || value < _min(canvasStart, canvasEnd)
-      || value > _max(canvasStart, canvasEnd)
+      || value < Math.min(canvasStart, canvasEnd)
+      || value > Math.max(canvasStart, canvasEnd)
     ) {
       return undefined;
     }
@@ -1017,23 +1008,22 @@ export let Axis = class Axis {
       result.push(cat.valueOf());
       return result;
     }, []);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let start;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let end;
-    let swap;
-    let startCategoryIndex;
-    let endCategoryIndex;
 
     if (!isContinuous) {
       if (isDefined(stripStart) && isDefined(stripEnd)) {
         const parsedStartValue = this.parser(stripStart);
         const parsedEndValue = this.parser(stripEnd);
-        startCategoryIndex = categories.indexOf(parsedStartValue?.valueOf() ?? undefined);
-        endCategoryIndex = categories.indexOf(parsedEndValue?.valueOf() ?? undefined);
+        const startCategoryIndex = categories.indexOf(parsedStartValue?.valueOf() ?? undefined);
+        const endCategoryIndex = categories.indexOf(parsedEndValue?.valueOf() ?? undefined);
         if (startCategoryIndex === -1 || endCategoryIndex === -1) {
           return { from: 0, to: 0, outOfCanvas: true };
         }
         if (startCategoryIndex > endCategoryIndex) {
-          swap = stripEnd;
+          const swap = stripEnd;
           stripEnd = stripStart;
           stripStart = swap;
         }
@@ -1072,9 +1062,13 @@ export let Axis = class Axis {
     fromPoint: number,
     toPoint: number,
   ): SvgAttributes {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let width;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let height;
     const orthogonalPositions = this._orthogonalPositions;
     const positionFrom = orthogonalPositions.start;
@@ -1082,14 +1076,14 @@ export let Axis = class Axis {
 
     if (this._isHorizontal) {
       x = fromPoint;
-      y = _min(positionFrom, positionTo);
+      y = Math.min(positionFrom, positionTo);
       width = toPoint - fromPoint;
-      height = _abs(positionFrom - positionTo);
+      height = Math.abs(positionFrom - positionTo);
     } else {
-      x = _min(positionFrom, positionTo);
+      x = Math.min(positionFrom, positionTo);
       y = fromPoint;
-      width = _abs(positionFrom - positionTo);
-      height = _abs(fromPoint - toPoint);
+      width = Math.abs(positionFrom - positionTo);
+      height = Math.abs(fromPoint - toPoint);
     }
 
     return {
@@ -1142,9 +1136,9 @@ export let Axis = class Axis {
         )
         : tick.labelBBox;
       return {
-        width: _max(size.width || 0, bBox.width),
-        height: _max(size.height || 0, bBox.height),
-        offset: _max(size.offset || 0, tick.labelOffset || 0),
+        width: Math.max(size.width || 0, bBox.width),
+        height: Math.max(size.height || 0, bBox.height),
+        offset: Math.max(size.offset || 0, tick.labelOffset || 0),
       };
     }, {});
     let additionalOffset = 0;
@@ -1187,7 +1181,9 @@ export let Axis = class Axis {
     const axisPosition = this._axisPosition;
     const { labelCoords } = tick;
     const labelX = labelCoords.x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translateX;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translateY;
 
     if (this._isHorizontal) {
@@ -1430,7 +1426,7 @@ export let Axis = class Axis {
     const cTop = canvas.top;
     const cRight = canvas.width - canvas.right;
     const cBottom = canvas.height - canvas.bottom;
-    const edgeMarginCorrection = _max(
+    const edgeMarginCorrection = Math.max(
       (grid.visible && grid.width) || 0,
       (tick.visible && tick.width) || 0,
     );
@@ -1505,6 +1501,7 @@ export let Axis = class Axis {
   }
 
   _setType(axisType: string, drawingType: string): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let axisTypeMethods;
 
     switch (axisType) {
@@ -1663,10 +1660,10 @@ export let Axis = class Axis {
     const options = this._options;
 
     if (!options || (options.type !== constants.logarithmic)) {
-      return _abs(value - prevValue);
+      return Math.abs(value - prevValue);
     }
     const { allowNegatives, linearThreshold } = new Range(this.getTranslator().getBusinessRange());
-    return _abs(
+    return Math.abs(
       getLog(value, options.logarithmBase, allowNegatives, linearThreshold)
         - getLog(prevValue, options.logarithmBase, allowNegatives, linearThreshold),
     );
@@ -1876,48 +1873,46 @@ export let Axis = class Axis {
       }
     }
 
-    if (this.isArgumentAxis) {
-      if (![SHIFT, KEEP, RESET].includes(value)) {
-        if (range.axisType === constants.discrete) {
-          const { categories } = range;
-          const newCategories: ThemeValue[] | undefined = newRange.categories;
-          const visualRange = this.visualRange();
-          if (
-            categories
-            && newCategories
-            && categories.length
-            && newCategories
-              .map((c): ThemeValue => c.valueOf())
-              .join(',')
-              .includes(categories.map((c): ThemeValue => c.valueOf()).join(','))
-            && (visualRange.startValue.valueOf() !== categories[0].valueOf()
-              || visualRange.endValue.valueOf() !== categories[categories.length - 1].valueOf())
-          ) {
-            value = KEEP;
-          } else {
-            value = RESET;
-          }
+    if (this.isArgumentAxis && ![SHIFT, KEEP, RESET].includes(value)) {
+      if (range.axisType === constants.discrete) {
+        const { categories } = range;
+        const newCategories: ThemeValue[] | undefined = newRange.categories;
+        const visualRange = this.visualRange();
+        if (
+          categories
+          && newCategories
+          && categories.length
+          && newCategories
+            .map((c): ThemeValue => c.valueOf())
+            .join(',')
+            .includes(categories.map((c): ThemeValue => c.valueOf()).join(','))
+          && (visualRange.startValue.valueOf() !== categories[0].valueOf()
+            || visualRange.endValue.valueOf() !== categories[categories.length - 1].valueOf())
+        ) {
+          value = KEEP;
         } else {
-          const minPoint = translator.translate(range.min);
-          const minVisiblePoint = translator.translate(viewport.startValue);
-
-          const maxPoint = translator.translate(range.max);
-          const maxVisiblePoint = translator.translate(viewport.endValue);
-
-          if (minPoint === minVisiblePoint && maxPoint === maxVisiblePoint) {
-            value = RESET;
-          } else if (minPoint !== minVisiblePoint && maxPoint === maxVisiblePoint) {
-            value = SHIFT;
-          } else {
-            value = KEEP;
-          }
-        }
-
-        if (value === KEEP && prevDataInfo.isEmpty && prevDataInfo.containsConstantLine) {
           value = RESET;
         }
+      } else {
+        const minPoint = translator.translate(range.min);
+        const minVisiblePoint = translator.translate(viewport.startValue);
+
+        const maxPoint = translator.translate(range.max);
+        const maxVisiblePoint = translator.translate(viewport.endValue);
+
+        if (minPoint === minVisiblePoint && maxPoint === maxVisiblePoint) {
+          value = RESET;
+        } else if (minPoint !== minVisiblePoint && maxPoint === maxVisiblePoint) {
+          value = SHIFT;
+        } else {
+          value = KEEP;
+        }
       }
-    } else if (![KEEP, RESET].includes(value)) {
+
+      if (value === KEEP && prevDataInfo.isEmpty && prevDataInfo.containsConstantLine) {
+        value = RESET;
+      }
+    } else if (!this.isArgumentAxis && ![KEEP, RESET].includes(value)) {
       if (oppositeValue === KEEP) {
         value = KEEP;
       } else {
@@ -1958,6 +1953,7 @@ export let Axis = class Axis {
   getVisualRangeLength(range?: ThemeValue): number {
     const currentBusinessRange = range || this._translator.getBusinessRange();
     const { type } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let length: number;
     if (type === constants.logarithmic) {
       length = adjust(
@@ -2139,6 +2135,7 @@ export let Axis = class Axis {
       ? extend(true, {}, businessRange, range || {})
       : range || businessRange;
     const { type, logarithmBase } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let center;
 
     if (
@@ -2678,7 +2675,7 @@ export let Axis = class Axis {
     }
     addToArgs(this._aggregationInterval);
 
-    return this._calculateWorkWeekInterval(_min.apply(this, minArgs));
+    return this._calculateWorkWeekInterval(Math.min.apply(this, minArgs));
   }
 
   _calculateWorkWeekInterval(businessInterval: number): number {
@@ -2722,6 +2719,7 @@ export let Axis = class Axis {
     let minPadding = 0;
     let maxPadding = 0;
     let interval = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let rangeInterval;
 
     if (!screenDelta) {
@@ -2743,7 +2741,9 @@ export let Axis = class Axis {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minPercentPadding;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let maxPercentPadding;
 
     const maxPaddingValue = (screenDelta * MAX_MARGIN_VALUE) / 2;
@@ -2785,11 +2785,11 @@ export let Axis = class Axis {
     const percentStick = margins.percentStick && !this.isArgumentAxis;
 
     if (percentStick) {
-      if (_abs(dataRange.max) === 1) {
+      if (Math.abs(dataRange.max) === 1) {
         maxPadding = 0;
       }
 
-      if (_abs(dataRange.min) === 1) {
+      if (Math.abs(dataRange.min) === 1) {
         minPadding = 0;
       }
     }
@@ -2809,7 +2809,9 @@ export let Axis = class Axis {
       }
     }
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let maxValue;
 
     if (options.type !== constants.discrete
@@ -2823,8 +2825,14 @@ export let Axis = class Axis {
 
       const invertMultiplier = firstTickPosition > lastTickPosition ? -1 : 1;
 
-      const minTickPadding = _max(invertMultiplier * (canvasStartEnd.start - firstTickPosition), 0);
-      const maxTickPadding = _max(invertMultiplier * (lastTickPosition - canvasStartEnd.end), 0);
+      const minTickPadding = Math.max(
+        invertMultiplier * (canvasStartEnd.start - firstTickPosition),
+        0,
+      );
+      const maxTickPadding = Math.max(
+        invertMultiplier * (lastTickPosition - canvasStartEnd.end),
+        0,
+      );
 
       if (minTickPadding > minPadding || maxTickPadding > maxPadding) {
         const commonPadding = maxTickPadding + minTickPadding;
@@ -2835,8 +2843,8 @@ export let Axis = class Axis {
         if (maxTickPadding >= maxPadding) {
           maxValue = ticks[length - 1].value;
         }
-        minPadding = _max(minTickPadding, minPadding) / coeff;
-        maxPadding = _max(maxTickPadding, maxPadding) / coeff;
+        minPadding = Math.max(minTickPadding, minPadding) / coeff;
+        maxPadding = Math.max(maxTickPadding, maxPadding) / coeff;
       }
     }
 
@@ -2903,14 +2911,18 @@ export let Axis = class Axis {
     const dataRange = this._getViewportRange();
     const screenDelta = this._getScreenDelta();
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let start;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let end;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correctedMin;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correctedMax;
 
     const correctZeroLevel = (minPoint: number, maxPoint: number): void => {
-      const minExpectedPadding = _abs(canvasStartEnd.start - minPoint);
-      const maxExpectedPadding = _abs(canvasStartEnd.end - maxPoint);
+      const minExpectedPadding = Math.abs(canvasStartEnd.start - minPoint);
+      const maxExpectedPadding = Math.abs(canvasStartEnd.end - maxPoint);
 
       const coeff = this._getConvertIntervalCoefficient(
         minExpectedPadding + maxExpectedPadding,
@@ -3096,8 +3108,11 @@ export let Axis = class Axis {
   }
 
   _applyWordWrap(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let convertedTickInterval;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textWidth;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textHeight;
     const options = this._options;
     const tickInterval = this._tickInterval;
@@ -3246,7 +3261,7 @@ export let Axis = class Axis {
       range.endValue = this.validateUnit(range.endValue);
     }
 
-    return convertVisualRangeObject(range, !_isArray(optionValue));
+    return convertVisualRangeObject(range, !Array.isArray(optionValue));
   }
 
   _validateOptions(options: ThemeValue): void {
@@ -3386,6 +3401,7 @@ export let Axis = class Axis {
   visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
 
   visualRange(...args: ThemeValue[]): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visualRange;
 
     if (args.length === 0) {
@@ -3412,7 +3428,7 @@ export let Axis = class Axis {
         endValue,
       };
     }
-    if (_isArray(args[0])) {
+    if (Array.isArray(args[0])) {
       [visualRange] = args;
     } else if (isPlainObject(args[0])) {
       visualRange = extend({}, args[0]);
@@ -3534,9 +3550,10 @@ export let Axis = class Axis {
     const translator = this._translator;
     let minZoom = options.minVisualRangeLength;
     let correctedRange = range;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visualRange;
 
-    let isOvercoming: boolean | number = actionType === 'zoom' && zoomFactor >= 1;
+    let isOvercoming = actionType === 'zoom' && zoomFactor >= 1;
     const businessRange = translator.getBusinessRange();
 
     if (range) {
@@ -3557,7 +3574,7 @@ export let Axis = class Axis {
         correctedRange = getVizRangeObject(translator.getRangeByMinZoomValue(minZoom, visualRange));
         isOvercoming = false;
       } else {
-        isOvercoming = Number(isOvercoming) & Number(minZoom > afterVisualRangeLength);
+        isOvercoming = isOvercoming && minZoom > afterVisualRangeLength;
       }
     } else {
       const { canvasLength } = this._translator;
@@ -3566,15 +3583,18 @@ export let Axis = class Axis {
         maxVisible: businessRange.max,
         categories: businessRange.categories,
       };
-      isOvercoming = Number(isOvercoming)
-        & Number(this.getVisualRangeLength(fullRange) / canvasLength >= afterVisualRangeLength);
+      const isFullRangeOvercoming = this.getVisualRangeLength(fullRange) / canvasLength
+        >= afterVisualRangeLength;
+      isOvercoming = isOvercoming && isFullRangeOvercoming;
     }
 
     return { stopInteraction: !!isOvercoming, correctedRange };
   }
 
   isExtremePosition(isMax: boolean): boolean {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let extremeDataValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let seriesData;
 
     if (this._options.type === 'discrete') {
@@ -3594,7 +3614,7 @@ export let Axis = class Axis {
       ? translator.translate(visualRange.endValue)
       : translator.translate(visualRange.startValue);
 
-    return _abs(visualRangePoint - extremePoint) < SCROLL_THRESHOLD;
+    return Math.abs(visualRangePoint - extremePoint) < SCROLL_THRESHOLD;
   }
 
   getViewport(): ThemeValue {
@@ -3616,8 +3636,10 @@ export let Axis = class Axis {
   ): BBox {
     const options = this._options;
     const widthAxis = options.visible ? options.width : 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let ticks;
     const indent = withIndents ? options.label.indentFromAxis + (options.tick.length * 0.5) : 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let tickInterval;
     const viewportRange = this._getViewportRange();
 
@@ -3679,6 +3701,7 @@ export let Axis = class Axis {
       rotationAngle: labelOpt.rotationAngle,
       staggeringSpacing: labelOpt.staggeringSpacing,
     };
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let notRecastStep;
     const boxes = this._majorTicks.map((tick) => tick.labelBBox);
     let step = this._getStep(boxes);
@@ -3694,7 +3717,7 @@ export let Axis = class Axis {
         if (ignoreOverlapping) {
           step = 2;
         }
-        this._applyLabelMode(displayMode, _max(step, 2), boxes, labelOpt);
+        this._applyLabelMode(displayMode, Math.max(step, 2), boxes, labelOpt);
         break;
       default:
         this._applyLabelOverlapping(boxes, overlappingMode, step, behavior);
@@ -3742,8 +3765,11 @@ export let Axis = class Axis {
     const majorTicks = this._majorTicks;
     const labelOpt = this._options.label;
     const angle = behavior.rotationAngle;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let labelHeight;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let alignment;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let func;
     switch (mode) {
       case ROTATE:
@@ -3845,7 +3871,7 @@ export let Axis = class Axis {
     const canvas = this._getCanvasStartEnd();
     const breaks = this._seriesData ? this._seriesData.breaks || [] : [];
     const breaksLength = breaks.length;
-    const screenDelta = _abs(canvas.start - canvas.end);
+    const screenDelta = Math.abs(canvas.start - canvas.end);
 
     return screenDelta - (breaksLength ? breaks[breaksLength - 1].cumulativeWidth : 0);
   }
@@ -3873,6 +3899,7 @@ export let Axis = class Axis {
 
   // T642779, T714928, T810801
   getCategoriesSorter(argCategories?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let sort;
     if (this.isArgumentAxis) {
       sort = argCategories;
@@ -3926,6 +3953,7 @@ Object.assign(Axis.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Axis(value: typeof Axis): void {
   Axis = value;
 }

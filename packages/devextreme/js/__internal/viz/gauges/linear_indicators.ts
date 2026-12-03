@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the indicators of the linear gauge */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Coords, Size } from '@ts/viz/core/types';
