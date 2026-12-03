@@ -6,7 +6,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -1304,7 +1303,7 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
 
   const items = wrapper._texts;
   const direction = alignment === 'left' ? -1 : 1;
-  const maxTextWidth = Math.max.apply(Math, items.map((t) => getTextWidth(t)));
+  const maxTextWidth = Math.max(...items.map((t) => getTextWidth(t)));
 
   for (const item of items) {
     const textWidth = getTextWidth(item);
@@ -1926,9 +1925,8 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
         endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
         settings.endAngle = endAngle;
         delete newAttrs.endAngle;
-        newAttrs.d = buildArcPath.apply(
-          null,
-          normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
+        newAttrs.d = buildArcPath(
+          ...normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
     }

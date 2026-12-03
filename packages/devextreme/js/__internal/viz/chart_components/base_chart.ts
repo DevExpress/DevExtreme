@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
 
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
@@ -1008,7 +1007,7 @@ export class BaseChart extends BaseWidget {
       points = series[i].getVisiblePoints();
 
       for (j = 0; j < points.length; j += 1) {
-        labels.push.apply(labels, points[j].getLabels());
+        labels.push(...points[j].getLabels());
       }
     }
 

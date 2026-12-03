@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -315,7 +314,7 @@ export const decreaseGaps = function (
     remainingDecrease = decreaseFields(
       object,
       keys,
-      _min.apply(null, arrayGaps),
+      _min(...arrayGaps),
       remainingDecrease,
     );
   } while (remainingDecrease > 0 && arrayGaps.length > 1);

@@ -1,4 +1,3 @@
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
@@ -235,7 +234,7 @@ export function generateDateBreaks(
   const weekendDayIndices = getWeekEndDayIndices(workWeek);
   const breaks = generateDateBreaksForWeekend(min, max, weekendDayIndices);
 
-  breaks.push.apply(breaks, generateBreaksForHolidays(min, max, holidays || [], weekendDayIndices));
+  breaks.push(...generateBreaksForHolidays(min, max, holidays || [], weekendDayIndices));
 
   return calculateGaps(excludeWorkDaysFromWeekEndBreaks(breaks, singleWorkdays || []));
 }

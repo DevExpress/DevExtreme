@@ -1,4 +1,3 @@
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -824,9 +823,8 @@ export class PieTracker extends BaseTracker {
   _legendClick(item: ThemeValue, e: TrackerEvent): void {
     const points: WidgetPoint[] = [];
 
-    this._storedSeries.forEach((s) => points.push.apply(
-      points,
-      s.getPointsByKeys(item.argument, item.argumentIndex),
+    this._storedSeries.forEach((s) => points.push(
+      ...s.getPointsByKeys(item.argument, item.argumentIndex),
     ));
     this._eventTrigger(LEGEND_CLICK, { target: item.argument, points, event: e });
   }

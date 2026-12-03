@@ -1,4 +1,3 @@
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -36,7 +35,7 @@ function calculateRange(nodes: Node[], getValue: ColorCodeGetter): number[] {
       codes.push(code);
     }
   }
-  return getRangeData([_min.apply(null, codes), _max.apply(null, codes)]);
+  return getRangeData([_min(...codes), _max(...codes)]);
 }
 
 function createGuessingColorizer(

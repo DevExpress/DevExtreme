@@ -1,4 +1,3 @@
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -110,7 +109,7 @@ function getRangeCalculator(
       if (maxValue !== 0) {
         minArgs.push(getLogFunction(maxValue));
       }
-      const linearThreshold = min.apply(null, minArgs);
+      const linearThreshold = min(...minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
         ? range.linearThreshold
         : linearThreshold;

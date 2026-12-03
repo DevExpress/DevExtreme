@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
@@ -642,8 +641,8 @@ strategiesByElementType[TYPE_MARKER] = {
       for (i = 0; i < ii; i += 1) {
         values[i] = _max(getDataValue(handles[i].proxy, dataField) || 0, 0);
       }
-      const minValue = _min.apply(null, values);
-      const maxValue = _max.apply(null, values);
+      const minValue = _min(...values);
+      const maxValue = _max(...values);
       const deltaValue = (maxValue - minValue) || 1;
       const deltaSize = maxSize - minSize;
       for (i = 0; i < ii; i += 1) {
@@ -1944,7 +1943,7 @@ export let MapLayerCollection = class MapLayerCollection {
     });
     readyCallbacks = layers.map((l) => l.getDataReadyCallback());
     if (readyCallbacks.length) {
-      when.apply(undefined, readyCallbacks).done(this._dataReady);
+      when(...readyCallbacks).done(this._dataReady);
     }
   }
 

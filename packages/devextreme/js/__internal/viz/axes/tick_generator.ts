@@ -1,4 +1,3 @@
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -246,7 +245,7 @@ function dummyGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
     return {
       ticks:
         interval > 0
-          ? Array.apply(null, new Array(count + 1)).map((_, i: number) => interval * i)
+          ? Array.from(new Array(count + 1), (_, i: number) => interval * i)
           : [],
       tickInterval: interval,
     };

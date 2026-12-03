@@ -1,7 +1,6 @@
 /* eslint-disable prefer-rest-params */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable prefer-spread */
 /* eslint-disable @typescript-eslint/init-declarations */
 
 import { noop } from '@ts/core/utils/common';
@@ -158,7 +157,7 @@ function addPlugin(this: ThemeValue, plugin: Plugin): void {
   const proto = this.prototype;
   proto._plugins.push(plugin);
   if (plugin.fontFields) {
-    proto._fontFields.push.apply(proto._fontFields, plugin.fontFields);
+    proto._fontFields.push(...plugin.fontFields);
   }
   if (plugin.members) {
     _extend(this.prototype, plugin.members);

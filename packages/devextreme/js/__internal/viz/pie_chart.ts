@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-bitwise */
 /* eslint-disable no-plusplus */
-/* eslint-disable prefer-spread */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -431,7 +430,7 @@ class PieChart extends BaseChart {
 
         this.series.forEach((series) => {
           const seriesPoints = series.getPointsByKeys(data.argument, data.argumentIndex);
-          points.push.apply(points, seriesPoints);
+          points.push(...seriesPoints);
         });
 
         if (
