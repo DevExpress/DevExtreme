@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 
-export class Product {
+export interface Product {
   ID: number;
 
   Name: string;
 
   Price: number;
 
-  Current_Inventory: number;
+  Current_Inventory: number | null;
 
   Backorder: number;
 
@@ -17,7 +17,7 @@ export class Product {
 
   ImageSrc: string;
 }
-export class SimpleProduct {
+export interface SimpleProduct {
   Name: string;
 
   ID: number;
