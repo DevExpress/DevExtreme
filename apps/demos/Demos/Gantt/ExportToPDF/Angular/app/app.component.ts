@@ -11,6 +11,7 @@ import {
 } from 'devextreme-angular';
 import { exportGantt as exportGanttToPdf } from 'devextreme-angular/common/export/pdf';
 import { jsPDF } from 'jspdf';
+import type { jsPDFOptions } from 'jspdf';
 import { applyPlugin } from 'jspdf-autotable';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import type { DxButtonTypes } from 'devextreme-angular/ui/button';
@@ -105,7 +106,7 @@ export class AppComponent {
     exportGanttToPdf(
       {
         component: gantt,
-        createDocumentMethod: (args?: unknown) => new jsPDF(args),
+        createDocumentMethod: (args?: jsPDFOptions) => new jsPDF(args),
         format,
         landscape: isLandscape,
         exportMode,
