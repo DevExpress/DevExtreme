@@ -1,4 +1,3 @@
-/* eslint-disable no-self-compare */
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
@@ -395,7 +394,7 @@ const baseScatterMethods = {
   ): boolean {
     const checkedFields = fieldsToCheck || { value: this.getValueFields()[0] };
     checkedFields.argument = this.getArgumentField();
-    return checkFields(data, checkedFields, skippedFields || {}) && data.value === data.value;
+    return checkFields(data, checkedFields, skippedFields || {}) && !Number.isNaN(data.value);
   },
 
   getArgumentRangeInitialValue(

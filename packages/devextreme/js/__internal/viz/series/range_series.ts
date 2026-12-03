@@ -1,4 +1,3 @@
-/* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -43,7 +42,7 @@ const baseRangeSeries = {
     return scatterSeries._checkData.call(this, data, skippedFields, {
       minValue: valueFields[0],
       value: valueFields[1],
-    }) && data.minValue === data.minValue;
+    }) && !Number.isNaN(data.minValue);
   },
   getValueRangeInitialValue: scatterSeries.getValueRangeInitialValue,
 

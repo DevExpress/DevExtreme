@@ -1,4 +1,3 @@
-/* eslint-disable no-self-compare */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -102,8 +101,8 @@ export const stock = _extend({}, scatterSeries, {
       highValue: valueFields[1],
       lowValue: valueFields[2],
       closeValue: valueFields[3],
-    }) && data.highValue === data.highValue
-      && data.lowValue === data.lowValue;
+    }) && !Number.isNaN(data.highValue)
+      && !Number.isNaN(data.lowValue);
   },
 
   _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
