@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/method-signature-style */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the stub component is used only by the widget */
 
 import type { IncidentInfo } from '@js/viz/core/base_widget';
 import graphicObject from '@ts/common/charts';

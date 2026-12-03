@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the wrapper extends the base element */
 
 import { noop } from '@ts/core/utils/common';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';

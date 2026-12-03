@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the controller and its animations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/init-declarations */
 

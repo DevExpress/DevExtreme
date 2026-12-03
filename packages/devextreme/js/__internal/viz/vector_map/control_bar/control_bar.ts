@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the control bar and its commands */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
