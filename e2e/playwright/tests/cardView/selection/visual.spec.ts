@@ -25,9 +25,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -61,9 +58,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -98,9 +92,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -135,9 +126,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -183,9 +171,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       selectedCardKeys: [0],
       keyExpr: 'id',
@@ -221,9 +206,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       selectedCardKeys: [0, 1],
       keyExpr: 'id',
@@ -259,9 +241,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
@@ -305,9 +284,6 @@ test.describe('Selection.Visual', () => {
           id: 4, title: 'header5', A: 'A_4', B: 'B_4', C: 'C_4',
         },
       ],
-      cardHeader: {
-        captionExpr: () => 'title',
-      },
       columns: ['A', 'B', 'C'],
       keyExpr: 'id',
       height: 700,
