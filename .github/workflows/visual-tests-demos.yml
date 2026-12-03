@@ -337,6 +337,12 @@ jobs:
       working-directory: apps/demos
       run: pnpm run ts-check-ng
 
+    - name: Demos - Check Playwright TS
+      id: ts_playwright
+      continue-on-error: true
+      working-directory: apps/demos
+      run: pnpm run ts-check-playwright
+
     - name: Run lint on all demos
       id: lint_all
       continue-on-error: true
@@ -370,6 +376,7 @@ jobs:
         TS_VUE_OUTCOME: ${{ steps.ts_vue.outcome }}
         TS_REACT_OUTCOME: ${{ steps.ts_react.outcome }}
         TS_ANGULAR_OUTCOME: ${{ steps.ts_angular.outcome }}
+        TS_PLAYWRIGHT_OUTCOME: ${{ steps.ts_playwright.outcome }}
         LINT_ALL_OUTCOME: ${{ steps.lint_all.outcome }}
         GENERATED_JS_OUTCOME: ${{ steps.generated_js.outcome }}
       run: |
@@ -379,6 +386,7 @@ jobs:
           "Demos - Check Vue TS:$TS_VUE_OUTCOME" \
           "Demos - Check React TS:$TS_REACT_OUTCOME" \
           "Demos - Check Angular TS:$TS_ANGULAR_OUTCOME" \
+          "Demos - Check Playwright TS:$TS_PLAYWRIGHT_OUTCOME" \
           "Run lint on all demos:$LINT_ALL_OUTCOME" \
           "Check generated JS demos:$GENERATED_JS_OUTCOME"; do
           name="${check%%:*}"
@@ -527,6 +535,7 @@ jobs:
         CONSTEL: ${{ matrix.CONSTEL }}
         THEME: ${{ matrix.THEME }}
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        DISPLAY: ''
       run: pnpm run test-playwright:accessibility
 
     - name: Upload Playwright blob report

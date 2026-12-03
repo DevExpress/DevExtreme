@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import { getTimezoneTest, MACHINE_TIMEZONES } from '../../../../helpers/timezones';
 import Scheduler from '../../../../models/scheduler';
@@ -20,7 +21,7 @@ test.describe('Resize all day panel appointments', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
       const { left, right } = appointment.resizableHandle;
 
@@ -47,7 +48,7 @@ test.describe('Resize all day panel appointments', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
       const { left, right } = appointment.resizableHandle;
 
@@ -76,7 +77,7 @@ test.describe('Resize all day panel appointments', () => {
         firstDayOfWeek: 0,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
       const { left, right } = appointment.resizableHandle;
       const drag = async (): Promise<void> => (rtlEnabled
@@ -106,7 +107,7 @@ test.describe('Resize all day panel appointments', () => {
         firstDayOfWeek: 0,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
       const { left, right } = appointment.resizableHandle;
       const drag = async (): Promise<void> => (rtlEnabled
@@ -136,7 +137,7 @@ test.describe('Resize all day panel appointments', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment');
     const { left, right } = appointment.resizableHandle;
 
@@ -168,7 +169,7 @@ test.describe('Resize all day panel appointments', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment');
     const { left, right } = appointment.resizableHandle;
 

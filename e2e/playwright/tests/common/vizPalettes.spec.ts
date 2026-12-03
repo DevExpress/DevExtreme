@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures';
+import { expect, onlyTheme, test } from '../../fixtures';
 import { createWidget } from '../../helpers/createWidget';
-import { getThemeName } from '../../helpers/themeUtils';
 
 const COUNT = 50;
 const ROUNDING_APART = 2;
@@ -56,9 +55,7 @@ const handedOut = (page: Page): Promise<string[]> => page.evaluate(() => {
   ];
 });
 
-test.describe('Viz palettes', () => {
-  test.skip(({ theme }) => getThemeName(theme) !== 'fluent-next', 'fluent-next only');
-
+test.describe('Viz palettes', onlyTheme('fluent-next.blue.light'), () => {
   test('a chart hands out colours an application can draw with, not references', async ({ page }) => {
     await createWidget(page, 'dxChart', {
       dataSource: [{ arg: 'a', val: 1 }, { arg: 'b', val: 2 }],

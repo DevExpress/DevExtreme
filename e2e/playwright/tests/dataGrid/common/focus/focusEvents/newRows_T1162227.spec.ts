@@ -15,6 +15,12 @@ type FocusCellChangingData = [
 type FocusCellChangedData = [rowIdx: number, columnIdx: number];
 type FocusRowChangingData = [prevRowIdx: number, rowIdx: number];
 type FocusRowChangedData = [rowIdx: number];
+type EventsCallbackResults = [
+  FocusCellChangingData[],
+  FocusCellChangedData[],
+  FocusRowChangingData[],
+  FocusRowChangedData[],
+];
 
 type GridEventsConfig = Pick<Properties, 'onFocusedCellChanging' | 'onFocusedCellChanged' | 'onFocusedRowChanging' | 'onFocusedRowChanged'>;
 type TestWindow = WindowCallbackExtended & { gridEventsConfig: GridEventsConfig };
@@ -56,7 +62,7 @@ const initCallbackTesting = async (page: Page): Promise<void> => {
   });
 };
 
-const collectEventsCallbackResults = async (page: Page) => [
+const collectEventsCallbackResults = async (page: Page): Promise<EventsCallbackResults> => [
   await CallbackTestHelper.getClientResults<FocusCellChangingData>(page, 'cellFocusChanging'),
   await CallbackTestHelper.getClientResults<FocusCellChangedData>(page, 'cellFocusChanged'),
   await CallbackTestHelper.getClientResults<FocusRowChangingData>(page, 'rowFocusChanging'),

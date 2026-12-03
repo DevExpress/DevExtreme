@@ -9,7 +9,7 @@ test('default render', async ({ page }) => {
     height: 600,
     columns: ['Customer', 'Order Date'],
     cardCover: {
-      imageExpr: (data) => data.Picture && `../../../apps/demos/${data.Picture}`,
+      imageExpr: (data: { Picture: string }) => data.Picture && `../../../apps/demos/${data.Picture}`,
       altExpr: 'FirstName',
     },
     dataSource: [{

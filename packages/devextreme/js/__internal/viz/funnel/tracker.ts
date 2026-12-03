@@ -1,9 +1,7 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { isDefined } from '@ts/core/utils/type';
@@ -36,6 +34,7 @@ const getDataKey = function (): string {
 export const plugin = {
   name: 'tracker',
   init(this: TrackerHost): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const dataKey = getDataKey();
     /// #DEBUG
@@ -61,7 +60,7 @@ export const plugin = {
         const proxyData = getProxyData(e);
 
         if (tooltipData && proxyData && proxyData.type !== 'inside-label') {
-          return;
+          return undefined;
         }
 
         return proxyData && proxyData.id;

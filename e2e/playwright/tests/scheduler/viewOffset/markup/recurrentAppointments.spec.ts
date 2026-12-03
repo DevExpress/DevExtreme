@@ -1,10 +1,11 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const REDUCE_CELLS_CSS = `
 .dx-scheduler-cell-sizes-vertical {
   height: 25px;
@@ -53,7 +54,7 @@ const getScreenshotName = (
   startDayHour: number,
   endDayHour: number,
   firstDay?: number,
-) => `view_markup_recurrent-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
+): string => `view_markup_recurrent-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
 
 const getScreenshotNameForEdgeCase = (
   edgeCaseName: string,
@@ -61,13 +62,13 @@ const getScreenshotNameForEdgeCase = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_recurrent-appts_${edgeCaseName}_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_recurrent-appts_${edgeCaseName}_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
-const getViewWithCorrectCellDuration = (
-  view: { type: string; cellDuration?: number },
+const getViewWithCorrectCellDuration = <TView extends { type: string; cellDuration?: number }>(
+  view: TView,
   startDayHour: number,
   endDayHour: number,
-): { type: string; cellDuration?: number } => {
+): TView => {
   switch (view.type) {
     case 'timelineWeek':
     case 'timelineWorkWeek':
@@ -82,7 +83,7 @@ const getViewWithCorrectCellDuration = (
 
 // TODO(10): Fix view model. Appointment with offset can crops and doesn't render
 test.describe('Offset: Markup recurrent appointments', () => {
-  [
+  ([
     { views: [{ type: 'day', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS },
     { views: [{ type: 'week', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS },
     { views: [{ type: 'workWeek', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS },
@@ -95,7 +96,7 @@ test.describe('Offset: Markup recurrent appointments', () => {
     { views: [{ type: 'timelineWorkWeek', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS_TIMELINE },
     { views: [{ type: 'timelineWorkWeek', firstDayOfWeek: 3 }], dataSource: APPOINTMENTS_TIMELINE },
     { views: [{ type: 'timelineMonth', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,
@@ -132,7 +133,7 @@ first day: ${views[0].firstDayOfWeek}
             endDayHour,
           });
 
-          const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           await testScreenshot(
             page,
@@ -150,10 +151,10 @@ first day: ${views[0].firstDayOfWeek}
     });
   });
 
-  [
+  ([
     { views: [{ type: 'day', cellDuration: 60 }] },
     { views: [{ type: 'timelineDay', cellDuration: 240 }] },
-  ].forEach(({ views }) => {
+  ] satisfies Properties[]).forEach(({ views }) => {
     [
       // Positive offset case without limits
       {
@@ -302,7 +303,7 @@ end: ${endDayHour}
           endDayHour,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         await testScreenshot(
           page,

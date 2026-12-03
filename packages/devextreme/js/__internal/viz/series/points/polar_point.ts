@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -80,32 +76,33 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
   },
 
   _translate(this: PolarPoint): void {
-    const that = this;
-    const center = that.series.getValueAxis().getCenter();
-    const coord = that._getCoords(that.argument, that.value);
-    const translator = that._getValTranslator();
+    const center = this.series.getValueAxis().getCenter();
+    const coord = this._getCoords(this.argument, this.value);
+    const translator = this._getValTranslator();
     const maxRadius = translator.isInverted()
       ? translator.translate(CANVAS_POSITION_START)
       : translator.translate(CANVAS_POSITION_END);
     const normalizedRadius = isDefined(coord.radius) && coord.radius >= 0 ? coord.radius : null;
 
-    that.vx = normalizeAngle(coord.angle);
-    // @ts-expect-error a point outside the polar range gets null coordinates, see translate()
-    that.vy = that.radiusOuter = that.radiusLabels = normalizedRadius;
-    that.radiusLabels += RADIAL_LABEL_INDENT;
+    this.vx = normalizeAngle(coord.angle);
+    this.vy = normalizedRadius;
+    this.radiusOuter = normalizedRadius;
+    this.radiusLabels = Number(normalizedRadius) + RADIAL_LABEL_INDENT;
 
-    that.radius = normalizedRadius;
-    that.middleAngle = -coord.angle;
-    that.angle = -coord.angle;
+    this.radius = normalizedRadius;
+    this.middleAngle = -coord.angle;
+    this.angle = -coord.angle;
 
-    that.x = coord.x;
-    that.y = coord.y;
-    that.defaultX = that.centerX = center.x;
-    that.defaultY = that.centerY = center.y;
+    this.x = coord.x;
+    this.y = coord.y;
+    this.centerX = center.x;
+    this.defaultX = this.centerX;
+    this.centerY = center.y;
+    this.defaultY = this.centerY;
 
-    that._translateErrorBars();
+    this._translateErrorBars();
 
-    that.inVisibleArea = that._checkRadiusForVisibleArea(normalizedRadius, maxRadius);
+    this.inVisibleArea = this._checkRadiusForVisibleArea(normalizedRadius, maxRadius);
   },
 
   _checkRadiusForVisibleArea(radius: number | null, maxRadius: number): boolean {
@@ -113,21 +110,22 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
   },
 
   _translateErrorBars(this: PolarPoint): void {
-    const that = this;
-    const { errorBars } = that._options;
-    const translator = that._getValTranslator();
+    const { errorBars } = this._options;
+    const translator = this._getValTranslator();
 
     if (!errorBars) {
       return;
     }
 
-    isDefined(that.lowError)
-      && (that._lowErrorCoord = that.centerY - translator.translate(that.lowError));
-    isDefined(that.highError)
-      && (that._highErrorCoord = that.centerY - translator.translate(that.highError));
-    that._errorBarPos = that.centerX;
+    if (isDefined(this.lowError)) {
+      this._lowErrorCoord = this.centerY - translator.translate(this.lowError);
+    }
+    if (isDefined(this.highError)) {
+      this._highErrorCoord = this.centerY - translator.translate(this.highError);
+    }
+    this._errorBarPos = this.centerX;
 
-    that._baseErrorBarPos = errorBars.type === 'stdDeviation' ? that._lowErrorCoord + (that._highErrorCoord - that._lowErrorCoord) / 2 : that.centerY - Number(that.radius);
+    this._baseErrorBarPos = errorBars.type === 'stdDeviation' ? this._lowErrorCoord + (this._highErrorCoord - this._lowErrorCoord) / 2 : this.centerY - Number(this.radius);
   },
 
   _getTranslates(this: PolarPoint, animationEnabled?: boolean): Coords {
@@ -148,15 +146,15 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
   },
 
   _checkLabelPosition(this: PolarPoint, label: PointLabel, coord: Coords): Coords {
-    const that = this;
-    const visibleArea = that._getVisibleArea();
-    const graphicBBox = that._getGraphicBBox();
+    let labelCoord = coord;
+    const visibleArea = this._getVisibleArea();
+    const graphicBBox = this._getGraphicBBox();
 
-    if (that._isPointInVisibleArea(visibleArea, graphicBBox)) {
-      coord = that._moveLabelOnCanvas(coord, visibleArea, label.getBoundingRect());
+    if (this._isPointInVisibleArea(visibleArea, graphicBBox)) {
+      labelCoord = this._moveLabelOnCanvas(labelCoord, visibleArea, label.getBoundingRect());
     }
 
-    return coord;
+    return labelCoord;
   },
 
   _getErrorBarSettings(this: PolarPoint): SvgAttributes {
@@ -193,30 +191,33 @@ export const polarBarPoint = _extend({}, barPoint, {
   _getCoords: polarSymbolPoint._getCoords,
 
   _translate(this: PolarPoint): void {
-    const that = this;
-    const translator = that._getValTranslator();
+    const translator = this._getValTranslator();
     const businessRange = translator.getBusinessRange();
     const maxRadius: number = translator.isInverted()
       ? translator.translate(CANVAS_POSITION_START)
       : translator.translate(CANVAS_POSITION_END);
 
-    that.radiusInner = translator.translate(that.minValue);
+    this.radiusInner = translator.translate(this.minValue);
 
-    polarSymbolPoint._translate.call(that);
+    polarSymbolPoint._translate.call(this);
 
-    if (that.radiusInner === null) {
-      that.radiusInner = that.radius = maxRadius;
-    } else if (that.radius === null) {
-      that.radius = that.value >= businessRange.minVisible ? maxRadius : 0;
-    } else if (that.radius > maxRadius) {
-      that.radius = maxRadius;
+    if (this.radiusInner === null) {
+      this.radiusInner = maxRadius;
+      this.radius = maxRadius;
+    } else if (this.radius === null) {
+      this.radius = this.value >= businessRange.minVisible ? maxRadius : 0;
+    } else if (this.radius > maxRadius) {
+      this.radius = maxRadius;
     }
 
-    that.radiusOuter = that.radiusLabels = _max(that.radiusInner, that.radius);
-    that.radiusLabels += RADIAL_LABEL_INDENT;
-    that.radiusInner = that.defaultRadius = _math.min(that.radiusInner, that.radius);
+    this.radiusLabels = _max(this.radiusInner, this.radius);
+    this.radiusOuter = this.radiusLabels;
+    this.radiusLabels += RADIAL_LABEL_INDENT;
+    this.defaultRadius = _math.min(this.radiusInner, this.radius);
+    this.radiusInner = this.defaultRadius;
 
-    that.middleAngle = that.angle = -normalizeAngle(that.middleAngleCorrection - that.angle);
+    this.angle = -normalizeAngle(this.middleAngleCorrection - this.angle);
+    this.middleAngle = this.angle;
   },
 
   _checkRadiusForVisibleArea(this: PolarPoint, radius: number | null): boolean {
@@ -228,7 +229,7 @@ export const polarBarPoint = _extend({}, barPoint, {
     return (_math.PI * coord.outerRadius * _math.abs(coord.startAngle - coord.endAngle)) / 180;
   },
 
-  getMarkerCoords(this: PolarPoint): ArcCoords {
+  getMarkerCoords(this: PolarBarPoint): ArcCoords {
     return {
       x: this.centerX,
       y: this.centerY,
@@ -245,12 +246,11 @@ export const polarBarPoint = _extend({}, barPoint, {
     group: SvgElementInstance | undefined,
     animationEnabled?: boolean,
   ): void {
-    const that = this;
-    const styles = that._getStyle();
-    const coords = that.getMarkerCoords();
+    const styles = this._getStyle();
+    const coords = this.getMarkerCoords();
     let { innerRadius, outerRadius } = coords;
 
-    const start = that._getCoords(that.argument, CANVAS_POSITION_DEFAULT);
+    const start = this._getCoords(this.argument, CANVAS_POSITION_DEFAULT);
     let { x, y } = coords;
 
     if (animationEnabled) {
@@ -260,15 +260,15 @@ export const polarBarPoint = _extend({}, barPoint, {
       y = start.y;
     }
 
-    that.graphic = renderer.arc(x, y, innerRadius, outerRadius, coords.startAngle, coords.endAngle).attr(styles).data({ 'chart-data-point': that }).append(group);
+    this.graphic = renderer.arc(x, y, innerRadius, outerRadius, coords.startAngle, coords.endAngle).attr(styles).data({ 'chart-data-point': this }).append(group);
   },
 
   _checkLabelPosition(this: PolarPoint, label: PointLabel, coord: Coords): Coords {
-    const that = this;
-    const visibleArea = that._getVisibleArea();
-    const angleFunctions = getCosAndSin(that.middleAngle);
-    const x = that.centerX + that.defaultRadius * angleFunctions.cos;
-    const y = that.centerY - that.defaultRadius * angleFunctions.sin;
+    let labelCoord = coord;
+    const visibleArea = this._getVisibleArea();
+    const angleFunctions = getCosAndSin(this.middleAngle);
+    const x = this.centerX + this.defaultRadius * angleFunctions.cos;
+    const y = this.centerY - this.defaultRadius * angleFunctions.sin;
 
     if (
       x > visibleArea.minX
@@ -276,9 +276,9 @@ export const polarBarPoint = _extend({}, barPoint, {
       && y > visibleArea.minY
       && y < visibleArea.maxY
     ) {
-      coord = that._moveLabelOnCanvas(coord, visibleArea, label.getBoundingRect());
+      labelCoord = this._moveLabelOnCanvas(labelCoord, visibleArea, label.getBoundingRect());
     }
-    return coord;
+    return labelCoord;
   },
 
   _addLabelAlignmentAndOffset(label: PointLabel, coord: Coords): Coords {

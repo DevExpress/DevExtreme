@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -39,30 +40,30 @@ test.describe('Grouping', () => {
       },
     });
 
-    const list = new List(page, '#container');
+    const list = new List(page, DEFAULT_SELECTOR);
 
     await list.getItem(2).element.click();
     await page.keyboard.press('ArrowDown');
 
-    await testScreenshot(page, 'Grouped list appearance, header focused.png', { element: '#container' });
+    await testScreenshot(page, 'Grouped list appearance, header focused.png', { element: DEFAULT_SELECTOR });
 
     await list.getGroup(0).header.click();
     await list.getGroup(2).header.click();
     await list.getItem(4).element.click();
     await list.getGroup(1).header.hover();
 
-    await testScreenshot(page, 'Grouped list appearance, item focused, header hovered.png', { element: '#container' });
+    await testScreenshot(page, 'Grouped list appearance, item focused, header hovered.png', { element: DEFAULT_SELECTOR });
 
     await list.option('collapsibleGroups', false);
 
-    await testScreenshot(page, 'Grouped list appearance,collapsibleGroups=false.png', { element: '#container' });
+    await testScreenshot(page, 'Grouped list appearance,collapsibleGroups=false.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Grouped list appearance with template', async ({ page }) => {
-    await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; padding: 8px; width: fit-content;');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; gap: 40px; padding: 8px; width: fit-content;');
 
     for (const rtlEnabled of [false, true]) {
-      await appendElementTo(page, '#container', 'div', `list-rtl-${rtlEnabled}`);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', `list-rtl-${rtlEnabled}`);
     }
 
     for (const rtlEnabled of [false, true]) {
@@ -73,7 +74,7 @@ test.describe('Grouping', () => {
           { key: 'Three', items: ['3_1', '3_2', '3_3'] },
         ],
         width: 300,
-        groupTemplate(data) {
+        groupTemplate(data: { key: string }) {
           const wrapper = $('<div>');
 
           $(`<span>${data.key}</span>`).appendTo(wrapper);
@@ -94,8 +95,8 @@ test.describe('Grouping', () => {
     await list.getGroup(2).header.click();
     await list2.getGroup(0).header.click();
     await list2.getGroup(2).header.click();
-    await page.locator('#container').click();
+    await page.locator(DEFAULT_SELECTOR).click();
 
-    await testScreenshot(page, 'Grouped list appearance with template.png', { element: '#container' });
+    await testScreenshot(page, 'Grouped list appearance with template.png', { element: DEFAULT_SELECTOR });
   });
 });

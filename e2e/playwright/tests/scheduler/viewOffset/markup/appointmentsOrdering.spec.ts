@@ -1,11 +1,12 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import { generateAppointments } from '../../helpers/generateAppointments';
 
-const SCHEDULER_SELECTOR = '#container';
 const REDUCE_CELLS_CSS = `
 .dx-scheduler-cell-sizes-vertical {
   height: 25px;
@@ -64,13 +65,13 @@ const getScreenshotName = (
   offset: number,
   startDayHour: number,
   endDayHour: number,
-) => `view_markup_ordering-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
+): string => `view_markup_ordering-appts_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}.png`;
 
 test.describe('Offset: Markup appointments ordering', () => {
-  [
+  ([
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.month },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.timelineMonth },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,
@@ -104,7 +105,7 @@ end: ${endDayHour}
             endDayHour,
           });
 
-          const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           await testScreenshot(
             page,
@@ -187,7 +188,7 @@ end: ${endDayHour}
       currentView: 'timelineMonth',
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,

@@ -35,3 +35,5 @@ export interface Canvas {
   originalLeft?: number;
   originalRight?: number;
 }
+
+export type RawCanvas = Pick<Canvas, 'width' | 'height'> & Partial<Canvas>;

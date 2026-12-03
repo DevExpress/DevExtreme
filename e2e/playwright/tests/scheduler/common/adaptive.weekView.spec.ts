@@ -1,11 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from '../../../fixtures';
+import type { Appointment } from 'devextreme/ui/scheduler';
+import { expect, onlyTheme, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
-
-const createScheduler = async (page: Page, data, width = '100%'): Promise<void> => {
+const createScheduler = async (page: Page, data: Appointment[], width = '100%'): Promise<void> => {
   await createWidget(page, 'dxScheduler', {
     dataSource: data,
     views: ['week'],
@@ -87,13 +87,13 @@ test.describe('Week view in adaptive mode', () => {
   }].forEach(({
     windowWidth, name, left, bottom, top, width,
   }) => {
-    test.describe(`${windowWidth}x700`, () => {
-      test.use({ theme: 'generic.light', browserSize: [windowWidth, 700] });
+    test.describe(`${windowWidth}x700`, onlyTheme('generic.light'), () => {
+      test.use({ browserSize: [windowWidth, 700] });
 
       test(`Mobile tooltip should be ${name} screen`, async ({ page }) => {
         await createScheduler(page, sampleData, '80%');
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         await scheduler.collectors.get(0).click();
 
@@ -107,13 +107,13 @@ test.describe('Week view in adaptive mode', () => {
     });
   });
 
-  test.describe('350x600', () => {
-    test.use({ theme: 'generic.light', browserSize: [350, 600] });
+  test.describe('350x600', onlyTheme('generic.light'), () => {
+    test.use({ browserSize: [350, 600] });
 
     test('Compact appointment should be center by vertical alignment', async ({ page }) => {
       await createScheduler(page, sampleDataNotRoundedMinutes);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(0);
       await expect(scheduler.collectors.all).toHaveCount(3);
@@ -129,7 +129,7 @@ test.describe('Week view in adaptive mode', () => {
     test('With a large browser width, should be visible common appointment instead of a compact', async ({ page }) => {
       await createScheduler(page, sampleData);
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(0);
       await expect(scheduler.collectors.all).toHaveCount(2);

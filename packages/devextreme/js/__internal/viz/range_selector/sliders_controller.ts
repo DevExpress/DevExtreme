@@ -1,6 +1,5 @@
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/no-use-before-define */
@@ -82,9 +81,8 @@ function selectClosestValue(target: ThemeValue, values: ThemeValue[] | null): Th
   let end = values ? values.length - 1 : 0;
   let middle;
   let val = target;
-  while (end - start > 1) {
+  while (values && end - start > 1) {
     middle = (start + end) >> 1;
-    // @ts-expect-error values is not null here: without values end is 0 and the loop does not run
     val = values[middle];
     if (val === target) {
       return target;
@@ -419,6 +417,7 @@ export let SlidersController = class SlidersController {
   }
 
   beginSelectedAreaMoving(initialPosition: number): MovingHandler {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const sliders = that._sliders;
     const offset = (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - initialPosition;
@@ -558,6 +557,7 @@ export let SlidersController = class SlidersController {
   }
 
   beginSliderMoving(initialIndex: number, initialPosition: number): MovingHandler {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const { translator } = that._params;
     const sliders = that._sliders;

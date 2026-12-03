@@ -1,17 +1,9 @@
-/* eslint-disable prefer-rest-params */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
 /* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type {
@@ -26,7 +18,7 @@ import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { adjust, multiplyInExponentialForm } from '@ts/core/utils/math';
 import {
-  isDate, isDefined, isFunction, isPlainObject, type,
+  isDate, isDefined, isFunction, isPlainObject, type as getType,
 } from '@ts/core/utils/type';
 import constants from '@ts/viz/axes/axes_constants';
 import { calculateCanvasMargins, measureLabels } from '@ts/viz/axes/axes_utils';
@@ -37,7 +29,7 @@ import { formatRange, smartFormatter as _format } from '@ts/viz/axes/smart_forma
 import type { LabeledStrip, Strip } from '@ts/viz/axes/strip';
 import createStrip from '@ts/viz/axes/strip';
 import type { Tick, TickCoords } from '@ts/viz/axes/tick';
-import { tick } from '@ts/viz/axes/tick';
+import { tick as createTick } from '@ts/viz/axes/tick';
 import { tickGenerator } from '@ts/viz/axes/tick_generator';
 import type { AxisBreak, DateMarker } from '@ts/viz/axes/xy_axes';
 import xyMethods from '@ts/viz/axes/xy_axes';
@@ -91,7 +83,7 @@ export interface AxisCanvas extends Canvas {
   endPadding?: number;
 }
 
-interface ConstantLinesContainer {
+export interface ConstantLinesContainer {
   above: SvgElementInstance;
   under: SvgElementInstance;
 }
@@ -316,7 +308,7 @@ function createMajorTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(axis, renderer, options.tick, options.grid, skippedCategory, false);
+  return createTick(axis, renderer, options.tick, options.grid, skippedCategory, false);
 }
 
 function createMinorTick(
@@ -325,7 +317,7 @@ function createMinorTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(
+  return createTick(
     axis,
     renderer,
     options.minorTick,
@@ -340,7 +332,7 @@ function createBoundaryTick(
 ): (value: ThemeValue) => Tick {
   const options = axis.getOptions();
 
-  return tick(
+  return createTick(
     axis,
     renderer,
     extend({}, options.tick, { visible: options.showCustomBoundaryTicks }),
@@ -444,9 +436,15 @@ function validateAxisOptions(options: ThemeValue): void {
   options.hoverMode = options.hoverMode ? options.hoverMode.toLowerCase() : 'none';
   labelOptions.minSpacing = labelOptions.minSpacing ?? DEFAULT_AXIS_LABEL_SPACING;
 
-  options.type && (options.type = options.type.toLowerCase());
-  options.argumentType && (options.argumentType = options.argumentType.toLowerCase());
-  options.valueType && (options.valueType = options.valueType.toLowerCase());
+  if (options.type) {
+    options.type = options.type.toLowerCase();
+  }
+  if (options.argumentType) {
+    options.argumentType = options.argumentType.toLowerCase();
+  }
+  if (options.valueType) {
+    options.valueType = options.valueType.toLowerCase();
+  }
 }
 
 function getOptimalAngle(boxes: ThemeValue[], labelOpt: ThemeValue): number {
@@ -602,6 +600,8 @@ export let Axis = class Axis {
 
   declare isVirtual?: boolean;
 
+  declare skipEventRising?: boolean | null;
+
   declare _hasLabelFormat: boolean;
 
   declare _textOptions: SvgAttributes;
@@ -714,7 +714,7 @@ export let Axis = class Axis {
 
   declare getAxisPosition: () => number;
 
-  declare getOrthogonalAxis: () => Axis;
+  declare getOrthogonalAxis: () => Axis | undefined;
 
   declare getCustomPosition: (position?: ThemeValue) => number;
 
@@ -868,10 +868,14 @@ export let Axis = class Axis {
     const canvas = this._getCanvasStartEnd();
     const maxCoord = Math.max(canvas.start, canvas.end);
 
-    return this.getRadius ? 0 : maxCoord !== coords[this._isHorizontal ? 'x' : 'y'] ? 1 : -1;
+    if (this.getRadius) {
+      return 0;
+    }
+    return maxCoord !== coords[this._isHorizontal ? 'x' : 'y'] ? 1 : -1;
   }
 
   _getGridLineDrawer(): (tick: Tick, gridStyle: SvgAttributes) => SvgElementInstance | null {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
 
     return function (tick, gridStyle): SvgElementInstance | null {
@@ -921,14 +925,14 @@ export let Axis = class Axis {
       return { points: null };
     }
 
+    if (coords[tickPositionField] === null) {
+      return { points: null };
+    }
+
     return {
       points: isHorizontal
-        ? coords[tickPositionField] !== null
-          ? [coords[tickPositionField], positionFrom, coords[tickPositionField], positionTo]
-          : null
-        : coords[tickPositionField] !== null
-          ? [positionFrom, coords[tickPositionField], positionTo, coords[tickPositionField]]
-          : null,
+        ? [coords[tickPositionField], positionFrom, coords[tickPositionField], positionTo]
+        : [positionFrom, coords[tickPositionField], positionTo, coords[tickPositionField]],
     };
   }
 
@@ -1007,6 +1011,8 @@ export let Axis = class Axis {
     canvasEnd: number,
     range: ThemeValue,
   ): StripPosition {
+    let stripStart = startValue;
+    let stripEnd = endValue;
     const isContinuous = !!(range.minVisible || range.maxVisible);
     const categories = (range.categories || []).reduce((
       result: (string | number)[],
@@ -1022,32 +1028,32 @@ export let Axis = class Axis {
     let endCategoryIndex;
 
     if (!isContinuous) {
-      if (isDefined(startValue) && isDefined(endValue)) {
-        const parsedStartValue = this.parser(startValue);
-        const parsedEndValue = this.parser(endValue);
+      if (isDefined(stripStart) && isDefined(stripEnd)) {
+        const parsedStartValue = this.parser(stripStart);
+        const parsedEndValue = this.parser(stripEnd);
         startCategoryIndex = categories.indexOf(parsedStartValue?.valueOf() ?? undefined);
         endCategoryIndex = categories.indexOf(parsedEndValue?.valueOf() ?? undefined);
         if (startCategoryIndex === -1 || endCategoryIndex === -1) {
           return { from: 0, to: 0, outOfCanvas: true };
         }
         if (startCategoryIndex > endCategoryIndex) {
-          swap = endValue;
-          endValue = startValue;
-          startValue = swap;
+          swap = stripEnd;
+          stripEnd = stripStart;
+          stripStart = swap;
         }
       }
     }
 
-    if (isDefined(startValue)) {
-      startValue = this.validateUnit(startValue, 'E2105', 'strip');
-      start = this._getTranslatedCoord(startValue, -1);
+    if (isDefined(stripStart)) {
+      stripStart = this.validateUnit(stripStart, 'E2105', 'strip');
+      start = this._getTranslatedCoord(stripStart, -1);
     } else {
       start = canvasStart;
     }
 
-    if (isDefined(endValue)) {
-      endValue = this.validateUnit(endValue, 'E2105', 'strip');
-      end = this._getTranslatedCoord(endValue, 1);
+    if (isDefined(stripEnd)) {
+      stripEnd = this.validateUnit(stripEnd, 'E2105', 'strip');
+      end = this._getTranslatedCoord(stripEnd, 1);
     } else {
       end = canvasEnd;
     }
@@ -1121,8 +1127,8 @@ export let Axis = class Axis {
       if (tick.label) {
         tick.updateMultilineTextAlignment();
         tick.label.attr(getContainerAttrs(tick));
-      } else {
-        tick.templateContainer && tick.templateContainer.attr(getContainerAttrs(tick));
+      } else if (tick.templateContainer) {
+        tick.templateContainer.attr(getContainerAttrs(tick));
       }
     });
   }
@@ -1145,11 +1151,10 @@ export let Axis = class Axis {
         offset: _max(size.offset || 0, tick.labelOffset || 0),
       };
     }, {});
-    const additionalOffset = positionsAreConsistent
-      ? this._isHorizontal
-        ? maxSize.height
-        : maxSize.width
-      : 0;
+    let additionalOffset = 0;
+    if (positionsAreConsistent) {
+      additionalOffset = this._isHorizontal ? maxSize.height : maxSize.width;
+    }
 
     this._adjustLabelsCoord(offset, maxSize.width);
 
@@ -1169,7 +1174,7 @@ export let Axis = class Axis {
   ): LabelTranslation;
 
   _getLabelAdjustedCoord(tick: Tick, offset: number, maxWidth: number): LabelTranslation {
-    offset = offset || 0;
+    const labelOffset = offset || 0;
     const options = this._options;
     const templateBox = tick.templateContainer && tick.templateContainer.getBBox();
     const box = templateBox
@@ -1191,9 +1196,9 @@ export let Axis = class Axis {
 
     if (this._isHorizontal) {
       if (labelPosition === BOTTOM) {
-        translateY = axisPosition + indentFromAxis - box.y + offset;
+        translateY = axisPosition + indentFromAxis - box.y + labelOffset;
       } else {
-        translateY = axisPosition - indentFromAxis - (box.y + box.height) - offset;
+        translateY = axisPosition - indentFromAxis - (box.y + box.height) - labelOffset;
       }
 
       if (textAlign === RIGHT) {
@@ -1217,7 +1222,7 @@ export let Axis = class Axis {
         } else {
           translateX = axisPosition - indentFromAxis - box.x - box.width;
         }
-        translateX -= offset;
+        translateX -= labelOffset;
       } else {
         if (textAlign === RIGHT) {
           translateX = axisPosition + indentFromAxis + maxWidth - box.x - box.width;
@@ -1226,7 +1231,7 @@ export let Axis = class Axis {
         } else {
           translateX = axisPosition + indentFromAxis - box.x;
         }
-        translateX += offset;
+        translateX += labelOffset;
       }
     }
 
@@ -1299,12 +1304,20 @@ export let Axis = class Axis {
       this._axisElementsGroup.clear();
     }
 
-    this._axisLineGroup && this._axisLineGroup.clear();
-    this._axisStripGroup && this._axisStripGroup.clear();
-    this._axisGridGroup && this._axisGridGroup.clear();
+    if (this._axisLineGroup) {
+      this._axisLineGroup.clear();
+    }
+    if (this._axisStripGroup) {
+      this._axisStripGroup.clear();
+    }
+    if (this._axisGridGroup) {
+      this._axisGridGroup.clear();
+    }
     this._axisConstantLineGroups.above.clear();
     this._axisConstantLineGroups.under.clear();
-    this._axisStripLabelGroup && this._axisStripLabelGroup.clear();
+    if (this._axisStripLabelGroup) {
+      this._axisStripLabelGroup.clear();
+    }
   }
 
   _getLabelFormatObject(
@@ -1315,7 +1328,7 @@ export let Axis = class Axis {
     tickInterval?: ThemeValue,
     ticks?: ThemeValue[],
   ): LabelFormatObject {
-    range = range || this._getViewportRange();
+    const rangeToFormat = range || this._getViewportRange();
 
     const formatObject: LabelFormatObject = {
       value,
@@ -1331,8 +1344,8 @@ export let Axis = class Axis {
       }) || '',
 
       // B252346
-      min: range.minVisible,
-      max: range.maxVisible,
+      min: rangeToFormat.minVisible,
+      max: rangeToFormat.maxVisible,
     };
 
     // for crosshair's customizeText
@@ -1411,6 +1424,7 @@ export let Axis = class Axis {
   }
 
   getMargins(): Bounds {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const {
       position, offset, customPosition, placeholderSize, grid, tick, crosshairMargin,
@@ -1489,11 +1503,11 @@ export let Axis = class Axis {
   }
 
   validateUnit(unit: ThemeValue, idError?: string, parameters?: string): ThemeValue {
-    unit = this.parser(unit);
-    if (unit === undefined && idError) {
+    const parsedUnit = this.parser(unit);
+    if (parsedUnit === undefined && idError) {
       this._incidentOccurred(idError, [parameters]);
     }
-    return unit;
+    return parsedUnit;
   }
 
   _setType(axisType: string, drawingType: string): void {
@@ -1526,27 +1540,50 @@ export let Axis = class Axis {
     });
 
     // @ts-expect-error the disposed axis drops its strips
-    this._strips = this._title = null;
+    this._strips = null;
+    this._title = null;
 
     // @ts-expect-error the disposed axis drops its groups
-    this._axisStripGroup = this._axisConstantLineGroups = null;
+    this._axisStripGroup = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisStripLabelGroup = this._axisBreaksGroup = null;
+    this._axisConstantLineGroups = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisLineGroup = this._axisElementsGroup = this._axisGridGroup = null;
+    this._axisStripLabelGroup = null;
     // @ts-expect-error the disposed axis drops its groups
-    this._axisGroup = this._axisTitleGroup = null;
-    this._axesContainerGroup = this._stripsGroup = null;
-    this._constantLinesGroup = this._labelsAxesGroup = null;
+    this._axisBreaksGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisLineGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisElementsGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisGridGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisGroup = null;
+    // @ts-expect-error the disposed axis drops its groups
+    this._axisTitleGroup = null;
+    this._axesContainerGroup = null;
+    this._stripsGroup = null;
+    this._constantLinesGroup = null;
+    this._labelsAxesGroup = null;
 
     // @ts-expect-error the disposed axis drops its renderer
-    this._renderer = this._options = this._textOptions = this._textFontStyles = null;
+    this._renderer = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._options = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._textOptions = null;
+    // @ts-expect-error the disposed axis drops its renderer
+    this._textFontStyles = null;
     // @ts-expect-error the disposed axis drops its translator
     this._translator = null;
     // @ts-expect-error the disposed axis drops its ticks
-    this._majorTicks = this._minorTicks = null;
+    this._majorTicks = null;
+    // @ts-expect-error the disposed axis drops its ticks
+    this._minorTicks = null;
     this._disposeBreaksGroup();
-    this._templatesRendered && this._templatesRendered.reject();
+    if (this._templatesRendered) {
+      this._templatesRendered.reject();
+    }
   }
 
   getOptions(): AxisOptions {
@@ -1622,7 +1659,9 @@ export let Axis = class Axis {
     this._createConstantLines();
     this._strips = (options.strips || []).map((o: ThemeValue) => createStrip(this, o));
     // @ts-expect-error the ticks are dropped until the next createTicks()
-    this._majorTicks = this._minorTicks = null;
+    this._majorTicks = null;
+    // @ts-expect-error the ticks are dropped until the next createTicks()
+    this._minorTicks = null;
     this._firstDrawing = true;
   }
 
@@ -1653,10 +1692,11 @@ export let Axis = class Axis {
 
   updateCanvas(canvas: Canvas, canvasRedesign?: boolean): void {
     if (!canvasRedesign) {
-      const positions: OrthogonalPositions = this._orthogonalPositions = {
+      const positions: OrthogonalPositions = {
         start: !this._isHorizontal ? canvas.left : canvas.top,
         end: !this._isHorizontal ? canvas.width - canvas.right : canvas.height - canvas.bottom,
       };
+      this._orthogonalPositions = positions;
       positions.center = positions.start + (positions.end - positions.start) / 2;
     } else {
       this._orthogonalPositions = null;
@@ -1771,8 +1811,12 @@ export let Axis = class Axis {
     result.minVisible = adjustedVisualRange.startValue;
     result.maxVisible = adjustedVisualRange.endValue;
 
-    !isDefined(result.min) && (result.min = result.minVisible);
-    !isDefined(result.max) && (result.max = result.maxVisible);
+    if (!isDefined(result.min)) {
+      result.min = result.minVisible;
+    }
+    if (!isDefined(result.max)) {
+      result.max = result.maxVisible;
+    }
     result.addRange({}); // controlValuesByVisibleBounds
     this._resolveLogarithmicOptionsForRange(result);
 
@@ -1780,27 +1824,31 @@ export let Axis = class Axis {
   }
 
   adjustRange(range?: ThemeValue): ThemeValue {
-    range = range || {};
+    const adjustedRange = range || {};
     const isDiscrete = this._options.type === constants.discrete;
     const isLogarithmic = this._options.type === constants.logarithmic;
 
     const disabledNegatives = this._options.allowNegatives === false;
     if (isLogarithmic) {
-      range.startValue = disabledNegatives && range.startValue <= 0 ? null : range.startValue;
-      range.endValue = disabledNegatives && range.endValue <= 0 ? null : range.endValue;
+      adjustedRange.startValue = disabledNegatives && adjustedRange.startValue <= 0
+        ? null
+        : adjustedRange.startValue;
+      adjustedRange.endValue = disabledNegatives && adjustedRange.endValue <= 0
+        ? null
+        : adjustedRange.endValue;
     }
     if (
       !isDiscrete
-      && isDefined(range.startValue)
-      && isDefined(range.endValue)
-      && range.startValue > range.endValue
+      && isDefined(adjustedRange.startValue)
+      && isDefined(adjustedRange.endValue)
+      && adjustedRange.startValue > adjustedRange.endValue
     ) {
-      const tmp = range.endValue;
-      range.endValue = range.startValue;
-      range.startValue = tmp;
+      const tmp = adjustedRange.endValue;
+      adjustedRange.endValue = adjustedRange.startValue;
+      adjustedRange.startValue = tmp;
     }
 
-    return range;
+    return adjustedRange;
   }
 
   _getVisualRangeUpdateMode(
@@ -1818,10 +1866,10 @@ export let Axis = class Axis {
     }
 
     if (!this.isArgumentAxis) {
-      const viewport = this.getViewport();
-      const isViewportNotDefined = !isDefined(viewport.startValue)
-        && !isDefined(viewport.endValue)
-        && !isDefined(viewport.length);
+      const currentViewport = this.getViewport();
+      const isViewportNotDefined = !isDefined(currentViewport.startValue)
+        && !isDefined(currentViewport.endValue)
+        && !isDefined(currentViewport.length);
 
       if (isViewportNotDefined) {
         const visualRange = this.visualRange();
@@ -1897,11 +1945,12 @@ export let Axis = class Axis {
       return;
     }
 
-    const visualRangeUpdateMode = (this._lastVisualRangeUpdateMode = this._getVisualRangeUpdateMode(
+    const visualRangeUpdateMode = this._getVisualRangeUpdateMode(
       visualRange,
       newRange,
       oppositeVisualRangeUpdateMode,
-    ));
+    );
+    this._lastVisualRangeUpdateMode = visualRangeUpdateMode;
 
     if (visualRangeUpdateMode === KEEP) {
       this._setVisualRange([visualRange.startValue, visualRange.endValue]);
@@ -2102,7 +2151,7 @@ export let Axis = class Axis {
       !isDefined(currentBusinessRange.minVisible)
       || !isDefined(currentBusinessRange.maxVisible)
     ) {
-      return;
+      return undefined;
     }
 
     if (type === constants.logarithmic) {
@@ -2169,10 +2218,12 @@ export let Axis = class Axis {
     if (!isDiscrete) {
       if (!isDefined(this._seriesData.min) && !isDefined(this._seriesData.max)) {
         const visualRange = this.getViewport();
-        visualRange && this._seriesData.addRange({
-          min: visualRange.startValue,
-          max: visualRange.endValue,
-        });
+        if (visualRange) {
+          this._seriesData.addRange({
+            min: visualRange.startValue,
+            max: visualRange.endValue,
+          });
+        }
       }
       const { synchronizedValue } = options;
       if (isDefined(synchronizedValue)) {
@@ -2368,7 +2419,7 @@ export let Axis = class Axis {
   }
 
   getAggregationInfo(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     range: ThemeValue,
   ): { interval: ThemeValue; ticks: ThemeValue[] } {
     const options = this._options;
@@ -2438,7 +2489,7 @@ export let Axis = class Axis {
   }
 
   _generateTick(
-    useAllAggregatedPoints: boolean,
+    useAllAggregatedPoints: boolean | undefined,
     businessRange: RangeInstance,
     minVisible: ThemeValue,
     maxVisible: ThemeValue,
@@ -2505,12 +2556,14 @@ export let Axis = class Axis {
     this.updateCanvas(canvas);
 
     const range = this._getViewportRange();
-    this._initialBreaks = range.breaks = this._seriesData.breaks = this._filterBreaks(
+    this._seriesData.breaks = this._filterBreaks(
       // @ts-expect-error setBusinessRange() sets userBreaks before the ticks are created
       this._seriesData.userBreaks,
       range,
       options.breakStyle,
     );
+    this._initialBreaks = this._seriesData.breaks;
+    range.breaks = this._seriesData.breaks;
 
     this._estimatedTickInterval = this._getTicks(
       this.adjustViewport(this._seriesData),
@@ -2555,7 +2608,8 @@ export let Axis = class Axis {
       return r;
     }, {});
 
-    const sameType = type(ticks.ticks[0]) === type(oldMajorTicks[0] && oldMajorTicks[0].value);
+    const sameType = getType(ticks.ticks[0])
+      === getType(oldMajorTicks[0] && oldMajorTicks[0].value);
     const skippedCategory = this._getSkippedCategory(ticks.ticks);
     const majorTicks = ticks.ticks.map((v: ThemeValue) => {
       const tick = majorTicksByValues[v.valueOf()];
@@ -2618,30 +2672,35 @@ export let Axis = class Axis {
     const isDateTime = this._options.dataType === 'datetime';
     const minArgs: number[] = [];
     const addToArgs = function (value: ThemeValue): void {
-      isDefined(value) && minArgs.push(isDateTime ? dateUtils.dateToMilliseconds(value) : value);
+      if (isDefined(value)) {
+        minArgs.push(isDateTime ? dateUtils.dateToMilliseconds(value) : value);
+      }
     };
 
     addToArgs(this._tickInterval);
     addToArgs(this._estimatedTickInterval);
-    isDefined(interval) && minArgs.push(interval);
+    if (isDefined(interval)) {
+      minArgs.push(interval);
+    }
     addToArgs(this._aggregationInterval);
 
     return this._calculateWorkWeekInterval(_min.apply(this, minArgs));
   }
 
   _calculateWorkWeekInterval(businessInterval: number): number {
+    let workWeekInterval = businessInterval;
     const options = this._options;
-    if (options.dataType === 'datetime' && options.workdaysOnly && businessInterval) {
+    if (options.dataType === 'datetime' && options.workdaysOnly && workWeekInterval) {
       const workWeek = options.workWeek.length * dateIntervals.day;
       const weekend = dateIntervals.week - workWeek;
-      if (workWeek !== businessInterval && weekend < businessInterval) {
-        const weekendsCount = Math.ceil(businessInterval / dateIntervals.week);
-        businessInterval -= weekend * weekendsCount;
-      } else if (weekend >= businessInterval && businessInterval > dateIntervals.day) {
-        businessInterval = dateIntervals.day;
+      if (workWeek !== workWeekInterval && weekend < workWeekInterval) {
+        const weekendsCount = Math.ceil(workWeekInterval / dateIntervals.week);
+        workWeekInterval -= weekend * weekendsCount;
+      } else if (weekend >= workWeekInterval && workWeekInterval > dateIntervals.day) {
+        workWeekInterval = dateIntervals.day;
       }
     }
-    return businessInterval;
+    return workWeekInterval;
   }
 
   _getConvertIntervalCoefficient(intervalInPx: number, screenDelta: number): number {
@@ -2957,7 +3016,9 @@ export let Axis = class Axis {
 
     callAction(this._majorTicks, 'drawLabel', this._getViewportRange(), this._getTemplate(options.label.template));
 
-    this._templatesRendered && this._templatesRendered.reject();
+    if (this._templatesRendered) {
+      this._templatesRendered.reject();
+    }
     this._templatesRendered = Deferred();
 
     this._majorTicks.forEach((tick) => {
@@ -2972,10 +3033,18 @@ export let Axis = class Axis {
 
     this._dateMarkers = this._drawDateMarkers() || [];
 
-    this._stripLabelAxesGroup && this._axisStripLabelGroup.append(this._stripLabelAxesGroup);
-    this._gridContainerGroup && this._axisGridGroup.append(this._gridContainerGroup);
-    this._stripsGroup && this._axisStripGroup.append(this._stripsGroup);
-    this._labelsAxesGroup && this._axisElementsGroup.append(this._labelsAxesGroup);
+    if (this._stripLabelAxesGroup) {
+      this._axisStripLabelGroup.append(this._stripLabelAxesGroup);
+    }
+    if (this._gridContainerGroup) {
+      this._axisGridGroup.append(this._gridContainerGroup);
+    }
+    if (this._stripsGroup) {
+      this._axisStripGroup.append(this._stripsGroup);
+    }
+    if (this._labelsAxesGroup) {
+      this._axisElementsGroup.append(this._labelsAxesGroup);
+    }
 
     if (this._constantLinesGroup) {
       this._axisConstantLineGroups.above.inside.append(this._constantLinesGroup.above);
@@ -2990,7 +3059,9 @@ export let Axis = class Axis {
     this._measureTitle();
     measureLabels(this._majorTicks);
 
-    !options.label.template && this._applyWordWrap();
+    if (!options.label.template) {
+      this._applyWordWrap();
+    }
 
     measureLabels(this._outsideConstantLines);
     measureLabels(this._insideConstantLines);
@@ -3000,9 +3071,10 @@ export let Axis = class Axis {
     this._adjustConstantLineLabels(this._insideConstantLines);
     this._adjustStripLabels();
 
-    let offset = (this._constantLabelOffset = this._adjustConstantLineLabels(
+    let offset = this._adjustConstantLineLabels(
       this._outsideConstantLines,
-    ));
+    );
+    this._constantLabelOffset = offset;
 
     if (!this._translator.getBusinessRange().isEmpty()) {
       this._setLabelsPlacement();
@@ -3072,7 +3144,9 @@ export let Axis = class Axis {
       }
       if (correctByWidth || correctByHeight) {
         this._majorTicks.forEach((tick) => {
-          tick.label && tick.label.setMaxSize(textWidth, textHeight, options.label);
+          if (tick.label) {
+            tick.label.setMaxSize(textWidth, textHeight, options.label);
+          }
         });
         measureLabels(this._majorTicks);
       }
@@ -3162,7 +3236,7 @@ export let Axis = class Axis {
     callAction(this._strips, action);
   }
 
-  applyClipRects(elementsClipID: string, canvasClipID: string): void {
+  applyClipRects(elementsClipID: string | undefined, canvasClipID: string | undefined): void {
     this._axisGroup.attr({ 'clip-path': canvasClipID });
     this._axisStripGroup.attr({ 'clip-path': elementsClipID });
     this._axisElementsGroup.attr({ 'clip-path': canvasClipID });
@@ -3183,9 +3257,10 @@ export let Axis = class Axis {
 
   _validateOptions(options: ThemeValue): void {
     options.wholeRange = this._validateVisualRange(options.wholeRange);
-    options.visualRange = options._customVisualRange = this._validateVisualRange(
+    options._customVisualRange = this._validateVisualRange(
       options._customVisualRange,
     );
+    options.visualRange = options._customVisualRange;
 
     this._setVisualRange(options._customVisualRange);
   }
@@ -3214,8 +3289,12 @@ export let Axis = class Axis {
   _setVisualRange(visualRange: ThemeValue, allowPartialUpdate?: boolean): void {
     const range = this.adjustRange(getVizRangeObject(visualRange));
     if (allowPartialUpdate) {
-      isDefined(range.startValue) && (this._viewport.startValue = range.startValue);
-      isDefined(range.endValue) && (this._viewport.endValue = range.endValue);
+      if (isDefined(range.startValue)) {
+        this._viewport.startValue = range.startValue;
+      }
+      if (isDefined(range.endValue)) {
+        this._viewport.endValue = range.endValue;
+      }
     } else {
       this._viewport = range;
     }
@@ -3308,8 +3387,11 @@ export let Axis = class Axis {
   }
 
   // API
-  visualRange(): ThemeValue {
-    const args = arguments;
+  visualRange(): ThemeValue;
+
+  visualRange(range: ThemeValue, preventEvents?: ThemeValue): void;
+
+  visualRange(...args: ThemeValue[]): ThemeValue {
     let visualRange;
 
     if (args.length === 0) {
@@ -3348,6 +3430,7 @@ export let Axis = class Axis {
     if (!zoomResults.isPrevented) {
       this._visualRange(this, zoomResults);
     }
+    return undefined;
   }
 
   handleZooming(
@@ -3356,25 +3439,30 @@ export let Axis = class Axis {
     domEvent?: ThemeValue,
     action?: string,
   ): ZoomResults {
-    preventEvents = preventEvents || {};
+    let zoomRange = visualRange;
+    const preventedEvents = preventEvents || {};
 
-    if (isDefined(visualRange)) {
-      visualRange = this._validateVisualRange(visualRange);
-      visualRange.action = action;
+    if (isDefined(zoomRange)) {
+      zoomRange = this._validateVisualRange(zoomRange);
+      zoomRange.action = action;
     }
 
     const zoomStartEvent = this.getZoomStartEventArg(domEvent, action);
     const previousRange = zoomStartEvent.range;
 
-    !preventEvents.start && this._eventTrigger('zoomStart', zoomStartEvent);
+    if (!preventedEvents.start) {
+      this._eventTrigger('zoomStart', zoomStartEvent);
+    }
     const zoomResults = {
       isPrevented: zoomStartEvent.cancel,
-      skipEventRising: preventEvents.skipEventRising,
-      range: visualRange || zoomStartEvent.range,
+      skipEventRising: preventedEvents.skipEventRising,
+      range: zoomRange || zoomStartEvent.range,
     };
 
     if (!zoomStartEvent.cancel) {
-      isDefined(visualRange) && this._applyZooming(visualRange, preventEvents.allowPartialUpdate);
+      if (isDefined(zoomRange)) {
+        this._applyZooming(zoomRange, preventedEvents.allowPartialUpdate);
+      }
       if (!isDefined(this._storedZoomEndParams)) {
         this._storedZoomEndParams = {
           startRange: previousRange,
@@ -3383,7 +3471,7 @@ export let Axis = class Axis {
       }
       this._storedZoomEndParams.event = domEvent;
       this._storedZoomEndParams.action = action;
-      this._storedZoomEndParams.prevent = !!preventEvents.end;
+      this._storedZoomEndParams.prevent = !!preventedEvents.end;
     }
 
     return zoomResults;
@@ -3656,6 +3744,7 @@ export let Axis = class Axis {
     behavior: ThemeValue,
     notRecastStep?: boolean,
   ): void {
+    let labelStep = step;
     const majorTicks = this._majorTicks;
     const labelOpt = this._options.label;
     const angle = behavior.rotationAngle;
@@ -3670,7 +3759,7 @@ export let Axis = class Axis {
             alignment = CENTER;
           }
         }
-        step = notRecastStep ? step : this._getStep(boxes, angle);
+        labelStep = notRecastStep ? labelStep : this._getStep(boxes, angle);
         func = function (tick: Tick): void {
           const contentContainer = tick.getContentContainer();
           if (!contentContainer) {
@@ -3678,32 +3767,34 @@ export let Axis = class Axis {
           }
           contentContainer.rotate(angle);
           tick.labelRotationAngle = angle;
-          alignment && (tick.labelAlignment = alignment);
+          if (alignment) {
+            tick.labelAlignment = alignment;
+          }
         };
-        updateLabels(majorTicks, step, func);
+        updateLabels(majorTicks, labelStep, func);
         break;
       case 'stagger':
         labelHeight = this._getMaxLabelHeight(boxes, behavior.staggeringSpacing);
 
         func = function (tick: Tick, index: number): void {
-          if ((index / (step - 1)) % 2 !== 0) {
+          if ((index / (labelStep - 1)) % 2 !== 0) {
             tick.labelOffset = labelHeight;
           }
         };
-        updateLabels(majorTicks, step - 1, func);
+        updateLabels(majorTicks, labelStep - 1, func);
         break;
       case 'auto':
       case '_auto':
-        if (step === 2) {
-          this._applyLabelMode('stagger', step, boxes, behavior);
+        if (labelStep === 2) {
+          this._applyLabelMode('stagger', labelStep, boxes, behavior);
         } else {
-          this._applyLabelMode(ROTATE, step, boxes, {
+          this._applyLabelMode(ROTATE, labelStep, boxes, {
             rotationAngle: getOptimalAngle(boxes, labelOpt),
           });
         }
         break;
       default:
-        updateLabels(majorTicks, step);
+        updateLabels(majorTicks, labelStep);
         break;
     }
   }
@@ -3746,7 +3837,9 @@ export let Axis = class Axis {
       ? [canvas.left, canvas.width - canvas.right]
       : [canvas.height - canvas.bottom, canvas.top];
 
-    invert && coords.reverse();
+    if (invert) {
+      coords.reverse();
+    }
 
     return {
       start: coords[0],

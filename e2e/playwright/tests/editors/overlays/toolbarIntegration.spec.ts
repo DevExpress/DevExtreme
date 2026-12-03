@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -7,7 +8,6 @@ import Popover from '../../../models/popover';
 import Popup from '../../../models/popup';
 import Toolbar from '../../../models/toolbar';
 
-const COMPONENT_SELECTOR = '#container';
 const CLOSE_BUTTON_SELECTOR = '.dx-closebutton';
 
 test.describe('Popup_toolbar', () => {
@@ -18,7 +18,7 @@ test.describe('Popup_toolbar', () => {
       { name: 'dxPopup' as const, Model: Popup },
       { name: 'dxPopover' as const, Model: Popover },
     ].forEach(({ name, Model }) => {
-      ['bottom', 'top'].forEach((toolbar) => {
+      (['bottom', 'top'] as const).forEach((toolbar) => {
         [true, false].forEach((rtlEnabled) => {
           test(`Extended toolbar should be used in ${name},rtlEnabled=${rtlEnabled},toolbar=${toolbar}`, async ({ page, theme }) => {
             if (isMaterial(theme)) {
@@ -108,11 +108,11 @@ test.describe('Popup_toolbar', () => {
                   text: 'Close',
                 },
               }],
-            }), COMPONENT_SELECTOR, {
-              arg: { target: COMPONENT_SELECTOR, toolbarName: toolbar, rtl: rtlEnabled },
+            }), DEFAULT_SELECTOR, {
+              arg: { target: DEFAULT_SELECTOR, toolbarName: toolbar, rtl: rtlEnabled },
             });
 
-            const instance = new Model(page, COMPONENT_SELECTOR);
+            const instance = new Model(page, DEFAULT_SELECTOR);
             const menuToolbar = new Toolbar(
               page,
               toolbar === 'top' ? instance.getToolbar() : instance.getBottomToolbar(),
@@ -167,7 +167,7 @@ test.describe('Popup_toolbar', () => {
         .width(300)
         .height(300),
       ...options,
-    }), COMPONENT_SELECTOR, { arg: { toolbarItems: items, visible } });
+    }), DEFAULT_SELECTOR, { arg: { toolbarItems: items, visible } });
 
     const hideThirdItem = async (instance: Popup): Promise<void> => {
       const items = await instance.option('toolbarItems');
@@ -179,7 +179,7 @@ test.describe('Popup_toolbar', () => {
     test('Popup toolbars with wide elements and overflow menu if hidden on init with toolbar items', async ({ page }) => {
       await createPopup(page, toolbarItems, false);
 
-      const instance = new Popup(page, COMPONENT_SELECTOR);
+      const instance = new Popup(page, DEFAULT_SELECTOR);
 
       await instance.option({ visible: true });
 
@@ -197,7 +197,7 @@ test.describe('Popup_toolbar', () => {
     test('Popup toolbars with wide elements and overflow menu if hidden on init with no toolbar items', async ({ page }) => {
       await createPopup(page, [], false);
 
-      const instance = new Popup(page, COMPONENT_SELECTOR);
+      const instance = new Popup(page, DEFAULT_SELECTOR);
 
       await instance.option({ visible: true, toolbarItems });
 
@@ -215,7 +215,7 @@ test.describe('Popup_toolbar', () => {
     test('Popup toolbars with wide elements and overflow menu if shown on init with toolbar items', async ({ page }) => {
       await createPopup(page, toolbarItems, true);
 
-      const instance = new Popup(page, COMPONENT_SELECTOR);
+      const instance = new Popup(page, DEFAULT_SELECTOR);
 
       await instance.getOverflowButton().element.click();
 

@@ -1,18 +1,18 @@
-import { test } from '../../../fixtures';
+import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 
 test.describe('FileManager', () => {
   test('Custom DropDown width for Material and Fluent themes', async ({ page }) => {
     await createWidget(page, 'dxFileManager', {
-      name: 'fileManager',
       fileSystemProvider: [],
       height: 450,
     });
 
     await page.locator('.dx-filemanager-toolbar-viewmode-item').click();
 
-    await testScreenshot(page, 'drop down width.png', { element: '#container' });
+    await testScreenshot(page, 'drop down width.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Details view, focused row actions button', async ({ page }) => {
@@ -39,13 +39,17 @@ test.describe('FileManager', () => {
       height: 450,
     });
 
-    await page.locator('.dx-filemanager-details .dx-data-row').nth(1).click();
+    const row = page.locator('.dx-filemanager-details .dx-data-row').nth(1);
+
+    await row.waitFor();
+    await expect(page.locator('.dx-filemanager-details .dx-loadpanel-content')).toBeHidden();
+    await row.click();
     await page.mouse.move(0, 0);
 
     await testScreenshot(
       page,
       'details view focused row actions button.png',
-      { element: '#container' },
+      { element: DEFAULT_SELECTOR },
     );
   });
 });

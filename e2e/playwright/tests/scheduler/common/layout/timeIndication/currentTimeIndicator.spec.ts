@@ -1,9 +1,9 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const TIMELINE_VIEWS = ['timelineDay', 'timelineWeek', 'timelineMonth'];
 
 test.describe('Scheduler: Current Time Indication', () => {
@@ -14,6 +14,7 @@ test.describe('Scheduler: Current Time Indication', () => {
       height: 400,
       width: 700,
       startDayHour: 5,
+      // @ts-expect-error private option
       indicatorTime: new Date(2021, 7, 1, 6),
       currentView: 'day',
       views: ['day', 'week'],
@@ -32,7 +33,7 @@ test.describe('Scheduler: Current Time Indication', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     for (const view of ['day', 'week']) {
       await scheduler.option('currentView', view);
@@ -45,19 +46,19 @@ test.describe('Scheduler: Current Time Indication', () => {
     }
   });
 
-  [
+  ([
     'none',
     'vertical',
     'horizontal',
-  ].forEach((grouping) => {
-    [
+  ] as const).forEach((grouping) => {
+    ([
       { view: 'day', cellDuration: 240 },
       { view: 'week', cellDuration: 240 },
       { view: 'timelineDay', cellDuration: 360 },
       { view: 'timelineWeek', cellDuration: 360 },
       // NOTE: cellDuration doesn't affect the timelineMonth view.
       { view: 'timelineMonth', cellDuration: 60 },
-    ].forEach(({ view, cellDuration }) => {
+    ] as const).forEach(({ view, cellDuration }) => {
       [
         [0, 24],
         [6, 18],
@@ -118,12 +119,13 @@ endDayHour: ${endDayHour}
               currentDate: indicatorTime,
               startDayHour,
               endDayHour,
+              // @ts-expect-error private option
               indicatorTime,
               cellDuration,
               ...additionalOptions,
             });
 
-            const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+            const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
             await testScreenshot(
               page,

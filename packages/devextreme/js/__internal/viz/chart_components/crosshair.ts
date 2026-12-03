@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-multi-assign */
 
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -30,9 +28,9 @@ type LabelSide = 'left' | 'right' | 'top' | 'bottom';
 type CoordName = 'x' | 'y';
 type SizeName = 'width' | 'height';
 
-interface CrosshairPane {
+export interface CrosshairPane {
   coords: Bounds;
-  clipRect: { id: string | null };
+  clipRect: { id?: string | null };
 }
 
 interface CrosshairParams {
@@ -178,11 +176,21 @@ export let Crosshair = class Crosshair {
   }
 
   dispose(): void {
+    this._renderer = null;
+    this._crosshairGroup = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._renderer = this._crosshairGroup = this._options = this._axes = this._canvas = null;
-    this._horizontalGroup = this._verticalGroup = this._horizontal = this._vertical = null;
+    this._options = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._circle = this._panes = null;
+    this._axes = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._canvas = null;
+    this._horizontalGroup = null;
+    this._verticalGroup = null;
+    this._horizontal = null;
+    this._vertical = null;
+    this._circle = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._panes = null;
   }
 
   _prepareOptions(options: ThemeValue, direction: Direction): void {
@@ -284,11 +292,14 @@ export let Crosshair = class Crosshair {
           x = canvas.left;
           y = currentLabelPos;
         }
-        const align = position === TOP || position === BOTTOM
-          ? CENTER
-          : position === RIGHT
-            ? LEFT
-            : RIGHT;
+        let align;
+        if (position === TOP || position === BOTTOM) {
+          align = CENTER;
+        } else if (position === RIGHT) {
+          align = LEFT;
+        } else {
+          align = RIGHT;
+        }
         background = renderer
           .rect(0, 0, 0, 0)
           .attr({ fill: labelOptions.backgroundColor || options.line.stroke })
@@ -376,7 +387,8 @@ export let Crosshair = class Crosshair {
         [canvas.left, y + r, canvas.left, mathMax(coords.bottom, y + r)],
       ];
     for (let i = 0; i < 2; i += 1) {
-      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isHorizontal ? y === canvas.bottom ? -1 : 1 : x === canvas.right ? -1 : 1);
+      const isAtEdge = isHorizontal ? y === canvas.bottom : x === canvas.right;
+      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isAtEdge ? -1 : 1);
     }
   }
 
@@ -390,7 +402,7 @@ export let Crosshair = class Crosshair {
     };
   }
 
-  _getClipRectForPane(x: number, y: number): { id: string | null } {
+  _getClipRectForPane(x: number, y: number): CrosshairPane['clipRect'] {
     const panes = this._panes;
     let i;
     let coords;

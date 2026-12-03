@@ -1,6 +1,7 @@
 import type { Position } from 'devextreme/common';
 import type { OpenedStateMode } from 'devextreme/ui/drawer';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { testScreenshot } from '../../../helpers/screenshots';
 import { createDrawer } from './drawer.helpers';
 
@@ -41,7 +42,7 @@ test.describe('Drawer', () => {
       },
     });
 
-    await page.locator('#container #hideDrawerBtn').click();
+    await page.locator(`${DEFAULT_SELECTOR} #hideDrawerBtn`).click();
 
     await testScreenshot(page, 'Drawer hidden.png');
   });
@@ -90,7 +91,7 @@ test.describe('Drawer', () => {
         testInPopup: true,
       });
 
-      await page.locator(`#container #content ${selector}`).click();
+      await page.locator(`${DEFAULT_SELECTOR} #content ${selector}`).click();
 
       await testScreenshot(page, `${testName}_container.png`);
 

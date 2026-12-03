@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -24,6 +25,7 @@ const createScheduler = async (
     height: 400,
     width: 700,
     startDayHour: 5,
+    // @ts-expect-error private option
     indicatorTime: new Date(2021, 7, 1, 6),
     currentView: 'day',
     resources: [{
@@ -56,7 +58,7 @@ test.describe('Scheduler: Current Time Indication: Shader', () => {
         crossScrollingEnabled,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       for (const view of views) {
         await scheduler.option('currentView', view);
@@ -93,7 +95,7 @@ test.describe('Scheduler: Current Time Indication: Shader', () => {
         groups: ['priorityId'],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       for (const view of views) {
         await scheduler.option('currentView', view);
@@ -130,7 +132,7 @@ test.describe('Scheduler: Current Time Indication: Shader', () => {
         groups: ['priorityId'],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       for (const view of views) {
         await scheduler.option('currentView', view);

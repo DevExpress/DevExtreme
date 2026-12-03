@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { LoadOptions } from 'devextreme/common/data';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -11,8 +13,8 @@ const isDataSourceLoading = (page: Page): Promise<boolean> => page.evaluate(
 
 test.describe('SelectBox placeholder', () => {
   test('Placeholder is visible after items option change when value is not chosen (T1099804)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'selectBox');
-    await setStyleAttribute(page, '#container', 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'selectBox');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
     await createWidget(page, 'dxSelectBox', {
       width: '100%',
       placeholder: 'Choose a value',
@@ -21,12 +23,12 @@ test.describe('SelectBox placeholder', () => {
     const selectBox = new SelectBox(page, '#selectBox');
 
     await selectBox.option('items', [1, 2, 3]);
-    await testScreenshot(page, 'SelectBox placeholder after items change if value is not choosen.png', { element: '#container' });
+    await testScreenshot(page, 'SelectBox placeholder after items change if value is not choosen.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Pages should be loaded consistently after closing the dropdown popup and filtering the data (T1274576)', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'selectBox');
-    await setStyleAttribute(page, '#container', 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'selectBox');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'box-sizing: border-box; width: 300px; height: 100px; padding: 8px;');
     await createWidget(page, 'dxSelectBox', () => {
       const data: { id: number; text: string; anotherId: number }[] = [];
 
@@ -41,21 +43,21 @@ test.describe('SelectBox placeholder', () => {
       const sampleAPI = new (window as any).DevExpress.data.ArrayStore({ key: 'id', data });
       const store = new (window as any).DevExpress.data.CustomStore({
         key: 'id',
-        load(loadOptions) {
+        load(loadOptions: LoadOptions) {
           return new Promise((resolve) => {
             // The store answers late, like a server; the test waits for the load to finish.
             // eslint-disable-next-line no-restricted-syntax
             setTimeout(() => {
-              sampleAPI.load(loadOptions).done((items) => {
+              sampleAPI.load(loadOptions).done((items: unknown[]) => {
                 resolve(items);
               });
             }, 100);
           });
         },
-        totalCount(loadOptions) {
+        totalCount(loadOptions: LoadOptions) {
           return sampleAPI.totalCount(loadOptions);
         },
-        byKey(key) {
+        byKey(key: number) {
           return sampleAPI.byKey(key);
         },
       });

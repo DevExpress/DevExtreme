@@ -1,11 +1,13 @@
+import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TextArea from '../../../models/textArea';
 
-const labelModes = ['floating', 'static', 'outside'];
-const stylingModes = ['outlined', 'underlined', 'filled'];
+const labelModes: LabelMode[] = ['floating', 'static', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
 
 test.describe('Label', () => {
   test('Label scroll input dxTextArea', async ({ page }) => {
@@ -16,11 +18,11 @@ test.describe('Label', () => {
       label: 'label text',
     });
 
-    const textArea = new TextArea(page, '#container');
+    const textArea = new TextArea(page, DEFAULT_SELECTOR);
 
     await textArea.input.evaluate((element) => { element.scrollTo(0, 20); });
 
-    await testScreenshot(page, 'TextArea label after scroll.png', { element: '#container' });
+    await testScreenshot(page, 'TextArea label after scroll.png', { element: DEFAULT_SELECTOR });
   });
 
   test.describe(() => {
@@ -29,8 +31,8 @@ test.describe('Label', () => {
     stylingModes.forEach((stylingMode) => {
       labelModes.forEach((labelMode) => {
         test(`Label for dxTextArea labelMode=${labelMode} stylingMode=${stylingMode}`, async ({ page }) => {
-          await appendElementTo(page, '#container', 'div', 'textArea1');
-          await appendElementTo(page, '#container', 'div', 'textArea2');
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea1');
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'textArea2');
 
           await createWidget(page, 'dxTextArea', {
             width: 100,
@@ -43,7 +45,6 @@ test.describe('Label', () => {
           await createWidget(page, 'dxTextArea', {
             label: `this label is ${'very '.repeat(10)}long`,
             text: `this content is ${'very '.repeat(10)}long`,
-            items: ['item1', 'item2'],
             labelMode,
             stylingMode,
           }, '#textArea2');

@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import DropDownButton from '../../../models/dropDownButton';
 
@@ -27,7 +28,7 @@ test.describe('Drop Down Button\'s Popup', () => {
       opened: true,
     });
 
-    const dropDownButton = new DropDownButton(page, '#container');
+    const dropDownButton = new DropDownButton(page, DEFAULT_SELECTOR);
     const popupContent = page.locator('.dx-overlay-content').first();
 
     await expect.poll(async () => {

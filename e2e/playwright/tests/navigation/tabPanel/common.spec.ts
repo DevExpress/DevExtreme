@@ -1,5 +1,7 @@
+import type { Position } from 'devextreme/common';
 import type { Item } from 'devextreme/ui/tab_panel';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, insertStylesheetRulesToPage, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -34,7 +36,7 @@ test.describe('TabPanel_common', () => {
 
       await createWidget(page, 'dxTabPanel', (options: { dataSource: Item[]; width: number }) => ({
         ...options,
-        itemTemplate: (_, __, itemElement) => {
+        itemTemplate: (_: Item, __: number, itemElement: JQuery) => {
           ($('<div>').css('marginTop', '10px') as any)
             .dxTabs({
               items: [
@@ -62,9 +64,9 @@ test.describe('TabPanel_common', () => {
         },
         height: 120,
         showNavButtons: true,
-      }), '#container', { arg: { dataSource, width: mode === 'with scrolling' ? 300 : 900 } });
+      }), DEFAULT_SELECTOR, { arg: { dataSource, width: mode === 'with scrolling' ? 300 : 900 } });
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -84,11 +86,11 @@ test.describe('TabPanel_common', () => {
       showNavButtons: true,
     });
 
-    await testScreenshot(page, 'TabPanel text-overflow when tabsPosition is left.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel text-overflow when tabsPosition is left.png', { element: DEFAULT_SELECTOR });
 
     await setAttribute(page, '.dx-tabs-wrapper', 'style', 'max-width: 130px;');
 
-    await testScreenshot(page, 'TabPanel text-overflow when tabs wrapper width is limited.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel text-overflow when tabs wrapper width is limited.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TabPanel focus borders after change selectedIndex in runtime', async ({ page }) => {
@@ -117,10 +119,10 @@ test.describe('TabPanel_common', () => {
       width: 300,
     });
 
-    const tabPanel = new TabPanel(page, '#container');
+    const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
     await tabPanel.option('selectedIndex', 1);
 
-    await testScreenshot(page, 'TabPanel focus borders.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel focus borders.png', { element: DEFAULT_SELECTOR });
   });
 
   test('TabPanel navigation buttons hover', async ({ page }) => {
@@ -149,28 +151,27 @@ test.describe('TabPanel_common', () => {
       width: 400,
       showNavButtons: true,
       selectedIndex: 2,
-      useInkRipple: false,
     });
 
     const rightNavButton = page.locator(`.${TABS_RIGHT_NAV_BUTTON_CLASS}`);
     await rightNavButton.click();
     await rightNavButton.hover();
 
-    await testScreenshot(page, 'TabPanel right navigation button hovered.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel right navigation button hovered.png', { element: DEFAULT_SELECTOR });
 
     const leftNavButton = page.locator(`.${TABS_LEFT_NAV_BUTTON_CLASS}`);
     await leftNavButton.hover();
 
-    await testScreenshot(page, 'TabPanel left navigation button hovered.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel left navigation button hovered.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['top', 'right', 'bottom', 'left'].forEach((tabsPosition) => {
+  (['top', 'right', 'bottom', 'left'] as const).forEach((tabsPosition) => {
     const testName = `TabPanel without focus,tabsPosition=${tabsPosition}`;
 
     test(testName, async ({ page }) => {
-      await appendElementTo(page, '#container', 'div', 'tabpanel');
-      await appendElementTo(page, '#container', 'div', 'tabpanel-rtl');
-      await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; flex-direction: column; width: fit-content;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabpanel');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabpanel-rtl');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; gap: 40px; flex-direction: column; width: fit-content;');
 
       const dataSource: Item[] = [
         {
@@ -196,13 +197,12 @@ test.describe('TabPanel_common', () => {
         height: 250,
         width: 450,
         tabsPosition,
-        useInkRipple: false,
       };
 
       await createWidget(page, 'dxTabPanel', tabPanelOptions, '#tabpanel');
       await createWidget(page, 'dxTabPanel', { ...tabPanelOptions, rtlEnabled: true }, '#tabpanel-rtl');
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -230,15 +230,14 @@ test.describe('TabPanel_common', () => {
       dataSource,
       height: 250,
       width: 450,
-      useInkRipple: false,
     });
 
-    const tabPanel = new TabPanel(page, '#container');
+    const tabPanel = new TabPanel(page, DEFAULT_SELECTOR);
     await tabPanel.multiView.element.click();
-    await testScreenshot(page, 'TabPanel item focus when clicking on multiview.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel item focus when clicking on multiview.png', { element: DEFAULT_SELECTOR });
   });
 
-  const positions = ['top', 'left', 'right', 'bottom'];
+  const positions: Position[] = ['top', 'left', 'right', 'bottom'];
 
   positions.forEach((tabsPosition) => {
     test(`TabPanel border appearance when it placed inside the content of TabPanel with=${tabsPosition}`, async ({ page }) => {
@@ -256,8 +255,8 @@ test.describe('TabPanel_common', () => {
 
       await createWidget(page, 'dxTabPanel', (arg: {
         dataSource: Item[];
-        tabsPosition: string;
-        positions: string[];
+        tabsPosition: Position;
+        positions: Position[];
       }) => ({
         dataSource: arg.dataSource,
         height: 700,
@@ -282,9 +281,9 @@ test.describe('TabPanel_common', () => {
 
           return $container;
         },
-      }), '#container', { arg: { dataSource, tabsPosition, positions } });
+      }), DEFAULT_SELECTOR, { arg: { dataSource, tabsPosition, positions } });
 
-      await testScreenshot(page, `Nested TabPanel borders appearance,tabsPos=${tabsPosition}.png`, { element: '#container' });
+      await testScreenshot(page, `Nested TabPanel borders appearance,tabsPos=${tabsPosition}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -302,13 +301,12 @@ test.describe('TabPanel_common', () => {
       dataSource,
       height: 250,
       width: 900,
-      useInkRipple: false,
     });
 
-    await testScreenshot(page, 'TabPanel tabs min-width.png', { element: '#container' });
+    await testScreenshot(page, 'TabPanel tabs min-width.png', { element: DEFAULT_SELECTOR });
   });
 
-  ['left', 'right'].forEach((tabsPosition) => {
+  (['left', 'right'] as const).forEach((tabsPosition) => {
     test(`TabPanel should be shown correctly even if there is only one tab (tabsPosition=${tabsPosition})`, async ({ page }) => {
       const dataSource: Item[] = [
         {
@@ -324,7 +322,7 @@ test.describe('TabPanel_common', () => {
         tabsPosition,
       });
 
-      await testScreenshot(page, `TabPanel with single tab, tabPosition=${tabsPosition}.png`, { element: '#container' });
+      await testScreenshot(page, `TabPanel with single tab, tabPosition=${tabsPosition}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 });

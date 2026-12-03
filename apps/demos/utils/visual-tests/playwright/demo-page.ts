@@ -167,7 +167,7 @@ const trackPageSettling = (): void => {
   const cancel = window.cancelAnimationFrame.bind(window);
 
   window.requestAnimationFrame = (callback): number => {
-    const id = request((time) => {
+    const id = request((time: DOMHighResTimeStamp) => {
       pending.delete(id);
       callback(time);
     });
@@ -255,7 +255,7 @@ async function fulfillWithCsp(
   theme: string | null,
 ): Promise<void> {
   const { demoKey, framework } = parseDemoPath(route.request().url());
-  const headers = {
+  const headers: Record<string, string> = {
     ...response.headers(),
     'content-security-policy': buildCspHeader(demoKey, { nonce, framework, theme }),
   };

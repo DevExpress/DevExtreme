@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Statistics {
+export interface Statistics {
   year: number;
 
   IE7: number;

@@ -1,6 +1,7 @@
 /* eslint-disable no-multi-str */
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../../fixtures';
+import { expect, onlyTheme, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import {
   appendElementTo,
@@ -34,14 +35,12 @@ const checkPopupStyles = async (
   await expect(content).toHaveCSS('overscroll-behavior', overScrollBehavior);
 };
 
-test.describe('Popup scrolling', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Popup scrolling', onlyTheme('generic.light'), () => {
   [false, true].forEach((shading) => {
     [false, true].forEach((enableBodyScroll) => {
       [false, true].forEach((fullScreen) => {
         test(`Popup native scrolling, shading: ${shading}, enableBodyScroll: ${enableBodyScroll}, fullScreen: ${fullScreen}`, async ({ page }) => {
-          await appendElementTo(page, '#container', 'div', 'scrollable-container', { height: '2000px', overflowY: 'auto' });
+          await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollable-container', { height: '2000px', overflowY: 'auto' });
           await appendElementTo(page, '#scrollable-container', 'div', 'scrollable-content', { height: '3000px' });
           await appendElementTo(page, '#scrollable-content', 'div', 'inner-container', {
             width: '500px', height: '500px', border: '1px solid black', overflow: 'auto',
@@ -64,7 +63,7 @@ test.describe('Popup scrolling', () => {
             ...options,
             width: 400,
             height: 400,
-            contentTemplate: ($content) => {
+            contentTemplate: ($content: JQuery) => {
               const popupContent = '\
                 <div class="caption">Description</div>\
                 <div class="text" style="width: 450px">In the heart of LA\'s business district, the Downtown Inn has a welcoming staff and award winning restaurants that remain open 24 hours a day. Use our conference room facilities to conduct meetings and have a drink at our beautiful rooftop bar.</div> \

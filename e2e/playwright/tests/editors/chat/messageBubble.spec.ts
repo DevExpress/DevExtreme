@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, expectImagesLoaded } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -13,7 +14,7 @@ import {
 
 test.describe('ChatMessageBubble', () => {
   test('Chat: messagebubble', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await createWidget(page, 'dxChat', {
       width: 400,
       height: 650,
@@ -36,7 +37,7 @@ test.describe('ChatMessageBubble', () => {
   });
 
   test('Chat: messagebubble with images and files', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'chat');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'chat');
     await createWidget(page, 'dxChat', {
       width: 600,
       height: 650,

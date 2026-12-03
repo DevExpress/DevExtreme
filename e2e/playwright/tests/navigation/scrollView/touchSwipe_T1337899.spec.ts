@@ -1,9 +1,15 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 
 type EmulatedTouchType = 'mousePressed' | 'mouseMoved' | 'mouseReleased';
+
+interface ReceivedTouchEvent {
+  type: string;
+  cancelable: boolean;
+}
 
 const SCROLL_VIEW_HEIGHT = 400;
 const GESTURE_THRESHOLD_PX = 10;
@@ -24,6 +30,10 @@ const waitForTwoFrames = async (page: Page): Promise<void> => page.evaluate(
   }),
 );
 
+const countTouchEvents = async (page: Page): Promise<number> => page.evaluate(
+  () => ((window as any).touchEvents as ReceivedTouchEvent[]).length,
+);
+
 const touch = async (
   page: Page,
   devTools: CDPSession,
@@ -31,9 +41,15 @@ const touch = async (
   x: number,
   y: number,
 ): Promise<void> => {
+  const receivedBefore = await countTouchEvents(page);
+
   await devTools.send('Input.emulateTouchFromMouseEvent', {
     type, x, y, button: 'left', clickCount: 1,
   });
+  await page.waitForFunction(
+    (count) => ((window as any).touchEvents as ReceivedTouchEvent[]).length > count,
+    receivedBefore,
+  );
   await waitForTwoFrames(page);
 };
 
@@ -50,19 +66,23 @@ const collectConsoleErrors = (page: Page): string[] => {
 };
 
 const appendScrollViewElement = async (page: Page): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'scrollView');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollView');
   await appendElementTo(page, '#scrollView', 'div', 'scrollViewContent', { height: '2000px' });
 };
 
-const recordTouchMoveCancelable = async (page: Page): Promise<void> => page.evaluate(() => {
-  (window as any).touchMoveCancelable = [];
-  window.addEventListener('touchmove', (event) => {
-    (window as any).touchMoveCancelable.push(event.cancelable);
-  }, { passive: true });
+const recordTouchEvents = async (page: Page): Promise<void> => page.evaluate(() => {
+  (window as any).touchEvents = [];
+  ['touchstart', 'touchmove', 'touchend'].forEach((type) => {
+    window.addEventListener(type, ({ cancelable }) => {
+      (window as any).touchEvents.push({ type, cancelable });
+    }, { passive: true });
+  });
 });
 
 const getTouchMoveCancelable = async (page: Page): Promise<boolean[]> => page.evaluate(
-  () => (window as any).touchMoveCancelable,
+  () => ((window as any).touchEvents as ReceivedTouchEvent[])
+    .filter(({ type }) => type === 'touchmove')
+    .map(({ cancelable }) => cancelable),
 );
 
 const pressFinger = async (
@@ -116,7 +136,7 @@ test('Swiping a ScrollView by touch does not cancel touchmove events that the br
     height: SCROLL_VIEW_HEIGHT,
     useNative: false,
   }, '#scrollView');
-  await recordTouchMoveCancelable(page);
+  await recordTouchEvents(page);
 
   const { devTools, x, y: startY } = await pressFinger(page, UP);
   const endY = await moveFinger(page, devTools, x, startY, UP);
@@ -137,12 +157,14 @@ test('Pulling a native ScrollView down to refresh by touch does not cancel touch
     height,
     useNative: true,
     refreshStrategy: 'swipeDown',
-    onPullDown: ({ component }) => {
+    onPullDown: ({ component }: {
+      component: { release: (preventScrollBottom?: boolean) => void };
+    }) => {
       (window as any).pullDownCount = ((window as any).pullDownCount ?? 0) + 1;
       component.release();
     },
   }), '#scrollView', { arg: SCROLL_VIEW_HEIGHT });
-  await recordTouchMoveCancelable(page);
+  await recordTouchEvents(page);
 
   const { devTools, x, y: startY } = await pressFinger(page, DOWN);
   const endY = await moveFinger(page, devTools, x, startY, DOWN);

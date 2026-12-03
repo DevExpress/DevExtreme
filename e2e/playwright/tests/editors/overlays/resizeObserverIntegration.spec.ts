@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/popup';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../helpers/domUtils';
 import Popup from '../../../models/popup';
@@ -25,7 +27,7 @@ test.describe('Popup', () => {
   test('Popup should be centered regarding the container even if content dimension is changed during animation', async ({ page }) => {
     await createAutoSizedPopup(page);
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
 
     await popup.show();
     await setStyleAttribute(page, '#content', 'width: 300px; height: 300px;');
@@ -36,7 +38,7 @@ test.describe('Popup', () => {
   test('Popup should be centered regarding the container even if popup dimension option is changed during animation', async ({ page }) => {
     await createAutoSizedPopup(page);
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
 
     await popup.show();
     await setStyleAttribute(page, '#content', 'width: 300px; height: 300px;');
@@ -47,7 +49,7 @@ test.describe('Popup', () => {
   test('Popup should be centered regarding the container even if content dimension is changed', async ({ page }) => {
     await createAutoSizedPopup(page, { animation: null });
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
 
     await popup.show();
     await setStyleAttribute(page, '#content', 'width: 300px; height: 300px;');
@@ -60,24 +62,26 @@ test.describe('Popup', () => {
 
     test('popup should be repositioned after window resize', async ({ page }) => {
       await createWidget(page, 'dxPopup', {
-        animation: null,
+        animation: {},
         visible: true,
         width: 100,
         height: 100,
       }, undefined, { disableFxAnimation: false });
 
-      const popup = new Popup(page, '#container');
+      const popup = new Popup(page, DEFAULT_SELECTOR);
 
       await expectCentered(popup.getWrapper(), popup.getContent());
     });
   });
 
   test('Popup dimensions should be correct after width or height animation', async ({ page }) => {
-    await createWidget(page, 'dxPopup', () => ({
+    await createWidget(page, 'dxPopup', (): Properties => ({
       visible: true,
       animation: {
         show: {
+          // @ts-expect-error size animation
           from: { width: '10px', height: '10px' },
+          // @ts-expect-error size animation
           to: { width: '300px', height: '300px' },
         },
       },
@@ -86,7 +90,7 @@ test.describe('Popup', () => {
       },
     }), undefined, { disableFxAnimation: false });
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
     const content = popup.getContent();
 
     await page.waitForFunction(() => (window as any).popupShown === true);
@@ -98,7 +102,7 @@ test.describe('Popup', () => {
   test('Showing and shown events should be raised only once even after resize during animation', async ({ page }) => {
     await createAutoSizedPopup(page);
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
 
     await page.evaluate(() => {
       (window as any).shownCallCount = 0;

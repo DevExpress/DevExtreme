@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../../helpers/domUtils';
 import { dragToElement } from '../../../../helpers/dragUtils';
@@ -52,7 +54,7 @@ const getEventName = (page: Page): Promise<string> => page.evaluate(
 );
 
 const appendMarkup = async (page: Page): Promise<void> => {
-  await setStyleAttribute(page, '#container', 'display: flex; flex-direction: column;');
+  await setStyleAttribute(page, DEFAULT_SELECTOR, 'display: flex; flex-direction: column;');
 
   await page.evaluate((html) => {
     $('#container').append(html);
@@ -74,7 +76,7 @@ test.describe('T1118059', () => {
       onAppointmentDeleting: () => { (window as any).eventName = 'onAppointmentDeleting'; },
       appointmentDragging: {
         group: 'appointmentsGroup',
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
       },

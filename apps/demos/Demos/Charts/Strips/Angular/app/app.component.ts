@@ -1,13 +1,14 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
 
-const customizeText: DxChartTypes.ArgumentAxisLabel['customizeText'] = ({ valueText }) => `${valueText}&#176F`;
+const customizeText: NonNullable<DxChartTypes.ArgumentAxisLabel['customizeText']> = ({ valueText }) => `${valueText}&#176F`;
 
 @Component({
   selector: 'demo-app',
@@ -33,22 +34,22 @@ export class AppComponent {
 
   readonly temperaturesData = this.service.getTemperaturesData();
 
-  readonly customizePoint: DxChartTypes.Properties['customizePoint'] = ({ value }) => {
+  readonly customizePoint: NonNullable<DxChartTypes.Properties['customizePoint']> = ({ value }) => {
     if (value > this.highAverage) {
       return { color: this.highAverageColor };
     } if (value < this.lowAverage) {
       return { color: this.lowAverageColor };
     }
-    return null;
+    return {};
   };
 
-  readonly customizeLabel: DxChartTypes.Properties['customizeLabel'] = ({ value }) => {
+  readonly customizeLabel: NonNullable<DxChartTypes.Properties['customizeLabel']> = ({ value }) => {
     if (value > this.highAverage) {
       return getLabelsSettings(this.highAverageColor);
     } if (value < this.lowAverage) {
       return getLabelsSettings(this.lowAverageColor);
     }
-    return null;
+    return {};
   };
 
   readonly customizeText = customizeText;

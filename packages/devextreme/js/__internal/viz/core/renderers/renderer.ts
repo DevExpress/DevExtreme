@@ -1,21 +1,12 @@
 /* eslint-disable max-classes-per-file */
 /* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable no-cond-assign */
 /* eslint-disable func-names */
 /* eslint-disable import/no-mutable-exports */
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable max-depth */
 /* eslint-disable no-bitwise */
 /* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable guard-for-in */
@@ -34,6 +25,7 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Animation, AnimationOptions } from '@ts/viz/core/renderers/animation';
 import { AnimationController } from '@ts/viz/core/renderers/animation';
 import type { BBox } from '@ts/viz/core/types';
+import type { ArcParams } from '@ts/viz/core/utils';
 import {
   getNextDefsSvgId,
   normalizeArcParams,
@@ -113,17 +105,24 @@ interface ElementContainer {
   element: Node;
 }
 
-interface ElementLink {
+interface LinkState {
   is: boolean;
   name: string;
   after?: string;
-  virtual?: boolean;
+  i?: number;
+}
+
+interface ElementLink extends LinkState {
   to: SvgElementInstance;
-  i: number;
+  virtual?: undefined;
+}
+
+interface VirtualLink extends LinkState {
+  virtual: true;
 }
 
 interface LinkedItem {
-  _link: ElementLink;
+  _link: ElementLink | VirtualLink;
 }
 
 interface CssTarget {
@@ -213,7 +212,7 @@ interface PatternTemplate {
 }
 
 interface DefsStorageItem {
-  pattern: SvgElementInstance;
+  pattern: SvgElementWithId;
   count: number;
 }
 
@@ -302,33 +301,36 @@ const preserveAspectRatioMap = {
 };
 
 export function processHatchingAttrs(element: HatchingTarget, attrs: SvgAttributes): SvgAttributes {
-  if (attrs.hatching && normalizeEnum(attrs.hatching.direction) !== 'none') {
-    attrs = extend({}, attrs);
-    attrs.fill = element._hatching = element.renderer.lockDefsElements({
-      color: attrs.fill,
-      hatching: attrs.hatching,
+  let processedAttrs = attrs;
+  if (processedAttrs.hatching && normalizeEnum(processedAttrs.hatching.direction) !== 'none') {
+    processedAttrs = extend({}, processedAttrs);
+    element._hatching = element.renderer.lockDefsElements({
+      color: processedAttrs.fill,
+      hatching: processedAttrs.hatching,
     }, element._hatching, 'pattern');
-    delete attrs.filter;
+    processedAttrs.fill = element._hatching;
+    delete processedAttrs.filter;
   } else if (element._hatching) {
     element.renderer.releaseDefsElements(element._hatching);
     element._hatching = null;
-    delete attrs.filter;
-  } else if (attrs.filter) {
-    attrs = extend({}, attrs);
-    attrs.filter = element._filter = element.renderer.lockDefsElements({}, element._filter, 'filter');
+    delete processedAttrs.filter;
+  } else if (processedAttrs.filter) {
+    processedAttrs = extend({}, processedAttrs);
+    element._filter = element.renderer.lockDefsElements({}, element._filter, 'filter');
+    processedAttrs.filter = element._filter;
   } else if (element._filter) {
     element.renderer.releaseDefsElements(element._filter);
     element._filter = null;
   }
-  delete attrs.hatching;
-  return attrs;
+  delete processedAttrs.hatching;
+  return processedAttrs;
 }
 
 //
 // Build path segments
 //
 
-const buildArcPath = function (
+const buildArcPath: (...args: ArcParams) => string = function (
   x: number,
   y: number,
   innerR: number,
@@ -337,7 +339,7 @@ const buildArcPath = function (
   startAngleSin: number,
   endAngleCos: number,
   endAngleSin: number,
-  isCircle: boolean,
+  isCircle: boolean | undefined,
   longFlag: string,
 ): string {
   return [
@@ -444,7 +446,9 @@ function buildSimpleLineSegment(
   } else {
     list[k] = ['M', 0, 0];
   }
-  close && list.push(['Z']);
+  if (close) {
+    list.push(['Z']);
+  }
   return list;
 }
 
@@ -492,7 +496,9 @@ function buildSimpleCurveSegment(
   } else {
     list[k] = ['M', 0, 0];
   }
-  close && list.push(['Z']);
+  if (close) {
+    list.push(['Z']);
+  }
   return list;
 }
 
@@ -550,8 +556,12 @@ function prepareConstSegment(constSeg: PathSegment, type: string): void {
     case 'bezier':
     case 'bezierarea':
       constSeg[0] = 'C';
-      constSeg[1] = constSeg[3] = constSeg[5] = x;
-      constSeg[2] = constSeg[4] = constSeg[6] = y;
+      constSeg[1] = x;
+      constSeg[3] = x;
+      constSeg[5] = x;
+      constSeg[2] = y;
+      constSeg[4] = y;
+      constSeg[6] = y;
       break;
     default:
       break;
@@ -594,9 +604,9 @@ function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T
   let key;
   let value;
 
-  styles = styles || {};
-  for (key in styles) {
-    value = styles[key];
+  const cssStyles = styles || {};
+  for (key in cssStyles) {
+    value = cssStyles[key];
     if (isDefined(value)) {
       value += typeof value === 'number' && !pxAddingExceptions[key] ? 'px' : '';
       elemStyles[key] = value !== '' ? value : null;
@@ -627,7 +637,7 @@ function fixFuncIri(wrapper: SvgElementInstance, attribute: string): void {
 }
 
 function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | null): ThemeValue {
-  attrs = attrs || {};
+  const attrsToSet = attrs || {};
   const settings = that._settings;
   const attributes = {};
   let key;
@@ -640,17 +650,17 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
   let sw;
   let i;
 
-  if (!isObjectArgument(attrs)) {
-    if (attrs in settings) {
-      return settings[attrs];
+  if (!isObjectArgument(attrsToSet)) {
+    if (attrsToSet in settings) {
+      return settings[attrsToSet];
     }
-    if (attrs in DEFAULTS) {
-      return DEFAULTS[attrs];
+    if (attrsToSet in DEFAULTS) {
+      return DEFAULTS[attrsToSet];
     }
     return 0;
   }
 
-  extend(attributes, attrs);
+  extend(attributes, attrsToSet);
 
   for (key in attributes) {
     value = attributes[key];
@@ -722,6 +732,7 @@ function orderHtmlTree(
   parentStyle: SvgAttributes,
   parentClassName: string,
 ): number {
+  let lineIndex = line;
   let style;
   let realStyle;
   let i;
@@ -733,11 +744,11 @@ function orderHtmlTree(
       value: node.wholeText,
       style: parentStyle,
       className: parentClassName /* EXPERIMENTAL */,
-      line,
+      line: lineIndex,
       height: parentStyle[KEY_FONT_SIZE] || 0,
     });
   } else if (node.tagName === 'BR') {
-    line += 1;
+    lineIndex += 1;
   } else if (domAdapter.isElementNode(node)) {
     extend((style = {}), parentStyle);
     switch (node.tagName) {
@@ -756,16 +767,32 @@ function orderHtmlTree(
         break;
     }
     realStyle = node.style;
-    realStyle.color && (style.fill = realStyle.color);
-    realStyle.fontSize && (style[KEY_FONT_SIZE] = realStyle.fontSize);
-    realStyle.fontStyle && (style[KEY_FONT_STYLE] = realStyle.fontStyle);
-    realStyle.fontWeight && (style[KEY_FONT_WEIGHT] = realStyle.fontWeight);
-    realStyle.textDecoration && (style[KEY_TEXT_DECORATION] = realStyle.textDecoration);
+    if (realStyle.color) {
+      style.fill = realStyle.color;
+    }
+    if (realStyle.fontSize) {
+      style[KEY_FONT_SIZE] = realStyle.fontSize;
+    }
+    if (realStyle.fontStyle) {
+      style[KEY_FONT_STYLE] = realStyle.fontStyle;
+    }
+    if (realStyle.fontWeight) {
+      style[KEY_FONT_WEIGHT] = realStyle.fontWeight;
+    }
+    if (realStyle.textDecoration) {
+      style[KEY_TEXT_DECORATION] = realStyle.textDecoration;
+    }
     for (i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
-      line = orderHtmlTree(list, line, nodes[i], style, node.className || parentClassName);
+      lineIndex = orderHtmlTree(
+        list,
+        lineIndex,
+        nodes[i],
+        style,
+        node.className || parentClassName,
+      );
     }
   }
-  return line;
+  return lineIndex;
 }
 
 function adjustLineHeights(items: TextItem[]): void {
@@ -791,9 +818,9 @@ function removeExtraAttrs(html: string): string {
   const findStyleAndClassAttrs = /(style|class)\s*=\s*(["'])(?:(?!\2).)*\2\s?/gi;
 
   return html.replace(findTagAttrs, (allTagAttrs, p1: string, p2: string, p3: string) => {
-    p2 = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str: string) => str).join(' ');
+    const styleAndClassAttrs = ((p2 && p2.match(findStyleAndClassAttrs)) || []).map((str: string) => str).join(' ');
 
-    return p1 + p2 + p3;
+    return p1 + styleAndClassAttrs + p3;
   });
 }
 
@@ -830,8 +857,12 @@ function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'st
     item = items[i];
     item[fieldName] = createElement('tspan');
     item[fieldName].appendChild(domAdapter.createTextNode(item.value));
-    item.style && baseCss({ element: item[fieldName], _styles: {} }, item.style);
-    item.className && item[fieldName].setAttribute('class', item.className); // EXPERIMENTAL
+    if (item.style) {
+      baseCss({ element: item[fieldName], _styles: {} }, item.style);
+    }
+    if (item.className) {
+      item[fieldName].setAttribute('class', item.className);
+    } // EXPERIMENTAL
     element.appendChild(item[fieldName]);
   }
 }
@@ -907,7 +938,8 @@ function prepareLines(
     for (i = 0, ii = texts.length; i < ii; i += 1) {
       text = texts[i];
       if (!lines[text.line]) {
-        text.startBox = startBox = 0;
+        text.startBox = 0;
+        startBox = 0;
         lines.push({ commonLength: text.value.length, parts: [text] });
       } else {
         text.startBox = startBox;
@@ -920,7 +952,8 @@ function prepareLines(
     }
   } else {
     text = { value: element.textContent, tspan: element };
-    text.startBox = startBox = 0;
+    text.startBox = 0;
+    startBox = 0;
     endBox = startBox + getTextWidth(text);
     text.endIndex = getIndexForEllipsis(text, maxWidth, startBox, endBox);
     lines = [{ commonLength: element.textContent.length, parts: [text] }];
@@ -1017,7 +1050,9 @@ function wordWrap(
         endBox: restTspan.getSubStringLength(0, restString.length),
       });
 
-      restText.stroke && (restText.stroke.textContent = restString);
+      if (restText.stroke) {
+        restText.stroke.textContent = restString;
+      }
 
       if (restText.endBox > maxWidth) {
         restLines = wordWrap(restText, maxWidth, ellipsisMaxWidth, options, breakIndex);
@@ -1057,19 +1092,20 @@ function setMaxHeight(
   lines: TextLine[],
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
-  maxHeight: number,
+  maxHeight: number | undefined,
   lineHeight: number,
 ): TextLine[] {
   const { textOverflow } = options;
-  if (!isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
+  if (maxHeight === undefined || !isFinite(maxHeight) || Number(maxHeight) === 0 || textOverflow === 'none') {
     return lines;
   }
   const result = lines.reduce<[TextLine[], number]>(
-    ([lines, commonHeight], l, index, arr) => {
+    ([keptLines, commonHeight], l, index, arr) => {
+      let totalHeight = commonHeight;
       const height = calculateLineHeight(l, lineHeight);
-      commonHeight += height;
-      if (commonHeight < maxHeight) {
-        lines.push(l);
+      totalHeight += height;
+      if (totalHeight < maxHeight) {
+        keptLines.push(l);
       } else {
         l.parts.forEach((item) => {
           removeTextSpan(item);
@@ -1088,7 +1124,7 @@ function setMaxHeight(
           }
         }
       }
-      return [lines, commonHeight];
+      return [keptLines, totalHeight];
     },
     [[], 0],
   );
@@ -1112,53 +1148,59 @@ function applyOverflowRules(
   ellipsisMaxWidth: number,
   options: TextOverflowOptions,
 ): TextLine[] {
-  if (!texts) {
+  let textItems = texts;
+  if (!textItems) {
     const textValue = element.textContent;
     const text = { value: textValue, height: 0, line: 0 };
     element.textContent = '';
     createTspans([text], element, 'tspan');
 
-    texts = [text];
+    textItems = [text];
   }
 
-  return texts.reduce<[TextLine[], number, number, boolean, number?]>(
+  return textItems.reduce<[TextLine[], number, number, boolean, number?]>(
     ([lines, startBox, endBox, stop, lineNumber], text) => {
-      const line = lines[lines.length - 1];
-      if (stop) {
-        return [lines, startBox, endBox, stop];
+      let wrappedLines = lines;
+      let lineStartBox = startBox;
+      let isStopped = stop;
+      const line = wrappedLines[wrappedLines.length - 1];
+      if (isStopped) {
+        return [wrappedLines, lineStartBox, endBox, isStopped];
       }
       if (!line || text.line !== lineNumber) {
-        text.startBox = startBox = 0;
-        lines.push({ commonLength: text.value.length, parts: [text] });
+        text.startBox = 0;
+        lineStartBox = 0;
+        wrappedLines.push({ commonLength: text.value.length, parts: [text] });
       } else {
-        text.startBox = startBox;
+        text.startBox = lineStartBox;
         if (
-          startBox > ellipsisMaxWidth
+          lineStartBox > ellipsisMaxWidth
           && options.wordWrap === 'none'
           && options.textOverflow === 'ellipsis'
         ) {
           removeTextSpan(text);
-          return [lines, startBox, endBox, stop, lineNumber];
+          return [wrappedLines, lineStartBox, endBox, isStopped, lineNumber];
         }
         line.parts.push(text);
 
         line.commonLength += text.value.length;
       }
-      text.endBox = endBox = startBox + getTextWidth(text);
+      const lineEndBox = lineStartBox + getTextWidth(text);
+      text.endBox = lineEndBox;
 
-      startBox = endBox;
+      lineStartBox = lineEndBox;
 
-      if (isDefined(maxWidth) && endBox > maxWidth) {
+      if (isDefined(maxWidth) && lineEndBox > maxWidth) {
         const wordWrapLines = wordWrap(text, maxWidth, ellipsisMaxWidth, options);
         if (!wordWrapLines.length) {
-          lines = [];
-          stop = true;
+          wrappedLines = [];
+          isStopped = true;
         } else {
-          lines = lines.concat(wordWrapLines.filter((l) => l.parts.length > 0));
+          wrappedLines = wrappedLines.concat(wordWrapLines.filter((l) => l.parts.length > 0));
         }
       }
 
-      return [lines, startBox, endBox, stop, text.line];
+      return [wrappedLines, lineStartBox, lineEndBox, isStopped, text.line];
     },
     [[], 0, 0, false, 0],
   )[0];
@@ -1166,16 +1208,23 @@ function applyOverflowRules(
 
 function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
   const newText = text.value.substr(0, index) + insertString;
-  text.value = text.tspan.textContent = newText;
-  text.stroke && (text.stroke.textContent = newText);
+  text.value = newText;
+  text.tspan.textContent = newText;
+  if (text.stroke) {
+    text.stroke.textContent = newText;
+  }
   if (insertString === ELLIPSIS) {
     text.hasEllipsis = true;
   }
 }
 
 function removeTextSpan(text: TextItem): void {
-  text.tspan.parentNode && text.tspan.parentNode.removeChild(text.tspan);
-  text.stroke && text.stroke.parentNode && text.stroke.parentNode.removeChild(text.stroke);
+  if (text.tspan.parentNode) {
+    text.tspan.parentNode.removeChild(text.tspan);
+  }
+  if (text.stroke && text.stroke.parentNode) {
+    text.stroke.parentNode.removeChild(text.stroke);
+  }
 }
 
 function createTextNodes(
@@ -1191,17 +1240,17 @@ function createTextNodes(
 
   if (text === null) return;
 
-  text = `${text}`;
-  if (!wrapper.renderer.encodeHtml && (/<[a-z][\s\S]*>/i.test(text) || text.indexOf('&') !== -1)) {
-    parsedHtml = removeExtraAttrs(text);
+  const textValue = `${text}`;
+  if (!wrapper.renderer.encodeHtml && (/<[a-z][\s\S]*>/i.test(textValue) || textValue.includes('&'))) {
+    parsedHtml = removeExtraAttrs(textValue);
     items = parseHTML(parsedHtml);
     /// #DEBUG
     wrapper.DEBUG_parsedHtml = parsedHtml;
     /// #ENDDEBUG
-  } else if (/\n/g.test(text)) {
-    items = parseMultiline(text);
+  } else if (/\n/g.test(textValue)) {
+    items = parseMultiline(textValue);
   } else if (isStroked) {
-    items = [{ value: text.trim(), height: 0 }];
+    items = [{ value: textValue.trim(), height: 0 }];
   }
   if (items) {
     if (items.length) {
@@ -1213,13 +1262,15 @@ function createTextNodes(
       createTspans(items, wrapper.element, 'tspan');
     }
   } else {
-    wrapper.element.appendChild(domAdapter.createTextNode(text));
+    wrapper.element.appendChild(domAdapter.createTextNode(textValue));
   }
 }
 
 function setTextNodeAttribute(item: TextItem, name: string, value: ThemeValue): void {
   item.tspan.setAttribute(name, value);
-  item.stroke && item.stroke.setAttribute(name, value);
+  if (item.stroke) {
+    item.stroke.setAttribute(name, value);
+  }
 }
 
 function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
@@ -1269,13 +1320,10 @@ function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeV
   const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
   const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
 
-  return height1 > height2
-    ? !isNaN(parsedHeight1)
-      ? fontSize1
-      : height1
-    : !isNaN(parsedHeight2)
-      ? fontSize2
-      : height2;
+  if (height1 > height2) {
+    return !isNaN(parsedHeight1) ? fontSize1 : height1;
+  }
+  return !isNaN(parsedHeight2) ? fontSize2 : height2;
 }
 
 function strokeTextNodes(wrapper: TextSvgElementInstance): void {
@@ -1302,7 +1350,7 @@ function baseAnimate<T extends SvgElementInstance>(
   options?: ElementAnimationOptions,
   complete?: () => void,
 ): T {
-  options = options || {};
+  const animationOptions = options || {};
   let key;
   let value;
   const { renderer } = that;
@@ -1320,7 +1368,7 @@ function baseAnimate<T extends SvgElementInstance>(
   };
 
   if (complete) {
-    options.complete = complete;
+    animationOptions.complete = complete;
   }
 
   if (renderer.animationEnabled()) {
@@ -1336,8 +1384,7 @@ function baseAnimate<T extends SvgElementInstance>(
         animationParams[key] = value;
       } else {
         animationParams[key] = {
-          // @ts-expect-error a missing attribute animates from parseFloat(0), that is 0
-          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || 0),
+          from: key in settings ? settings[key] : parseFloat(that.element.getAttribute(key) || '0'),
           to: value,
         };
       }
@@ -1345,31 +1392,37 @@ function baseAnimate<T extends SvgElementInstance>(
     renderer.animateElement(
       that,
       animationParams,
-      extend(extend({}, renderer._animation), options),
+      extend(extend({}, renderer._animation), animationOptions),
     );
   } else {
-    options.step && options.step.call(that, 1, 1);
-    options.complete && options.complete.call(that);
+    if (animationOptions.step) {
+      animationOptions.step.call(that, 1, 1);
+    }
+    if (animationOptions.complete) {
+      animationOptions.complete.call(that);
+    }
 
     that.attr(params);
   }
   return that;
 }
 
-function buildLink(target: SvgElementInstance | null, parameters: ThemeValue): ElementLink {
-  // @ts-expect-error `to` is set below for a real link (a virtual link has no container), `i` once
-  // linkItem() inserts the item
-  const obj: ElementLink = {
-    is: false,
-    name: parameters.name || parameters,
-    after: parameters.after,
-  };
+function buildLink(target: SvgElementInstance, parameters: ThemeValue): ElementLink;
+function buildLink(target: null, parameters: ThemeValue): VirtualLink;
+function buildLink(
+  target: SvgElementInstance | null,
+  parameters: ThemeValue,
+): ElementLink | VirtualLink {
+  const name = parameters.name || parameters;
+  const { after } = parameters;
   if (target) {
-    obj.to = target;
-  } else {
-    obj.virtual = true;
+    return {
+      is: false, name, after, to: target,
+    };
   }
-  return obj;
+  return {
+    is: false, name, after, virtual: true,
+  };
 }
 
 // SvgElement
@@ -1430,10 +1483,14 @@ export let SvgElement = class SvgElement {
   }
 
   _getJQElement(): CoreRenderer {
-    return (this._$element || (this._$element = $(this.element)));
+    if (!this._$element) {
+      this._$element = $(this.element);
+    }
+    return this._$element;
   }
 
   _addFixIRICallback(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const fn = function (): void {
       fixFuncIri(that, 'fill');
@@ -1474,7 +1531,9 @@ export let SvgElement = class SvgElement {
 
   remove(): this {
     const { element } = this;
-    element.parentNode && element.parentNode.removeChild(element);
+    if (element.parentNode) {
+      element.parentNode.removeChild(element);
+    }
     return this;
   }
 
@@ -1532,7 +1591,12 @@ export let SvgElement = class SvgElement {
     const items = link.to._links;
     let i;
     let next;
-    for (i = link.i + 1; (next = items[i]) && !next._link.is; i += 1);
+    i = Number(link.i) + 1;
+    next = items[i];
+    while (next && !next._link.is) {
+      i += 1;
+      next = items[i];
+    }
     this._insert(link.to, next);
     link.is = true;
     return this;
@@ -1630,8 +1694,12 @@ export let SvgElement = class SvgElement {
 
   move(x?: number, y?: number, animate?: boolean, animOptions?: ElementAnimationOptions): this {
     const obj: SvgAttributes = {};
-    isDefined(x) && (obj.translateX = x);
-    isDefined(y) && (obj.translateY = y);
+    if (isDefined(x)) {
+      obj.translateX = x;
+    }
+    if (isDefined(y)) {
+      obj.translateY = y;
+    }
 
     if (!animate) {
       this.attr(obj);
@@ -1651,8 +1719,12 @@ export let SvgElement = class SvgElement {
     const obj: SvgAttributes = {
       rotate: angle || 0,
     };
-    isDefined(x) && (obj.rotateX = x);
-    isDefined(y) && (obj.rotateY = y);
+    if (isDefined(x)) {
+      obj.rotateX = x;
+    }
+    if (isDefined(y)) {
+      obj.rotateY = y;
+    }
 
     if (!animate) {
       this.attr(obj);
@@ -1732,39 +1804,21 @@ export let SvgElement = class SvgElement {
     return this;
   }
 
-  on(...args: ThemeValue[]): this;
-  on(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName, handler) tuple
-    eventsEngine.on.apply(eventsEngine, args);
+  on(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.on, eventsEngine, args);
     return this;
   }
 
-  off(...args: ThemeValue[]): this;
-  off(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element,
-    // eventName?, handler?) tuple
-    eventsEngine.off.apply(eventsEngine, args);
+  off(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.off, eventsEngine, args);
     return this;
   }
 
-  trigger(...args: ThemeValue[]): this;
-  trigger(): this {
-    const args = [this._getJQElement()];
-    // @ts-expect-error push.apply forwards `arguments`, which the typings do not accept as an
-    // argument array
-    args.push.apply(args, arguments);
-    // @ts-expect-error apply() passes the collected array, the typings expect the (element, event,
-    // extraParameters?) tuple
-    eventsEngine.trigger.apply(eventsEngine, args);
+  trigger(...params: unknown[]): this {
+    const args = [this._getJQElement(), ...params];
+    Reflect.apply(eventsEngine.trigger, eventsEngine, args);
     return this;
   }
 };
@@ -1773,6 +1827,8 @@ export type SvgElementInstance = InstanceType<typeof SvgElement>;
 
 type ShadowFilterElement = SvgElementInstance
   & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
+
+type SvgElementWithId = SvgElementInstance & Required<Pick<SvgElementInstance, 'id'>>;
 
 function removeFuncIriCallback(callback?: FuncIriCallback): void {
   fixFuncIriCallbacks.remove(callback);
@@ -1792,22 +1848,23 @@ export let PathSvgElement = class PathSvgElement extends SvgElement {
   attr(name: string): ThemeValue;
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
+    let newAttrs = attrs;
     let segments;
 
-    if (isObjectArgument(attrs)) {
-      attrs = extend({}, attrs);
-      segments = attrs.segments;
-      if ('points' in attrs) {
-        segments = buildPathSegments(attrs.points, this.type);
-        delete attrs.points;
+    if (isObjectArgument(newAttrs)) {
+      newAttrs = extend({}, newAttrs);
+      segments = newAttrs.segments;
+      if ('points' in newAttrs) {
+        segments = buildPathSegments(newAttrs.points, this.type);
+        delete newAttrs.points;
       }
       if (segments) {
-        attrs.d = combinePathParam(segments);
+        newAttrs.d = combinePathParam(segments);
         this.segments = segments;
-        delete attrs.segments;
+        delete newAttrs.segments;
       }
     }
-    return baseAttr(this, attrs);
+    return baseAttr(this, newAttrs);
   }
 
   animate(params: SvgAttributes, options?: ElementAnimationOptions, complete?: () => void): this {
@@ -1839,6 +1896,7 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
   attr(name: string): ThemeValue;
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
+    let newAttrs = attrs;
     const settings = this._settings;
     let x;
     let y;
@@ -1847,29 +1905,34 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
     let startAngle;
     let endAngle;
 
-    if (isObjectArgument(attrs)) {
-      attrs = extend({}, attrs);
-      if ('x' in attrs || 'y' in attrs || 'innerRadius' in attrs || 'outerRadius' in attrs || 'startAngle' in attrs || 'endAngle' in attrs) {
-        settings.x = x = 'x' in attrs ? attrs.x : settings.x;
-        delete attrs.x;
-        settings.y = y = 'y' in attrs ? attrs.y : settings.y;
-        delete attrs.y;
-        settings.innerRadius = innerRadius = 'innerRadius' in attrs ? attrs.innerRadius : settings.innerRadius;
-        delete attrs.innerRadius;
-        settings.outerRadius = outerRadius = 'outerRadius' in attrs ? attrs.outerRadius : settings.outerRadius;
-        delete attrs.outerRadius;
-        settings.startAngle = startAngle = 'startAngle' in attrs ? attrs.startAngle : settings.startAngle;
-        delete attrs.startAngle;
-        settings.endAngle = endAngle = 'endAngle' in attrs ? attrs.endAngle : settings.endAngle;
-        delete attrs.endAngle;
-        attrs.d = buildArcPath.apply(
+    if (isObjectArgument(newAttrs)) {
+      newAttrs = extend({}, newAttrs);
+      if ('x' in newAttrs || 'y' in newAttrs || 'innerRadius' in newAttrs || 'outerRadius' in newAttrs || 'startAngle' in newAttrs || 'endAngle' in newAttrs) {
+        x = 'x' in newAttrs ? newAttrs.x : settings.x;
+        settings.x = x;
+        delete newAttrs.x;
+        y = 'y' in newAttrs ? newAttrs.y : settings.y;
+        settings.y = y;
+        delete newAttrs.y;
+        innerRadius = 'innerRadius' in newAttrs ? newAttrs.innerRadius : settings.innerRadius;
+        settings.innerRadius = innerRadius;
+        delete newAttrs.innerRadius;
+        outerRadius = 'outerRadius' in newAttrs ? newAttrs.outerRadius : settings.outerRadius;
+        settings.outerRadius = outerRadius;
+        delete newAttrs.outerRadius;
+        startAngle = 'startAngle' in newAttrs ? newAttrs.startAngle : settings.startAngle;
+        settings.startAngle = startAngle;
+        delete newAttrs.startAngle;
+        endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
+        settings.endAngle = endAngle;
+        delete newAttrs.endAngle;
+        newAttrs.d = buildArcPath.apply(
           null,
-          // @ts-expect-error normalizeArcParams also returns noArc, buildArcPath does not take it
           normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
     }
-    return baseAttr(this, attrs);
+    return baseAttr(this, newAttrs);
   }
 
   animate(params: SvgAttributes, options?: ElementAnimationOptions, complete?: () => void): this {
@@ -1918,6 +1981,7 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
   attr(name: string): ThemeValue;
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
+    let newAttrs = attrs;
     let x;
     let y;
     let width;
@@ -1926,41 +1990,61 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
     let maxSW;
     let newSW;
 
-    if (isObjectArgument(attrs)) {
-      attrs = extend({}, attrs);
-      if (attrs.x !== undefined
-        || attrs.y !== undefined
-        || attrs.width !== undefined
-        || attrs.height !== undefined
-        || attrs[KEY_STROKE_WIDTH] !== undefined) {
-        attrs.x !== undefined ? x = this._originalX = attrs.x : x = this._originalX || 0;
-        attrs.y !== undefined ? y = this._originalY = attrs.y : y = this._originalY || 0;
-        attrs.width !== undefined
-          ? (width = this._originalWidth = attrs.width)
-          : (width = this._originalWidth || 0);
-        attrs.height !== undefined
-          ? (height = this._originalHeight = attrs.height)
-          : (height = this._originalHeight || 0);
-        attrs[KEY_STROKE_WIDTH] !== undefined
-          ? (sw = this._originalSW = attrs[KEY_STROKE_WIDTH])
-          : (sw = this._originalSW);
+    if (isObjectArgument(newAttrs)) {
+      newAttrs = extend({}, newAttrs);
+      if (newAttrs.x !== undefined
+        || newAttrs.y !== undefined
+        || newAttrs.width !== undefined
+        || newAttrs.height !== undefined
+        || newAttrs[KEY_STROKE_WIDTH] !== undefined) {
+        if (newAttrs.x !== undefined) {
+          x = newAttrs.x;
+          this._originalX = x;
+        } else {
+          x = this._originalX || 0;
+        }
+        if (newAttrs.y !== undefined) {
+          y = newAttrs.y;
+          this._originalY = y;
+        } else {
+          y = this._originalY || 0;
+        }
+        if (newAttrs.width !== undefined) {
+          width = newAttrs.width;
+          this._originalWidth = width;
+        } else {
+          width = this._originalWidth || 0;
+        }
+        if (newAttrs.height !== undefined) {
+          height = newAttrs.height;
+          this._originalHeight = height;
+        } else {
+          height = this._originalHeight || 0;
+        }
+        if (newAttrs[KEY_STROKE_WIDTH] !== undefined) {
+          sw = newAttrs[KEY_STROKE_WIDTH];
+          this._originalSW = sw;
+        } else {
+          sw = this._originalSW;
+        }
 
         maxSW = ~~((width < height ? width : height) / 2);
         newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
 
-        attrs.x = x + newSW / 2;
-        attrs.y = y + newSW / 2;
-        attrs.width = width - newSW;
-        attrs.height = height - newSW;
-        ((sw || 0) !== newSW || !(newSW === 0 && sw === undefined))
-          && (attrs[KEY_STROKE_WIDTH] = newSW);
+        newAttrs.x = x + newSW / 2;
+        newAttrs.y = y + newSW / 2;
+        newAttrs.width = width - newSW;
+        newAttrs.height = height - newSW;
+        if ((sw || 0) !== newSW || !(newSW === 0 && sw === undefined)) {
+          newAttrs[KEY_STROKE_WIDTH] = newSW;
+        }
       }
 
-      if ('sharp' in attrs) {
-        delete attrs.sharp;
+      if ('sharp' in newAttrs) {
+        delete newAttrs.sharp;
       }
     }
-    return baseAttr(this, attrs);
+    return baseAttr(this, newAttrs);
   }
 };
 
@@ -1999,7 +2083,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
       [KEY_TEXTS_ALIGNMENT]: textsAlignment,
       ...restAttrs
     } = extend({}, attrs);
-    attrs = restAttrs;
+    const newAttrs = restAttrs;
     const settings = this._settings;
     const wasStroked = isDefined(settings[KEY_STROKE]) && isDefined(settings[KEY_STROKE_WIDTH]);
 
@@ -2021,13 +2105,13 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
     }
 
     const isStroked = isDefined(settings[KEY_STROKE]) && isDefined(settings[KEY_STROKE_WIDTH]);
-    baseAttr(this, attrs);
+    baseAttr(this, newAttrs);
     isResetRequired = isResetRequired || (isStroked !== wasStroked && settings[KEY_TEXT]);
     if (isResetRequired) {
       createTextNodes(this, settings.text, isStroked);
       this._hasEllipsis = false;
     }
-    if (isResetRequired || attrs.x !== undefined || attrs.y !== undefined) {
+    if (isResetRequired || newAttrs.x !== undefined || newAttrs.y !== undefined) {
       locateTextNodes(this);
     }
     if (isStroked) {
@@ -2037,15 +2121,16 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   }
 
   css(styles?: SvgAttributes | null): this {
-    styles = styles || {};
-    baseCss(this, styles);
-    if (KEY_FONT_SIZE in styles) {
+    const cssStyles = styles || {};
+    baseCss(this, cssStyles);
+    if (KEY_FONT_SIZE in cssStyles) {
       locateTextNodes(this);
     }
     return this;
   }
 
   applyEllipsis(maxWidth: number): boolean {
+    let availableWidth = maxWidth;
     let lines;
     let hasEllipsis = false;
     let i;
@@ -2059,13 +2144,13 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
     const ellipsis = this.renderer.text(ELLIPSIS).attr(this._styles).append(this.renderer.root);
     const ellipsisWidth = ellipsis.getBBox().width;
-    if (this._getElementBBox().width > maxWidth) {
-      if (maxWidth - ellipsisWidth < 0) {
-        maxWidth = 0;
+    if (this._getElementBBox().width > availableWidth) {
+      if (availableWidth - ellipsisWidth < 0) {
+        availableWidth = 0;
       } else {
-        maxWidth -= ellipsisWidth;
+        availableWidth -= ellipsisWidth;
       }
-      lines = prepareLines(this.element, this._texts, maxWidth);
+      lines = prepareLines(this.element, this._texts, availableWidth);
 
       for (i = 0, ii = lines.length; i < ii; i += 1) {
         lineParts = lines[i].parts;
@@ -2075,7 +2160,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
             if (isDefined(text.endIndex)) {
               setNewText(text, text.endIndex);
               hasEllipsis = true;
-            } else if (text.startBox > maxWidth) {
+            } else if (text.startBox > availableWidth) {
               removeTextSpan(text);
             }
           }
@@ -2120,8 +2205,6 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
         lines,
         ellipsisMaxWidth,
         options,
-        // @ts-expect-error setMaxHeight() keeps every line for a non-finite maxHeight, undefined
-        // included
         maxHeight,
         parseFloat(this._getLineHeight()),
       );
@@ -2129,7 +2212,9 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
         .reduce((texts: TextItem[], line) => texts.concat(line.parts), [])
         .filter((t) => t.value !== '')
         .map((t) => {
-          t.stroke && t.tspan.parentNode.appendChild(t.stroke);
+          if (t.stroke) {
+            t.tspan.parentNode.appendChild(t.stroke);
+          }
           return t;
         })
         .map((t) => {
@@ -2137,7 +2222,9 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
           return t;
         });
 
-      !this._texts.length && (this._texts = null);
+      if (!this._texts.length) {
+        this._texts = null;
+      }
 
       textChanged = true;
       if (this._texts) {
@@ -2173,20 +2260,35 @@ export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
 function updateIndexes(items: LinkedItem[], k: number): void {
   let i;
   let item;
-  for (i = k; item = items[i]; i += 1) {
+  i = k;
+  item = items[i];
+  while (item) {
     item._link.i = i;
+    i += 1;
+    item = items[i];
   }
 }
 
 function linkItem(target: LinkedItem, container: SvgElementInstance): void {
   const items = container._links;
-  const key = target._link.after = target._link.after || container._linkAfter;
+  const key = target._link.after || container._linkAfter;
+  target._link.after = key;
   let i;
   let item;
   if (key) {
-    for (i = 0; (item = items[i]) && item._link.name !== key; i += 1);
+    i = 0;
+    item = items[i];
+    while (item && item._link.name !== key) {
+      i += 1;
+      item = items[i];
+    }
     if (item) {
-      for (i += 1; (item = items[i]) && item._link.after === key; i += 1);
+      i += 1;
+      item = items[i];
+      while (item && item._link.after === key) {
+        i += 1;
+        item = items[i];
+      }
     }
   } else {
     i = items.length;
@@ -2273,7 +2375,9 @@ export let Renderer = class Renderer {
 
   _createElement(tagName: string, attr?: SvgAttributes, type?: string): SvgElementInstance {
     const elem = new SvgElement(this, tagName, type);
-    attr && elem.attr(attr);
+    if (attr) {
+      elem.attr(attr);
+    }
     return elem;
   }
 
@@ -2461,27 +2565,26 @@ export let Renderer = class Renderer {
   }
 
   // appended automatically
-  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementInstance {
-    hatching = hatching || {};
+  pattern(color: string, hatching?: Hatching, _id?: string): SvgElementWithId {
+    const hatchingOptions = hatching || {};
 
-    const step = hatching.step || 6;
+    const step = hatchingOptions.step || 6;
     const stepTo2 = step / 2;
     const stepBy15 = step * 1.5;
     const id = _id || getNextDefsSvgId();
 
-    const d = normalizeEnum(hatching.direction) === 'right'
+    const d = normalizeEnum(hatchingOptions.direction) === 'right'
       ? `M ${stepTo2} ${-stepTo2} L ${-stepTo2} ${stepTo2} M 0 ${step} L ${step} 0 M ${stepBy15} ${stepTo2} L ${stepTo2} ${stepBy15}`
       : `M 0 0 L ${step} ${step} M ${-stepTo2} ${stepTo2} L ${stepTo2} ${stepBy15} M ${stepTo2} ${-stepTo2} L ${stepBy15} ${stepTo2}`;
 
-    const pattern = this._createElement('pattern', {
+    const pattern = Object.assign(this._createElement('pattern', {
       id, width: step, height: step, patternUnits: 'userSpaceOnUse',
-    }).append(this._defs);
-    pattern.id = id;
+    }).append(this._defs), { id });
 
     const rect = this.rect(0, 0, step, step)
-      .attr({ fill: color, opacity: hatching.opacity })
+      .attr({ fill: color, opacity: hatchingOptions.opacity })
       .append(pattern);
-    const path = new PathSvgElement(this).attr({ d, 'stroke-width': hatching.width || 1, stroke: color }).append(pattern);
+    const path = new PathSvgElement(this).attr({ d, 'stroke-width': hatchingOptions.width || 1, stroke: color }).append(pattern);
 
     /// #DEBUG
     pattern.rect = rect;
@@ -2596,26 +2699,43 @@ export let Renderer = class Renderer {
     filter.finalComposite = finalComposite;
 
     filter.attr = function (this: ShadowFilterElement, attrs: ThemeValue): SvgElementInstance {
-      const that = this;
       const filterAttrs: SvgAttributes = {};
       const offsetAttrs: SvgAttributes = {};
       const floodAttrs: SvgAttributes = {};
-      ('x' in attrs) && (filterAttrs.x = attrs.x);
-      ('y' in attrs) && (filterAttrs.y = attrs.y);
-      ('width' in attrs) && (filterAttrs.width = attrs.width);
-      ('height' in attrs) && (filterAttrs.height = attrs.height);
-      baseAttr(that, filterAttrs);
+      if ('x' in attrs) {
+        filterAttrs.x = attrs.x;
+      }
+      if ('y' in attrs) {
+        filterAttrs.y = attrs.y;
+      }
+      if ('width' in attrs) {
+        filterAttrs.width = attrs.width;
+      }
+      if ('height' in attrs) {
+        filterAttrs.height = attrs.height;
+      }
+      baseAttr(this, filterAttrs);
 
-      ('blur' in attrs) && that.gaussianBlur.attr({ stdDeviation: attrs.blur });
-      ('offsetX' in attrs) && (offsetAttrs.dx = attrs.offsetX);
-      ('offsetY' in attrs) && (offsetAttrs.dy = attrs.offsetY);
-      that.offset.attr(offsetAttrs);
+      if ('blur' in attrs) {
+        this.gaussianBlur.attr({ stdDeviation: attrs.blur });
+      }
+      if ('offsetX' in attrs) {
+        offsetAttrs.dx = attrs.offsetX;
+      }
+      if ('offsetY' in attrs) {
+        offsetAttrs.dy = attrs.offsetY;
+      }
+      this.offset.attr(offsetAttrs);
 
-      ('color' in attrs) && (floodAttrs['flood-color'] = attrs.color);
-      ('opacity' in attrs) && (floodAttrs['flood-opacity'] = attrs.opacity);
-      that.flood.attr(floodAttrs);
+      if ('color' in attrs) {
+        floodAttrs['flood-color'] = attrs.color;
+      }
+      if ('opacity' in attrs) {
+        floodAttrs['flood-opacity'] = attrs.opacity;
+      }
+      this.flood.attr(floodAttrs);
 
-      return that;
+      return this;
     };
 
     return filter;
@@ -2655,7 +2775,7 @@ export let Renderer = class Renderer {
     return filter;
   }
 
-  lightenFilter(id: string): SvgElementInstance {
+  lightenFilter(id: string): SvgElementWithId {
     const coef = 1.3;
     const filter = this._createElement('filter', { id }).append(this._defs);
 
@@ -2664,16 +2784,15 @@ export let Renderer = class Renderer {
       values: `${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 ${coef} 0 0 0 0 0 1 0`,
     }).append(filter);
 
-    filter.id = id;
-
-    return filter;
+    return Object.assign(filter, { id });
   }
 
   initDefsElements(): void {
-    const storage = (this._defsElementsStorage = this._defsElementsStorage || {
+    const storage = this._defsElementsStorage || {
       byHash: new Map(),
       baseId: getNextDefsSvgId(),
-    });
+    };
+    this._defsElementsStorage = storage;
 
     storage.byHash.forEach((item) => {
       item.pattern.dispose();
@@ -2687,24 +2806,25 @@ export let Renderer = class Renderer {
     { color, hatching }: SvgAttributes,
     storageId: string,
     nextId: number,
-  ): SvgElementInstance {
+  ): SvgElementWithId {
     return this.pattern(color, hatching, `${storageId}-hatching-${nextId}`);
   }
 
-  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementInstance {
+  drawFilter(_: SvgAttributes, storageId: string, nextId: number): SvgElementWithId {
     return this.lightenFilter(`${storageId}-lightening-${nextId}`);
   }
 
   lockDefsElements(attrs: SvgAttributes, ref: string | null | undefined, type: string): string {
+    let patternRef = ref;
     const storage = this._defsElementsStorage;
-    let storageItem;
+    let storageItem: DefsStorageItem | undefined;
     const hash = type === 'pattern' ? getHatchingHash(attrs) : LIGHTENING_HASH;
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
-    let pattern;
+    let pattern: SvgElementWithId;
 
-    if (!ref || storage.refToHash.get(ref) !== hash) {
-      if (ref) {
-        this.releaseDefsElements(ref);
+    if (!patternRef || storage.refToHash.get(patternRef) !== hash) {
+      if (patternRef) {
+        this.releaseDefsElements(patternRef);
       }
       storageItem = storage.byHash.get(hash);
       if (!storageItem) {
@@ -2716,11 +2836,9 @@ export let Renderer = class Renderer {
         storage.refToHash.set(pattern.id, hash);
       }
       storageItem.count += 1;
-      ref = storageItem.pattern.id;
+      patternRef = storageItem.pattern.id;
     }
-    // @ts-expect-error ref is a stored id here: it already maps to the hash or has just been
-    // replaced
-    return ref;
+    return patternRef;
   }
 
   releaseDefsElements(ref: string): void {

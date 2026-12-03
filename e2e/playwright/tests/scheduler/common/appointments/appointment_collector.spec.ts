@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import type { ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 
 const dataSource = [{
@@ -20,7 +22,7 @@ const config = {
 
 interface WidgetArg {
   config: typeof config;
-  view: string;
+  view: ViewType;
 }
 
 const getRenderedData = (page: Page): Promise<unknown> => page.evaluate(
@@ -28,7 +30,7 @@ const getRenderedData = (page: Page): Promise<unknown> => page.evaluate(
 );
 
 test.describe('Appointment Editing', () => {
-  ['day', 'week', 'month', 'timelineDay', 'timelineWeek', 'timelineMonth'].forEach((view) => {
+  (['day', 'week', 'month', 'timelineDay', 'timelineWeek', 'timelineMonth'] as const).forEach((view) => {
     const arg: WidgetArg = { config, view };
 
     test(`appointmentCollectorTemplate should render with appointments data on ${view} view`, async ({ page }) => {
@@ -40,7 +42,7 @@ test.describe('Appointment Editing', () => {
           (window as any).appointmentCollectorArgsData = data;
           return document.createElement('div');
         },
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
       await expect.poll(() => getRenderedData(page)).toEqual({
         appointmentCount: 1,
@@ -60,7 +62,7 @@ test.describe('Appointment Editing', () => {
           },
         }],
         currentView: widgetView,
-      }), '#container', { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
       await expect.poll(() => getRenderedData(page)).toEqual({
         appointmentCount: 1,

@@ -1,9 +1,5 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -79,7 +75,7 @@ const bubbleSeries = _extend({}, scatterSeries, {
   _aggregators: {
     avg({ data, intervalStart, intervalEnd }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueField = series.getValueFields()[0];
@@ -108,11 +104,14 @@ const bubbleSeries = _extend({}, scatterSeries, {
   },
 
   _animate(this: ChartSeries): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     const lastPointIndex = that._drawnPoints.length - 1;
     const labelsGroup = that._labelsGroup;
     const labelAnimFunc = function (): void {
-      labelsGroup && labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+      if (labelsGroup) {
+        labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+      }
     };
 
     _each(that._drawnPoints || [], (i, p) => {

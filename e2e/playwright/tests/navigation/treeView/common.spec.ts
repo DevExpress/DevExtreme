@@ -1,4 +1,5 @@
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -14,7 +15,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const selectAllItemCheckBox = treeView.getSelectAllCheckBox();
     const searchTextBox = new TextBox(page, treeView.getSearchTextBox());
     const node = treeView.getNode(0);
@@ -37,7 +38,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const node = treeView.getNode(0);
 
     await treeView.option('showCheckBoxesMode', 'selectAll');
@@ -56,7 +57,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const node = treeView.getNode(0);
 
     await treeView.option('showCheckBoxesMode', 'selectAll');
@@ -76,7 +77,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const searchBar = new TextBox(page, treeView.getSearchTextBox());
     const node = treeView.getNode(0);
 
@@ -99,7 +100,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const selectAllItemCheckBox = treeView.getSelectAllCheckBox();
     const node = treeView.getNode(0);
 
@@ -121,7 +122,7 @@ test.describe('TreeView', () => {
       items: employees,
     });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
     const selectAllItemCheckBox = treeView.getSelectAllCheckBox();
     const node = treeView.getNode(0);
 
@@ -137,26 +138,26 @@ test.describe('TreeView', () => {
       height: 350,
       searchEnabled: true,
       items,
-      itemTemplate(item) {
+      itemTemplate(item: { fullName: string; position: string }) {
         return `<div>${item.fullName} (${item.position})</div>`;
       },
     }), undefined, { arg: employees });
 
-    const treeView = new TreeView(page, '#container');
+    const treeView = new TreeView(page, DEFAULT_SELECTOR);
 
     await treeView.getScrollable().evaluate((element) => {
       ($(element) as any).dxScrollable('instance').scrollTo({ top: 1000 });
     });
 
-    await testScreenshot(page, 'TreeView scrollable has correct height.png', { element: '#container' });
+    await testScreenshot(page, 'TreeView scrollable has correct height.png', { element: DEFAULT_SELECTOR });
   });
 
   [true, false].forEach((rtlEnabled) => {
-    ['selectAll', 'normal', 'none'].forEach((showCheckBoxesMode) => {
+    (['selectAll', 'normal', 'none'] as const).forEach((showCheckBoxesMode) => {
       const testName = `TreeView selection showCheckBoxesMode=${showCheckBoxesMode},rtl=${rtlEnabled}`;
 
       test(testName, async ({ page }) => {
-        await setAttribute(page, '#container', 'class', 'dx-theme-generic-typography');
+        await setAttribute(page, DEFAULT_SELECTOR, 'class', 'dx-theme-generic-typography');
 
         await createWidget(page, 'dxTreeView', ({ items, mode, rtl }) => ({
           items,
@@ -164,17 +165,17 @@ test.describe('TreeView', () => {
           selectionMode: 'multiple',
           showCheckBoxesMode: mode,
           rtlEnabled: rtl,
-          itemTemplate(item) {
+          itemTemplate(item: { fullName: string; position: string }) {
             return `<div>${item.fullName} (${item.position})</div>`;
           },
         }), undefined, { arg: { items: employees, mode: showCheckBoxesMode, rtl: rtlEnabled } });
 
-        await testScreenshot(page, `${testName}.png`, { element: '#container' });
+        await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
       });
     });
   });
 
-  ['normal', 'none'].forEach((showCheckBoxesMode) => {
+  (['normal', 'none'] as const).forEach((showCheckBoxesMode) => {
     const testName = `Treeview with custom icons showCheckBoxesMode=${showCheckBoxesMode}`;
 
     test(testName, async ({ page }) => {
@@ -184,14 +185,14 @@ test.describe('TreeView', () => {
         showCheckBoxesMode: mode,
         expandIcon: 'add',
         collapseIcon: 'minus',
-        itemTemplate(item) {
+        itemTemplate(item: { fullName: string; position: string }) {
           return `<div>${item.fullName} (${item.position})</div>`;
         },
       }), undefined, { arg: { items: employees, mode: showCheckBoxesMode } });
 
       await page.locator('.dx-treeview-item').nth(1).click();
 
-      await testScreenshot(page, `${testName}.png`, { element: '#container' });
+      await testScreenshot(page, `${testName}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -218,14 +219,14 @@ test.describe('TreeView', () => {
 
     await page.keyboard.press('Tab');
 
-    await testScreenshot(page, 'Treeview indeterminate CheckBox focus.png', { element: '#container' });
+    await testScreenshot(page, 'Treeview indeterminate CheckBox focus.png', { element: DEFAULT_SELECTOR });
 
     await page.keyboard.press('ArrowDown');
 
-    await testScreenshot(page, 'Treeview checked CheckBox focus.png', { element: '#container' });
+    await testScreenshot(page, 'Treeview checked CheckBox focus.png', { element: DEFAULT_SELECTOR });
 
     await page.keyboard.press('ArrowDown');
 
-    await testScreenshot(page, 'Treeview unchecked CheckBox focus.png', { element: '#container' });
+    await testScreenshot(page, 'Treeview unchecked CheckBox focus.png', { element: DEFAULT_SELECTOR });
   });
 });

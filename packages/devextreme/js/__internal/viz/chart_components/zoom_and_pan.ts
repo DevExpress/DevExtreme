@@ -1,16 +1,10 @@
 /* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
+import type { EmitterEvent, EmitterEventPointer } from '@ts/events/core/emitter';
 import { name as wheelEvent } from '@ts/events/core/wheel';
 import {
   end as dragEventEnd,
@@ -18,15 +12,102 @@ import {
   start as dragEventStart,
 } from '@ts/events/drag';
 import { exportNames as transformEvents } from '@ts/events/transform';
-import type { Coords } from '@ts/viz/core/types';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { XYAxis } from '@ts/viz/axes/xy_axes';
+import type Chart from '@ts/viz/chart';
+import type { ZoomAndPanOptions } from '@ts/viz/components/chart_theme_manager';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { BBox, Canvas, Coords } from '@ts/viz/core/types';
 import { getVizRangeObject, normalizeEnum } from '@ts/viz/core/utils';
-import type { ZoomResult } from '@ts/viz/translators/translator2d';
+import type { Translator2DInstance, ZoomResult } from '@ts/viz/translators/translator2d';
 
 interface ViewportZoom extends Partial<ZoomResult> {
   zoomed: boolean;
   deltaTranslate?: number;
   enabled?: boolean;
 }
+
+type ZoomAction = 'pan' | 'zoom';
+
+type CoordField = 'x' | 'y';
+
+interface ActionData {
+  fallback?: boolean;
+  cancel?: boolean;
+  action?: ZoomAction | null;
+  curAxisRect?: BBox | 0;
+  valueAxes: AxisInstance[];
+  offset: Coords;
+  center: Coords;
+  startCenter?: Coords;
+  startCoords?: Coords;
+  rect?: SvgElementInstance;
+}
+
+type ZoomActionData = ActionData & {
+  curAxisRect: BBox;
+  startCoords: Coords;
+  rect: SvgElementInstance;
+};
+
+type ZoomEvent = Omit<EmitterEvent, 'cancelable'> & {
+  offset?: Coords;
+  scale?: number;
+  deltaScale?: number;
+  delta?: number;
+  cancelable?: boolean;
+  _cancelPreventDefault?: boolean;
+  scrollRange?: { startValue: ThemeValue; endValue: ThemeValue };
+  pointers?: EmitterEventPointer[];
+};
+
+type DragEvent = ZoomEvent & { offset: Coords };
+
+type PinchEvent = ZoomEvent & { pointers: EmitterEventPointer[]; scale: number };
+
+type OffsetCalc<TEvent extends ZoomEvent> = (
+  e: TEvent,
+  actionData: ActionData,
+  coordField: CoordField,
+  scale: number,
+) => number;
+
+type RangeGetter = (axis: AxisInstance) => ThemeValue;
+
+interface ZoomRangeArgs {
+  scale: number;
+  translator: Translator2DInstance;
+  axis: AxisInstance;
+}
+
+interface CancelableEvent {
+  originalEvent?: CancelableEvent;
+  cancelable?: boolean;
+  cancel?: boolean;
+}
+
+interface ZoomAndPan {
+  options?: ZoomAndPanOptions;
+  actionData?: ActionData | null;
+  skipEvent?: boolean;
+  dragStartHandler: (e: DragEvent) => void;
+  dragHandler: (e: DragEvent) => void;
+  dragEndHandler: (e: DragEvent) => void;
+  pinchStartHandler: (e: PinchEvent) => void;
+  pinchHandler: (e: PinchEvent) => void;
+  pinchEndHandler: (e: PinchEvent) => void;
+  mouseWheelHandler: (e: ZoomEvent) => void;
+  cleanup: () => void;
+  setup: (options: ZoomAndPanOptions) => void;
+  panningVisualRangeEnabled: () => boolean;
+}
+
+type ZoomAndPanHost = Chart & {
+  _zoomAndPan: ZoomAndPan;
+  _setupZoomAndPan: () => void;
+};
 
 const EVENTS_NS = '.zoomAndPanNS';
 
@@ -52,7 +133,7 @@ const _min = Math.min;
 const _max = Math.max;
 const _abs = Math.abs;
 
-function canvasToRect(canvas) {
+function canvasToRect(canvas: Canvas): BBox {
   return {
     x: canvas.left,
     y: canvas.top,
@@ -61,16 +142,17 @@ function canvasToRect(canvas) {
   };
 }
 
-function checkCoords(rect, coords): boolean {
+function checkCoords(rect: BBox, coords: Coords): boolean {
   const { x } = coords;
   const { y } = coords;
   return x >= rect.x && x <= (rect.width + rect.x)
         && y >= rect.y && y <= (rect.height + rect.y);
 }
 
-function sortAxes(axes, onlyAxisToNotify) {
+function sortAxes(axes: AxisInstance[], onlyAxisToNotify?: AxisInstance | null): AxisInstance[] {
+  let sortedAxes = axes;
   if (onlyAxisToNotify) {
-    axes = axes.sort((a, b) => {
+    sortedAxes = sortedAxes.sort((a, b) => {
       if (a === onlyAxisToNotify) {
         return -1;
       }
@@ -81,19 +163,27 @@ function sortAxes(axes, onlyAxisToNotify) {
     });
   }
 
-  return axes;
+  return sortedAxes;
 }
 
-function getFilteredAxes(axes) {
+function getFilteredAxes(axes: AxisInstance[]): AxisInstance[] {
   return axes.filter((a) => !a.getTranslator().getBusinessRange().isEmpty());
 }
 
-function isAxisAvailablePanning(axes) {
+function isAxisAvailablePanning(axes: AxisInstance[]): boolean {
   return axes.some((axis) => !axis.isExtremePosition(false) || !axis.isExtremePosition(true));
 }
 
-function axisZoom(axis, onlyAxisToNotify, getRange, getParameters, actionField, scale, e) {
-  const silent = onlyAxisToNotify && (axis !== onlyAxisToNotify);
+function axisZoom(
+  axis: AxisInstance,
+  onlyAxisToNotify: AxisInstance | null | undefined,
+  getRange: RangeGetter,
+  getParameters: (silent: boolean) => { start: boolean; end: boolean },
+  actionField: ZoomAction,
+  scale: number,
+  e: ZoomEvent,
+): { stopInteraction: boolean; result: ReturnType<AxisInstance['handleZooming']> } {
+  const silent = !!onlyAxisToNotify && (axis !== onlyAxisToNotify);
   const range = getRange(axis);
 
   const { stopInteraction, correctedRange } = axis.checkZoomingLowerLimitOvercome(
@@ -108,18 +198,27 @@ function axisZoom(axis, onlyAxisToNotify, getRange, getParameters, actionField, 
     e,
     actionField,
   );
-  stopInteraction && axis.handleZoomEnd();
+  if (stopInteraction) {
+    axis.handleZoomEnd();
+  }
   return { stopInteraction, result };
 }
 
-function zoomAxes(e, axes, getRange, zoom, params, onlyAxisToNotify?): boolean {
-  axes = sortAxes(axes, onlyAxisToNotify);
+function zoomAxes<TParams extends object>(
+  e: ZoomEvent,
+  axes: AxisInstance[],
+  getRange: (params: ZoomRangeArgs & TParams) => () => ThemeValue,
+  zoom: boolean,
+  params: TParams,
+  onlyAxisToNotify?: AxisInstance,
+): boolean {
+  const sortedAxes = sortAxes(axes, onlyAxisToNotify);
   let zoomStarted = false;
-  const getParameters = (silent): { start: boolean; end: boolean } => ({
+  const getParameters = (silent: boolean): { start: boolean; end: boolean } => ({
     start: !!silent,
     end: !!silent,
   });
-  getFilteredAxes(axes).some((axis) => {
+  getFilteredAxes(sortedAxes).some((axis) => {
     const translator = axis.getTranslator();
     const scale = translator.getMinScale(zoom);
     const {
@@ -135,7 +234,7 @@ function zoomAxes(e, axes, getRange, zoom, params, onlyAxisToNotify?): boolean {
   return zoomStarted;
 }
 
-function cancelEvent(e): void {
+function cancelEvent(e: CancelableEvent): void {
   if (e.originalEvent) {
     cancelEvent(e.originalEvent);
   }
@@ -146,17 +245,17 @@ function cancelEvent(e): void {
 
 export default {
   name: 'zoom_and_pan',
-  init(): void {
+  init(this: ZoomAndPanHost): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const chart = this;
     const renderer = this._renderer;
     let lastWheelTimer: number | undefined;
 
-    function getAxesCopy(zoomAndPan, actionField) {
-      let axes = [];
-      const { options } = zoomAndPan;
-      const { actionData } = zoomAndPan;
+    function getAxesCopy(zoomAndPan: ZoomAndPan, actionField: ZoomAction): AxisInstance[] {
+      let axes: AxisInstance[] = [];
+      const options = zoomAndPan.options as ZoomAndPanOptions;
+      const actionData = zoomAndPan.actionData as ActionData;
       if (options.argumentAxis[actionField]) {
-        // @ts-expect-error
         axes.push(chart.getArgumentAxis());
       }
       if (options.valueAxis[actionField]) {
@@ -165,94 +264,126 @@ export default {
       return axes;
     }
 
-    function startAxesViewportChanging(zoomAndPan, actionField, e): void {
+    function startAxesViewportChanging(
+      zoomAndPan: ZoomAndPan,
+      actionField: ZoomAction,
+      e: ZoomEvent,
+    ): void {
       const axes = getAxesCopy(zoomAndPan, actionField);
 
-      getFilteredAxes(axes).some(
+      if (getFilteredAxes(axes).some(
         (axis) => axis.handleZooming(null, { end: true }, e, actionField).isPrevented,
-      ) && cancelEvent(e);
+      )) {
+        cancelEvent(e);
+      }
     }
 
-    function axesViewportChanging(zoomAndPan, actionField, e, offsetCalc, centerCalc) {
-      function zoomAxes(axes, criteria, coordField, e, actionData): ViewportZoom {
+    function axesViewportChanging<TEvent extends ZoomEvent>(
+      zoomAndPan: ZoomAndPan,
+      actionField: ZoomAction,
+      e: TEvent,
+      offsetCalc: OffsetCalc<TEvent>,
+      centerCalc: (e: TEvent) => Coords,
+    ): boolean | undefined {
+      function zoomAxesViewport(
+        axes: AxisInstance[],
+        criteria: boolean,
+        coordField: CoordField,
+        zoomEvent: TEvent,
+        actionData: ActionData,
+      ): ViewportZoom {
         let zoom: ViewportZoom = { zoomed: false };
-        criteria && getFilteredAxes(axes).forEach((axis) => {
-          const options = axis.getOptions();
-          const viewport = axis.visualRange();
-          const scale = axis.getTranslator().getEventScale(e);
-          const translate = -offsetCalc(e, actionData, coordField, scale);
-          zoom = extend(
-            true,
-            zoom,
-            axis.getTranslator().zoom(translate, scale, axis.getZoomBounds()),
-          );
-          let pannedRange = getVizRangeObject([zoom.min, zoom.max]);
-          if (actionField === 'pan' && scale === 1) {
-            pannedRange = axis.adjustPannedRange(pannedRange);
-          }
-          const range = axis.adjustRange(pannedRange);
-          const { stopInteraction, correctedRange } = axis.checkZoomingLowerLimitOvercome(
-            actionField,
-            scale,
-            range,
-          );
-
-          if (!isDefined(viewport)
-                        || viewport.startValue.valueOf() !== correctedRange.startValue.valueOf()
-                        || viewport.endValue.valueOf() !== correctedRange.endValue.valueOf()) {
-            axis.handleZooming(
-              stopInteraction ? null : correctedRange,
-              { start: true, end: true },
-              e,
-              actionField,
+        if (criteria) {
+          getFilteredAxes(axes).forEach((axis) => {
+            const options = axis.getOptions();
+            const viewport = axis.visualRange();
+            const scale = axis.getTranslator().getEventScale(zoomEvent);
+            const translate = -offsetCalc(zoomEvent, actionData, coordField, scale);
+            zoom = extend(
+              true,
+              zoom,
+              axis.getTranslator().zoom(translate, scale, axis.getZoomBounds()),
             );
-            if (!stopInteraction) {
-              zoom.zoomed = true;
-              // extend() above has copied the translator's zoom result into zoom
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-              zoom.deltaTranslate = translate - zoom.translate!;
+            let pannedRange = getVizRangeObject([zoom.min, zoom.max]);
+            if (actionField === 'pan' && scale === 1) {
+              pannedRange = axis.adjustPannedRange(pannedRange);
             }
-          } else if (e.pointerType === 'touch' && options.type === 'discrete') {
-            const isMinPosition = axis.isExtremePosition(false);
-            const isMaxPosition = axis.isExtremePosition(true);
-            const zoomInEnabled = scale > 1 && !stopInteraction;
-            const zoomOutEnabled = scale < 1 && (!isMinPosition || !isMaxPosition);
-            const panningEnabled = scale === 1
-              && !(
-                (isMinPosition
-                  && ((translate < 0 && !options.inverted) || (translate > 0 && options.inverted)))
-                || (isMaxPosition
-                  && ((translate > 0 && !options.inverted) || (translate < 0 && options.inverted)))
+            const range = axis.adjustRange(pannedRange);
+            const { stopInteraction, correctedRange } = axis.checkZoomingLowerLimitOvercome(
+              actionField,
+              scale,
+              range,
+            );
+
+            if (!isDefined(viewport)
+                          || viewport.startValue.valueOf() !== correctedRange.startValue.valueOf()
+                          || viewport.endValue.valueOf() !== correctedRange.endValue.valueOf()) {
+              axis.handleZooming(
+                stopInteraction ? null : correctedRange,
+                { start: true, end: true },
+                zoomEvent,
+                actionField,
               );
-            zoom.enabled = zoomInEnabled || zoomOutEnabled || panningEnabled;
-          }
-        });
+              if (!stopInteraction) {
+                zoom.zoomed = true;
+                // extend() above has copied the translator's zoom result into zoom
+                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                zoom.deltaTranslate = translate - zoom.translate!;
+              }
+            } else if (zoomEvent.pointerType === 'touch' && options.type === 'discrete') {
+              const isMinPosition = axis.isExtremePosition(false);
+              const isMaxPosition = axis.isExtremePosition(true);
+              const zoomInEnabled = scale > 1 && !stopInteraction;
+              const zoomOutEnabled = scale < 1 && (!isMinPosition || !isMaxPosition);
+              const panningEnabled = scale === 1
+                && !(
+                  (isMinPosition
+                    && ((translate < 0 && !options.inverted)
+                      || (translate > 0 && options.inverted)))
+                  || (isMaxPosition
+                    && ((translate > 0 && !options.inverted)
+                      || (translate < 0 && options.inverted)))
+                );
+              zoom.enabled = zoomInEnabled || zoomOutEnabled || panningEnabled;
+            }
+          });
+        }
         return zoom;
       }
 
-      function storeOffset(e, actionData, zoom, coordField): void {
+      function storeOffset(
+        zoomEvent: TEvent,
+        actionData: ActionData,
+        zoom: Partial<ViewportZoom>,
+        coordField: CoordField,
+      ): void {
         if (zoom.zoomed) {
-          actionData.offset[coordField] = (e.offset
-            ? e.offset[coordField]
-            : actionData.offset[coordField]) + zoom.deltaTranslate;
+          actionData.offset[coordField] = (zoomEvent.offset
+            ? zoomEvent.offset[coordField]
+            : actionData.offset[coordField]) + Number(zoom.deltaTranslate);
         }
       }
 
-      function storeCenter(center, actionData, zoom, coordField): void {
+      function storeCenter(
+        center: Coords,
+        actionData: ActionData,
+        zoom: Partial<ViewportZoom>,
+        coordField: CoordField,
+      ): void {
         if (zoom.zoomed) {
-          actionData.center[coordField] = center[coordField] + zoom.deltaTranslate;
+          actionData.center[coordField] = center[coordField] + Number(zoom.deltaTranslate);
         }
       }
 
       const rotated = chart.option('rotated');
-      const { actionData } = zoomAndPan;
-      const { options } = zoomAndPan;
+      const actionData = zoomAndPan.actionData as ActionData;
+      const options = zoomAndPan.options as ZoomAndPanOptions;
       let argZoom: Partial<ViewportZoom> = {};
       let valZoom: Partial<ViewportZoom> = {};
 
       if (!actionData.fallback) {
-        argZoom = zoomAxes(chart._argumentAxes, options.argumentAxis[actionField], rotated ? 'y' : 'x', e, actionData);
-        valZoom = zoomAxes(actionData.valueAxes, options.valueAxis[actionField], rotated ? 'x' : 'y', e, actionData);
+        argZoom = zoomAxesViewport(chart._argumentAxes, options.argumentAxis[actionField], rotated ? 'y' : 'x', e, actionData);
+        valZoom = zoomAxesViewport(actionData.valueAxes, options.valueAxis[actionField], rotated ? 'x' : 'y', e, actionData);
         chart._requestChange(['VISUAL_RANGE']);
         storeOffset(e, actionData, argZoom, rotated ? 'y' : 'x');
         storeOffset(e, actionData, valZoom, rotated ? 'x' : 'y');
@@ -268,11 +399,21 @@ export default {
         || argZoom.enabled || valZoom.enabled;
     }
 
-    function finishAxesViewportChanging(zoomAndPan, actionField, e, offsetCalc): void {
-      function zoomAxes(axes, coordField, actionData, onlyAxisToNotify?): boolean {
+    function finishAxesViewportChanging<TEvent extends ZoomEvent>(
+      zoomAndPan: ZoomAndPan,
+      actionField: ZoomAction,
+      e: TEvent,
+      offsetCalc: OffsetCalc<TEvent>,
+    ): void {
+      function finishAxesZoom(
+        axes: AxisInstance[],
+        coordField: CoordField,
+        actionData: ActionData,
+        onlyAxisToNotify?: AxisInstance,
+      ): boolean {
         let zoomStarted = false;
         const scale = e.scale || 1;
-        const getRange = (axis) => {
+        const getRange = (axis: AxisInstance): ThemeValue => {
           const zoom = axis
             .getTranslator()
             .zoom(-offsetCalc(e, actionData, coordField, scale), scale, axis.getZoomBounds());
@@ -280,7 +421,10 @@ export default {
 
           return actionField === 'pan' && scale === 1 ? axis.adjustPannedRange(range) : range;
         };
-        const getParameters = (silent) => ({ start: true, end: silent });
+        const getParameters = (silent: boolean): { start: boolean; end: boolean } => ({
+          start: true,
+          end: silent,
+        });
         getFilteredAxes(axes).forEach((axis) => {
           zoomStarted = !axisZoom(
             axis,
@@ -296,13 +440,13 @@ export default {
       }
 
       const rotated = chart.option('rotated');
-      const { actionData } = zoomAndPan;
-      const { options } = zoomAndPan;
+      const actionData = zoomAndPan.actionData as ActionData;
+      const options = zoomAndPan.options as ZoomAndPanOptions;
       let zoomStarted: boolean | number = true;
 
       if (actionData.fallback) {
-        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && zoomAxes(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis()));
-        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && zoomAxes(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
+        zoomStarted = Number(zoomStarted) & Number(options.argumentAxis[actionField] && finishAxesZoom(chart._argumentAxes, rotated ? 'y' : 'x', actionData, chart.getArgumentAxis()));
+        zoomStarted = Number(zoomStarted) | Number(options.valueAxis[actionField] && finishAxesZoom(actionData.valueAxes, rotated ? 'x' : 'y', actionData));
       } else {
         const axes = getAxesCopy(zoomAndPan, actionField);
 
@@ -311,15 +455,20 @@ export default {
         });
         zoomStarted = axes.length;
       }
-      zoomStarted && chart._requestChange(['VISUAL_RANGE']);
+      if (zoomStarted) {
+        chart._requestChange(['VISUAL_RANGE']);
+      }
     }
 
-    function panArgumentAxisToThumb(e, scrollRange): void {
+    function panArgumentAxisToThumb(
+      e: ZoomEvent,
+      scrollRange: { startValue: ThemeValue; endValue: ThemeValue },
+    ): void {
       const axes = getFilteredAxes(chart._argumentAxes);
-      const getRange = (axis) => {
+      const getRange = (axis: AxisInstance): ThemeValue => {
         const range = getVizRangeObject([scrollRange.startValue, scrollRange.endValue]);
         const bounds = axis.getZoomBounds();
-        let anchor = axis.getTranslator().isInverted() ? 'end' : 'start';
+        let anchor: 'start' | 'end' = axis.getTranslator().isInverted() ? 'end' : 'start';
 
         if (range.endValue >= bounds.endValue) {
           anchor = 'end';
@@ -332,10 +481,12 @@ export default {
 
       axes.forEach((axis) => axisZoom(axis, null, getRange, () => ({ start: true, end: true }), 'pan', 1, e));
 
-      axes.length && chart._requestChange(['VISUAL_RANGE']);
+      if (axes.length) {
+        chart._requestChange(['VISUAL_RANGE']);
+      }
     }
 
-    function prepareActionData(coords, action) {
+    function prepareActionData(coords: Coords, action?: ZoomAction | null): ActionData {
       const axes = chart._argumentAxes.filter(
         (axis) => checkCoords(canvasToRect(axis.getCanvas()), coords),
       );
@@ -345,16 +496,17 @@ export default {
         cancel: !axes.length || !isDefined(action),
         action,
         curAxisRect: axes.length && canvasToRect(axes[0].getCanvas()),
-        valueAxes:
+        valueAxes: (
           axes.length
-          && chart._valueAxes.filter((axis) => checkCoords(canvasToRect(axis.getCanvas()), coords)),
+          && chart._valueAxes.filter((axis) => checkCoords(canvasToRect(axis.getCanvas()), coords))
+        ) as AxisInstance[],
         offset: { x: 0, y: 0 },
         center: coords,
         startCenter: coords,
       };
     }
 
-    function getPointerCoord(rect, e): Coords {
+    function getPointerCoord(rect: BBox, e: ZoomEvent): Coords {
       const rootOffset = renderer.getRootOffset();
       return {
         x: _min(_max(e.pageX - rootOffset.left, rect.x), rect.width + rect.x),
@@ -362,7 +514,7 @@ export default {
       };
     }
 
-    function calcCenterForPinch(e): Coords {
+    function calcCenterForPinch(e: PinchEvent): Coords {
       const rootOffset = renderer.getRootOffset();
       const x1 = e.pointers[0].pageX;
       const x2 = e.pointers[1].pageX;
@@ -374,7 +526,7 @@ export default {
       };
     }
 
-    function calcCenterForDrag(e): Coords {
+    function calcCenterForDrag(e: ZoomEvent): Coords {
       const rootOffset = renderer.getRootOffset();
       return {
         x: e.pageX - rootOffset.left,
@@ -382,7 +534,11 @@ export default {
       };
     }
 
-    function calcOffsetForDrag(e, actionData, coordField): number {
+    function calcOffsetForDrag(
+      e: DragEvent,
+      actionData: ActionData,
+      coordField: CoordField,
+    ): number {
       return e.offset[coordField] - actionData.offset[coordField];
     }
 
@@ -394,7 +550,7 @@ export default {
       }, SCROLL_PREVENTION_TIMEOUT) as unknown as number;
     }
 
-    function preventDefaults(e, stopChartHandler = true): void {
+    function preventDefaults(e: ZoomEvent, stopChartHandler = true): void {
       if (e.cancelable !== false) {
         e.preventDefault();
         e.stopPropagation();
@@ -405,22 +561,21 @@ export default {
       }
     }
 
-    const zoomAndPan = {
+    const zoomAndPan: ZoomAndPan = {
       dragStartHandler(e): void {
-        // @ts-expect-error
-        const { options } = zoomAndPan;
+        const options = zoomAndPan.options as ZoomAndPanOptions;
         const isTouch = e.pointerType === 'touch';
         const wantPan = options.argumentAxis.pan || options.valueAxis.pan;
         const wantZoom = options.argumentAxis.zoom || options.valueAxis.zoom;
-        const panKeyPressed = isDefined(options.panKey) && e[`${normalizeEnum(options.panKey)}Key`];
+        const panKeyPressed = isDefined(options.panKey)
+          && e[`${normalizeEnum(options.panKey)}Key` as 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'];
         const { dragToZoom } = options;
 
-        let action;
+        let action: ZoomAction | null | undefined;
 
         e._cancelPreventDefault = true;
         if (isTouch) {
           if (options.allowTouchGestures && wantPan) {
-            // @ts-expect-error
             const cancelPanning = !zoomAndPan.panningVisualRangeEnabled() || zoomAndPan.skipEvent;
             action = cancelPanning ? null : 'pan';
           }
@@ -432,20 +587,16 @@ export default {
 
         const actionData = prepareActionData(calcCenterForDrag(e), action);
         if (actionData.cancel) {
-          // @ts-expect-error
           zoomAndPan.skipEvent = false;
           if (e.cancelable !== false) {
             e.cancel = true;
           }
           return;
         }
-        // @ts-expect-error
         zoomAndPan.actionData = actionData;
 
         if (action === 'zoom') {
-          // @ts-expect-error
-          actionData.startCoords = getPointerCoord(actionData.curAxisRect, e);
-          // @ts-expect-error
+          actionData.startCoords = getPointerCoord(actionData.curAxisRect as BBox, e);
           actionData.rect = renderer
             .rect(0, 0, 0, 0)
             .attr(options.dragBoxStyle)
@@ -456,9 +607,7 @@ export default {
       },
       dragHandler(e): void {
         const rotated = chart.option('rotated');
-        // @ts-expect-error
-        const { options } = zoomAndPan;
-        // @ts-expect-error
+        const options = zoomAndPan.options as ZoomAndPanOptions;
         const { actionData } = zoomAndPan;
         const isTouch = e.pointerType === 'touch';
         e._cancelPreventDefault = true;
@@ -470,8 +619,7 @@ export default {
         if (actionData.action === 'zoom') {
           preventDefaults(e);
 
-          const curCanvas = actionData.curAxisRect;
-          const { startCoords } = actionData;
+          const { curAxisRect: curCanvas, startCoords } = actionData as ZoomActionData;
           const curCoords = getPointerCoord(curCanvas, e);
           const zoomArg = options.argumentAxis.zoom;
           const zoomVal = options.valueAxis.zoom;
@@ -493,9 +641,9 @@ export default {
             }
           }
 
-          actionData.rect.attr(rect);
+          (actionData as ZoomActionData).rect.attr(rect);
         } else if (actionData.action === 'pan') {
-          axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (e) => e.offset);
+          axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (dragEvent) => dragEvent.offset);
           const deltaOffsetY = Math.abs(e.offset.y - actionData.offset.y);
           const deltaOffsetX = Math.abs(e.offset.x - actionData.offset.x);
           if (
@@ -510,20 +658,27 @@ export default {
       },
       dragEndHandler(e): void {
         const rotated = chart.option('rotated');
-        // @ts-expect-error
-        const { options } = zoomAndPan;
-        // @ts-expect-error
+        const options = zoomAndPan.options as ZoomAndPanOptions;
         const { actionData } = zoomAndPan;
         const isTouch = e.pointerType === 'touch';
-        const getRange = ({ translator, startCoord, curCoord }) => () => [
+        const getRange = ({
+          translator, startCoord, curCoord,
+        }: ZoomRangeArgs & { startCoord: number; curCoord: number }) => (): ThemeValue => [
           translator.from(startCoord),
           translator.from(curCoord),
         ];
-        const getCoords = (curCoords, startCoords, field) => ({
+        const getCoords = (
+          curCoords: Coords,
+          startCoords: Coords,
+          field: CoordField,
+        ): { curCoord: number; startCoord: number } => ({
           curCoord: curCoords[field],
           startCoord: startCoords[field],
         });
-        const needToZoom = (axisOption, coords) => axisOption.zoom
+        const needToZoom = (
+          axisOption: ZoomAndPanOptions['argumentAxis'],
+          coords: { curCoord: number; startCoord: number },
+        ): boolean => axisOption.zoom
           && _abs(coords.curCoord - coords.startCoord) > MIN_DRAG_DELTA;
 
         const panIsEmpty = actionData && actionData.action === 'pan' && !actionData.fallback && actionData.offset.x === 0 && actionData.offset.y === 0;
@@ -531,11 +686,14 @@ export default {
         if (!actionData || (isTouch && !zoomAndPan.panningVisualRangeEnabled()) || panIsEmpty) {
           return;
         }
-        !isTouch && preventDefaults(e);
+        if (!isTouch) {
+          preventDefaults(e);
+        }
         if (actionData.action === 'zoom') {
-          const curCoords = getPointerCoord(actionData.curAxisRect, e);
-          const argumentCoords = getCoords(curCoords, actionData.startCoords, rotated ? 'y' : 'x');
-          const valueCoords = getCoords(curCoords, actionData.startCoords, rotated ? 'x' : 'y');
+          const zoomData = actionData as ZoomActionData;
+          const curCoords = getPointerCoord(zoomData.curAxisRect, e);
+          const argumentCoords = getCoords(curCoords, zoomData.startCoords, rotated ? 'y' : 'x');
+          const valueCoords = getCoords(curCoords, zoomData.startCoords, rotated ? 'x' : 'y');
           const argumentAxesZoomed = needToZoom(options.argumentAxis, argumentCoords)
             && zoomAxes(
               e,
@@ -552,11 +710,10 @@ export default {
             chart._requestChange(['VISUAL_RANGE']);
           }
 
-          actionData.rect.dispose();
+          zoomData.rect.dispose();
         } else if (actionData.action === 'pan') {
           finishAxesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag);
         }
-        // @ts-expect-error
         zoomAndPan.actionData = null;
       },
       pinchStartHandler(e): void {
@@ -565,12 +722,10 @@ export default {
           cancelEvent(e);
           return;
         }
-        // @ts-expect-error
         zoomAndPan.actionData = actionData;
         startAxesViewportChanging(zoomAndPan, 'zoom', e);
       },
       pinchHandler(e): void {
-        // @ts-expect-error
         if (!zoomAndPan.actionData) {
           return;
         }
@@ -578,7 +733,7 @@ export default {
           zoomAndPan,
           'zoom',
           e,
-          (e, actionData, coordField, scale) => calcCenterForPinch(e)[coordField]
+          (pinchEvent, actionData, coordField, scale) => calcCenterForPinch(pinchEvent)[coordField]
             - actionData.center[coordField]
             + (actionData.center[coordField] - actionData.center[coordField] * scale),
           calcCenterForPinch,
@@ -586,7 +741,6 @@ export default {
         preventDefaults(e);
       },
       pinchEndHandler(e): void {
-        // @ts-expect-error
         if (!zoomAndPan.actionData) {
           return;
         }
@@ -594,26 +748,27 @@ export default {
           zoomAndPan,
           'zoom',
           e,
-          (e, actionData, coordField, scale) => actionData.center[coordField]
-            - actionData.startCenter[coordField]
-            + (actionData.startCenter[coordField] - actionData.startCenter[coordField] * scale),
+          (pinchEvent, actionData, coordField, scale) => {
+            const startCenter = actionData.startCenter as Coords;
+            return actionData.center[coordField]
+              - startCenter[coordField]
+              + (startCenter[coordField] - startCenter[coordField] * scale);
+          },
         );
-        // @ts-expect-error
         zoomAndPan.actionData = null;
       },
       mouseWheelHandler(e): void {
-        // @ts-expect-error
-        const { options } = zoomAndPan;
+        const options = zoomAndPan.options as ZoomAndPanOptions;
         const rotated = chart.option('rotated');
         const getRange = ({
           translator, coord, scale, axis,
-        }) => () => {
+        }: ZoomRangeArgs & { coord: number }) => (): ThemeValue => {
           const zoom = translator.zoom(-(coord - coord * scale), scale, axis.getZoomBounds());
           return { startValue: zoom.min, endValue: zoom.max };
         };
         const coords = calcCenterForDrag(e);
         let axesZoomed: boolean | number = false;
-        let targetAxes;
+        let targetAxes: XYAxis[] | undefined;
         if (options.valueAxis.zoom) {
           targetAxes = chart._valueAxes.filter((axis) => checkCoords(
             canvasToRect(axis.getCanvas()),
@@ -621,11 +776,12 @@ export default {
           ));
 
           if (targetAxes.length === 0) {
-            const targetCanvas = chart._valueAxes.reduce((r, axis) => {
-              if (!r && axis.coordsIn(coords.x, coords.y)) {
-                r = axis.getCanvas();
+            const targetCanvas = chart._valueAxes.reduce<Canvas | null>((r, axis) => {
+              let canvas = r;
+              if (!canvas && axis.coordsIn(coords.x, coords.y)) {
+                canvas = axis.getCanvas();
               }
-              return r;
+              return canvas;
             }, null);
             if (targetCanvas) {
               targetAxes = chart._valueAxes.filter((axis) => checkCoords(
@@ -637,9 +793,15 @@ export default {
               ));
             }
           }
-          axesZoomed = Number(axesZoomed) | Number(zoomAxes(e, targetAxes, getRange, e.delta > 0, {
-            coord: rotated ? coords.x : coords.y,
-          }));
+          axesZoomed = Number(axesZoomed) | Number(zoomAxes(
+            e,
+            targetAxes,
+            getRange,
+            Number(e.delta) > 0,
+            {
+              coord: rotated ? coords.x : coords.y,
+            },
+          ));
         }
         if (options.argumentAxis.zoom) {
           const canZoom = chart._argumentAxes.some((axis) => {
@@ -655,7 +817,7 @@ export default {
               e,
               chart._argumentAxes,
               getRange,
-              e.delta > 0,
+              Number(e.delta) > 0,
               { coord: rotated ? coords.y : coords.x },
               chart.getArgumentAxis(),
             ));
@@ -680,9 +842,7 @@ export default {
       },
       cleanup(): void {
         renderer.root.off(EVENTS_NS);
-        // @ts-expect-error
         zoomAndPan.actionData?.rect?.dispose();
-        // @ts-expect-error
         zoomAndPan.actionData = null;
         renderer.root.css({ 'touch-action': '' });
       },
@@ -694,7 +854,6 @@ export default {
         if (options.argumentAxis.none && options.valueAxis.none) {
           return;
         }
-        // @ts-expect-error
         zoomAndPan.options = options;
 
         if ((options.argumentAxis.zoom || options.valueAxis.zoom) && options.allowMouseWheel) {
@@ -717,8 +876,7 @@ export default {
           .on(DRAG_END_EVENT_NAME, zoomAndPan.dragEndHandler);
 
         renderer.root
-          .on(SCROLL_BAR_START_EVENT_NAME, (e) => {
-            // @ts-expect-error
+          .on(SCROLL_BAR_START_EVENT_NAME, (e: ZoomEvent) => {
             zoomAndPan.actionData = {
               valueAxes: [],
               offset: { x: 0, y: 0 },
@@ -727,26 +885,25 @@ export default {
             preventDefaults(e);
             startAxesViewportChanging(zoomAndPan, 'pan', e);
           })
-          .on(SCROLL_BAR_MOVE_EVENT_NAME, (e) => {
+          .on(SCROLL_BAR_MOVE_EVENT_NAME, (e: DragEvent) => {
             preventDefaults(e);
             if (e.scrollRange && options.argumentAxis.pan) {
               panArgumentAxisToThumb(e, e.scrollRange);
             } else {
-              axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (e) => e.offset);
+              axesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag, (scrollEvent) => scrollEvent.offset);
             }
           })
-          .on(SCROLL_BAR_END_EVENT_NAME, (e) => {
+          .on(SCROLL_BAR_END_EVENT_NAME, (e: DragEvent) => {
             preventDefaults(e);
             if (e.scrollRange && options.argumentAxis.pan && (e.offset.x || e.offset.y)) {
               panArgumentAxisToThumb(e, e.scrollRange);
             }
             finishAxesViewportChanging(zoomAndPan, 'pan', e, calcOffsetForDrag);
-            // @ts-expect-error
             zoomAndPan.actionData = null;
           });
       },
 
-      panningVisualRangeEnabled() {
+      panningVisualRangeEnabled(): boolean {
         return (
           isAxisAvailablePanning(chart._valueAxes) || isAxisAvailablePanning(chart._argumentAxes)
         );
@@ -756,17 +913,17 @@ export default {
     this._zoomAndPan = zoomAndPan;
   },
   members: {
-    _setupZoomAndPan(): void {
+    _setupZoomAndPan(this: ZoomAndPanHost): void {
       this._zoomAndPan.setup(this._themeManager.getOptions('zoomAndPan'));
     },
   },
-  dispose(): void {
+  dispose(this: ZoomAndPanHost): void {
     this._zoomAndPan.cleanup();
   },
-  customize(constructor): void {
+  customize(constructor: typeof BaseWidget): void {
     constructor.addChange({
       code: 'ZOOM_AND_PAN',
-      handler() {
+      handler(this: ZoomAndPanHost): void {
         this._setupZoomAndPan();
       },
       isThemeDependent: true,

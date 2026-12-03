@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../../helpers/dragUtils';
@@ -7,7 +8,7 @@ import Scheduler from '../../../../../models/scheduler';
 
 test.describe('Outlook dragging base tests in shifted container', () => {
   test('Basic drag-n-drop movements in shifted container', async ({ page }) => {
-    await setStyleAttribute(page, '#container', 'margin-left: 50px; margin-top: 70px;');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'margin-left: 50px; margin-top: 70px;');
 
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
@@ -23,7 +24,7 @@ test.describe('Outlook dragging base tests in shifted container', () => {
       width: 950,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToOffset(page, draggableAppointment.element, 100, 0);

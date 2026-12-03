@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import type {
+  Appointment,
   AppointmentAddedEvent,
   AppointmentAddingEvent,
   AppointmentClickEvent,
@@ -16,12 +17,12 @@ import type {
 import { expect, test } from '../../../../fixtures';
 import type { WindowCallbackExtended } from '../../../../helpers/callbackTestHelper';
 import { CallbackTestHelper } from '../../../../helpers/callbackTestHelper';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const REDUCE_CELLS_CSS = `
 .dx-scheduler-cell-sizes-vertical {
   height: 25px;
@@ -50,7 +51,7 @@ const getCellDateWithOffset = (initialDateString: string, offset: number): strin
   return result;
 };
 
-const getAppointmentAfterUpdate = (offset: number) => {
+const getAppointmentAfterUpdate = (offset: number): Appointment => {
   switch (offset) {
     case 700:
       return {
@@ -139,9 +140,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentRendered', { appointmentData, targetedAppointmentData });
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.getAppointment(APPOINTMENT_TITLE).element).toBeAttached();
 
@@ -183,9 +184,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentAdded', appointmentData);
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const cell = scheduler.getDateTableCell(1, 2);
 
       const expectedAppointmentData = {
@@ -245,9 +246,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentDblClick', { appointmentData, targetedAppointmentData });
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
 
       await appointment.element.click();
@@ -303,9 +304,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentFormOpening', appointmentData);
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
 
       await appointment.element.click();
@@ -359,9 +360,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentDeleted', appointmentData);
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
 
       await appointment.element.click();
@@ -411,9 +412,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentUpdated', appointmentData);
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
 
       const expectedOldData = {
@@ -464,9 +465,9 @@ test.describe('Offset: Api callbacks', () => {
             .clientTesting!
             .addCallbackResult('onAppointmentContextMenu', { appointmentData, targetedAppointmentData });
         },
-      }), SCHEDULER_SELECTOR, { arg });
+      }), DEFAULT_SELECTOR, { arg });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
 
       await appointment.element.click({ button: 'right' });

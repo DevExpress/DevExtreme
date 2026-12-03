@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import FileUploader from '../../../models/fileUploader';
@@ -12,7 +13,7 @@ test.describe('FileUploader - file list visibility', () => {
     test(`FileUploader with showFileList: ${showFileList} - after file selected`, async ({ page }) => {
       await createWidget(page, 'dxFileUploader', { showFileList });
 
-      const fileUploader = new FileUploader(page, '#container');
+      const fileUploader = new FileUploader(page, DEFAULT_SELECTOR);
 
       await fileUploader.input.setInputFiles(TEST_FILE);
 
@@ -21,7 +22,7 @@ test.describe('FileUploader - file list visibility', () => {
       }
 
       await testScreenshot(page, `fileuploader-show-filelist-${showFileList}.png`, {
-        element: '#container',
+        element: DEFAULT_SELECTOR,
       });
 
       await fileUploader.input.setInputFiles([]);
@@ -35,7 +36,7 @@ test.describe('FileUploader - label', () => {
       await createWidget(page, 'dxFileUploader', { labelText: LONG_LABEL_TEXT, rtlEnabled });
 
       await testScreenshot(page, `fileuploader-long-label-rtl-${rtlEnabled}.png`, {
-        element: '#container',
+        element: DEFAULT_SELECTOR,
       });
     });
   });

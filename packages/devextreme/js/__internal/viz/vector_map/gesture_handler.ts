@@ -1,7 +1,5 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
@@ -69,7 +67,8 @@ export let GestureHandler = class GestureHandler {
   constructor(params: GestureHandlerParams) {
     this._projection = params.projection;
     this._renderer = params.renderer;
-    this._x = this._y = 0;
+    this._x = 0;
+    this._y = 0;
     this._subscribeToTracker(params.tracker);
   }
 
@@ -80,6 +79,7 @@ export let GestureHandler = class GestureHandler {
   }
 
   _subscribeToTracker(tracker: GestureTracker): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     let isActive = false;
     that._offTracker = tracker.on({

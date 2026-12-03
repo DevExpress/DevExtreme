@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
-
-const SELECTOR = '#container';
 
 const createScheduler = async (
   page: Page,
@@ -69,12 +68,12 @@ const views = [{
 
 test.describe('Scheduler: Layout Customization: Cell Sizes', () => {
   test('Cell sizes customization should work', async ({ page }) => {
-    await insertStylesheetRulesToPage(page, '#container .dx-scheduler-cell-sizes-vertical { height: 150px; } #container .dx-scheduler-cell-sizes-horizontal { width: 150px; }');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-vertical { height: 150px; } ${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal { width: 150px; }`);
     await createScheduler(page, {
       views,
     });
 
-    const scheduler = new Scheduler(page, SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     for (const { type } of views) {
       await scheduler.option('currentView', type);
@@ -88,7 +87,7 @@ test.describe('Scheduler: Layout Customization: Cell Sizes', () => {
   });
 
   test('Cell sizes customization should work when all-day panel is enabled', async ({ page }) => {
-    await insertStylesheetRulesToPage(page, '#container .dx-scheduler-cell-sizes-vertical { height: 150px; } #container .dx-scheduler-cell-sizes-horizontal { width: 150px; }');
+    await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-vertical { height: 150px; } ${DEFAULT_SELECTOR} .dx-scheduler-cell-sizes-horizontal { width: 150px; }`);
 
     await createScheduler(page, {
       views,
@@ -96,7 +95,7 @@ test.describe('Scheduler: Layout Customization: Cell Sizes', () => {
       currentView: 'week',
     });
 
-    const scheduler = new Scheduler(page, SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,

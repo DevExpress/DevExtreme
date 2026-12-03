@@ -1,12 +1,13 @@
+import type { RequestParams } from 'devextreme/common/ai-integration';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
-import { AI_INTEGRATION_PAGE_URL, DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../helpers/typeText';
 
-test.use({ containerUrl: AI_INTEGRATION_PAGE_URL });
+test.use({ libraries: ['aiIntegration'] });
 
 const EMPTY_CELL_TEXT = '\u00A0';
 const DROPDOWNMENU_PROMPT_EDITOR_INDEX = 0;
@@ -47,7 +48,7 @@ const aiColumnsGrid = ({ data, aiColumns, responseDelay }: AIColumnsGridConfig):
         ...mode && { mode },
         prompt,
         aiIntegration: new (window as any).DevExpress.aiIntegration.AIIntegration({
-          sendRequest(request) {
+          sendRequest(request: RequestParams) {
             return {
               promise: new Promise<string>((resolve) => {
                 const result: Record<string, string> = {};

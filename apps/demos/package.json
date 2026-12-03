@@ -86,6 +86,7 @@
         "@types/eslint": "8.56.12",
         "@types/file-saver-es": "2.0.3",
         "@types/fs-extra": "11.0.2",
+        "@types/mustache": "4.2.6",
         "@types/react": "17.0.91",
         "@types/react-dom": "17.0.26",
         "@typescript-eslint/eslint-plugin": "catalog:",
@@ -144,7 +145,8 @@
         "create-typestat-cfg": "cd ./utils/internal && node ./create-typestat-cfg.js",
         "ts-check-react": "pnpm exec tsc --noEmit --project tsconfig.react-check.json",
         "ts-check-ng": "pnpm exec ngc --noEmit --project tsconfig.ngc-check.json",
-        "ts-check-vue": "pnpm exec vue-tsc --noEmit --project tsconfig.vue-check.json"
+        "ts-check-vue": "pnpm exec vue-tsc --noEmit --project tsconfig.vue-check.json",
+        "ts-check-playwright": "pnpm exec tsc --noEmit --project tsconfig.playwright-check.json"
     },
     "license": "SEE LICENSE IN README.md",
     "keywords": [

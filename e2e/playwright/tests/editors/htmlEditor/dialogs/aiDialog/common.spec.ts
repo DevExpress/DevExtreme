@@ -1,10 +1,14 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/html_editor';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import HtmlEditor from '../../../../../models/htmlEditor';
 import { getLongText } from '../../../chat/data';
+
+test.use({ libraries: ['quill'] });
 
 const MENU_ITEM_CLASS = 'dx-menu-item';
 const SUBMENU_CLASS = 'dx-submenu';
@@ -25,7 +29,7 @@ const openAIDialog = async (
   command: number,
   option?: number,
 ): Promise<HtmlEditor> => {
-  const htmlEditor = new HtmlEditor(page, '#container');
+  const htmlEditor = new HtmlEditor(page, DEFAULT_SELECTOR);
   const commandItem = page.locator(`.${SUBMENU_CLASS} .${MENU_ITEM_CLASS}`).nth(command);
 
   await htmlEditor.getToolbarItem('ai').element.click();
@@ -47,6 +51,7 @@ test.describe('HtmlEditor: AIDialog', () => {
       await createWidget(page, 'dxHtmlEditor', {
         height: 600,
         width: 900,
+        // @ts-expect-error AIIntegration stub
         aiIntegration: {},
         toolbar: {
           items: ['ai'],
@@ -54,13 +59,14 @@ test.describe('HtmlEditor: AIDialog', () => {
       });
 
       await openAIDialog(page, command, option);
-      await testScreenshot(page, `htmleditor-ai-dialog-initial-state-${name}.png`, { element: '#container' });
+      await testScreenshot(page, `htmleditor-ai-dialog-initial-state-${name}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
   test('resize window when initial state', async ({ page }) => {
     await createWidget(page, 'dxHtmlEditor', {
       height: 600,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {},
       toolbar: {
         items: ['ai'],
@@ -90,10 +96,11 @@ test.describe('HtmlEditor: AIDialog', () => {
       }
     `);
 
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
+        // @ts-expect-error AIIntegration stub
         changeStyle() {},
       },
       toolbar: {
@@ -102,7 +109,7 @@ test.describe('HtmlEditor: AIDialog', () => {
     }));
 
     await openAIDialog(page, 4, 0);
-    await testScreenshot(page, 'htmleditor-ai-dialog-generating-state.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ai-dialog-generating-state.png', { element: DEFAULT_SELECTOR });
   });
 
   [
@@ -116,23 +123,24 @@ test.describe('HtmlEditor: AIDialog', () => {
     },
   ].forEach(({ name, result }) => {
     test(`resultReady state with ${name}`, async ({ page }) => {
-      await createWidget(page, 'dxHtmlEditor', (aiResult) => ({
+      await createWidget(page, 'dxHtmlEditor', (aiResult): Properties => ({
         height: 600,
         width: 900,
         aiIntegration: {
           result: aiResult,
+          // @ts-expect-error AIIntegration stub
           changeStyle(_: unknown, { onComplete }: AICallbacks) { onComplete(this.result); },
         },
         toolbar: {
           items: ['ai'],
         },
-      }), '#container', { arg: result });
+      }), DEFAULT_SELECTOR, { arg: result });
 
       const htmlEditor = await openAIDialog(page, 4, 0);
 
       await htmlEditor.aiDialog.getSplitButton().element.click();
 
-      await testScreenshot(page, `htmleditor-ai-dialog-result-ready-state-with-${name}.png`, { element: '#container' });
+      await testScreenshot(page, `htmleditor-ai-dialog-result-ready-state-with-${name}.png`, { element: DEFAULT_SELECTOR });
     });
   });
 
@@ -140,6 +148,7 @@ test.describe('HtmlEditor: AIDialog', () => {
     await createWidget(page, 'dxHtmlEditor', {
       height: 600,
       width: 900,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {},
       toolbar: {
         items: ['ai'],
@@ -147,21 +156,22 @@ test.describe('HtmlEditor: AIDialog', () => {
     });
 
     await openAIDialog(page, 7);
-    await testScreenshot(page, 'htmleditor-ai-dialog-asking-state.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ai-dialog-asking-state.png', { element: DEFAULT_SELECTOR });
   });
 
   test('askAI result ready state', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', (aiResult) => ({
+    await createWidget(page, 'dxHtmlEditor', (aiResult): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
         result: aiResult,
+        // @ts-expect-error AIIntegration stub
         execute(_: unknown, { onComplete }: AICallbacks) { onComplete(this.result); },
       },
       toolbar: {
         items: ['ai'],
       },
-    }), '#container', { arg: longResult });
+    }), DEFAULT_SELECTOR, { arg: longResult });
 
     const htmlEditor = await openAIDialog(page, 7);
     const { aiDialog } = htmlEditor;
@@ -169,13 +179,14 @@ test.describe('HtmlEditor: AIDialog', () => {
     await aiDialog.getPromptTextArea().input.pressSequentially('request');
     await aiDialog.getGenerateButton().element.click();
 
-    await testScreenshot(page, 'htmleditor-ai-dialog-ask-ai-result-ready-state.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ai-dialog-ask-ai-result-ready-state.png', { element: DEFAULT_SELECTOR });
   });
 
   test('result ready after canceletion', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {
         summarize() { return () => {}; },
       },
@@ -188,14 +199,15 @@ test.describe('HtmlEditor: AIDialog', () => {
 
     await htmlEditor.aiDialog.getCancelButton().element.click();
 
-    await testScreenshot(page, 'htmleditor-ai-dialog-result-ready-after-canceletion.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ai-dialog-result-ready-after-canceletion.png', { element: DEFAULT_SELECTOR });
   });
 
   test('error state', async ({ page }) => {
-    await createWidget(page, 'dxHtmlEditor', () => ({
+    await createWidget(page, 'dxHtmlEditor', (): Properties => ({
       height: 600,
       width: 900,
       aiIntegration: {
+        // @ts-expect-error AIIntegration stub
         summarize(_: unknown, { onError }: AICallbacks) { onError(); },
       },
       toolbar: {
@@ -204,7 +216,7 @@ test.describe('HtmlEditor: AIDialog', () => {
     }));
 
     await openAIDialog(page, 0);
-    await testScreenshot(page, 'htmleditor-ai-dialog-error-state.png', { element: '#container' });
+    await testScreenshot(page, 'htmleditor-ai-dialog-error-state.png', { element: DEFAULT_SELECTOR });
   });
 
   test.describe('small screen', () => {
@@ -222,7 +234,7 @@ test.describe('HtmlEditor: AIDialog', () => {
           }
         `);
 
-        await createWidget(page, 'dxHtmlEditor', ({ aiState, aiResult }) => {
+        await createWidget(page, 'dxHtmlEditor', ({ aiState, aiResult }): Properties => {
           const configurations = {
             initial: {},
             generating: {
@@ -239,15 +251,16 @@ test.describe('HtmlEditor: AIDialog', () => {
 
           return {
             height: 700,
+            // @ts-expect-error AIIntegration stub
             aiIntegration: { ...configurations[aiState as keyof typeof configurations] },
             toolbar: {
               items: ['ai'],
             },
           };
-        }, '#container', { arg: { aiState: state, aiResult: longResult } });
+        }, DEFAULT_SELECTOR, { arg: { aiState: state, aiResult: longResult } });
 
         await openAIDialog(page, 0);
-        await testScreenshot(page, `htmleditor-ai-dialog-${state}-state-on-small-screen.png`, { element: '#container' });
+        await testScreenshot(page, `htmleditor-ai-dialog-${state}-state-on-small-screen.png`, { element: DEFAULT_SELECTOR });
       });
     });
   });

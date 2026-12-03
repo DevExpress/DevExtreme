@@ -1,5 +1,6 @@
-import type { Item } from 'devextreme/ui/stepper';
+import type { Item, Properties } from 'devextreme/ui/stepper';
 import { test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -14,13 +15,13 @@ const commonItems: Item[] = [
 ];
 
 test.describe('Stepper_common', () => {
-  ['horizontal', 'vertical'].forEach((orientation) => {
+  (['horizontal', 'vertical'] as const).forEach((orientation) => {
     test(`Stepper common properties (orientation=${orientation})`, async ({ page }) => {
-      await appendElementTo(page, '#container', 'div', 'stepper');
-      await appendElementTo(page, '#container', 'div', 'stepper2');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper2');
 
       const containerStyle = orientation === 'horizontal' ? 'width: 800px; flex-direction: column;' : 'height: 600px; width: 400px';
-      await setAttribute(page, '#container', 'style', `display: flex; gap: 40px; ${containerStyle}`);
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', `display: flex; gap: 40px; ${containerStyle}`);
 
       const stepperOptions = {
         selectedIndex: 4,
@@ -37,14 +38,14 @@ test.describe('Stepper_common', () => {
       await createWidget(page, 'dxStepper', stepperRTLOptions, '#stepper2');
 
       await testScreenshot(page, `Stepper orient=${orientation}.png`, {
-        element: '#container',
+        element: DEFAULT_SELECTOR,
       });
     });
   });
 
   test('Stepper text overflow in horizontal orientation', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'stepper');
-    await setAttribute(page, '#container', 'style', 'width: 200px; height: 150px; overflow: auto;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 200px; height: 150px; overflow: auto;');
 
     await appendElementTo(page, '#otherContainer', 'div', 'stepper2');
     await setAttribute(page, '#otherContainer', 'style', 'width: 400px; height: 150px; overflow: auto;');
@@ -62,11 +63,11 @@ test.describe('Stepper_common', () => {
   });
 
   test('Stepper text overflow in vertical orientation', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'stepper');
-    await appendElementTo(page, '#container', 'div', 'stepper2');
-    await setAttribute(page, '#container', 'style', 'display: flex; gap: 40px; width: 400px');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper2');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; gap: 40px; width: 400px');
 
-    const stepperOptions = {
+    const stepperOptions: Properties = {
       dataSource: commonItems,
       width: 120,
       height: 400,
@@ -81,13 +82,13 @@ test.describe('Stepper_common', () => {
     await createWidget(page, 'dxStepper', stepperOptions, '#stepper');
     await createWidget(page, 'dxStepper', stepperRTLOptions, '#stepper2');
 
-    await testScreenshot(page, 'Stepper text overflow orient=vertical.png', { element: '#container' });
+    await testScreenshot(page, 'Stepper text overflow orient=vertical.png', { element: DEFAULT_SELECTOR });
   });
 
   [true, false].forEach((selectOnFocus) => {
     test(`Stepper item states (selectOnFocus=${selectOnFocus})`, async ({ page }) => {
-      await appendElementTo(page, '#container', 'div', 'stepper');
-      await setAttribute(page, '#container', 'style', 'width: 800px; height: 150px;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper');
+      await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 800px; height: 150px;');
 
       const dataSource: Item[] = [
         { label: 'Default' },
@@ -133,8 +134,8 @@ test.describe('Stepper_common', () => {
   });
 
   test('Stepper completed item states', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'stepper');
-    await setAttribute(page, '#container', 'style', 'width: 800px; height: 150px;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'stepper');
+    await setAttribute(page, DEFAULT_SELECTOR, 'style', 'width: 800px; height: 150px;');
 
     const dataSource: Item[] = [
       { label: 'Default' },
@@ -149,7 +150,7 @@ test.describe('Stepper_common', () => {
       selectedIndex: 3,
     }, '#stepper');
 
-    const stepper = new Stepper(page, '#container');
+    const stepper = new Stepper(page, DEFAULT_SELECTOR);
 
     await stepper.getItem(3).click();
 

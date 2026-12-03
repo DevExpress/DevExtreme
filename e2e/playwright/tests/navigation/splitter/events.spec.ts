@@ -1,4 +1,6 @@
+import type { ResizeStartEvent } from 'devextreme/ui/splitter';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToOffset } from '../../../helpers/dragUtils';
 import Splitter from '../../../models/splitter';
@@ -8,14 +10,13 @@ test.describe('Splitter_events', () => {
     await createWidget(page, 'dxSplitter', () => ({
       width: 408,
       height: 408,
-      onResizeStart(e) {
-        const { event } = e;
-        event!.cancel = true;
+      onResizeStart(e: ResizeStartEvent) {
+        e.cancel = true;
       },
       dataSource: [{ size: '200px' }, { size: '200px' }],
     }));
 
-    const splitter = new Splitter(page, '#container');
+    const splitter = new Splitter(page, DEFAULT_SELECTOR);
 
     await dragToOffset(page, splitter.getResizeHandles().nth(0), 100, 0);
 

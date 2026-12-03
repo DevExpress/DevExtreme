@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Task {
+export interface Task {
   status: string;
 
   priority: string;
@@ -12,7 +12,7 @@ export class Task {
   assignedBy: string;
 }
 
-export class TabPanelItem {
+export interface TabPanelItem {
   icon: string;
 
   title: string;

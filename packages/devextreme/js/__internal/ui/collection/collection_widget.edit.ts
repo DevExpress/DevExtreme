@@ -28,7 +28,6 @@ import type {
 } from '@ts/ui/collection/collection_widget.base';
 import BaseCollectionWidget from '@ts/ui/collection/collection_widget.base';
 import PlainEditStrategy from '@ts/ui/collection/collection_widget.edit.strategy.plain';
-import type DataController from '@ts/ui/collection/data_controller';
 import Selection from '@ts/ui/selection/selection';
 
 import type { CollectionItemIndex } from './collection_widget.edit.strategy';
@@ -88,8 +87,6 @@ class CollectionWidget<
   _rendered?: boolean;
 
   _rendering?: boolean;
-
-  _dataController!: DataController;
 
   _keyGetter!: (item: TItem) => TKey;
 
@@ -796,7 +793,6 @@ class CollectionWidget<
     const deferred = Deferred();
 
     const { grouped } = this.option();
-    // @ts-expect-error mixin method
     if (this._isLastPage() || grouped) {
       deferred.resolve();
     } else {

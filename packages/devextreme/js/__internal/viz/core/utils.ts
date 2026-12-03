@@ -1,12 +1,7 @@
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable no-return-assign */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable prefer-spread */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
@@ -16,13 +11,15 @@ import { noop } from '@ts/core/utils/common';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
-import { adjust, sign } from '@ts/core/utils/math';
+import { adjust, sign as mathSign } from '@ts/core/utils/math';
 import {
   isDefined, isExponential, isFunction, isNumeric, isString,
 } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
-import type { BBox, Canvas, Coords } from '@ts/viz/core/types';
+import type {
+  BBox, Bounds, Canvas, Coords,
+} from '@ts/viz/core/types';
 import type { RangeInstance } from '@ts/viz/translators/range';
 
 const {
@@ -132,26 +129,33 @@ export const getAppropriateFormat = function (
   if (!_isNaN(order) && !_isNaN(precision)) {
     if (abs(order) <= 4) {
       format = 'fixedPoint';
-      precision < 0 && (precision = 0);
-      precision > 4 && (precision = 4);
+      if (precision < 0) {
+        precision = 0;
+      }
+      if (precision > 4) {
+        precision = 4;
+      }
     } else {
       format = 'exponential';
       precision += order - 1;
-      precision > 3 && (precision = 3);
+      if (precision > 3) {
+        precision = 3;
+      }
     }
     return { type: format, precision };
   }
   return null;
 };
 export const roundValue = function (value: number, precision: number): number | undefined {
-  if (precision > 20) {
-    precision = 20;
+  let roundPrecision = precision;
+  if (roundPrecision > 20) {
+    roundPrecision = 20;
   }
   if (isNumeric(value)) {
     if (isExponential(value)) {
-      return _Number(value.toExponential(precision));
+      return _Number(value.toExponential(roundPrecision));
     }
-    return _Number(value.toFixed(precision));
+    return _Number(value.toFixed(roundPrecision));
   }
 
   return undefined;
@@ -177,7 +181,7 @@ interface CategoriesInfo {
   inverted?: boolean;
 }
 
-interface Pane {
+export interface Pane {
   height: number;
   unit: number;
   canvas?: Canvas;
@@ -303,13 +307,19 @@ export const decreaseGaps = function (
   keys: string[],
   decrease: number,
 ): number {
+  let remainingDecrease = decrease;
   let arrayGaps: number[];
   do {
     arrayGaps = selectByKeys(object, keys);
-    arrayGaps.push(ceil(decrease / arrayGaps.length));
-    decrease = decreaseFields(object, keys, _min.apply(null, arrayGaps), decrease);
-  } while (decrease > 0 && arrayGaps.length > 1);
-  return decrease;
+    arrayGaps.push(ceil(remainingDecrease / arrayGaps.length));
+    remainingDecrease = decreaseFields(
+      object,
+      keys,
+      _min.apply(null, arrayGaps),
+      remainingDecrease,
+    );
+  } while (remainingDecrease > 0 && arrayGaps.length > 1);
+  return remainingDecrease;
 };
 
 export const parseScalar = function <T>(value: T | undefined, defaultValue?: T): T | undefined {
@@ -335,16 +345,17 @@ export const enumParser = function <T extends string>(
 export let patchFontOptions = function (options?: Font | null): SvgAttributes {
   const fontOptions: SvgAttributes = {};
   each(options || {}, (key: string, value) => {
-    if (/^(cursor)$/i.test(key)) {
+    let styleKey = key;
+    if (/^(cursor)$/i.test(styleKey)) {
       // TODO check other properties, add tests
-    } else if (key === 'opacity') {
-      key = 'fill-opacity';
-    } else if (key === 'color') {
-      key = 'fill';
+    } else if (styleKey === 'opacity') {
+      styleKey = 'fill-opacity';
+    } else if (styleKey === 'color') {
+      styleKey = 'fill';
     } else {
-      key = `font-${key}`;
+      styleKey = `font-${styleKey}`;
     }
-    fontOptions[key] = value;
+    fontOptions[styleKey] = value;
   });
   return fontOptions;
 };
@@ -358,8 +369,8 @@ export function convertPolarToXY(
   const shiftAngle = 90;
   const normalizedRadius = radius > 0 ? radius : 0;
 
-  angle = isDefined(angle) ? angle + startAngle - shiftAngle : 0;
-  const cosSin = getCosAndSin(angle);
+  const pointAngle = isDefined(angle) ? angle + startAngle - shiftAngle : 0;
+  const cosSin = getCosAndSin(pointAngle);
 
   return {
     x: _round(centerCoords.x + normalizedRadius * cosSin.cos),
@@ -393,16 +404,17 @@ export const processSeriesTemplate = function (
   let length: number;
   let data: Record<string, ThemeValue>;
 
-  items = items || [];
-  for (length = items.length; i < length; i += 1) {
-    data = items[i];
+  const templateItems = items || [];
+  for (length = templateItems.length; i < length; i += 1) {
+    data = templateItems[i];
     if (nameField in data) {
       series = generatedSeries[data[nameField]];
       if (!series) {
-        series = generatedSeries[data[nameField]] = {
+        series = {
           name: data[nameField],
           nameFieldValue: data[nameField],
         };
+        generatedSeries[data[nameField]] = series;
         seriesOrder.push(series.name);
       }
     }
@@ -421,17 +433,21 @@ export const getCategoriesInfo = function (
   if (categories.length === 0) {
     return { categories: [] };
   }
-  startValue = isDefined(startValue) ? startValue : categories[0];
-  endValue = isDefined(endValue) ? endValue : categories[categories.length - 1];
+  const start = isDefined(startValue) ? startValue : categories[0];
+  const end = isDefined(endValue) ? endValue : categories[categories.length - 1];
 
   const categoriesValue = map(categories, (category): string | number => category?.valueOf());
-  let indexStartValue = categoriesValue.indexOf(startValue.valueOf());
-  let indexEndValue = categoriesValue.indexOf(endValue.valueOf());
+  let indexStartValue = categoriesValue.indexOf(start.valueOf());
+  let indexEndValue = categoriesValue.indexOf(end.valueOf());
   let swapBuf: number;
   let inverted = false;
 
-  indexStartValue < 0 && (indexStartValue = 0);
-  indexEndValue < 0 && (indexEndValue = categories.length - 1);
+  if (indexStartValue < 0) {
+    indexStartValue = 0;
+  }
+  if (indexEndValue < 0) {
+    indexEndValue = categories.length - 1;
+  }
   if (indexEndValue < indexStartValue) {
     swapBuf = indexEndValue;
     indexEndValue = indexStartValue;
@@ -482,9 +498,9 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
   const emptyHeightCount = emptyHeightPanes.length;
 
   if (weightSum < 1 && emptyHeightCount) {
-    emptyHeightPanes.forEach(
-      (pane) => (pane.height = (1 - weightSum) / emptyHeightCount),
-    );
+    emptyHeightPanes.forEach((pane) => {
+      pane.height = (1 - weightSum) / emptyHeightCount;
+    });
   } else if (
     weightSum > 1
     || (weightSum < 1 && !emptyHeightCount)
@@ -495,10 +511,16 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
       const emptyWeightSum = emptyHeightCount * weightForEmpty;
       relativeHeightPanes
         .filter((pane) => pane.height)
-        .forEach((pane) => (pane.height *= (weightSum - emptyWeightSum) / weightSum));
-      emptyHeightPanes.forEach((pane) => pane.height = weightForEmpty);
+        .forEach((pane) => {
+          pane.height *= (weightSum - emptyWeightSum) / weightSum;
+        });
+      emptyHeightPanes.forEach((pane) => {
+        pane.height = weightForEmpty;
+      });
     }
-    relativeHeightPanes.forEach((pane) => pane.height *= 1 / weightSum);
+    relativeHeightPanes.forEach((pane) => {
+      pane.height *= 1 / weightSum;
+    });
   }
 }
 
@@ -591,45 +613,47 @@ export function normalizeArcParams(
   startAngle: number,
   endAngle: number,
 ): ArcParams {
+  let start = startAngle;
+  let end = endAngle;
   let isCircle: boolean | undefined;
   let noArc = true;
-  const angleDiff = Number(roundValue(endAngle, 3)) - Number(roundValue(startAngle, 3));
+  const angleDiff = Number(roundValue(end, 3)) - Number(roundValue(start, 3));
   if (angleDiff) {
     if ((abs(angleDiff) % 360) === 0) {
-      startAngle = 0;
-      endAngle = 360;
+      start = 0;
+      end = 360;
       isCircle = true;
-      endAngle -= 0.01;
+      end -= 0.01;
     }
 
-    if (startAngle > 360) {
-      startAngle %= 360;
+    if (start > 360) {
+      start %= 360;
     }
 
-    if (endAngle > 360) {
-      endAngle %= 360;
+    if (end > 360) {
+      end %= 360;
     }
 
-    if (startAngle > endAngle) {
-      startAngle -= 360;
+    if (start > end) {
+      start -= 360;
     }
     noArc = false;
   }
 
-  startAngle *= PI_DIV_180;
-  endAngle *= PI_DIV_180;
+  start *= PI_DIV_180;
+  end *= PI_DIV_180;
 
   return [
     x,
     y,
     Math.min(outerRadius, innerRadius),
     Math.max(outerRadius, innerRadius),
-    Math.cos(startAngle),
-    Math.sin(startAngle),
-    Math.cos(endAngle),
-    Math.sin(endAngle),
+    Math.cos(start),
+    Math.sin(start),
+    Math.cos(end),
+    Math.sin(end),
     isCircle,
-    floor(abs(endAngle - startAngle) / PI) % 2 ? '1' : '0',
+    floor(abs(end - start) / PI) % 2 ? '1' : '0',
     noArc,
   ];
 }
@@ -681,8 +705,8 @@ export function getAddFunction(
 
   if (range.axisType === 'logarithmic') {
     return function (rangeValue: number, marginValue: number, sign = 1): number {
-      const log = getLogExt(rangeValue, range.base as number) + sign * marginValue;
-      return raiseToExt(log, range.base as number);
+      const logValue = getLogExt(rangeValue, range.base as number) + sign * marginValue;
+      return raiseToExt(logValue, range.base as number);
     };
   }
 
@@ -702,14 +726,14 @@ export function adjustVisualRange(
   const maxDefined = isDefined(visualRange.endValue);
   const nonDiscrete = options.axisType !== 'discrete';
 
-  dataRange = dataRange || wholeRange;
+  const range = dataRange || wholeRange;
 
   const add = getAddFunction(options, false);
 
-  let min = minDefined ? visualRange.startValue : dataRange.min;
-  let max = maxDefined ? visualRange.endValue : dataRange.max;
+  let min = minDefined ? visualRange.startValue : range.min;
+  let max = maxDefined ? visualRange.endValue : range.max;
   let rangeLength: ThemeValue = visualRange.length;
-  const { categories } = dataRange as { categories: ThemeValue[] };
+  const { categories } = range as { categories: ThemeValue[] };
 
   if (nonDiscrete && !isDefined(min) && !isDefined(max)) {
     return {
@@ -724,10 +748,14 @@ export function adjustVisualRange(
     }
 
     if ((maxDefined && !minDefined) || (!maxDefined && !minDefined)) {
-      isDefined(wholeRange.max) && (max = max > wholeRange.max ? wholeRange.max : max);
+      if (isDefined(wholeRange.max)) {
+        max = max > wholeRange.max ? wholeRange.max : max;
+      }
       min = add(max, rangeLength, -1);
     } else if (minDefined && !maxDefined) {
-      isDefined(wholeRange.min) && (min = min < wholeRange.min ? wholeRange.min : min);
+      if (isDefined(wholeRange.min)) {
+        min = min < wholeRange.min ? wholeRange.min : min;
+      }
       max = add(min, rangeLength);
     }
   } else if (isDefined(rangeLength)) {
@@ -779,7 +807,7 @@ export function getLogExt(
     return 0;
   }
   return adjust(
-    sign(value) * transformValue,
+    mathSign(value) * transformValue,
     Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
   );
 }
@@ -805,7 +833,7 @@ export function raiseToExt(
   }
 
   return adjust(
-    sign(value) * transformValue,
+    mathSign(value) * transformValue,
     Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
   );
 }
@@ -829,7 +857,7 @@ export function valueOf(value: ThemeValue): ThemeValue {
   return value && value.valueOf();
 }
 
-export function pointInCanvas(canvas: Canvas, x: number, y: number): boolean {
+export function pointInCanvas(canvas: Bounds, x: number, y: number): boolean {
   return x >= canvas.left && x <= canvas.right && y >= canvas.top && y <= canvas.bottom;
 }
 

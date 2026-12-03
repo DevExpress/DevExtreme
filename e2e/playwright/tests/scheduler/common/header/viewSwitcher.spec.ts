@@ -1,11 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler, { VIEW_TYPE_CLASS } from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const getSelectBoxInput = (page: Page): Locator => page.locator('.dx-selectbox .dx-texteditor-input');
 
@@ -36,7 +35,7 @@ test.describe('Scheduler header - View switcher', () => {
       ],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const {
       toolbar: {
         viewSwitcher,
@@ -71,11 +70,12 @@ test.describe('Scheduler header - View switcher', () => {
           },
           'viewSwitcher',
         ],
+        // @ts-expect-error private option
         allowKeyboardNavigation: false,
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const selectBoxInput = getSelectBoxInput(page);
 
     const listItems = await openSelectBoxList(page);
@@ -105,7 +105,7 @@ test.describe('Scheduler header - View switcher', () => {
         height: 580,
       });
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

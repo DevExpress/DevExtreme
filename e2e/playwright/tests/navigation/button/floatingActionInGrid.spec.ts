@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -33,8 +34,8 @@ test.describe('FloatingAction with Grid', () => {
         $('#container').wrap('<div id=\'wrapperContainer\' style=\'height: 100%; overflow: auto;\'></div>');
       });
 
-      await appendElementTo(page, '#container', 'div', 'grid');
-      await appendElementTo(page, '#container', 'div', 'speed-dial-action');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'grid');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'speed-dial-action');
 
       await createWidget(page, 'dxDataGrid', {
         dataSource: generateData(20),
@@ -43,6 +44,7 @@ test.describe('FloatingAction with Grid', () => {
       await createWidget(page, 'dxSpeedDialAction', {
         label: 'Add row',
         icon: 'plus',
+        // @ts-expect-error private option
         position: {
           of: positionOf,
         },

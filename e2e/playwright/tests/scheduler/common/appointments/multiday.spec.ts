@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -9,7 +10,7 @@ const expectClientSizeWithin = async (
   min: number,
   max: number,
 ): Promise<void> => {
-  const getSize = () => element.evaluate((node, name) => node[name], property);
+  const getSize = (): Promise<number> => element.evaluate((node, name) => node[name], property);
 
   await expect.poll(getSize).toBeGreaterThanOrEqual(min);
   await expect.poll(getSize).toBeLessThanOrEqual(max);
@@ -51,9 +52,7 @@ const checkRegularAppointment = async (
 };
 
 test.describe('Scheduler - Multiday appointments', () => {
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('it should render multi-day and multi-view appointments correctly if allDayPanelMode is "hidden"', async ({ page }) => {
       await createWidget(
         page,
@@ -79,7 +78,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(4);
       let appointmentCount = await scheduler.appointments.count();
@@ -134,7 +133,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(2);
       await checkAllDayAppointment(scheduler, 'appt-00', 0, undefined, 109);
@@ -177,7 +176,7 @@ test.describe('Scheduler - Multiday appointments', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.appointments).toHaveCount(5);
 
@@ -215,7 +214,7 @@ test.describe('Scheduler - Multiday appointments', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.appointments).toHaveCount(2);
     await checkAllDayAppointment(scheduler, 'allDay', 0, undefined, 103);
@@ -251,9 +250,7 @@ test.describe('Scheduler - Multiday appointments', () => {
     await checkAllDayAppointment(scheduler, 'multiDay', 0, undefined, 417);
   });
 
-  test.describe(() => {
-    test.use({ theme: 'generic.light' });
-
+  test.describe('generic.light', onlyTheme('generic.light'), () => {
     test('it should correctly handle allDayPanelMode for the workspace', async ({ page }) => {
       await createWidget(
         page,
@@ -285,7 +282,7 @@ test.describe('Scheduler - Multiday appointments', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect(scheduler.appointments).toHaveCount(2);
 

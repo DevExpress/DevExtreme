@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -27,7 +28,7 @@ const appendScrollableMatrix = async (
 
         index += 1;
 
-        await appendElementTo(page, '#container', 'div', id, {
+        await appendElementTo(page, DEFAULT_SELECTOR, 'div', id, {
           border: '1px solid black',
           display: 'inline-block',
         });
@@ -59,7 +60,7 @@ const createHorizontalScrollable = async (
   useNative: boolean,
   useSimulatedScrollbar: boolean,
 ): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'scrollable');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollable');
   await appendElementTo(page, '#scrollable', 'div', 'content', {
     width: '100px', height: '100px', backgroundColor: 'skyblue',
   });

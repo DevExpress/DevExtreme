@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
@@ -84,9 +83,7 @@ class SliderMarker {
     }
     return {
       width: textSize.width,
-      // @ts-expect-error null while the label has no finite height; the size arithmetic treats it
-      // as 0
-      height: this._textHeight,
+      height: Number(this._textHeight),
       y: textSize.y,
     };
   }
@@ -170,6 +167,7 @@ class SliderMarker {
   }
 
   _update(): void {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
     const that = this;
     let textSize: TextSize;
 

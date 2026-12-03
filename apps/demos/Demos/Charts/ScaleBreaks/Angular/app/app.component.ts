@@ -3,6 +3,7 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxChartModule, DxCheckBoxModule, DxSelectBoxModule } from 'devextreme-angular';
+import type { ScaleBreakLineStyle } from 'devextreme-angular/common/charts';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -24,7 +25,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly data = inject(Service).getData();
 
-  readonly lineStyles = ['waved', 'straight'];
+  readonly lineStyles: ScaleBreakLineStyle[] = ['waved', 'straight'];
 
   readonly breaksCount = [1, 2, 3, 4];
 

@@ -1,8 +1,8 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const CELL_WIDTH = 200;
 
 test.describe('Appointments in TimelineWorkWeek', () => {
@@ -79,7 +79,7 @@ test.describe('Appointments in TimelineWorkWeek', () => {
       cellDuration: 60,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.getAppointment('appt-01').element)
       .toHaveCSS('width', `${CELL_WIDTH * (3 + 4 * 2 + 2)}px`);
