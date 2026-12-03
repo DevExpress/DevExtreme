@@ -130,11 +130,7 @@
       "options": {
         "commands": [
           "pnpm nx build devextreme -c testing",
-          "pnpm nx pack devextreme-react",
-          "pnpm nx pack devextreme-vue",
-          "pnpm nx pack devextreme-angular",
-          "pnpm nx pack:devextreme-npm devextreme",
-          "pnpm nx pack:devextreme-dist-npm devextreme"
+          "pnpm nx run-many --targets=pack,pack:devextreme-npm,pack:devextreme-dist-npm --projects=devextreme-angular,devextreme-react,devextreme-vue,devextreme --parallel=4"
         ],
         "parallel": false
       },
