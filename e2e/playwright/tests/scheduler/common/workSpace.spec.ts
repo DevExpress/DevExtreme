@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { hasHorizontalScroll, insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { dragToElement } from '../../../helpers/dragUtils';
@@ -7,8 +8,6 @@ import { testScreenshot } from '../../../helpers/screenshots';
 import Button from '../../../models/button';
 import { classMatcher } from '../../../models/internal/classMatcher';
 import Scheduler from '../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const CELL_STATE_CLASS = {
   hover: 'dx-state-hover',
@@ -21,7 +20,7 @@ const FIXED_PARENT_CONTAINER_SIZE = `
   height: 500px;
 }
 
-#container {
+${DEFAULT_SELECTOR} {
   height: 100%;
 }
 `;
@@ -63,7 +62,7 @@ test.describe('Scheduler: Workspace', () => {
       currentView: 'day',
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(3, 0));
     await expect(scheduler.getSelectedCells()).toHaveCount(4);
@@ -86,7 +85,7 @@ test.describe('Scheduler: Workspace', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await dragToElement(page, scheduler.getDateTableCell(0, 0), scheduler.getDateTableCell(0, 3));
     await expect(scheduler.getSelectedCells()).toHaveCount(4);
@@ -108,7 +107,7 @@ test.describe('Scheduler: Workspace', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.dateTableCells).toHaveCount(336);
   });
@@ -150,9 +149,9 @@ test.describe('Scheduler: Workspace', () => {
       height: 400,
     });
 
-    await hideShow(page, '#container');
-    await resize(page, '#container');
-    await hideShow(page, '#container');
+    await hideShow(page, DEFAULT_SELECTOR);
+    await resize(page, DEFAULT_SELECTOR);
+    await hideShow(page, DEFAULT_SELECTOR);
 
     await testScreenshot(page, 'scheduler-after-hiding-and-resizing.png');
   });
@@ -174,7 +173,7 @@ test.describe('Scheduler: Workspace', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.allDayTitle).toHaveCount(0);
 
@@ -192,7 +191,7 @@ test.describe('Scheduler: Workspace', () => {
       height: 250,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.scrollTo(new Date(2019, 5, 8, 0, 0));
 
@@ -216,7 +215,7 @@ test.describe('Scheduler: Workspace', () => {
     });
 
     // arrange
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const firstDateTableCell = scheduler.getDateTableCell(0, 0);
 
     // act
@@ -240,7 +239,7 @@ test.describe('Scheduler: Workspace', () => {
     });
 
     // arrange
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const firstDateTableCell = scheduler.getDateTableCell(0, 0);
 
     // act
@@ -274,7 +273,7 @@ test.describe('Scheduler: Workspace', () => {
         height: 300,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await expect
         .poll(() => hasHorizontalScroll(scheduler.workspaceScrollable), { message: 'workspace has the horizontal scrollbar' })
@@ -300,7 +299,7 @@ test.describe('Scheduler: Workspace', () => {
       crossScrollingEnabled: true,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect
       .poll(() => hasHorizontalScroll(scheduler.workspaceScrollable), { message: 'workspace hasn\'t the horizontal scrollbar' })
@@ -336,9 +335,9 @@ test.describe('Scheduler: Workspace', () => {
         }]);
         schedulerWidget.getDataSource().reload();
       },
-    }), '#container');
+    }), DEFAULT_SELECTOR);
 
-    const button = new Button(page, '#container');
+    const button = new Button(page, DEFAULT_SELECTOR);
     const scheduler = new Scheduler(page, '#otherContainer');
 
     await button.element.click();

@@ -1,6 +1,7 @@
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { a11yCheckConfig, a11yContext } from './axe_options';
 
@@ -10,7 +11,7 @@ test('Scheduler should have right aria attributes after view changed', async ({ 
     currentView: 'month',
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   await expect(scheduler.element).toHaveAttribute('aria-label', /Scheduler\. Month view/);
   await expect(scheduler.getGeneralStatusContainer().first()).toContainText('Scheduler. Month view');
@@ -31,7 +32,7 @@ test('Scheduler table elements have right aria attributes', async ({ page }) => 
     currentView: 'month',
   });
 
-  const scheduler = new Scheduler(page, '#container');
+  const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
   const tables = scheduler.element.locator('table');
   await expect(tables).toHaveCount(4);

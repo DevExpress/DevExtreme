@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { classMatcher } from '../../../models/internal/classMatcher';
 import Scheduler from '../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const DISABLED_CLASS = 'dx-state-disabled';
 
 const createScheduler = async (page: Page, options = {}): Promise<void> => {
@@ -25,7 +25,7 @@ test.describe('Scheduler: Navigator', () => {
       currentView: 'week',
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     // Navigation `next` must be enabled at default
 
@@ -43,7 +43,7 @@ test.describe('Scheduler: Navigator', () => {
       currentView: 'week',
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     // Navigation `prev` must be enabled at default
 
@@ -61,7 +61,7 @@ test.describe('Scheduler: Navigator', () => {
       currentView: 'month',
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     // Navigation `next` must be enabled at default
 
@@ -79,7 +79,7 @@ test.describe('Scheduler: Navigator', () => {
       currentView: 'month',
     });
 
-    const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+    const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
     // Navigation `prev` must be enabled at default
 

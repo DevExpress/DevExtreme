@@ -2,11 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
 import type { WindowCallbackExtended } from '../../../../helpers/callbackTestHelper';
 import { CallbackTestHelper } from '../../../../helpers/callbackTestHelper';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const initCallbackTesting = async (page: Page): Promise<void> => {
   await CallbackTestHelper.initClientTesting(page, [
@@ -85,7 +84,7 @@ test.describe('Scheduler dragging - drag events', () => {
             clientTesting.addCallbackResult('onDragEndToItemData', { ...toItemData });
           },
         },
-      }), SCHEDULER_SELECTOR, {
+      }), DEFAULT_SELECTOR, {
         arg: {
           dataSource: [INITIAL_APPOINTMENT],
           currentView: view,
@@ -93,7 +92,7 @@ test.describe('Scheduler dragging - drag events', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Test');
       const targetCell = scheduler.getDateTableCell(0, 4);
 
@@ -130,7 +129,7 @@ test.describe('Scheduler dragging - drag events', () => {
           }, 5000);
         });
       },
-    }), SCHEDULER_SELECTOR, {
+    }), DEFAULT_SELECTOR, {
       arg: {
         dataSource: [{
           text: 'Test Appointment',
@@ -144,7 +143,7 @@ test.describe('Scheduler dragging - drag events', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Test Appointment');
 
     const targetCell1 = scheduler.getDateTableCell(18, 2);

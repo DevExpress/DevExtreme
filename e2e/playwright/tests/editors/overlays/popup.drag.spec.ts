@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 import { dragToOffset } from '../../../helpers/dragUtils';
@@ -18,7 +19,7 @@ test.describe('Popup', () => {
         animation: undefined,
       });
 
-      const popup = new Popup(page, '#container');
+      const popup = new Popup(page, DEFAULT_SELECTOR);
       const content = popup.getContent();
       const toolbar = popup.getToolbar();
 
@@ -35,8 +36,8 @@ test.describe('Popup', () => {
   });
 
   test('Popup can not be dragged if content bigger than container', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'popup');
-    await appendElementTo(page, '#container', 'div', 'popupContainer', { width: '99px', height: '99px' });
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'popup');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'popupContainer', { width: '99px', height: '99px' });
     await createWidget(page, 'dxPopup', {
       position: { of: '#popupContainer' },
       container: '#popupContainer',
@@ -66,7 +67,7 @@ test.describe('Popup', () => {
       animation: undefined,
     });
 
-    const popup = new Popup(page, '#container');
+    const popup = new Popup(page, DEFAULT_SELECTOR);
     const content = popup.getContent();
 
     await dragToOffset(page, popup.getToolbar(), -10000, -10000);

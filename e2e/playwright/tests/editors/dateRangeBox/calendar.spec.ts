@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -29,8 +30,8 @@ const createDateRangeBox = async (
   containerStyle: string,
   options: object,
 ): Promise<void> => {
-  await appendElementTo(page, '#container', 'div', 'dateRangeBox');
-  await setAttribute(page, '#container', 'style', containerStyle);
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateRangeBox');
+  await setAttribute(page, DEFAULT_SELECTOR, 'style', containerStyle);
 
   await createWidget(page, 'dxDateRangeBox', options, '#dateRangeBox');
 };
@@ -47,7 +48,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await dateRangeBox.option('rtlEnabled', true);
 
-    await testScreenshot(page, 'DRB appearance after change rtl mode in runtime.png', { element: '#container' });
+    await testScreenshot(page, 'DRB appearance after change rtl mode in runtime.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Cells classes after hover cells, value: [null, null]', async ({ page }) => {
@@ -168,7 +169,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await expectRangeCells(calendar, [1, 1, 1], [0, 0, 0]);
 
-    await testScreenshot(page, 'DRB range, endDate = startDate.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate = startDate.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/18').hover();
 
@@ -190,19 +191,19 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2021/10/01').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is start in row, hover is start in view.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is start in row, hover is start in view.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/31').click();
     await dateRangeBox.getStartDateBox().input.click();
     await calendar.getCellByDate('2021/10/16').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is end in view & start row, hover is end row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is end in view & start row, hover is end row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/23').click();
     await dateRangeBox.getStartDateBox().input.click();
     await calendar.getCellByDate('2021/10/03').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is end cell row, hover is start in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is end cell row, hover is start in row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 8, 1));
 
@@ -213,7 +214,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2021/09/30').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is start in view, hover is end in view.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is start in view, hover is end in view.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 8, 1));
 
@@ -221,7 +222,7 @@ test.describe('DateRangeBox range selection', () => {
     await dateRangeBox.getStartDateBox().input.click();
     await calendar.getCellByDate('2021/09/15').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is end in view, hover inside row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is end in view, hover inside row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 7, 1));
 
@@ -232,7 +233,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2021/08/01').hover();
 
-    await testScreenshot(page, 'DRB range, startDate inside row, hover is start in view & row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate inside row, hover is start in view & row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 6, 1));
 
@@ -243,7 +244,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2021/07/31').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is start view & row, hover is end view & row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is start view & row, hover is end view & row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/07/31').click();
     await dateRangeBox.getStartDateBox().input.click();
@@ -252,24 +253,24 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2021/07/02').hover();
 
-    await testScreenshot(page, 'DRB range, startDate is end in view & row, hover inside row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate is end in view & row, hover inside row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 4, 1));
 
     await calendar.getCellByDate('2021/05/01').hover();
 
-    await testScreenshot(page, 'DRB range, hover is start in view & end cell row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, hover is start in view & end cell row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/05/01').click();
     await dateRangeBox.getStartDateBox().input.click();
 
-    await testScreenshot(page, 'DRB range, startDate cell is start in view & end cell row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, startDate cell is start in view & end cell row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 1, 1));
 
     await calendar.getCellByDate('2021/02/28').hover();
 
-    await testScreenshot(page, 'DRB range, hover is end in view & start in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, hover is end in view & start in row.png', { element: DEFAULT_SELECTOR });
   });
 
   test('End date cell in selected range', async ({ page }) => {
@@ -289,31 +290,31 @@ test.describe('DateRangeBox range selection', () => {
     await dateRangeBox.getEndDateBox().input.click();
     await calendar.getCellByDate('2021/10/31').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is start in row, hover is end view & start row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is start in row, hover is end view & start row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/25').click();
     await dateRangeBox.getEndDateBox().input.click();
     await calendar.getCellByDate('2021/11/01').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is cell inside row, hover is start in view.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is cell inside row, hover is start in view.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/30').click();
     await dateRangeBox.getEndDateBox().input.click();
     await calendar.getCellByDate('2021/11/30').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is end cell row, hover is end in view.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is end cell row, hover is end in view.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/10/31').click();
     await dateRangeBox.getEndDateBox().input.click();
     await calendar.getCellByDate('2021/11/21').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is end in view & start row, hover is start row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is end in view & start row, hover is start row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2021/11/01').click();
     await dateRangeBox.getEndDateBox().input.click();
     await calendar.getCellByDate('2021/11/21').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is start in view, hover is end in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is start in view, hover is end in row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 11, 15));
 
@@ -324,7 +325,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2022/01/01').hover();
 
-    await testScreenshot(page, 'DRB range, endDate is end in view, hover is start view & end row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is end in view, hover is start view & end row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2022/01/01').click();
     await dateRangeBox.getEndDateBox().input.click();
@@ -335,32 +336,32 @@ test.describe('DateRangeBox range selection', () => {
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 12, 15));
 
-    await testScreenshot(page, 'DRB range, endDate is start view & end cell row, hover inside row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is start view & end cell row, hover inside row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2022, 3, 15));
 
     await calendar.getCellByDate('2022/04/30').hover();
 
-    await testScreenshot(page, 'DRB range, hover is end in view & end cell row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, hover is end in view & end cell row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2022/04/30').click();
     await dateRangeBox.getEndDateBox().input.click();
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2022, 2, 15));
-    await testScreenshot(page, 'DRB range, endDate is end in view & end cell row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is end in view & end cell row.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2022, 3, 15));
 
     await calendar.getCellByDate('2022/05/01').hover();
 
-    await testScreenshot(page, 'DRB range, hover is start in view & start in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, hover is start in view & start in row.png', { element: DEFAULT_SELECTOR });
 
     await calendar.getCellByDate('2022/05/01').click();
     await dateRangeBox.getEndDateBox().input.click();
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2022, 3, 15));
 
-    await testScreenshot(page, 'DRB range, endDate is start in view & start in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range, endDate is start in view & start in row.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Cell in range', async ({ page }) => {
@@ -375,11 +376,11 @@ test.describe('DateRangeBox range selection', () => {
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2023, 2, 1));
 
-    await testScreenshot(page, 'DRB range cells, start in view and end in row & vise versa.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range cells, start in view and end in row & vise versa.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getCalendar().option('currentDate', new Date(2021, 6, 1));
 
-    await testScreenshot(page, 'DRB range cells, start in view and in row & end in view and in row.png', { element: '#container' });
+    await testScreenshot(page, 'DRB range cells, start in view and in row & end in view and in row.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Disabled dates on start date select (disableOutOfRangeSelection: true)', async ({ page }) => {
@@ -399,7 +400,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2020/02/20').click();
 
-    await testScreenshot(page, 'DRB disabled dates before start date select.png', { element: '#container' });
+    await testScreenshot(page, 'DRB disabled dates before start date select.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Disabled dates on end date select (disableOutOfRangeSelection: true)', async ({ page }) => {
@@ -419,7 +420,7 @@ test.describe('DateRangeBox range selection', () => {
 
     await calendar.getCellByDate('2020/02/22').click();
 
-    await testScreenshot(page, 'DRB disabled dates after end date select.png', { element: '#container' });
+    await testScreenshot(page, 'DRB disabled dates after end date select.png', { element: DEFAULT_SELECTOR });
   });
 
   test('Disabled dates on inputs focus (disableOutOfRangeSelection: true)', async ({ page }) => {
@@ -434,17 +435,17 @@ test.describe('DateRangeBox range selection', () => {
     await dateRangeBox.getStartDateBox().input.click();
     await dateRangeBox.getStartDateBox().input.hover();
 
-    await testScreenshot(page, 'DRB disabled dates on popup opening.png', { element: '#container' });
+    await testScreenshot(page, 'DRB disabled dates on popup opening.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getEndDateBox().input.click();
     await dateRangeBox.getEndDateBox().input.hover();
 
-    await testScreenshot(page, 'DRB disabled dates on end date input focus.png', { element: '#container' });
+    await testScreenshot(page, 'DRB disabled dates on end date input focus.png', { element: DEFAULT_SELECTOR });
 
     await dateRangeBox.getStartDateBox().input.click();
     await dateRangeBox.getStartDateBox().input.hover();
 
-    await testScreenshot(page, 'DRB disabled dates on start date input focus.png', { element: '#container' });
+    await testScreenshot(page, 'DRB disabled dates on start date input focus.png', { element: DEFAULT_SELECTOR });
   });
 
   test(`Hovered cell should have "${STATE_HOVER_CLASS}" class after one date selected (disableOutOfRangeSelection=true)`, async ({ page }) => {
@@ -453,9 +454,9 @@ test.describe('DateRangeBox range selection', () => {
       calendarOptions: {
         currentDate: new Date('2020/02/20'),
       },
-    }, '#container');
+    }, DEFAULT_SELECTOR);
 
-    const dateRangeBox = new DateRangeBox(page, '#container');
+    const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
 
     await dateRangeBox.getStartDateBox().input.click();
 
@@ -470,7 +471,7 @@ test.describe('DateRangeBox range selection', () => {
   });
 
   test('Dates selection with focusStateEnabled=false', async ({ page }) => {
-    await appendElementTo(page, '#container', 'div', 'dateRangeBox');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'dateRangeBox');
 
     await createWidget(page, 'dxDateRangeBox', {
       value: [new Date('2020/02/20'), new Date('2020/02/22')],
