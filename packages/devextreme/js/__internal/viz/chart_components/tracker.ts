@@ -122,7 +122,8 @@ function correctHoverMode(target: HoverModeTarget): string {
   return mode === NONE_MODE ? mode : ALL_ARGUMENT_POINTS_MODE;
 }
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+description subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
 description the chart and pie trackers provide these members as methods or prototype values */
 interface BaseTracker {
