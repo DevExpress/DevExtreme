@@ -51,6 +51,7 @@ import type {
   EditCellResult,
   EditingRowsViewExtension,
   EditingStartOptions,
+  PrepareEditCellOptions,
 } from '@ts/grids/grid_core/editing/types';
 import { CLASSES as EDITOR_FACTORY_CLASSES } from '@ts/grids/grid_core/editor_factory/const';
 import type { EditorFactory } from '@ts/grids/grid_core/editor_factory/editor_factory';
@@ -2120,6 +2121,13 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     };
   }
 
+  public syncFocusedCellWithEditCell(visibleRowIndex: number, visibleColumnIndex: number): void {
+    this.silentUpdateFocusedCellPosition({
+      rowIndex: visibleRowIndex + this._dataController.getRowIndexOffset(),
+      columnIndex: visibleColumnIndex + this.getColumnIndexOffset(visibleColumnIndex),
+    });
+  }
+
   private _getNewPositionByCode(
     cellPosition: Partial<CellPosition>,
     elementType: NavigationElementType | undefined,
@@ -3293,6 +3301,22 @@ const editing = (
     }
 
     return isCellEditing;
+  }
+
+  protected override _prepareEditCell(parameters: PrepareEditCellOptions): boolean {
+    const isPrepared = super._prepareEditCell(parameters);
+    const editRowIndex = this._getVisibleEditRowIndex();
+    const isEditCellInDataRow = this._getEditRowIndexCorrection() === 0;
+
+    // A save before editing starts can move the edit cell away from the focused one (T1338844)
+    if (isPrepared && isEditCellInDataRow && editRowIndex >= 0) {
+      this._keyboardNavigationController.syncFocusedCellWithEditCell(
+        editRowIndex,
+        parameters.columnIndex,
+      );
+    }
+
+    return isPrepared;
   }
 
   public editRow(rowIndex: number): boolean | undefined {
