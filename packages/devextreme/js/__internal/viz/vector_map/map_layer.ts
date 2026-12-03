@@ -1707,7 +1707,7 @@ function calculatePolygonCentroid(coordinates): { area: number; center: number[]
   };
 }
 
-function calculateLineStringData(coordinates): (number | number[])[] {
+function calculateLineStringData(coordinates): [number[], number[], number] | [] {
   // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let i;
   const ii = coordinates.length;
@@ -1773,16 +1773,13 @@ function projectAreaLabel(coordinates: number[][][]): number[][] {
 function projectLineLabel(coordinates: number[][][]): (number | number[])[] {
   const ii = coordinates.length;
   let maxLength = 0;
-  /* eslint-disable-next-line @typescript-eslint/init-declarations --
-     the data tuple is typed as an array */
-  let data;
   // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let resultData: (number | number[])[] | undefined;
 
   for (let i = 0; i < ii; i += 1) {
-    data = calculateLineStringData(coordinates[i]);
+    const data = calculateLineStringData(coordinates[i]);
     const length = data[2];
-    if (length > maxLength) {
+    if (length !== undefined && length > maxLength) {
       maxLength = length;
       resultData = data;
     }

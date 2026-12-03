@@ -51,9 +51,6 @@ TreeMapBase.addChange({
   handler(this: TreeMapBase) {
     const option = _normalizeEnum(this._getOption('selectionMode', true));
     const selectionList = this._selectionList;
-    /* eslint-disable-next-line @typescript-eslint/init-declarations --
-       pop() is typed number | undefined */
-    let tmp;
 
     let mode = MODE_SINGLE;
     if (option === 'none') {
@@ -62,7 +59,7 @@ TreeMapBase.addChange({
       mode = MODE_MULTIPLE;
     }
     if (mode === MODE_SINGLE && selectionList.length > 1) {
-      tmp = selectionList.pop();
+      const tmp = selectionList.pop() as number;
       this.clearSelection();
       selectionList.push(tmp);
     } else if (mode === MODE_NONE) {
@@ -109,17 +106,13 @@ proto._applySelectionState = function (this: TreeMapBase, index, state): void {
 };
 
 proto._selectNode = function (this: TreeMapBase, index, state): void {
-  /* eslint-disable-next-line @typescript-eslint/init-declarations --
-     pop() is typed number | undefined */
-  let tmp;
-
   if (this._selectionMode !== MODE_NONE) {
     this._context.suspend();
     const selectionList = this._selectionList;
     const k = selectionList.indexOf(index);
     if (state && k === -1) {
       if (this._selectionMode === MODE_SINGLE && selectionList.length) {
-        tmp = selectionList.pop();
+        const tmp = selectionList.pop() as number;
         this._applySelectionState(tmp, false);
       }
       selectionList.push(index);
