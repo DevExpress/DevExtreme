@@ -738,33 +738,29 @@ export default {
     },
 
     _drawDateMarkers(this: XYAxis): DateMarker[] {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-      const that = this;
-      const options = that._options;
-      const translator = that._translator;
-      const viewport = that._getViewportRange();
+      const options = this._options;
+      const translator = this._translator;
+      const viewport = this._getViewportRange();
       const minBound = viewport.minVisible;
       let dateMarkers: DateMarker[] = [];
       let dateMarker: DateMarker | undefined;
 
-      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || that._majorTicks.length <= 1) {
+      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || this._majorTicks.length <= 1) {
         return [];
       }
 
-      const markersAreaTop = that._axisPosition + options.marker.topIndent;
+      const markersAreaTop = this._axisPosition + options.marker.topIndent;
 
-      function draw(
+      const draw = (
         markerDate: Date,
         format: ThemeValue,
         withoutStick?: boolean,
-      ): DateMarker | undefined {
-        return that._drawDateMarker(markerDate, {
-          x: translator.translate(markerDate),
-          y: markersAreaTop,
-          labelOptions: that._getLabelFormatOptions(format),
-          withoutStick,
-        }, viewport);
-      }
+      ): DateMarker | undefined => this._drawDateMarker(markerDate, {
+        x: translator.translate(markerDate),
+        y: markersAreaTop,
+        labelOptions: this._getLabelFormatOptions(format),
+        withoutStick,
+      }, viewport);
 
       const tickInterval = dateUtils.getDateUnitInterval(this._tickInterval);
       const markerInterval = getMarkerInterval(tickInterval);
