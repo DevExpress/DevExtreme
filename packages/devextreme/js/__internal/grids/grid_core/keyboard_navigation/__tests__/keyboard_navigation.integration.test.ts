@@ -1536,8 +1536,7 @@ describe('Keyboard Navigation', () => {
       await flushAsync();
 
       expect(instance.getKeyByRowIndex(2)).toBe(1);
-      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-        .toEqual({ rowIndex: 1, columnIndex: 1 });
+      expect(instance.getCellElement(1, 1)?.hasAttribute('tabindex')).toBe(true);
     });
 
     it('should keep the focused cell\'s position when a batch save swaps two saved rows', async () => {
@@ -1556,8 +1555,7 @@ describe('Keyboard Navigation', () => {
       await flushAsync();
 
       expect(instance.getKeyByRowIndex(1)).toBe(1);
-      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-        .toEqual({ rowIndex: 0, columnIndex: 1 });
+      expect(instance.getCellElement(0, 1)?.hasAttribute('tabindex')).toBe(true);
     });
 
     it.each<{
@@ -1622,8 +1620,7 @@ describe('Keyboard Navigation', () => {
       await flushAsync();
 
       expect(instance.getRowIndexByKey(2)).toBe(focusedRowIndex - 1);
-      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-        .toEqual({ rowIndex: focusedRowIndex - 1, columnIndex: 1 });
+      expect(isFocusInsideCell(instance, focusedRowIndex - 1, 1)).toBe(true);
     });
 
     it.each([false, true])('should keep the focused cell\'s position when Enter saves a cell whose row moves (repaintChangesOnly: %s)', async (repaintChangesOnly) => {
@@ -1664,8 +1661,7 @@ describe('Keyboard Navigation', () => {
       clickCell(0);
       clickCell(2);
 
-      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-        .toEqual({ rowIndex: 2, columnIndex: 1 });
+      expect(isFocusInsideCell(instance, 2, 1)).toBe(true);
     });
 
     it('should focus the cell whose editing starts when Tab saves a cell whose row moves', async () => {
@@ -1779,8 +1775,7 @@ describe('Keyboard Navigation', () => {
         await flushAsync();
 
         expect(instance.getKeyByRowIndex(2)).toBe(1);
-        expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-          .toEqual({ rowIndex: 1, columnIndex: 1 });
+        expect(isFocusInsideCell(instance, 1, 1)).toBe(true);
       });
 
       it.each<{
@@ -1824,21 +1819,18 @@ describe('Keyboard Navigation', () => {
         completeSaveBeforeRefresh, sortOrder, focusedRowIndex,
       }) => {
         const { instance, component, completeSave } = await createGridWithPendingSave();
-        const keyboardNavigationController = getKeyboardNavigationController(instance);
 
         triggerPointerDown(component.getDataCell(2, 1).getElement() as HTMLElement);
         jest.runAllTimers();
         await completeSaveBeforeRefresh(instance, completeSave);
 
-        expect(keyboardNavigationController._focusedCellPosition)
-          .toEqual({ rowIndex: focusedRowIndex, columnIndex: 1 });
+        expect(isFocusInsideCell(instance, focusedRowIndex, 1)).toBe(true);
 
         instance.columnOption('name', 'sortOrder', sortOrder);
         await flushAsync();
 
         expect(instance.getRowIndexByKey(3)).not.toBe(focusedRowIndex);
-        expect(keyboardNavigationController._focusedCellPosition)
-          .toEqual({ rowIndex: focusedRowIndex, columnIndex: 1 });
+        expect(isFocusInsideCell(instance, focusedRowIndex, 1)).toBe(true);
 
         completeSave();
         await flushAsync();
@@ -1864,8 +1856,7 @@ describe('Keyboard Navigation', () => {
       await flushAsync();
 
       expect(instance.cellValue(2, 'value')).toBe(20);
-      expect(getKeyboardNavigationController(instance)._focusedCellPosition)
-        .toEqual({ rowIndex: 0, columnIndex: 1 });
+      expect(isFocusInsideCell(instance, 0, 1)).toBe(true);
     });
   });
 
