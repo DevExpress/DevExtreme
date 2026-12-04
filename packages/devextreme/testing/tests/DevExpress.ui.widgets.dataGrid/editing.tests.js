@@ -7755,10 +7755,12 @@ QUnit.module('Editing with real dataController', {
         rowsView.render($testElement);
 
         // assert
-        const $buttonElement = $testElement.find('.dx-command-edit').first().find('img').first();
+        const $buttonElement = $testElement.find('.dx-command-edit').first().find('a.dx-link').first();
+        const $iconElement = $buttonElement.find('img').first();
         assert.ok($testElement.find('.dx-command-edit').first().hasClass('dx-command-edit-with-icons'), 'Command edit cell has icons');
-        assert.ok($buttonElement.hasClass('myIcon'), 'Custom cssClass is applied');
-        assert.ok($buttonElement.hasClass('dx-icon'), 'Custom icon is created');
+        assert.ok($buttonElement.hasClass('myIcon'), 'Custom cssClass is applied to the <a> element');
+        assert.notOk($iconElement.hasClass('myIcon'), 'Custom cssClass should not be applied to the icon');
+        assert.ok($iconElement.hasClass('dx-icon'), 'Custom icon is created');
     });
 
     QUnit.test('dx-svg-icon should not have \'pointerEvents: none\' if a column button set using svg icon (T863635)', function(assert) {

@@ -2590,7 +2590,7 @@ export class EditingController extends modules.ViewController {
 
         if (iconType === 'image' || iconType === 'svg') {
           const $icon = getImageContainer(icon);
-          $icon?.addClass(button.cssClass ?? '').attr('aria-hidden', 'true');
+          $icon?.attr('aria-hidden', 'true');
           $icon?.filter('img').attr('alt', '');
           $icon?.appendTo($button);
         } else {
