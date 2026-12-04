@@ -48,18 +48,18 @@ export default {
           },
         },
       },
-      // eslint-disable-next-line spellcheck/spell-checker
+      // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
       twocolorneedle: {
         secondColor: '#e18e92',
       },
-      // eslint-disable-next-line spellcheck/spell-checker
+      // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
       trianglemarker: {
         space: 2,
         length: 14,
         width: 13,
         color: '#8798a5',
       },
-      // eslint-disable-next-line spellcheck/spell-checker
+      // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
       textcloud: {
         arrowLength: 5,
         horizontalOffset: 6,
@@ -108,11 +108,11 @@ export default {
           spindleGapSize: 10,
           beginAdaptingAtRadius: 50,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         triangleneedle: {
           width: 4,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         twocolorneedle: {
           space: 2,
           secondFraction: 0.4,
@@ -120,11 +120,11 @@ export default {
         rangebar: {
           offset: 30,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         trianglemarker: {
           offset: 6,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           offset: -6,
         },
@@ -160,13 +160,13 @@ export default {
           horizontalOrientation: RIGHT,
           verticalOrientation: BOTTOM,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         trianglemarker: {
           offset: 10,
           horizontalOrientation: LEFT,
           verticalOrientation: TOP,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           offset: -1,
           horizontalOrientation: LEFT,
