@@ -5,7 +5,6 @@ import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/comm
 import { normalizeIndexes } from '@js/core/utils/array';
 import dateSerialization from '@js/core/utils/date_serialization';
 import { extend } from '@js/core/utils/extend';
-import { deepExtendArraySafe } from '@js/core/utils/object';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
   isDefined, isNumeric, isObject, isString, type,
@@ -23,7 +22,6 @@ import type { ColumnsController } from './columns_controller';
 import {
   COLUMN_CHOOSER_LOCATION,
   COMMAND_COLUMNS_WITH_REQUIRED_NAMES,
-  DEFAULT_COLUMN_OPTIONS,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
   USER_STATE_FIELD_NAMES,
@@ -42,68 +40,6 @@ export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown 
 export const setFilterOperationsAsDefaultValues = (column: Column): void => {
   column.filterOperations = column.defaultFilterOperations;
 };
-
-let globalColumnId = 1;
-
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column>;
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column | string | undefined,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column> | undefined;
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column | string | undefined,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column> | undefined {
-  if (!columnOptions) {
-    return undefined;
-  }
-
-  const options: Column = isString(columnOptions) ? { dataField: columnOptions } : columnOptions;
-  let result: Column = {};
-
-  that.setName(options);
-
-  if (options.command) {
-    result = deepExtendArraySafe({}, options);
-  } else {
-    const commonColumnOptions = that.getCommonSettings(options);
-    const userStateDataField = userStateColumnOptions?.name && userStateColumnOptions.dataField;
-    const optionsWithUserState: Column = userStateDataField
-      ? extend({}, options, { dataField: userStateDataField })
-      : options;
-    const calculatedColumnOptions = that._createCalculatedColumnOptions(
-      optionsWithUserState,
-      bandColumn,
-    );
-
-    if (!optionsWithUserState.type) {
-      result = { headerId: `dx-col-${globalColumnId}` };
-      globalColumnId += 1;
-    }
-
-    deepExtendArraySafe(result, DEFAULT_COLUMN_OPTIONS, false, true);
-    deepExtendArraySafe(result, commonColumnOptions, false, true);
-    deepExtendArraySafe(result, calculatedColumnOptions, false, true);
-    deepExtendArraySafe(result, optionsWithUserState, false, true);
-    deepExtendArraySafe(result, { selector: null }, false, true);
-  }
-
-  if (options.filterOperations === options.defaultFilterOperations) {
-    setFilterOperationsAsDefaultValues(result);
-  }
-
-  // @ts-expect-error the calculated options set calculateCellValue; command options are internal
-  return result;
-}
 
 export function isUserStateColumn(
   column: ColumnUserState | undefined,

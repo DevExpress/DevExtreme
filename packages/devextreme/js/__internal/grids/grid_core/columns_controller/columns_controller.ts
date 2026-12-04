@@ -12,7 +12,7 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@js/core/utils/deferred';
 import { extend } from '@js/core/utils/extend';
 import { each, map } from '@js/core/utils/iterator';
-import { orderEach } from '@js/core/utils/object';
+import { deepExtendArraySafe, orderEach } from '@js/core/utils/object';
 import {
   isDefined, isFunction, isNumeric, isObject, isPlainObject, isString,
 } from '@js/core/utils/type';
@@ -65,7 +65,6 @@ import {
   addExpandColumn,
   assignColumns,
   convertOwnerBandToColumnReference,
-  createColumn,
   defaultSetCellValue,
   digitsCount,
   findColumn,
@@ -107,6 +106,7 @@ import {
   COLUMN_INDEX_OPTIONS,
   COLUMN_OPTION_REGEXP,
   DATATYPE_OPERATIONS,
+  DEFAULT_COLUMN_OPTIONS,
   DETAIL_COMMAND_COLUMN_NAME,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
@@ -115,6 +115,8 @@ import {
   USER_STATE_FIELD_NAMES,
 } from './const';
 import { UserStateApplier } from './user_state_applier';
+
+let globalColumnId = 1;
 
 export class ColumnsController extends modules.Controller {
   private skipProcessingColumnsChange: string | false = false;
@@ -2001,6 +2003,65 @@ export class ColumnsController extends modules.Controller {
     return this.getVisibleIndex(index, rowIndex);
   }
 
+  private createColumn(
+    columnOptions: Column,
+    userStateColumnOptions?: ColumnUserState,
+    bandColumn?: Column,
+  ): WithCellValueCalculator<Column>;
+
+  private createColumn(
+    columnOptions: Column | string | undefined,
+    userStateColumnOptions?: ColumnUserState,
+    bandColumn?: Column,
+  ): WithCellValueCalculator<Column> | undefined;
+
+  private createColumn(
+    columnOptions: Column | string | undefined,
+    userStateColumnOptions?: ColumnUserState,
+    bandColumn?: Column,
+  ): WithCellValueCalculator<Column> | undefined {
+    if (!columnOptions) {
+      return undefined;
+    }
+
+    const options: Column = isString(columnOptions) ? { dataField: columnOptions } : columnOptions;
+    let result: Column = {};
+
+    this.setName(options);
+
+    if (options.command) {
+      result = deepExtendArraySafe({}, options);
+    } else {
+      const commonColumnOptions = this.getCommonSettings(options);
+      const userStateDataField = userStateColumnOptions?.name && userStateColumnOptions.dataField;
+      const optionsWithUserState: Column = userStateDataField
+        ? extend({}, options, { dataField: userStateDataField })
+        : options;
+      const calculatedColumnOptions = this._createCalculatedColumnOptions(
+        optionsWithUserState,
+        bandColumn,
+      );
+
+      if (!optionsWithUserState.type) {
+        result = { headerId: `dx-col-${globalColumnId}` };
+        globalColumnId += 1;
+      }
+
+      deepExtendArraySafe(result, DEFAULT_COLUMN_OPTIONS, false, true);
+      deepExtendArraySafe(result, commonColumnOptions, false, true);
+      deepExtendArraySafe(result, calculatedColumnOptions, false, true);
+      deepExtendArraySafe(result, optionsWithUserState, false, true);
+      deepExtendArraySafe(result, { selector: null }, false, true);
+    }
+
+    if (options.filterOperations === options.defaultFilterOperations) {
+      setFilterOperationsAsDefaultValues(result);
+    }
+
+    // @ts-expect-error the calculated options set calculateCellValue; command options are internal
+    return result;
+  }
+
   private createColumnsFromOptions(
     columnsOptions: (Column | string | undefined)[] | undefined,
     bandColumn?: Column,
@@ -2017,8 +2078,7 @@ export class ColumnsController extends modules.Controller {
       const userStateColumnOptions = this._columnsUserState
         && isUserStateColumn(columnOptions as ColumnUserState, this._columnsUserState[currentIndex])
         && this._columnsUserState[currentIndex];
-      const column = createColumn(
-        this,
+      const column = this.createColumn(
         columnOptions,
         userStateColumnOptions || undefined,
         bandColumn,
@@ -2089,11 +2149,11 @@ export class ColumnsController extends modules.Controller {
 
     return Object.keys(fieldNames)
       .filter((fieldName) => !fieldName.startsWith('__'))
-      .map((fieldName) => createColumn(this, fieldName) as WithCellValueCalculator<Column>);
+      .map((fieldName) => this.createColumn(fieldName) as WithCellValueCalculator<Column>);
   }
 
   private addColumn(options: Column | string): void {
-    let column = createColumn(this, options) as WithCellValueCalculator<Column>;
+    let column = this.createColumn(options) as WithCellValueCalculator<Column>;
     const index = this._columns.length;
 
     this._columns.push(column);
@@ -2152,8 +2212,7 @@ export class ColumnsController extends modules.Controller {
       columnsUserState,
       ignoreColumnOptionNames: this._ignoreColumnOptionNames ?? [],
       hasUserState: this._hasUserState,
-      createColumn: (columnOptions): WithCellValueCalculator<Column> => createColumn(
-        this,
+      createColumn: (columnOptions): WithCellValueCalculator<Column> => this.createColumn(
         isString(columnOptions) ? { dataField: columnOptions } : columnOptions,
       ),
     }).apply();
