@@ -78,6 +78,12 @@ describe('renderMarkdown', () => {
     expect(description).toContain('**Runs Scanned:** 180 (4 with candidates)');
   });
 
+  it('renders the given heading', () => {
+    expect(renderMarkdown(makeReport(), 'Flaky Demo Test Candidates')).toMatch(
+      /^## Flaky Demo Test Candidates\n/,
+    );
+  });
+
   it('puts each test name in its own heading, so a pipe needs no escaping', () => {
     const description = renderMarkdown(
       makeReport({ tests: [test_({ test: 'DataGrid | column fixing' })] }),

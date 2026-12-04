@@ -66,9 +66,11 @@ function renderTest(test: AggregatedTest): string[] {
   ];
 }
 
-export function renderMarkdown(report: FlakyTestsReport): string {
+export const DEFAULT_TITLE = 'Flaky Test Candidates';
+
+export function renderMarkdown(report: FlakyTestsReport, title = DEFAULT_TITLE): string {
   const parts = [
-    `## Flaky Test Candidates`,
+    `## ${title}`,
     ``,
     `**Status:** ${buildStatus(report)}`,
     `**Window:** ${report.windowHours}h (${report.from} → ${report.to})`,
