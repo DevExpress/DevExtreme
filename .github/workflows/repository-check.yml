@@ -78,11 +78,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
         }
 
-        collect_flaky "" "component tests" --workflow playwright_tests.yml
-        # Both reports go into one issue body, which is capped at 65,536 characters: the demos list
-        # is shorter.
+        # Both reports go into one issue body after the monitor's own sections, and GitHub caps the
+        # body at 65,536 characters: each report gets a share of it, the demos a smaller one.
+        collect_flaky "" "component tests" --workflow playwright_tests.yml --max-chars 36000
         collect_flaky "-demos" "demos" --workflow visual-tests-demos.yml \
-          --title "Flaky Test Candidates (Demos)" --max-tests 10
+          --title "Flaky Test Candidates (Demos)" --max-tests 10 --max-chars 18000
 
         # Multiline output form, so the markdown crosses the job boundary as-is. The delimiter
         # must not occur in the content, which markdown headings and tables never produce.

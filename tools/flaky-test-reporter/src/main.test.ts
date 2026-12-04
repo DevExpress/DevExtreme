@@ -38,6 +38,11 @@ describe('parseArgs', () => {
     });
   });
 
+  it('leaves the report length open unless given', () => {
+    expect(parseArgs(flags).maxChars).toBeUndefined();
+    expect(parseArgs([...flags, '--max-chars', '18000'])).toMatchObject({ maxChars: 18000 });
+  });
+
   it('parses identically when invoked through `pnpm run <script> --`, which forwards the separator', () => {
     expect(parseArgs(['--', ...flags])).toMatchObject(parseArgs(flags));
   });
