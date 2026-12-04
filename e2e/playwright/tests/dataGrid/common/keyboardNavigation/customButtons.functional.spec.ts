@@ -87,7 +87,7 @@ test.describe('Keyboard Navigation - custom buttons', () => {
             onClick: (): void => {
               (window as any).commandButtonClickCount += 1;
             },
-          }],
+          }, 'edit'],
         }],
         editing: {
           allowUpdating: true,
