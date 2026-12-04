@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -349,7 +348,7 @@ function getExtrapolateColorsStrategy(
     }
 
     if (cycleDiff < 0) {
-      l -= (minL - l) * cycleDiff / cycleMiddle;
+      l -= ((minL - l) * cycleDiff) / cycleMiddle;
     } else {
       l += (maxL - l) * (cycleDiff / cycleMiddle);
     }
