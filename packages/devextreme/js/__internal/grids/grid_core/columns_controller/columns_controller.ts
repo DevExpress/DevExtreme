@@ -73,6 +73,7 @@ import {
   getChildrenByBandColumn,
   getColumnByIndexes,
   getColumnIndexByVisibleIndex,
+  getCommandColumnIndex,
   getCustomizeTextByDataType,
   getDataColumns,
   getFixedPosition,
@@ -85,7 +86,6 @@ import {
   isColumnNameRequired,
   isFirstOrLastColumn,
   isSortOrderValid,
-  mergeColumns,
   numberToString,
   processBandColumns,
   processExpandColumns,
@@ -835,9 +835,75 @@ export class ColumnsController extends modules.Controller {
     });
   }
 
+  private mergeColumns(
+    columns: Column[],
+    commandColumns: Column[],
+    needToExtend?: boolean,
+  ): Column[] {
+    const isColumnFixing = this._isColumnFixing();
+    let defaultCommandColumns = commandColumns.map(
+      (commandColumn) => extend({ fixed: isColumnFixing }, commandColumn) as Column,
+    );
+
+    const mergedColumns = columns.map((column): Column => {
+      const isGroupExpandColumn = column.type === GROUP_COMMAND_COLUMN_NAME;
+      const commandColumnIndex = getCommandColumnIndex(
+        column,
+        commandColumns,
+        needToExtend && isGroupExpandColumn,
+      );
+
+      if (commandColumnIndex < 0) {
+        return extend({}, column);
+      }
+
+      const commandColumn = commandColumns[commandColumnIndex];
+
+      if (needToExtend) {
+        if (!isGroupExpandColumn) {
+          defaultCommandColumns = defaultCommandColumns.filter(
+            ({ command }) => command !== commandColumn.command,
+          );
+        }
+
+        return extend(
+          { fixed: isColumnFixing },
+          commandColumn,
+          column,
+          {
+            calculateCellValue: commandColumn.calculateCellValue,
+            cssClass: [commandColumn.cssClass ?? '', column.cssClass ?? ''].join(' ').trim(),
+          },
+        ) as Column;
+      }
+
+      const columnOptions = {
+        visibleIndex: column.visibleIndex,
+        index: column.index,
+        headerId: column.headerId,
+        allowFixing: column.groupIndex === 0,
+        allowReordering: column.groupIndex === 0,
+        groupIndex: column.groupIndex,
+      };
+
+      return extend(
+        {},
+        column,
+        commandColumn,
+        isGroupExpandColumn && columnOptions,
+      ) as Column;
+    });
+
+    if (columns.length && needToExtend && defaultCommandColumns.length) {
+      return mergedColumns.concat(defaultCommandColumns);
+    }
+
+    return mergedColumns;
+  }
+
   private _compileVisibleColumnsCore(): Column[][] {
     const bandColumnsCache = this.getBandColumnsCache();
-    const columns: Column[] = mergeColumns(this, this._columns, this._commandColumns, true);
+    const columns: Column[] = this.mergeColumns(this._columns, this._commandColumns, true);
 
     processBandColumns(this, columns, bandColumnsCache);
 
@@ -945,7 +1011,7 @@ export class ColumnsController extends modules.Controller {
   }: IndexedColumns): Column[][] {
     const result: Column[][] = [];
     const rowCount: number = this.getRowCount();
-    const expandColumns: Column[] = mergeColumns(this, this.getExpandColumns(), this._columns);
+    const expandColumns: Column[] = this.mergeColumns(this.getExpandColumns(), this._columns);
 
     // Process header rows columns
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
