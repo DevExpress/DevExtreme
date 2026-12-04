@@ -144,7 +144,6 @@ test('AllowSorting API', async ({ page }) => {
 
 // The function cannot cross into the page as an argument, so the factory picks it by name.
 ['function', 'name'].forEach((calculateSortValue, index) => {
-  // The TestCafe test used one title for both cases; Playwright requires unique titles.
   test(`CalculateSortValue API #${index}`, async ({ page }) => {
     await createWidget(page, 'dxCardView', ({ config, sortValue }) => ({
       ...config,

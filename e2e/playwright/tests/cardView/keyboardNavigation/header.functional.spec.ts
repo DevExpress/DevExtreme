@@ -22,10 +22,6 @@ const getFieldTexts = (
   [0, 1, 2, 3].map((idx) => cardView.getCard(idx).getFieldValueCell(caption).textContent()),
 );
 
-// NOTE: TestCafe cannot trigger "pressKey" on some specific element
-// It triggers this event on document level and process keyboard navigation action immediately.
-// Therefore, it's impossible to test switching focus between areas in TestCafe
-// Because this feature works with event bubbling + inert attribute
 test.describe('KeyboardNavigation.Header', () => {
   test('Should navigate between items by arrows', async ({ page }) => {
     await createWidget(page, 'dxCardView', {

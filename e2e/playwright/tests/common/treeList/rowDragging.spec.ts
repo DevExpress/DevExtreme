@@ -80,7 +80,6 @@ test.describe('Row dragging', () => {
         },
       });
 
-      // The widget is a DataGrid, as in the TestCafe test.
       const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
       await expect.poll(() => dataGrid.isReady()).toBe(true);
