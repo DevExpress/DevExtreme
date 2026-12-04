@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class OrgItem {
+export interface OrgItem {
   ID: string;
 
   Text: string;
@@ -10,7 +10,7 @@ export class OrgItem {
   Picture: string;
 }
 
-export class OrgLink {
+export interface OrgLink {
   ID: string;
 
   From: string;

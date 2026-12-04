@@ -5,6 +5,12 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { DxDiagramModule } from 'devextreme-angular';
 import { ArrayStore } from 'devextreme-angular/common/data';
 import { Service } from './app.service';
+import type { OrgItem } from './app.service';
+
+type DiagramItem = OrgItem & {
+  Width?: number;
+  Height?: number;
+};
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -33,7 +39,7 @@ export class AppComponent {
     data: this.service.getOrgLinks(),
   });
 
-  itemTypeExpr(obj, value) {
+  itemTypeExpr(obj: DiagramItem, value?: string) {
     if (value) {
       obj.Type = (value === 'rectangle') ? undefined : 'group';
       return null;
@@ -41,7 +47,7 @@ export class AppComponent {
     return obj.Type === 'group' ? 'ellipse' : 'rectangle';
   }
 
-  itemWidthExpr(obj, value) {
+  itemWidthExpr(obj: DiagramItem, value?: number) {
     if (value) {
       obj.Width = value;
       return null;
@@ -49,7 +55,7 @@ export class AppComponent {
     return obj.Width || (obj.Type === 'group' && 1.5) || 1;
   }
 
-  itemHeightExpr(obj, value) {
+  itemHeightExpr(obj: DiagramItem, value?: number) {
     if (value) {
       obj.Height = value;
       return null;
@@ -57,12 +63,12 @@ export class AppComponent {
     return obj.Height || (obj.Type === 'group' && 1) || 0.75;
   }
 
-  itemTextStyleExpr(obj) {
+  itemTextStyleExpr(obj: DiagramItem) {
     if (obj.Level === 'senior') { return { 'font-weight': 'bold', 'text-decoration': 'underline' }; }
     return {};
   }
 
-  itemStyleExpr(obj) {
+  itemStyleExpr(obj: DiagramItem) {
     const style: Record<string, string> = { stroke: '#444444' };
     if (obj.Type === 'group') { style.fill = '#f3f3f3'; }
     return style;
