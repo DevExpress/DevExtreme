@@ -77,8 +77,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx build devextreme",
-          "pnpm nx run-many --targets=pack --projects=devextreme-angular,devextreme-react,devextreme-vue --parallel",
+          "nx build devextreme",
+          "nx run-many --targets=pack --projects=devextreme-angular,devextreme-react,devextreme-vue --parallel",
           "pnpm run build-vendor-bundles"
         ],
         "parallel": false,
