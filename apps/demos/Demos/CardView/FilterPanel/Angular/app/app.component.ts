@@ -1,7 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxCardViewModule } from 'devextreme-angular/ui/card-view';
-import { type Order, Service } from './app.service';
+import type { DxFilterBuilderTypes } from 'devextreme-angular/ui/filter-builder';
+import { Service } from './app.service';
+import type { Order } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -22,7 +24,7 @@ function getOrderDay({ OrderDate }: Order): number {
 export class AppComponent {
   readonly filterValue = [['Employee', '=', 'Clark Morgan'], 'and', ['DeliveryDate', 'weekends']];
 
-  readonly customOperations = [{
+  readonly customOperations: DxFilterBuilderTypes.CustomOperation[] = [{
     name: 'weekends',
     caption: 'Weekends',
     dataTypes: ['date'],

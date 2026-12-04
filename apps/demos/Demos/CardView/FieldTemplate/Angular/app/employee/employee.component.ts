@@ -13,5 +13,5 @@ export class EmployeeComponent {
 
   readonly employeeID = input.required<number>();
 
-  readonly text = computed(() => this.employees.find((e) => e.ID === this.employeeID()).Name);
+  readonly text = computed(() => this.employees.find((e) => e.ID === this.employeeID())?.Name);
 }

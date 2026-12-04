@@ -11,7 +11,8 @@ import {
   DxFilterBuilderModule,
 } from 'devextreme-angular';
 import { DataSource } from 'devextreme-angular/common/data';
-import { type Filter, Service } from './app.service';
+import { Service } from './app.service';
+import type { Filter } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
