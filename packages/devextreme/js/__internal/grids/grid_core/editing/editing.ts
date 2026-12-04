@@ -2589,8 +2589,10 @@ export class EditingController extends modules.ViewController {
         const iconType = getImageSourceType(icon);
 
         if (iconType === 'image' || iconType === 'svg') {
-          // @ts-expect-error an image/svg has a container; addClass() is typed without undefined
-          $button = getImageContainer(icon).addClass(button.cssClass);
+          const $icon = getImageContainer(icon);
+          $icon?.attr('aria-hidden', 'true');
+          $icon?.filter('img').attr('alt', '');
+          $icon?.appendTo($button);
         } else {
           // @ts-expect-error attr() is typed without undefined
           $button.addClass(`dx-icon${iconType === 'dxIcon' ? '-' : ' '}${icon}`).attr('title', button.text);
@@ -2599,13 +2601,11 @@ export class EditingController extends modules.ViewController {
         $button.addClass(CLASSES.linkIcon);
         $container.addClass(CLASSES.commandEditWithIcons);
 
-        if ($button.is('a')) {
-          const iconLabel = icon ? getImageAriaLabel(icon) : undefined;
-          // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- '' falls back
-          const ariaLabel = button.hint || button.text || iconLabel;
+        const iconLabel = icon ? getImageAriaLabel(icon) : undefined;
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- '' falls back
+        const ariaLabel = button.hint || button.text || iconLabel;
 
-          this.setAria('label', ariaLabel, $button);
-        }
+        this.setAria('label', ariaLabel, $button);
       } else {
         // @ts-expect-error text() is typed without undefined
         $button.text(button.text);

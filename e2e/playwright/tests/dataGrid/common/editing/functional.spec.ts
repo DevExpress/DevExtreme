@@ -59,7 +59,59 @@ const trackSaveAttempts = async (
   };
 };
 
+const commandButtonImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAK0lEQVQYGYXBAQEAAAABoPwfzQQV6gn1hHpCPaGeUE+oJ9QT6gn1hHpCPQMkhQwB9vVtJAAAAABJRU5ErkJggg==';
+
 test.describe('Editing.Functional', () => {
+  [
+    {
+      name: 'URL',
+      icon: '/test/icon.png',
+    },
+    {
+      name: 'Base64',
+      icon: `data:image/png;base64,${commandButtonImageBase64}`,
+    },
+    {
+      name: 'SVG',
+      icon: '<svg xmlns="http://www.w3.org/2000/svg" role="img" width="12" height="12" viewBox="0 0 12 12"><title>Decorative square</title><rect width="12" height="12"/></svg>',
+    },
+  ].forEach(({ name, icon }) => {
+    test(`should render a custom ${name} icon button with correct attributes`, async ({ page }) => {
+      if (name === 'URL') {
+        await page.route(icon, (route) => route.fulfill({
+          contentType: 'image/png',
+          body: Buffer.from(commandButtonImageBase64, 'base64'),
+        }));
+      }
+
+      await createWidget(page, 'dxDataGrid', {
+        dataSource: [{ id: 1 }],
+        columns: ['id', {
+          type: 'buttons',
+          buttons: [{
+            icon,
+            hint: 'Custom action',
+            cssClass: 'custom-command-icon',
+          }],
+        }],
+      });
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const commandButtonCell = dataGrid.getDataCell(0, 1);
+      const customButton = commandButtonCell.element.getByRole('button', { name: 'Custom action', exact: true });
+      const iconElement = customButton.locator('.dx-icon');
+
+      await expect(customButton).toContainClass('custom-command-icon');
+      await expect(iconElement).not.toContainClass('custom-command-icon');
+      await expect(iconElement).toHaveAttribute('aria-hidden', 'true');
+
+      if (name !== 'SVG') {
+        await expect(iconElement).toHaveAttribute('alt', '');
+        await expect(iconElement).toHaveAttribute('src', icon);
+      }
+    });
+  });
+
   [true, false].forEach((useIcons) => {
     test(`Command buttons should match editor target area (useIcons: ${useIcons})`, async ({ page }) => {
       await page.evaluate(() => {
