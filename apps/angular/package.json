@@ -24,7 +24,7 @@
     "@angular-devkit/build-angular": "catalog:angular",
     "@angular/cli": "catalog:angular",
     "@types/jasmine": "5.1.4",
-    "@types/node": "20.11.17",
+    "@types/node": "20.19.37",
     "cross-env": "7.0.3",
     "ts-node": "10.9.2",
     "typescript": "catalog:angular"
