@@ -121,7 +121,7 @@ export class ColumnsController extends modules.Controller {
 
   private _isColumnsFromOptions!: boolean;
 
-  public _columnsUserState?: SavedColumnState[] | null;
+  private _columnsUserState?: SavedColumnState[] | null;
 
   private dataSourceAdapterApplied?: boolean;
 
@@ -141,7 +141,7 @@ export class ColumnsController extends modules.Controller {
 
   public _reinitAfterLookupChanges?: boolean;
 
-  public _previousColumns?: Column[];
+  private _previousColumns?: Column[];
 
   public _hasUserState!: boolean;
 
@@ -155,7 +155,7 @@ export class ColumnsController extends modules.Controller {
 
   public _columnChanges?: ColumnsChanges;
 
-  public _isWarnedAboutUnsupportedProperties?: boolean;
+  private _isWarnedAboutUnsupportedProperties?: boolean;
 
   private getCommonColumnSettings(column?: Column): Partial<Column> | undefined {
     switch (true) {
@@ -207,7 +207,7 @@ export class ColumnsController extends modules.Controller {
     this._checkColumns();
   }
 
-  public _getExpandColumnOptions(): Column {
+  protected _getExpandColumnOptions(): Column {
     return {
       type: 'expand',
       command: 'expand',
@@ -2039,7 +2039,7 @@ export class ColumnsController extends modules.Controller {
     return result;
   }
 
-  public setName(column: Column): void {
+  private setName(column: Column): void {
     if (!isColumnNameRequired(column)) {
       // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- skip empty names
       column.name = column.name || column.dataField || column.type;
@@ -2144,7 +2144,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  public _createCalculatedColumnOptions(
+  private _createCalculatedColumnOptions(
     columnOptions: Column,
     bandColumn?: Column,
   ): Column {
