@@ -13,7 +13,7 @@ const ROWS = Array.from({ length: 100 }, (_, index) => ({ id: index + 1, name: `
 const SCROLLING_CASES: { caseName: string; scrolling: DataGridProperties['scrolling'] }[] = [
   { caseName: 'virtual scrolling', scrolling: { mode: 'virtual' } },
   { caseName: 'infinite scrolling', scrolling: { mode: 'infinite' } },
-  { caseName: 'virtual row rendering', scrolling: { mode: 'virtual', rowRenderingMode: 'virtual' } },
+  { caseName: 'virtual row rendering with standard scrolling', scrolling: { mode: 'standard', rowRenderingMode: 'virtual' } },
 ];
 
 const getVirtualRowCount = (): number => document
