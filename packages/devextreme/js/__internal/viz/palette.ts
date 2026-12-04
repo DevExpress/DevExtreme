@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -197,15 +196,13 @@ export function getPalette(
   const paletteColors = palette
     || (currentPaletteName === undefined ? paletteParameters.themeDefault : currentPalette());
 
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let result: PaletteSet | undefined;
   const { type } = paletteParameters;
   if (Array.isArray(paletteColors)) {
     return paletteColors.slice(0);
   }
-  if (isString(paletteColors)) {
-    result = palettes[normalizeEnum(paletteColors)];
-  }
+  let result: PaletteSet | undefined = isString(paletteColors)
+    ? palettes[normalizeEnum(paletteColors)]
+    : undefined;
   if (!result) {
     result = palettes[currentPalette()];
   }
@@ -351,7 +348,7 @@ function getExtrapolateColorsStrategy(
     }
 
     if (cycleDiff < 0) {
-      l -= (minL - l) * cycleDiff / cycleMiddle;
+      l -= ((minL - l) * cycleDiff) / cycleMiddle;
     } else {
       l += (maxL - l) * (cycleDiff / cycleMiddle);
     }
