@@ -263,7 +263,7 @@ pnpm exec playwright show-trace "$OUT/traces/playwright-traces-<job>/<test folde
 Download outside the repository: a folder inside the checkout shows up in `git status`, and the
 files of a PR run are not to be trusted. `playwright-report` is one report for the failed jobs of
 the run. `playwright-traces` holds a folder per job, named after its matrix entry, so a fluent job
-has no `-fluent` suffix: `playwright-traces-dataGrid-1-2` for the `dataGrid (1/2) - fluent` job,
+has no `-fluent` suffix: `playwright-traces-dataGrid-1-3` for the `dataGrid (1/3) - fluent` job,
 `playwright-traces-common-fluent-next` for `common - fluent-next`.
 
 The trace holds every action with the DOM before and after it, the network and the console, and a
