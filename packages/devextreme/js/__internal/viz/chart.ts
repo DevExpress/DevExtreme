@@ -666,7 +666,8 @@ function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSe
 
 // utilities used in axes rendering
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+description subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
 description the chart narrows the axis types it inherits */
 interface Chart {
