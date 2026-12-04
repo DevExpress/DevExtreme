@@ -53,6 +53,17 @@ test('missing element', async ({ page }) => {
   await expect.soft(page.locator('#box')).toHaveScreenshot(['missing element.png']);
 });
 
+// Two tests on one etalon: the one that still matches keeps it.
+test('shared etalon, changed', async ({ page }) => {
+  await fill(page, recording ? 'red' : 'blue');
+  await shoot(page, 'shared.png');
+});
+
+test('shared etalon, unchanged', async ({ page }) => {
+  await fill(page, 'red');
+  await shoot(page, 'shared.png');
+});
+
 test('repeated shot', async ({ page }) => {
   await fill(page, 'red');
   await shoot(page, 'repeated.png');

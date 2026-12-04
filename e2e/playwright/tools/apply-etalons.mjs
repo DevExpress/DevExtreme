@@ -1,6 +1,6 @@
-// Applies a folder of etalons, each at its repository path, to this checkout: a container run's
-// collected etalons or the unpacked playwright-etalons artifact. A PR run controls what it uploads,
-// so the folder is untrusted: only regular PNG files with printable ASCII names at an etalon path
+// Applies an e2e folder of etalons, each at its path in the repository's e2e/, to this checkout: a
+// container run's collected etalons or the unpacked playwright-etalons artifact. A PR run controls
+// what it uploads, so the folder is untrusted: only regular PNG files with printable ASCII names at an etalon path
 // of this checkout are written, every file is checked before any is written, and nothing from the
 // folder is run.
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = 'Usage: pnpm run apply-etalons <folder>';
+const USAGE = 'Usage: pnpm run apply-etalons <e2e folder>';
 // The checkout this script belongs to, whatever the current folder.
 const CHECKOUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PREFIX = ['e2e', 'playwright', 'tests'];
@@ -53,8 +53,9 @@ function walk(folder) {
       }
     });
   };
-  // The folder that holds e2e/, or e2e/ itself: unpacking the artifact's zip in Finder leaves it.
-  visit(folder, path.basename(folder) === PREFIX[0] ? [PREFIX[0]] : []);
+  // The folder stands for the repository's e2e/, whatever its name: Finder unpacks a second copy
+  // of the artifact as `e2e 2`.
+  visit(folder, [PREFIX[0]]);
   return found.sort(byPath);
 }
 

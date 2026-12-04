@@ -27,6 +27,9 @@ const sha256 = (content: string | Buffer): string => crypto.createHash('sha256')
 
 const read = (relative: string): string => fs.readFileSync(path.join(checkout, relative), 'utf8');
 
+// The script takes the e2e folder of the collected etalons or of the artifact.
+const e2eOf = (folder: string): string => path.join(folder, 'e2e');
+
 // The script resolves the checkout from its own path, so each case runs a copy of it.
 const apply = (
   args: string[],
@@ -90,17 +93,17 @@ test.afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('replaces, creates and reports what is up to date; a second call changes nothing (AC13, AC14, AC26, AC53)', () => {
+test('replaces, creates and reports what is up to date; a second call changes nothing', () => {
   write(input, `${GRID}/a.png`, 'a2');
   write(input, `${GRID}/b.png`, 'b');
   write(input, `${GRID}/c.png`, 'c');
   write(input, `${EDITORS}/d.png`, 'd');
 
-  const first = apply([input]);
+  const first = apply([e2eOf(input)]);
 
   expect(first.status, first.stderr).toBe(0);
   expect(first.stdout).toBe([
-    `Applying ${input} to ${checkout}`,
+    `Applying ${e2eOf(input)} to ${checkout}`,
     'Replaced (1):',
     `  ${GRID}/a.png`,
     'Created (2):',
@@ -113,29 +116,31 @@ test('replaces, creates and reports what is up to date; a second call changes no
   expect([`${GRID}/a.png`, `${GRID}/c.png`, `${EDITORS}/d.png`].map(read)).toEqual(['a2', 'c', 'd']);
 
   const applied = snapshot(checkout);
-  const second = apply([input]);
+  const second = apply([e2eOf(input)]);
 
   expect(second.status, second.stderr).toBe(0);
   expect(second.stdout).toContain('Already up to date (4):');
   expect(second.stdout).toContain('Nothing applied.');
   expect(snapshot(checkout)).toEqual(applied);
 
-  // The e2e folder itself, as unpacking the artifact's zip in Finder leaves it.
-  const e2eFolder = apply([path.join(input, 'e2e')]);
+  // Whatever its name: Finder unpacks a second copy of the artifact as `e2e 2`.
+  const secondCopy = path.join(root, 'e2e 2');
+  fs.cpSync(e2eOf(input), secondCopy, { recursive: true });
+  const renamed = apply([secondCopy]);
 
-  expect(e2eFolder.status, e2eFolder.stderr).toBe(0);
-  expect(e2eFolder.stdout).toContain('Already up to date (4):');
+  expect(renamed.status, renamed.stderr).toBe(0);
+  expect(renamed.stdout).toContain('Already up to date (4):');
 
-  // A folder given at the wrong level (R6).
-  const wrongLevel = apply([path.join(input, 'e2e/playwright')]);
+  // The folder that holds e2e/, as `gh run download -D` makes it.
+  const wrongLevel = apply([input]);
 
   expect(wrongLevel.status, wrongLevel.stderr).toBe(0);
-  expect(wrongLevel.stdout).toContain('  tests/grid/etalons/a.png: not an etalon path in the checkout\n');
+  expect(wrongLevel.stdout).toContain('  e2e/e2e/playwright/tests/grid/etalons/a.png: not an etalon path in the checkout\n');
   expect(wrongLevel.stdout).toContain('Nothing applied.');
   expect(snapshot(checkout)).toEqual(applied);
 });
 
-test('lists what is not at an etalon path, ignores other files and runs nothing (AC15, AC17, AC20)', () => {
+test('lists what is not at an etalon path, ignores other files and runs nothing', () => {
   const misplaced = [
     'e2e/playwright/tests/nope/etalons/x.png',
     'e2e/playwright/tests/grid/x.png',
@@ -144,20 +149,20 @@ test('lists what is not at an etalon path, ignores other files and runs nothing 
     `${GRID}/etalons/x.png`,
     `${GRID}/.png`,
     'e2e/playwright/x.png',
-    'x.png',
+    'e2e/x.png',
   ];
   misplaced.forEach((relative) => write(input, relative, 'x'));
   const marker = path.join(root, 'ran');
-  write(input, 'package.json', JSON.stringify({ scripts: { postinstall: `touch ${marker}` } }));
-  fs.chmodSync(write(input, '.husky/pre-commit', `#!/bin/sh\ntouch ${marker}\n`), 0o755);
-  write(input, 'README.md', '# x');
-  write(input, '.github/workflows/x.yml', 'on: push');
+  write(input, 'e2e/package.json', JSON.stringify({ scripts: { postinstall: `touch ${marker}` } }));
+  fs.chmodSync(write(input, 'e2e/.husky/pre-commit', `#!/bin/sh\ntouch ${marker}\n`), 0o755);
+  write(input, 'e2e/README.md', '# x');
+  write(input, 'e2e/.github/workflows/x.yml', 'on: push');
   write(input, `${GRID}/notes.txt`, 'x');
   write(input, `${GRID}/a.png.txt`, 'x');
   const checkoutBefore = snapshot(checkout);
   const inputBefore = snapshot(input);
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain(`Not applied (${misplaced.length}):`);
@@ -171,7 +176,7 @@ test('lists what is not at an etalon path, ignores other files and runs nothing 
   expect(fs.existsSync(marker)).toBe(false);
 });
 
-test('follows no link, in the folder or in the checkout (AC19)', () => {
+test('follows no link, in the folder or in the checkout', () => {
   const outside = write(root, 'outside/a.png', 'outside');
   write(root, 'outside-folder/c.png', 'c');
   write(root, 'outside-tests/etalons/x.png', 'x');
@@ -185,7 +190,7 @@ test('follows no link, in the folder or in the checkout (AC19)', () => {
   write(input, `${GRID}/l.png`, 'l');
   const checkoutBefore = snapshot(checkout);
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain(`  ${GRID}/a.png: a link or a special file\n`);
@@ -196,14 +201,14 @@ test('follows no link, in the folder or in the checkout (AC19)', () => {
   expect(fs.readFileSync(outside, 'utf8')).toBe('outside');
 });
 
-test('lists a case clash with the checkout (AC47)', () => {
+test('lists a case clash with the checkout', () => {
   write(input, 'e2e/playwright/tests/GRID/etalons/a.png', 'x');
   const otherInput = path.join(root, 'other-input');
   write(otherInput, `${GRID}/A.png`, 'x');
   const checkoutBefore = snapshot(checkout);
 
-  const folderClash = apply([input]);
-  const fileClash = apply([otherInput]);
+  const folderClash = apply([e2eOf(input)]);
+  const fileClash = apply([e2eOf(otherInput)]);
 
   expect(folderClash.status, folderClash.stderr).toBe(0);
   expect(folderClash.stdout).toContain('  e2e/playwright/tests/GRID/etalons/a.png: case clash\n');
@@ -212,19 +217,19 @@ test('lists a case clash with the checkout (AC47)', () => {
   expect(snapshot(checkout)).toEqual(checkoutBefore);
 });
 
-test('lists a case clash among new files (AC47)', () => {
+test('lists a case clash among new files', () => {
   write(input, `${GRID}/N.png`, 'upper');
   write(input, `${GRID}/n.png`, 'lower');
   test.skip(fs.readdirSync(path.join(input, GRID)).length < 2, 'the file system ignores case: N.png and n.png are one file');
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain(`Created (1):\n  ${GRID}/N.png\n`);
   expect(result.stdout).toContain(`  ${GRID}/n.png: case clash\n`);
 });
 
-test('lists a name that the file system folds into a non-ASCII one of the checkout, file or folder, and follows no link (AC47)', () => {
+test('lists a name that the file system folds into a non-ASCII one of the checkout, file or folder, and follows no link', () => {
   const outside = write(root, 'outside.png', 'outside');
   write(checkout, `${GRID}/\u017f.png`, 'long s');
   fs.symlinkSync(outside, path.join(checkout, GRID, '\ufb01.png'));
@@ -238,7 +243,7 @@ test('lists a name that the file system folds into a non-ASCII one of the checko
   const folds = fs.existsSync(path.join(checkout, GRID, 's.png'));
   const checkoutBefore = snapshot(checkout);
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain(folds
@@ -252,7 +257,7 @@ test('lists a name that the file system folds into a non-ASCII one of the checko
   }
 });
 
-test('lists a name outside printable ASCII and prints it escaped (AC52)', () => {
+test('lists a name outside printable ASCII and prints it escaped', () => {
   write(checkout, `${GRID}/s.png`, 's');
   // The long s lands on s.png on macOS; on Linux it would be a second file.
   write(input, `${GRID}/\u017f.png`, 'x');
@@ -264,7 +269,7 @@ test('lists a name outside printable ASCII and prints it escaped (AC52)', () => 
   // An ASCII name that would print like the escaped café.png.
   write(input, `${GRID}/caf\\u{e9}.png`, 'x');
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toContain([
@@ -284,13 +289,13 @@ test('lists a name outside printable ASCII and prints it escaped (AC52)', () => 
 test('finds its checkout from its own path, and reads a relative folder from the current one', () => {
   write(input, `${GRID}/a.png`, 'a2');
 
-  const result = apply([path.basename(input)], root);
+  const result = apply([e2eOf(path.basename(input))], root);
 
   expect(result.status, result.stderr).toBe(0);
   expect(read(`${GRID}/a.png`)).toBe('a2');
 });
 
-test('rejects bad arguments and writes nothing (AC33, AC53)', () => {
+test('rejects bad arguments and writes nothing', () => {
   write(input, `${GRID}/a.png`, 'a2');
   const zip = write(root, 'playwright-etalons.zip', 'x');
   const checkoutBefore = snapshot(checkout);
@@ -299,7 +304,7 @@ test('rejects bad arguments and writes nothing (AC33, AC53)', () => {
     const result = apply(args);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toBe('Usage: pnpm run apply-etalons <folder>\n');
+    expect(result.stderr).toBe('Usage: pnpm run apply-etalons <e2e folder>\n');
   });
   [[path.join(root, 'missing'), 'ENOENT'], [zip, 'is not a folder']].forEach(([folder, error]) => {
     const result = apply([folder]);
@@ -310,13 +315,13 @@ test('rejects bad arguments and writes nothing (AC33, AC53)', () => {
   expect(snapshot(checkout)).toEqual(checkoutBefore);
 });
 
-test('stops on an unreadable file or folder and writes nothing (AC37)', () => {
+test('stops on an unreadable file or folder and writes nothing', () => {
   test.skip(asRoot, 'root reads through any mode');
   write(input, `${GRID}/a.png`, 'a2');
   fs.chmodSync(write(input, `${GRID}/z.png`, 'z'), 0o000);
   const checkoutBefore = snapshot(checkout);
 
-  const unreadableFile = apply([input]);
+  const unreadableFile = apply([e2eOf(input)]);
 
   expect(unreadableFile.status).toBe(1);
   expect(unreadableFile.stderr).toContain('EACCES');
@@ -326,20 +331,20 @@ test('stops on an unreadable file or folder and writes nothing (AC37)', () => {
   write(input, `${EDITORS}/d.png`, 'd');
   fs.chmodSync(path.join(input, EDITORS), 0o000);
 
-  const unreadableFolder = apply([input]);
+  const unreadableFolder = apply([e2eOf(input)]);
 
   expect(unreadableFolder.status).toBe(1);
   expect(unreadableFolder.stderr).toContain('EACCES');
   expect(snapshot(checkout)).toEqual(checkoutBefore);
 });
 
-test('stops at a failed write and lists what it wrote (AC51)', () => {
+test('stops at a failed write and lists what it wrote', () => {
   test.skip(asRoot, 'root writes through any mode');
   write(input, `${EDITORS}/d.png`, 'd');
   write(input, `${GRID}/c.png`, 'c');
   fs.chmodSync(path.join(checkout, GRID), 0o555);
 
-  const result = apply([input]);
+  const result = apply([e2eOf(input)]);
 
   expect(result.status).toBe(1);
   expect(result.stdout).toContain(`Written before the error (1):\n  ${EDITORS}/d.png\n`);

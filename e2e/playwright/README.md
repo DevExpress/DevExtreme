@@ -152,10 +152,10 @@ not fail on it and keeps its retry, so its changed shots are collected in the sa
 ### Update etalons
 
 A run that fails collects the picture of every shot that failed the same way in both attempts,
-at the etalon's repository path. Apply them from `e2e/playwright`:
+at the etalon's repository path. Apply their `e2e` folder from `e2e/playwright`:
 
 ```bash
-pnpm run apply-etalons <folder>
+pnpm run apply-etalons <e2e folder>
 ```
 
 The script writes only PNG files at an etalon path of this checkout and prints what it replaced,
@@ -169,7 +169,14 @@ the job summary on CI:
 - one attempt: the test was not retried (`--retries 0`, or the run was stopped);
 - an attempt without a picture: in some attempt the shot matched or could not be taken;
 - attempts differ: the render is unstable; run it again, and fix the test if it stays so;
+- another shot matched it: a shot of the same name, in another test or later in this one, still
+  matches the etalon; find out why the two render differently;
 - repeated shot of `<name>`: the test takes two shots of one name; give the second its own.
+
+Every run lists first the shared etalons: those that more than one shot compares with, in several
+tests (a test generated in a loop that keeps one shot name) or twice in one. Each shot needs an
+etalon of its own: give it a name with what makes it differ, such as the option the loop varies.
+Until then, an update of the etalon for one shot can break the other.
 
 #### Locally
 
@@ -178,10 +185,10 @@ them. The next run empties the folder, so apply it after each run: fluent, then 
 
 ```bash
 docker/run.sh tests/editors/selectBox/
-pnpm run apply-etalons artifacts/collected-etalons
+pnpm run apply-etalons artifacts/collected-etalons/e2e
 
 THEME=fluent-next.blue.light docker/run.sh tests/editors/selectBox/
-pnpm run apply-etalons artifacts/collected-etalons
+pnpm run apply-etalons artifacts/collected-etalons/e2e
 ```
 
 Apply only container runs on this checkout's Chrome version: they render as CI does. A run with
@@ -203,8 +210,8 @@ pnpm run apply-etalons ~/Downloads/playwright-etalons-<run-id>/e2e
 pnpm run apply-etalons ~/Downloads/e2e   # or the zip from the run page, unpacked
 ```
 
-The run page warns, per job, how many failed shots were not collected, and the job summary lists
-them with the reason.
+The run page warns, per job, how many etalons are shared and how many failed shots were not
+collected; the job summary lists them, the shared etalons first.
 
 On the host, run such tests with `--ignore-snapshots`: a host run writes missing etalons too, and a
 macOS or Windows render must not end up among them.

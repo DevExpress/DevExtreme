@@ -41,6 +41,17 @@
         "{projectRoot}/serve.mjs",
         "{projectRoot}/tsconfig.json"
       ]
+    },
+    "test-tools": {
+      "executor": "nx:run-script",
+      "cache": true,
+      "options": {
+        "script": "test:tools"
+      },
+      "inputs": [
+        "{projectRoot}/tools/**/*",
+        "{projectRoot}/package.json"
+      ]
     }
   },
   "tags": []

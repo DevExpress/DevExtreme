@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import type { TestResult } from '@playwright/test/reporter';
+import type { TestResult, TestStep } from '@playwright/test/reporter';
 import {
-  decide, readAttempt, report, shellWord,
+  comparisons, decide, readAttempt, report, sharedEtalons, shellWord,
 } from './etalonCollector';
-import type { NamedShot, Shot, TestRecord } from './etalonCollector';
+import type {
+  NamedShot, SharedEtalon, Shot, TestRecord,
+} from './etalonCollector';
 
 const ETALON = 'e2e/playwright/tests/grid/etalons/Grid.png';
 
@@ -32,7 +34,7 @@ const reasonOf = (tests: TestRecord[], shot = ETALON): string | undefined => dec
   .find((named) => named.shot === shot)?.reason;
 
 test.describe('decide', () => {
-  test('collects a shot that failed every attempt with one picture (AC5)', () => {
+  test('collects a shot that failed every attempt with one picture', () => {
     const cases = [
       testOf([[failed('a')], [failed('a')]]),
       testOf([[failed('a')], [failed('a')], [failed('a')]]),
@@ -47,7 +49,7 @@ test.describe('decide', () => {
     });
   });
 
-  test('collects each etalon at its own path (AC10)', () => {
+  test('collects each etalon at its own path', () => {
     const fluent = 'e2e/playwright/tests/dataGrid/common/etalons/Grid (fluent.blue.light).png';
     const berlin = 'e2e/playwright/tests/scheduler/timezones/etalons/Week (fluent-next.blue.light) (Europe-Berlin).png';
     const shotOf = (etalon: string, hash: string): Shot => failed(hash, {
@@ -62,7 +64,7 @@ test.describe('decide', () => {
     expect(collected).toEqual(new Map([[fluent, '/results/a.png'], [berlin, '/results/b.png']]));
   });
 
-  test('names an attempt without a picture (AC6)', () => {
+  test('names an attempt without a picture', () => {
     const cases = [
       testOf([[], [failed('a')]]),
       testOf([[failed('a')], [], [failed('a')]]),
@@ -77,7 +79,7 @@ test.describe('decide', () => {
     });
   });
 
-  test('names attempts that differ in any byte (AC7)', () => {
+  test('names attempts that differ in any byte', () => {
     const tested = testOf([[failed('a')], [failed('b')]]);
 
     expect(decide([tested]).collected.size).toBe(0);
@@ -88,7 +90,7 @@ test.describe('decide', () => {
     expect(reasonOf([testOf([[failed('a')]])])).toBe('one attempt');
   });
 
-  test('names a repeated shot and decides the etalon by its first shot (AC30)', () => {
+  test('names a repeated shot and decides the etalon by its first shot', () => {
     const onlyRepeated = decide([testOf([[repeated('a')], [repeated('a')]])]);
 
     expect(onlyRepeated.collected.size).toBe(0);
@@ -107,7 +109,7 @@ test.describe('decide', () => {
     expect(matchedOnRetry.named).toEqual([]);
   });
 
-  test('names a shot that never settled (AC45)', () => {
+  test('names a shot that never settled', () => {
     const unsettled = testOf([[failed('a', { settled: false })], [failed('a')]]);
 
     expect(decide([unsettled]).collected.size).toBe(0);
@@ -131,7 +133,7 @@ test.describe('decide', () => {
     ]);
   });
 
-  test('does not name a shot that matched in its last attempt (AC49)', () => {
+  test('does not name a shot that matched in its last attempt', () => {
     const other = failed('c', { name: 'Other', etalon: 'e2e/playwright/tests/grid/etalons/Other.png' });
     const cases = [
       testOf([[failed('a')], []]),
@@ -145,7 +147,32 @@ test.describe('decide', () => {
     });
   });
 
-  test('gives the first reason that applies (AC50)', () => {
+  test('names an etalon that another shot of its name matched', () => {
+    const changed = testOf([[failed('a')], [failed('a')]]);
+    const unchanged: TestRecord = {
+      title: 'grid.spec.ts › Grid (virtual)', repetitions: [[[]]], matched: new Set(['Grid']),
+    };
+    const laterShotMatched: TestRecord = { ...testOf([[failed('a')], [failed('a')]]), matched: new Set(['Grid']) };
+
+    [[changed, unchanged], [laterShotMatched]].forEach((tests) => {
+      const { collected, named } = decide(tests);
+
+      expect(collected.size).toBe(0);
+      expect(named).toEqual([{ shot: ETALON, test: 'grid.spec.ts › Grid', reason: 'another shot matched it' }]);
+    });
+  });
+
+  test('decides an etalon that two tests failed by both', () => {
+    const virtual = (hash: string): TestRecord => ({
+      title: 'grid.spec.ts › Grid (virtual)', repetitions: [[[failed(hash)], [failed(hash)]]],
+    });
+    const standard = testOf([[failed('a')], [failed('a')]]);
+
+    expect(decide([standard, virtual('a')]).collected).toEqual(new Map([[ETALON, '/results/a.png']]));
+    expect(reasonOf([standard, virtual('b')])).toBe('attempts differ');
+  });
+
+  test('gives the first reason that applies', () => {
     expect(reasonOf([testOf([[failed('a', { settled: false })]])])).toBe('not settled');
     expect(reasonOf([testOf([[failed('a', { settled: false })], [failed('b')]])])).toBe('not settled');
     expect(reasonOf([testOf([[failed('a')], [], [failed('b')]])])).toBe('an attempt without a picture');
@@ -192,19 +219,64 @@ test.describe('readAttempt', () => {
     }]);
   });
 
-  test('marks a shot whose matcher timed out after one frame as not settled (AC45)', () => {
+  test('marks a shot whose matcher timed out after one frame as not settled', () => {
     expect(readAttempt(resultOf('a', 'b', timedOut), root)).toMatchObject([{ name: 'Grid', settled: false }]);
   });
 
-  test('keeps a timed-out shot without a picture apart from an unsettled one (AC6)', () => {
+  test('keeps a timed-out shot without a picture apart from an unsettled one', () => {
     expect(readAttempt(resultOf('a', undefined, timedOut), root)).toEqual([{
       name: 'Grid', etalon: 'Grid.png', picture: undefined, settled: true,
     }]);
   });
 
-  test('drops a missing etalon, but not a timed-out shot that ends on the etalon (AC39, AC45)', () => {
+  test('drops a missing etalon, but not a timed-out shot that ends on the etalon', () => {
     expect(readAttempt(resultOf('a', 'a'), root)).toEqual([]);
     expect(readAttempt(resultOf('a', 'a', timedOut), root)).toMatchObject([{ name: 'Grid', settled: false }]);
+  });
+});
+
+test.describe('comparisons', () => {
+  const stepOf = (title: string, error?: string, steps: unknown[] = []): unknown => ({
+    category: 'expect', title, error: error ? { message: error } : undefined, steps,
+  });
+
+  test('reads the comparisons from their steps, nested ones too, in order', () => {
+    const steps = [
+      stepOf('Expect "soft toHaveScreenshot(Grid.png)"'),
+      stepOf('Expect "soft toHaveScreenshot(Failed.png)"', 'failed'),
+      { category: 'test.step', title: 'Scroll', steps: [stepOf('Expect "toHaveScreenshot(Grid \\"quoted\\".png)"')] },
+      stepOf('Expect "toBeVisible"'),
+      stepOf('Expect "not toHaveScreenshot(Not.png)"'),
+      stepOf('Expect "broken'),
+      stepOf('Expect "soft toHaveScreenshot(Grid.png)"'),
+    ] as TestStep[];
+
+    expect(comparisons(steps)).toEqual([
+      { name: 'Grid', matched: true },
+      { name: 'Failed', matched: false },
+      { name: 'Grid "quoted"', matched: true },
+      { name: 'Grid', matched: true },
+    ]);
+  });
+});
+
+test.describe('sharedEtalons', () => {
+  const taking = (title: string, ...shots: [string, number][]): TestRecord => ({
+    title, repetitions: [], shots: new Map(shots),
+  });
+
+  test('lists an etalon of several tests, and one a test takes twice in an attempt', () => {
+    const tests = [
+      taking('grid.spec.ts › Grid (standard)', ['Grid', 1], ['Own', 1]),
+      taking('grid.spec.ts › Grid (virtual)', ['Grid', 1]),
+      taking('grid.spec.ts › Scroll', ['Scroll', 2]),
+      taking('grid.spec.ts › Not run'),
+    ];
+
+    expect(sharedEtalons(tests)).toEqual([
+      { name: 'Grid.png', tests: ['grid.spec.ts › Grid (standard)', 'grid.spec.ts › Grid (virtual)'] },
+      { name: 'Scroll.png', tests: ['grid.spec.ts › Scroll (2 shots)'] },
+    ]);
   });
 });
 
@@ -223,12 +295,16 @@ test.describe('report', () => {
     shot: `e2e/playwright/tests/grid/etalons/Grid ${index}.png`, test: 'grid.spec.ts › Grid', reason: 'attempts differ',
   }));
 
-  const run = (named: NamedShot[], errors: string[] = []): { output: string; summary: string } => {
+  const run = (
+    named: NamedShot[],
+    errors: string[] = [],
+    shared: SharedEtalon[] = [],
+  ): { output: string; summary: string } => {
     const stepSummary = path.join(folder, 'summary.md');
     fs.writeFileSync(stepSummary, '');
     let output = '';
     report({
-      collected: 0, outputDir: 'collected', named, errors,
+      collected: 0, outputDir: 'collected', named, shared, errors,
     }, {
       githubActions: true, stepSummary, write: (text) => { output += text; },
     });
@@ -238,7 +314,7 @@ test.describe('report', () => {
   const warnings = (output: string): string[] => output.split('\n').filter((line) => line.startsWith('::warning'));
   const rows = (summary: string): string[] => summary.split('\n').filter((line) => line.startsWith('| e2e/'));
 
-  test('gives one warning per job and caps the summary at 500 rows (AC44)', () => {
+  test('gives one warning per job and caps the summary at 500 rows', () => {
     const sixty = run(namedShots(60));
 
     expect(warnings(sixty.output)).toEqual([
@@ -254,7 +330,7 @@ test.describe('report', () => {
     expect(sixHundred.summary).toContain('And 100 more; the job log lists them.');
   });
 
-  test('says that the collection failed (AC40)', () => {
+  test('says that the collection failed', () => {
     const { output, summary } = run(namedShots(1), ['EACCES: permission denied']);
 
     expect(warnings(output)).toEqual([
@@ -265,7 +341,7 @@ test.describe('report', () => {
     expect(summary).toContain('- EACCES: permission denied');
   });
 
-  test('gives no count before the shots are named, and caps the errors in the summary (AC40)', () => {
+  test('gives no count before the shots are named, and caps the errors in the summary', () => {
     const errors = Array.from({ length: 15 }, (_, index) => `ENOSPC: no space left on device ${index}`);
     const { output, summary } = run([], errors);
 
@@ -281,15 +357,46 @@ test.describe('report', () => {
     const output = (githubActions: boolean): string => {
       let text = '';
       report({
-        collected: 2, outputDir: 'collected', applyCommand: 'pnpm run apply-etalons artifacts/collected-etalons', named: [], errors: [],
+        collected: 2, outputDir: 'collected', applyCommand: 'pnpm run apply-etalons artifacts/collected-etalons/e2e', named: [], shared: [], errors: [],
       }, {
         githubActions, write: (line) => { text += line; },
       });
       return text;
     };
 
-    expect(output(false)).toContain('\n  Apply them: pnpm run apply-etalons artifacts/collected-etalons\n');
+    expect(output(false)).toContain('\n  Apply them: pnpm run apply-etalons artifacts/collected-etalons/e2e\n');
     expect(output(true)).not.toContain('Apply them');
+  });
+
+  test('lists the shared etalons first, until they are gone', () => {
+    const shared: SharedEtalon[] = [
+      { name: 'Grid.png', tests: ['grid.spec.ts › Grid (standard)', 'grid.spec.ts › Grid | virtual'] },
+      { name: 'Scroll.png', tests: ['grid.spec.ts › Scroll (2 shots)'] },
+    ];
+    const alone = run([], [], shared);
+
+    expect(alone.output).toBe([
+      'Shared etalons (2): each shot needs an etalon of its own.',
+      '  Grid.png',
+      '    grid.spec.ts › Grid (standard)',
+      '    grid.spec.ts › Grid | virtual',
+      '  Scroll.png',
+      '    grid.spec.ts › Scroll (2 shots)',
+      '::warning title=Shared etalons::2 etalons are shared by more than one shot; the job summary lists them.',
+      '',
+    ].join('\n'));
+    expect(alone.summary).toContain('| Grid.png | grid.spec.ts › Grid (standard)<br>grid.spec.ts › Grid \\| virtual |\n');
+    expect(alone.summary).not.toContain('Etalons not collected');
+
+    const withFailures = run(namedShots(1), [], shared.slice(0, 1));
+
+    expect(withFailures.output.indexOf('Shared etalons (1)')).toBe(0);
+    expect(warnings(withFailures.output)).toEqual([
+      '::warning title=Shared etalons::1 etalon is shared by more than one shot; the job summary lists them.',
+      '::warning title=Etalons not collected::1 failed shot was not collected; the job summary lists them.',
+    ]);
+    expect(withFailures.summary.indexOf('## Shared etalons')).toBe(0);
+    expect(withFailures.summary).toContain('## Etalons not collected');
   });
 
   test('prints nothing when there is nothing to say', () => {
@@ -343,15 +450,25 @@ test.describe('a real run', () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  test('collects from real attachments (AC5, AC6, AC30, AC39, AC44, AC45, AC49)', () => {
+  test('collects from real attachments', () => {
     const checked = runFixture([]);
 
     expect(checked.status, checked.output).toBe(1);
-    expect(checked.output).toContain('Etalons: 2 collected into');
-    expect(checked.output).toContain('Apply them: pnpm run apply-etalons');
-    expect(checked.output).toContain('Etalons not collected (4):');
+    expect(checked.output).toContain([
+      'Shared etalons (2): each shot needs an etalon of its own.',
+      '  shared.png',
+      '    fixture.spec.ts › shared etalon, changed',
+      '    fixture.spec.ts › shared etalon, unchanged',
+      '  repeated.png',
+      '    fixture.spec.ts › repeated shot (2 shots)',
+      'Etalons: 2 collected into',
+    ].join('\n'));
+    expect(checked.output).toMatch(/Apply them: pnpm run apply-etalons \S*\/collected\/e2e\n/);
+    expect(checked.output).toContain('Etalons not collected (5):');
     [
       `${etalons}/differ per attempt.png: attempts differ`,
+      `${etalons}/shared.png: another shot matched it`,
+      'fixture.spec.ts › shared etalon, changed',
       `${etalons}/never settles.png: not settled`,
       `${etalons}/missing element.png: an attempt without a picture`,
       'repeated-1: repeated shot of repeated',
@@ -369,11 +486,11 @@ test.describe('a real run', () => {
 
       expect(picture.equals(fs.readFileSync(path.join(root, etalons, name)))).toBe(false);
     });
-    // The new etalon is written in place, and the test keeps its retry for the changed one (AC39).
+    // The new etalon is written in place, and the test keeps its retry for the changed one.
     expect(fs.existsSync(path.join(root, etalons, 'new.png'))).toBe(true);
   });
 
-  test('empties the folder on the next run (AC43)', () => {
+  test('empties the folder on the next run', () => {
     const emptied = runFixture(['--grep', 'pass on retry']);
 
     expect(emptied.status, emptied.output).toBe(0);
@@ -381,7 +498,7 @@ test.describe('a real run', () => {
     expect(fs.existsSync(path.join(root, 'collected'))).toBe(false);
   });
 
-  test('reports a failed collection and keeps the exit code (AC40)', () => {
+  test('reports a failed collection and keeps the exit code', () => {
     // Too long a folder name fails the emptying, also for root. The run passes on its retry, so a
     // collector that threw would turn its exit code to 1.
     const unwritable = runFixture(['--grep', 'pass on retry'], { FIXTURE_COLLECTED: path.join(root, 'x'.repeat(300)) });
