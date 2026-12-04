@@ -157,7 +157,9 @@ pnpm run apply-etalons <e2e folder>
 
 The script writes only PNG files at an etalon path of this checkout and prints what it replaced,
 created, found up to date or did not apply. Look through the changes before committing them — an
-etalon is only as right as the render it captured.
+etalon is only as right as the render it captured. The collector and the script live in
+`tools/playwright`, shared with the demo screenshot tests; apply their `apps` folder from
+`apps/demos` (see `apps/demos/README.md`).
 
 A failed shot that was not collected is named with the reason, in the output of a local run and in
 the job summary on CI:

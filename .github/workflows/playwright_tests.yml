@@ -298,7 +298,8 @@ jobs:
         if-no-files-found: ignore
 
     # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
-    # shots that tools/etalonCollector.ts collected. Two paths would be rooted at their common ancestor.
+    # shots that tools/playwright/etalonCollector.ts collected. Two paths would be rooted at their
+    # common ancestor.
     - name: Collect etalons
       if: ${{ always() }}
       run: |

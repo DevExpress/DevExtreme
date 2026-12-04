@@ -37,7 +37,7 @@ export default defineConfig<TestOptions>({
     ? [
       ['list'],
       ['blob', { outputDir: './artifacts/blob-report' }],
-      ['./tools/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
     ]
     : [['list']],
   timeout: 60000,
