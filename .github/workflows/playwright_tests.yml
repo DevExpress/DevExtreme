@@ -258,7 +258,7 @@ jobs:
 
     - name: Sanitize job name
       if: ${{ always() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.name }}" | tr -c 'A-Za-z0-9._-' '-')" >> $GITHUB_ENV
+      run: echo "JOB_NAME=$(printf '%s' "${{ matrix.name }}" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/-$//')" >> $GITHUB_ENV
 
     - name: Run Playwright tests
       working-directory: ./e2e/playwright
