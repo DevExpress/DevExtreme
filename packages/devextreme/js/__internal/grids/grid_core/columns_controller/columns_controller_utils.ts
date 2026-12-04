@@ -4,7 +4,6 @@ import numberLocalization from '@js/common/core/localization/number';
 import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/common/grids';
 import { normalizeIndexes } from '@js/core/utils/array';
 import dateSerialization from '@js/core/utils/date_serialization';
-import { extend } from '@js/core/utils/extend';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
   isDefined, isNumeric, isObject, isString, type,
@@ -624,73 +623,6 @@ export const getCommandColumnIndex = (
     ),
     -1,
   );
-};
-
-export const mergeColumns = (
-  that: ColumnsController,
-  columns: Column[],
-  commandColumns: Column[],
-  needToExtend?: boolean,
-): Column[] => {
-  const isColumnFixing = that._isColumnFixing();
-  let defaultCommandColumns = commandColumns.map(
-    (commandColumn) => extend({ fixed: isColumnFixing }, commandColumn) as Column,
-  );
-
-  const mergedColumns = columns.map((column): Column => {
-    const isGroupExpandColumn = column.type === GROUP_COMMAND_COLUMN_NAME;
-    const commandColumnIndex = getCommandColumnIndex(
-      column,
-      commandColumns,
-      needToExtend && isGroupExpandColumn,
-    );
-
-    if (commandColumnIndex < 0) {
-      return extend({}, column);
-    }
-
-    const commandColumn = commandColumns[commandColumnIndex];
-
-    if (needToExtend) {
-      if (!isGroupExpandColumn) {
-        defaultCommandColumns = defaultCommandColumns.filter(
-          ({ command }) => command !== commandColumn.command,
-        );
-      }
-
-      return extend(
-        { fixed: isColumnFixing },
-        commandColumn,
-        column,
-        {
-          calculateCellValue: commandColumn.calculateCellValue,
-          cssClass: [commandColumn.cssClass ?? '', column.cssClass ?? ''].join(' ').trim(),
-        },
-      ) as Column;
-    }
-
-    const columnOptions = {
-      visibleIndex: column.visibleIndex,
-      index: column.index,
-      headerId: column.headerId,
-      allowFixing: column.groupIndex === 0,
-      allowReordering: column.groupIndex === 0,
-      groupIndex: column.groupIndex,
-    };
-
-    return extend(
-      {},
-      column,
-      commandColumn,
-      isGroupExpandColumn && columnOptions,
-    ) as Column;
-  });
-
-  if (columns.length && needToExtend && defaultCommandColumns.length) {
-    return mergedColumns.concat(defaultCommandColumns);
-  }
-
-  return mergedColumns;
 };
 
 export const isColumnFixed = (that: ColumnsController, column: Column): boolean => {
