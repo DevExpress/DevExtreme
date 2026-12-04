@@ -3110,16 +3110,14 @@ export let Axis = class Axis {
 
   _applyWordWrap(): void {
     // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let convertedTickInterval;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textWidth;
     // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let textHeight;
     const options = this._options;
     const tickInterval = this._tickInterval;
-    if (isDefined(tickInterval)) {
-      convertedTickInterval = this.getTranslator().getInterval(options.dataType === 'datetime' ? dateUtils.dateToMilliseconds(tickInterval) : tickInterval);
-    }
+    const convertedTickInterval = isDefined(tickInterval)
+      ? this.getTranslator().getInterval(options.dataType === 'datetime' ? dateUtils.dateToMilliseconds(tickInterval) : tickInterval)
+      : undefined;
 
     const displayMode = this._validateDisplayMode(options.label.displayMode);
     const overlappingMode = this._validateOverlappingMode(
