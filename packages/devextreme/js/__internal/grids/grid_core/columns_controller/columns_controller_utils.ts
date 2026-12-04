@@ -8,16 +8,13 @@ import { extend } from '@js/core/utils/extend';
 import { deepExtendArraySafe } from '@js/core/utils/object';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
-  isDefined, isFunction, isNumeric, isObject, isString, type,
+  isDefined, isNumeric, isObject, isString, type,
 } from '@js/core/utils/type';
-import variableWrapper from '@js/core/utils/variable_wrapper';
 import type { DataGridCommandColumnType } from '@js/ui/data_grid';
-import errors from '@js/ui/widget/ui.errors';
 import { getNumberFormatLocale } from '@ts/core/global_format_config';
 import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_headers/const';
 
 import { AI_COLUMN_NAME } from '../ai_column/const';
-import type DataSourceAdapter from '../data_source_adapter/data_source_adapter';
 import type { RawItemData } from '../data_source_adapter/types';
 import { StickyPosition } from '../sticky_columns/const';
 import { getColumnFixedPosition } from '../sticky_columns/utils';
@@ -29,7 +26,6 @@ import {
   DEFAULT_COLUMN_OPTIONS,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
-  UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS,
   USER_STATE_FIELD_NAMES,
   USER_STATE_FIELD_NAMES_15_1,
   VIRTUAL_COMMAND_COLUMN_NAME,
@@ -38,27 +34,6 @@ import type {
   BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnIndex, ColumnUserState,
   DropLocationNames, GroupColumn, ValueSerializers, WithCellValueCalculator,
 } from './types';
-
-const warnFixedInChildColumnsOnce = (
-  controller: ColumnsController,
-  childColumns: (Column | string)[],
-): void => {
-  if (controller._isWarnedAboutUnsupportedProperties) {
-    return;
-  }
-
-  for (const column of childColumns) {
-    const unsupportedProperty = isObject(column)
-      ? UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS.find((property) => property in column)
-      : undefined;
-
-    if (unsupportedProperty) {
-      controller._isWarnedAboutUnsupportedProperties = true;
-      errors.log('W1028', unsupportedProperty);
-      return;
-    }
-  }
-};
 
 export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown }>(
   item: T,
@@ -144,55 +119,6 @@ export function isUserStateColumn(
 
   return isNameMatched && (isDataFieldMatched || !!column.name);
 }
-
-export const createColumnsFromOptions = (
-  that: ColumnsController,
-  columnsOptions: (Column | string | undefined)[] | undefined,
-  bandColumn?: Column,
-  createdColumnCount = 0,
-): WithCellValueCalculator<Column>[] => {
-  if (!columnsOptions) {
-    return [];
-  }
-
-  const result: WithCellValueCalculator<Column>[] = [];
-
-  columnsOptions.forEach((columnOptions) => {
-    const currentIndex = createdColumnCount + result.length;
-    const userStateColumnOptions = that._columnsUserState
-      && isUserStateColumn(columnOptions as ColumnUserState, that._columnsUserState[currentIndex])
-      && that._columnsUserState[currentIndex];
-    const column = createColumn(
-      that,
-      columnOptions,
-      userStateColumnOptions || undefined,
-      bandColumn,
-    );
-
-    if (!column) {
-      return;
-    }
-
-    if (bandColumn) {
-      // @ts-expect-error ownerBand holds the band column until updateColumnIndexes sets its index
-      column.ownerBand = bandColumn;
-    }
-
-    result.push(column);
-
-    if (!column.columns) {
-      return;
-    }
-
-    warnFixedInChildColumnsOnce(that, column.columns);
-    const childColumns = createColumnsFromOptions(that, column.columns, column, result.length);
-    delete column.columns;
-    column.hasColumns = true;
-    result.push(...childColumns);
-  });
-
-  return result;
-};
 
 export const getParentBandColumns = (
   columnIndex: number | undefined,
@@ -426,32 +352,6 @@ export const getCustomizeTextByDataType = (dataType: string | undefined): Column
   }
 
   return undefined;
-};
-
-export const createColumnsFromDataSourceAdapter = (
-  that: ColumnsController,
-  dataSourceAdapter: DataSourceAdapter,
-): WithCellValueCalculator<Column>[] => {
-  const fieldNames: Record<string, true> = {};
-
-  that._getFirstItems(dataSourceAdapter).forEach((item) => {
-    if (!item) {
-      return;
-    }
-
-    // eslint-disable-next-line guard-for-in -- inherited fields become columns too
-    for (const fieldName in item) {
-      const value = item[fieldName];
-
-      if (!isFunction(value) || variableWrapper.isWrapped(value)) {
-        fieldNames[fieldName] = true;
-      }
-    }
-  });
-
-  return Object.keys(fieldNames)
-    .filter((fieldName) => !fieldName.startsWith('__'))
-    .map((fieldName) => createColumn(that, fieldName) as WithCellValueCalculator<Column>);
 };
 
 export const updateColumnIndexes = (that: ColumnsController): void => {
