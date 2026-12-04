@@ -1,4 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -663,7 +662,7 @@ export default {
     navigator = this.__debug_navigator || navigator;
     this.__debug_browserNavigator = navigator;
     /// #ENDDEBUG
-    const minTrackerSize = hasProperty('ontouchstart') || (navigator.msPointerEnabled && navigator.msMaxTouchPoints || navigator.pointerEnabled && navigator.maxTouchPoints) ? 20 : 6;
+    const minTrackerSize = hasProperty('ontouchstart') || ((navigator.msPointerEnabled && navigator.msMaxTouchPoints) || (navigator.pointerEnabled && navigator.maxTouchPoints)) ? 20 : 6;
     this._options.trackerR = r < minTrackerSize ? minTrackerSize : r;
     return this._options.trackerR;
   },
