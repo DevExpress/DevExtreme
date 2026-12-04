@@ -1,4 +1,4 @@
-import { test } from '../../../fixtures';
+import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -39,7 +39,11 @@ test.describe('FileManager', () => {
       height: 450,
     });
 
-    await page.locator('.dx-filemanager-details .dx-data-row').nth(1).click();
+    const row = page.locator('.dx-filemanager-details .dx-data-row').nth(1);
+
+    await row.waitFor();
+    await expect(page.locator('.dx-filemanager-details .dx-loadpanel-content')).toBeHidden();
+    await row.click();
     await page.mouse.move(0, 0);
 
     await testScreenshot(

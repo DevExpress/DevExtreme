@@ -8,6 +8,7 @@ const CLASS = {
   label: 'dx-label',
   buttonsContainer: 'dx-texteditor-buttons-container',
   button: 'dx-button',
+  clearButton: 'dx-clear-button-area',
 };
 
 export default class TextBox extends Widget {
@@ -26,6 +27,10 @@ export default class TextBox extends Widget {
       this.page,
       this.element.locator(`.${CLASS.buttonsContainer} > .${CLASS.button}`).nth(index),
     );
+  }
+
+  public getClearButton(): Locator {
+    return this.element.locator(`.${CLASS.buttonsContainer} .${CLASS.clearButton}`);
   }
 
   public getLabel(): Locator {

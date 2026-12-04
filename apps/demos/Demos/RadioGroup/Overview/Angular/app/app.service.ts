@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 
-export class Task {
+export interface Task {
   subject: string;
 
   priority: number;
 }
 
-export class PriorityEntity {
+export interface PriorityEntity {
   id: number;
 
   text: string;

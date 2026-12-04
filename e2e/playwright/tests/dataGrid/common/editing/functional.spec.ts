@@ -6,7 +6,7 @@ import type { LoadOptions, LoadResult } from 'devextreme/common/data';
 import type { DataChange, Properties } from 'devextreme/ui/data_grid';
 import type { ValueChangedEvent } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import SelectBox from '../../../../models/selectBox';
@@ -207,10 +207,10 @@ test.describe('Editing.Functional', () => {
         startEditAction: 'click',
       },
     });
-    await createWidget(page, 'dxSelectBox', {}, '#otherContainer');
+    await createWidget(page, 'dxSelectBox', {}, OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const selectBox = new SelectBox(page, '#otherContainer');
+    const selectBox = new SelectBox(page, OTHER_CONTAINER_SELECTOR);
     const cell = dataGrid.getDataCell(0, 0);
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
@@ -1936,7 +1936,7 @@ test.describe('Editing.Functional', () => {
     await expect(dataGrid.getDataCell(3, 1).element).not.toContainText('Name 3');
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
-    await expect(page.locator('#otherContainer')).toHaveText('');
+    await expect(page.locator(OTHER_CONTAINER_SELECTOR)).toHaveText('');
   });
 
   test('Component sends unexpected filtering request after inserting a new row if focusedRowEnabled is true and key set on event (T1181477)', async ({ page }) => {
@@ -2000,7 +2000,7 @@ test.describe('Editing.Functional', () => {
     await expect(dataGrid.getDataCell(3, 1).element).not.toContainText('Name 3');
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
-    await expect(page.locator('#otherContainer')).toHaveText('');
+    await expect(page.locator(OTHER_CONTAINER_SELECTOR)).toHaveText('');
   });
 
   // T1194439

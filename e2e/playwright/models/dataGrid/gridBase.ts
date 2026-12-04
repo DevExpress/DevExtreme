@@ -118,6 +118,12 @@ export default abstract class GridBase extends GridCore {
     return this.getHeadersScrollContainer().evaluate((element) => element.scrollLeft);
   }
 
+  public getHeaderCellWidths(): Promise<number[]> {
+    return this.getHeaders().getHeaderRow(0).getHeaderCells().evaluateAll(
+      (cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().width)),
+    );
+  }
+
   public getScrollContainer(): Locator {
     return this.getRowsView().locator(`.${CLASS.scrollableContainer}`);
   }
@@ -273,6 +279,10 @@ export default abstract class GridBase extends GridCore {
 
   public getDialog(): Locator {
     return this.body.locator(`.${CLASS.dialogWrapper}`);
+  }
+
+  public getConfirmDeletionButton(): Locator {
+    return this.body.locator('[aria-label=\'Yes\']');
   }
 
   public getOverlay(): Overlay {
@@ -770,8 +780,12 @@ export default abstract class GridBase extends GridCore {
     await this.invoke('navigateToRow', key);
   }
 
-  public async apiFocus(target: Locator): Promise<void> {
-    const targetHandle = await target.elementHandle();
+  public async apiSearchByText(text: string): Promise<void> {
+    await this.invoke('searchByText', text);
+  }
+
+  public async apiFocus(target?: Locator): Promise<void> {
+    const targetHandle = await target?.elementHandle();
 
     await this.element.evaluate((element, { widgetName, targetElement }) => {
       $(element).data(widgetName).focus(targetElement);
