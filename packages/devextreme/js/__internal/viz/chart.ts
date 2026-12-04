@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -112,6 +108,7 @@ function getFirstAxisNameForPane(
   paneName: string,
   defaultPane: string,
 ): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let result: string | undefined;
   for (const axis of axes) {
     if (axis.pane === paneName || (axis.pane === undefined && paneName === defaultPane)) {
@@ -179,10 +176,10 @@ function findAxisOptions(
   valueAxesOptions: ThemeValue[],
   axisName: string | undefined,
 ): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let result: ThemeValue;
-  let axInd: number;
 
-  for (axInd = 0; axInd < valueAxesOptions.length; axInd += 1) {
+  for (let axInd = 0; axInd < valueAxesOptions.length; axInd += 1) {
     if (valueAxesOptions[axInd].name === axisName) {
       result = valueAxesOptions[axInd];
       result.priority = axInd;
@@ -190,10 +187,10 @@ function findAxisOptions(
     }
   }
   if (!result) {
-    for (axInd = 0; axInd < valueAxes.length; axInd += 1) {
-      if (valueAxes[axInd].name === axisName) {
-        result = valueAxes[axInd].getOptions();
-        result.priority = valueAxes[axInd].priority;
+    for (const valueAxis of valueAxes) {
+      if (valueAxis.name === axisName) {
+        result = valueAxis.getOptions();
+        result.priority = valueAxis.priority;
         break;
       }
     }
@@ -478,6 +475,7 @@ function shiftAxis(side1: MarginSide, side2: MarginSide): (axis: AxisLikeElement
 
 function getCommonSize(side: 'width' | 'height', margins: AxesMargins): number {
   let size = 0;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let paneMargins: SideMargins;
 
   Object.keys(margins.panes).forEach((pane) => {
@@ -630,6 +628,7 @@ function fastHidingPointMarkersByArea(
   }
 }
 
+/* eslint-disable max-depth -- the nested steps share the loop state */
 function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSeries): void {
   let isContinuousSeries = false;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -663,6 +662,7 @@ function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSe
     }
   }
 }
+/* eslint-enable max-depth */
 
 // utilities used in axes rendering
 
@@ -710,7 +710,6 @@ class Chart extends AdvancedChart {
   _createPanes(): Pane[] {
     let panes = this.option('panes');
     let panesNameCounter = 0;
-    let defaultPane: string;
 
     if (!panes || (isArray(panes) && !panes.length)) {
       panes = DEFAULT_PANES;
@@ -718,7 +717,7 @@ class Chart extends AdvancedChart {
 
     super._createPanes();
 
-    defaultPane = this.option('defaultPane');
+    let defaultPane: string = this.option('defaultPane');
     panes = _extend(true, [], isArray(panes) ? panes : [panes]);
     _each(panes, (_, pane) => {
       if (!_isDefined(pane.name)) {
@@ -793,8 +792,10 @@ class Chart extends AdvancedChart {
   }
 
   _resetAxesAnimation(isFirstDrawing?: boolean, isHorizontal?: boolean): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let axes: XYAxis[];
     if (_isDefined(isHorizontal)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       axes = Number(isHorizontal) ^ Number(this._isRotated())
         ? this._argumentAxes
         : this._valueAxes;
@@ -857,15 +858,13 @@ class Chart extends AdvancedChart {
     const valueAxesOptions = isArray(valueAxisOptions) ? valueAxisOptions : [valueAxisOptions];
     const rotated = this._isRotated();
     const crosshairMargins = this._getCrosshairMargins();
-    let axisOptions: ThemeValue;
-    let axis: XYAxis | undefined;
 
     const valueAxisName = axisName
       || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
 
-    axis = findAxis(paneName, valueAxisName, valueAxes);
+    let axis: XYAxis | undefined = findAxis(paneName, valueAxisName, valueAxes);
     if (!axis) {
-      axisOptions = findAxisOptions(valueAxes, valueAxesOptions, valueAxisName);
+      let axisOptions: ThemeValue = findAxisOptions(valueAxes, valueAxesOptions, valueAxisName);
       if (!axisOptions) {
         this._incidentOccurred('W2102', [valueAxisName]);
         axisOptions = {
@@ -1195,6 +1194,7 @@ class Chart extends AdvancedChart {
               0,
             );
 
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (overlappingPointsCount < seriesPoints.length) {
             overlappingPoints = overlappingPoints.concat(seriesPoints);
           } else {
@@ -1583,6 +1583,7 @@ class Chart extends AdvancedChart {
   }
 
   _getCommonCanvas(): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let commonCanvas;
     const { panes } = this;
 

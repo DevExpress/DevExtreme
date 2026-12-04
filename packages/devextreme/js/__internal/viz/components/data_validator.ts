@@ -1,9 +1,5 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable func-names */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-restricted-syntax */
 
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import type { PieChartSeries } from '@js/viz/pie_chart';
@@ -74,8 +70,6 @@ const LOGARITHMIC = 'logarithmic';
 const VALUE_TYPE = 'valueType';
 const ARGUMENT_TYPE = 'argumentType';
 const axisTypeParser = enumParser([STRING, NUMERIC, DATETIME]);
-
-const _isArray = Array.isArray;
 
 function groupingValues(
   data: DataItem[],
@@ -235,7 +229,9 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
     groupsData.argumentAxisType,
     incidentOccurred,
   );
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let sizeParser: UnitParser;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let valueParser: UnitParser;
   const categoryParsers = [argumentParser];
   const cache: Record<string, UnitParser> = {};
@@ -257,7 +253,7 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
       }
     });
   });
-  for (const field in cache) {
+  for (const field of Object.keys(cache)) {
     list.push([field, cache[field]]);
   }
 
@@ -269,10 +265,9 @@ function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurr
 }
 
 function getParsedCell(cell: DataItem, parsers: FieldParser[]): DataItem {
-  let i;
   const ii = parsers.length;
   const obj: DataItem = extend({}, cell);
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     const [field, parseField] = parsers[i];
     obj[field] = parseField(cell[field], field);
   }
@@ -281,10 +276,9 @@ function getParsedCell(cell: DataItem, parsers: FieldParser[]): DataItem {
 
 function parse(data: DataItem[], parsers: FieldParser[]): DataItem[] {
   const parsedData: DataItem[] = [];
-  let i;
   const ii = data.length;
   parsedData.length = ii;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     parsedData[i] = getParsedCell(data[i], parsers);
   }
   return parsedData;
@@ -295,11 +289,11 @@ function findIndexByThreshold(
   valueField: string,
   threshold: number | undefined,
 ): number {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let i: number;
   const ii = data.length;
-  let value;
   for (i = 0; i < ii; i += 1) {
-    value = data[i][valueField];
+    const value = data[i][valueField];
     if (_isDefined(value) && threshold !== undefined && threshold > value) {
       break;
     }
@@ -459,6 +453,7 @@ function sortData(
     && groupsData.argumentOptions.categories;
   let sortFunction: DataSorter = function (unsortedData) { return unsortedData; };
   const sortingMethodOption = options.sortingMethod;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let reSortCategories: boolean | undefined;
 
   if (!userCategories && _isFunction(sortingMethodOption)) {
@@ -514,6 +509,7 @@ function checkType(
   const groupsWithUndefinedArgumentType: ValueGroup[] = [];
   const argumentTypeGroup = groupsData.argumentOptions
     && axisTypeParser(groupsData.argumentOptions.argumentType);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let groupsIndexes: number[];
 
   groupsData.groups.forEach((group) => {
@@ -535,6 +531,7 @@ function checkType(
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {
     groupsIndexes = groupsWithUndefinedValueType.map((_, index) => index);
     data.some((cell) => {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
       let defineArg: DataType;
 
       groupsWithUndefinedValueType.forEach((group, groupIndex) => {
@@ -609,14 +606,10 @@ function checkAxisType(groupsData: GroupsData, incidentOccurred: IncidentOccurre
 function verifyData(source: ThemeValue, incidentOccurred: IncidentOccurred): DataItem[] {
   const data: DataItem[] = [];
   const sourceIsDefined = _isDefined(source);
-  let hasError = sourceIsDefined && !_isArray(source);
-  let i;
-  let ii;
-  let k;
-  let item;
+  let hasError = sourceIsDefined && !Array.isArray(source);
   if (sourceIsDefined && !hasError) {
-    for (i = 0, ii = source.length, k = 0; i < ii; i += 1) {
-      item = source[i];
+    for (let i = 0, ii = source.length, k = 0; i < ii; i += 1) {
+      const item = source[i];
       if (_isObject(item)) {
         data[k] = item;
         k += 1;
@@ -631,7 +624,7 @@ function verifyData(source: ThemeValue, incidentOccurred: IncidentOccurred): Dat
   return data;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let validateData = function (
   data: ThemeValue,
   groupsData: GroupsData,
@@ -666,6 +659,7 @@ export let validateData = function (
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_validateData(value: typeof validateData): void {
   validateData = value;
 }

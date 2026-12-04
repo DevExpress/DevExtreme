@@ -1,9 +1,4 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Size } from '@ts/viz/core/types';
@@ -36,6 +31,7 @@ interface LoadingIndicatorState {
   complete: () => void;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LoadingIndicator = class LoadingIndicator {
   declare _group: ThemeValue;
 
@@ -113,11 +109,10 @@ export let LoadingIndicator = class LoadingIndicator {
   }
 
   _transit(stateId: number): void {
-    let state: LoadingIndicatorState;
     if (this._state !== stateId) {
       this._state = stateId;
       this._isHiding = false;
-      state = this._states[stateId];
+      const state: LoadingIndicatorState = this._states[stateId];
       this._rect.stopAnimation().animate({ opacity: state.opacity }, {
         complete: state.complete,
         easing: ANIMATION_EASING,
@@ -226,10 +221,13 @@ export const plugin = {
     // Of course this looks dirty - but cleaning it is another task. For now it has been just
     // extracted from BaseWidget with minimal changes.
     if (proto._dataSourceChangedHandler) {
-      const { _dataSourceChangedHandler } = proto;
-      proto._dataSourceChangedHandler = function (this: LoadingIndicatorHost): void {
+      const { _dataSourceChangedHandler: baseDataSourceChangedHandler } = proto;
+      proto._dataSourceChangedHandler = function (
+        this: LoadingIndicatorHost,
+        ...args: unknown[]
+      ): void {
         this._scheduleLoadingIndicatorHiding();
-        _dataSourceChangedHandler.apply(this, arguments);
+        baseDataSourceChangedHandler.apply(this, args);
       };
     }
     constructor.addChange({
@@ -245,9 +243,9 @@ export const plugin = {
       isOptionChange: true,
     });
     proto._eventsMap.onLoadingIndicatorReady = { name: 'loadingIndicatorReady' };
-    const { _drawn } = proto;
-    proto._drawn = function (this: LoadingIndicatorHost): void {
-      _drawn.apply(this, arguments);
+    const { _drawn: baseDrawn } = proto;
+    proto._drawn = function (this: LoadingIndicatorHost, ...args: unknown[]): void {
+      baseDrawn.apply(this, args);
       if (this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
       }
@@ -257,7 +255,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_LoadingIndicator = function (value: typeof LoadingIndicator): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_LoadingIndicator(value: typeof LoadingIndicator): void {
   LoadingIndicator = value;
-};
+}
 /// #ENDDEBUG

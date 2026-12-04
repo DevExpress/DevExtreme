@@ -1,8 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { TimeInterval } from '@js/common/charts';
 import type { FormatObject } from '@js/common/core/localization';
 import formatHelper from '@ts/core/format_helper';
@@ -41,7 +36,6 @@ interface FormatRangeOptions {
   axisOptions: Pick<SmartFormatterOptions, 'dataType' | 'type' | 'logarithmBase'>;
 }
 
-const _format = formatHelper.format;
 const { abs, floor } = Math;
 
 const EXPONENTIAL = 'exponential';
@@ -90,14 +84,12 @@ function patchTickDiff(differences: DatesDifferences, tickFormatIndex: number): 
   let patched = false;
   for (let i = dateUnitIntervals.length - 1; i >= tickFormatIndex; i -= 1) {
     const dateUnitInterval = dateUnitIntervals[i];
-    if (differences[dateUnitInterval]) {
-      if (i - tickFormatIndex > 1) {
-        for (let j = 0; j <= tickFormatIndex; j += 1) {
-          resetDateUnitInterval(differences, j);
-          patched = true;
-        }
-        break;
+    if (differences[dateUnitInterval] && i - tickFormatIndex > 1) {
+      for (let j = 0; j <= tickFormatIndex; j += 1) {
+        resetDateUnitInterval(differences, j);
+        patched = true;
       }
+      break;
     }
   }
   return patched;
@@ -133,14 +125,11 @@ function getNoZeroIndex(str: string): number {
 }
 
 function getTransitionTickIndex(ticks: ThemeValue[], value: ThemeValue): number {
-  let i;
-  let curDiff;
-  let minDiff;
   let nearestTickIndex = 0;
 
-  minDiff = abs(value - ticks[0]);
-  for (i = 1; i < ticks.length; i += 1) {
-    curDiff = abs(value - ticks[i]);
+  let minDiff = abs(value - ticks[0]);
+  for (let i = 1; i < ticks.length; i += 1) {
+    const curDiff = abs(value - ticks[i]);
     if (curDiff < minDiff) {
       minDiff = curDiff;
       nearestTickIndex = i;
@@ -156,6 +145,7 @@ function splitDecimalNumber(value: number): string[] {
 
 function createFormat(type: ThemeValue): FormatObject {
   let formatType = type;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let formatter;
 
   if (isFunction(formatType)) {
@@ -167,6 +157,7 @@ function createFormat(type: ThemeValue): FormatObject {
 
 function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): string {
   const log10Tick = log10(abs(tick));
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let type;
 
   if (log10Tick > 0) {
@@ -174,10 +165,10 @@ function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): s
   } else if (log10Tick < -4) {
     type = EXPONENTIAL;
   } else {
-    return _format(adjust(tick), localeOnlyFormat) as string;
+    return formatHelper.format(adjust(tick), localeOnlyFormat) as string;
   }
 
-  return _format(
+  return formatHelper.format(
     tick,
     withFormatLocale({ type, precision: 0 }, localeOnlyFormat?.locale),
   ) as string;
@@ -188,7 +179,9 @@ function getDateTimeFormat(
   { showTransition, ticks, tickInterval }: SmartFormatterOptions,
 ): FormatObject {
   let typeFormat: ThemeValue = dateUtils.getDateFormatByTickInterval(tickInterval);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let prevDateIndex;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let nextDateIndex;
 
   if (showTransition && ticks.length) {
@@ -257,7 +250,7 @@ function getFormatWithModifier(
 
 function getHighDiffFormat(diff: DatesDifferences): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (diff[i] === true || i === 'hour' || stop) {
       diff[i] = false;
       stop = true;
@@ -270,7 +263,7 @@ function getHighDiffFormat(diff: DatesDifferences): FormatObject {
 
 function getHighAndSelfDiffFormat(diff: DatesDifferences, interval: ThemeValue): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (stop) {
       diff[i] = false;
     } else if (i === interval) {
@@ -294,19 +287,19 @@ function formatDateRange(startValue: Date, endValue: Date, tickInterval: ThemeVa
       getDatesDifferences(startValue, endValue),
       tickInterval,
     );
-    const value = _format(startValue, rangeFormat);
+    const value = formatHelper.format(startValue, rangeFormat);
 
     if (value) {
       values.push(value);
     }
   } else {
     const rangeFormat = getHighDiffFormat(getDatesDifferences(startValue, endValue));
-    const highValue = _format(startValue, rangeFormat);
+    const highValue = formatHelper.format(startValue, rangeFormat);
 
     if (highValue) {
       values.push(highValue);
     }
-    values.push(`${_format(startValue, diffFormat)} - ${_format(endValue, diffFormat)}`);
+    values.push(`${formatHelper.format(startValue, diffFormat)} - ${formatHelper.format(endValue, diffFormat)}`);
   }
 
   return values.join(', ');
@@ -332,6 +325,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
   let { tickInterval } = options;
   const stringTick = abs(tickValue).toString();
   let { format } = options.labelOptions;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let localeOnlyFormat;
   const { ticks } = options;
   const isLogarithmic = options.type === 'logarithmic';
@@ -390,7 +384,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
     ? withFormatLocale(format, localeOnlyFormat?.locale)
     : applyDataTypePreset(localeOnlyFormat, globalFormatDataType);
 
-  return _format(tickValue, format) as string;
+  return formatHelper.format(tickValue, format) as string;
 }
 
 export function formatRange({

@@ -63,7 +63,7 @@ class Node {
 
   declare _partialLabelState: ThemeValue;
 
-  isNode(): boolean {
+  isNode(): this is Node & { nodes: Node[] } {
     return !!(this.nodes && this.level < this.ctx.maxLevel);
   }
 

@@ -1,8 +1,5 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
 import {
@@ -295,7 +292,8 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     img.addEventListener('error', removeFrame);
 
     window.addEventListener('afterprint', () => { // T933486
-      setTimeout(removeFrame, 0);// timeout needed for FF
+      // eslint-disable-next-line no-restricted-globals -- Firefox needs the frame in afterprint
+      setTimeout(removeFrame, 0);
     });
 
     img.src = printImageSrc;
@@ -514,6 +512,7 @@ function wrapItemsToElement(
   return result;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let combineMarkups = function (
   widgets: ThemeValue,
   options: CombineMarkupsOptions = { },
@@ -633,6 +632,7 @@ export const exportWidgets = function (
   exportFromMarkup(markupInfo.root, exportOptions);
 };
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ExportMenu = class ExportMenu {
   declare _renderer: RendererInstance;
 
@@ -1077,11 +1077,13 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_combineMarkups = function (value: typeof combineMarkups): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_combineMarkups(value: typeof combineMarkups): void {
   combineMarkups = value;
-};
+}
 
-exports.DEBUG_set_ExportMenu = function (value: typeof ExportMenu): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_ExportMenu(value: typeof ExportMenu): void {
   ExportMenu = value;
-};
+}
 /// #ENDDEBUG
