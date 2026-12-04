@@ -189,6 +189,20 @@ describe('renderMarkdown', () => {
     expect(description).toContain('**Note:** 5 more test(s) left out');
   });
 
+  it('rejects a length the heading and the note do not fit in', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    // The shortest report: the heading and the note, without a test.
+    const shortest = renderMarkdown(makeReport({ tests }), undefined, 400).length;
+
+    expect(renderMarkdown(makeReport({ tests }), undefined, shortest)).toHaveLength(shortest);
+    expect(() => renderMarkdown(makeReport({ tests }), undefined, shortest - 1)).toThrow(
+      `--max-chars ${shortest - 1} leaves no room`,
+    );
+    expect(() => renderMarkdown(makeReport({ tests: [] }), undefined, 100)).toThrow(
+      '--max-chars 100 leaves no room',
+    );
+  });
+
   it('lists every test and adds no note when they fit the length exactly', () => {
     const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
     const full = renderMarkdown(makeReport({ tests }));

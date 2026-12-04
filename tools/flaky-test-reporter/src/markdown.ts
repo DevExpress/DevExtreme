@@ -79,6 +79,9 @@ function countFitting(header: string[], entries: string[], maxChars: number): nu
   if (fits([...header, ...entries])) {
     return entries.length;
   }
+  if (!fits([...header, leftOutNote(entries.length)])) {
+    throw new Error(`--max-chars ${maxChars} leaves no room for the report's heading`);
+  }
   let shown = entries.length - 1;
   while (
     shown > 0
