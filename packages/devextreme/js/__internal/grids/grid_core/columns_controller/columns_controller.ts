@@ -1768,23 +1768,21 @@ export class ColumnsController extends modules.Controller {
     optionSetter(column, value, { functionsAsIs: true });
     const fullOptionName = this.getColumnFullPath(column);
 
+    let newValue = value;
+
     if (COLUMN_INDEX_OPTIONS[optionName]) {
       updateIndexes(this, column);
-      // eslint-disable-next-line no-param-reassign
-      value = optionGetter(column);
+      newValue = optionGetter(column);
     }
 
     if (optionName === 'name' || optionName === 'allowEditing') {
       this.checkColumns();
     }
 
-    if (!isDefined(prevValue) && !isDefined(value) && !optionName.startsWith('buffer') && notFireEvent !== false) {
-      // eslint-disable-next-line no-param-reassign
-      notFireEvent = true;
-    }
+    const isSilentEmptyChange = !isDefined(prevValue) && !isDefined(newValue)
+      && !optionName.startsWith('buffer') && notFireEvent !== false;
 
-    if (!notFireEvent) {
-      // T346972
+    if (!notFireEvent && !isSilentEmptyChange) {
       if (!(USER_STATE_FIELD_NAMES as readonly string[]).includes(optionName) && optionName !== 'visibleWidth') {
         const columns = this.option('columns');
         let initialColumn = this.getColumnByPath(fullOptionName, columns);
@@ -1793,7 +1791,7 @@ export class ColumnsController extends modules.Controller {
           columns[columnIndex as number] = initialColumn;
         }
         if (initialColumn && !isString(initialColumn) && isUserStateColumn(initialColumn, column)) {
-          optionSetter(initialColumn, value, { functionsAsIs: true });
+          optionSetter(initialColumn, newValue, { functionsAsIs: true });
         }
       }
       this.updateColumnChanges(changeType, optionName, columnIndex);
@@ -1805,13 +1803,13 @@ export class ColumnsController extends modules.Controller {
       this.fireOptionChanged({
         fullOptionName,
         optionName,
-        value,
+        value: newValue,
         prevValue,
       });
     }
 
     if (column.type === AI_COLUMN_NAME) {
-      this.aiColumnOptionChanged.fire(column, optionName, value);
+      this.aiColumnOptionChanged.fire(column, optionName, newValue);
     }
 
     return undefined;
@@ -1869,10 +1867,9 @@ export class ColumnsController extends modules.Controller {
   }
 
   private fireOptionChanged(options: ColumnOptionChangeArgs): void {
-    const { value } = options;
-    const { optionName } = options;
-    const { prevValue } = options;
-    const { fullOptionName } = options;
+    const {
+      value, optionName, prevValue, fullOptionName,
+    } = options;
     const fullOptionPath = `${fullOptionName}.${optionName}`;
 
     if (
@@ -1893,7 +1890,7 @@ export class ColumnsController extends modules.Controller {
     const columnChanges: ColumnsChanges = this.columnChanges ?? {
       optionNames: { length: 0 },
       changeTypes: { length: 0 },
-      columnIndex, // TODO replace columnIndex -> columnIndices
+      columnIndex,
     };
 
     const normalizedOptionName = (optionName ?? 'all').split('.')[0] as keyof Column | 'all';
