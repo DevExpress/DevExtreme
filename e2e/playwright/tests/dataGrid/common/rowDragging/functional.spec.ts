@@ -396,8 +396,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the scrolling renders the last row.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the
+    // scrolling renders the last row.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 100);
 
     const lastRow = dataGrid.getDataRow(9);
@@ -456,8 +456,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the grid scrolls.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the grid
+    // scrolls.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 90);
     await expect.poll(() => dataGrid.getScrollTop()).toBeGreaterThan(0);
     await finishDrag(page);
@@ -524,8 +524,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the grid scrolls.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the grid
+    // scrolls.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 90);
     await expect.poll(() => dataGrid.getScrollTop()).toBeGreaterThan(0);
     await finishDrag(page);

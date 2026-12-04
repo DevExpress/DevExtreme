@@ -68,7 +68,7 @@ test.describe('CardView - HeaderPanel', () => {
       await testScreenshot(
         page,
         `sortable-indicator-first-rtl-${rtlEnabled}.png`,
-        // NOTE: Testcafe ignores margins during screenshots
+        // An element shot leaves out the margins, so the shot takes the container.
         { element: PARENT_CONTAINER },
       );
     });
@@ -91,7 +91,7 @@ test.describe('CardView - HeaderPanel', () => {
       await testScreenshot(
         page,
         `sortable-indicator-middle-rtl-${rtlEnabled}.png`,
-        // NOTE: Testcafe ignores margins during screenshots
+        // An element shot leaves out the margins, so the shot takes the container.
         { element: PARENT_CONTAINER },
       );
     });
@@ -114,7 +114,7 @@ test.describe('CardView - HeaderPanel', () => {
       await testScreenshot(
         page,
         `sortable-indicator-last-rtl-${rtlEnabled}.png`,
-        // NOTE: Testcafe ignores margins during screenshots
+        // An element shot leaves out the margins, so the shot takes the container.
         { element: PARENT_CONTAINER },
       );
     });

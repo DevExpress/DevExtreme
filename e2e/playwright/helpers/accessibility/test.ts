@@ -19,8 +19,8 @@ interface A11yWorkerFixtures {
   sharedPage: Page;
 }
 
-// One page per worker, cleared between tests, the way the TestCafe fixtures kept their page:
-// loading dx.all.js again for each of the ~2400 tests made a run too long for its CI job.
+// One page per worker, cleared between tests: loading dx.all.js again for each of the ~2400 tests
+// made a run too long for its CI job.
 export const test = base.extend<object, A11yWorkerFixtures>({
   sharedPage: [async ({ browser }, use, workerInfo) => {
     const { baseURL, timezoneId } = workerInfo.project.use;
@@ -91,8 +91,8 @@ const toPageFunction = async (page: Page, source: string): Promise<JSHandle> => 
 };
 
 // "page.evaluate" drops functions, so templates and callbacks travel as source text: Playwright
-// compiles each one in the page and the options carry its handle instead. Like a TestCafe
-// ClientFunction dependency, they must not use closures.
+// compiles each one in the page and the options carry its handle instead. They must not use
+// closures: only the source text reaches the page.
 const toPageOptions = async (
   page: Page,
   value: unknown,
