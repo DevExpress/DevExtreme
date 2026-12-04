@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
-
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -232,14 +227,10 @@ function checkStacksOverlapping(
 }
 
 function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
-  let i: number;
-  let j: number;
-  let iLength: number;
-  let jLength: number;
   let overlap = false;
 
-  for (i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
-    for (j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
+  for (let i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
+    for (let j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
       if (i !== j && checkStacksOverlapping(rollingStocks[i], rollingStocks[j], true)) {
         overlap = true;
         break;
@@ -266,6 +257,7 @@ function sortRollingStocksByValue(rollingStocks: RollingStock[]): RollingStock[]
 }
 
 function prepareOverlapStacks(rollingStocks: (RollingStock | null)[]): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
   let root: RollingStock | null | undefined;
 
   for (let i = 0; i < rollingStocks.length - 1; i += 1) {
@@ -296,18 +288,14 @@ function moveRollingStock(rollingStocks: (RollingStock | null)[], canvas: StubCa
 
     if (currentRollingStock !== null && rollingStocksIsOut(currentRollingStock, canvas)) {
       const currentBBox = currentRollingStock.getBoundingRect();
-      for (let j = i + 1; j < rollingStocks.length; j += 1) {
-        const nextRollingStock = rollingStocks[j];
+      const nextRollingStock = rollingStocks
+        .slice(i + 1)
+        .find((stock) => stock
+          && stock.getBoundingRect().end > currentBBox.start - (currentBBox.end - canvas.end));
 
-        if (nextRollingStock) {
-          const nextBBox = nextRollingStock.getBoundingRect();
-
-          if (nextBBox.end > (currentBBox.start - (currentBBox.end - canvas.end))) {
-            nextRollingStock.toChain(currentRollingStock);
-            shouldSetCanvas = false;
-            break;
-          }
-        }
+      if (nextRollingStock) {
+        nextRollingStock.toChain(currentRollingStock);
+        shouldSetCanvas = false;
       }
     }
     if (shouldSetCanvas) {
@@ -330,6 +318,7 @@ function resolveLabelOverlappingInOneDirection(
     end: isRotated ? canvas.width - canvas.right : canvas.height - canvas.bottom,
   };
   let hasStackedSeries = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let sortRollingStocks: RollingStock[];
 
   points.forEach((p) => {
@@ -346,6 +335,7 @@ function resolveLabelOverlappingInOneDirection(
   });
 
   if (hasStackedSeries) {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
     if (Number(!isRotated) ^ Number(isInverted)) {
       rollingStocks.reverse();
     }
@@ -808,8 +798,9 @@ export class BaseChart extends BaseWidget {
     const isLegendInside = this._isLegendInside();
     const trackerCanvases: TrackerCanvas[] = [];
     const dirtyCanvas = extend({}, this._canvas);
-    let argBusinessRange;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let zoomMinArg;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let zoomMaxArg;
 
     /// #DEBUG
@@ -848,7 +839,7 @@ export class BaseChart extends BaseWidget {
     });
 
     if (this._scrollBar) {
-      argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
+      const argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
       if ((argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1)
                 || (argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max)) {
         zoomMinArg = undefined;
@@ -971,6 +962,7 @@ export class BaseChart extends BaseWidget {
   }
 
   _resolveLabelOverlapping(resolveLabelOverlapping: string): unknown {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let func: ((this: BaseChart) => void) | undefined;
     switch (resolveLabelOverlapping) {
       case 'stack':
@@ -994,31 +986,25 @@ export class BaseChart extends BaseWidget {
 
   _resolveLabelOverlappingHide(): void {
     const labels: PointLabel[] = [];
-    let currentLabel: PointLabel;
-    let nextLabel: PointLabel;
-    let currentLabelRect: LabelRect;
-    let nextLabelRect: LabelRect;
-    let i: number;
-    let j: number;
-    let points: WidgetPoint[];
     const series = this._getVisibleSeries();
 
-    for (i = 0; i < series.length; i += 1) {
-      points = series[i].getVisiblePoints();
+    for (const singleSeries of series) {
+      const points: WidgetPoint[] = singleSeries.getVisiblePoints();
 
-      for (j = 0; j < points.length; j += 1) {
-        labels.push.apply(labels, points[j].getLabels());
+      for (const point of points) {
+        labels.push(...point.getLabels());
       }
     }
 
-    for (i = 0; i < labels.length; i += 1) {
-      currentLabel = labels[i];
+    for (let i = 0; i < labels.length; i += 1) {
+      const currentLabel: PointLabel = labels[i];
       if (currentLabel.isVisible()) {
-        currentLabelRect = currentLabel.getBoundingRect();
+        const currentLabelRect: LabelRect = currentLabel.getBoundingRect();
 
-        for (j = i + 1; j < labels.length; j += 1) {
-          nextLabel = labels[j];
-          nextLabelRect = nextLabel.getBoundingRect();
+        for (let j = i + 1; j < labels.length; j += 1) {
+          const nextLabel: PointLabel = labels[j];
+          const nextLabelRect: LabelRect = nextLabel.getBoundingRect();
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (checkOverlapping(currentLabelRect, nextLabelRect)) {
             nextLabel.draw(false);
           }
@@ -1390,6 +1376,7 @@ export class BaseChart extends BaseWidget {
     const themeManager = this._themeManager;
     const seriesTemplate = themeManager.getOptions('seriesTemplate');
     const seriesOptions = seriesTemplate ? processSeriesTemplate(seriesTemplate, data || []) : this.option('series');
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let allSeriesOptions;
     if (isArray(seriesOptions)) {
       allSeriesOptions = seriesOptions;
@@ -1399,8 +1386,6 @@ export class BaseChart extends BaseWidget {
       allSeriesOptions = [];
     }
     const extraOptions = this._getExtraOptions();
-    let particularSeriesOptions: ThemeValue;
-    let seriesTheme: ThemeValue;
     const seriesThemes: ThemeValue[] = [];
     const seriesVisibilityChanged = (target?: WidgetSeries): void => {
       this._specialProcessSeries();
@@ -1411,7 +1396,12 @@ export class BaseChart extends BaseWidget {
     };
 
     for (let i = 0; i < allSeriesOptions.length; i += 1) {
-      particularSeriesOptions = extend(true, {}, allSeriesOptions[i], extraOptions);
+      const particularSeriesOptions: ThemeValue = extend(
+        true,
+        {},
+        allSeriesOptions[i],
+        extraOptions,
+      );
 
       if (!_isDefined(particularSeriesOptions.name) || particularSeriesOptions.name === '') {
         particularSeriesOptions.name = `Series ${(i + 1).toString()}`;
@@ -1423,7 +1413,7 @@ export class BaseChart extends BaseWidget {
       particularSeriesOptions.visibilityChanged = seriesVisibilityChanged;
       particularSeriesOptions.incidentOccurred = this._incidentOccurred;
 
-      seriesTheme = themeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
+      const seriesTheme: ThemeValue = themeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
 
       if (this._checkPaneName(seriesTheme)) {
         seriesThemes.push(seriesTheme);
@@ -1437,6 +1427,7 @@ export class BaseChart extends BaseWidget {
     const seriesBasis: SeriesBasis[] = [];
     const incidentOccurred = this._incidentOccurred;
     const seriesThemes: ThemeValue[] = this._populateSeriesOptions(data);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let particularSeries: WidgetSeries;
     let disposeSeriesFamilies = false;
 

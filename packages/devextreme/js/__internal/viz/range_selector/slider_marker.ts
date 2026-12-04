@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -166,8 +164,6 @@ class SliderMarker {
   }
 
   _update(): void {
-    let textSize: TextSize;
-
     clearTimeout(this._timeout);
 
     this._label.attr({ text: this._text || '' });
@@ -175,7 +171,7 @@ class SliderMarker {
     const currentTextSize = this._getTextSize();
     const rectSize = this._getRectSize(currentTextSize);
 
-    textSize = this._textSize || currentTextSize;
+    let textSize: TextSize = this._textSize || currentTextSize;
     this._textSize = currentTextSize.width > textSize.width
       || currentTextSize.height > textSize.height
       ? currentTextSize
@@ -209,6 +205,7 @@ class SliderMarker {
         translateY: markerRectSize.height / 2 - (size.y + size.height / 2),
       });
     };
+    // eslint-disable-next-line no-restricted-globals -- shrinks after the value settles
     this._timeout = setTimeout(() => {
       updateSliderMarker(currentTextSize, rectSize);
       this._textSize = currentTextSize;

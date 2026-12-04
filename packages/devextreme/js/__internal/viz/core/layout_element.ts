@@ -1,11 +1,8 @@
-/* eslint-disable max-classes-per-file */
-/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable max-classes-per-file -- the wrapper extends the base element */
 
 import { noop } from '@ts/core/utils/common';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BBox } from '@ts/viz/core/types';
-
-const _round = Math.round;
 
 const defaultOffset = {
   horizontal: 0,
@@ -74,7 +71,7 @@ class LayoutElement {
       + alignFactors[at.vertical] * ofBBox.height
       + parseInt(offset.vertical, 10);
 
-    this.shift(_round(shiftX), _round(shiftY));
+    this.shift(Math.round(shiftX), Math.round(shiftY));
   }
 }
 
@@ -101,7 +98,7 @@ class WrapperLayoutElement extends LayoutElement {
 
   shift(shiftX: number, shiftY: number): void {
     const bBox = this.getLayoutOptions();
-    this._renderElement.move(_round(shiftX - bBox.x), _round(shiftY - bBox.y));
+    this._renderElement.move(Math.round(shiftX - bBox.x), Math.round(shiftY - bBox.y));
   }
 }
 

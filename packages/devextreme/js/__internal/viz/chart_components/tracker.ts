@@ -1,11 +1,7 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the trackers of the chart types */
 
 import { domAdapter } from '@ts/core/dom_adapter';
 import { noop as _noop } from '@ts/core/utils/common';
@@ -61,7 +57,6 @@ interface HoverModeTarget {
   getOptions: () => { hoverMode?: string };
 }
 
-const _floor = Math.floor;
 const eventsConsts = consts.events;
 const statesConsts = consts.states;
 
@@ -321,11 +316,10 @@ abstract class BaseTracker {
   }
 
   _showTooltip(point?: WidgetPoint | null): void {
-    let tooltipFormatObject: ThemeValue;
     const eventData = { target: point };
 
     if (point?.getOptions()) {
-      tooltipFormatObject = point.getTooltipFormatObject(
+      const tooltipFormatObject: ThemeValue = point.getTooltipFormatObject(
         this._tooltip,
         this._tooltip.isShared() && this._chart.getStackedPoints(point),
       );
@@ -369,8 +363,8 @@ abstract class BaseTracker {
     }
     const handler = (e: EmitterEvent): void => {
       const rootOffset = this._renderer.getRootOffset();
-      const x = _floor(e.pageX - rootOffset.left);
-      const y = _floor(e.pageY - rootOffset.top);
+      const x = Math.floor(e.pageX - rootOffset.left);
+      const y = Math.floor(e.pageY - rootOffset.top);
       if (!inCanvas(this._mainCanvas, x, y) && !this._isCursorOnTooltip(e)) {
         this._pointerOut();
         this._disableOutHandler();
@@ -418,11 +412,10 @@ abstract class BaseTracker {
 
   _hoverLegendItem(x: number, y: number): void {
     const item = this._legend.getItemByCoord(x, y);
-    let series: WidgetSeries;
     const legendHoverMode = correctLegendHoverMode(this._legend.getOptions().hoverMode);
 
     if (item) {
-      series = this._storedSeries[Number(item.id)];
+      const series: WidgetSeries = this._storedSeries[Number(item.id)];
       if (!series.isHovered() || series.lastHoverMode !== legendHoverMode) {
         this._setHoveredSeries(series, legendHoverMode);
       }
@@ -463,6 +456,7 @@ abstract class BaseTracker {
   }
 
   _resetHoveredArgument(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let hoverMode: string;
 
     if (isDefined(this._hoveredArgument)) {
@@ -492,8 +486,8 @@ abstract class BaseTracker {
   _pointerHandler(e: TrackerEvent): void {
     const that: BaseTracker = e.data.tracker;
     const rootOffset = that._renderer.getRootOffset();
-    const x = _floor(e.pageX - rootOffset.left);
-    const y = _floor(e.pageY - rootOffset.top);
+    const x = Math.floor(e.pageX - rootOffset.left);
+    const y = Math.floor(e.pageY - rootOffset.top);
     const canvas = that._getCanvas(x, y);
     let series = getData(e, SERIES_DATA);
     let point = getData(e, POINT_DATA) || series?.getPointByCoord(x, y);
@@ -501,6 +495,7 @@ abstract class BaseTracker {
     that._isHolding = false;
     clearTimeout(that._holdTimer);
     if (e.type === pointerEvents.down) {
+      // eslint-disable-next-line no-restricted-globals -- detects a hold gesture
       that._holdTimer = setTimeout(() => {
         that._isHolding = true;
       }, HOLD_TIMEOUT);
@@ -591,8 +586,8 @@ abstract class BaseTracker {
     }
 
     const rootOffset = that._renderer.getRootOffset();
-    const x = _floor(e.pageX - rootOffset.left);
-    const y = _floor(e.pageY - rootOffset.top);
+    const x = Math.floor(e.pageX - rootOffset.left);
+    const y = Math.floor(e.pageY - rootOffset.top);
     let point = getData(e, POINT_DATA);
     const series = that._stuckSeries || getData(e, SERIES_DATA) || point?.series;
     const axis = that._argumentAxis;
@@ -719,6 +714,7 @@ export class ChartTracker extends BaseTracker {
   _setTimeout(callback: () => void, keeper: unknown): void {
     if (this._timeoutKeeper !== keeper) {
       this._resetTimer();
+      // eslint-disable-next-line no-restricted-globals -- delays the hover change
       this._hoverTimeout = setTimeout(() => {
         callback();
         this._timeoutKeeper = null;
@@ -822,9 +818,8 @@ export class PieTracker extends BaseTracker {
   _legendClick(item: ThemeValue, e: TrackerEvent): void {
     const points: WidgetPoint[] = [];
 
-    this._storedSeries.forEach((s) => points.push.apply(
-      points,
-      s.getPointsByKeys(item.argument, item.argumentIndex),
+    this._storedSeries.forEach((s) => points.push(
+      ...s.getPointsByKeys(item.argument, item.argumentIndex),
     ));
     this._eventTrigger(LEGEND_CLICK, { target: item.argument, points, event: e });
   }
