@@ -8,10 +8,7 @@ const CLASS = {
   focusedRow: 'dx-row-focused',
   rowRemoved: 'dx-row-removed',
   selection: 'dx-selection',
-  selectCheckBox: 'dx-select-checkbox',
-  insertedRow: 'dx-row-inserted',
   groupExpanded: 'group-opened',
-  stateHover: 'dx-state-hover',
 };
 
 export default class DataRow extends FocusableElement {
@@ -23,11 +20,7 @@ export default class DataRow extends FocusableElement {
 
   isSelected: Promise<boolean>;
 
-  isInserted: Promise<boolean>;
-
   isExpanded: Promise<boolean>;
-
-  isHovered: Promise<boolean>;
 
   constructor(element: Selector, widgetName: string) {
     super(element);
@@ -35,9 +28,7 @@ export default class DataRow extends FocusableElement {
     this.isRemoved = this.element.hasClass(CLASS.rowRemoved);
     this.isFocusedRow = this.element.hasClass(CLASS.focusedRow);
     this.isSelected = this.element.hasClass(CLASS.selection);
-    this.isInserted = this.element.hasClass(CLASS.insertedRow);
     this.isExpanded = this.element.find(`.${CLASS.commandExpand} .${Widget.addClassPrefix(this.widgetName, CLASS.groupExpanded)}`).exists;
-    this.isHovered = this.element.hasClass(CLASS.stateHover);
   }
 
   getDataCell(index: number): DataCell {
@@ -46,9 +37,5 @@ export default class DataRow extends FocusableElement {
 
   getCommandCell(index: number): CommandCell {
     return new CommandCell(this.element, index, this.widgetName);
-  }
-
-  getSelectCheckBox(): Selector {
-    return this.element.find(`.${CLASS.selectCheckBox}`);
   }
 }

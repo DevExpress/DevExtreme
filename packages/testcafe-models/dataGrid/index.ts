@@ -1,5 +1,4 @@
 import { ClientFunction } from 'testcafe';
-import DataGridInstance from 'devextreme/ui/data_grid';
 import Toolbar from '../toolbar';
 import DataRow from './data/row';
 import GroupRow from './groupRow';
@@ -13,14 +12,11 @@ import type { WidgetName } from '../types';
 import LoadPanel from '../loadPanel';
 // eslint-disable-next-line import/no-cycle
 import MasterRow from './masterRow';
-import AdaptiveDetailRow from './adaptiveDetailRow';
 import ColumnChooser from './columnChooser';
 import TextBox from '../textBox';
 import { GroupPanel } from './groupPanel';
 import GridCore from '../gridCore';
 import { CLASS as CLASS_BASE } from '../gridCore';
-import { AIPromptEditor } from './aiPromptEditor';
-import { AIAssistantChat } from './aiAssistantChat';
 
 export const CLASS = {
   ...CLASS_BASE,
@@ -33,16 +29,11 @@ export const CLASS = {
   groupRow: 'dx-group-row',
   groupPanel: 'group-panel',
   columnChooser: 'column-chooser',
-  focusedRow: 'dx-row-focused',
   filterRow: 'filter-row',
   button: 'dx-button',
   masterDetailRow: 'dx-master-detail-row',
-  adaptiveDetailRow: 'dx-adaptive-detail-row',
-  adaptiveCommandCellHidden: 'dx-command-adaptive-hidden',
-  adaptiveColumnButton: 'dx-datagrid-adaptive-more',
 
   headerRow: 'dx-header-row',
-  freeSpaceRow: 'dx-freespace-row',
 
   overlayWrapper: 'dx-overlay-wrapper',
   loadPanel: 'dx-loadpanel',
@@ -56,10 +47,6 @@ export const CLASS = {
   textEditorInput: 'dx-texteditor-input',
   commandDrag: 'dx-command-drag',
   scrollableContainer: 'dx-scrollable-container',
-  toast: 'dx-toast-wrapper',
-  aiPromptEditor: 'dx-ai-prompt-editor',
-  aiAssistantChat: 'dx-ai-chat',
-  aiAssistantButton: 'ai-assistant-button',
 };
 
 const E2E_ATTRIBUTES = {
@@ -119,18 +106,6 @@ const moveElement = ($element: JQuery, x: number, y: number, isStart = false): v
 };
 
 export default class DataGrid extends GridCore {
-  dataRows: Selector;
-
-  constructor(id: string | Selector) {
-    super(id);
-
-    /*
-      dataRows contains double collection of rows (two tables) when
-      columnFixing.legacyMode = true AND DataGrid has fixed columns
-    */
-    this.dataRows = this.element.find(`.${CLASS.dataRow}`);
-  }
-
   // eslint-disable-next-line class-methods-use-this
   getName(): WidgetName { return 'dxDataGrid'; }
 
@@ -144,19 +119,6 @@ export default class DataGrid extends GridCore {
 
   getHeaders(): Headers {
     return new Headers(this.element.find(`.${this.addWidgetPrefix(CLASS.headers)}`), this.getName());
-  }
-
-  async getHeaderCellWidths(): Promise<number[]> {
-    const cells = this.getHeaders().getHeaderRow(0).getHeaderCells();
-    const count = await cells.count;
-    const widths: number[] = [];
-
-    for (let i = 0; i < count; i += 1) {
-      const { width } = await cells.nth(i).boundingClientRect;
-      widths.push(Math.round(width));
-    }
-
-    return widths;
   }
 
   getRowsView(): Selector {
@@ -203,14 +165,6 @@ export default class DataGrid extends GridCore {
     return new GroupRow(this.element.find(`.${CLASS.groupRow}`).nth(index), this.getName());
   }
 
-  getAdaptiveRow(index: number): AdaptiveDetailRow {
-    return new AdaptiveDetailRow(this.element.find(`.${CLASS.adaptiveDetailRow}`).nth(index));
-  }
-
-  getFocusedRow(): Selector {
-    return this.dataRows.filter(`.${CLASS.focusedRow}`);
-  }
-
   getFilterCell(columnIndex: number): FilterCell {
     return this.getHeaders().getFilterRow().getFilterCell(columnIndex);
   }
@@ -223,16 +177,8 @@ export default class DataGrid extends GridCore {
     return new LoadPanel(this.element.find(`.${CLASS.loadPanel}`));
   }
 
-  getConfirmDeletionButton(): Selector {
-    return this.body.find('[aria-label=\'Yes\']');
-  }
-
   getCancelDeletionButton(): Selector {
     return this.body.find('[aria-label=\'No\']');
-  }
-
-  getFreeSpaceRow(): Selector {
-    return this.element.find(`.${CLASS.freeSpaceRow}`);
   }
 
   getColumnChooser(): ColumnChooser {
@@ -245,10 +191,6 @@ export default class DataGrid extends GridCore {
 
   getContextMenu(): ContextMenu {
     return new ContextMenu(this.body.find(`.${CLASS.contextMenu}.${this.addWidgetPrefix()}`));
-  }
-
-  getToast(): Selector {
-    return this.body.find(`.${CLASS.toast}`);
   }
 
   async scrollTo(
@@ -306,15 +248,6 @@ export default class DataGrid extends GridCore {
     )();
   }
 
-  getScrollTop(): Promise<number> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).getScrollable().scrollTop(),
-      { dependencies: { getInstance } },
-    )();
-  }
-
   getToolbar(): Toolbar {
     return new Toolbar(this.element.find(`.${CLASS.toolbar}`));
   }
@@ -325,18 +258,6 @@ export default class DataGrid extends GridCore {
 
   getColumnChooserButton(): Selector {
     return this.element.find(`.${this.addWidgetPrefix(CLASS.columnChooserButton)}`);
-  }
-
-   getAdaptiveButtonSelector(): string {
-    return `.${CLASS.adaptiveColumnButton}`;
-  }
-
-  getAdaptiveButton(nth: number = 0): Selector {
-    return this.element.find(this.getAdaptiveButtonSelector()).nth(nth);
-  }
-
-  isAdaptiveColumnHidden(): Promise<boolean> {
-    return this.element.find(`.${CLASS.adaptiveCommandCellHidden}`).exists;
   }
 
   apiEditRow(rowIndex: number): Promise<void> {
@@ -395,63 +316,6 @@ export default class DataGrid extends GridCore {
     )();
   }
 
-  apiGetCellValue(rowIndex: number, columnIndex: number): Promise<string> {
-    const { getInstance } = this;
-    return ClientFunction(
-      () => (getInstance() as any).cellValue(rowIndex, columnIndex),
-      { dependencies: { getInstance, rowIndex, columnIndex } },
-    )();
-  }
-
-  apiGetVisibleRows(): Promise<any> {
-    const { getInstance } = this;
-    return ClientFunction(() => {
-      const dataGrid = getInstance() as any;
-      return dataGrid.getVisibleRows().map((r) => ({
-        key: r.key,
-        data: r.data,
-        dataIndex: r.dataIndex,
-        rowType: r.rowType,
-        rowIndex: r.rowIndex,
-      }));
-    }, { dependencies: { getInstance } })();
-  }
-
-  apiSearchByText(text: string): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as DataGridInstance).searchByText(text),
-      {
-        dependencies: {
-          getInstance, text
-        },
-      },
-    )();
-  }
-
-  apiNavigateToRow(key: any): Promise<any> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as DataGridInstance).navigateToRow(key),
-      {
-        dependencies: {
-          getInstance, key
-        },
-      },
-    )();
-  }
-
-  apiFocus(cellElement?: Selector): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => (getInstance() as any).focus(cellElement?.()),
-      { dependencies: { getInstance, cellElement } },
-    )();
-  }
-
   apiPageIndex(pageIndex?: number): Promise<number | void> {
     const { getInstance } = this;
 
@@ -464,27 +328,6 @@ export default class DataGrid extends GridCore {
         (getInstance() as any).pageIndex(pageIndex);
       },
       { dependencies: { getInstance, pageIndex } },
-    )();
-  }
-
-  moveRow(rowIndex: number, x: number, y: number, isStart = false): Promise<void> {
-    const { getInstance } = this;
-
-    return ClientFunction(
-      () => {
-        const gridInstance = getInstance() as any;
-        const $row = $(gridInstance.getRowElement(rowIndex));
-        let $dragElement = $row.children('.dx-command-drag');
-
-        $dragElement = $dragElement.length ? $dragElement : $row;
-
-        moveElement($dragElement, x, y, isStart);
-      },
-      {
-        dependencies: {
-          getInstance, rowIndex, x, y, isStart, moveElement,
-        },
-      },
     )();
   }
 
@@ -548,35 +391,6 @@ export default class DataGrid extends GridCore {
     )();
   }
 
-  isFocusedRowInViewport(): Promise<boolean> {
-    const { getInstance } = this;
-
-    return ClientFunction(() => {
-      let result = false;
-      const gridInstance = getInstance() as any;
-      const rowsViewElement = gridInstance.getView('rowsView').element();
-      const isElementInRowsView = (element) => {
-        const rowsViewRect = rowsViewElement[0].getBoundingClientRect();
-        const elementRect = element.getBoundingClientRect();
-        const tolerance = 1;
-
-        return elementRect.top >= rowsViewRect.top - tolerance
-          && elementRect.bottom <= rowsViewRect.bottom + tolerance;
-      };
-      const rowElement = rowsViewElement.find('.dx-row-focused');
-
-      if (rowElement?.length) {
-        result = isElementInRowsView(rowElement[0]);
-      }
-
-      return result;
-    }, {
-      dependencies: {
-        getInstance,
-      },
-    })();
-  }
-
   getScrollBarThumbTrack(scrollbarPosition: string): Selector {
     return this.getRowsView().find(`.dx-scrollbar-${scrollbarPosition.toLowerCase()} .dx-scrollable-scroll`);
   }
@@ -587,27 +401,5 @@ export default class DataGrid extends GridCore {
 
   getSummaryCellStatusContainer(nth = 0): Selector {
     return this.element().find(`[${E2E_ATTRIBUTES.summaryCellStatusContainer}="true"]`).nth(nth);
-  }
-
-  apiShowErrorToast(): Promise<void> {
-    const { getInstance } = this;
-    return ClientFunction(() => {
-        const gridInstance = getInstance() as any;
-        gridInstance.getController('errorHandling').showToastError('Error');
-      },
-      { dependencies: { getInstance } },
-    )();
-  }
-
-  getAIPromptEditor(): AIPromptEditor {
-    return new AIPromptEditor(this.body.find(`.${CLASS.aiPromptEditor}`));
-  }
-
-  getAIAssistantChat(): AIAssistantChat {
-    return new AIAssistantChat(this.body.find(`.${CLASS.overlayWrapper}.${CLASS.aiAssistantChat}`));
-  }
-
-  getAIAssistantButton(): Selector {
-    return this.getHeaderPanel().element.find(`.${this.addWidgetPrefix(CLASS.aiAssistantButton)}`);
   }
 }

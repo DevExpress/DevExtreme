@@ -232,8 +232,7 @@ jobs:
             { "componentFolder": "common", "name": "common", "concurrency": 3 },
 
             { "name": "generic", "theme": "generic.light", "concurrency": 2 },
-            { "name": "material", "theme": "material.blue.light", "concurrency": 2 },
-            { "name": "material - compact", "theme": "material.blue.light.compact", "concurrency": 2 }
+            { "name": "material", "theme": "material.blue.light", "concurrency": 2 }
           ]
           JSON
           )
