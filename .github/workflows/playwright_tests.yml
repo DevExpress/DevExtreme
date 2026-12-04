@@ -269,7 +269,7 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
-        # tools/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
         FLAKY_REPORT_JOB: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
         FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
         FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
@@ -320,7 +320,8 @@ jobs:
         if-no-files-found: ignore
 
     # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
-    # shots that tools/etalonCollector.ts collected. Two paths would be rooted at their common ancestor.
+    # shots that tools/playwright/etalonCollector.ts collected. Two paths would be rooted at their
+    # common ancestor.
     - name: Collect etalons
       if: ${{ always() }}
       run: |
