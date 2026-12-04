@@ -73,6 +73,15 @@ describe('columnOption', () => {
       expect(column.caption).toBe('New');
     });
 
+    it('should set the option to an explicit undefined', async () => {
+      const { columnsController } = await createGrid({ columns: [{ dataField: 'a', caption: 'A' }] });
+      const [column] = columnsController.getColumns();
+
+      columnsController.columnOption(0, 'caption', undefined);
+
+      expect(column.caption).toBeUndefined();
+    });
+
     it('should replace a function option instead of calling it', async () => {
       const oldCustomizeText = jest.fn(() => 'old');
       const newCustomizeText = (): string => 'new';
@@ -179,6 +188,7 @@ describe('columnOption', () => {
 
       columnsController.columnOption(1, 'name', 'a');
 
+      expect(log).toHaveBeenCalledTimes(1);
       expect(log).toHaveBeenCalledWith('E1059', '"a"');
     });
 
@@ -191,6 +201,7 @@ describe('columnOption', () => {
 
       columnsController.columnOption(0, 'allowEditing', false);
 
+      expect(log).toHaveBeenCalledTimes(1);
       expect(log).toHaveBeenCalledWith('E1059', '"a"');
     });
 
