@@ -520,6 +520,9 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # With the agent's X display the Azure maps of Map-Markers and Map-Routes never draw their
+        # controls, and their accessibility tests wait for them.
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     - name: Run Playwright accessibility tests (jQuery)
