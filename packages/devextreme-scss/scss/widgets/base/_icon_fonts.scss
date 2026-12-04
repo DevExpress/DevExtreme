@@ -236,6 +236,16 @@
   line-height: $icon-size;
 }
 
+@mixin dx-icon-target-sizing($icon-size, $target-size, $margin-inline) {
+  $container-size: max($target-size, $icon-size);
+  $inset: calc(($container-size - $icon-size) / 2);
+
+  @include dx-icon-sizing($icon-size, $container-size);
+
+  margin: calc(-1 * $inset) $margin-inline;
+  background-clip: content-box;
+}
+
 @mixin dx-icon-font-centered-sizing($icon-size, $position: absolute) {
   $icon-center-offset: calc($icon-size / -2);
 
