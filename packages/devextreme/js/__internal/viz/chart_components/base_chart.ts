@@ -1705,9 +1705,8 @@ BaseChart.addPlugin(loadingIndicatorPlugin);
 
 // These are charts specifics on using title - they cannot be omitted because of charts custom
 // layout.
-// eslint-disable-next-line
-const { _change_TITLE } = BaseChart.prototype;
+const { _change_TITLE: changeTitle } = BaseChart.prototype;
 BaseChart.prototype._change_TITLE = function (this: BaseChart): void {
-  _change_TITLE.call(this);
+  changeTitle.call(this);
   this._change(['FORCE_RENDER']);
 };
