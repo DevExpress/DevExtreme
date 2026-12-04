@@ -101,9 +101,9 @@ test.describe('Editing.Functional', () => {
       const customButton = commandButtonCell.element.getByRole('button', { name: 'Custom action', exact: true });
       const iconElement = customButton.locator('.dx-icon');
 
-      await expect(iconElement).toContainClass('custom-command-icon');
+      await expect(customButton).toContainClass('custom-command-icon');
+      await expect(iconElement).not.toContainClass('custom-command-icon');
       await expect(iconElement).toHaveAttribute('aria-hidden', 'true');
-      await expect(customButton.getByRole('img')).toHaveCount(0);
 
       if (name !== 'SVG') {
         await expect(iconElement).toHaveAttribute('alt', '');

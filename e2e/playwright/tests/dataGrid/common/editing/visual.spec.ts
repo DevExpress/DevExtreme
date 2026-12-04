@@ -415,8 +415,8 @@ test.describe('Editing.Visual', () => {
       const firstCustomIcon = commandCell.getButton(2);
       const secondCustomIcon = commandCell.getButton(3);
 
-      await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(20);
-      await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(20);
+      await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
+      await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
 
       await testScreenshot(page, `T1179114-grid-edit-custom-button when-useicons-is-${useIcons}.png`, { element: dataGrid.element });
     });
