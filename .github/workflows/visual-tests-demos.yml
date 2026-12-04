@@ -898,8 +898,10 @@ jobs:
           path: ${{ github.workspace }}/playwright-report
           if-no-files-found: error
 
+      # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+      # without a status function such as !cancelled() gets an implicit success().
       - name: Merge Playwright traces
-        if: steps.playwright-artifacts.outputs.traces == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.traces == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -911,7 +913,7 @@ jobs:
       # One etalon serves every framework of a demo, so each framework gets its own artifact: merged
       # together, a framework that renders differently would overwrite another's picture.
       - name: Merge jQuery etalons
-        if: steps.playwright-artifacts.outputs.etalons_jquery == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_jquery == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -920,7 +922,7 @@ jobs:
           delete-merged: true
 
       - name: Merge React etalons
-        if: steps.playwright-artifacts.outputs.etalons_react == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_react == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -929,7 +931,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Vue etalons
-        if: steps.playwright-artifacts.outputs.etalons_vue == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_vue == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -938,7 +940,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Angular etalons
-        if: steps.playwright-artifacts.outputs.etalons_angular == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_angular == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -947,7 +949,8 @@ jobs:
           delete-merged: true
 
       - name: Download flaky test reports
-        if: steps.playwright-artifacts.outputs.flaky == 'true'
+        id: download-flaky-reports
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.flaky == 'true' }}
         uses: actions/download-artifact@v8
         with:
           pattern: playwright-flaky-report-*
@@ -955,7 +958,8 @@ jobs:
 
       # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
       - name: Build flaky candidates report
-        if: steps.playwright-artifacts.outputs.flaky == 'true'
+        id: build-flaky-candidates
+        if: ${{ !cancelled() && steps.download-flaky-reports.outcome == 'success' }}
         run: |
           mkdir -p artifacts
           report=artifacts/flaky-candidates.json
@@ -976,7 +980,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload flaky candidates report
-        if: steps.playwright-artifacts.outputs.flaky == 'true'
+        if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
           name: flaky-candidates
@@ -985,7 +989,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Merge jQuery accessibility reports
-        if: needs.playwright-jquery.result == 'failure'
+        if: ${{ !cancelled() && needs.playwright-jquery.result == 'failure' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
