@@ -1340,8 +1340,10 @@ jobs:
           path: ${{ github.workspace }}/playwright-report
           if-no-files-found: error
 
+      # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+      # without a status function such as !cancelled() gets an implicit success().
       - name: Merge Playwright traces
-        if: steps.playwright-artifacts.outputs.traces == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.traces == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1353,7 +1355,7 @@ jobs:
       # One etalon serves every framework of a demo, so each framework gets its own artifact: merged
       # together, a framework that renders differently would overwrite another's picture.
       - name: Merge jQuery etalons
-        if: steps.playwright-artifacts.outputs.etalons_jquery == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_jquery == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1362,7 +1364,7 @@ jobs:
           delete-merged: true
 
       - name: Merge React etalons
-        if: steps.playwright-artifacts.outputs.etalons_react == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_react == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1371,7 +1373,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Vue etalons
-        if: steps.playwright-artifacts.outputs.etalons_vue == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_vue == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1380,7 +1382,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Angular etalons
-        if: steps.playwright-artifacts.outputs.etalons_angular == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_angular == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -1389,7 +1391,7 @@ jobs:
           delete-merged: true
 
       - name: Merge jQuery accessibility reports
-        if: needs.playwright-jquery.result == 'failure'
+        if: ${{ !cancelled() && needs.playwright-jquery.result == 'failure' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
