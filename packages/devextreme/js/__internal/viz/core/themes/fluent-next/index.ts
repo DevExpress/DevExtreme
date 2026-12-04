@@ -116,7 +116,7 @@ const DARK: Record<PublishedName, string> = {
   [VIZ_YELLOW]: '#cd8e00',
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- description theme option tree
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- theme option tree
 function buildTheme(name: string, fallback: Record<PublishedName, string>): any {
   const paint = (published: PublishedName): string => `var(${published}, ${fallback[published]})`;
 
@@ -259,15 +259,15 @@ function buildTheme(name: string, fallback: Record<PublishedName, string>): any 
         rangebar: {
           color: paint(VIZ_BLUE),
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         trianglemarker: {
           color: paint(VIZ_BLUE),
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         twocolorneedle: {
           secondColor: paint(VIZ_RED),
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           color: paint(VIZ_BLUE),
         },

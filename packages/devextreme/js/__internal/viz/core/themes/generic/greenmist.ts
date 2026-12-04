@@ -135,7 +135,7 @@ export default [{
         rangebar: {
           color: ACCENT_COLOR,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           color: ACCENT_COLOR,
         },

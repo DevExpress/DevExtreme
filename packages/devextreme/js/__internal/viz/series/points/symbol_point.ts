@@ -761,23 +761,19 @@ export default {
     style: SvgAttributes,
   ): void {
     const options = this._options;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let settings;
     const { image } = options;
     const visibility = !this.isVisible() ? { visibility: 'hidden' } : {};
 
-    if (this._checkImage(image)) {
-      settings = extend(
+    const settings = this._checkImage(image)
+      ? extend(
         {},
         { visibility: style.visibility },
         visibility,
         this._getImageSettings(image),
-      );
-    } else {
-      settings = extend({}, style, visibility, {
+      )
+      : extend({}, style, visibility, {
         points: this._populatePointShape(options.symbol, style.r),
       });
-    }
 
     if (!animationEnabled) {
       settings.translateX = this.x;

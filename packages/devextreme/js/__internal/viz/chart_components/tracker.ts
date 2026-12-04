@@ -123,9 +123,9 @@ function correctHoverMode(target: HoverModeTarget): string {
 }
 
 /* eslint-disable @typescript-eslint/method-signature-style --
-description subclasses define these as methods, which property signatures reject (TS2425) */
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart and pie trackers provide these members as methods or prototype values */
+the chart and pie trackers provide these members as methods or prototype values */
 interface BaseTracker {
   _argumentAxis?: AxisInstance;
   _isHolding?: boolean;
@@ -148,7 +148,7 @@ interface BaseTracker {
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart and pie trackers provide these members as methods or prototype values */
+the chart and pie trackers provide these members as methods or prototype values */
 abstract class BaseTracker {
   _argumentIndex?: number;
 
