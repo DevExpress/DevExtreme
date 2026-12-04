@@ -667,9 +667,9 @@ function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSe
 // utilities used in axes rendering
 
 /* eslint-disable @typescript-eslint/method-signature-style --
-description subclasses define these as methods, which property signatures reject (TS2425) */
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart narrows the axis types it inherits */
+the chart narrows the axis types it inherits */
 interface Chart {
   _createAxis(isArgumentAxes: boolean, options: ThemeValue, virtual?: boolean): XYAxis;
   getArgumentAxis(): XYAxis;
@@ -678,7 +678,7 @@ interface Chart {
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart narrows the axis types it inherits */
+the chart narrows the axis types it inherits */
 class Chart extends AdvancedChart {
   declare _argumentAxes: XYAxis[];
 
@@ -1757,7 +1757,8 @@ class Chart extends AdvancedChart {
     const pane = this.panes[paneIndex];
     const paneVisibility = pane?.border?.visible as boolean;
 
-    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+    /* eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing --
+       `??` would also replace null */
     return paneVisibility === undefined ? commonPaneBorderVisible : paneVisibility;
   }
 

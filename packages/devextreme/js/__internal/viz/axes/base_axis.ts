@@ -2605,7 +2605,8 @@ export let Axis = class Axis {
     const majorTicks = ticks.ticks.map((v: ThemeValue) => {
       const tick = majorTicksByValues[v.valueOf()];
       if (tick && sameType) {
-        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        /* eslint-disable-next-line @typescript-eslint/no-dynamic-delete --
+           the ticks left here are removed */
         delete majorTicksByValues[v.valueOf()];
         tick.setSkippedCategory(skippedCategory);
         return tick;

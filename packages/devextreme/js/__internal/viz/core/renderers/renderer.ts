@@ -248,7 +248,7 @@ function restoreRoot(root: SvgElementInstance, container: Element): void {
 }
 
 function isObjectArgument(value: ThemeValue): value is SvgAttributes {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- description returned as is
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- returned as is
   return value && (typeof value !== 'string');
 }
 
@@ -273,22 +273,22 @@ function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeVa
 
 const preserveAspectRatioMap = {
   full: NONE,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   lefttop: 'xMinYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftcenter: 'xMinYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftbottom: 'xMinYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centertop: 'xMidYMin',
   center: 'xMidYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centerbottom: 'xMidYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   righttop: 'xMaxYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightcenter: 'xMaxYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightbottom: 'xMaxYMax',
 };
 
