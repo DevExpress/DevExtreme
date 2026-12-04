@@ -23,7 +23,8 @@ test.describe('Appointment dependent options', onlyTheme('generic.light'), () =>
 
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('test-appt');
-    const getClientHeight = () => appointment.element.evaluate((node) => node.clientHeight);
+    const getClientHeight = (): Promise<number> => appointment.element
+      .evaluate((node) => node.clientHeight);
 
     await scheduler.option('cellDuration', 30);
 

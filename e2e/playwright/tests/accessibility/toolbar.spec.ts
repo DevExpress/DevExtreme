@@ -4,8 +4,10 @@ import Toolbar from '../../models/toolbar';
 import { defaultSelector, testAccessibility, type Configuration } from '../../helpers/accessibility/test';
 import type { Options } from '../../helpers/generateOptionMatrix';
 
-const generateItems = (count: number) => {
-  const items: { text: string; locateInMenu: 'always' }[] = [];
+interface MenuItem { text: string; locateInMenu: 'always' }
+
+const generateItems = (count: number): MenuItem[] => {
+  const items: MenuItem[] = [];
 
   for (let i = 0; i <= count; i += 1) {
     items.push({ text: `item${i}`, locateInMenu: 'always' });

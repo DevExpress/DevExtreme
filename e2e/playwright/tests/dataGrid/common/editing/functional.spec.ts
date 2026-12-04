@@ -1,7 +1,10 @@
 /* eslint-disable no-param-reassign */
 // Grid callbacks (setCellValue, customizeColumns, a store's insert) change their arguments: that is
 // their API.
-import type { Properties } from 'devextreme/ui/data_grid';
+import type { Locator } from '@playwright/test';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
+import type { DataChange, Properties } from 'devextreme/ui/data_grid';
+import type { ValueChangedEvent } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -1876,7 +1879,7 @@ test.describe('Editing.Functional', () => {
             }, 100);
           });
         },
-        insert(values) {
+        insert(values: typeof dataSourceCore[number]) {
           return new Promise((resolve) => {
             setTimeout(() => {
               const newID = dataSourceCore.length + 1;
@@ -1891,7 +1894,7 @@ test.describe('Editing.Functional', () => {
 
       const store = new (window as any).DevExpress.data.CustomStore({
         key: 'ID',
-        load(o) {
+        load(o: LoadOptions) {
           if (o.filter) {
             $('#otherContainer').append('Fail');
           }
@@ -1901,7 +1904,7 @@ test.describe('Editing.Functional', () => {
             totalCount: res[1],
           }));
         },
-        insert(values) {
+        insert(values: typeof dataSourceCore[number]) {
           return sampleAPI.insert(values);
         },
       });
@@ -1948,7 +1951,7 @@ test.describe('Editing.Functional', () => {
 
       const store = new (window as any).DevExpress.data.CustomStore({
         key: 'ID',
-        load(o) {
+        load(o: LoadOptions) {
           if (o.filter) {
             $('#otherContainer').append('Fail');
           }
@@ -1958,7 +1961,7 @@ test.describe('Editing.Functional', () => {
             totalCount: res[1],
           }));
         },
-        insert(values) {
+        insert(values: typeof dataSourceCore[number]) {
           return sampleAPI.insert(values);
         },
       });
@@ -2065,7 +2068,7 @@ test.describe('Editing.Functional', () => {
 
             return ($('<div>') as any).dxTextBox({
               value: cellInfo.value,
-              onValueChanged: (args) => cellInfo.setValue(args.value),
+              onValueChanged: (args: ValueChangedEvent) => cellInfo.setValue(args.value),
             });
           },
         }, 'Column2', 'Column3'],
@@ -2251,7 +2254,7 @@ test.describe('Editing - ShowEditorAlways', () => {
           load(loadOptions) {
             return new Promise((resolve) => {
               setTimeout(() => {
-                myStore.load(loadOptions).done((data) => {
+                myStore.load(loadOptions).done((data: LoadResult) => {
                   resolve(data);
                 });
               }, 100);
@@ -2284,7 +2287,8 @@ test.describe('Editing - ShowEditorAlways', () => {
     });
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const getEditor = (rowIndex: number) => dataGrid.getDataCell(rowIndex, 0).getEditor().element;
+    const getEditor = (rowIndex: number): Locator => dataGrid.getDataCell(rowIndex, 0)
+      .getEditor().element;
     const getStoredName = (id: number): Promise<string> => page.evaluate(async (key) => {
       const item = await (window as any).myStore.byKey(key);
 
@@ -2388,7 +2392,7 @@ test.describe('Editing - ShowEditorAlways', () => {
 
       data.map((e) => e.field_0).forEach((key) => {
         const editData = changes.find(
-          (change) => change.type === 'update' && change.key === key,
+          (change: DataChange) => change.type === 'update' && change.key === key,
         );
         if (editData) {
           editData.data[columnToModify] = 'EEEEEE';

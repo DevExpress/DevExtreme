@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -126,22 +124,32 @@ function initializeAreaEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let initialPosition;
   let movingHandler: MovingHandler | null = null;
+
+  function cancel(e: ThemeValue): void {
+    if (isActive) {
+      isActive = false;
+      if (movingHandler) {
+        movingHandler.complete(e);
+        movingHandler = null;
+      }
+    }
+  }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
-      let position;
-      let offset;
       if (isTouchEvent !== isTouchEventArgs(e)) return;
 
       if (!isLeftButtonPressed(e)) {
         cancel(e);
       }
       if (isActive) {
-        position = getEventPageX(e);
-        offset = getRootOffsetLeft();
+        const position = getEventPageX(e);
+        const offset = getRootOffsetLeft();
         if (movingHandler) {
           movingHandler(position - offset, e);
         } else if (
@@ -157,9 +165,8 @@ function initializeAreaEvents(
       }
     },
     [pointerEvents.up](e: ThemeValue): void {
-      let position;
       if (isActive) {
-        position = getEventPageX(e);
+        const position = getEventPageX(e);
         if (
           !movingHandler
           && state.moveSelectedRangeByClick
@@ -171,16 +178,6 @@ function initializeAreaEvents(
       }
     },
   };
-
-  function cancel(e: ThemeValue): void {
-    if (isActive) {
-      isActive = false;
-      if (movingHandler) {
-        movingHandler.complete(e);
-        movingHandler = null;
-      }
-    }
-  }
 
   area.on(pointerEvents.down, (e: ThemeValue) => {
     if (!state.enabled || !isLeftButtonPressed(e) || isActive) return;
@@ -198,9 +195,19 @@ function initializeSelectedAreaEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
+
+  function cancel(e: ThemeValue): void {
+    if (isActive) {
+      isActive = false;
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
+      movingHandler = null;
+    }
+  }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
       if (isTouchEvent !== isTouchEventArgs(e)) return;
@@ -216,15 +223,6 @@ function initializeSelectedAreaEvents(
     },
     [pointerEvents.up]: cancel,
   };
-
-  function cancel(e: ThemeValue): void {
-    if (isActive) {
-      isActive = false;
-      // @ts-expect-error movingHandler is set whenever isActive is true
-      movingHandler.complete(e);
-      movingHandler = null;
-    }
-  }
 
   area.on(pointerEvents.down, (e: ThemeValue) => {
     if (!state.enabled || !isLeftButtonPressed(e) || isActive) return;
@@ -243,9 +241,19 @@ function initializeSliderEvents(
   state: TrackerState,
   getRootOffsetLeft: () => number,
 ): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
+
+  function cancel(e: ThemeValue): void {
+    if (isActive) {
+      isActive = false;
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
+      movingHandler = null;
+    }
+  }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
       if (isTouchEvent !== isTouchEventArgs(e)) return;
@@ -280,19 +288,10 @@ function initializeSliderEvents(
     });
   });
 
-  function cancel(e: ThemeValue): void {
-    if (isActive) {
-      isActive = false;
-      // @ts-expect-error movingHandler is set whenever isActive is true
-      movingHandler.complete(e);
-      movingHandler = null;
-    }
-  }
-
   return docEvents;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _state: TrackerState;
 
@@ -304,6 +303,10 @@ export let Tracker = class Tracker {
     const targets = params.controller.getTrackerTargets();
     if (msPointerEnabled) {
       params.renderer.root.css({ msTouchAction: 'pinch-zoom' });
+    }
+
+    function getRootOffsetLeft(): number {
+      return params.renderer.getRootOffset().left;
     }
     this._docEvents = [
       initializeSelectedAreaEvents(
@@ -319,10 +322,6 @@ export let Tracker = class Tracker {
     each(this._docEvents, (_, events) => {
       eventsEngine.on(domAdapter.getDocument(), events);
     });
-
-    function getRootOffsetLeft(): number {
-      return params.renderer.getRootOffset().left;
-    }
   }
 
   dispose(): void {
@@ -340,8 +339,7 @@ export let Tracker = class Tracker {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Tracker(value: typeof Tracker): void {
   Tracker = value;
 }

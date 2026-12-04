@@ -1,4 +1,16 @@
 import type { Page } from '@playwright/test';
+import type { DeferredObj } from 'devextreme/core/utils/deferred';
+
+export interface ColumnViewTemplateOptions<TModel> {
+  container: JQuery;
+  model: TModel;
+  deferred?: DeferredObj<void>;
+  onRendered: () => void;
+}
+
+export interface DataControllerChange {
+  changeType: string;
+}
 
 export const makeRowsViewTemplatesAsync = async (
   page: Page,
@@ -13,7 +25,7 @@ export const makeRowsViewTemplatesAsync = async (
 
     // eslint-disable-next-line no-underscore-dangle
     rowsView._templatesCache = {};
-    rowsView.renderDelayedTemplates = (changes) => {
+    rowsView.renderDelayedTemplates = (changes?: DataControllerChange) => {
       // The templates render after the grid, like asynchronous templates of a framework.
       // eslint-disable-next-line no-restricted-syntax
       setTimeout(() => { originRender(changes); }, delay);
@@ -33,7 +45,7 @@ export const makeColumnHeadersViewTemplatesAsync = async (
 
     // eslint-disable-next-line no-underscore-dangle
     columnHeadersView._templatesCache = {};
-    columnHeadersView.renderDelayedTemplates = (changes) => {
+    columnHeadersView.renderDelayedTemplates = (changes?: DataControllerChange) => {
       // The templates render after the grid, like asynchronous templates of a framework.
       // eslint-disable-next-line no-restricted-syntax
       setTimeout(() => { originRender(changes); });

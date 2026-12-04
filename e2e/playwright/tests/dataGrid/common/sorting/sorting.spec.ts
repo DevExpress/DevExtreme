@@ -1,3 +1,4 @@
+import type { LoadOptions } from 'devextreme/common/data';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -11,7 +12,7 @@ test.describe('Sorting', () => {
       const sampleAPI = new (window as any).DevExpress.data.ArrayStore(sampleData);
       const store = new (window as any).DevExpress.data.CustomStore({
         key: 'ID',
-        load(o) {
+        load(o: LoadOptions) {
           if (o.filter && typeof o.filter[0] === 'function') {
             return Promise.reject();
           }

@@ -1,5 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import { extend } from '@ts/core/utils/extend';
@@ -188,17 +186,16 @@ const lineMethods = {
   },
 
   _animate(this: ChartSeries): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const lastIndex = that._graphics.length - 1;
-    each(that._graphics || [], (i, elem) => {
+    const lastIndex = this._graphics.length - 1;
+    each(this._graphics || [], (i, elem) => {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let complete;
       if (i === lastIndex) {
-        complete = function (): void {
-          that._animateComplete();
+        complete = (): void => {
+          this._animateComplete();
         };
       }
-      that._updateElement(elem, that._segments[i], true, complete);
+      this._updateElement(elem, this._segments[i], true, complete);
     });
   },
 
@@ -311,6 +308,7 @@ const lineSeries = extend({}, chartScatterSeries, lineMethods, {
     for (const p of nearestPoints) {
       const k = (p[1].vy - p[0].vy) / (p[1].vx - p[0].vx);
       const b = p[0].vy - p[0].vx * k;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (p[1].vx - p[0].vx === 0) {
@@ -334,15 +332,13 @@ const stepLineSeries = extend({}, lineSeries, {
     const coordName = this._options.rotated ? 'x' : 'y';
 
     each(points, (i, pt) => {
-      let point;
-
       if (!i) {
         segment.push(pt);
         return;
       }
       const step = segment[segment.length - 1][coordName];
       if (step !== pt[coordName]) {
-        point = clone(pt);
+        const point = clone(pt);
         point[coordName] = step;
         segment.push(point);
       }
@@ -360,6 +356,7 @@ const stepLineSeries = extend({}, lineSeries, {
     coord: number,
     isArgument: boolean,
   ): number | undefined {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let oppositeCoord: number | undefined;
     const { rotated } = this._options;
     const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
@@ -368,6 +365,7 @@ const stepLineSeries = extend({}, lineSeries, {
     const nearestPoints = this._getNearestPointsByCoord(coord, isArgument);
 
     for (const p of nearestPoints) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {
@@ -403,22 +401,29 @@ const splineSeries = extend({}, lineSeries, {
 
     if (pointsCopy.length !== 1) {
       pointsCopy.forEach((curPoint, i) => {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let leftControlX;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let leftControlY;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let rightControlX;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let rightControlY;
         const prevPoint = pointsCopy[i - 1];
         const nextPoint = pointsCopy[i + 1];
-        let x1;
-        let x2;
-        let y1;
-        let y2;
         const lambda = 0.5;
-        let a;
-        let b;
-        let c;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let xc;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let yc;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let shift;
 
         if (!i || i === pointsCopy.length - 1) {
@@ -428,10 +433,10 @@ const splineSeries = extend({}, lineSeries, {
 
         const xCur = curPoint.x;
         const yCur = curPoint.y;
-        x1 = prevPoint.x;
-        x2 = nextPoint.x;
-        y1 = prevPoint.y;
-        y2 = nextPoint.y;
+        let x1 = prevPoint.x;
+        let x2 = nextPoint.x;
+        let y1 = prevPoint.y;
+        let y2 = nextPoint.y;
 
         // check for extremum
         const curIsExtremum = !!((!rotated && ((yCur <= prevPoint.y && yCur <= nextPoint.y)
@@ -452,9 +457,9 @@ const splineSeries = extend({}, lineSeries, {
             leftControlY = (yCur + prevPoint.y) / 2;
           }
         } else {
-          a = y2 - y1;
-          b = x1 - x2;
-          c = y1 * x2 - x1 * y2;
+          const a = y2 - y1;
+          const b = x1 - x2;
+          const c = y1 * x2 - x1 * y2;
 
           if (!rotated) {
             if (!b) {
@@ -550,6 +555,7 @@ const splineSeries = extend({}, lineSeries, {
           p[3][coordName],
         );
 
+        /* eslint-disable max-depth -- the nested steps share the loop state */
         for (const t of ts) {
           if (t >= 0 && t <= 1) {
             const tmpCoord = (1 - t) ** 3 * p[0][oppositeCoordName]
@@ -561,6 +567,7 @@ const splineSeries = extend({}, lineSeries, {
             }
           }
         }
+        /* eslint-enable max-depth */
       }
 
       if (oppositeCoord !== null) {
@@ -599,13 +606,12 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
   ): SeriesSegment {
     let preparedPoints: SeriesPoint[] = [];
     const centerPoint = this.getValueAxis().getCenter();
-    let i;
     if (lastSegment) {
       this._closeSegment(points);
     }
 
     if (this.argumentAxisType !== DISCRETE && this.valueAxisType !== DISCRETE) {
-      for (i = 1; i < points.length; i += 1) {
+      for (let i = 1; i < points.length; i += 1) {
         preparedPoints = preparedPoints.concat(
           this._getTangentPoints(points[i], points[i - 1], centerPoint, i === points.length - 1),
         );
@@ -662,18 +668,17 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
     let tangentPoints: SeriesPoint[] = [];
     const betweenAngle = Math.round(prevPoint.angle - point.angle);
     const tan = (Number(prevPoint.radius) - Number(point.radius)) / betweenAngle;
-    let i;
 
     if (betweenAngle === 0) {
       tangentPoints = [prevPoint, point];
     } else if (betweenAngle > 0) {
       const angle = isLastSegment ? betweenAngle : betweenAngle - 1;
-      for (i = angle; i >= 0; i -= 1) {
+      for (let i = angle; i >= 0; i -= 1) {
         tangentPoints.push(getTangentPoint(point, prevPoint, centerPoint, tan, i));
       }
     } else {
       const angle = isLastSegment ? betweenAngle : betweenAngle + 1;
-      for (i = 0; i >= angle; i -= 1) {
+      for (let i = 0; i >= angle; i -= 1) {
         tangentPoints.push(getTangentPoint(point, prevPoint, centerPoint, tan, betweenAngle - i));
       }
     }
@@ -699,6 +704,7 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
       && min(prevPoint.y, point.y) <= y
       && max(prevPoint.y, point.y) >= y
     );
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords: Coords | undefined;
 
     const neighborPoints = this.getNeighborPoints(coordParam, paramName);
@@ -710,7 +716,11 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
       const point = neighborPoints[1];
 
       if (this.argumentAxisType !== DISCRETE && this.valueAxisType !== DISCRETE) {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let tan: number;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let stepAngle: number;
 
         if (isArgument) {
@@ -730,14 +740,15 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
 
         const x = (b2 - b1) / (k1 - k2);
         const y = k1 * x + b1;
-        if (isInsideInterval(prevPoint, point, { x, y })) {
-          const quarter = abs(trunc((360 + Number(coordParam)) / 90) % 4);
-          if ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
-                            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
-                            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
-                            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y)) {
-            coords = { x, y };
-          }
+        const quarter = abs(trunc((360 + Number(coordParam)) / 90) % 4);
+        if (
+          isInsideInterval(prevPoint, point, { x, y })
+          && ((quarter === 0 && x >= centerPoint.x && y <= centerPoint.y)
+            || (quarter === 1 && x <= centerPoint.x && y <= centerPoint.y)
+            || (quarter === 2 && x <= centerPoint.x && y >= centerPoint.y)
+            || (quarter === 3 && x >= centerPoint.x && y >= centerPoint.y))
+        ) {
+          coords = { x, y };
         }
       } else {
         const k = (point.y - prevPoint.y) / (point.x - prevPoint.x);
@@ -752,13 +763,8 @@ const polarLineSeries = extend({}, polarScatterSeries, lineMethods, {
           const x2 = (-b + sqrt(d)) / (2 * a);
           const y1 = k * x1 + y0;
           const y2 = k * x2 + y0;
-          if (isInsideInterval(prevPoint, point, { x: x1, y: y1 })) {
-            coords = { x: x1, y: y1 };
-          } else if (isInsideInterval(prevPoint, point, { x: x2, y: y2 })) {
-            coords = { x: x2, y: y2 };
-          } else {
-            coords = undefined;
-          }
+          coords = [{ x: x1, y: y1 }, { x: x2, y: y2 }]
+            .find((candidate) => isInsideInterval(prevPoint, point, candidate));
         }
       }
     }

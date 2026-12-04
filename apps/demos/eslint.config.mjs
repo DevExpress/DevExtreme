@@ -446,12 +446,23 @@ export default [
     files: [
       'playwright.config.ts',
       'playwright.accessibility.config.ts',
-      'playwright.csp.config.ts',
       'testing/**/*.{js,ts}',
       'utils/visual-tests/**/*.*',
     ],
     rules: {
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+    },
+  },
+
+  {
+    files: [
+      'playwright*.config.ts',
+      'testing/**/*.ts',
+      'utils/axe-reporter/**/*.ts',
+      'utils/visual-tests/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'error',
     },
   },
 

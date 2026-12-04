@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -17,7 +15,8 @@ import type { PolarSeries } from './series/base_series';
 const DEFAULT_PANE_NAME = 'default';
 const DOUBLE_PI_ANGLE = 360;
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+description subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
 description the polar chart narrows the axis types it inherits */
 interface PolarChart {
@@ -226,7 +225,9 @@ class PolarChart extends AdvancedChart {
 
     const argAxis = this.getArgumentAxis();
     const startAngle = argAxis.getAngles()[0];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let argAngle;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translatedRadius;
 
     if (isDefined(argument)) {

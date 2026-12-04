@@ -183,7 +183,7 @@ test.describe('List', () => {
       },
       collapsibleGroups: true,
       grouped: true,
-      itemTemplate: ({ value }, _, el) => el.append($('<b>').text(value)),
+      itemTemplate: ({ value }: { value: string }, _: number, el: JQuery) => el.append($('<b>').text(value)),
     }), undefined, { arg: data });
 
     const list = new List(page, DEFAULT_SELECTOR);
@@ -221,9 +221,9 @@ test.describe('List', () => {
           {
             group: 'group1',
             text: 'value12',
-            template: (_data, _index, element) => ($('<div>').appendTo(element) as any).dxList({
+            template: (_data: unknown, _index: number, element: JQuery) => ($('<div>').appendTo(element) as any).dxList({
               items: ['value121', 'value122', 'value123'],
-              itemTemplate: (data, _itemIndex, itemElement) => {
+              itemTemplate: (data: string, _itemIndex: number, itemElement: JQuery) => {
                 $(itemElement)
                   .text(data)
                   .parent()
@@ -300,7 +300,7 @@ test.describe('List', () => {
   test('The button icon in custom template should be displayed correctly after the list item focused (T1216108)', async ({ page }) => {
     await createWidget(page, 'dxList', () => ({
       dataSource: [{ text: 'item 1' }],
-      itemTemplate: (_, __, element) => {
+      itemTemplate: (_: unknown, __: number, element: JQuery) => {
         const button = ($('<div>') as any).dxButton({
           text: 'custom',
           icon: 'home',

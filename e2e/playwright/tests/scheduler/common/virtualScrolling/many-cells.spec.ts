@@ -7,7 +7,7 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import { waitForAppointmentsRender, waitForViewportRender } from './utils';
 
-const buildScreenshotName = (viewType: ViewType, orientation: Orientation, step: string) => `virtual-scrolling-many-cells-${viewType}-${orientation}-${step}.png`;
+const buildScreenshotName = (viewType: ViewType, orientation: Orientation, step: string): string => `virtual-scrolling-many-cells-${viewType}-${orientation}-${step}.png`;
 
 const testCases = generateOptionMatrix<{ viewType: ViewType; groupOrientation: Orientation }>({
   viewType: ['month', 'week', 'workWeek'],

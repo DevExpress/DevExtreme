@@ -175,7 +175,7 @@ const getTestParams = ({
   showBorders,
   hasFixedColumn,
   hasMasterDetail,
-}: MatrixOptions) => [
+}: MatrixOptions): string => [
   `showColumnLines: ${showColumnLines}`,
   `showRowLines: ${showRowLines}`,
   `showBorders: ${showBorders}`,
@@ -290,7 +290,7 @@ const checkShowColumnLinesState = (
   const getExpBorderWith = (
     isColumnLinesEnabled: boolean,
     hasPointerEventsNoneClass: boolean,
-  ) => {
+  ): number => {
     if (hasPointerEventsNoneClass) {
       return BORDER_WIDTH.big;
     }

@@ -44,7 +44,7 @@ test.describe('AI Assistant - Chat Controls State', () => {
 
     const aiChat = dataGrid.getAIAssistantChat();
 
-    const columnOption = (id: string, name: string) => expect.poll(
+    const columnOption = (id: string, name: string): ReturnType<typeof expect.poll> => expect.poll(
       () => dataGrid.apiColumnOption(id, name),
     );
     const steps = [

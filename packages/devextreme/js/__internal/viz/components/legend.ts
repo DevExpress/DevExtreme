@@ -1,9 +1,4 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { Position } from '@js/common';
@@ -28,21 +23,6 @@ import { Title } from '@ts/viz/core/title';
 import type { BBox, Bounds, Size } from '@ts/viz/core/types';
 import { enumParser, normalizeEnum, patchFontOptions } from '@ts/viz/core/utils';
 
-const _Number = Number;
-
-const _math = Math;
-const _round = _math.round;
-const _max = _math.max;
-const _min = _math.min;
-const _ceil = _math.ceil;
-
-const _isDefined = isDefined;
-const _isFunction = isFunction;
-const _enumParser = enumParser;
-const _normalizeEnum = normalizeEnum;
-
-const _extend = extend;
-
 const DEFAULT_MARGIN = 10;
 const DEFAULT_MARKER_HATCHING_WIDTH = 2;
 const DEFAULT_MARKER_HATCHING_STEP = 5;
@@ -59,12 +39,12 @@ const NONE = 'none';
 const HEIGHT = 'height';
 const WIDTH = 'width';
 
-const parseHorizontalAlignment = _enumParser([LEFT, CENTER, RIGHT]);
-const parseVerticalAlignment = _enumParser([TOP, BOTTOM]);
-const parseOrientation = _enumParser([VERTICAL, HORIZONTAL]);
-const parseItemTextPosition = _enumParser([LEFT, RIGHT, TOP, BOTTOM]);
-const parsePosition = _enumParser([OUTSIDE, INSIDE]);
-const parseItemsAlignment = _enumParser([LEFT, CENTER, RIGHT]);
+const parseHorizontalAlignment = enumParser([LEFT, CENTER, RIGHT]);
+const parseVerticalAlignment = enumParser([TOP, BOTTOM]);
+const parseOrientation = enumParser([VERTICAL, HORIZONTAL]);
+const parseItemTextPosition = enumParser([LEFT, RIGHT, TOP, BOTTOM]);
+const parsePosition = enumParser([OUTSIDE, INSIDE]);
+const parseItemsAlignment = enumParser([LEFT, CENTER, RIGHT]);
 
 type MarkerCreator = (renderer: RendererInstance, size: number) => SvgElementInstance;
 
@@ -201,7 +181,7 @@ function getState(state: ThemeValue, color: ThemeValue, stateName: string): Them
     fill: colorFromAction === NONE ? color : colorFromAction,
     opacity: state.opacity,
     filter: state.filter,
-    hatching: _extend({}, state.hatching, {
+    hatching: extend({}, state.hatching, {
       step: DEFAULT_MARKER_HATCHING_STEP,
       width: DEFAULT_MARKER_HATCHING_WIDTH,
     }),
@@ -223,16 +203,16 @@ function getAttributes(item: ThemeValue, state: ThemeValue, size?: number): Them
 function parseMargins(options: ThemeValue): void {
   let { margin } = options;
   if (margin >= 0) {
-    margin = _Number(options.margin);
+    margin = Number(options.margin);
     margin = {
       top: margin, bottom: margin, left: margin, right: margin,
     };
   } else {
     margin = {
-      top: margin.top >= 0 ? _Number(margin.top) : DEFAULT_MARGIN,
-      bottom: margin.bottom >= 0 ? _Number(margin.bottom) : DEFAULT_MARGIN,
-      left: margin.left >= 0 ? _Number(margin.left) : DEFAULT_MARGIN,
-      right: margin.right >= 0 ? _Number(margin.right) : DEFAULT_MARGIN,
+      top: margin.top >= 0 ? Number(margin.top) : DEFAULT_MARGIN,
+      bottom: margin.bottom >= 0 ? Number(margin.bottom) : DEFAULT_MARGIN,
+      left: margin.left >= 0 ? Number(margin.left) : DEFAULT_MARGIN,
+      right: margin.right >= 0 ? Number(margin.right) : DEFAULT_MARGIN,
     };
   }
   options.margin = margin;
@@ -245,18 +225,20 @@ function getSizeItem(
 ): Size {
   const defaultXMargin = 7;
   const defaultTopMargin = 4;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let width;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let height;
 
   switch (options.itemTextPosition) {
     case LEFT:
     case RIGHT:
       width = markerBBox.width + defaultXMargin + labelBBox.width;
-      height = _max(markerBBox.height, labelBBox.height);
+      height = Math.max(markerBBox.height, labelBBox.height);
       break;
     case TOP:
     case BOTTOM:
-      width = _max(markerBBox.width, labelBBox.width);
+      width = Math.max(markerBBox.width, labelBBox.width);
       height = markerBBox.height + defaultTopMargin + labelBBox.height;
       break;
     default:
@@ -268,10 +250,10 @@ function getSizeItem(
 
 function calculateBBoxLabelAndMarker(markerBBox: BBox, labelBBox: BBox): Bounds {
   const bBox = {} as Bounds;
-  bBox.left = _min(markerBBox.x, labelBBox.x);
-  bBox.top = _min(markerBBox.y, labelBBox.y);
-  bBox.right = _max(markerBBox.x + markerBBox.width, labelBBox.x + labelBBox.width);
-  bBox.bottom = _max(markerBBox.y + markerBBox.height, labelBBox.y + labelBBox.height);
+  bBox.left = Math.min(markerBBox.x, labelBBox.x);
+  bBox.top = Math.min(markerBBox.y, labelBBox.y);
+  bBox.right = Math.max(markerBBox.x + markerBBox.width, labelBBox.x + labelBBox.width);
+  bBox.bottom = Math.max(markerBBox.y + markerBBox.height, labelBBox.y + labelBBox.height);
 
   return bBox;
 }
@@ -323,13 +305,13 @@ function parseOptions(
   );
   options.position = allowInsidePosition ? parsePosition(options.position, OUTSIDE) : OUTSIDE;
   options.itemsAlignment = parseItemsAlignment(options.itemsAlignment, null);
-  options.hoverMode = _normalizeEnum(options.hoverMode);
-  options.customizeText = _isFunction(options.customizeText)
+  options.hoverMode = normalizeEnum(options.hoverMode);
+  options.customizeText = isFunction(options.customizeText)
     ? options.customizeText
     : function (this: ThemeValue): ThemeValue {
       return this[textField];
     };
-  options.customizeHint = _isFunction(options.customizeHint) ? options.customizeHint : noop;
+  options.customizeHint = isFunction(options.customizeHint) ? options.customizeHint : noop;
   options._incidentOccurred = options._incidentOccurred || noop;
   return options;
 }
@@ -343,11 +325,16 @@ function createCircleMarker(renderer: RendererInstance, size: number): SvgElemen
 }
 
 function isCircle(type: ThemeValue): boolean {
-  return _normalizeEnum(type) === 'circle';
+  return normalizeEnum(type) === 'circle';
 }
 
 function inRect(rect: Bounds, x: number, y: number): boolean {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
+  layoutOptions.altCountItem += 1;
+  return Math.ceil(countItems / layoutOptions.altCountItem);
 }
 function checkLinesSize(
   lines: LegendLine[],
@@ -374,14 +361,14 @@ function checkLinesSize(
       const offset = item.offset || layoutOptions.spacing;
       position[layoutOptions.direction]
         += item[layoutOptions.measure] + (index !== lineLength - 1 ? offset : 0);
-      maxMeasureLength = _max(maxMeasureLength, position[layoutOptions.direction]);
+      maxMeasureLength = Math.max(maxMeasureLength, position[layoutOptions.direction]);
     });
 
     position[layoutOptions.direction] = 0;
     position[layoutOptions.altDirection]
       += firstItem[layoutOptions.altMeasure]
         + Number(firstItem.altOffset) || layoutOptions.altSpacing;
-    maxAltMeasureLength = _max(maxAltMeasureLength, position[layoutOptions.altDirection]);
+    maxAltMeasureLength = Math.max(maxAltMeasureLength, position[layoutOptions.altDirection]);
   });
 
   if (maxMeasureLength + margin > layoutOptions.length) {
@@ -390,11 +377,6 @@ function checkLinesSize(
   }
 
   return undefined;
-}
-
-function decreaseItemCount(layoutOptions: ItemsLayoutOptions, countItems: number): number {
-  layoutOptions.altCountItem += 1;
-  return _ceil(countItems / layoutOptions.altCountItem);
 }
 
 function getLineLength(line: LegendLine, layoutOptions: ItemsLayoutOptions): number {
@@ -406,7 +388,7 @@ function getLineLength(line: LegendLine, layoutOptions: ItemsLayoutOptions): num
 
 function getMaxLineLength(lines: LegendLine[], layoutOptions: ItemsLayoutOptions): number {
   return lines.reduce(
-    (maxLineLength, line) => _max(maxLineLength, getLineLength(line, layoutOptions)),
+    (maxLineLength, line) => Math.max(maxLineLength, getLineLength(line, layoutOptions)),
     0,
   );
 }
@@ -417,6 +399,7 @@ function getInitPositionForDirection(
   maxLineLength: number,
 ): number {
   const lineLength = getLineLength(line, layoutOptions);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let initPosition: number;
 
   switch (layoutOptions.itemsAlignment) {
@@ -432,31 +415,15 @@ function getInitPositionForDirection(
 
   return initPosition;
 }
-// eslint-disable-next-line consistent-return -- the switch covers every position
+const ITEM_ALIGNMENT_BY_TEXT_POSITION: Record<Position, LayoutAlignment> = {
+  [BOTTOM]: { horizontal: CENTER, vertical: TOP },
+  [TOP]: { horizontal: CENTER, vertical: BOTTOM },
+  [LEFT]: { horizontal: RIGHT, vertical: CENTER },
+  [RIGHT]: { horizontal: LEFT, vertical: CENTER },
+};
+
 function getPos(layoutOptions: ItemsLayoutOptions): LayoutAlignment {
-  switch (layoutOptions.itemTextPosition) {
-    case BOTTOM:
-      return {
-        horizontal: CENTER,
-        vertical: TOP,
-      };
-    case TOP:
-      return {
-        horizontal: CENTER,
-        vertical: BOTTOM,
-      };
-    case LEFT:
-      return {
-        horizontal: RIGHT,
-        vertical: CENTER,
-      };
-    case RIGHT:
-      return {
-        horizontal: LEFT,
-        vertical: CENTER,
-      };
-    // no default
-  }
+  return ITEM_ALIGNMENT_BY_TEXT_POSITION[layoutOptions.itemTextPosition];
 }
 
 function getLines(
@@ -488,7 +455,7 @@ function getLines(
 function setMaxInLine(line: (LegendLineItem | undefined)[], measure: 'width' | 'height'): void {
   const maxLineSize = line.reduce((currentMax, item) => {
     const itemMeasure = item ? item[measure] : currentMax;
-    return _max(currentMax, itemMeasure);
+    return Math.max(currentMax, itemMeasure);
   }, 0);
 
   line.forEach((item) => {
@@ -501,31 +468,26 @@ function setMaxInLine(line: (LegendLineItem | undefined)[], measure: 'width' | '
 function transpose<T>(array: T[][]): (T | undefined)[][] {
   const width = array.length;
   const height = array[0].length;
-  let i;
-  let j;
   const transposeArray: (T | undefined)[][] = [];
 
-  for (i = 0; i < height; i += 1) {
+  for (let i = 0; i < height; i += 1) {
     transposeArray[i] = [];
-    for (j = 0; j < width; j += 1) {
+    for (let j = 0; j < width; j += 1) {
       transposeArray[i][j] = array[j][i];
     }
   }
 
   return transposeArray;
 }
-// eslint-disable-next-line consistent-return -- the switch covers every position
+const TEXT_ALIGNMENT_BY_POSITION: Record<Position, string> = {
+  [TOP]: CENTER,
+  [BOTTOM]: CENTER,
+  [LEFT]: RIGHT,
+  [RIGHT]: LEFT,
+};
+
 function getAlign(position: Position): string {
-  switch (position) {
-    case TOP:
-    case BOTTOM:
-      return CENTER;
-    case LEFT:
-      return RIGHT;
-    case RIGHT:
-      return LEFT;
-    // no default
-  }
+  return TEXT_ALIGNMENT_BY_POSITION[position];
 }
 
 let getMarkerCreator = function (type: ThemeValue): MarkerCreator {
@@ -545,6 +507,7 @@ function getTitleHorizontalAlignment(options: ThemeValue): string {
   return CENTER;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Legend = class Legend extends LayoutElement {
   declare _renderer: RendererInstance;
 
@@ -633,7 +596,7 @@ export let Legend = class Legend extends LayoutElement {
     const initMarkerSize = legendOptions.markerSize;
     this._updated = true;
     this._data = legendData.map((dataItem) => {
-      dataItem.size = _Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
+      dataItem.size = Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
       dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
       Object.defineProperty(dataItem.marker, 'size', {
         get(): number {
@@ -739,7 +702,7 @@ export let Legend = class Legend extends LayoutElement {
       const bBox = getSizeItem(options, markerBBox, labelBBox);
       item.labelBBox = labelBBox;
       item.bBox = bBox;
-      maxBBoxHeight = _max(maxBBoxHeight, bBox.height);
+      maxBBoxHeight = Math.max(maxBBoxHeight, bBox.height);
     });
     if (options.equalRowHeight) {
       this._items.forEach((item) => {
@@ -762,13 +725,11 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _createItems(items: LegendDataItem[]): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const options = that._options;
-    const renderer = that._renderer;
+    const options = this._options;
+    const renderer = this._renderer;
     const createMarker = getMarkerCreator(options.markerShape);
 
-    that._markersId = {};
+    this._markersId = {};
 
     const templateFunction = !options.markerTemplate
       ? (dataItem: LegendDataItem, group: Element): void => {
@@ -783,16 +744,16 @@ export let Legend = class Legend extends LayoutElement {
       }
       : options.markerTemplate;
 
-    const template = that._widget._getTemplate(templateFunction);
+    const template = this._widget._getTemplate(templateFunction);
 
-    const markersGroup = that._markersGroup;
+    const markersGroup = this._markersGroup;
 
     markersGroup.css(patchFontOptions(options.font));
 
-    that._deferredItems = [];
-    that._templatesGroups = [];
+    this._deferredItems = [];
+    this._templatesGroups = [];
 
-    that._items = (items || []).map((dataItem, i) => {
+    this._items = (items || []).map((dataItem, i) => {
       const stateOfDataItem = dataItem.states;
       const normalState = stateOfDataItem.normal;
       const normalStateFill = normalState.fill;
@@ -809,11 +770,11 @@ export let Legend = class Legend extends LayoutElement {
 
       const markerGroup = renderer.g().attr({ class: 'dxl-marker' }).append(itemGroup);
 
-      that._deferredItems[i] = Deferred();
-      that._templatesGroups.push(markerGroup);
+      this._deferredItems[i] = Deferred();
+      this._templatesGroups.push(markerGroup);
 
       const item: CreatedLegendItem = {
-        label: that._createLabel(dataItem, itemGroup),
+        label: this._createLabel(dataItem, itemGroup),
         marker: markerGroup,
         renderer,
         group: itemGroup,
@@ -826,23 +787,23 @@ export let Legend = class Legend extends LayoutElement {
         itemTextPosition: options.itemTextPosition,
         markerOffset: 0,
         bBoxes: [],
-        renderMarker(state) {
+        renderMarker: (state) => {
           dataItem.marker = getAttributes(item, state, dataItem.size);
           markerGroup.clear();
           template.render({
             model: dataItem,
             container: markerGroup.element,
-            onRendered: that._deferredItems[i].resolve,
+            onRendered: this._deferredItems[i].resolve,
           });
         },
       };
 
       item.renderMarker(states.normal);
 
-      that._createHint(dataItem, itemGroup);
+      this._createHint(dataItem, itemGroup);
 
       if (dataItem.id !== undefined) {
-        that._markersId[dataItem.id] = i;
+        this._markersId[dataItem.id] = i;
       }
 
       return item;
@@ -932,7 +893,7 @@ export let Legend = class Legend extends LayoutElement {
     const options = this._options;
     const align = getAlign(options.itemTextPosition);
     const text = options.customizeText.call(labelFormatObject, labelFormatObject);
-    const fontStyle = _isDefined(data.textOpacity)
+    const fontStyle = isDefined(data.textOpacity)
       ? { color: options.font.color, opacity: data.textOpacity }
       : {};
 
@@ -945,7 +906,7 @@ export let Legend = class Legend extends LayoutElement {
   _createHint(data: LegendDataItem, group: SvgElementInstance): void {
     const labelFormatObject = this._getCustomizeObject(data);
     const text = this._options.customizeHint.call(labelFormatObject, labelFormatObject);
-    if (_isDefined(text) && text !== '') {
+    if (isDefined(text) && text !== '') {
       group.setTitle(text);
     }
   }
@@ -966,6 +927,7 @@ export let Legend = class Legend extends LayoutElement {
     let iteration = 0;
     const layoutOptions = this._getItemsLayoutOptions();
     const countItems = this._items.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let lines: LegendLine[];
 
     do {
@@ -1008,7 +970,9 @@ export let Legend = class Legend extends LayoutElement {
         },
         itemIndex: i,
       };
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let firstItem: LegendLineItem;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let secondItem: LegendLineItem;
       const offsetDirection = layoutOptions.markerOffset ? 'altOffset' : 'offset';
 
@@ -1027,13 +991,16 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   _alignLines(lines: LegendLine[], layoutOptions: ItemsLayoutOptions): void {
-    let i;
     let measure = layoutOptions.altMeasure;
     lines.forEach((line) => setMaxInLine(line, measure));
     measure = layoutOptions.measure;
+
+    function processLine(line: (LegendLineItem | undefined)[]): void {
+      setMaxInLine(line, measure);
+    }
     if (layoutOptions.itemsAlignment) {
       if (layoutOptions.markerOffset) {
-        for (i = 0; i < lines.length;) {
+        for (let i = 0; i < lines.length;) {
           const pair = [lines[i], lines[i + 1]];
           i += 2;
           transpose(pair).forEach(processLine);
@@ -1041,10 +1008,6 @@ export let Legend = class Legend extends LayoutElement {
       }
     } else {
       transpose(lines).forEach(processLine);
-    }
-
-    function processLine(line: (LegendLineItem | undefined)[]): void {
-      setMaxInLine(line, measure);
     }
   }
 
@@ -1143,7 +1106,7 @@ export let Legend = class Legend extends LayoutElement {
     }
     if (!layoutOptions.countItem) {
       if (layoutOptions.altCountItem) {
-        layoutOptions.countItem = _ceil(this._items.length / layoutOptions.altCountItem);
+        layoutOptions.countItem = Math.ceil(this._items.length / layoutOptions.altCountItem);
       } else {
         layoutOptions.countItem = this._items.length;
       }
@@ -1154,7 +1117,7 @@ export let Legend = class Legend extends LayoutElement {
     }
     layoutOptions.itemTextPosition = options.itemTextPosition;
     layoutOptions.altCountItem = layoutOptions.altCountItem
-      || _ceil(this._items.length / layoutOptions.countItem);
+      || Math.ceil(this._items.length / layoutOptions.countItem);
 
     return layoutOptions;
   }
@@ -1164,10 +1127,10 @@ export let Legend = class Legend extends LayoutElement {
     const { border } = locationOptions;
     const legendBox = this._calculateTotalBox();
     const backgroundSettings: Record<string, ThemeValue> = {
-      x: _round(legendBox.x - locationOptions.paddingLeftRight),
-      y: _round(legendBox.y - locationOptions.paddingTopBottom),
-      width: _round(legendBox.width) + 2 * locationOptions.paddingLeftRight,
-      height: _round(legendBox.height),
+      x: Math.round(legendBox.x - locationOptions.paddingLeftRight),
+      y: Math.round(legendBox.y - locationOptions.paddingTopBottom),
+      width: Math.round(legendBox.width) + 2 * locationOptions.paddingLeftRight,
+      height: Math.round(legendBox.height),
       opacity: locationOptions.backgroundOpacity,
     };
 
@@ -1215,11 +1178,9 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   getActionCallback(point: { index?: number }): (act: string) => void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    if (that._options.visible) {
-      return function (act) {
-        that[act](point.index);
+    if (this._options.visible) {
+      return (act) => {
+        this[act](point.index);
       };
     }
     return noop;
@@ -1517,17 +1478,20 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports._setLegend = function (value: typeof Legend): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _setLegend(value: typeof Legend): void {
   Legend = value;
-};
+}
 
-const __getMarkerCreator = getMarkerCreator;
-exports._DEBUG_stubMarkerCreator = function (callback: MarkerCreator): void {
+const originalGetMarkerCreator = getMarkerCreator;
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _DEBUG_stubMarkerCreator(callback: MarkerCreator): void {
   getMarkerCreator = function (): MarkerCreator {
     return callback;
   };
-};
-exports._DEBUG_restoreMarkerCreator = function (): void {
-  getMarkerCreator = __getMarkerCreator;
-};
+}
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _DEBUG_restoreMarkerCreator(): void {
+  getMarkerCreator = originalGetMarkerCreator;
+}
 /// #ENDDEBUG

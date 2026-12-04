@@ -1,5 +1,3 @@
-/* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -66,11 +64,10 @@ export const stock = _extend({}, scatterSeries, {
   },
 
   _getCreatingPointOptions(this: FinancialSeries): PointOptions {
-    let defaultPointOptions: FinancialPointOptions;
     let creatingPointOptions = this._predefinedPointOptions;
 
     if (!creatingPointOptions) {
-      defaultPointOptions = this._getPointOptions();
+      const defaultPointOptions: FinancialPointOptions = this._getPointOptions();
       creatingPointOptions = _extend(
         true,
         { styles: {} },
@@ -102,11 +99,12 @@ export const stock = _extend({}, scatterSeries, {
       highValue: valueFields[1],
       lowValue: valueFields[2],
       closeValue: valueFields[3],
-    }) && data.highValue === data.highValue
-      && data.lowValue === data.lowValue;
+    }) && !Number.isNaN(data.highValue)
+      && !Number.isNaN(data.lowValue);
   },
 
   _getPointDataSelector(this: ChartSeries): (data: ThemeValue) => PointData {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let level: string;
     const valueFields = this.getValueFields();
     const argumentField = this.getArgumentField();
@@ -133,6 +131,7 @@ export const stock = _extend({}, scatterSeries, {
         break;
     }
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let prevLevelValue: ThemeValue;
 
     return (data) => {
@@ -291,6 +290,7 @@ export const stock = _extend({}, scatterSeries, {
     const points = this.getVisiblePoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {
