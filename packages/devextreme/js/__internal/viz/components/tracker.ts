@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -43,6 +40,39 @@ export interface TrackerParameters {
 
 type ClickTrackerParameters = TrackerParameters & Required<Pick<TrackerParameters, 'getCoords'>>;
 
+function processClick(e: ThemeValue, params: ClickTrackerParameters): void {
+  const id = params.getData(e);
+
+  if (id >= 0) {
+    params.click({
+      node: params.getNode(id),
+      coords: params.getCoords(e),
+      event: e,
+    });
+  }
+}
+
+function processHover(e: ThemeValue, params: TrackerParameters): void {
+  const id = params.getData(e);
+
+  if (id >= 0) {
+    params.getNode(id).setHover();
+  } else {
+    params.widget.clearHover();
+  }
+}
+
+function processTooltip(e: ThemeValue, params: TrackerParameters): void {
+  const id = params.getData(e, true);
+
+  if (id >= 0) {
+    const coords = _eventData(e);
+    params.getNode(id).showTooltip([coords.x, coords.y]);
+  } else {
+    params.widget.hideTooltip();
+  }
+}
+
 export class Tracker {
   declare _disposeHandlers: () => void;
 
@@ -62,19 +92,17 @@ export class Tracker {
     };
     const params = Object.assign(parameters, { getCoords });
 
-    parameters.root.on(clickEventName, clickHandler);
-    parameters.root.on(downPointerEventName, downHandler);
-    eventsEngine.on(document, downPointerEventName, downHandler);
-    eventsEngine.on(document, movePointerEventName, moveHandler);
-    this._disposeHandlers = function (): void {
-      parameters.root.off(clickEventName, clickHandler);
-      parameters.root.off(downPointerEventName, downHandler);
-      eventsEngine.off(document, downPointerEventName, downHandler);
-      eventsEngine.off(document, movePointerEventName, moveHandler);
-    };
-
     function clickHandler(e: ThemeValue): void {
       processClick(e, params);
+    }
+
+    parameters.root.on(clickEventName, clickHandler);
+
+    function moveHandler(e: ThemeValue): void {
+      processHover(e, parameters);
+      if (parameters.widget._getOption('tooltip').enabled) {
+        processTooltip(e, parameters);
+      }
     }
 
     // Previously "stopPropagation" was called from the "downHandler" - so event triggered on "root"
@@ -101,48 +129,18 @@ export class Tracker {
         moveHandler(e);
       }
     }
-
-    function moveHandler(e: ThemeValue): void {
-      processHover(e, parameters);
-      parameters.widget._getOption('tooltip').enabled && processTooltip(e, parameters);
-    }
+    parameters.root.on(downPointerEventName, downHandler);
+    eventsEngine.on(document, downPointerEventName, downHandler);
+    eventsEngine.on(document, movePointerEventName, moveHandler);
+    this._disposeHandlers = function (): void {
+      parameters.root.off(clickEventName, clickHandler);
+      parameters.root.off(downPointerEventName, downHandler);
+      eventsEngine.off(document, downPointerEventName, downHandler);
+      eventsEngine.off(document, movePointerEventName, moveHandler);
+    };
   }
 
   dispose(): void {
     this._disposeHandlers();
-  }
-}
-
-function processClick(e: ThemeValue, params: ClickTrackerParameters): void {
-  const id = params.getData(e);
-
-  if (id >= 0) {
-    params.click({
-      node: params.getNode(id),
-      coords: params.getCoords(e),
-      event: e,
-    });
-  }
-}
-
-function processHover(e: ThemeValue, params: TrackerParameters): void {
-  const id = params.getData(e);
-
-  if (id >= 0) {
-    params.getNode(id).setHover();
-  } else {
-    params.widget.clearHover();
-  }
-}
-
-function processTooltip(e: ThemeValue, params: TrackerParameters): void {
-  const id = params.getData(e, true);
-  let coords;
-
-  if (id >= 0) {
-    coords = _eventData(e);
-    params.getNode(id).showTooltip([coords.x, coords.y]);
-  } else {
-    params.widget.hideTooltip();
   }
 }

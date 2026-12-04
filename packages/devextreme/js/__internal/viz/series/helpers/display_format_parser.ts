@@ -1,5 +1,3 @@
-/* eslint-disable no-param-reassign */
-
 import { formatDate, formatNumber } from '@ts/core/localization';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
@@ -19,13 +17,14 @@ function getValueByPlaceHolder(
   placeHolder: string,
   pointInfo: Record<string, ThemeValue>,
 ): ThemeValue {
+  let placeHolderKey = placeHolder;
   let customFormat = '';
-  const customFormatIndex = placeHolder.indexOf(placeholderFormatDelimiter);
+  const customFormatIndex = placeHolderKey.indexOf(placeholderFormatDelimiter);
   if (customFormatIndex > 0) {
-    customFormat = placeHolder.substr(customFormatIndex + 1);
-    placeHolder = placeHolder.substr(0, customFormatIndex);
+    customFormat = placeHolderKey.substr(customFormatIndex + 1);
+    placeHolderKey = placeHolderKey.substr(0, customFormatIndex);
   }
-  return formatValue(pointInfo[placeHolder], customFormat);
+  return formatValue(pointInfo[placeHolderKey], customFormat);
 }
 
 export function processDisplayFormat(

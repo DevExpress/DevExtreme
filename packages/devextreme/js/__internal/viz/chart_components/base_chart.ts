@@ -1,15 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable consistent-return */
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
-/* eslint-disable prefer-spread */
-
 import trackerModule from '@js/viz/chart_components/tracker';
 import { grep, noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
@@ -185,18 +173,6 @@ const FORCE_RENDER_REFRESH_ACTION_OPTIONS = [
 
 const FONT = 'font';
 
-function checkHeightRollingStock(rollingStocks: RollingStock[], stubCanvas: StubCanvas): void {
-  const canvasSize = stubCanvas.end - stubCanvas.start;
-  let size = 0;
-  rollingStocks.forEach((rollingStock) => {
-    size += rollingStock.getBoundingRect().width;
-  });
-
-  while (canvasSize < size) {
-    size -= findAndKillSmallValue(rollingStocks);
-  }
-}
-
 function findAndKillSmallValue(rollingStocks: (RollingStock | null)[]): number {
   const smallestObject = rollingStocks.reduce<SmallestRollingStock>((prev, rollingStock, index) => {
     if (!rollingStock) return prev;
@@ -220,75 +196,16 @@ function findAndKillSmallValue(rollingStocks: (RollingStock | null)[]): number {
   return width;
 }
 
-function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
-  let i: number;
-  let j: number;
-  let iLength: number;
-  let jLength: number;
-  let overlap = false;
-
-  for (i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
-    for (j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
-      if (i !== j && checkStacksOverlapping(rollingStocks[i], rollingStocks[j], true)) {
-        overlap = true;
-        break;
-      }
-    }
-    if (overlap) break;
-  }
-  return overlap;
-}
-
-function resolveLabelOverlappingInOneDirection(
-  points: (PointInstance | PiePoint | null | undefined)[],
-  canvas: Canvas,
-  isRotated: boolean,
-  isInverted: boolean,
-  shiftFunction: ShiftFunction,
-  customSorting: SortingMethodParams = () => 0,
-): boolean {
-  const rollingStocks: RollingStock[] = [];
-  const stubCanvas: StubCanvas = {
-    start: isRotated ? canvas.left : canvas.top,
-    end: isRotated ? canvas.width - canvas.right : canvas.height - canvas.bottom,
-  };
-  let hasStackedSeries = false;
-  let sortRollingStocks: RollingStock[];
-
-  points.forEach((p) => {
-    if (!p) return;
-
-    hasStackedSeries = hasStackedSeries
-      || p.series.isStackedSeries()
-      || p.series.isFullStackedSeries();
-    p.getLabels().forEach((l) => {
-      if (l.isVisible()) {
-        rollingStocks.push(new RollingStock(l as RollingStockLabel, isRotated, shiftFunction));
-      }
-    });
+function checkHeightRollingStock(rollingStocks: RollingStock[], stubCanvas: StubCanvas): void {
+  const canvasSize = stubCanvas.end - stubCanvas.start;
+  let size = 0;
+  rollingStocks.forEach((rollingStock) => {
+    size += rollingStock.getBoundingRect().width;
   });
 
-  if (hasStackedSeries) {
-    if (Number(!isRotated) ^ Number(isInverted)) {
-      rollingStocks.reverse();
-    }
-
-    sortRollingStocks = isInverted ? rollingStocks : sortRollingStocksByValue(rollingStocks);
-  } else {
-    const rollingStocksTmp = rollingStocks.slice();
-    sortRollingStocks = rollingStocks.sort((a, b) => customSorting(a, b)
-      || (a.getInitialPosition() - b.getInitialPosition())
-      || (rollingStocksTmp.indexOf(a) - rollingStocksTmp.indexOf(b)));
+  while (canvasSize < size) {
+    size -= findAndKillSmallValue(rollingStocks);
   }
-
-  if (!checkStackOverlap(sortRollingStocks)) return false;
-  checkHeightRollingStock(sortRollingStocks, stubCanvas);
-
-  prepareOverlapStacks(sortRollingStocks);
-
-  sortRollingStocks.reverse();
-  moveRollingStock(sortRollingStocks, stubCanvas);
-  return true;
 }
 
 function checkStacksOverlapping(
@@ -296,7 +213,7 @@ function checkStacksOverlapping(
   secondRolling: RollingStock | null,
   inTwoSides?: boolean,
 ): boolean | undefined {
-  if (!firstRolling || !secondRolling) return;
+  if (!firstRolling || !secondRolling) return undefined;
   const firstRect = firstRolling.getBoundingRect();
   const secondRect = secondRolling.getBoundingRect();
   const oppositeOverlapping = inTwoSides
@@ -307,6 +224,21 @@ function checkStacksOverlapping(
     : true;
 
   return firstRect.end > secondRect.start && oppositeOverlapping;
+}
+
+function checkStackOverlap(rollingStocks: (RollingStock | null)[]): boolean {
+  let overlap = false;
+
+  for (let i = 0, iLength = rollingStocks.length - 1; i < iLength; i += 1) {
+    for (let j = i + 1, jLength = rollingStocks.length; j < jLength; j += 1) {
+      if (i !== j && checkStacksOverlapping(rollingStocks[i], rollingStocks[j], true)) {
+        overlap = true;
+        break;
+      }
+    }
+    if (overlap) break;
+  }
+  return overlap;
 }
 
 function sortRollingStocksByValue(rollingStocks: RollingStock[]): RollingStock[] {
@@ -325,6 +257,7 @@ function sortRollingStocksByValue(rollingStocks: RollingStock[]): RollingStock[]
 }
 
 function prepareOverlapStacks(rollingStocks: (RollingStock | null)[]): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
   let root: RollingStock | null | undefined;
 
   for (let i = 0; i < rollingStocks.length - 1; i += 1) {
@@ -355,24 +288,74 @@ function moveRollingStock(rollingStocks: (RollingStock | null)[], canvas: StubCa
 
     if (currentRollingStock !== null && rollingStocksIsOut(currentRollingStock, canvas)) {
       const currentBBox = currentRollingStock.getBoundingRect();
-      for (let j = i + 1; j < rollingStocks.length; j += 1) {
-        const nextRollingStock = rollingStocks[j];
+      const nextRollingStock = rollingStocks
+        .slice(i + 1)
+        .find((stock) => stock
+          && stock.getBoundingRect().end > currentBBox.start - (currentBBox.end - canvas.end));
 
-        if (nextRollingStock) {
-          const nextBBox = nextRollingStock.getBoundingRect();
-
-          if (nextBBox.end > (currentBBox.start - (currentBBox.end - canvas.end))) {
-            nextRollingStock.toChain(currentRollingStock);
-            shouldSetCanvas = false;
-            break;
-          }
-        }
+      if (nextRollingStock) {
+        nextRollingStock.toChain(currentRollingStock);
+        shouldSetCanvas = false;
       }
     }
     if (shouldSetCanvas) {
       currentRollingStock?.setRollingStockInCanvas(canvas);
     }
   }
+}
+
+function resolveLabelOverlappingInOneDirection(
+  points: (PointInstance | PiePoint | null | undefined)[],
+  canvas: Canvas,
+  isRotated: boolean,
+  isInverted: boolean,
+  shiftFunction: ShiftFunction,
+  customSorting: SortingMethodParams = () => 0,
+): boolean {
+  const rollingStocks: RollingStock[] = [];
+  const stubCanvas: StubCanvas = {
+    start: isRotated ? canvas.left : canvas.top,
+    end: isRotated ? canvas.width - canvas.right : canvas.height - canvas.bottom,
+  };
+  let hasStackedSeries = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let sortRollingStocks: RollingStock[];
+
+  points.forEach((p) => {
+    if (!p) return;
+
+    hasStackedSeries = hasStackedSeries
+      || p.series.isStackedSeries()
+      || p.series.isFullStackedSeries();
+    p.getLabels().forEach((l) => {
+      if (l.isVisible()) {
+        rollingStocks.push(new RollingStock(l as RollingStockLabel, isRotated, shiftFunction));
+      }
+    });
+  });
+
+  if (hasStackedSeries) {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
+    if (Number(!isRotated) ^ Number(isInverted)) {
+      rollingStocks.reverse();
+    }
+
+    sortRollingStocks = isInverted ? rollingStocks : sortRollingStocksByValue(rollingStocks);
+  } else {
+    const rollingStocksTmp = rollingStocks.slice();
+    sortRollingStocks = rollingStocks.sort((a, b) => customSorting(a, b)
+      || (a.getInitialPosition() - b.getInitialPosition())
+      || (rollingStocksTmp.indexOf(a) - rollingStocksTmp.indexOf(b)));
+  }
+
+  if (!checkStackOverlap(sortRollingStocks)) return false;
+  checkHeightRollingStock(sortRollingStocks, stubCanvas);
+
+  prepareOverlapStacks(sortRollingStocks);
+
+  sortRollingStocks.reverse();
+  moveRollingStock(sortRollingStocks, stubCanvas);
+  return true;
 }
 
 function getLegendFields(
@@ -789,7 +772,9 @@ export class BaseChart extends BaseWidget {
     this.DEBUG_canvas = _setCanvasValues(this._canvas);
     /// #ENDDEBUG
 
-    recreateCanvas && this._updateCanvasClipRect(this._canvas);
+    if (recreateCanvas) {
+      this._updateCanvasClipRect(this._canvas);
+    }
 
     this._canvas = this._createCanvasFromRect(this._rect);
 
@@ -813,8 +798,9 @@ export class BaseChart extends BaseWidget {
     const isLegendInside = this._isLegendInside();
     const trackerCanvases: TrackerCanvas[] = [];
     const dirtyCanvas = extend({}, this._canvas);
-    let argBusinessRange;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let zoomMinArg;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let zoomMaxArg;
 
     /// #DEBUG
@@ -853,10 +839,11 @@ export class BaseChart extends BaseWidget {
     });
 
     if (this._scrollBar) {
-      argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
+      const argBusinessRange = this._argumentAxes[0].getTranslator().getBusinessRange();
       if ((argBusinessRange.axisType === 'discrete' && argBusinessRange.categories && argBusinessRange.categories.length <= 1)
                 || (argBusinessRange.axisType !== 'discrete' && argBusinessRange.min === argBusinessRange.max)) {
-        zoomMinArg = zoomMaxArg = undefined;
+        zoomMinArg = undefined;
+        zoomMaxArg = undefined;
       } else {
         zoomMinArg = argBusinessRange.minVisible;
         zoomMaxArg = argBusinessRange.maxVisible;
@@ -975,6 +962,7 @@ export class BaseChart extends BaseWidget {
   }
 
   _resolveLabelOverlapping(resolveLabelOverlapping: string): unknown {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let func: ((this: BaseChart) => void) | undefined;
     switch (resolveLabelOverlapping) {
       case 'stack':
@@ -998,31 +986,25 @@ export class BaseChart extends BaseWidget {
 
   _resolveLabelOverlappingHide(): void {
     const labels: PointLabel[] = [];
-    let currentLabel: PointLabel;
-    let nextLabel: PointLabel;
-    let currentLabelRect: LabelRect;
-    let nextLabelRect: LabelRect;
-    let i: number;
-    let j: number;
-    let points: WidgetPoint[];
     const series = this._getVisibleSeries();
 
-    for (i = 0; i < series.length; i += 1) {
-      points = series[i].getVisiblePoints();
+    for (const singleSeries of series) {
+      const points: WidgetPoint[] = singleSeries.getVisiblePoints();
 
-      for (j = 0; j < points.length; j += 1) {
-        labels.push.apply(labels, points[j].getLabels());
+      for (const point of points) {
+        labels.push(...point.getLabels());
       }
     }
 
-    for (i = 0; i < labels.length; i += 1) {
-      currentLabel = labels[i];
+    for (let i = 0; i < labels.length; i += 1) {
+      const currentLabel: PointLabel = labels[i];
       if (currentLabel.isVisible()) {
-        currentLabelRect = currentLabel.getBoundingRect();
+        const currentLabelRect: LabelRect = currentLabel.getBoundingRect();
 
-        for (j = i + 1; j < labels.length; j += 1) {
-          nextLabel = labels[j];
-          nextLabelRect = nextLabel.getBoundingRect();
+        for (let j = i + 1; j < labels.length; j += 1) {
+          const nextLabel: PointLabel = labels[j];
+          const nextLabelRect: LabelRect = nextLabel.getBoundingRect();
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (checkOverlapping(currentLabelRect, nextLabelRect)) {
             nextLabel.draw(false);
           }
@@ -1394,14 +1376,16 @@ export class BaseChart extends BaseWidget {
     const themeManager = this._themeManager;
     const seriesTemplate = themeManager.getOptions('seriesTemplate');
     const seriesOptions = seriesTemplate ? processSeriesTemplate(seriesTemplate, data || []) : this.option('series');
-    const allSeriesOptions = isArray(seriesOptions)
-      ? seriesOptions
-      : seriesOptions
-        ? [seriesOptions]
-        : [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+    let allSeriesOptions;
+    if (isArray(seriesOptions)) {
+      allSeriesOptions = seriesOptions;
+    } else if (seriesOptions) {
+      allSeriesOptions = [seriesOptions];
+    } else {
+      allSeriesOptions = [];
+    }
     const extraOptions = this._getExtraOptions();
-    let particularSeriesOptions: ThemeValue;
-    let seriesTheme: ThemeValue;
     const seriesThemes: ThemeValue[] = [];
     const seriesVisibilityChanged = (target?: WidgetSeries): void => {
       this._specialProcessSeries();
@@ -1412,7 +1396,12 @@ export class BaseChart extends BaseWidget {
     };
 
     for (let i = 0; i < allSeriesOptions.length; i += 1) {
-      particularSeriesOptions = extend(true, {}, allSeriesOptions[i], extraOptions);
+      const particularSeriesOptions: ThemeValue = extend(
+        true,
+        {},
+        allSeriesOptions[i],
+        extraOptions,
+      );
 
       if (!_isDefined(particularSeriesOptions.name) || particularSeriesOptions.name === '') {
         particularSeriesOptions.name = `Series ${(i + 1).toString()}`;
@@ -1424,7 +1413,7 @@ export class BaseChart extends BaseWidget {
       particularSeriesOptions.visibilityChanged = seriesVisibilityChanged;
       particularSeriesOptions.incidentOccurred = this._incidentOccurred;
 
-      seriesTheme = themeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
+      const seriesTheme: ThemeValue = themeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
 
       if (this._checkPaneName(seriesTheme)) {
         seriesThemes.push(seriesTheme);
@@ -1438,6 +1427,7 @@ export class BaseChart extends BaseWidget {
     const seriesBasis: SeriesBasis[] = [];
     const incidentOccurred = this._incidentOccurred;
     const seriesThemes: ThemeValue[] = this._populateSeriesOptions(data);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let particularSeries: WidgetSeries;
     let disposeSeriesFamilies = false;
 
@@ -1456,7 +1446,9 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    (this.series?.length !== 0) && this._tracker.clearHover();
+    if (this.series?.length !== 0) {
+      this._tracker.clearHover();
+    }
 
     _reverseEach(this.series, (index, series) => {
       if (!seriesBasis.some((s) => series === s.series)) {
@@ -1465,20 +1457,23 @@ export class BaseChart extends BaseWidget {
       }
     });
 
-    !disposeSeriesFamilies
-      && (disposeSeriesFamilies = seriesBasis.some(
+    if (!disposeSeriesFamilies) {
+      disposeSeriesFamilies = seriesBasis.some(
         (sb) => {
           const { name, index } = sb.series as WidgetSeries;
           return name !== seriesThemes[index].name;
         },
-      ));
+      );
+    }
 
     this.series = [];
-    disposeSeriesFamilies && this._disposeSeriesFamilies();
+    if (disposeSeriesFamilies) {
+      this._disposeSeriesFamilies();
+    }
     this._themeManager.resetPalette();
-    const eventPipe = (data: Parameters<SeriesInstance['notify']>[0]): void => {
+    const eventPipe = (eventData: Parameters<SeriesInstance['notify']>[0]): void => {
       this.series.forEach((currentSeries) => {
-        currentSeries.notify(data);
+        currentSeries.notify(eventData);
       });
     };
 
@@ -1518,14 +1513,15 @@ export class BaseChart extends BaseWidget {
   getStackedPoints(point: WidgetPoint): WidgetPoint[] {
     const stackName = point.series.getStackName();
     return this._getVisibleSeries().reduce<WidgetPoint[]>((stackPoints, series) => {
+      let collectedPoints = stackPoints;
       if (
         !_isDefined(series.getStackName())
         || !_isDefined(stackName)
         || stackName === series.getStackName()
       ) {
-        stackPoints = stackPoints.concat(series.getPointsByArg(point.argument));
+        collectedPoints = collectedPoints.concat(series.getPointsByArg(point.argument));
       }
-      return stackPoints;
+      return collectedPoints;
     }, []);
   }
 

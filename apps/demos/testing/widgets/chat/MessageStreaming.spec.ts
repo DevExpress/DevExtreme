@@ -13,7 +13,7 @@ describeManualTest('Chat', 'MessageStreaming', { width: 900, height: 800 }, () =
 
     await suggestionCard.first().evaluate((element) => Promise.all(
       element.getAnimations().map((animation) => animation.finished),
-    ).then(() => undefined));
+    ).then((): void => undefined));
 
     await testScreenshot(page, 'chat_message_streaming_suggestion_card_is_hovered.png', `.${CHAT_MESSAGELIST_EMPTY_VIEW_CLASS}`);
   });

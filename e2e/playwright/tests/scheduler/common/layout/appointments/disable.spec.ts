@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
@@ -6,7 +7,7 @@ import Scheduler from '../../../../../models/scheduler';
 
 test.describe('Layout:Appointments:disable', () => {
   test('Appointment popup should be readOnly if appointment is disabled', async ({ page }) => {
-    await createWidget(page, 'dxScheduler', () => {
+    await createWidget(page, 'dxScheduler', (): Properties => {
       const dailyRecurrenceRule = 'FREQ=DAILY;UNTIL=20210615T205959Z';
       const weeklyRecurrenceRule = 'FREQ=WEEKLY;UNTIL=20210615T205959Z';
 
@@ -24,12 +25,14 @@ test.describe('Layout:Appointments:disable', () => {
           endDate: new Date(2021, 4, 27, 1, 30),
           recurrenceRule: dailyRecurrenceRule,
         }, {
+          // @ts-expect-error disabled getter
           disabled: () => true,
           text: 'C',
           startDate: new Date(2021, 4, 27, 1, 30),
           endDate: new Date(2021, 4, 27, 2),
           recurrenceRule: weeklyRecurrenceRule,
         }, {
+          // @ts-expect-error disabled getter
           disabled: () => false,
           text: 'D',
           startDate: new Date(2021, 4, 27, 2),

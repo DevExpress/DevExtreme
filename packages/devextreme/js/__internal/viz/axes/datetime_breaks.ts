@@ -1,8 +1,4 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
 
 import type { ArgumentAxis } from '@js/viz/chart';
 import { dateUtils } from '@ts/core/utils/date';
@@ -50,10 +46,11 @@ function dayBetweenWeekend(weekend: Weekend, day: number): boolean {
 }
 
 function getDaysDistance(day: number, end: number): number {
+  let dayIndex = day;
   let length = 0;
 
-  while (day !== end) {
-    day = getNextDayIndex(day);
+  while (dayIndex !== end) {
+    dayIndex = getNextDayIndex(dayIndex);
     length += 1;
   }
 
@@ -102,22 +99,22 @@ function generateDateBreaksForWeekend(
 ): DateBreak[] {
   let day = min.getDate();
   const breaks: DateBreak[] = [];
-  const weekends = weekendDayIndices.reduce((obj: WeekendsState, day): WeekendsState => {
+  const weekends = weekendDayIndices.reduce((obj: WeekendsState, weekDay): WeekendsState => {
     let currentWeekEnd = obj[1];
     if (currentWeekEnd.start === undefined) {
       currentWeekEnd = {
-        start: day,
-        end: getNextDayIndex(day),
+        start: weekDay,
+        end: getNextDayIndex(weekDay),
       };
       obj[0].push(currentWeekEnd);
       return [obj[0], currentWeekEnd];
-    } if (currentWeekEnd.end === day) {
-      currentWeekEnd.end = getNextDayIndex(day);
+    } if (currentWeekEnd.end === weekDay) {
+      currentWeekEnd.end = getNextDayIndex(weekDay);
       return obj;
     }
     currentWeekEnd = {
-      start: day,
-      end: getNextDayIndex(day),
+      start: weekDay,
+      end: getNextDayIndex(weekDay),
     };
     obj[0].push(currentWeekEnd);
     return [obj[0], currentWeekEnd];
@@ -156,11 +153,13 @@ function excludeWorkDaysFromWeekEndBreaks(
   exactWorkDays: DateSource[],
 ): DateBreak[] {
   const result = breaks.slice();
+  /* eslint-disable-next-line @typescript-eslint/init-declarations --
+     set after the functions that read it */
   let i: number;
   const processWorkDay = function (workday: DateSource): void {
-    workday = dateUtils.trimTime(new Date(workday));
-    if (result[i].from <= workday && result[i].to > workday) {
-      const separatedBreak = separateBreak(result[i], workday);
+    const workdayDate = dateUtils.trimTime(new Date(workday));
+    if (result[i].from <= workdayDate && result[i].to > workdayDate) {
+      const separatedBreak = separateBreak(result[i], workdayDate);
       if (separatedBreak.length === 2) {
         result.splice(i, 1, separatedBreak[0], separatedBreak[1]);
       } else if (separatedBreak.length === 1) {
@@ -184,6 +183,7 @@ function generateBreaksForHolidays(
   holidays: DateSource[],
   weekendDayIndices: number[],
 ): DateBreak[] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let day: number;
   const dayInWeekend = function (dayIndex: number): boolean {
     return dayIndex === day;
@@ -194,15 +194,16 @@ function generateBreaksForHolidays(
   adjustedMax.setDate(max.getDate() + 1);
 
   return holidays.reduce((breaks: DateBreak[], holiday) => {
-    let holidayStart: Date;
-    let holidayEnd: Date;
+    const holidayDate = new Date(holiday);
+    day = holidayDate.getDay();
 
-    holiday = new Date(holiday);
-    day = holiday.getDay();
-
-    if (!weekendDayIndices.some(dayInWeekend) && holiday >= adjustedMin && holiday <= adjustedMax) {
-      holidayStart = dateUtils.trimTime(holiday);
-      holidayEnd = new Date(holidayStart);
+    if (
+      !weekendDayIndices.some(dayInWeekend)
+      && holidayDate >= adjustedMin
+      && holidayDate <= adjustedMax
+    ) {
+      const holidayStart: Date = dateUtils.trimTime(holidayDate);
+      const holidayEnd: Date = new Date(holidayStart);
       holidayEnd.setDate(holidayStart.getDate() + 1);
 
       breaks.push({
@@ -232,7 +233,7 @@ export function generateDateBreaks(
   const weekendDayIndices = getWeekEndDayIndices(workWeek);
   const breaks = generateDateBreaksForWeekend(min, max, weekendDayIndices);
 
-  breaks.push.apply(breaks, generateBreaksForHolidays(min, max, holidays || [], weekendDayIndices));
+  breaks.push(...generateBreaksForHolidays(min, max, holidays || [], weekendDayIndices));
 
   return calculateGaps(excludeWorkDaysFromWeekEndBreaks(breaks, singleWorkdays || []));
 }

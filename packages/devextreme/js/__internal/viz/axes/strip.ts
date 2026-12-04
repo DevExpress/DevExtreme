@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
@@ -32,7 +28,9 @@ export type Strip = StripMembers & ({ label: SvgElementInstance } | { label: nul
 export type LabeledStrip = Extract<Strip, { label: SvgElementInstance }>;
 
 export default function createStrip(axis: AxisInstance, options: ThemeValue): Strip {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let storedCoord: StripPosition | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let lastStoredCoordinates: StripPosition | undefined;
 
   const labelOptions = options.label || {};
@@ -103,22 +101,30 @@ export default function createStrip(axis: AxisInstance, options: ThemeValue): St
       const stripPos = this._getCoord();
 
       if (animate && storedCoord) {
-        this.label
-          && this.label.attr(
+        if (this.label) {
+          this.label.attr(
             axis._getStripLabelCoords(storedCoord.from, storedCoord.to, options.label),
           );
-        this.rect
-          && this.rect.attr(axis._getStripGraphicAttributes(storedCoord.from, storedCoord.to));
+        }
+        if (this.rect) {
+          this.rect.attr(axis._getStripGraphicAttributes(storedCoord.from, storedCoord.to));
+        }
 
-        this.label
-          && this.label.animate(
+        if (this.label) {
+          this.label.animate(
             axis._getStripLabelCoords(stripPos.from, stripPos.to, options.label),
           );
-        this.rect && this.rect.animate(axis._getStripGraphicAttributes(stripPos.from, stripPos.to));
+        }
+        if (this.rect) {
+          this.rect.animate(axis._getStripGraphicAttributes(stripPos.from, stripPos.to));
+        }
       } else {
-        this.label
-          && this.label.attr(axis._getStripLabelCoords(stripPos.from, stripPos.to, options.label));
-        this.rect && this.rect.attr(axis._getStripGraphicAttributes(stripPos.from, stripPos.to));
+        if (this.label) {
+          this.label.attr(axis._getStripLabelCoords(stripPos.from, stripPos.to, options.label));
+        }
+        if (this.rect) {
+          this.rect.attr(axis._getStripGraphicAttributes(stripPos.from, stripPos.to));
+        }
       }
     },
 

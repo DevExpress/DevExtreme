@@ -1,12 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-
-const _ln = Math.log;
-const _LN2 = Math.LN2;
 
 interface PointerArg {
   x: number;
@@ -50,7 +42,7 @@ interface GestureInteraction {
   zoomingEnabled: boolean;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let GestureHandler = class GestureHandler {
   declare _projection: GestureProjection;
 
@@ -69,7 +61,8 @@ export let GestureHandler = class GestureHandler {
   constructor(params: GestureHandlerParams) {
     this._projection = params.projection;
     this._renderer = params.renderer;
-    this._x = this._y = 0;
+    this._x = 0;
+    this._y = 0;
     this._subscribeToTracker(params.tracker);
   }
 
@@ -80,28 +73,27 @@ export let GestureHandler = class GestureHandler {
   }
 
   _subscribeToTracker(tracker: GestureTracker): void {
-    const that = this;
     let isActive = false;
-    that._offTracker = tracker.on({
-      start(arg) {
+    this._offTracker = tracker.on({
+      start: (arg) => {
         // TODO: This is an implicit dependency on the ControlBar which must be removed
         isActive = arg.data.name !== 'control-bar';
         if (isActive) {
-          that._processStart(arg);
+          this._processStart(arg);
         }
       },
-      move(arg) {
+      move: (arg) => {
         if (isActive) {
-          that._processMove(arg);
+          this._processMove(arg);
         }
       },
-      end() {
+      end: () => {
         if (isActive) {
-          that._processEnd();
+          this._processEnd();
         }
       },
-      zoom(arg) {
-        that._processZoom(arg);
+      zoom: (arg) => {
+        this._processZoom(arg);
       },
 
     });
@@ -138,14 +130,17 @@ export let GestureHandler = class GestureHandler {
   }
 
   _processZoom(arg: ZoomArg): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let delta;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let screenPosition;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords;
     if (this._zoomingEnabled) {
       if (arg.delta) {
         delta = arg.delta;
       } else if (arg.ratio) {
-        delta = _ln(arg.ratio) / _LN2;
+        delta = Math.log(arg.ratio) / Math.LN2;
       }
       if (this._centeringEnabled) {
         screenPosition = this._renderer.getRootOffset();
@@ -161,6 +156,7 @@ export let GestureHandler = class GestureHandler {
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_GestureHandler(value: typeof GestureHandler): void {
   GestureHandler = value;
 }

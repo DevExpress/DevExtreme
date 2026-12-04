@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
@@ -32,9 +28,6 @@ import * as scatterSeries from './scatter_series';
 const areaSeries = areaChart.area;
 const chartSeries = scatterSeries.chart;
 const polarSeries = scatterSeries.polar;
-
-const _extend = extend;
-const _each = each;
 
 const baseBarSeriesMethods = {
   _createLegendState(styleOptions: ThemeValue, defaultColor: string): SvgAttributes {
@@ -73,9 +66,8 @@ const baseBarSeriesMethods = {
     animationEnabled: boolean,
     firstDrawing: boolean,
   ): void {
-    const that = this;
     let settings = {};
-    chartSeries._setGroupsSettings.call(that, animationEnabled);
+    chartSeries._setGroupsSettings.call(this, animationEnabled);
     if (animationEnabled && firstDrawing) {
       settings = this._getAffineCoordOptions();
     } else if (!animationEnabled) {
@@ -83,7 +75,7 @@ const baseBarSeriesMethods = {
         scaleX: 1, scaleY: 1, translateX: 0, translateY: 0,
       };
     }
-    that._markersGroup.attr(settings);
+    this._markersGroup.attr(settings);
   },
 
   _drawPoint(this: SeriesInstance, options: DrawPointOptions): void {
@@ -97,21 +89,20 @@ const baseBarSeriesMethods = {
   },
 
   _createPointStyles(this: SeriesInstance, pointOptions: SeriesOptions): PointStyles {
-    const that = this;
-    const mainColor = extractColor(pointOptions.color, true) || that._getMainColor();
+    const mainColor = extractColor(pointOptions.color, true) || this._getMainColor();
     const colorId = pointOptions.color?.fillId;
     const hoverStyle = pointOptions.hoverStyle || {};
     const selectionStyle = pointOptions.selectionStyle || {};
 
     if (colorId) {
-      that._turnOffHatching(hoverStyle, selectionStyle);
+      this._turnOffHatching(hoverStyle, selectionStyle);
     }
 
     return {
       labelColor: mainColor,
-      normal: that._parsePointStyle(pointOptions, mainColor, mainColor),
-      hover: that._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
-      selection: that._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
+      normal: this._parsePointStyle(pointOptions, mainColor, mainColor),
+      hover: this._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
+      selection: this._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
     };
   },
 
@@ -127,17 +118,16 @@ const baseBarSeriesMethods = {
   },
 
   _animate(this: SeriesInstance, firstDrawing?: boolean): void {
-    const that = this;
-    const complete = function (): void {
-      that._animateComplete();
+    const complete = (): void => {
+      this._animateComplete();
     };
-    const animateFunc = function (drawnPoints: SeriesPoint[], complete: () => void): void {
+    const animateFunc = function (drawnPoints: SeriesPoint[], onComplete: () => void): void {
       const lastPointIndex = drawnPoints.length - 1;
-      _each(drawnPoints || [], (i, point) => {
-        point.animate(i === lastPointIndex ? complete : undefined, point.getMarkerCoords());
+      each(drawnPoints || [], (i, point) => {
+        point.animate(i === lastPointIndex ? onComplete : undefined, point.getMarkerCoords());
       });
     };
-    that._animatePoints(firstDrawing, complete, animateFunc);
+    this._animatePoints(firstDrawing, complete, animateFunc);
   },
 
   getValueRangeInitialValue: areaSeries.getValueRangeInitialValue,
@@ -156,7 +146,7 @@ const baseBarSeriesMethods = {
     return false;
   },
 };
-const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
+const barSeries = extend({}, chartSeries, baseBarSeriesMethods, {
   _getAffineCoordOptions(this: ChartSeries): SvgAttributes {
     const { rotated } = this._options;
     const direction = rotated ? 'X' : 'Y';
@@ -176,12 +166,11 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     complete: () => void,
     animateFunc: AnimatePointsFunction,
   ): void {
-    const that = this;
-    that._markersGroup.animate({
+    this._markersGroup.animate({
       scaleX: 1, scaleY: 1, translateY: 0, translateX: 0,
     }, undefined, complete);
     if (!firstDrawing) {
-      animateFunc(that._drawnPoints, complete);
+      animateFunc(this._drawnPoints, complete);
     }
   },
 
@@ -219,6 +208,7 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     const points = this.getPoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {
@@ -236,7 +226,7 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     return oppositeCoord;
   },
 });
-const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
+const polarBarSeries = extend({}, polarSeries, baseBarSeriesMethods, {
   _animatePoints(
     this: PolarSeries,
     firstDrawing: boolean | undefined,
@@ -269,14 +259,13 @@ const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
   _createGroups: chartSeries._createGroups,
 
   _setMarkerGroupSettings(this: PolarSeries): void {
-    const that = this;
-    const markersSettings = that._createPointStyles(that._getMarkerGroupOptions()).normal;
+    const markersSettings = this._createPointStyles(this._getMarkerGroupOptions()).normal;
 
     markersSettings.class = 'dxc-markers';
-    that._applyMarkerClipRect(markersSettings);
-    const groupSettings = _extend({}, markersSettings);
+    this._applyMarkerClipRect(markersSettings);
+    const groupSettings = extend({}, markersSettings);
     delete groupSettings.opacity; // T110796
-    that._markersGroup.attr(groupSettings);
+    this._markersGroup.attr(groupSettings);
   },
 
   getSeriesPairCoord(

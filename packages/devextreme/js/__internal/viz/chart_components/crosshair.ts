@@ -1,7 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-multi-assign */
 
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -123,7 +120,7 @@ function getLabelCheckerPosition(
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Crosshair = class Crosshair {
   declare _renderer: ThemeValue;
 
@@ -178,11 +175,21 @@ export let Crosshair = class Crosshair {
   }
 
   dispose(): void {
+    this._renderer = null;
+    this._crosshairGroup = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._renderer = this._crosshairGroup = this._options = this._axes = this._canvas = null;
-    this._horizontalGroup = this._verticalGroup = this._horizontal = this._vertical = null;
+    this._options = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._circle = this._panes = null;
+    this._axes = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._canvas = null;
+    this._horizontalGroup = null;
+    this._verticalGroup = null;
+    this._horizontal = null;
+    this._vertical = null;
+    this._circle = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._panes = null;
   }
 
   _prepareOptions(options: ThemeValue, direction: Direction): void {
@@ -261,11 +268,16 @@ export let Crosshair = class Crosshair {
   ): CrosshairLabel[] {
     const canvas = this._canvas;
     const renderer = this._renderer;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let text;
     const labels: CrosshairLabel[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let background;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let currentLabelPos;
     const labelOptions = options.label;
 
@@ -284,11 +296,16 @@ export let Crosshair = class Crosshair {
           x = canvas.left;
           y = currentLabelPos;
         }
-        const align = position === TOP || position === BOTTOM
-          ? CENTER
-          : position === RIGHT
-            ? LEFT
-            : RIGHT;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
+        let align;
+        if (position === TOP || position === BOTTOM) {
+          align = CENTER;
+        } else if (position === RIGHT) {
+          align = LEFT;
+        } else {
+          align = RIGHT;
+        }
         background = renderer
           .rect(0, 0, 0, 0)
           .attr({ fill: labelOptions.backgroundColor || options.line.stroke })
@@ -376,7 +393,8 @@ export let Crosshair = class Crosshair {
         [canvas.left, y + r, canvas.left, mathMax(coords.bottom, y + r)],
       ];
     for (let i = 0; i < 2; i += 1) {
-      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isHorizontal ? y === canvas.bottom ? -1 : 1 : x === canvas.right ? -1 : 1);
+      const isAtEdge = isHorizontal ? y === canvas.bottom : x === canvas.right;
+      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isAtEdge ? -1 : 1);
     }
   }
 
@@ -392,12 +410,10 @@ export let Crosshair = class Crosshair {
 
   _getClipRectForPane(x: number, y: number): CrosshairPane['clipRect'] {
     const panes = this._panes;
-    let i;
-    let coords;
-    for (i = 0; i < panes.length; i += 1) {
-      coords = panes[i].coords;
+    for (const pane of panes) {
+      const { coords } = pane;
       if (coords.left <= x && coords.right >= x && coords.top <= y && coords.bottom >= y) {
-        return panes[i].clipRect;
+        return pane.clipRect;
       }
     }
     return { id: null };
@@ -451,8 +467,7 @@ export let Crosshair = class Crosshair {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Crosshair(value: typeof Crosshair): void {
   Crosshair = value;
 }

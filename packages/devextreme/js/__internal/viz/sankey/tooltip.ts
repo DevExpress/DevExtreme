@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable consistent-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isFunction } from '@ts/core/utils/type';
@@ -37,7 +33,9 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
     const tooltip: InstanceType<typeof Tooltip> | null = this._tooltip;
     const options = tooltip && this._getOption('tooltip');
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let linkTemplate;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let nodeTemplate;
     if (options.linkTooltipTemplate) {
       linkTemplate = this._getTemplate(options.linkTooltipTemplate);
@@ -46,40 +44,45 @@ export function setTooltipCustomOptions(sankey: typeof Sankey): void {
       nodeTemplate = this._getTemplate(options.nodeTooltipTemplate);
     }
 
-    tooltip && tooltip.update(_extend({}, options, {
-      customizeTooltip(args: ThemeValue): ThemeValue {
-        if (!((linkTemplate && args.type === 'link') || (nodeTemplate && args.type === 'node'))) {
-          args.skipTemplate = true;
-        }
-        const formatter = (value: ThemeValue): string => tooltip.formatValue(value);
-        if (args.type === 'node') {
-          return generateCustomCallback(
-            options.customizeNodeTooltip,
-            defaultCustomizeNodeTooltip(formatter),
-          )(args.info);
-        }
-        if (args.type === 'link') {
-          return generateCustomCallback(
-            options.customizeLinkTooltip,
-            defaultCustomizeLinkTooltip(formatter),
-          )(args.info);
-        }
+    if (tooltip) {
+      tooltip.update(_extend({}, options, {
+        customizeTooltip(args: ThemeValue): ThemeValue {
+          if (!((linkTemplate && args.type === 'link') || (nodeTemplate && args.type === 'node'))) {
+            args.skipTemplate = true;
+          }
+          const formatter = (value: ThemeValue): string => tooltip.formatValue(value);
+          if (args.type === 'node') {
+            return generateCustomCallback(
+              options.customizeNodeTooltip,
+              defaultCustomizeNodeTooltip(formatter),
+            )(args.info);
+          }
+          if (args.type === 'link') {
+            return generateCustomCallback(
+              options.customizeLinkTooltip,
+              defaultCustomizeLinkTooltip(formatter),
+            )(args.info);
+          }
 
-        return {};
-      },
-      contentTemplate(arg: ThemeValue, div: ThemeValue): ThemeValue {
-        const templateArgs = { model: arg.info, container: div };
-        if (linkTemplate && arg.type === 'link') {
-          return linkTemplate.render(templateArgs);
-        }
-        if (nodeTemplate && arg.type === 'node') {
-          return nodeTemplate.render(templateArgs);
-        }
-      },
-      enabled: options.enabled,
-    }));
+          return {};
+        },
+        contentTemplate(arg: ThemeValue, div: ThemeValue): ThemeValue {
+          const templateArgs = { model: arg.info, container: div };
+          if (linkTemplate && arg.type === 'link') {
+            return linkTemplate.render(templateArgs);
+          }
+          if (nodeTemplate && arg.type === 'node') {
+            return nodeTemplate.render(templateArgs);
+          }
+          return undefined;
+        },
+        enabled: options.enabled,
+      }));
+    }
   };
   sankey.prototype.hideTooltip = function (this: Sankey): void {
-    this._tooltip && this._tooltip.hide();
+    if (this._tooltip) {
+      this._tooltip.hide();
+    }
   };
 }

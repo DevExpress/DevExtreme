@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { test } from '../../../helpers/accessibility/test';
-import { a11yCheck } from '../../../helpers/accessibility/utils';
+import { a11yCheck, type A11yCheckOptions } from '../../../helpers/accessibility/utils';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
@@ -12,7 +12,7 @@ const PARENT_STYLES = `${PARENT_CONTAINER} { width: 400px; padding: 0 20px; }`;
 const DRAG_MOVE_X_COEFFICIENT = 1.5;
 const DRAG_MOVE_Y_COEFFICIENT = 1;
 
-const getA11yCheckConfig = (theme: string) => ({
+const getA11yCheckConfig = (theme: string): A11yCheckOptions => ({
   rules: {
     ...(getThemeName(theme) === 'fluent-next' ? {} : { 'color-contrast': { enabled: false } }),
     // NOTE: Draggable template is outside the role="main" landmark

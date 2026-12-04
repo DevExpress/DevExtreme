@@ -160,7 +160,7 @@ test('AllowSorting API', async ({ page }) => {
           sortOrder: 'asc',
           calculateSortValue: sortValue === 'function'
             // eslint-disable-next-line func-names
-            ? function (rowData) {
+            ? function (rowData: { id: number }) {
               return rowData.id % 3;
             }
             : sortValue,
@@ -191,7 +191,7 @@ test('SortingMethod API', async ({ page }) => {
       {
         dataField: 'title',
         sortOrder: 'asc',
-        sortingMethod(value1, value2) {
+        sortingMethod(value1: string, value2: string) {
           if (value1 === 'Mr.' && value2 !== 'Mr.') return 1;
           if (value1 !== 'Mr.' && value2 === 'Mr.') return -1;
           return value1.localeCompare(value2);

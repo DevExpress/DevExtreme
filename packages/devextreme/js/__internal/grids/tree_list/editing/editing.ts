@@ -27,6 +27,7 @@ import { SELECT_CHECKBOX_CLASS } from '@ts/grids/grid_core/selection/const';
 import type { ModuleType, RowKey } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
 import type { ViewRowEvent } from '@ts/grids/grid_core/views/types';
+import type { TreeListProcessedItem } from '@ts/grids/tree_list/data_controller/types';
 import { CLASSES as ROWS_CLASSES } from '@ts/grids/tree_list/rows/const';
 import type { TreeListRowsView } from '@ts/grids/tree_list/rows/rows';
 
@@ -267,6 +268,23 @@ const data = (
     this._editingController.refresh();
 
     return super.changeRowExpand(key);
+  }
+
+  // A saved node moves with its subtree
+  public isRowAffectedBySave(
+    item: TreeListProcessedItem,
+    isSavedKey: (key: RowKey) => boolean,
+  ): boolean {
+    let { node } = item;
+
+    while (node) {
+      if (isSavedKey(node.key)) {
+        return true;
+      }
+      node = node.parent;
+    }
+
+    return super.isRowAffectedBySave(item, isSavedKey);
   }
 };
 

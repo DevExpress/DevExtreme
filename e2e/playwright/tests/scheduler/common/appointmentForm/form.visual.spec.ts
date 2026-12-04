@@ -1,3 +1,4 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -5,7 +6,7 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Popup from '../../../../models/popup';
 import Scheduler from '../../../../models/scheduler';
 
-const getResources = (withIcons = false) => ([
+const getResources = (withIcons = false): NonNullable<Properties['resources']> => ([
   {
     fieldExpr: 'assigneeId',
     allowMultiple: true,

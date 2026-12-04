@@ -1,12 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-param-reassign */
-
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -117,6 +108,7 @@ function getFirstAxisNameForPane(
   paneName: string,
   defaultPane: string,
 ): string | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let result: string | undefined;
   for (const axis of axes) {
     if (axis.pane === paneName || (axis.pane === undefined && paneName === defaultPane)) {
@@ -139,7 +131,9 @@ function changeVisibilityAxisGrids(
   const minorGridOpt = axis.getOptions().minorGrid;
 
   gridOpt.visible = gridVisibility;
-  minorGridOpt && (minorGridOpt.visible = minorGridVisibility);
+  if (minorGridOpt) {
+    minorGridOpt.visible = minorGridVisibility;
+  }
 }
 
 function hideGridsOnNonFirstValueAxisForPane(axesForPane: XYAxis[]): void {
@@ -182,10 +176,10 @@ function findAxisOptions(
   valueAxesOptions: ThemeValue[],
   axisName: string | undefined,
 ): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let result: ThemeValue;
-  let axInd: number;
 
-  for (axInd = 0; axInd < valueAxesOptions.length; axInd += 1) {
+  for (let axInd = 0; axInd < valueAxesOptions.length; axInd += 1) {
     if (valueAxesOptions[axInd].name === axisName) {
       result = valueAxesOptions[axInd];
       result.priority = axInd;
@@ -193,10 +187,10 @@ function findAxisOptions(
     }
   }
   if (!result) {
-    for (axInd = 0; axInd < valueAxes.length; axInd += 1) {
-      if (valueAxes[axInd].name === axisName) {
-        result = valueAxes[axInd].getOptions();
-        result.priority = valueAxes[axInd].priority;
+    for (const valueAxis of valueAxes) {
+      if (valueAxis.name === axisName) {
+        result = valueAxis.getOptions();
+        result.priority = valueAxis.priority;
         break;
       }
     }
@@ -250,12 +244,12 @@ function accumulate(
   return val1 + val2 + (val1 && val2 ? auxSpacing : 0);
 }
 
-function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
-  return pickMaxValue(src1[field], src2[field]);
-}
-
 function pickMaxValue(val1?: number, val2?: number): number {
   return Math.max(val1 || 0, val2 || 0);
+}
+
+function pickMax(field: MarginSide, src1: SideMargins, src2: SideMargins): number {
+  return pickMaxValue(src1[field], src2[field]);
 }
 
 function getAxisMargins(axis: AxisLikeElement): Bounds {
@@ -269,7 +263,8 @@ function getHorizontalAxesMargins(
   return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = getMarginsFunc(axis);
     const pane = String(axis.pane);
-    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
+    const paneMargins = margins.panes[pane] || {};
+    margins.panes[pane] = paneMargins;
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = accumulate('top', paneMargins, axisMargins, spacing);
@@ -303,7 +298,8 @@ function getVerticalAxesMargins(axes: AxisLikeElement[]): AxesMargins {
   return axes.reduce<AxesMargins>((margins, axis) => {
     const axisMargins = axis.getMargins();
     const pane = String(axis.pane);
-    const paneMargins = margins.panes[pane] = margins.panes[pane] || {};
+    const paneMargins = margins.panes[pane] || {};
+    margins.panes[pane] = paneMargins;
     const spacing = axis.getMultipleAxesSpacing();
 
     paneMargins.top = pickMax('top', paneMargins, axisMargins);
@@ -365,28 +361,30 @@ function shrinkCanvases(
   const getOriginalField = (field: MarginSide): OriginalMarginField => `original${field[0].toUpperCase()}${field.slice(1)}` as OriginalMarginField;
 
   function shrink(
-    canvases: PanesCanvases,
+    paneCanvases: PanesCanvases,
     paneNames: string[],
     sizeField: 'width' | 'height',
     startMargin: MarginSide,
     endMargin: MarginSide,
     oppositeMargins: MarginSide[],
   ): void {
-    paneNames = paneNames.sort((p1, p2) => canvases[p2][startMargin] - canvases[p1][startMargin]);
-    paneNames.forEach((pane) => {
-      const canvas = canvases[pane];
+    const sortedPaneNames = paneNames.sort(
+      (p1, p2) => paneCanvases[p2][startMargin] - paneCanvases[p1][startMargin],
+    );
+    sortedPaneNames.forEach((pane) => {
+      const canvas = paneCanvases[pane];
       oppositeMargins.forEach((margin) => {
         canvas[margin] = Number(canvas[getOriginalField(margin)])
         + getMaxMargin(margin, verticalMargins, horizontalMargins, pane);
       });
     });
 
-    const firstPane = canvases[paneNames[0]];
+    const firstPane = paneCanvases[sortedPaneNames[0]];
     const initialEmptySpace = firstPane[sizeField]
     - Number(firstPane[getOriginalField(endMargin)])
-    - Number(canvases[String(paneNames.at(-1))][getOriginalField(startMargin)]);
+    - Number(paneCanvases[String(sortedPaneNames.at(-1))][getOriginalField(startMargin)]);
 
-    let emptySpace = paneNames.reduce((space, paneName) => {
+    let emptySpace = sortedPaneNames.reduce((space, paneName) => {
       const maxStartMargin = getMaxMargin(
         startMargin,
         verticalMargins,
@@ -396,7 +394,7 @@ function shrinkCanvases(
       const maxEndMargin = getMaxMargin(endMargin, verticalMargins, horizontalMargins, paneName);
 
       return space - maxStartMargin - maxEndMargin;
-    }, initialEmptySpace) - PANE_PADDING * (paneNames.length - 1);
+    }, initialEmptySpace) - PANE_PADDING * (sortedPaneNames.length - 1);
 
     emptySpace -= Object.keys(sizes).reduce((prev, key) => {
       const currentHeight = !isRelativeHeightPane(sizes[key]) ? sizes[key].height : 0;
@@ -407,19 +405,21 @@ function shrinkCanvases(
      - Number(firstPane[getOriginalField(endMargin)])
      - (emptySpace < 0 ? emptySpace : 0);
 
-    paneNames.reduce((offset, pane) => {
-      const canvas = canvases[pane];
+    sortedPaneNames.reduce((offset, pane) => {
+      let currentOffset = offset;
+      const canvas = paneCanvases[pane];
       const paneSize = sizes[pane];
 
-      offset -= getMaxMargin(endMargin, verticalMargins, horizontalMargins, pane);
-      canvas[endMargin] = firstPane[sizeField] - offset;
-      offset -= !isRelativeHeightPane(paneSize)
+      currentOffset -= getMaxMargin(endMargin, verticalMargins, horizontalMargins, pane);
+      canvas[endMargin] = firstPane[sizeField] - currentOffset;
+      currentOffset -= !isRelativeHeightPane(paneSize)
         ? paneSize.height
         : Math.floor(emptySpace * paneSize.height);
-      canvas[startMargin] = offset;
-      offset -= getMaxMargin(startMargin, verticalMargins, horizontalMargins, pane) + PANE_PADDING;
+      canvas[startMargin] = currentOffset;
+      currentOffset -= getMaxMargin(startMargin, verticalMargins, horizontalMargins, pane)
+        + PANE_PADDING;
 
-      return offset;
+      return currentOffset;
     }, initialOffset);
   }
 
@@ -454,9 +454,10 @@ function shiftAxis(side1: MarginSide, side2: MarginSide): (axis: AxisLikeElement
       || ('customPositionEqualsToPredefined' in axis && axis.customPositionEqualsToPredefined())
     ) {
       const pane = String(axis.pane);
-      const shift = shifts[pane] = shifts[pane] || {
+      const shift = shifts[pane] || {
         top: 0, left: 0, bottom: 0, right: 0,
       };
+      shifts[pane] = shift;
       const spacing = axis.getMultipleAxesSpacing();
       const margins = axis.getMargins();
 
@@ -474,6 +475,7 @@ function shiftAxis(side1: MarginSide, side2: MarginSide): (axis: AxisLikeElement
 
 function getCommonSize(side: 'width' | 'height', margins: AxesMargins): number {
   let size = 0;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let paneMargins: SideMargins;
 
   Object.keys(margins.panes).forEach((pane) => {
@@ -626,6 +628,7 @@ function fastHidingPointMarkersByArea(
   }
 }
 
+/* eslint-disable max-depth -- the nested steps share the loop state */
 function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSeries): void {
   let isContinuousSeries = false;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -659,6 +662,7 @@ function updateMarkersInfo(points: MarkerPoint[], overloadedSeries: OverloadedSe
     }
   }
 }
+/* eslint-enable max-depth */
 
 // utilities used in axes rendering
 
@@ -706,7 +710,6 @@ class Chart extends AdvancedChart {
   _createPanes(): Pane[] {
     let panes = this.option('panes');
     let panesNameCounter = 0;
-    let defaultPane: string;
 
     if (!panes || (isArray(panes) && !panes.length)) {
       panes = DEFAULT_PANES;
@@ -714,7 +717,7 @@ class Chart extends AdvancedChart {
 
     super._createPanes();
 
-    defaultPane = this.option('defaultPane');
+    let defaultPane: string = this.option('defaultPane');
     panes = _extend(true, [], isArray(panes) ? panes : [panes]);
     _each(panes, (_, pane) => {
       if (!_isDefined(pane.name)) {
@@ -789,8 +792,10 @@ class Chart extends AdvancedChart {
   }
 
   _resetAxesAnimation(isFirstDrawing?: boolean, isHorizontal?: boolean): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let axes: XYAxis[];
     if (_isDefined(isHorizontal)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       axes = Number(isHorizontal) ^ Number(this._isRotated())
         ? this._argumentAxes
         : this._valueAxes;
@@ -853,24 +858,23 @@ class Chart extends AdvancedChart {
     const valueAxesOptions = isArray(valueAxisOptions) ? valueAxisOptions : [valueAxisOptions];
     const rotated = this._isRotated();
     const crosshairMargins = this._getCrosshairMargins();
-    let axisOptions: ThemeValue;
-    let axis: XYAxis | undefined;
 
-    axisName = axisName || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
+    const valueAxisName = axisName
+      || getFirstAxisNameForPane(valueAxes, paneName, this.defaultPane);
 
-    axis = findAxis(paneName, axisName, valueAxes);
+    let axis: XYAxis | undefined = findAxis(paneName, valueAxisName, valueAxes);
     if (!axis) {
-      axisOptions = findAxisOptions(valueAxes, valueAxesOptions, axisName);
+      let axisOptions: ThemeValue = findAxisOptions(valueAxes, valueAxesOptions, valueAxisName);
       if (!axisOptions) {
-        this._incidentOccurred('W2102', [axisName]);
+        this._incidentOccurred('W2102', [valueAxisName]);
         axisOptions = {
-          name: axisName,
+          name: valueAxisName,
           priority: valueAxes.length,
         };
       }
       axis = this._createAxis(false, this._populateAxesOptions('valueAxis', axisOptions, {
         pane: paneName,
-        name: axisName,
+        name: valueAxisName,
         optionPath: isArray(valueAxisOptions) ? `valueAxis[${axisOptions.priority}]` : 'valueAxis',
         crosshairMargin: rotated ? crosshairMargins.y : crosshairMargins.x,
       }, rotated));
@@ -1014,12 +1018,12 @@ class Chart extends AdvancedChart {
     this._argumentAxes.forEach((axis) => {
       axis.updateCanvas(this._canvas, true);
     });
-    series.forEach((series) => {
+    series.forEach((singleSeries) => {
       if (
-        series.useAggregation()
-        && (isCanvasChanged || zoomChanged || !series._useAllAggregatedPoints)
+        singleSeries.useAggregation()
+        && (isCanvasChanged || zoomChanged || !singleSeries._useAllAggregatedPoints)
       ) {
-        series.createPoints();
+        singleSeries.createPoints();
       }
     });
     this._processSeriesFamilies();
@@ -1190,6 +1194,7 @@ class Chart extends AdvancedChart {
               0,
             );
 
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (overlappingPointsCount < seriesPoints.length) {
             overlappingPoints = overlappingPoints.concat(seriesPoints);
           } else {
@@ -1388,7 +1393,9 @@ class Chart extends AdvancedChart {
         (v) => v.customPositionIsAvailable() && v.getCustomPosition() !== v._axisPosition,
       )
     ) {
-      axesIsAnimated && this._resetAxesAnimation(verticalAxesFirstDrawing, false);
+      if (axesIsAnimated) {
+        this._resetAxesAnimation(verticalAxesFirstDrawing, false);
+      }
       performActionOnAxes(verticalAxes, 'updateSize', panesCanvases, axesIsAnimated);
     }
 
@@ -1576,6 +1583,7 @@ class Chart extends AdvancedChart {
   }
 
   _getCommonCanvas(): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let commonCanvas;
     const { panes } = this;
 
@@ -1626,7 +1634,8 @@ class Chart extends AdvancedChart {
 
   _calcPaneBorderCoords(pane: ThemeValue): void {
     const { canvas } = pane;
-    const bc = pane.borderCoords = pane.borderCoords || {};
+    const bc = pane.borderCoords || {};
+    pane.borderCoords = bc;
 
     bc.left = canvas.left;
     bc.top = canvas.top;
@@ -1788,7 +1797,7 @@ class Chart extends AdvancedChart {
     };
 
     _each(this._getStackPoints(), (_, stacks) => {
-      _each(stacks, (_, points) => {
+      _each(stacks, (stackName, points) => {
         const isInverted = points[0].series.getValueAxis().getOptions().inverted;
         overlapping.resolveLabelOverlappingInOneDirection(
           points,
@@ -1810,7 +1819,7 @@ class Chart extends AdvancedChart {
       const points = singleSeries.getPoints();
       const stackName = singleSeries.getStackName() || null;
 
-      _each(points, (_, point) => {
+      _each(points, (pointIndex, point) => {
         const { argument } = point;
 
         if (!stackPoints[argument]) {

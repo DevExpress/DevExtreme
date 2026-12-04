@@ -1,10 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { dxTreeMapNode } from '@js/viz/tree_map';
 import { noop } from '@ts/core/utils/common';
@@ -20,8 +14,36 @@ const nodeProto = Node.prototype;
 proto._eventsMap.onNodesInitialized = { name: 'nodesInitialized' };
 proto._eventsMap.onNodesRendering = { name: 'nodesRendering' };
 
+function change(node, codes): void {
+  const { ctx } = node;
+
+  ctx.suspend();
+  ctx.change(codes);
+  ctx.resume();
+}
+
+function collectNodes(node, list): void {
+  const { nodes } = node;
+  const ii = nodes?.length;
+
+  for (let i = 0; i < ii; i += 1) {
+    list.push(nodes[i].proxy);
+    collectNodes(nodes[i], list);
+  }
+}
+
+function updateValue(node, value): void {
+  let currentNode = node;
+  const delta = value - currentNode.value;
+
+  while (currentNode) {
+    currentNode.value += delta;
+    currentNode = currentNode.parent;
+  }
+}
+
 proto._createProxyType = function (this: TreeMapBase): void {
-  const that = this;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let nodes: Node[];
 
   class Proxy {
@@ -45,23 +67,22 @@ proto._createProxyType = function (this: TreeMapBase): void {
     }
 
     getChild(index: number): Proxy | null {
-      const _nodes = nodes[this._id].nodes;
-      return _nodes ? _nodes[index].proxy as Proxy : null;
+      const children = nodes[this._id].nodes;
+      return children ? children[index].proxy as Proxy : null;
     }
 
     getChildrenCount(): number {
-      const _nodes = nodes[this._id].nodes;
-      return _nodes ? _nodes.length : 0;
+      const children = nodes[this._id].nodes;
+      return children ? children.length : 0;
     }
 
     getAllChildren(): Proxy[] {
-      const _nodes: ThemeValue = nodes[this._id].nodes;
-      let i;
-      const ii = _nodes?.length;
+      const children: ThemeValue = nodes[this._id].nodes;
+      const ii = children?.length;
       const list: Proxy[] = [];
 
-      for (i = 0; i < ii; i += 1) {
-        list.push(_nodes[i].proxy);
+      for (let i = 0; i < ii; i += 1) {
+        list.push(children[i].proxy);
       }
       return list;
     }
@@ -83,30 +104,24 @@ proto._createProxyType = function (this: TreeMapBase): void {
 
     value(arg?: number): number | Proxy {
       const node = nodes[this._id];
-      let result: number | Proxy;
 
       if (arg !== undefined) {
         updateValue(node, arg > 0 ? Number(arg) : 0);
         change(node, ['TILING']);
-        result = this;
-      } else {
-        result = node.value;
+        return this;
       }
-      return result;
+      return node.value;
     }
 
     label(arg?: string): string | Proxy | null {
       const node = nodes[this._id];
-      let result: string | Proxy | null;
 
       if (arg !== undefined) {
         node.customLabel = arg ? String(arg) : null;
         change(node, ['LABELS']);
-        result = this;
-      } else {
-        result = node.customLabel || node.label;
+        return this;
       }
-      return result;
+      return node.customLabel || node.label;
     }
 
     customize(settings: ThemeValue): Proxy {
@@ -115,7 +130,8 @@ proto._createProxyType = function (this: TreeMapBase): void {
       if (settings) {
         node._custom = node._custom || {};
         _extend(true, node._custom, settings);
-        node._partialState = node._partialLabelState = null;
+        node._partialState = null;
+        node._partialLabelState = null;
       }
       change(node, ['TILES', 'LABELS']);
       return this;
@@ -124,88 +140,49 @@ proto._createProxyType = function (this: TreeMapBase): void {
     resetCustomization(): Proxy {
       const node = nodes[this._id];
 
-      node._custom = node._partialState = node._partialLabelState = null;
+      node._custom = null;
+      node._partialState = null;
+      node._partialLabelState = null;
       change(node, ['TILES', 'LABELS']);
       return this;
     }
   }
 
-  that._extendProxyType(Proxy.prototype);
+  this._extendProxyType(Proxy.prototype);
 
   // TODO: Find a way to make the following methods exist one per module rather then one per
   // instance
-  that._handlers.beginBuildNodes = function (): void {
-    nodes = that._nodes;
-    that._root.proxy = new Proxy(that._root);
+  this._handlers.beginBuildNodes = (): void => {
+    nodes = this._nodes;
+    this._root.proxy = new Proxy(this._root);
   };
-  that._handlers.buildNode = function (node): void {
+  this._handlers.buildNode = function (node): void {
     node.proxy = new Proxy(node);
   };
-  that._handlers.endBuildNodes = function (): void {
-    that._eventTrigger('nodesInitialized', { root: that._root.proxy });
+  this._handlers.endBuildNodes = (): void => {
+    this._eventTrigger('nodesInitialized', { root: this._root.proxy });
   };
 };
-
-function change(node, codes): void {
-  const { ctx } = node;
-
-  ctx.suspend();
-  ctx.change(codes);
-  ctx.resume();
-}
-
-function collectNodes(node, list): void {
-  const { nodes } = node;
-  let i;
-  const ii = nodes?.length;
-
-  for (i = 0; i < ii; i += 1) {
-    list.push(nodes[i].proxy);
-    collectNodes(nodes[i], list);
-  }
-}
-
-function updateValue(node, value): void {
-  const delta = value - node.value;
-
-  while (node) {
-    node.value += delta;
-    node = node.parent;
-  }
-}
 
 proto._extendProxyType = noop;
 
-const { _resetNodes } = proto;
+const { _resetNodes: baseResetNodes } = proto;
 proto._resetNodes = function (this: TreeMapBase): void {
-  _resetNodes.call(this);
+  baseResetNodes.call(this);
   this._eventTrigger('nodesRendering', { node: this._topNode.proxy });
 };
 
-const _updateStyles = nodeProto.updateStyles;
+const baseUpdateStyles = nodeProto.updateStyles;
 nodeProto.updateStyles = function (this: Node): void {
-  const that = this;
-
-  _updateStyles.call(that);
-  if (that._custom) {
-    that._partialState = (!that.ctx.forceReset && that._partialState)
-      || that.ctx.calculateState(that._custom);
-    _extend(true, that.state, that._partialState);
+  baseUpdateStyles.call(this);
+  if (this._custom) {
+    this._partialState = (!this.ctx.forceReset && this._partialState)
+      || this.ctx.calculateState(this._custom);
+    _extend(true, this.state, this._partialState);
   }
 };
 
-const _updateLabelStyle = nodeProto.updateLabelStyle;
-nodeProto.updateLabelStyle = function (this: Node): void {
-  const that = this;
-  const custom = that._custom;
-
-  _updateLabelStyle.call(that);
-  if (custom?.label) {
-    that._partialLabelState = (!that.ctx.forceReset && that._partialLabelState)
-      || calculatePartialLabelState(that, custom.label);
-    that.labelState = _extend(true, {}, that.labelState, that._partialLabelState);
-  }
-};
+const baseUpdateLabelStyle = nodeProto.updateLabelStyle;
 
 function calculatePartialLabelState(node: Node, settings: ThemeValue): TextAppearance {
   const state: TextAppearance = node.ctx.calculateLabelState(settings);
@@ -214,6 +191,16 @@ function calculatePartialLabelState(node: Node, settings: ThemeValue): TextAppea
   }
   return state;
 }
+nodeProto.updateLabelStyle = function (this: Node): void {
+  const custom = this._custom;
+
+  baseUpdateLabelStyle.call(this);
+  if (custom?.label) {
+    this._partialLabelState = (!this.ctx.forceReset && this._partialLabelState)
+      || calculatePartialLabelState(this, custom.label);
+    this.labelState = _extend(true, {}, this.labelState, this._partialLabelState);
+  }
+};
 
 proto.getRootNode = function (this: TreeMapBase): dxTreeMapNode {
   return this._root.proxy as dxTreeMapNode;

@@ -1,3 +1,4 @@
+import type { Orientation, ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
@@ -89,7 +90,7 @@ const groupedAppointments = [
   },
 ];
 
-const groupingCases = [
+const groupingCases: { view: ViewType; orientation: Orientation }[] = [
   { view: 'day', orientation: 'vertical' },
   { view: 'day', orientation: 'horizontal' },
   { view: 'workWeek', orientation: 'vertical' },

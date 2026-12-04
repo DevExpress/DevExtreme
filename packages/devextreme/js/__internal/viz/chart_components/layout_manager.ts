@@ -1,12 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -14,8 +5,6 @@ import { WrapperLayoutElement } from '@ts/viz/core/layout_element';
 import type { Canvas, Size } from '@ts/viz/core/types';
 
 const { floor, sqrt } = Math;
-const _min = Math.min;
-const _max = Math.max;
 const DEFAULT_INNER_RADIUS = 0.5;
 
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
@@ -44,6 +33,7 @@ function getNearestCoord(
   secondCoord: number,
   pointCenterCoord: number,
 ): number {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let nearestCoord: number;
   if (pointCenterCoord < firstCoord) {
     nearestCoord = firstCoord;
@@ -59,6 +49,16 @@ function getLabelLayout(point: ThemeValue): ThemeValue {
   if (point._label.isVisible() && point._label.getLayoutOptions().position !== 'inside') {
     return point._label.getBoundingRect();
   }
+  return undefined;
+}
+
+function getLengthFromCenter(
+  x: number,
+  y: number,
+  paneCenterX: number,
+  paneCenterY: number,
+): number {
+  return sqrt((x - paneCenterX) * (x - paneCenterX) + (y - paneCenterY) * (y - paneCenterY));
 }
 
 function getPieRadius(
@@ -68,9 +68,11 @@ function getPieRadius(
   accessibleRadius: number,
   minR: number,
 ): number {
+  let radius = accessibleRadius;
   series.some((singleSeries) => singleSeries
     .getVisiblePoints()
     .reduce((radiusIsFound: boolean, point: ThemeValue): boolean => {
+      let isRadiusFound = radiusIsFound;
       const labelBBox = getLabelLayout(point);
       if (labelBBox) {
         const xCoords = getNearestCoord(
@@ -84,20 +86,20 @@ function getPieRadius(
           paneCenterY,
         );
 
-        accessibleRadius = _min(
-          _max(
+        radius = Math.min(
+          Math.max(
             getLengthFromCenter(xCoords, yCoords, paneCenterX, paneCenterY)
                 - RADIAL_LABEL_INDENT,
             minR,
           ),
-          accessibleRadius,
+          radius,
         );
-        radiusIsFound = true;
+        isRadiusFound = true;
       }
-      return radiusIsFound;
+      return isRadiusFound;
     }, false));
 
-  return accessibleRadius;
+  return radius;
 }
 
 function getSizeLabels(series: ThemeValue[]): LabelSizes {
@@ -105,11 +107,12 @@ function getSizeLabels(series: ThemeValue[]): LabelSizes {
     let maxWidth = singleSeries
       .getVisiblePoints()
       .reduce((width: number, point: ThemeValue): number => {
+        let labelWidth = width;
         const labelBBox = getLabelLayout(point);
-        if (labelBBox && labelBBox.width > width) {
-          width = labelBBox.width;
+        if (labelBBox && labelBBox.width > labelWidth) {
+          labelWidth = labelBBox.width;
         }
-        return width;
+        return labelWidth;
       }, 0);
 
     let rWidth = maxWidth;
@@ -137,14 +140,16 @@ function correctLabelRadius(
   averageWidthLabels: number | undefined,
   centerX: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
   let curRadius;
-  let i;
   let runningWidth = 0;
   const { sizes, rSizes } = labelSizes;
 
-  for (i = 0; i < series.length; i += 1) {
+  for (let i = 0; i < series.length; i += 1) {
     if (sizes[i] === 0) {
-      curRadius && (curRadius += rSizes[i - 1]);
+      if (curRadius) {
+        curRadius += rSizes[i - 1];
+      }
     } else {
       curRadius = floor(curRadius ? curRadius + rSizes[i - 1] : radius);
       series[i].correctLabelRadius(curRadius);
@@ -162,17 +167,11 @@ function correctLabelRadius(
   }
 }
 
-function getLengthFromCenter(
-  x: number,
-  y: number,
-  paneCenterX: number,
-  paneCenterY: number,
-): number {
-  return sqrt((x - paneCenterX) * (x - paneCenterX) + (y - paneCenterY) * (y - paneCenterY));
-}
-
 function getInnerRadius({ type, innerRadius }: ThemeValue): number {
-  return type === 'pie' ? 0 : _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
+  if (type === 'pie') {
+    return 0;
+  }
+  return _isNumber(innerRadius) ? Number(innerRadius) : DEFAULT_INNER_RADIUS;
 }
 
 function getAverageLabelWidth(
@@ -200,29 +199,31 @@ function correctAvailableRadius(
   paneCenterX: number,
   paneCenterY: number,
 ): number {
+  let radius = availableRadius;
   const sizeLabels = getSizeLabels(series);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let averageWidthLabels;
   const fullRadiusWithLabels = getFullRadiusWithLabels(paneCenterX, canvas, sizeLabels);
 
   if (fullRadiusWithLabels < minR) {
-    availableRadius = minR;
-    averageWidthLabels = getAverageLabelWidth(paneCenterX, availableRadius, canvas, sizeLabels);
+    radius = minR;
+    averageWidthLabels = getAverageLabelWidth(paneCenterX, radius, canvas, sizeLabels);
   } else {
-    availableRadius = _min(
-      getPieRadius(series, paneCenterX, paneCenterY, availableRadius, minR),
+    radius = Math.min(
+      getPieRadius(series, paneCenterX, paneCenterY, radius, minR),
       fullRadiusWithLabels,
     );
   }
   correctLabelRadius(
     sizeLabels,
-    availableRadius + RADIAL_LABEL_INDENT,
+    radius + RADIAL_LABEL_INDENT,
     series,
     canvas,
     averageWidthLabels,
     paneCenterX,
   );
 
-  return availableRadius;
+  return radius;
 }
 
 function toLayoutElementCoords(canvas: Canvas): ThemeValue {
@@ -234,7 +235,7 @@ function toLayoutElementCoords(canvas: Canvas): ThemeValue {
   });
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let LayoutManager = class LayoutManager {
   declare _options: ThemeValue;
 
@@ -252,13 +253,16 @@ let LayoutManager = class LayoutManager {
     const paneCenterX = paneSpaceWidth / 2 + canvas.left;
     const paneCenterY = paneSpaceHeight / 2 + canvas.top;
     const { piePercentage } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let availableRadius;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minR;
 
     if (_isNumber(piePercentage)) {
-      availableRadius = minR = (piePercentage * _min(canvas.height, canvas.width)) / 2;
+      availableRadius = (piePercentage * Math.min(canvas.height, canvas.width)) / 2;
+      minR = availableRadius;
     } else {
-      availableRadius = _min(paneSpaceWidth, paneSpaceHeight) / 2;
+      availableRadius = Math.min(paneSpaceWidth, paneSpaceHeight) / 2;
       minR = this._options.minPiePercentage * availableRadius;
     }
     if (!hideLayoutLabels) {
@@ -296,6 +300,7 @@ let LayoutManager = class LayoutManager {
 
   correctPieLabelRadius(series: ThemeValue[], layout: PieLayout, canvas: Canvas): void {
     const sizeLabels = getSizeLabels(series);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let averageWidthLabels;
     const radius = layout.radiusOuter + RADIAL_LABEL_INDENT;
     const availableLabelWidth = layout.centerX - canvas.left - radius;
@@ -325,7 +330,7 @@ let LayoutManager = class LayoutManager {
     panes.forEach((pane) => {
       const paneCanvas = pane.canvas;
       const minSize = percentageIsValid
-        ? _min(paneCanvas.width, paneCanvas.height) * piePercentage
+        ? Math.min(paneCanvas.width, paneCanvas.height) * piePercentage
         : undefined;
       const paneSized = fixedSizeCallback
         ? fixedSizeCallback(pane)
@@ -341,12 +346,12 @@ let LayoutManager = class LayoutManager {
 
       if (rotated) {
         needHorizontalSpace += needPaneHorizontalSpace > 0 ? needPaneHorizontalSpace : 0;
-        needVerticalSpace = _max(
+        needVerticalSpace = Math.max(
           needPaneVerticalSpace > 0 ? needPaneVerticalSpace : 0,
           needVerticalSpace,
         );
       } else {
-        needHorizontalSpace = _max(
+        needHorizontalSpace = Math.max(
           needPaneHorizontalSpace > 0 ? needPaneHorizontalSpace : 0,
           needHorizontalSpace,
         );
@@ -395,6 +400,7 @@ let LayoutManager = class LayoutManager {
 export { LayoutManager };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_LayoutManager(value: typeof LayoutManager): void {
   LayoutManager = value;
 }

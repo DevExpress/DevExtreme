@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/hover';
@@ -18,6 +14,8 @@ const DATA_KEY_BASE = '__treemap_data_';
 let dataKeyModifier = 0;
 const proto = TreeMapBase.prototype;
 /// #DEBUG
+/* eslint-disable-next-line import/no-mutable-exports, @typescript-eslint/naming-convention,
+   @typescript-eslint/init-declarations -- seam for tests */
 let _TESTS_dataKey;
 /// #ENDDEBUG
 proto._eventsMap.onClick = { name: 'click' };
@@ -29,21 +27,18 @@ const getDataKey = function (): string {
 };
 
 expand(proto, '_initCore', function (this: TreeMapBase) {
-  const that = this;
   const dataKey = getDataKey();
   /// #DEBUG
   _TESTS_dataKey = dataKey;
   /// #ENDDEBUG
-  const getProxy = function (index: number): ThemeValue {
-    return that._nodes[index].proxy;
-  };
+  const getProxy = (index: number): ThemeValue => this._nodes[index].proxy;
 
-  that._tracker = new Tracker({
-    widget: that,
-    root: that._renderer.root,
-    getNode(id: number): ThemeValue {
+  this._tracker = new Tracker({
+    widget: this,
+    root: this._renderer.root,
+    getNode: (id: number): ThemeValue => {
       const proxy = getProxy(id);
-      const interactWithGroup = _parseScalar(that._getOption('interactWithGroup', true));
+      const interactWithGroup = _parseScalar(this._getOption('interactWithGroup', true));
 
       return interactWithGroup && proxy.isLeaf() && proxy.getParent().isActive()
         ? proxy.getParent()
@@ -53,11 +48,11 @@ expand(proto, '_initCore', function (this: TreeMapBase) {
       const { target } = e;
       return (target.tagName === 'tspan' ? target.parentNode : target)[dataKey];
     },
-    click(e): void {
-      that._eventTrigger('click', e);
+    click: (e): void => {
+      this._eventTrigger('click', e);
     },
   });
-  that._handlers.setTrackerData = function (node, element): void {
+  this._handlers.setTrackerData = function (node, element): void {
     element.data(dataKey, node._id);
   };
 });

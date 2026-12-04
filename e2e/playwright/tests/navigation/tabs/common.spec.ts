@@ -1,3 +1,4 @@
+import type { TabsIconPosition } from 'devextreme/common';
 import type { Item } from 'devextreme/ui/tabs';
 import { test } from '../../../fixtures';
 import { clickWithOffset } from '../../../helpers/clickUtils';
@@ -28,7 +29,7 @@ test.describe('Tabs_common', () => {
   test('Tabs text-overflow with vertical orientation', async ({ page }) => {
     await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; gap: 40px; width: fit-content;');
 
-    const iconPositions = ['start', 'end', 'top'];
+    const iconPositions: TabsIconPosition[] = ['start', 'end', 'top'];
     const dataSource: Item[] = [
       { icon: 'user', text: 'John Heart' },
       { icon: 'user', text: 'Marina Elizabeth Thomas Grace Sophia Alexander Benjamin Olivia Nicholas Victoria Michael Emily' },
@@ -51,7 +52,7 @@ test.describe('Tabs_common', () => {
     test(`Tabs icon position (rtl=${rtlEnabled})`, async ({ page }) => {
       await setAttribute(page, DEFAULT_SELECTOR, 'style', 'display: flex; flex-direction: column; gap: 20px; width: 800px');
 
-      const iconPositions = ['start', 'end', 'top', 'bottom'];
+      const iconPositions: TabsIconPosition[] = ['start', 'end', 'top', 'bottom'];
       const dataSource: Item[] = [
         { text: 'user', badge: '1' },
         { text: 'comment', icon: 'comment', badge: 'text' },
@@ -88,8 +89,8 @@ test.describe('Tabs_common', () => {
     await testScreenshot(page, 'Tabs with width auto.png', { element: '#tabs' });
   });
 
-  ['primary', 'secondary'].forEach((stylingMode) => {
-    ['horizontal', 'vertical'].forEach((orientation) => {
+  (['primary', 'secondary'] as const).forEach((stylingMode) => {
+    (['horizontal', 'vertical'] as const).forEach((orientation) => {
       test(`Tabs item selected states (orientation=${orientation}, stylingMode=${stylingMode})`, async ({ page }) => {
         await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabs');
         await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'tabs-rtl');
@@ -140,6 +141,7 @@ test.describe('Tabs_common', () => {
 
     await createWidget(page, 'dxTabs', {
       dataSource,
+      // @ts-expect-error private option
       selectOnFocus: false,
       showNavButtons: true,
       width: 600,

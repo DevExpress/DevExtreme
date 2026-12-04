@@ -1,9 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-bitwise */
-/* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
-/* eslint-disable prefer-spread */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -114,12 +109,15 @@ function getLegendItemAction(points: PiePoint[]): string {
     let pointState = point.fullState;
 
     if (seriesOptions?.hoverMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~HOVER_STATE;
     }
     if (seriesOptions?.selectionMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~SELECTED_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= pointState;
   });
 
@@ -127,16 +125,17 @@ function getLegendItemAction(points: PiePoint[]): string {
 }
 
 function correctPercentValue(value: ThemeValue): number | undefined {
-  if (isNumeric(value)) {
-    if (value > 1) {
-      value = 1;
-    } else if (value < 0) {
-      value = 0;
+  let percentValue = value;
+  if (isNumeric(percentValue)) {
+    if (percentValue > 1) {
+      percentValue = 1;
+    } else if (percentValue < 0) {
+      percentValue = 0;
     }
   } else {
-    value = undefined;
+    percentValue = undefined;
   }
-  const percent: number | undefined = value;
+  const percent: number | undefined = percentValue;
   return percent;
 }
 
@@ -172,6 +171,7 @@ const pieSizeEqualizer = (function (): {
       pies = addToList(pies, pie);
 
       clearTimeout(timers[group]);
+      // eslint-disable-next-line no-restricted-globals -- waits for all pies of the size group
       timers[group] = setTimeout(() => {
         equalize(group, pies);
       });
@@ -326,11 +326,10 @@ class PieChart extends BaseChart {
   }
 
   _getLayoutSeries(series: PieSeries[], drawOptions: PieDrawOptions): PieLayout {
-    let layout: PieLayout;
     const canvas = this._canvas;
     let drawnLabels = false;
 
-    layout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
+    let layout: PieLayout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
     series.forEach((singleSeries) => {
       singleSeries.correctPosition(layout, canvas);
       drawnLabels = singleSeries.drawLabelsWOPoints() || drawnLabels;
@@ -375,13 +374,14 @@ class PieChart extends BaseChart {
   _updateSeriesDimensions(drawOptions: PieDrawOptions): void {
     const visibleSeries = this._getVisibleSeries() as PieSeries[];
     const lengthVisibleSeries = visibleSeries.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let innerRad: number;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let delta: number;
-    let layout: PieLayout;
     const { sizeGroupLayout } = drawOptions;
 
     if (lengthVisibleSeries) {
-      layout = sizeGroupLayout
+      const layout: PieLayout = sizeGroupLayout
         ? this._getLayoutSeriesForEqualPies(visibleSeries, sizeGroupLayout)
         : this._getLayoutSeries(visibleSeries, drawOptions);
 
@@ -432,7 +432,7 @@ class PieChart extends BaseChart {
 
         this.series.forEach((series) => {
           const seriesPoints = series.getPointsByKeys(data.argument, data.argumentIndex);
-          points.push.apply(points, seriesPoints);
+          points.push(...seriesPoints);
         });
 
         if (
@@ -450,7 +450,9 @@ class PieChart extends BaseChart {
 
   _locateLabels(resolveLabelOverlapping: string): void {
     let iterationCount = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let labelsWereOverlapped: unknown;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let wordWrapApplied: boolean | undefined;
     do {
       wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');
@@ -484,9 +486,9 @@ class PieChart extends BaseChart {
     if (seriesByPosition.inside.length > 0) {
       const pointsToResolve = seriesByPosition.inside.reduce<DividedPoints>((r, singleSeries) => {
         const visiblePoints = singleSeries.getVisiblePoints();
-        return visiblePoints.reduce((r, point) => {
-          r.left.push(point);
-          return r;
+        return visiblePoints.reduce((dividedPoints, point) => {
+          dividedPoints.left.push(point);
+          return dividedPoints;
         }, r);
       }, { left: [], right: [] });
       labelsOverlapped = resolveOverlappedLabels(

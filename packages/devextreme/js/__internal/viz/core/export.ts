@@ -1,14 +1,5 @@
-/* eslint-disable import/no-import-module-exports */
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import type { DeferredObj } from '@js/core/utils/deferred';
 import {
@@ -230,14 +221,14 @@ function validateFormat(
   incidentOccurred?: IncidentOccurred,
   validFormats?: ValidFormats,
 ): string | undefined {
-  validFormats = validFormats || getValidFormats();
-  format = String(format).toUpperCase();
+  const formats = validFormats || getValidFormats();
+  const upperFormat = String(format).toUpperCase();
 
-  if (validFormats.supported.includes(format)) {
-    return format;
+  if (formats.supported.includes(upperFormat)) {
+    return upperFormat;
   }
-  if (validFormats.unsupported.includes(format)) {
-    incidentOccurred?.('W2108', [format]);
+  if (formats.unsupported.includes(upperFormat)) {
+    incidentOccurred?.('W2108', [upperFormat]);
   }
 
   return undefined;
@@ -252,18 +243,6 @@ function getCreatorFunc(format: string): ExportDataCreator {
   return imageExporter.getData;
 }
 
-function print(imageSrc: string, options: PrintOptions): void {
-  const { document } = getWindow();
-  const iFrame = document.createElement('iframe');
-  iFrame.onload = setPrint(imageSrc, options);
-  iFrame.style.position = 'fixed';
-  iFrame.style.width = '0';
-  iFrame.style.height = '0';
-  iFrame.style.right = '0';
-  iFrame.style.bottom = '0';
-  document.body.appendChild(iFrame);
-}
-
 function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
   iFrameBody.style.width = A4WidthCm;
 
@@ -275,6 +254,7 @@ function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
 }
 
 function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) => void {
+  let printImageSrc = imageSrc;
   return function (this: ThemeValue): void {
     let window = this.contentWindow;
     const img = window.document.createElement('img');
@@ -283,9 +263,9 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     const widthRatio = calculatePrintPageWidth(window.document.body) / options.width;
 
     /// #DEBUG
-    const origImageSrc = imageSrc;
+    const origImageSrc = printImageSrc;
     if (options.__test) {
-      imageSrc = options.__test.imageSrc;
+      printImageSrc = options.__test.imageSrc;
       window = options.__test.mockWindow;
     }
     /// #ENDDEBUG
@@ -312,11 +292,24 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     img.addEventListener('error', removeFrame);
 
     window.addEventListener('afterprint', () => { // T933486
-      setTimeout(removeFrame, 0);// timeout needed for FF
+      // eslint-disable-next-line no-restricted-globals -- Firefox needs the frame in afterprint
+      setTimeout(removeFrame, 0);
     });
 
-    img.src = imageSrc;
+    img.src = printImageSrc;
   };
+}
+
+function print(imageSrc: string, options: PrintOptions): void {
+  const { document } = getWindow();
+  const iFrame = document.createElement('iframe');
+  iFrame.onload = setPrint(imageSrc, options);
+  iFrame.style.position = 'fixed';
+  iFrame.style.width = '0';
+  iFrame.style.height = '0';
+  iFrame.style.right = '0';
+  iFrame.style.bottom = '0';
+  document.body.appendChild(iFrame);
 }
 
 function getItemAttributes(
@@ -460,42 +453,84 @@ export const exportFromMarkup = function (
   _export(markup, options as ExportOptions, getCreatorFunc(options.format));
 };
 
-export const getMarkup = (
-  widgets: ExportWidgetsParams[0],
-): string => combineMarkups(widgets).root.outerHTML;
+function wrapItemsToElement(
+  width: number,
+  height: number,
+  backgroundColor: string,
+  { exportItems, options, compactView }: {
+    exportItems: ExportItemsInfo;
+    options: CombineMarkupsOptions;
+    compactView: boolean;
+  },
+): SvgDomElement {
+  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
+  const getVOffset = (item: ExportItem): number => {
+    const align = options.verticalAlignment;
+    const dy = exportItems.rowHeights[item.r] - item.height;
 
-export const exportWidgets = function (
-  widgets: ExportWidgetsParams[0],
-  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
-): void {
-  options = options || {};
-  const markupInfo = combineMarkups(widgets, {
-    gridLayout: options.gridLayout,
-    verticalAlignment: options.verticalAlignment,
-    horizontalAlignment: options.horizontalAlignment,
+    let alignOffset = 0;
+    if (align === 'bottom') {
+      alignOffset = dy;
+    } else if (align === 'center') {
+      alignOffset = dy / 2;
+    }
+    return exportItems.rowOffsets[item.r] + alignOffset;
+  };
+  const getHOffset = (item: ExportItem): number => {
+    if (compactView) {
+      return item.hOffset;
+    }
+
+    const align = options.horizontalAlignment;
+    const colWidth = exportItems.itemWidth;
+    const dx = colWidth - item.width;
+
+    let alignOffset = 0;
+    if (align === 'right') {
+      alignOffset = dx;
+    } else if (align === 'center') {
+      alignOffset = dx / 2;
+    }
+    return item.c * colWidth + alignOffset;
+  };
+
+  exportItems.items.forEach((item) => {
+    const container = rendererWrapper.createGroup();
+
+    container.attr({
+      translateX: getHOffset(item),
+      translateY: getVOffset(item),
+    });
+    container.element.appendChild(item.node);
+    container.append();
   });
-  options.width = markupInfo.width;
-  options.height = markupInfo.height;
-  exportFromMarkup(markupInfo.root, options);
-};
 
+  const result = rendererWrapper.getRootContent();
+
+  rendererWrapper.dispose();
+
+  return result;
+}
+
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let combineMarkups = function (
   widgets: ThemeValue,
   options: CombineMarkupsOptions = { },
 ): MarkupInfo {
-  if (!Array.isArray(widgets)) {
-    widgets = [[widgets]];
-  } else if (!Array.isArray(widgets[0])) {
-    widgets = widgets.map((item: BaseWidgetInstance) => [item]);
+  let widgetRows = widgets;
+  if (!Array.isArray(widgetRows)) {
+    widgetRows = [[widgetRows]];
+  } else if (!Array.isArray(widgetRows[0])) {
+    widgetRows = widgetRows.map((item: BaseWidgetInstance) => [item]);
   }
   const compactView = !options.gridLayout;
-  const exportItems: ExportItemsInfo = widgets.reduce((
+  const exportItems: ExportItemsInfo = widgetRows.reduce((
     r: ExportItemsInfo,
     row: ThemeValue[],
     rowIndex: number,
   ) => {
     const rowInfo = row.reduce(
-      (r: ExportRowInfo, item, colIndex) => {
+      (rowItems: ExportRowInfo, item, colIndex) => {
         const size = item.getSize();
         const container = $(item.element());
         const backgroundColor = resolvedInScope(
@@ -507,24 +542,25 @@ export let combineMarkups = function (
 
         copyResolvedStyles(source, node);
 
-        backgroundColor
-          && !r.backgroundColors.includes(backgroundColor)
-          && r.backgroundColors.push(backgroundColor);
+        if (backgroundColor
+          && !rowItems.backgroundColors.includes(backgroundColor)) {
+          rowItems.backgroundColors.push(backgroundColor);
+        }
 
-        r.hOffset = r.width;
-        r.width += size.width;
-        r.height = Math.max(r.height, size.height);
-        r.itemWidth = Math.max(r.itemWidth, size.width);
-        r.items.push({
+        rowItems.hOffset = rowItems.width;
+        rowItems.width += size.width;
+        rowItems.height = Math.max(rowItems.height, size.height);
+        rowItems.itemWidth = Math.max(rowItems.itemWidth, size.width);
+        rowItems.items.push({
           node,
           width: size.width,
           height: size.height,
           c: colIndex,
           r: rowIndex,
-          hOffset: r.hOffset,
+          hOffset: rowItems.hOffset,
         });
 
-        return r;
+        return rowItems;
       },
       {
         items: [],
@@ -577,53 +613,26 @@ export let combineMarkups = function (
   };
 };
 
-function wrapItemsToElement(
-  width: number,
-  height: number,
-  backgroundColor: string,
-  { exportItems, options, compactView }: {
-    exportItems: ExportItemsInfo;
-    options: CombineMarkupsOptions;
-    compactView: boolean;
-  },
-): SvgDomElement {
-  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
-  const getVOffset = (item: ExportItem): number => {
-    const align = options.verticalAlignment;
-    const dy = exportItems.rowHeights[item.r] - item.height;
+export const getMarkup = (
+  widgets: ExportWidgetsParams[0],
+): string => combineMarkups(widgets).root.outerHTML;
 
-    return exportItems.rowOffsets[item.r] + (align === 'bottom' ? dy : align === 'center' ? dy / 2 : 0);
-  };
-  const getHOffset = (item: ExportItem): number => {
-    if (compactView) {
-      return item.hOffset;
-    }
-
-    const align = options.horizontalAlignment;
-    const colWidth = exportItems.itemWidth;
-    const dx = colWidth - item.width;
-
-    return item.c * colWidth + (align === 'right' ? dx : align === 'center' ? dx / 2 : 0);
-  };
-
-  exportItems.items.forEach((item) => {
-    const container = rendererWrapper.createGroup();
-
-    container.attr({
-      translateX: getHOffset(item),
-      translateY: getVOffset(item),
-    });
-    container.element.appendChild(item.node);
-    container.append();
+export const exportWidgets = function (
+  widgets: ExportWidgetsParams[0],
+  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
+): void {
+  const exportOptions = options || {};
+  const markupInfo = combineMarkups(widgets, {
+    gridLayout: exportOptions.gridLayout,
+    verticalAlignment: exportOptions.verticalAlignment,
+    horizontalAlignment: exportOptions.horizontalAlignment,
   });
+  exportOptions.width = markupInfo.width;
+  exportOptions.height = markupInfo.height;
+  exportFromMarkup(markupInfo.root, exportOptions);
+};
 
-  const result = rendererWrapper.getRootContent();
-
-  rendererWrapper.dispose();
-
-  return result;
-}
-
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ExportMenu = class ExportMenu {
   declare _renderer: RendererInstance;
 
@@ -658,7 +667,8 @@ export let ExportMenu = class ExportMenu {
   declare _icon: SvgElementInstance;
 
   constructor(params: ExportMenuParams) {
-    const renderer = this._renderer = params.renderer;
+    const { renderer } = params;
+    this._renderer = renderer;
     this._incidentOccurred = params.incidentOccurred;
     this._exportTo = params.exportTo;
     this._print = params.print;
@@ -744,8 +754,10 @@ export let ExportMenu = class ExportMenu {
 
     if (options.formats) {
       options.formats = options.formats.reduce((r: string[], format: string | undefined) => {
-        format = validateFormat(format, this._incidentOccurred, this.validFormats);
-        format && r.push(format);
+        const validFormat = validateFormat(format, this._incidentOccurred, this.validFormats);
+        if (validFormat) {
+          r.push(validFormat);
+        }
         return r;
       }, []);
     } else {
@@ -929,13 +941,14 @@ function getExportOptions(
   fileName?: string,
   format?: string,
 ): ExportOptions {
-  if (format || exportOptions.format) {
-    format = validateFormat(format || exportOptions.format, widget._incidentOccurred);
+  let exportFormat = format;
+  if (exportFormat || exportOptions.format) {
+    exportFormat = validateFormat(exportFormat || exportOptions.format, widget._incidentOccurred);
   }
   const { width, height } = widget.getSize();
 
   return {
-    format: format || DEFAULT_EXPORT_FORMAT,
+    format: exportFormat || DEFAULT_EXPORT_FORMAT,
     fileName: fileName || exportOptions.fileName || 'file',
     backgroundColor: resolvedInScope(exportOptions.backgroundColor, $(widget.element()).get(0)),
     width,
@@ -1064,11 +1077,13 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_combineMarkups = function (value: typeof combineMarkups): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_combineMarkups(value: typeof combineMarkups): void {
   combineMarkups = value;
-};
+}
 
-exports.DEBUG_set_ExportMenu = function (value: typeof ExportMenu): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_ExportMenu(value: typeof ExportMenu): void {
   ExportMenu = value;
-};
+}
 /// #ENDDEBUG

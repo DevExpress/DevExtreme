@@ -1,3 +1,4 @@
+import type { EditorStyle, LabelMode } from 'devextreme/common';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -5,8 +6,8 @@ import { appendElementTo } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TextArea from '../../../models/textArea';
 
-const labelModes = ['floating', 'static', 'outside'];
-const stylingModes = ['outlined', 'underlined', 'filled'];
+const labelModes: LabelMode[] = ['floating', 'static', 'outside'];
+const stylingModes: EditorStyle[] = ['outlined', 'underlined', 'filled'];
 
 test.describe('Label', () => {
   test('Label scroll input dxTextArea', async ({ page }) => {
@@ -44,7 +45,6 @@ test.describe('Label', () => {
           await createWidget(page, 'dxTextArea', {
             label: `this label is ${'very '.repeat(10)}long`,
             text: `this content is ${'very '.repeat(10)}long`,
-            items: ['item1', 'item2'],
             labelMode,
             stylingMode,
           }, '#textArea2');

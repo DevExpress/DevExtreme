@@ -1,8 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/states';
@@ -41,13 +37,14 @@ TreeMapBase.addChange({
 nodeProto.statesMap[1] = 1;
 nodeProto.additionalStates.push(1);
 
-expand(proto, '_extendProxyType', function (this: TreeMapBase, proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.setHover = function (this: Pick<Node, '_id'>): void {
+  proxyProto.setHover = function (this: Pick<Node, '_id'>): void {
     that._hoverNode(this._id);
   };
-  proto.isHovered = function (this: Pick<Node, '_id'>): boolean {
+  proxyProto.isHovered = function (this: Pick<Node, '_id'>): boolean {
     return that._hoverIndex === this._id;
   };
 });
@@ -57,48 +54,45 @@ expand(proto, '_onNodesCreated', function (this: TreeMapBase) {
 });
 
 expand(proto, '_changeGroupSettings', function (this: TreeMapBase) {
-  const that = this;
-  that._groupHoverEnabled = _parseScalar(that._getOption('group').hoverEnabled, true);
-  if (!that._groupHoverEnabled) {
-    that.clearHover();
+  this._groupHoverEnabled = _parseScalar(this._getOption('group').hoverEnabled, true);
+  if (!this._groupHoverEnabled) {
+    this.clearHover();
   }
 });
+
+function setNodeStateRecursive(node, code, state): void {
+  const nodes = node.isNode() && node.nodes;
+  const ii = nodes?.length;
+
+  node.setState(code, state);
+  for (let i = 0; i < ii; i += 1) {
+    setNodeStateRecursive(nodes[i], code, state);
+  }
+}
 
 proto._applyHoverState = function (this: TreeMapBase, index, state): void {
   setNodeStateRecursive(this._nodes[index], STATE_CODE, state);
   this._eventTrigger('hoverChanged', { node: this._nodes[index].proxy });
 };
 
-function setNodeStateRecursive(node, code, state): void {
-  const nodes = node.isNode() && node.nodes;
-  let i;
-  const ii = nodes?.length;
-
-  node.setState(code, state);
-  for (i = 0; i < ii; i += 1) {
-    setNodeStateRecursive(nodes[i], code, state);
-  }
-}
-
 proto._hoverNode = function (this: TreeMapBase, index): void {
-  const that = this;
-  const currentIndex = that._hoverIndex;
+  const currentIndex = this._hoverIndex;
 
-  if (that._hoverEnabled && currentIndex !== index) {
-    if (!that._groupHoverEnabled && index >= 0 && that._nodes[index].isNode()) {
-      that.clearHover();
+  if (this._hoverEnabled && currentIndex !== index) {
+    if (!this._groupHoverEnabled && index >= 0 && this._nodes[index].isNode()) {
+      this.clearHover();
       return;
     }
-    that._context.suspend();
-    that._hoverIndex = -1;
+    this._context.suspend();
+    this._hoverIndex = -1;
     if (currentIndex >= 0) {
-      that._applyHoverState(currentIndex, false);
+      this._applyHoverState(currentIndex, false);
     }
-    that._hoverIndex = index;
+    this._hoverIndex = index;
     if (index >= 0) {
-      that._applyHoverState(index, true);
+      this._applyHoverState(index, true);
     }
-    that._context.resume();
+    this._context.resume();
   }
 };
 

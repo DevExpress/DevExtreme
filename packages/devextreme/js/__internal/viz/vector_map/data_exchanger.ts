@@ -1,6 +1,3 @@
-/* eslint-disable no-return-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import { Callbacks } from '@ts/core/utils/callbacks';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
@@ -11,7 +8,7 @@ interface DataItem {
   data?: ThemeValue;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let DataExchanger = class DataExchanger {
   declare _store: Record<string, Record<string, DataItem>>;
 
@@ -27,7 +24,10 @@ export let DataExchanger = class DataExchanger {
 
   _get(category: string, name: string): DataItem {
     const store = this._store[category] || (this._store[category] = {});
-    return store[name] || (store[name] = { callbacks: Callbacks() });
+    if (!store[name]) {
+      store[name] = { callbacks: Callbacks() };
+    }
+    return store[name];
   }
 
   set(category: string, name: string, data: ThemeValue): this {
@@ -40,7 +40,9 @@ export let DataExchanger = class DataExchanger {
   bind(category: string, name: string, callback: DataCallback): this {
     const item = this._get(category, name);
     item.callbacks.add(callback);
-    item.data && callback(item.data);
+    if (item.data) {
+      callback(item.data);
+    }
     return this;
   }
 
@@ -52,8 +54,7 @@ export let DataExchanger = class DataExchanger {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_DataExchanger(value: typeof DataExchanger): void {
   DataExchanger = value;
 }

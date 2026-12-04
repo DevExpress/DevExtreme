@@ -1,11 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
@@ -189,15 +182,22 @@ function coreAnnotation(
       return this.plaque.hitTest(x, y);
     },
     showTooltip(this: Annotation, tooltip: AnnotationTooltip, { x, y }: Coords): void {
-      const that = this;
-      const { options } = that;
-      if (tooltip.annotation !== that) {
-        tooltip.setTemplate(options.tooltipTemplate);
+      const { options: annotationOptions } = this;
+      if (tooltip.annotation !== this) {
+        tooltip.setTemplate(annotationOptions.tooltipTemplate);
         const callback = (result: boolean): void => {
-          result && (tooltip.annotation = that);
+          if (result) {
+            tooltip.annotation = this;
+          }
         };
         callback(
-          tooltip.show(options, { x, y }, { target: options }, options.customizeTooltip, callback),
+          tooltip.show(
+            annotationOptions,
+            { x, y },
+            { target: annotationOptions },
+            annotationOptions.customizeTooltip,
+            callback,
+          ),
         );
       } else if (!tooltip.isCursorOnTooltip(x, y)) {
         tooltip.move(x, y);
@@ -210,6 +210,7 @@ function getTemplateFunction(
   options: AnnotationConfig,
   widget: AnnotationsHost,
 ): AnnotationConfig['template'] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let template: AnnotationConfig['template'];
   if (options.type === 'text') {
     template = function (item: AnnotationTemplateItem, groupElement: Element): void {
@@ -253,6 +254,7 @@ function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationI
   return typeof image === 'string' ? { url: image } : image;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: AnnotationConfig[],
@@ -287,12 +289,15 @@ export let createAnnotations = function (
         pullOptions(options),
         coreAnnotation(options, widget._getTemplate(templateFunction)),
       );
-    annotation && arr.push(annotation as Annotation);
+    if (annotation) {
+      arr.push(annotation as Annotation);
+    }
     return arr;
   }, []);
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const __test_utils = {
   stub_createAnnotations(
     this: { old_createAnnotations: typeof createAnnotations },
@@ -322,29 +327,38 @@ const chartPlugin = {
       const argAxis = this.getArgumentAxis();
       const argument = argAxis.validateUnit(annotation.argument);
       let axis = this.getValueAxis(annotation.axis);
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
       let pane = axis?.pane;
 
       if (annotation.series) {
         [series] = this.series.filter((s) => s.name === annotation.series);
         axis = series?.getValueAxis();
-        isDefined(axis) && (pane = axis.pane);
+        if (isDefined(axis)) {
+          pane = axis.pane;
+        }
       }
 
       if (isDefined(argument)) {
         if (series) {
           const center = series.getPointCenterByArg(argument);
-          center && (coords[argCoordName] = center[argCoordName]);
+          if (center) {
+            coords[argCoordName] = center[argCoordName];
+          }
         } else {
           coords[argCoordName] = argAxis.getTranslator().translate(argument);
         }
-        !isDefined(pane) && (pane = argAxis.pane);
+        if (!isDefined(pane)) {
+          pane = argAxis.pane;
+        }
       }
 
       const value = axis?.validateUnit(annotation.value);
       if (isDefined(value)) {
         coords[valCoordName] = axis?.getTranslator().translate(value);
-        !isDefined(pane) && isDefined(axis) && (pane = axis.pane);
+        if (!isDefined(pane) && isDefined(axis)) {
+          pane = axis.pane;
+        }
       }
       coords.canvas = this._getCanvasForPane(pane);
 
@@ -449,7 +463,9 @@ const polarChartPlugin = {
       let argument = argAxis.validateUnit(annotation.argument);
       const value = this.getValueAxis().validateUnit(annotation.value);
       const { radius, angle } = annotation;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let pointCoords;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
 
       if (annotation.series) {
@@ -479,7 +495,8 @@ const polarChartPlugin = {
         }
       }
       if (annotation.series && !isDefined(pointCoords)) {
-        coords.x = coords.y = undefined;
+        coords.x = undefined;
+        coords.y = undefined;
       }
 
       return coords;
@@ -547,11 +564,10 @@ const vectorMapPlugin = {
   },
   extenders: {
     _prepareExtraElements(this: VectorMapAnnotationsHost): void {
-      const that = this;
       const renderElements = (): void => {
-        that._renderExtraElements();
+        this._renderExtraElements();
       };
-      that._annotations._offTracker = that._tracker.on({
+      this._annotations._offTracker = this._tracker.on({
         move: renderElements,
         zoom: renderElements,
         end: renderElements,
@@ -630,7 +646,9 @@ const corePlugin = {
     this._annotationsGroup.linkRemove().linkOff();
     eventsEngine.off(getDocument(), DOT_EVENT_NS);
     this._annotationsGroup.off(DOT_EVENT_NS);
-    this._annotations.tooltip && this._annotations.tooltip.dispose();
+    if (this._annotations.tooltip) {
+      this._annotations.tooltip.dispose();
+    }
   },
   extenders: {
     _createHtmlStructure(this: AnnotationsHost): void {
@@ -674,7 +692,8 @@ const corePlugin = {
     },
     _setAnnotationTooltipOptions(this: AnnotationsHost): void {
       const tooltipOptions = extend({}, this._getOption('tooltip'));
-      tooltipOptions.contentTemplate = tooltipOptions.customizeTooltip = undefined;
+      tooltipOptions.contentTemplate = undefined;
+      tooltipOptions.customizeTooltip = undefined;
       this._annotations.tooltip.update(tooltipOptions);
     },
     _getAnnotationCoords(): AnnotationCoords { return {}; },

@@ -1,11 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop } from '@ts/core/utils/common';
@@ -36,31 +29,27 @@ import { chart } from './scatter_series';
 const chartScatterSeries = chart;
 const barSeries = barChart.bar;
 
-const _extend = extend;
-const _each = each;
-const _noop = noop;
-const _map = map;
-
-const _isFinite = isFinite;
-const _max = Math.max;
-
 const ANIMATION_DURATION = 0.7;
 const INSIDE = 'inside';
 
-export const pie = _extend({}, barSeries, {
+export const pie = extend({}, barSeries, {
   _setGroupsSettings(this: PieSeries, animationEnabled: boolean): void {
     chartScatterSeries._setGroupsSettings.call(this, animationEnabled);
     this._labelsGroup.attr({ 'pointer-events': null });
   },
 
-  _createErrorBarGroup: _noop,
+  _createErrorBarGroup: noop,
 
   _drawPoint(this: PieSeries, options: DrawPointOptions): void {
     const { point } = options;
     const legendCallback = this._legendCallback;
     chartScatterSeries._drawPoint.call(this, options);
-    !point.isVisible() && point.setInvisibility();
-    point.isSelected() && legendCallback();
+    if (!point.isVisible()) {
+      point.setInvisibility();
+    }
+    if (point.isSelected()) {
+      legendCallback();
+    }
   },
 
   _getOldPoint(
@@ -80,31 +69,30 @@ export const pie = _extend({}, barSeries, {
 
   adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean | undefined {
     return (this._points || []).reduce<boolean | undefined>((r, p) => {
+      let wrapped = r;
       if (p._label.isVisible()) {
         p.setLabelTrackerData();
-        r = p.applyWordWrap(moveLabelsFromCenter) || r;
+        wrapped = p.applyWordWrap(moveLabelsFromCenter) || wrapped;
         p.updateLabelCoord(moveLabelsFromCenter);
-        return r;
+        return wrapped;
       }
       return undefined;
     }, false);
   },
 
-  _applyElementsClipRect: _noop,
+  _applyElementsClipRect: noop,
 
-  getColor: _noop,
+  getColor: noop,
 
-  areErrorBarsVisible: _noop,
+  areErrorBarsVisible: noop,
 
   drawLabelsWOPoints(this: PieSeries): boolean {
-    const that = this;
-
-    if (that._options.label.position === INSIDE) {
+    if (this._options.label.position === INSIDE) {
       return false;
     }
 
-    that._labelsGroup.append(that._extGroups.labelsGroup);
-    (that._points || []).forEach((point) => {
+    this._labelsGroup.append(this._extGroups.labelsGroup);
+    (this._points || []).forEach((point) => {
       point.drawLabel();
     });
 
@@ -165,25 +153,24 @@ export const pie = _extend({}, barSeries, {
     data?: PointData,
     point?: SeriesPoint,
   ): PointStyles {
-    const that = this;
-    const mainColor = extractColor(pointOptions.color, true) || that._getMainColor(data, point);
+    const mainColor = extractColor(pointOptions.color, true) || this._getMainColor(data, point);
     const colorId = pointOptions.color?.fillId;
     const hoverStyle = pointOptions.hoverStyle || {};
     const selectionStyle = pointOptions.selectionStyle || {};
 
     if (colorId) {
-      that._turnOffHatching(hoverStyle, selectionStyle);
+      this._turnOffHatching(hoverStyle, selectionStyle);
     }
 
     return {
       labelColor: mainColor,
-      normal: that._parsePointStyle(pointOptions, mainColor, mainColor),
-      hover: that._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
-      selection: that._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
+      normal: this._parsePointStyle(pointOptions, mainColor, mainColor),
+      hover: this._parsePointStyle(hoverStyle, colorId || mainColor, mainColor),
+      selection: this._parsePointStyle(selectionStyle, colorId || mainColor, mainColor),
       legendStyles: {
-        normal: that._createLegendState(pointOptions, mainColor),
-        hover: that._createLegendState(hoverStyle, colorId || mainColor),
-        selection: that._createLegendState(selectionStyle, colorId || mainColor),
+        normal: this._createLegendState(pointOptions, mainColor),
+        hover: this._createLegendState(hoverStyle, colorId || mainColor),
+        selection: this._createLegendState(selectionStyle, colorId || mainColor),
       },
     };
   },
@@ -193,11 +180,11 @@ export const pie = _extend({}, barSeries, {
     let totalMinSegmentSize = 0;
     let totalNotMinValues = 0;
 
-    total = total || points.length;
+    const pointsCount = total || points.length;
 
-    _each(points, (_, point) => {
+    each(points, (_, point) => {
       if (point.isVisible()) {
-        if (point.normalInitialValue < (minSegmentSize * total) / 360) {
+        if (point.normalInitialValue < (minSegmentSize * pointsCount) / 360) {
           totalMinSegmentSize += minSegmentSize;
         } else {
           totalNotMinValues += point.normalInitialValue;
@@ -216,21 +203,24 @@ export const pie = _extend({}, barSeries, {
     minShownValue: number | undefined,
     total: number,
   ): void {
+    let pointsCount = total;
     const options = this._options;
     const isClockWise = options.segmentsDirection !== 'anticlockwise';
-    const shiftedAngle = _isFinite(options.startAngle) ? normalizeAngle(options.startAngle) : 0;
+    const shiftedAngle = isFinite(options.startAngle) ? normalizeAngle(options.startAngle) : 0;
     const { minSegmentSize } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let percent;
     let correction = 0;
     let zeroTotalCorrection = 0;
 
-    if (total === 0) {
-      total = points.filter((el) => el.isVisible()).length;
+    if (pointsCount === 0) {
+      pointsCount = points.filter((el) => el.isVisible()).length;
       zeroTotalCorrection = 1;
     }
 
-    _each(isClockWise ? points : points.concat([]).reverse(), (_, point) => {
+    each(isClockWise ? points : points.concat([]).reverse(), (_, point) => {
       const val = point.isVisible() ? zeroTotalCorrection || point.normalInitialValue : 0;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let updatedZeroValue: number | undefined;
 
       if (
@@ -241,7 +231,7 @@ export const pie = _extend({}, barSeries, {
       ) {
         updatedZeroValue = minShownValue;
       }
-      percent = val / total;
+      percent = val / pointsCount;
       point.correctValue(correction, percent, zeroTotalCorrection + (updatedZeroValue || 0));
       point.shiftedAngle = shiftedAngle;
       correction += updatedZeroValue || val;
@@ -256,9 +246,9 @@ export const pie = _extend({}, barSeries, {
   },
 
   arrangePoints(this: PieSeries): void {
-    const that = this;
-    const originalPoints = that._points || [];
-    const { minSegmentSize } = that._options;
+    const originalPoints = this._points || [];
+    const { minSegmentSize } = this._options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let minShownValue: number | undefined;
     let isAllPointsNegative = true;
     let i = 0;
@@ -269,25 +259,26 @@ export const pie = _extend({}, barSeries, {
       i += 1;
     }
 
-    const points = that._points = _map(originalPoints, (point) => {
+    const points = map(originalPoints, (point) => {
       if (point.value === null || (!isAllPointsNegative && point.value < 0)) {
-        that._removePoint(point);
+        this._removePoint(point);
         return null;
       }
       return point;
     });
-    const maxValue = points.reduce((max, p) => _max(max, Math.abs(p.initialValue)), 0);
+    this._points = points;
+    const maxValue = points.reduce((max, p) => Math.max(max, Math.abs(p.initialValue)), 0);
     points.forEach((p) => {
       p.normalInitialValue = p.initialValue / (maxValue !== 0 ? maxValue : 1);
     });
     const total = points.reduce(
-      (total, point) => total + (point.isVisible() ? point.normalInitialValue : 0),
+      (sum, point) => sum + (point.isVisible() ? point.normalInitialValue : 0),
       0,
     );
     if (minSegmentSize) {
       minShownValue = this._getArrangeMinShownValue(points, total);
     }
-    that._applyArrangeCorrection(points, minShownValue, total);
+    this._applyArrangeCorrection(points, minShownValue, total);
   },
 
   correctPosition(this: PieSeries, correction: PieCorrection, canvas: Canvas): void {
@@ -299,7 +290,7 @@ export const pie = _extend({}, barSeries, {
     debug.assertParam(correction.radiusOuter, 'correction.radiusOuter was not passed');
     debug.assertParam(canvas, 'correction.canvas was not passed');
     /// #ENDDEBUG
-    _each(this._points, (_, point) => {
+    each(this._points, (_, point) => {
       point.correctPosition(correction);
     });
     this.setVisibleArea(canvas);
@@ -326,15 +317,15 @@ export const pie = _extend({}, barSeries, {
     };
   },
 
-  _applyVisibleArea: _noop,
+  _applyVisibleArea: noop,
 
   _animate(this: PieSeries, firstDrawing?: boolean): void {
-    const that = this;
-    const points = that._points;
+    const points = this._points;
     const pointsCount = points && points.length;
-    const completeFunc = function (): void {
-      that._animateComplete();
+    const completeFunc = (): void => {
+      this._animateComplete();
     };
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let animatePoint: (p: PiePoint, i: number) => void;
 
     if (firstDrawing) {
@@ -354,7 +345,7 @@ export const pie = _extend({}, barSeries, {
   },
 
   getVisiblePoints(this: PieSeries): PiePoint[] {
-    return _map(this._points, (p) => (p.isVisible() ? p : null));
+    return map(this._points, (p) => (p.isVisible() ? p : null));
   },
 
   getPointsByKeys(this: PieSeries, arg: ThemeValue, argumentIndex: number): PiePoint[] {

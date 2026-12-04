@@ -1,9 +1,3 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -36,27 +30,18 @@ import type { LabelPointPosition, LabelRect } from '@ts/viz/series/points/label'
 import { Label } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _extend = extend;
-
-const _math = Math;
-const _abs = _math.abs;
-const _min = _math.min;
-const _max = _math.max;
-const _round = _math.round;
-
 const DEFAULT_IMAGE_WIDTH = 20;
 const DEFAULT_IMAGE_HEIGHT = 20;
 
-export default _extend({}, symbolPoint, {
+export default extend({}, symbolPoint, {
   deleteLabel(this: ChartPoint): void {
-    const that = this;
-    that._topLabel.dispose();
+    this._topLabel.dispose();
     // @ts-expect-error deleteLabel() drops the labels until _updateLabelOptions() creates new ones
-    that._topLabel = null;
+    this._topLabel = null;
 
-    that._bottomLabel.dispose();
+    this._bottomLabel.dispose();
     // @ts-expect-error deleteLabel() drops the labels until _updateLabelOptions() creates new ones
-    that._bottomLabel = null;
+    this._bottomLabel = null;
   },
 
   hideMarker(this: ChartPoint, type: 'top' | 'bottom'): void {
@@ -77,8 +62,7 @@ export default _extend({}, symbolPoint, {
   },
 
   clearVisibility(this: ChartPoint): void {
-    const that = this;
-    const { graphic } = that;
+    const { graphic } = this;
     const topMarker = graphic && graphic.topMarker;
     const bottomMarker = graphic && graphic.bottomMarker;
 
@@ -91,39 +75,42 @@ export default _extend({}, symbolPoint, {
   },
 
   clearMarker(this: ChartPoint): void {
-    const that = this;
-    const { graphic } = that;
+    const { graphic } = this;
     const topMarker = graphic && graphic.topMarker;
     const bottomMarker = graphic && graphic.bottomMarker;
-    const emptySettings = that._emptySettings;
+    const emptySettings = this._emptySettings;
 
-    topMarker && topMarker.attr(emptySettings);
-    bottomMarker && bottomMarker.attr(emptySettings);
+    if (topMarker) {
+      topMarker.attr(emptySettings);
+    }
+    if (bottomMarker) {
+      bottomMarker.attr(emptySettings);
+    }
   },
 
   _getLabelPosition(this: ChartPoint, markerType?: LabelPointPosition): string {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let position: string;
     const labelsInside = this._options.label.position === 'inside';
 
     if (!this._options.rotated) {
-      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'top' : 'bottom';
+      position = (markerType === 'top') !== labelsInside ? 'top' : 'bottom';
     } else {
-      position = Number(markerType === 'top') ^ Number(labelsInside) ? 'right' : 'left';
+      position = (markerType === 'top') !== labelsInside ? 'right' : 'left';
     }
 
     return position;
   },
 
   _getLabelMinFormatObject(this: ChartPoint): PointFormatObject {
-    const that = this;
     return {
       index: 0,
-      argument: that.initialArgument,
-      value: that.initialMinValue,
-      seriesName: that.series.name,
-      originalValue: that.originalMinValue,
-      originalArgument: that.originalArgument,
-      point: that,
+      argument: this.initialArgument,
+      value: this.initialMinValue,
+      seriesName: this.series.name,
+      originalValue: this.originalMinValue,
+      originalArgument: this.originalArgument,
+      point: this,
     };
   },
 
@@ -135,12 +122,13 @@ export default _extend({}, symbolPoint, {
   },
 
   _updateLabelOptions(this: ChartPoint): void {
-    const that = this;
     const options = this._options.label;
 
-    (!that._topLabel || !that._bottomLabel) && that._createLabel();
-    that._topLabel.setOptions(options);
-    that._bottomLabel.setOptions(options);
+    if (!this._topLabel || !this._bottomLabel) {
+      this._createLabel();
+    }
+    this._topLabel.setOptions(options);
+    this._bottomLabel.setOptions(options);
   },
 
   _createLabel(this: ChartPoint): void {
@@ -157,6 +145,7 @@ export default _extend({}, symbolPoint, {
     const options = this._options;
     const images = this._getImage(options.image);
     const image = location === 'top' ? this._checkImage(images.top) : this._checkImage(images.bottom);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let bBox: BBox;
     const coord = this._getPositionFromLocation(location);
 
@@ -174,14 +163,16 @@ export default _extend({}, symbolPoint, {
   },
 
   _getPositionFromLocation(this: ChartPoint, location?: LabelPointPosition): Coords {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
     const isTop = location === 'top';
     if (!this._options.rotated) {
       x = this.x;
-      y = isTop ? _min(this.y, this.minY) : _max(this.y, this.minY);
+      y = isTop ? Math.min(this.y, this.minY) : Math.max(this.y, this.minY);
     } else {
-      x = isTop ? _max(this.x, this.minX) : _min(this.x, this.minX);
+      x = isTop ? Math.max(this.x, this.minX) : Math.min(this.x, this.minX);
       y = this.y;
     }
     return { x, y };
@@ -202,7 +193,7 @@ export default _extend({}, symbolPoint, {
     const visibleArea = this.series.getValueAxis().getVisibleArea();
     const minBound = visibleArea[0];
     const maxBound = visibleArea[1];
-    let delta = _round(
+    let delta = Math.round(
       (topCoords[coordSelector] + topCoords[valueSelector] - bottomCoords[coordSelector]) / 2,
     );
     let coord1 = topCoords[coordSelector] - delta;
@@ -222,60 +213,62 @@ export default _extend({}, symbolPoint, {
   },
 
   _checkLabelsOverlay(this: ChartPoint, topLocation?: LabelPointPosition): void {
-    const that = this;
-    const topCoords = that._topLabel.getBoundingRect();
-    const bottomCoords = that._bottomLabel.getBoundingRect();
+    const topCoords = this._topLabel.getBoundingRect();
+    const bottomCoords = this._bottomLabel.getBoundingRect();
     let corrections: OverlayCorrections | Record<string, never> = {};
 
-    if (!that._options.rotated) {
+    if (!this._options.rotated) {
       if (topLocation === 'top') {
         if (this._checkOverlay(bottomCoords.y, topCoords.y, topCoords.height)) {
           corrections = this._getOverlayCorrections(topCoords, bottomCoords);
-          that._topLabel.shift(topCoords.x, corrections.coord1);
-          that._bottomLabel.shift(bottomCoords.x, corrections.coord2);
+          this._topLabel.shift(topCoords.x, corrections.coord1);
+          this._bottomLabel.shift(bottomCoords.x, corrections.coord2);
         }
       } else if (this._checkOverlay(topCoords.y, bottomCoords.y, bottomCoords.height)) {
         corrections = this._getOverlayCorrections(bottomCoords, topCoords);
-        that._topLabel.shift(topCoords.x, corrections.coord2);
-        that._bottomLabel.shift(bottomCoords.x, corrections.coord1);
+        this._topLabel.shift(topCoords.x, corrections.coord2);
+        this._bottomLabel.shift(bottomCoords.x, corrections.coord1);
       }
     } else if (topLocation === 'top') {
       if (this._checkOverlay(topCoords.x, bottomCoords.x, bottomCoords.width)) {
         corrections = this._getOverlayCorrections(bottomCoords, topCoords);
-        that._topLabel.shift(corrections.coord2, topCoords.y);
-        that._bottomLabel.shift(corrections.coord1, bottomCoords.y);
+        this._topLabel.shift(corrections.coord2, topCoords.y);
+        this._bottomLabel.shift(corrections.coord1, bottomCoords.y);
       }
     } else if (this._checkOverlay(bottomCoords.x, topCoords.x, topCoords.width)) {
       corrections = this._getOverlayCorrections(topCoords, bottomCoords);
-      that._topLabel.shift(corrections.coord1, topCoords.y);
-      that._bottomLabel.shift(corrections.coord2, bottomCoords.y);
+      this._topLabel.shift(corrections.coord1, topCoords.y);
+      this._bottomLabel.shift(corrections.coord2, bottomCoords.y);
     }
   },
 
   _drawLabel(this: ChartPoint): void {
-    const that = this;
     const labels: InstanceType<typeof Label>[] = [];
-    const notInverted = that._options.rotated ? that.x >= that.minX : that.y < that.minY;
-    const customVisibility = that._getCustomLabelVisibility();
-    const topLabel = that._topLabel;
-    const bottomLabel = that._bottomLabel;
+    const notInverted = this._options.rotated ? this.x >= this.minX : this.y < this.minY;
+    const customVisibility = this._getCustomLabelVisibility();
+    const topLabel = this._topLabel;
+    const bottomLabel = this._bottomLabel;
 
     topLabel.pointPosition = notInverted ? 'top' : 'bottom';
     bottomLabel.pointPosition = notInverted ? 'bottom' : 'top';
 
     if (
-      (that.series.getLabelVisibility() || customVisibility)
-      && that.hasValue()
+      (this.series.getLabelVisibility() || customVisibility)
+      && this.hasValue()
       && customVisibility !== false
     ) {
-      that.visibleTopMarker !== false && labels.push(topLabel);
-      that.visibleBottomMarker !== false && labels.push(bottomLabel);
+      if (this.visibleTopMarker !== false) {
+        labels.push(topLabel);
+      }
+      if (this.visibleBottomMarker !== false) {
+        labels.push(bottomLabel);
+      }
 
       each(labels, (_, label) => {
         label.draw(true);
       });
 
-      that._checkLabelsOverlay(that._topLabel.pointPosition);
+      this._checkLabelsOverlay(this._topLabel.pointPosition);
     } else {
       topLabel.draw(false);
       bottomLabel.draw(false);
@@ -287,7 +280,8 @@ export default _extend({}, symbolPoint, {
 
     if (_isDefined(imageOption)) {
       if (typeof imageOption === 'string') {
-        image.top = image.bottom = imageOption;
+        image.top = imageOption;
+        image.bottom = imageOption;
       } else {
         image.top = {
           url: typeof imageOption.url === 'string' ? imageOption.url : imageOption.url && imageOption.url.rangeMaxPoint,
@@ -309,33 +303,32 @@ export default _extend({}, symbolPoint, {
     oldOptions: PointOptions,
     newOptions: PointOptions,
   ): boolean {
-    const that = this;
     const oldSymbol = oldOptions.symbol;
     const newSymbol = newOptions.symbol;
     const symbolChanged = (oldSymbol === 'circle' && newSymbol !== 'circle') || (oldSymbol !== 'circle' && newSymbol === 'circle');
-    const oldImages = that._getImage(oldOptions.image);
-    const newImages = that._getImage(newOptions.image);
-    const topImageChanged = that._checkImage(oldImages.top) !== that._checkImage(newImages.top);
-    const bottomImageChanged = that._checkImage(oldImages.bottom)
-      !== that._checkImage(newImages.bottom);
+    const oldImages = this._getImage(oldOptions.image);
+    const newImages = this._getImage(newOptions.image);
+    const topImageChanged = this._checkImage(oldImages.top) !== this._checkImage(newImages.top);
+    const bottomImageChanged = this._checkImage(oldImages.bottom)
+      !== this._checkImage(newImages.bottom);
 
     return symbolChanged || topImageChanged || bottomImageChanged;
   },
 
   _getSettingsForTwoMarkers(this: ChartPoint, style: SvgAttributes): TwoMarkersSettings {
-    const that = this;
-    const options = that._options;
-    const x = options.rotated ? _min(that.x, that.minX) : that.x;
-    const y = options.rotated ? that.y : _min(that.y, that.minY);
+    const options = this._options;
+    const x = options.rotated ? Math.min(this.x, this.minX) : this.x;
+    const y = options.rotated ? this.y : Math.min(this.y, this.minY);
     const radius = style.r;
-    const points = that._populatePointShape(options.symbol, radius);
+    const points = this._populatePointShape(options.symbol, radius);
     const settings = {
-      top: _extend({ translateX: x + that.width, translateY: y, r: radius }, style),
-      bottom: _extend({ translateX: x, translateY: y + that.height, r: radius }, style),
+      top: extend({ translateX: x + this.width, translateY: y, r: radius }, style),
+      bottom: extend({ translateX: x, translateY: y + this.height, r: radius }, style),
     };
 
     if (points) {
-      settings.top.points = settings.bottom.points = points;
+      settings.top.points = points;
+      settings.bottom.points = points;
     }
 
     return settings;
@@ -352,12 +345,11 @@ export default _extend({}, symbolPoint, {
     imageSettings: PointImage | undefined,
     settings: SvgAttributes,
   ): void {
-    const that = this;
-    const { graphic } = that;
+    const { graphic } = this;
     if (graphic[markerType]) {
-      that._updateOneMarker(markerType, settings);
+      this._updateOneMarker(markerType, settings);
     } else {
-      graphic[markerType] = that._createMarker(
+      graphic[markerType] = this._createMarker(
         renderer as RendererInstance,
         graphic,
         imageSettings,
@@ -374,100 +366,104 @@ export default _extend({}, symbolPoint, {
     firstDrawing?: boolean,
     style?: SvgAttributes,
   ): void {
-    const that = this;
-    const settings = that._getSettingsForTwoMarkers(style || that._getStyle());
-    const image = that._getImage(that._options.image);
+    const settings = this._getSettingsForTwoMarkers(style || this._getStyle());
+    const image = this._getImage(this._options.image);
 
-    if (that._checkImage(image.top)) {
-      settings.top = that._getImageSettings(settings.top, image.top);
+    if (this._checkImage(image.top)) {
+      settings.top = this._getImageSettings(settings.top, image.top);
     }
-    if (that._checkImage(image.bottom)) {
-      settings.bottom = that._getImageSettings(settings.bottom, image.bottom);
+    if (this._checkImage(image.bottom)) {
+      settings.bottom = this._getImageSettings(settings.bottom, image.bottom);
     }
 
     // @ts-expect-error _updateMarker() redraws without a renderer, the graphic exists then
-    that.graphic = that.graphic || renderer.g().append(group);
-    that.visibleTopMarker && that._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
-    that.visibleBottomMarker && that._drawOneMarker(renderer, 'bottomMarker', image.bottom, settings.bottom);
+    this.graphic = this.graphic || renderer.g().append(group);
+    if (this.visibleTopMarker) {
+      this._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
+    }
+    if (this.visibleBottomMarker) {
+      this._drawOneMarker(renderer, 'bottomMarker', image.bottom, settings.bottom);
+    }
   },
 
   _getSettingsForTracker(this: ChartPoint, radius: number): SvgAttributes {
-    const that = this;
-    const { rotated } = that._options;
+    const { rotated } = this._options;
 
     return {
-      translateX: rotated ? _min(that.x, that.minX) - radius : that.x - radius,
-      translateY: rotated ? that.y - radius : _min(that.y, that.minY) - radius,
-      width: that.width + 2 * radius,
-      height: that.height + 2 * radius,
+      translateX: rotated ? Math.min(this.x, this.minX) - radius : this.x - radius,
+      translateY: rotated ? this.y - radius : Math.min(this.y, this.minY) - radius,
+      width: this.width + 2 * radius,
+      height: this.height + 2 * radius,
     };
   },
 
   isInVisibleArea(this: ChartPoint): boolean {
-    const that = this;
-    const { rotated } = that._options;
-    const argument = !rotated ? that.x : that.y;
-    const maxValue = !rotated ? _max(that.minY, that.y) : _max(that.minX, that.x);
-    const minValue = !rotated ? _min(that.minY, that.y) : _min(that.minX, that.x);
-    let tmp;
+    const { rotated } = this._options;
+    const argument = !rotated ? this.x : this.y;
+    const maxValue = !rotated ? Math.max(this.minY, this.y) : Math.max(this.minX, this.x);
+    const minValue = !rotated ? Math.min(this.minY, this.y) : Math.min(this.minX, this.x);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visibleTopMarker;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let visibleBottomMarker;
     let visibleRangeArea = true;
 
-    const visibleArgArea = that.series.getArgumentAxis().getVisibleArea();
-    const visibleValArea = that.series.getValueAxis().getVisibleArea();
+    const visibleArgArea = this.series.getArgumentAxis().getVisibleArea();
+    const visibleValArea = this.series.getValueAxis().getVisibleArea();
 
     const notVisibleByArg = (visibleArgArea[1] < argument) || (visibleArgArea[0] > argument);
     const notVisibleByVal = (visibleValArea[0] > minValue && visibleValArea[0] > maxValue)
       || (visibleValArea[1] < minValue && visibleValArea[1] < maxValue);
 
     if (notVisibleByArg || notVisibleByVal) {
-      visibleTopMarker = visibleBottomMarker = visibleRangeArea = false;
+      visibleTopMarker = false;
+      visibleBottomMarker = false;
+      visibleRangeArea = false;
     } else {
       visibleTopMarker = (visibleValArea[0] <= minValue) && (visibleValArea[1] > minValue);
       visibleBottomMarker = (visibleValArea[0] < maxValue) && (visibleValArea[1] >= maxValue);
       if (rotated) {
-        tmp = visibleTopMarker;
+        const tmp = visibleTopMarker;
         visibleTopMarker = visibleBottomMarker;
         visibleBottomMarker = tmp;
       }
     }
-    that.visibleTopMarker = visibleTopMarker;
-    that.visibleBottomMarker = visibleBottomMarker;
+    this.visibleTopMarker = visibleTopMarker;
+    this.visibleBottomMarker = visibleBottomMarker;
 
     return visibleRangeArea;
   },
 
   getTooltipParams(this: ChartPoint): TooltipParams {
-    const that = this;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
-    const { rotated } = that._options;
-    const minValue = !rotated ? _min(that.y, that.minY) : _min(that.x, that.minX);
+    const { rotated } = this._options;
+    const minValue = !rotated ? Math.min(this.y, this.minY) : Math.min(this.x, this.minX);
     const side = !rotated ? 'height' : 'width';
-    const visibleArea = that._getVisibleArea();
+    const visibleArea = this._getVisibleArea();
     const minVisible = rotated ? visibleArea.minX : visibleArea.minY;
     const maxVisible = rotated ? visibleArea.maxX : visibleArea.maxY;
-    const min = _max(minVisible, minValue);
-    const max = _min(maxVisible, minValue + that[side]);
+    const min = Math.max(minVisible, minValue);
+    const max = Math.min(maxVisible, minValue + this[side]);
 
     if (!rotated) {
-      x = that.x;
+      x = this.x;
       y = min + (max - min) / 2;
     } else {
-      y = that.y;
+      y = this.y;
       x = min + (max - min) / 2;
     }
     return { x, y, offset: 0 };
   },
 
   _translate(this: ChartPoint): void {
-    const that = this;
-    const { rotated } = that._options;
-    symbolPoint._translate.call(that);
+    const { rotated } = this._options;
+    symbolPoint._translate.call(this);
 
-    that.height = rotated ? 0 : _abs(that.minY - that.y);
-    that.width = rotated ? _abs(that.x - that.minX) : 0;
+    this.height = rotated ? 0 : Math.abs(this.minY - this.y);
+    this.width = rotated ? Math.abs(this.x - this.minX) : 0;
   },
 
   hasCoords(this: ChartPoint): boolean {
@@ -475,9 +471,10 @@ export default _extend({}, symbolPoint, {
   },
 
   _updateData(this: ChartPoint, data: PointData): void {
-    const that = this;
-    symbolPoint._updateData.call(that, data);
-    that.minValue = that.initialMinValue = that.originalMinValue = data.minValue;
+    symbolPoint._updateData.call(this, data);
+    this.originalMinValue = data.minValue;
+    this.minValue = this.originalMinValue;
+    this.initialMinValue = this.originalMinValue;
   },
 
   _getImageSettings(settings: SvgAttributes, image: PointImage): SvgAttributes {
@@ -491,13 +488,12 @@ export default _extend({}, symbolPoint, {
   },
 
   getCrosshairData(this: ChartPoint, x: number, y: number): CrosshairData {
-    const that = this;
-    const { rotated } = that._options;
+    const { rotated } = this._options;
     const {
       minX, minY, vx, vy, value, minValue, argument,
-    } = that;
+    } = this;
     const coords = {
-      axis: that.series.axis,
+      axis: this.series.axis,
       x: vx,
       y: vy,
       yValue: value,
@@ -506,13 +502,13 @@ export default _extend({}, symbolPoint, {
 
     if (rotated) {
       coords.yValue = argument;
-      if (_abs(vx - x) < _abs(minX - x)) {
+      if (Math.abs(vx - x) < Math.abs(minX - x)) {
         coords.xValue = value;
       } else {
         coords.x = minX;
         coords.xValue = minValue;
       }
-    } else if (_abs(vy - y) >= _abs(minY - y)) {
+    } else if (Math.abs(vy - y) >= Math.abs(minY - y)) {
       coords.y = minY;
       coords.yValue = minValue;
     }
@@ -524,7 +520,9 @@ export default _extend({}, symbolPoint, {
     markerType: 'topMarker' | 'bottomMarker',
     settings: SvgAttributes,
   ): void {
-    this.graphic && this.graphic[markerType] && this.graphic[markerType].attr(settings);
+    if (this.graphic && this.graphic[markerType]) {
+      this.graphic[markerType].attr(settings);
+    }
   },
 
   _updateMarker(
@@ -536,24 +534,23 @@ export default _extend({}, symbolPoint, {
   },
 
   _getFormatObject(this: ChartPoint, tooltip: TooltipInstance): PointFormatObject {
-    const that = this;
-    const { initialMinValue, initialValue, initialArgument } = that;
-    const minValue = tooltip.formatValue(initialMinValue, undefined, that.series.valueType);
-    const value = tooltip.formatValue(initialValue, undefined, that.series.valueType);
+    const { initialMinValue, initialValue, initialArgument } = this;
+    const minValue = tooltip.formatValue(initialMinValue, undefined, this.series.valueType);
+    const value = tooltip.formatValue(initialValue, undefined, this.series.valueType);
 
     return {
       argument: initialArgument,
-      argumentText: tooltip.formatValue(initialArgument, 'argument', that.series.argumentType),
+      argumentText: tooltip.formatValue(initialArgument, 'argument', this.series.argumentType),
       valueText: `${minValue} - ${value}`,
       rangeValue1Text: minValue,
       rangeValue2Text: value,
       rangeValue1: initialMinValue,
       rangeValue2: initialValue,
-      seriesName: that.series.name,
-      point: that,
-      originalMinValue: that.originalMinValue,
-      originalValue: that.originalValue,
-      originalArgument: that.originalArgument,
+      seriesName: this.series.name,
+      point: this,
+      originalMinValue: this.originalMinValue,
+      originalValue: this.originalValue,
+      originalArgument: this.originalArgument,
     };
   },
 

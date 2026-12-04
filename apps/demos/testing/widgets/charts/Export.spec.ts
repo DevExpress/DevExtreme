@@ -13,7 +13,7 @@ describeManualTest('Charts', 'ExportCustomMarkup', { width: 900, height: 600 }, 
       window.testedValue = '';
 
       // @ts-expect-error the stub returns a rejected promise instead of a URL, so nothing is downloaded
-      URL.createObjectURL = (blob: Blob) => {
+      URL.createObjectURL = (blob: Blob): Promise<never> => {
         window.testedValue = blob.type;
 
         const rejected = Promise.reject();

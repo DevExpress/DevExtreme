@@ -1,9 +1,3 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { SeriesPoint } from '@js/common/charts';
@@ -252,7 +246,6 @@ export interface CrosshairData {
 }
 
 const mixins: Record<string, PointMixin> = {};
-const _extend = extend;
 
 const statesConsts = consts.states;
 const SYMBOL_POINT = 'symbolPoint';
@@ -311,7 +304,7 @@ function isNoneMode(mode: unknown): boolean {
   return _normalizeEnum(mode) === 'none';
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Point = class Point {
   declare fullState: number;
 
@@ -806,7 +799,9 @@ export let Point = class Point {
 
   updateData(dataItem: PointData): void {
     const argumentWasChanged = this.argument !== dataItem.argument;
-    this.argument = this.initialArgument = this.originalArgument = dataItem.argument;
+    this.originalArgument = dataItem.argument;
+    this.argument = this.originalArgument;
+    this.initialArgument = this.originalArgument;
     this.tag = dataItem.tag;
     this.index = dataItem.index;
 
@@ -821,7 +816,9 @@ export let Point = class Point {
 
     this._updateData(dataItem, argumentWasChanged);
 
-    !this.hasValue() && this.setInvisibility();
+    if (!this.hasValue()) {
+      this.setInvisibility();
+    }
 
     this._fillStyle();
     this._updateLabelData();
@@ -850,9 +847,10 @@ export let Point = class Point {
     }
 
     if (!this._hasGraphic()) {
-      this.getMarkerVisibility()
-        && !this.series.autoHidePointMarkers
-        && this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      if (this.getMarkerVisibility()
+        && !this.series.autoHidePointMarkers) {
+        this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      }
     } else {
       this._updateMarker(animationEnabled, this._getStyle(), groups.markers);
     }
@@ -869,21 +867,26 @@ export let Point = class Point {
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
     if (this._viewCounters.hover) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= HOVER_STATE;
     }
 
     if (this._viewCounters.selection) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().selectionMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().hoverMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~HOVER_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= fullState;
 
     return styles[state];
@@ -959,9 +962,9 @@ export let Point = class Point {
     this.series.hidePointTooltip(this);
   }
 
-  _checkLabelsChanging(oldType: string, newType: string): number | boolean {
-    const isNewRange = ~newType.indexOf('range');
-    const isOldRange = ~oldType.indexOf('range');
+  _checkLabelsChanging(oldType: string, newType: string): boolean {
+    const isNewRange = newType.includes('range');
+    const isOldRange = oldType.includes('range');
 
     return (isOldRange && !isNewRange) || (!isOldRange && isNewRange);
   }
@@ -982,7 +985,9 @@ export let Point = class Point {
       this._needClearingOnDraw = false;
 
       if (oldType) {
-        this._checkLabelsChanging(oldType, newType) && this.deleteLabel();
+        if (this._checkLabelsChanging(oldType, newType)) {
+          this.deleteLabel();
+        }
         this._resetType(mixins[pointTypes[widgetType][oldType]]);
       }
       this._setType(mixins[newPointTypeMixin]);
@@ -1018,16 +1023,14 @@ export let Point = class Point {
   }
 
   _resetType(methods: PointMixin | undefined): void {
-    for (const methodName in methods) {
+    for (const methodName of Object.keys(methods ?? {})) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     }
   }
 
   _setType(methods: PointMixin): void {
-    for (const methodName in methods) {
-      this[methodName] = methods[methodName];
-    }
+    Object.assign(this, methods);
   }
 
   isInVisibleArea(): boolean {
@@ -1035,10 +1038,12 @@ export let Point = class Point {
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & SELECTED_STATE);
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & HOVER_STATE);
   }
 
@@ -1052,7 +1057,9 @@ export let Point = class Point {
     partitionDuration?: number,
   ): void {
     if (!this.graphic) {
-      complete && complete();
+      if (complete) {
+        complete();
+      }
       return;
     }
     this.graphic.animate(settings, { partitionDuration }, complete);
@@ -1122,9 +1129,17 @@ export let Point = class Point {
   dispose(): void {
     this.deleteMarker();
     this.deleteLabel();
-    this._errorBar && this._errorBar.dispose();
+    if (this._errorBar) {
+      this._errorBar.dispose();
+    }
     // @ts-expect-error dispose() drops the references
-    this._options = this._styles = this.series = this._errorBar = null;
+    this._options = null;
+    // @ts-expect-error dispose() drops the references
+    this._styles = null;
+    // @ts-expect-error dispose() drops the references
+    this.series = null;
+    // @ts-expect-error dispose() drops the references
+    this._errorBar = null;
   }
 
   getTooltipFormatObject(
@@ -1143,7 +1158,7 @@ export let Point = class Point {
         sharedTooltipValuesArray.push(`${formatObject.seriesName}: ${formatObject.valueText}`);
       });
 
-      _extend(tooltipFormatObject, {
+      extend(tooltipFormatObject, {
         points: tooltipStackPointsFormatObject,
         valueText: sharedTooltipValuesArray.join('\n'),
         stackName: this.series.getStackName() || null,
@@ -1248,6 +1263,7 @@ Object.assign(Point.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Point(value: typeof Point): void {
   Point = value;
 }

@@ -1,3 +1,4 @@
+import type { ValueChangedEvent } from 'devextreme/ui/tag_box';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -25,7 +26,7 @@ test.describe('Tagbox Columns', () => {
                 value: cellInfo.value,
                 valueExpr: 'id',
                 displayExpr: 'text',
-                onValueChanged(e) {
+                onValueChanged(e: ValueChangedEvent) {
                   cellInfo.setValue(e.value);
                 },
                 onSelectionChanged() {

@@ -49,6 +49,7 @@ test.describe('HtmlEditor', () => {
     await createWidget(page, 'dxHtmlEditor', {
       height: 500,
       width: 350,
+      // @ts-expect-error AIIntegration stub
       aiIntegration: {},
       toolbar: {
         items: ['ai'],

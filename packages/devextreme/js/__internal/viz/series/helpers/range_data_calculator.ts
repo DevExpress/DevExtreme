@@ -1,9 +1,4 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import type { VisualRange } from '@js/common/charts';
@@ -77,7 +72,7 @@ function createGetLogFunction(axisType: DataType, axis: AxisInstance): GetLogFun
 function getRangeCalculator(
   axisType: DataType,
   axis?: AxisInstance | false | null,
-  getLog?: GetLogFunction | null,
+  getLogFunction?: GetLogFunction | null,
 ): RangeCalculator {
   let rangeCalculator: RangeCalculator = continuousRangeCalculator;
   if (axisType === DISCRETE) {
@@ -102,13 +97,17 @@ function getRangeCalculator(
     };
   }
 
-  if (getLog) {
+  if (getLogFunction) {
     return (range, minValue, maxValue): void => {
       const minArgs: number[] = [];
       rangeCalculator(range, minValue, maxValue);
-      minValue !== 0 && minArgs.push(getLog(minValue));
-      maxValue !== 0 && minArgs.push(getLog(maxValue));
-      const linearThreshold = min.apply(null, minArgs);
+      if (minValue !== 0) {
+        minArgs.push(getLogFunction(minValue));
+      }
+      if (maxValue !== 0) {
+        minArgs.push(getLogFunction(maxValue));
+      }
+      const linearThreshold = min(...minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
         ? range.linearThreshold
         : linearThreshold;
@@ -174,6 +173,26 @@ function calculateRangeBetweenPoints(
 
 function isLineSeries(series: SeriesInstance): boolean {
   return series.type.toLowerCase().includes('line') || series.type.toLowerCase().includes('area');
+}
+
+function getViewPortFilter(viewport: Viewport): ViewportFilter {
+  if (viewport.categories) {
+    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
+      result[category.valueOf()] = true;
+      return result;
+    }, {});
+    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
+  }
+  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
+    return (): boolean => true;
+  }
+  if (!isDefined(viewport.endValue)) {
+    return (argument): boolean => argument >= viewport.startValue;
+  }
+  if (!isDefined(viewport.startValue)) {
+    return (argument): boolean => argument <= viewport.endValue;
+  }
+  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
 }
 
 function getViewportReducer(series: ChartSeries): ViewportReducer {
@@ -251,26 +270,6 @@ function getViewportReducer(series: ChartSeries): ViewportReducer {
   };
 }
 
-function getViewPortFilter(viewport: Viewport): ViewportFilter {
-  if (viewport.categories) {
-    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
-      result[category.valueOf()] = true;
-      return result;
-    }, {});
-    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
-  }
-  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
-    return (): boolean => true;
-  }
-  if (!isDefined(viewport.endValue)) {
-    return (argument): boolean => argument >= viewport.startValue;
-  }
-  if (!isDefined(viewport.startValue)) {
-    return (argument): boolean => argument <= viewport.endValue;
-  }
-  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
-}
-
 export default {
   getViewPortFilter,
 
@@ -283,6 +282,8 @@ export default {
           categories: data.map((item): ThemeValue => item.argument),
         };
       } else {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let interval: number | undefined;
         if (data.length > 1) {
           const i1 = series.getArgumentAxis().calculateInterval(data[0].argument, data[1].argument);
@@ -320,18 +321,18 @@ export default {
     );
     const viewportReducer = getViewportReducer(series);
     const range = points.reduce<Required<SeriesRangeData>>(
-      (range, point, index, points) => {
+      (rangeAcc, point, index, seriesPoints) => {
         const { argument } = point;
         if (!point.isArgumentCorrect()) {
-          return range;
+          return rangeAcc;
         }
 
-        argumentCalculator(range.arg, argument, argument);
+        argumentCalculator(rangeAcc.arg, argument, argument);
         if (point.hasValue()) {
-          valueRangeCalculator(range.val, point.getMinValue(), point.getMaxValue());
-          viewportReducer(range.viewport, point, index, points);
+          valueRangeCalculator(rangeAcc.val, point.getMinValue(), point.getMaxValue());
+          viewportReducer(rangeAcc.viewport, point, index, seriesPoints);
         }
-        return range;
+        return rangeAcc;
       },
       {
         arg: getInitialRange(
@@ -422,12 +423,12 @@ export default {
     };
     const addEdgePoints = isLineSeries(series) ? function (
       result: ValuesInViewport,
-      points: PointInstance[],
+      seriesPoints: PointInstance[],
       index: number,
     ): void {
-      const point = points[index];
-      const prevPoint = points[index - 1];
-      const nextPoint = points[index + 1];
+      const point = seriesPoints[index];
+      const prevPoint = seriesPoints[index - 1];
+      const nextPoint = seriesPoints[index + 1];
 
       if (nextPoint && argumentViewPortFilter(nextPoint.argument)) {
         addValue(result[1], point, true);

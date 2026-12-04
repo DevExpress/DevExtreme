@@ -28,6 +28,7 @@ test.describe('Scheduler header today button', () => {
   test('Scheduler today button should use indicatorTime', async ({ page }) => {
     await createWidget(page, 'dxScheduler', {
       currentDate: new Date(2021, 3, 27),
+      // @ts-expect-error private option
       indicatorTime,
       toolbar: { items: ['today', 'dateNavigator', 'viewSwitcher'] },
     });

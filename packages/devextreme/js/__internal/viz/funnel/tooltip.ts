@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-
 import type { Coordinates } from '@js/core/renderer';
 import { noop } from '@ts/core/utils/common';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -61,12 +59,11 @@ export const plugin = {
     },
 
     _showTooltip(this: TooltipHost, index: number, coords?: number[]): void {
-      const that = this;
-      const tooltip = that._tooltip;
-      const item = that._items[index];
+      const tooltip = this._tooltip;
+      const item = this._items[index];
 
-      if (that._tooltipIndex === index) {
-        that._moveTooltip(item, coords);
+      if (this._tooltipIndex === index) {
+        this._moveTooltip(item, coords);
         return;
       }
 
@@ -77,7 +74,7 @@ export const plugin = {
         if (!result) {
           tooltip.hide();
         }
-        that._tooltipIndex = result ? index : -1;
+        this._tooltipIndex = result ? index : -1;
       };
       const xy = getCoords(coords, item.coords, this._renderer);
       callback(tooltip.show({

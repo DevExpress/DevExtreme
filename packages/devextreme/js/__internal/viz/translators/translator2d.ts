@@ -1,12 +1,4 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
@@ -96,8 +88,6 @@ export interface ZoomResult {
   scale: number;
 }
 
-const _abs = Math.abs;
-
 const CANVAS_PROP = ['width', 'height', 'left', 'top', 'bottom', 'right'];
 
 const dummyTranslator = {
@@ -126,17 +116,18 @@ const makeCategoriesToPoints = function (categories: ThemeValue[]): Record<strin
 };
 
 const validateBusinessRange = function (businessRange: RangeData): ThemeValue {
-  if (!(businessRange instanceof Range)) {
-    businessRange = new Range(businessRange);
+  let range = businessRange;
+  if (!(range instanceof Range)) {
+    range = new Range(range);
   }
   function validate(valueSelector: string, baseValueSelector: string): void {
-    if (!isDefined(businessRange[valueSelector]) && isDefined(businessRange[baseValueSelector])) {
-      businessRange[valueSelector] = businessRange[baseValueSelector];
+    if (!isDefined(range[valueSelector]) && isDefined(range[baseValueSelector])) {
+      range[valueSelector] = range[baseValueSelector];
     }
   }
   validate('minVisible', 'min');
   validate('maxVisible', 'max');
-  return businessRange;
+  return range;
 };
 
 function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBreak[] {
@@ -146,17 +137,13 @@ function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBr
     return value;
   };
   const array: TranslatorBreak[] = [];
-  let br;
-  let transformFrom;
-  let transformTo;
-  let i;
   const { length } = breaks;
   let sum = 0;
 
-  for (i = 0; i < length; i += 1) {
-    br = breaks[i];
-    transformFrom = transform(br.from);
-    transformTo = transform(br.to);
+  for (let i = 0; i < length; i += 1) {
+    const br = breaks[i];
+    const transformFrom = transform(br.from);
+    const transformTo = transform(br.to);
     sum += transformTo - transformFrom;
     array.push({
       trFrom: transformFrom,
@@ -239,8 +226,8 @@ function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-let _Translator2d = class _Translator2d {
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+let Translator2D = class Translator2D {
   declare _options: Translator2DOptions;
 
   declare _canvas: ThemeValue;
@@ -350,16 +337,12 @@ let _Translator2d = class _Translator2d {
   _translateBreaks(): void {
     const breaks = this._breaks;
     const size = this._options.breaksSize;
-    let i;
-    let b;
-    let end;
-    let length;
     if (breaks === undefined) {
       return;
     }
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      b = breaks[i];
-      end = this.translate(b.to);
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const b = breaks[i];
+      const end = this.translate(b.to);
       b.end = end;
       b.start = !this.isInverted() ? end - Number(size) : end + Number(size);
     }
@@ -372,11 +355,7 @@ let _Translator2d = class _Translator2d {
     end: string,
     methods: BreaksCheckingMethods,
   ): BreakPosition {
-    let i;
-    let length;
     let prop: BreakPosition = { length: 0, breaksSize: undefined, inBreak: false };
-    let br;
-    let prevBreak;
     const lastBreak = breaks[breaks.length - 1];
 
     if (methods.isStartSide(pos, breaks, start, end)) {
@@ -385,9 +364,9 @@ let _Translator2d = class _Translator2d {
       return { length: lastBreak.length, breaksSize: lastBreak.cumulativeWidth, inBreak: false };
     }
 
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      br = breaks[i];
-      prevBreak = breaks[i - 1];
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const br = breaks[i];
+      const prevBreak = breaks[i - 1];
       if (methods.isInBreak(pos, br, start, end)) {
         prop.inBreak = true;
         prop.break = br;
@@ -406,6 +385,7 @@ let _Translator2d = class _Translator2d {
   }
 
   isInverted(): boolean {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
     return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
@@ -418,9 +398,11 @@ let _Translator2d = class _Translator2d {
 
   _prepareCanvasOptions(): ThemeValue {
     const businessRange = this._businessRange;
-    const canvasOptions = this._canvasOptions = getCanvasBounds(businessRange);
+    const canvasOptions = getCanvasBounds(businessRange);
+    this._canvasOptions = canvasOptions;
     const canvas = this._canvas;
     const breaks = this._breaks;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let length;
     canvasOptions.startPadding = canvas.startPadding || 0;
     canvasOptions.endPadding = canvas.endPadding || 0;
@@ -504,27 +486,29 @@ let _Translator2d = class _Translator2d {
     const range = this._businessRange;
     const { minVisible } = range;
     const { maxVisible } = range;
-    const canvas_position_center_middle = startPoint + canvasOptions.canvasLength / 2;
-    let canvas_position_default;
+    const canvasPositionCenterMiddle = startPoint + canvasOptions.canvasLength / 2;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+    let canvasPositionDefault;
 
     if (minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible) {
-      canvas_position_default = this.translate(0, 1);
+      canvasPositionDefault = this.translate(0, 1);
     }
-    if (!isDefined(canvas_position_default)) {
+    if (!isDefined(canvasPositionDefault)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
-        canvas_position_default = invert ? endPoint : startPoint;
+        canvasPositionDefault = invert ? endPoint : startPoint;
       } else {
-        canvas_position_default = invert ? startPoint : endPoint;
+        canvasPositionDefault = invert ? startPoint : endPoint;
       }
     }
 
     this.sc = {
-      canvas_position_default,
+      canvas_position_default: canvasPositionDefault,
       canvas_position_left: startPoint,
       canvas_position_top: startPoint,
-      canvas_position_center: canvas_position_center_middle,
-      canvas_position_middle: canvas_position_center_middle,
+      canvas_position_center: canvasPositionCenterMiddle,
+      canvas_position_middle: canvasPositionCenterMiddle,
       canvas_position_right: endPoint,
       canvas_position_bottom: endPoint,
       canvas_position_start: canvasOptions.invert ? endPoint : startPoint,
@@ -544,24 +528,30 @@ let _Translator2d = class _Translator2d {
   }
 
   _calculateUnProjection(distance: number): number {
+    let resultDistance = distance;
     const canvasOptions = this._canvasOptions;
-    this._businessRange.dataType === 'datetime' && (distance = Math.round(distance));
+    if (this._businessRange.dataType === 'datetime') {
+      resultDistance = Math.round(resultDistance);
+    }
     return canvasOptions.invert
-      ? canvasOptions.rangeMaxVisible.valueOf() - distance
-      : (canvasOptions.rangeMinVisible.valueOf() as number) + distance;
+      ? canvasOptions.rangeMaxVisible.valueOf() - resultDistance
+      : (canvasOptions.rangeMinVisible.valueOf() as number) + resultDistance;
   }
 
   getMinBarSize(minBarSize: number): number {
     const visibleArea = this.getCanvasVisibleArea();
     const minValue = this.from(visibleArea.min + minBarSize);
 
-    return _abs(
+    return Math.abs(
       this.from(visibleArea.min) - (!isDefined(minValue) ? this.from(visibleArea.max) : minValue),
     );
   }
 
   checkMinBarSize(value: number, minShownValue: number): number {
-    return _abs(value) < minShownValue ? value >= 0 ? minShownValue : -minShownValue : value;
+    if (Math.abs(value) < minShownValue) {
+      return value >= 0 ? minShownValue : -minShownValue;
+    }
+    return value;
   }
 
   translate(
@@ -586,9 +576,9 @@ let _Translator2d = class _Translator2d {
 
   getInterval(interval?: number): number {
     const canvasOptions = this._canvasOptions;
-    interval = interval ?? this._businessRange.interval;
-    if (interval) {
-      return Math.round(canvasOptions.ratioOfCanvasRange * interval);
+    const actualInterval = interval ?? this._businessRange.interval;
+    if (actualInterval) {
+      return Math.round(canvasOptions.ratioOfCanvasRange * actualInterval);
     }
 
     return Math.round(canvasOptions.endPoint - canvasOptions.startPoint);
@@ -611,57 +601,61 @@ let _Translator2d = class _Translator2d {
     let newStart = (startPoint + translate) / scale;
     let newEnd = (endPoint + translate) / scale;
 
-    wholeRange = wholeRange || {};
-    const minPoint = this.to(isInverted ? wholeRange.endValue : wholeRange.startValue);
-    const maxPoint = this.to(isInverted ? wholeRange.startValue : wholeRange.endValue);
+    const fullRange = wholeRange || {};
+    const minPoint = this.to(isInverted ? fullRange.endValue : fullRange.startValue);
+    const maxPoint = this.to(isInverted ? fullRange.startValue : fullRange.endValue);
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let min;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let max;
 
     if (minPoint > newStart) {
       newEnd -= newStart - minPoint;
       newStart = minPoint;
-      min = isInverted ? wholeRange.endValue : wholeRange.startValue;
+      min = isInverted ? fullRange.endValue : fullRange.startValue;
     }
 
     if (maxPoint < newEnd) {
       newStart -= newEnd - maxPoint;
       newEnd = maxPoint;
-      max = isInverted ? wholeRange.startValue : wholeRange.endValue;
+      max = isInverted ? fullRange.startValue : fullRange.endValue;
     }
     if ((maxPoint - minPoint) < (newEnd - newStart)) {
       newStart = minPoint;
       newEnd = maxPoint;
     }
 
-    translate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
-    scale = ((startPoint + translate) / newStart) || 1;
+    const newTranslate = ((endPoint - startPoint) * newStart) / (newEnd - newStart) - startPoint;
+    const newScale = ((startPoint + newTranslate) / newStart) || 1;
 
     min = isDefined(min) ? min : adjust(this.from(newStart, 1));
     max = isDefined(max) ? max : adjust(this.from(newEnd, -1));
 
-    if (scale <= 1) {
-      min = this._correctValueAboutBreaks(min, scale === 1 ? translate : -1);
-      max = this._correctValueAboutBreaks(max, scale === 1 ? translate : 1);
+    if (newScale <= 1) {
+      min = this._correctValueAboutBreaks(min, newScale === 1 ? newTranslate : -1);
+      max = this._correctValueAboutBreaks(max, newScale === 1 ? newTranslate : 1);
     }
 
     if (min > max) {
-      min = min > wholeRange.endValue ? wholeRange.endValue : min;
-      max = max < wholeRange.startValue ? wholeRange.startValue : max;
+      min = min > fullRange.endValue ? fullRange.endValue : min;
+      max = max < fullRange.startValue ? fullRange.startValue : max;
     } else {
-      min = min < wholeRange.startValue ? wholeRange.startValue : min;
-      max = max > wholeRange.endValue ? wholeRange.endValue : max;
+      min = min < fullRange.startValue ? fullRange.startValue : min;
+      max = max > fullRange.endValue ? fullRange.endValue : max;
     }
     return {
       min,
       max,
-      translate: adjust(translate),
-      scale: adjust(scale),
+      translate: adjust(newTranslate),
+      scale: adjust(newScale),
     };
   }
 
   _correctValueAboutBreaks(value: ThemeValue, direction: number): ThemeValue {
-    const br = this._userBreaks.filter((br) => value >= br.from && value <= br.to);
+    const br = this._userBreaks.filter(
+      (userBreak) => value >= userBreak.from && value <= userBreak.to,
+    );
     if (br.length) {
       return direction > 0 ? br[0].to : br[0].from;
     }
@@ -674,7 +668,7 @@ let _Translator2d = class _Translator2d {
     const max = canvasOptions.rangeMax;
     const correction = (max.valueOf() !== min.valueOf()
       ? max.valueOf() - min.valueOf()
-      : _abs(canvasOptions.rangeMinVisible.valueOf() - min.valueOf()))
+      : Math.abs(canvasOptions.rangeMinVisible.valueOf() - min.valueOf()))
       / canvasOptions.canvasLength;
     const isDateTime = isDate(max) || isDate(min);
     const isLogarithmic = this._businessRange.axisType === 'logarithmic';
@@ -682,19 +676,17 @@ let _Translator2d = class _Translator2d {
     let newMin = canvasOptions.rangeMinVisible.valueOf() - correction;
     let newMax = canvasOptions.rangeMaxVisible.valueOf() + correction;
 
+    const linearMin = isDateTime ? new Date(newMin) : newMin;
     newMin = (
       isLogarithmic
         ? adjust(raiseToExt(newMin, canvasOptions.base as number))
-        : isDateTime
-          ? new Date(newMin)
-          : newMin
+        : linearMin
     ) as number;
+    const linearMax = isDateTime ? new Date(newMax) : newMax;
     newMax = (
       isLogarithmic
         ? adjust(raiseToExt(newMax, canvasOptions.base as number))
-        : isDateTime
-          ? new Date(newMax)
-          : newMax
+        : linearMax
     ) as number;
 
     return {
@@ -727,37 +719,36 @@ let _Translator2d = class _Translator2d {
       return 1;
     }
 
-    val1 = isDefined(val1) ? this.fromValue(val1) : canvasOptions.rangeMin;
-    val2 = isDefined(val2) ? this.fromValue(val2) : canvasOptions.rangeMax;
-    return (canvasOptions.rangeMax - canvasOptions.rangeMin) / Math.abs(val1 - val2);
+    const start = isDefined(val1) ? this.fromValue(val1) : canvasOptions.rangeMin;
+    const end = isDefined(val2) ? this.fromValue(val2) : canvasOptions.rangeMax;
+    return (canvasOptions.rangeMax - canvasOptions.rangeMin) / Math.abs(start - end);
   }
 
   // dxRangeSelector
   isValid(value: ThemeValue): boolean {
     const co = this._canvasOptions;
 
-    value = this.fromValue(value);
+    const parsedValue = this.fromValue(value);
 
-    return value !== null
-            && !isNaN(value)
-            && value.valueOf() + co.rangeDoubleError >= co.rangeMin
-            && value.valueOf() - co.rangeDoubleError <= co.rangeMax;
+    return parsedValue !== null
+            && !isNaN(parsedValue)
+            && parsedValue.valueOf() + co.rangeDoubleError >= co.rangeMin
+            && parsedValue.valueOf() - co.rangeDoubleError <= co.rangeMax;
   }
 
   getCorrectValue(value: ThemeValue, direction: number): ThemeValue {
     const breaks = this._breaks;
-    let prop;
 
-    value = this.fromValue(value);
+    const parsedValue = this.fromValue(value);
 
     if (breaks) {
-      prop = this._checkValueAboutBreaks(breaks, value, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      const prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);
       }
     }
 
-    return this.toValue(value);
+    return this.toValue(parsedValue);
   }
 
   to(bp: ThemeValue, direction?: ThemeValue, skipRound?: boolean): ThemeValue {
@@ -771,14 +762,14 @@ let _Translator2d = class _Translator2d {
       return this.translateSpecialCase(bp === 0 && this._options.shiftZeroValue ? 'canvas_position_default' : 'canvas_position_middle');
     }
 
-    bp = this.fromValue(bp);
+    const businessValue = this.fromValue(bp);
     const canvasOptions = this._canvasOptions;
     const breaks = this._breaks;
     let prop: BreakPosition = { length: 0 };
     let commonBreakSize = 0;
 
     if (breaks !== undefined) {
-      prop = this._checkValueAboutBreaks(breaks, bp, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      prop = this._checkValueAboutBreaks(breaks, businessValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       commonBreakSize = isDefined(prop.breaksSize) ? prop.breaksSize : 0;
     }
     if (prop.inBreak === true) {
@@ -791,7 +782,8 @@ let _Translator2d = class _Translator2d {
     }
     return this._conversionValue(
       this._calculateProjection(
-        (bp - canvasOptions.rangeMinVisible - prop.length) * canvasOptions.ratioOfCanvasRange
+        (businessValue - canvasOptions.rangeMinVisible - prop.length)
+          * canvasOptions.ratioOfCanvasRange
           + commonBreakSize,
       ),
       skipRound,
@@ -868,16 +860,17 @@ let _Translator2d = class _Translator2d {
   }
 };
 
-Object.assign(_Translator2d.prototype, {
+Object.assign(Translator2D.prototype, {
   isValueProlonged: false,
 });
 
-export type Translator2DInstance = InstanceType<typeof _Translator2d>;
+export type Translator2DInstance = InstanceType<typeof Translator2D>;
 
-export { _Translator2d as Translator2D };
+export { Translator2D };
 
 /// #DEBUG
-export function DEBUG_set_Translator2D(value: typeof _Translator2d): void {
-  _Translator2d = value;
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_Translator2D(value: typeof Translator2D): void {
+  Translator2D = value;
 }
 /// #ENDDEBUG

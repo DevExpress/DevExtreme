@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-param-reassign */
-
 import { adjust } from '@ts/core/utils/math';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -23,12 +19,11 @@ export default {
     category: ThemeValue,
     directionOffset?: number,
   ): number | null {
-    const that = this;
-    const canvasOptions = that._canvasOptions;
-    const categoryIndex = that._categoriesToPoints[category?.valueOf()];
-    const specialValue = that.translateSpecialCase(category);
+    const canvasOptions = this._canvasOptions;
+    const categoryIndex = this._categoriesToPoints[category?.valueOf()];
+    const specialValue = this.translateSpecialCase(category);
     const startPointIndex = canvasOptions.startPointIndex || 0;
-    const stickInterval = that._options.stick ? 0 : 0.5;
+    const stickInterval = this._options.stick ? 0 : 0.5;
 
     if (isDefined(specialValue)) {
       return round(specialValue);
@@ -38,10 +33,10 @@ export default {
     if (!categoryIndex && categoryIndex !== 0) {
       return null;
     }
-    directionOffset = directionOffset || 0;
+    const offset = directionOffset || 0;
 
-    const stickDelta = categoryIndex + stickInterval - startPointIndex + directionOffset * 0.5;
-    return round(that._calculateProjection(canvasOptions.interval * stickDelta));
+    const stickDelta = categoryIndex + stickInterval - startPointIndex + offset * 0.5;
+    return round(this._calculateProjection(canvasOptions.interval * stickDelta));
   },
 
   getInterval(this: CategoryTranslator): number {
@@ -54,21 +49,21 @@ export default {
   },
 
   zoom(this: CategoryTranslator, translate: number, scale: number): ZoomResult {
-    const that = this;
-    const scaleOffset = Math.abs(Math.abs(scale) - 1);
-    const isZoomIn = scale > 1;
+    let newScale = scale;
+    const scaleOffset = Math.abs(Math.abs(newScale) - 1);
+    const isZoomIn = newScale > 1;
 
-    if (scale !== 1 && scaleOffset < MIN_VALID_SCALE_OFFSET) {
-      scale = this.getMinScale(isZoomIn);
+    if (newScale !== 1 && scaleOffset < MIN_VALID_SCALE_OFFSET) {
+      newScale = this.getMinScale(isZoomIn);
     }
 
-    const categories = that._categories;
-    const canvasOptions = that._canvasOptions;
-    const { stick } = that._options;
+    const categories = this._categories;
+    const canvasOptions = this._canvasOptions;
+    const { stick } = this._options;
     const { invert } = canvasOptions;
-    const interval = canvasOptions.interval * scale;
+    const interval = canvasOptions.interval * newScale;
     const translateCategories = translate / interval;
-    const visibleCount = (that.visibleCategories || []).length;
+    const visibleCount = (this.visibleCategories || []).length;
     let startCategoryIndex = parseInt(
       String((canvasOptions.startPointIndex || 0) + translateCategories + 0.5),
       10,
@@ -77,7 +72,6 @@ export default {
       String(adjust(canvasOptions.canvasLength / interval) + (stick ? 1 : 0)),
       10,
     ) || 1;
-    let endCategoryIndex;
 
     if (invert) {
       startCategoryIndex = parseInt(
@@ -90,7 +84,7 @@ export default {
       startCategoryIndex = 0;
     }
 
-    endCategoryIndex = startCategoryIndex + categoriesLength;
+    let endCategoryIndex = startCategoryIndex + categoriesLength;
 
     if (endCategoryIndex > categories.length) {
       endCategoryIndex = categories.length;
@@ -104,39 +98,37 @@ export default {
       parseInt(String(endCategoryIndex), 10),
     );
 
-    const newInterval = that._getDiscreteInterval(newVisibleCategories.length, canvasOptions);
+    const newInterval = this._getDiscreteInterval(newVisibleCategories.length, canvasOptions);
 
-    scale = newInterval / canvasOptions.interval;
-    translate = that.translate(
+    newScale = newInterval / canvasOptions.interval;
+    const newTranslate = this.translate(
       !invert ? newVisibleCategories[0] : newVisibleCategories[newVisibleCategories.length - 1],
     )
-        * scale
+        * newScale
       - (canvasOptions.startPoint + (stick ? 0 : newInterval / 2));
 
     return {
       min: newVisibleCategories[0],
       max: newVisibleCategories[newVisibleCategories.length - 1],
-      translate,
-      scale,
+      translate: newTranslate,
+      scale: newScale,
     };
   },
 
   getMinScale(this: CategoryTranslator, zoom: boolean): number {
-    const that = this;
-    const canvasOptions = that._canvasOptions;
-    let categoriesLength = (that.visibleCategories || that._categories).length;
+    const canvasOptions = this._canvasOptions;
+    let categoriesLength = (this.visibleCategories || this._categories).length;
     categoriesLength += (parseInt(String(categoriesLength * 0.1), 10) || 1) * (zoom ? -2 : 2);
 
     return canvasOptions.canvasLength / ((Math.max(categoriesLength, 1) * canvasOptions.interval));
   },
 
   getScale(this: CategoryTranslator, min?: ThemeValue, max?: ThemeValue): number {
-    const that = this;
-    const canvasOptions = that._canvasOptions;
-    const visibleArea = that.getCanvasVisibleArea();
-    const stickOffset = !that._options.stick && 1;
-    let minPoint = isDefined(min) ? that.translate(min, -stickOffset) : null;
-    let maxPoint = isDefined(max) ? that.translate(max, +stickOffset) : null;
+    const canvasOptions = this._canvasOptions;
+    const visibleArea = this.getCanvasVisibleArea();
+    const stickOffset = !this._options.stick && 1;
+    let minPoint = isDefined(min) ? this.translate(min, -stickOffset) : null;
+    let maxPoint = isDefined(max) ? this.translate(max, +stickOffset) : null;
 
     if (minPoint === null) {
       minPoint = canvasOptions.invert ? visibleArea.max : visibleArea.min;
@@ -144,7 +136,7 @@ export default {
     if (maxPoint === null) {
       maxPoint = canvasOptions.invert ? visibleArea.min : visibleArea.max;
     }
-    return that.canvasLength / Math.abs(maxPoint - minPoint);
+    return this.canvasLength / Math.abs(maxPoint - minPoint);
   },
 
   // dxRangeSelector

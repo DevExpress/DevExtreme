@@ -1,11 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { Color } from '@ts/color';
@@ -145,6 +137,7 @@ function removeElements(elements: CoreRenderer[]): void {
   elements.forEach((el) => el.remove());
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tooltip = class Tooltip {
   declare _eventTrigger: EventTrigger;
 
@@ -188,10 +181,11 @@ export let Tooltip = class Tooltip {
       .css({ position: 'absolute', overflow: 'hidden', pointerEvents: 'none' }) // T265557, T447623
       .addClass(params.cssClass);
 
-    const renderer = (this._renderer = new Renderer({
+    const renderer = new Renderer({
       pathModified: params.pathModified,
       container: this._wrapper[0],
-    }));
+    });
+    this._renderer = renderer;
     const { root } = renderer;
     root.attr({ 'pointer-events': 'none' });
 
@@ -208,7 +202,8 @@ export let Tooltip = class Tooltip {
   dispose(): void {
     this._wrapper.remove();
     this._renderer.dispose();
-    this._options = this._widgetRoot = null;
+    this._options = null;
+    this._widgetRoot = null;
   }
 
   _getUserContainer(): Element | undefined {
@@ -236,15 +231,15 @@ export let Tooltip = class Tooltip {
   }
 
   setOptions(options: ThemeValue): this {
-    options = options || {};
+    const tooltipOptions = options || {};
 
-    this._options = options;
-    this._textFontStyles = patchFontOptions(options.font);
+    this._options = tooltipOptions;
+    this._textFontStyles = patchFontOptions(tooltipOptions.font);
     foldOpacityIntoFill(this._textFontStyles);
     this._textFontStyles.color = this._textFontStyles.fill;
-    this._wrapper.css({ zIndex: options.zIndex });
+    this._wrapper.css({ zIndex: tooltipOptions.zIndex });
 
-    this._customizeTooltip = options.customizeTooltip;
+    this._customizeTooltip = tooltipOptions.customizeTooltip;
 
     const textGroupHtml = this._textGroupHtml;
 
@@ -252,10 +247,10 @@ export let Tooltip = class Tooltip {
       this.plaque.clear();
     }
 
-    this.setTemplate(options.contentTemplate);
+    this.setTemplate(tooltipOptions.contentTemplate);
 
-    const pointerEvents = options.interactive ? 'auto' : 'none';
-    if (options.interactive) {
+    const pointerEvents = tooltipOptions.interactive ? 'auto' : 'none';
+    if (tooltipOptions.interactive) {
       this._renderer.root.css({ 'user-select': 'auto', '-webkit-user-select': 'auto' });
     }
 
@@ -301,15 +296,15 @@ export let Tooltip = class Tooltip {
                 this._textHtmlContainers = [];
               },
             });
-            return;
+            return undefined;
           }
           this._text.attr({ text: '' });
           this._textHtml.html(state.html);
         } else {
           this._text
             .css({ fill: state.textColor })
-            .attr({ text: state.text, class: options.cssClass, 'pointer-events': pointerEvents })
-            .append(group.attr({ align: options.textAlignment }));
+            .attr({ text: state.text, class: tooltipOptions.cssClass, 'pointer-events': pointerEvents })
+            .append(group.attr({ align: tooltipOptions.textAlignment }));
         }
         this._riseEvents(eventData);
         this.plaque.customizeCloud({ fill: state.color, stroke: state.borderColor, 'pointer-events': pointerEvents });
@@ -364,7 +359,9 @@ export let Tooltip = class Tooltip {
     // (because tooltip has already been shown for new target)
     // It is only inside the *show* where it is known weather *onTooltipHidden* is required or not
     // This functionality can be simplified when we get rid of timeouts for tooltip
-    this._eventData && this._eventTrigger('tooltipHidden', this._eventData);
+    if (this._eventData) {
+      this._eventTrigger('tooltipHidden', this._eventData);
+    }
     this._eventData = eventData;
     this._eventTrigger('tooltipShown', this._eventData);
   }
@@ -383,7 +380,7 @@ export let Tooltip = class Tooltip {
 
     // text area
     const normalizedCSS = {};
-    for (const name in this._textFontStyles) {
+    for (const name of Object.keys(this._textFontStyles)) {
       if (name !== 'fill-opacity') {
         const normalizedName = camelize(name);
         normalizedCSS[normalizedName] = normalizeStyleProp(
@@ -628,7 +625,9 @@ export const plugin = {
   },
   extenders: {
     _stopCurrentHandling(this: TooltipHost): void {
-      this._tooltip && this._tooltip.hide();
+      if (this._tooltip) {
+        this._tooltip.hide();
+      }
     },
   },
   customize(constructor: typeof BaseWidget): void {
@@ -658,7 +657,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_tooltip = function (value: typeof Tooltip): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_tooltip(value: typeof Tooltip): void {
   Tooltip = value;
-};
+}
 /// #ENDDEBUG

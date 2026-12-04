@@ -1,3 +1,4 @@
+import type { Appointment, AppointmentTemplateData } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../helpers/accessibility/test';
 import Scheduler from '../../../models/scheduler';
 import { a11yCheck } from '../../../helpers/accessibility/utils';
@@ -5,9 +6,11 @@ import { createWidget } from '../../../helpers/createWidget';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { a11yCheckConfig } from './axe_options';
 
-const appointmentItem = {
+const appointmentItem: Appointment = {
   text: 'App 1',
+  // @ts-expect-error numeric date
   startDate: Date.UTC(2021, 1, 1, 12),
+  // @ts-expect-error numeric date
   endDate: Date.UTC(2021, 1, 1, 13),
 };
 const currentDate = Date.UTC(2021, 1, 1);
@@ -33,7 +36,7 @@ const currentDate = Date.UTC(2021, 1, 1);
   test(`appointment with template should have correct aria-label and have description (${currentView})`, async ({ page }) => {
     await createWidget(page, 'dxScheduler', (options) => ({
       ...options,
-      appointmentTemplate: ({ appointmentData }) => `<div>${appointmentData.text}</div>`,
+      appointmentTemplate: ({ appointmentData }: AppointmentTemplateData) => `<div>${appointmentData.text}</div>`,
     }), DEFAULT_SELECTOR, {
       arg: {
         timeZone: 'UTC',
@@ -86,7 +89,7 @@ const currentDate = Date.UTC(2021, 1, 1);
   test(`appointment with template should have correct aria-label and description (${currentView})`, async ({ page }) => {
     await createWidget(page, 'dxScheduler', (options) => ({
       ...options,
-      appointmentTemplate: ({ appointmentData }) => `<div>${appointmentData.text}</div>`,
+      appointmentTemplate: ({ appointmentData }: AppointmentTemplateData) => `<div>${appointmentData.text}</div>`,
     }), DEFAULT_SELECTOR, {
       arg: {
         timeZone: 'UTC',
@@ -240,7 +243,9 @@ const currentDate = Date.UTC(2021, 1, 1);
       timeZone: 'UTC',
       dataSource: [{
         text: 'App 1',
+        // @ts-expect-error numeric date
         startDate,
+        // @ts-expect-error numeric date
         endDate,
       }],
       allDayPanelMode: 'hidden',

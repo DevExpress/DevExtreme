@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -14,8 +10,6 @@ import type { Bounds, Canvas, Coords } from '@ts/viz/core/types';
 
 import { Translator2D } from '../translators/translator2d';
 
-const _min = Math.min;
-const _max = Math.max;
 const MIN_SCROLL_BAR_SIZE = 10;
 
 type ScrollBarPosition = 'left' | 'right' | 'top' | 'bottom';
@@ -44,7 +38,7 @@ interface ScrollBarDragEvent {
   scrollRange: ScrollBarRange | undefined;
 }
 
-function _getXCoord(
+function getXCoord(
   canvas: Canvas,
   pos: ScrollBarPosition,
   offset: number,
@@ -61,7 +55,7 @@ function _getXCoord(
   return x;
 }
 
-function _getYCoord(
+function getYCoord(
   canvas: Canvas,
   pos: ScrollBarPosition,
   offset: number,
@@ -78,7 +72,7 @@ function _getYCoord(
   return y;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ScrollBar = class ScrollBar {
   declare _translator: ThemeValue;
 
@@ -174,8 +168,8 @@ export let ScrollBar = class ScrollBar {
     }
 
     const visibleArea = translator.getCanvasVisibleArea();
-    const lastPosition = _max(visibleArea.max - length, visibleArea.min);
-    const start = _min(_max(position, visibleArea.min), lastPosition);
+    const lastPosition = Math.max(visibleArea.max - length, visibleArea.min);
+    const start = Math.min(Math.max(position, visibleArea.min), lastPosition);
 
     const direction = this._getBoundaryDirection();
     const from = translator.from(start, -direction);
@@ -255,8 +249,8 @@ export let ScrollBar = class ScrollBar {
     const { offset, width } = options;
 
     this._scroll.attr({
-      translateX: _getXCoord(canvas, pos, offset, width),
-      translateY: _getYCoord(canvas, pos, offset, width),
+      translateX: getXCoord(canvas, pos, offset, width),
+      translateY: getYCoord(canvas, pos, offset, width),
     });
   }
 
@@ -297,13 +291,13 @@ export let ScrollBar = class ScrollBar {
     const minPoint = isDefined(min) ? translator.translate(min, -direction) : translator.translate('canvas_position_start');
     const maxPoint = isDefined(max) ? translator.translate(max, direction) : translator.translate('canvas_position_end');
 
-    this._offset = _min(minPoint, maxPoint);
+    this._offset = Math.min(minPoint, maxPoint);
     this._thumbLength = Math.abs(maxPoint - minPoint);
     this._scale = this._thumbLength
       ? translator.canvasLength / this._thumbLength
       : translator.getScale(min, max);
 
-    this._applyPosition(_min(minPoint, maxPoint), _max(minPoint, maxPoint));
+    this._applyPosition(Math.min(minPoint, maxPoint), Math.max(minPoint, maxPoint));
   }
 
   customPositionIsAvailable(): boolean {
@@ -312,10 +306,13 @@ export let ScrollBar = class ScrollBar {
 
   dispose(): void {
     this._scroll.dispose();
-    this._scroll = this._translator = null;
+    this._scroll = null;
+    this._translator = null;
   }
 
   _applyPosition(x1: number, x2: number): void {
+    let start = x1;
+    let end = x2;
     const visibleArea = this._translator.getCanvasVisibleArea();
 
     const { min, max } = visibleArea;
@@ -324,40 +321,40 @@ export let ScrollBar = class ScrollBar {
       return;
     }
 
-    if (x1 > x2) {
-      [x1, x2] = [x2, x1];
+    if (start > end) {
+      [start, end] = [end, start];
     }
 
-    x1 = Math.max(x1, min);
-    x2 = Math.min(x2, max);
+    start = Math.max(start, min);
+    end = Math.min(end, max);
 
-    if (x2 - x1 < MIN_SCROLL_BAR_SIZE) {
+    if (end - start < MIN_SCROLL_BAR_SIZE) {
       if (max - min < MIN_SCROLL_BAR_SIZE) {
-        x1 = min;
-        x2 = max;
+        start = min;
+        end = max;
       } else {
-        const center = (x1 + x2) / 2;
+        const center = (start + end) / 2;
 
-        x1 = center - MIN_SCROLL_BAR_SIZE / 2;
-        x2 = center + MIN_SCROLL_BAR_SIZE / 2;
+        start = center - MIN_SCROLL_BAR_SIZE / 2;
+        end = center + MIN_SCROLL_BAR_SIZE / 2;
 
-        if (x1 < min) {
-          x1 = min;
-          x2 = min + MIN_SCROLL_BAR_SIZE;
-        } else if (x2 > max) {
-          x2 = max;
-          x1 = max - MIN_SCROLL_BAR_SIZE;
+        if (start < min) {
+          start = min;
+          end = min + MIN_SCROLL_BAR_SIZE;
+        } else if (end > max) {
+          end = max;
+          start = max - MIN_SCROLL_BAR_SIZE;
         }
       }
     }
 
-    x1 = Math.max(x1, min);
-    x2 = Math.min(x2, max);
+    start = Math.max(start, min);
+    end = Math.min(end, max);
 
-    const height = Math.max(x2 - x1, 0);
+    const height = Math.max(end - start, 0);
 
     this._scroll.attr({
-      y: x1,
+      y: start,
       height,
     });
   }
@@ -372,6 +369,7 @@ Object.assign(ScrollBar.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_ScrollBar(value: typeof ScrollBar): void {
   ScrollBar = value;
 }

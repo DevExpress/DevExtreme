@@ -1,15 +1,7 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { reverseEach as _reverseEach } from '@ts/core/utils/iterator';
-import { isDefined as _isDefined, type } from '@ts/core/utils/type';
+import { isDefined as _isDefined, type as getType } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import { Axis } from '@ts/viz/axes/base_axis';
 import type { GroupsData, SeriesDataTypes } from '@ts/viz/components/data_validator';
@@ -87,13 +79,30 @@ function estimateBubbleSize(
   return Math.min(width, height) * maxSize;
 }
 
+function wrapVisualRange(
+  fullName: string,
+  value: ThemeValue,
+): Record<string, ThemeValue> | undefined {
+  const pathElements = fullName.split('.');
+  const destElem = pathElements.at(-1);
+
+  if (destElem === 'endValue' || destElem === 'startValue') {
+    return {
+      [destElem]: value,
+    };
+  }
+  return undefined;
+}
+
 function setAxisVisualRangeByOption(
   arg: ThemeValue,
   axis: AxisInstance,
   isDirectOption: boolean,
   index?: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let options: { skipEventRising?: boolean; allowPartialUpdate?: boolean } | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let visualRange: ThemeValue;
 
   if (isDirectOption) {
@@ -128,21 +137,6 @@ function getAxisTypes(
     (g) => g.valueAxis === axis,
   ) as GroupsData['groups'][number];
   return { valueAxisType, valueType };
-}
-
-function wrapVisualRange(
-  fullName: string,
-  value: ThemeValue,
-): Record<string, ThemeValue> | undefined {
-  const pathElements = fullName.split('.');
-  const destElem = pathElements.at(-1);
-
-  if (destElem === 'endValue' || destElem === 'startValue') {
-    return {
-      [destElem]: value,
-    };
-  }
-  return undefined;
 }
 
 /* eslint-disable @typescript-eslint/method-signature-style */
@@ -257,6 +251,7 @@ export class AdvancedChart extends BaseChart {
     const valueAxesPopulatedOptions: ThemeValue[] = [];
     const axisNames: string[] = [];
     let valueAxesCounter = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let paneWithNonVirtualAxis: string;
     const crosshairMargins = this._getCrosshairMargins();
 
@@ -366,9 +361,11 @@ export class AdvancedChart extends BaseChart {
         }
       });
     } else if (isArgumentAxes) {
-      axes = this._argumentAxes = [];
+      axes = [];
+      this._argumentAxes = axes;
     } else {
-      axes = this._valueAxes = [];
+      axes = [];
+      this._valueAxes = axes;
     }
 
     axesBasis.forEach((basis) => {
@@ -445,6 +442,7 @@ export class AdvancedChart extends BaseChart {
   _processSeriesFamilies(): void {
     const types: string[] = [];
     const families: InstanceType<typeof SeriesFamily>[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let paneSeries: ChartSeries[];
     const themeManager = this._themeManager;
     const negativesAsZeroes = themeManager.getOptions('negativesAsZeroes');
@@ -557,10 +555,12 @@ export class AdvancedChart extends BaseChart {
         pane: valueAxis.pane,
         axis: valueAxis.name,
       });
-      const groupSeries = series.filter((series) => series.getValueAxis() === valueAxis);
+      const groupSeries = series.filter(
+        (singleSeries) => singleSeries.getValueAxis() === valueAxis,
+      );
 
-      groupSeries.forEach((series) => {
-        const seriesRange = series.getRangeData();
+      groupSeries.forEach((singleSeries) => {
+        const seriesRange = singleSeries.getRangeData();
 
         groupRange.addRange(seriesRange.val);
         argRanges[getPaneName(valueAxis)].addRange(seriesRange.arg);
@@ -742,18 +742,18 @@ export class AdvancedChart extends BaseChart {
     userOptions: ThemeValue,
     rotated?: boolean,
   ): ThemeValue {
-    userOptions = this._themeManager.getOptions(typeSelector, userOptions, rotated);
-    if (userOptions.strips) {
-      userOptions.strips.forEach((line, i) => {
-        userOptions.strips[i] = _extend(true, {}, userOptions.stripStyle, line);
+    const themedOptions = this._themeManager.getOptions(typeSelector, userOptions, rotated);
+    if (themedOptions.strips) {
+      themedOptions.strips.forEach((line, i) => {
+        themedOptions.strips[i] = _extend(true, {}, themedOptions.stripStyle, line);
       });
     }
-    if (userOptions.constantLines) {
-      userOptions.constantLines.forEach((line, i) => {
-        userOptions.constantLines[i] = _extend(true, {}, userOptions.constantLineStyle, line);
+    if (themedOptions.constantLines) {
+      themedOptions.constantLines.forEach((line, i) => {
+        themedOptions.constantLines[i] = _extend(true, {}, themedOptions.constantLineStyle, line);
       });
     }
-    return userOptions;
+    return themedOptions;
   }
 
   refresh(): void {
@@ -783,20 +783,21 @@ export class AdvancedChart extends BaseChart {
   }
 
   _parseVisualRangeOption(fullName: string, value: ThemeValue): void {
+    let visualRange = value;
     const name = fullName.split(/[.[]/)[0];
     const indexMatch = fullName.match(/\d+/g);
     const index = _isDefined(indexMatch) ? parseInt(indexMatch[0], 10) : null;
 
     if (fullName.split('.').indexOf('visualRange') > 0) {
-      if (type(value) !== 'object') {
-        value = wrapVisualRange(fullName, value) ?? value;
+      if (getType(visualRange) !== 'object') {
+        visualRange = wrapVisualRange(fullName, visualRange) ?? visualRange;
       }
-      this._setCustomVisualRange(name, index, value);
-    } else if ((type(value) === 'object' || isArray(value)) && name.indexOf('Axis') > 0 && JSON.stringify(value).indexOf('visualRange') > 0) {
-      if (_isDefined(value.visualRange)) {
-        this._setCustomVisualRange(name, index, value.visualRange);
-      } else if (isArray(value)) {
-        value.forEach((a, i) => {
+      this._setCustomVisualRange(name, index, visualRange);
+    } else if ((getType(visualRange) === 'object' || isArray(visualRange)) && name.indexOf('Axis') > 0 && JSON.stringify(visualRange).indexOf('visualRange') > 0) {
+      if (_isDefined(visualRange.visualRange)) {
+        this._setCustomVisualRange(name, index, visualRange.visualRange);
+      } else if (isArray(visualRange)) {
+        visualRange.forEach((a, i) => {
           if (_isDefined(a.visualRange)) {
             this._setCustomVisualRange(name, i, a.visualRange);
           }
@@ -890,12 +891,13 @@ export class AdvancedChart extends BaseChart {
     let axes: AxisInstance[] = [];
 
     if (isDirectOption) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let axisPath: string | undefined;
       if (arg.fullName) {
         axisPath = arg.fullName.slice(0, arg.fullName.indexOf('.'));
       }
       axes = sourceAxes.filter((a) => a.getOptions().optionPath === axisPath);
-    } else if (type(arg.value) === 'object') {
+    } else if (getType(arg.value) === 'object') {
       axes = sourceAxes.filter((a) => a.getOptions().optionPath === arg.name);
     } else if (isArray(arg.value)) {
       arg.value.forEach((v, index) => {
@@ -912,20 +914,23 @@ export class AdvancedChart extends BaseChart {
   _optionChanged(arg: ThemeValue): void {
     if (!this._optionChangedLocker) {
       const optionName = 'visualRange';
-      const isDirectOption = arg.fullName.split('.').indexOf(optionName) > 0 ? true
-        : this.getPartialChangeOptionsName(arg).includes(optionName) ? false : undefined;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+      let isDirectOption: boolean | undefined;
+      if (arg.fullName.split('.').indexOf(optionName) > 0) {
+        isDirectOption = true;
+      } else if (this.getPartialChangeOptionsName(arg).includes(optionName)) {
+        isDirectOption = false;
+      }
 
       if (_isDefined(isDirectOption)) {
         const axes = this._getAxesByOptionPath(arg, isDirectOption, optionName);
 
-        if (axes) {
-          if (axes.length > 1 || isArray(arg.value)) {
-            axes.forEach((a, index) => {
-              setAxisVisualRangeByOption(arg, a, isDirectOption, index);
-            });
-          } else if (axes.length === 1) {
-            setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
-          }
+        if (axes && (axes.length > 1 || isArray(arg.value))) {
+          axes.forEach((a, index) => {
+            setAxisVisualRangeByOption(arg, a, isDirectOption, index);
+          });
+        } else if (axes?.length === 1) {
+          setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
         }
       }
     }

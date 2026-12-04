@@ -1,9 +1,4 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable consistent-return */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { isDefined } from '@ts/core/utils/type';
@@ -22,6 +17,8 @@ const DATA_KEY_BASE = '__funnel_data_';
 let dataKeyModifier = 0;
 const proto = Funnel.prototype;
 /// #DEBUG
+/* eslint-disable-next-line import/no-mutable-exports, @typescript-eslint/naming-convention,
+   @typescript-eslint/init-declarations -- seam for tests */
 let _TESTS_dataKey;
 /// #ENDDEBUG
 proto._eventsMap.onItemClick = { name: 'itemClick' };
@@ -36,22 +33,21 @@ const getDataKey = function (): string {
 export const plugin = {
   name: 'tracker',
   init(this: TrackerHost): void {
-    const that = this;
     const dataKey = getDataKey();
     /// #DEBUG
     _TESTS_dataKey = dataKey;
     /// #ENDDEBUG
-    const getProxyData = function (e: ThemeValue): ThemeValue {
-      const rootOffset = that._renderer.getRootOffset();
+    const getProxyData = (e: ThemeValue): ThemeValue => {
+      const rootOffset = this._renderer.getRootOffset();
       const x = Math.floor(e.pageX - rootOffset.left);
       const y = Math.floor(e.pageY - rootOffset.top);
 
-      return that._hitTestTargets(x, y);
+      return this._hitTestTargets(x, y);
     };
 
-    that._tracker = new Tracker({
-      widget: that,
-      root: that._renderer.root,
+    this._tracker = new Tracker({
+      widget: this,
+      root: this._renderer.root,
       getData(e: ThemeValue, tooltipData?: boolean): ThemeValue {
         const { target } = e;
         const data = target[dataKey];
@@ -61,20 +57,18 @@ export const plugin = {
         const proxyData = getProxyData(e);
 
         if (tooltipData && proxyData && proxyData.type !== 'inside-label') {
-          return;
+          return undefined;
         }
 
         return proxyData && proxyData.id;
       },
-      getNode(index: number): Item {
-        return that._items[index];
-      },
-      click(e): void {
+      getNode: (index: number): Item => this._items[index],
+      click: (e): void => {
         const proxyData = getProxyData(e.event);
         const dataType = proxyData && proxyData.type;
         const event = dataType === 'legend' ? 'legendClick' : 'itemClick';
 
-        that._eventTrigger(event, {
+        this._eventTrigger(event, {
           item: e.node,
           event: e.event,
         });
