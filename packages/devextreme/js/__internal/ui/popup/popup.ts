@@ -481,6 +481,10 @@ class Popup<
 
     const contentElement = this._$content?.get(0);
 
+    if (!contentElement) {
+      return;
+    }
+
     if (shouldObserve) {
       resizeObserverSingleton.observe(contentElement, (
         entry: ResizeObserverEntry,
