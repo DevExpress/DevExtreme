@@ -95,14 +95,9 @@ export default extend({}, symbolPoint, {
   },
 
   _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let coords: Coords;
-
-    if (label.getLayoutOptions().position === 'inside') {
-      coords = this._getLabelCoordOfPosition(label, 'inside');
-    } else {
-      coords = symbolPoint._getLabelCoords.call(this, label);
-    }
+    const coords: Coords = label.getLayoutOptions().position === 'inside'
+      ? this._getLabelCoordOfPosition(label, 'inside')
+      : symbolPoint._getLabelCoords.call(this, label);
 
     return coords;
   },

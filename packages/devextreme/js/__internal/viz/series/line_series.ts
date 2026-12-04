@@ -188,13 +188,11 @@ const lineMethods = {
   _animate(this: ChartSeries): void {
     const lastIndex = this._graphics.length - 1;
     each(this._graphics || [], (i, elem) => {
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let complete;
-      if (i === lastIndex) {
-        complete = (): void => {
+      const complete = i === lastIndex
+        ? (): void => {
           this._animateComplete();
-        };
-      }
+        }
+        : undefined;
       this._updateElement(elem, this._segments[i], true, complete);
     });
   },

@@ -300,19 +300,17 @@ let LayoutManager = class LayoutManager {
 
   correctPieLabelRadius(series: ThemeValue[], layout: PieLayout, canvas: Canvas): void {
     const sizeLabels = getSizeLabels(series);
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let averageWidthLabels;
     const radius = layout.radiusOuter + RADIAL_LABEL_INDENT;
     const availableLabelWidth = layout.centerX - canvas.left - radius;
 
-    if (sizeLabels.common + RADIAL_LABEL_INDENT > availableLabelWidth) {
-      averageWidthLabels = getAverageLabelWidth(
+    const averageWidthLabels = sizeLabels.common + RADIAL_LABEL_INDENT > availableLabelWidth
+      ? getAverageLabelWidth(
         layout.centerX,
         layout.radiusOuter,
         canvas,
         sizeLabels,
-      );
-    }
+      )
+      : undefined;
     correctLabelRadius(sizeLabels, radius, series, canvas, averageWidthLabels, layout.centerX);
   }
 
