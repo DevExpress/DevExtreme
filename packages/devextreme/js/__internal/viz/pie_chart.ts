@@ -1,4 +1,3 @@
-/* eslint-disable no-plusplus */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -450,17 +449,14 @@ class PieChart extends BaseChart {
 
   _locateLabels(resolveLabelOverlapping: string): void {
     let iterationCount = 0;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-    let labelsWereOverlapped: unknown;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
-    let wordWrapApplied: boolean | undefined;
     do {
-      wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');
-      labelsWereOverlapped = this._resolveLabelOverlapping(resolveLabelOverlapping);
-    } while (
-      (labelsWereOverlapped || wordWrapApplied)
-      && ++iterationCount < MAX_RESOLVE_ITERATION_COUNT
-    );
+      const wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');
+      const labelsWereOverlapped = this._resolveLabelOverlapping(resolveLabelOverlapping);
+      if (!labelsWereOverlapped && !wordWrapApplied) {
+        break;
+      }
+      iterationCount += 1;
+    } while (iterationCount < MAX_RESOLVE_ITERATION_COUNT);
   }
 
   _adjustSeriesLabels(moveLabelsFromCenter?: boolean): boolean | undefined {
