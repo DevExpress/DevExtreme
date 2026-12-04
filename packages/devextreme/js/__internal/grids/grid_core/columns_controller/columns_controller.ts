@@ -118,7 +118,7 @@ import {
 import { UserStateApplier } from './user_state_applier';
 
 export class ColumnsController extends modules.Controller {
-  private skipProcessingColumnsChange!: string | boolean;
+  private skipProcessingColumnsChange: string | false = false;
 
   public _commandColumns!: Column[];
 
@@ -318,7 +318,7 @@ export class ColumnsController extends modules.Controller {
         }
         break;
       case 'columns': {
-        let needUpdateRequireResize = this.skipProcessingColumnsChange;
+        let needUpdateRequireResize = Boolean(this.skipProcessingColumnsChange);
         args.handled = true;
 
         if (!this.skipProcessingColumnsChange) {
@@ -1705,7 +1705,9 @@ export class ColumnsController extends modules.Controller {
     }
 
     if (isString(option) && arguments.length === 2) {
-      return this.columnOptionCore(column, option);
+      const optionGetter = compileGetter(option) as ColumnOptionGetter;
+
+      return optionGetter(column, { functionsAsIs: true });
     }
 
     const applyOptions = (): void => {
@@ -1747,17 +1749,14 @@ export class ColumnsController extends modules.Controller {
   private columnOptionCore(
     column: Column,
     optionName: string,
-    value?: unknown,
+    value: unknown,
     notFireEvent?: boolean,
-  ): unknown {
+  ): void {
     const optionGetter = compileGetter(optionName) as ColumnOptionGetter;
-
-    if (arguments.length === 2) {
-      return optionGetter(column, { functionsAsIs: true });
-    }
     const prevValue = optionGetter(column, { functionsAsIs: true });
+
     if (equalByValue(prevValue, value, { maxDepth: 5 })) {
-      return undefined;
+      return;
     }
 
     const changeType = resolveChangeType(optionName);
@@ -1815,8 +1814,6 @@ export class ColumnsController extends modules.Controller {
     if (column.type === AI_COLUMN_NAME) {
       this.aiColumnOptionChanged.fire(column, optionName, newValue);
     }
-
-    return undefined;
   }
 
   private updateSortOrderWhenGrouping(
