@@ -318,7 +318,10 @@ test.describe('a real run', () => {
   const inheritedEnv = Object.fromEntries(Object.entries(process.env)
     .filter(([key]) => !/^(TEST_|PW_|PWTEST_|PLAYWRIGHT_|GITHUB_|NODE_OPTIONS$)/.test(key)));
 
-  const runFixture = (args: string[], env: Record<string, string> = {}) => {
+  const runFixture = (
+    args: string[],
+    env: Record<string, string> = {},
+  ): { status: number | null; output: string } => {
     const { status, stdout, stderr } = spawnSync(process.execPath, [cli, 'test', '-c', fixtureConfig, ...args], {
       cwd: path.dirname(fixtureConfig),
       encoding: 'utf8',

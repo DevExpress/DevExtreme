@@ -28,7 +28,10 @@ const sha256 = (content: string | Buffer): string => crypto.createHash('sha256')
 const read = (relative: string): string => fs.readFileSync(path.join(checkout, relative), 'utf8');
 
 // The script resolves the checkout from its own path, so each case runs a copy of it.
-const apply = (args: string[], cwd = path.join(checkout, 'e2e/playwright')) => {
+const apply = (
+  args: string[],
+  cwd = path.join(checkout, 'e2e/playwright'),
+): { status: number | null; stdout: string; stderr: string } => {
   const script = path.join(checkout, SCRIPT);
   const { status, stdout, stderr } = spawnSync(process.execPath, [script, ...args], {
     cwd, encoding: 'utf8', timeout: 30000,
