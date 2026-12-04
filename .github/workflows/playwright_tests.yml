@@ -249,7 +249,7 @@ jobs:
 
     - name: Sanitize job name
       if: ${{ always() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.name }}" | tr -c 'A-Za-z0-9._-' '-')" >> $GITHUB_ENV
+      run: echo "JOB_NAME=$(printf '%s' "${{ matrix.name }}" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/-$//')" >> $GITHUB_ENV
 
     - name: Run Playwright tests
       working-directory: ./e2e/playwright
@@ -269,6 +269,18 @@ jobs:
         echo "$all_args"
         pnpm run test $all_args
 
+    # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
+    # and names the new files. It comes before the blob upload, which runs only after a failure.
+    - name: Fail on new etalons
+      if: ${{ always() }}
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'e2e/playwright/tests/**/etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
+
     - name: Upload blob report
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
@@ -285,31 +297,24 @@ jobs:
         path: ${{ github.workspace }}/e2e/playwright/artifacts/test-results
         if-no-files-found: ignore
 
-    - name: Collect new etalons
+    # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
+    # shots that tools/etalonCollector.ts collected. Two paths would be rooted at their common ancestor.
+    - name: Collect etalons
       if: ${{ always() }}
       run: |
-        mkdir -p "$RUNNER_TEMP/new-etalons"
+        mkdir -p "$RUNNER_TEMP/etalons"
         git ls-files --others --exclude-standard -z -- 'e2e/playwright/tests/**/etalons/*.png' \
-          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/etalons"
+        collected=e2e/playwright/artifacts/collected-etalons
+        if [ -d "$collected" ]; then cp -R "$collected/." "$RUNNER_TEMP/etalons"; fi
 
-    - name: Upload new etalons
+    - name: Upload etalons
       if: ${{ always() }}
       uses: actions/upload-artifact@v7
       with:
         name: playwright-etalons-${{ env.JOB_NAME }}
-        path: ${{ runner.temp }}/new-etalons
+        path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
-
-    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
-    - name: Fail on new etalons
-      if: ${{ always() }}
-      run: |
-        new_etalons=$(git ls-files --others --exclude-standard -- 'e2e/playwright/tests/**/etalons/*.png')
-        if [ -n "$new_etalons" ]; then
-          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
-          echo "$new_etalons"
-          exit 1
-        fi
 
   merge-artifacts:
     runs-on: ubuntu-latest
@@ -397,7 +402,7 @@ jobs:
         separate-directories: true
         delete-merged: true
 
-    - name: Merge new etalons
+    - name: Merge etalons
       if: steps.mergeable-artifacts.outputs.etalons == 'true'
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
