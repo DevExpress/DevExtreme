@@ -221,7 +221,7 @@ export const stock = _extend({}, scatterSeries, {
   _defaultAggregator: 'ohlc',
 
   _aggregators: {
-    // eslint-disable-next-line spellcheck/spell-checker
+    // eslint-disable-next-line spellcheck/spell-checker -- an aggregation method name
     ohlc: (
       { intervalStart, intervalEnd, data }: AggregationInfo,
       series: ChartSeries,

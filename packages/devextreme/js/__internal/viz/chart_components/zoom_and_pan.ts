@@ -111,10 +111,10 @@ const DRAG_START_EVENT_NAME = dragEventStart + EVENTS_NS;
 const DRAG_EVENT_NAME = dragEventMove + EVENTS_NS;
 const DRAG_END_EVENT_NAME = dragEventEnd + EVENTS_NS;
 
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- an event name
 const PINCH_START_EVENT_NAME = transformEvents.pinchstart + EVENTS_NS;
 const PINCH_EVENT_NAME = transformEvents.pinch + EVENTS_NS;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- an event name
 const PINCH_END_EVENT_NAME = transformEvents.pinchend + EVENTS_NS;
 
 const SCROLL_BAR_START_EVENT_NAME = `dxc-scroll-start${EVENTS_NS}`;
@@ -317,8 +317,8 @@ export default {
               );
               if (!stopInteraction) {
                 zoom.zoomed = true;
-                // extend() above has copied the translator's zoom result into zoom
-                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                /* eslint-disable-next-line @typescript-eslint/no-non-null-assertion --
+                   extend() above set it */
                 zoom.deltaTranslate = translate - zoom.translate!;
               }
             } else if (zoomEvent.pointerType === 'touch' && options.type === 'discrete') {

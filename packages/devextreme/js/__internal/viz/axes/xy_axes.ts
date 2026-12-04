@@ -307,7 +307,7 @@ function generateRangesOnPoints(
     const curRange: number = getRange(curValue, prevValue);
 
     /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-    description indexOf never matches NaN, includes would */
+    indexOf never matches NaN, includes would */
     if (edgePoints.indexOf(curValue) >= 0) {
       if (!maxRange || curRange > maxRange.length) {
         maxRange = { start: curValue, end: prevValue, length: curRange };
@@ -352,7 +352,7 @@ function generateAutoBreaks(
 
   const sortedAllPoints = points[0].concat(points[1]).sort((a, b) => b - a);
   /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-  description indexOf never matches NaN, includes would */
+  indexOf never matches NaN, includes would */
   const edgePoints = points[1].filter((p) => points[0].indexOf(p) < 0);
 
   let minDiff = RANGE_RATIO * visibleRange;
@@ -1648,7 +1648,7 @@ export default {
       let currentPosition: number;
 
       /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-      description indexOf never matches NaN, includes would */
+      indexOf never matches NaN, includes would */
       if (orthogonalAxisType === 'discrete' && (!orthogonalTranslator._categories || orthogonalTranslator._categories.indexOf(validPosition) < 0)) {
         validPosition = undefined;
       }

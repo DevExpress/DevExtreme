@@ -395,9 +395,9 @@ export const overlapping = {
 };
 
 /* eslint-disable @typescript-eslint/method-signature-style --
-description subclasses define these as methods, which property signatures reject (TS2425) */
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers {
   DEBUG_canvas: Canvas;
   DEBUG_dirtyCanvas: Canvas;
@@ -490,7 +490,7 @@ export interface BaseChart extends DataSourcePluginMembers, TooltipPluginMembers
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export class BaseChart extends BaseWidget {
   _getThemeManagerOptions(): ThemeValue {
     const themeOptions = super._getThemeManagerOptions();
