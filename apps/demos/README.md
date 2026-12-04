@@ -205,6 +205,8 @@ THEME=material.blue.dark pnpm run test-playwright:accessibility
 
 A demo with violations fails, and its report is written to `testing/artifacts/axe-reports/<Product>-<Demo>.md`.
 
+The dark themes differ from the light ones only in colors, so a pull request checks them only when it changes the styles, the CSS of a demo or the accessibility test. The merge queue checks them always.
+
 On macOS DevExtreme scrolls natively, so `scrollable-region-focusable` fails in demos with scrollable content that pass on CI. The container checks what CI checks:
 
 ```
