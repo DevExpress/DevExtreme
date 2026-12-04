@@ -304,9 +304,10 @@ pnpm exec playwright show-report ci-report
 pnpm exec playwright show-trace ci-traces/<test-name>/trace.zip --port 0
 ```
 
-The trace holds every action with the DOM before and after it, the network and the console, and a
+The trace holds every action with a screencast of the page, the network and the console, and a
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
-failure that only happens on CI can be diagnosed without reproducing it.
+failure that only happens on CI can be diagnosed without reproducing it. The trace has no DOM
+snapshots: taking them before and after every action made the tests about a third slower.
 
 On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
 A missing etalon does not fail its test: on CI and in the container Playwright writes what it
