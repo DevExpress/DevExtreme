@@ -1,10 +1,10 @@
 import {
   afterEach, describe, expect, it, jest,
 } from '@jest/globals';
+import eventsEngine from '@js/common/core/events/core/events_engine';
 import { removeEvent } from '@js/common/core/events/remove';
 import $ from '@js/core/renderer';
-import { resizeObserverSingleton } from '@ts/core/resize_observer';
-import eventsEngine from '@ts/events/core/events_engine';
+import resizeObserverSingleton from '@js/core/resize_observer';
 
 import Popup from '../popup';
 
@@ -23,8 +23,8 @@ describe('Popup dispose', () => {
       eventsEngine.triggerHandler($element, { type: removeEvent });
     });
 
-    // eslint-disable-next-line no-new
-    new Popup($element, {});
+    // @ts-expect-error DOMComponent constructor is not typed for direct instantiation
+    new Popup($element, {}); // eslint-disable-line no-new
 
     $element.remove();
 
