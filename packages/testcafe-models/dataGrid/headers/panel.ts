@@ -16,10 +16,6 @@ export default class HeaderPanel extends FocusableElement {
     this.widgetName = widgetName;
   }
 
-  getAddRowButton(): Selector {
-    return this.element.find(`.${Widget.addClassPrefix(this.widgetName, CLASS.addRowButton)}`);
-  }
-
   getExportButton(): ExportButton {
     return new ExportButton(this.element, this.widgetName);
   }
