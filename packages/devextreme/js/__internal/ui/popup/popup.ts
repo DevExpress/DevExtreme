@@ -528,7 +528,11 @@ class Popup<
       return;
     }
 
-    const contentElement = this._$content?.get(0) as Element;
+    const contentElement = this._$content?.get(0);
+
+    if (!contentElement) {
+      return;
+    }
 
     if (shouldObserve) {
       resizeObserverSingleton.observe(contentElement, (

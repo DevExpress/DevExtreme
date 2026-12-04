@@ -179,15 +179,15 @@ export default [{
           color: WHITE,
           backgroundColor: BLACK,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         twocolorneedle: {
           secondColor: WHITE,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         trianglemarker: {
           color: WHITE,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           color: WHITE,
           text: {

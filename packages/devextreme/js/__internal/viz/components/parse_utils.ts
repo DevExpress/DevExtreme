@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 
 import type { ChartsDataType } from '@js/common/charts';
@@ -33,13 +32,10 @@ const parsers: Partial<Record<string, Parser>> = {
       return val;
     }
 
-    let parsedVal: Date | string | undefined;
     const numVal = Number(val);
-    if (!isNaN(numVal)) {
-      parsedVal = new Date(numVal);
-    } else {
-      parsedVal = dateSerialization.deserializeDate(val);
-    }
+    let parsedVal: Date | string | undefined = !isNaN(numVal)
+      ? new Date(numVal)
+      : dateSerialization.deserializeDate(val);
     if (isNaN(Number(parsedVal))) {
       parsedVal = undefined;
     }

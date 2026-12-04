@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { noop as _noop } from '@ts/core/utils/common';
@@ -68,14 +66,13 @@ export type PolarAxis = AxisInstance & {
 const {
   PI, abs, atan, round,
 } = Math;
-const _min = Math.min;
-const _max = Math.max;
 
 const xyAxesLinear = xyAxes.linear;
 
 const HALF_PI_ANGLE = 90;
 
 function getPolarQuarter(angle: number): number | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let quarter: number | undefined;
 
   const normalizedAngle = normalizeAngle(angle);
@@ -150,7 +147,7 @@ const circularAxes = {
   },
 
   _updateRadius(this: PolarAxis, canvas: Canvas): void {
-    const rad = _min(
+    const rad = Math.min(
       canvas.width - canvas.left - canvas.right,
       canvas.height - canvas.top - canvas.bottom,
     ) / 2;
@@ -211,7 +208,7 @@ const circularAxes = {
 
   getMargins(this: PolarAxis): Bounds {
     const tickOptions = this._options.tick;
-    const tickOuterLength = _max(
+    const tickOuterLength = Math.max(
       tickOptions.visible ? tickOptions.length / 2 + tickOptions.shift : 0,
       0,
     );
@@ -446,13 +443,10 @@ const circularAxes = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance => {
+      const center = this.getCenter();
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      const center = that.getCenter();
-
-      return that._createPathElement(that._getGridPoints().points, gridStyle)
+      return this._createPathElement(this._getGridPoints().points, gridStyle)
         .rotate(tick.coords.angle, center.x, center.y);
     };
   },
@@ -518,7 +512,7 @@ const circularAxes = {
       (2 * atan(maxLabelBox.width / (2 * radius - maxLabelBox.height)) * 180) / PI,
     );
 
-    return constants.getTicksCountInRange(this._majorTicks, 'angle', _max(angle1, angle2));
+    return constants.getTicksCountInRange(this._majorTicks, 'angle', Math.max(angle1, angle2));
   },
 
   _checkBoundedLabelsOverlapping(
@@ -615,23 +609,23 @@ export const circularSpider = extend({}, circularAxes, {
   ): { points: number[] } {
     const center = this.getCenter();
     const spiderTicks = this.getSpiderTicks();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let firstTick;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let lastTick;
-    let nextTick;
-    let currentTick;
     const points: number[] = [];
     let i = 0;
     const len = spiderTicks.length;
 
     while (i < len) {
-      currentTick = spiderTicks[i].coords;
+      const currentTick = spiderTicks[i].coords;
       if (currentTick.angle >= fromAngle && currentTick.angle <= toAngle) {
         if (!firstTick) {
           firstTick = (spiderTicks[i - 1] || spiderTicks[spiderTicks.length - 1]).coords;
           points.push((currentTick.x + firstTick.x) / 2, (currentTick.y + firstTick.y) / 2);
         }
         points.push(currentTick.x, currentTick.y);
-        nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
+        const nextTick = (spiderTicks[i + 1] || spiderTicks[0]).coords;
         lastTick = { x: (currentTick.x + nextTick.x) / 2, y: (currentTick.y + nextTick.y) / 2 };
       }
       i += 1;
@@ -732,13 +726,10 @@ export const linear = {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance => {
+      const grid = this._getGridPoints(tick.coords);
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      const grid = that._getGridPoints(tick.coords);
-
-      return that._renderer.circle(grid.cx, grid.cy, grid.r)
+      return this._renderer.circle(grid.cx, grid.cy, grid.r)
         .attr(gridStyle)
         .sharp();
     };
@@ -861,7 +852,7 @@ export const linear = {
       : function (box: BBox): number {
         return box.height;
       };
-    const maxLabelLength = boxes.reduce((prevValue, box) => _max(prevValue, func(box)), 0);
+    const maxLabelLength = boxes.reduce((prevValue, box) => Math.max(prevValue, func(box)), 0);
 
     return constants.getTicksCountInRange(this._majorTicks, quarter === 2 || quarter === 4 ? 'x' : 'y', maxLabelLength);
   },
@@ -877,11 +868,13 @@ export const linearSpider = extend({}, linear, {
   },
 
   _getGridLineDrawer(this: PolarAxis): GridLineDrawer {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
+    return (
+      tick: PolarTick,
+      gridStyle: SvgAttributes,
+    ): SvgElementInstance => {
+      const { points } = this._getGridPoints(tick.coords);
 
-    return function (tick: PolarTick, gridStyle: SvgAttributes): SvgElementInstance {
-      return that._createPathElement(that._getGridPoints(tick.coords).points, gridStyle);
+      return this._createPathElement(points, gridStyle);
     };
   },
 

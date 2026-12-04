@@ -20,7 +20,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly dataSource = inject(Service).getData();
 
-  customizeSeries(valueFromNameField) {
+  customizeSeries(valueFromNameField: string): { color?: string } {
     return valueFromNameField === 'USA' ? { color: 'red' } : {};
   }
 }

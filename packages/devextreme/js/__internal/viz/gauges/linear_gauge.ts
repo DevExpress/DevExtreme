@@ -304,9 +304,9 @@ indicators._default = linearIndicators._default;
 indicators.rectangle = linearIndicators.rectangle;
 indicators.rhombus = linearIndicators.rhombus;
 indicators.circle = linearIndicators.circle;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.trianglemarker = linearIndicators.trianglemarker;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.textcloud = linearIndicators.textcloud;
 indicators.rangebar = linearIndicators.rangebar;
 
