@@ -22,7 +22,6 @@ concurrency:
 
 env:
   SOURCE_DIR: ./apps/react-storybook/storybook-static
-  NX_ISOLATE_PLUGINS: 'false'
 
 jobs:
   deploy:
