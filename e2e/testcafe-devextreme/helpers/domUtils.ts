@@ -59,17 +59,6 @@ export const removeClassAttribute = ClientFunction((selector, styleValue) => {
   element.setAttribute('class', updatedClasses);
 });
 
-export const insertStylesheetRulesToPage = ClientFunction((
-  rule: string,
-): void => {
-  const styleEl = document.createElement('style');
-  styleEl.setAttribute('id', STYLESHEET_RULES_ID);
-
-  styleEl.innerHTML = rule;
-
-  document.head.appendChild(styleEl);
-}, { dependencies: { STYLESHEET_RULES_ID } });
-
 export const removeStylesheetRulesFromPage = ClientFunction((): void => {
   const stylesheetRulesEl = document.querySelector(`#${STYLESHEET_RULES_ID}`);
   stylesheetRulesEl?.remove();
