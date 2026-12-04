@@ -43,6 +43,8 @@ export interface Decision {
 export interface ReportInput {
   collected: number;
   outputDir: string;
+  // The command that applies the collected etalons, for a run outside GitHub Actions.
+  applyCommand?: string;
   named: NamedShot[];
   errors: string[];
 }
@@ -75,6 +77,11 @@ const escapeWorkflowCommand = (value: string): string => value
   .replace(/\n/g, '%0A');
 
 const escapeTableCell = (value: string): string => value.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
+
+// One shell word; inside single quotes only a quote needs care.
+export const shellWord = (value: string): string => (
+  /^[\w./-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`
+);
 
 const suffixOf = (name: string): string | undefined => SUFFIXES
   .find((candidate) => name.endsWith(candidate));
@@ -203,7 +210,7 @@ export function decide(tests: TestRecord[]): Decision {
 
 export function report(
   {
-    collected, outputDir, named, errors,
+    collected, outputDir, applyCommand, named, errors,
   }: ReportInput,
   { githubActions, stepSummary, write }: ReportEnvironment,
 ): void {
@@ -212,6 +219,10 @@ export function report(
   }
 
   const lines = [`Etalons: ${collected} collected into ${path.relative(process.cwd(), outputDir) || '.'}.`];
+  // On CI the files go to the playwright-etalons artifact instead.
+  if (collected > 0 && applyCommand && !githubActions) {
+    lines.push(`  Apply them: ${applyCommand}`);
+  }
   if (named.length > 0) {
     lines.push(`Etalons not collected (${named.length}):`);
     named.forEach(({ shot, test, reason }) => lines.push(`  ${shot}: ${reason}`, `    ${test}`));
@@ -264,6 +275,8 @@ export function report(
 export default class EtalonCollector implements Reporter {
   private readonly options: EtalonCollectorOptions;
 
+  private configDir = '';
+
   private outputDir = '';
 
   private repositoryRoot = '';
@@ -280,9 +293,9 @@ export default class EtalonCollector implements Reporter {
     this.rootSuite = suite;
     try {
       // The same base the built-in reporters resolve their output paths against.
-      const configDir = path.dirname(config.configFile ?? '');
-      this.outputDir = path.resolve(configDir, this.options.outputDir);
-      this.repositoryRoot = path.resolve(configDir, this.options.repositoryRoot);
+      this.configDir = path.dirname(config.configFile ?? '');
+      this.outputDir = path.resolve(this.configDir, this.options.outputDir);
+      this.repositoryRoot = path.resolve(this.configDir, this.options.repositoryRoot);
       fs.rmSync(this.outputDir, { recursive: true, force: true });
     } catch (error) {
       this.beginError = errorMessage(error);
@@ -330,9 +343,14 @@ export default class EtalonCollector implements Reporter {
       }
     }
 
+    // pnpm runs the script from the package folder, the config's; the container sees another
+    // absolute path than the host.
+    const folder = path.relative(this.configDir, this.outputDir);
+    const applyCommand = `pnpm run apply-etalons ${shellWord(folder)}`;
+
     try {
       report({
-        collected, outputDir: this.outputDir, named, errors,
+        collected, outputDir: this.outputDir, applyCommand, named, errors,
       }, {
         githubActions: process.env.GITHUB_ACTIONS === 'true',
         stepSummary: process.env.GITHUB_STEP_SUMMARY,

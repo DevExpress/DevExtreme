@@ -4,6 +4,7 @@
   "scripts": {
     "test": "node ./runner.mjs",
     "test:tools": "playwright test -c tools/playwright.config.ts",
+    "apply-etalons": "node tools/apply-etalons.mjs",
     "lint": "eslint",
     "type-check": "tsc --noEmit -p tsconfig.json"
   },

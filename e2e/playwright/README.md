@@ -59,6 +59,9 @@ docker/run.sh                       # verify
 docker/run.sh --update-snapshots    # rewrite the etalons of the tests that ran
 ```
 
+A verify run that fails has already collected the etalons of its stable failures:
+[apply them](#update-etalons) rather than record again.
+
 ### Etalons of a migrated test
 
 The etalons here are recorded anew, not copied from `e2e/testcafe-devextreme`: the two runners
@@ -139,21 +142,71 @@ THEME=fluent-next.blue.light docker/run.sh tests/editors/selectBox/
 
 Put the path before `--update-snapshots`: the flag takes an optional mode, and a path right after
 it is read as one (`argument 'tests/…' is invalid`). The first run builds the image and takes a few
-minutes. Look through the new files before committing them, as with etalons from CI.
+minutes. Look through the new files before committing them, as with etalons from CI. When a verify
+run fails, [apply what it collected](#locally) instead of recording again.
 
-### Etalons from CI
+A missing etalon is not collected: Playwright writes it straight to its path in `tests/`, where it
+shows up as a new file, and prints "A snapshot doesn't exist at …, writing actual." The test does
+not fail on it and keeps its retry, so its changed shots are collected in the same run.
 
-Without a container, CI records the etalons. Where an etalon does not exist, Playwright writes
-what it rendered in the etalon's place and the job fails on the new file; the workflow collects
-those files at their repository paths into the `playwright-etalons` artifact:
+### Update etalons
+
+A run that fails collects the picture of every shot that failed the same way in both attempts,
+at the etalon's repository path. Apply them from `e2e/playwright`:
 
 ```bash
-gh run download <run-id> -n playwright-etalons -D ci-etalons
-cp -R ci-etalons/. ../..                 # from e2e/playwright: the paths start at the repository root
+pnpm run apply-etalons <folder>
 ```
 
-Look through them before committing — a new etalon is only as right as the render it captured. On
-the host, run such tests with `--ignore-snapshots`: a host run writes missing etalons too, and a
+The script writes only PNG files at an etalon path of this checkout and prints what it replaced,
+created, found up to date or did not apply. Look through the changes before committing them — an
+etalon is only as right as the render it captured.
+
+A failed shot that was not collected is named with the reason, in the output of a local run and in
+the job summary on CI:
+
+- not settled: the page kept changing until the screenshot timed out; fix the test;
+- one attempt: the test was not retried (`--retries 0`, or the run was stopped);
+- an attempt without a picture: in some attempt the shot matched or could not be taken;
+- attempts differ: the render is unstable; run it again, and fix the test if it stays so;
+- repeated shot of `<name>`: the test takes two shots of one name; give the second its own.
+
+#### Locally
+
+A container run collects into `artifacts/collected-etalons` and prints the command that applies
+them. The next run empties the folder, so apply it after each run: fluent, then fluent-next.
+
+```bash
+docker/run.sh tests/editors/selectBox/
+pnpm run apply-etalons artifacts/collected-etalons
+
+THEME=fluent-next.blue.light docker/run.sh tests/editors/selectBox/
+pnpm run apply-etalons artifacts/collected-etalons
+```
+
+Apply only container runs on this checkout's Chrome version: they render as CI does. A run with
+another `TIMEZONE` or browser size than its CI job collects pictures at real etalon paths too; do
+not apply it. A `--ui` session, or a run given its own `--reporter`, neither collects nor empties
+the folder.
+
+#### From CI
+
+For a bulk update (a Chrome bump, a runner change), or without Docker, take the etalons from CI.
+Each job collects into the `playwright-etalons` artifact, together with the new etalons Playwright
+wrote (the job fails on those). Download it outside the repository, with `gh` or from the run
+page, and apply its `e2e` folder:
+
+```bash
+gh run download <run-id> -n playwright-etalons -D ~/Downloads/playwright-etalons-<run-id>
+pnpm run apply-etalons ~/Downloads/playwright-etalons-<run-id>/e2e
+
+pnpm run apply-etalons ~/Downloads/e2e   # or the zip from the run page, unpacked
+```
+
+The run page warns, per job, how many failed shots were not collected, and the job summary lists
+them with the reason.
+
+On the host, run such tests with `--ignore-snapshots`: a host run writes missing etalons too, and a
 macOS or Windows render must not end up among them.
 
 ## Themes
@@ -244,7 +297,8 @@ failure that only happens on CI can be diagnosed without reproducing it.
 On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
 A missing etalon does not fail its test: on CI and in the container Playwright writes what it
 rendered (`updateSnapshots: 'missing'`), and the job fails on the new etalon instead. The test
-keeps its retry, which compares against the etalon just written. What a retry that passes means is in [Flaky tests](#flaky-tests).
+keeps its retry, which compares against the etalon just written. What a retry that passes means is
+in [Flaky tests](#flaky-tests).
 
 ## Flaky tests
 

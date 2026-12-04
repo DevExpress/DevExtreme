@@ -5,7 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { TestResult } from '@playwright/test/reporter';
-import { decide, readAttempt, report } from './etalonCollector';
+import {
+  decide, readAttempt, report, shellWord,
+} from './etalonCollector';
 import type { NamedShot, Shot, TestRecord } from './etalonCollector';
 
 const ETALON = 'e2e/playwright/tests/grid/etalons/Grid.png';
@@ -275,8 +277,32 @@ test.describe('report', () => {
     expect(summary).toContain('- And 5 more; the job log lists them.');
   });
 
+  test('says how to apply the collected etalons, outside GitHub Actions only', () => {
+    const output = (githubActions: boolean): string => {
+      let text = '';
+      report({
+        collected: 2, outputDir: 'collected', applyCommand: 'pnpm run apply-etalons artifacts/collected-etalons', named: [], errors: [],
+      }, {
+        githubActions, write: (line) => { text += line; },
+      });
+      return text;
+    };
+
+    expect(output(false)).toContain('\n  Apply them: pnpm run apply-etalons artifacts/collected-etalons\n');
+    expect(output(true)).not.toContain('Apply them');
+  });
+
   test('prints nothing when there is nothing to say', () => {
     expect(run([]).output).toBe('');
+  });
+
+  test('quotes the folder of the apply command for the shell', () => {
+    expect(shellWord('artifacts/collected-etalons')).toBe('artifacts/collected-etalons');
+    ['../x y/it\'s', 'a$(id)`b`\\c"d', 'caf\u00e9', ''].forEach((word) => {
+      const echoed = spawnSync('sh', ['-c', `printf %s ${shellWord(word)}`], { encoding: 'utf8' });
+
+      expect(echoed.stdout).toBe(word);
+    });
   });
 });
 
@@ -319,6 +345,7 @@ test.describe('a real run', () => {
 
     expect(checked.status, checked.output).toBe(1);
     expect(checked.output).toContain('Etalons: 2 collected into');
+    expect(checked.output).toContain('Apply them: pnpm run apply-etalons');
     expect(checked.output).toContain('Etalons not collected (4):');
     [
       `${etalons}/differ per attempt.png: attempts differ`,
