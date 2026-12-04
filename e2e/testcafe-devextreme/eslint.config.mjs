@@ -174,8 +174,6 @@ export default [
   },
   {
     files: [
-      'tests/dataGrid/**/*.ts',
-      'tests/common/treeList/**/*.ts',
       'tests/common/filterBuilder/**/*.ts',
     ],
     plugins: {

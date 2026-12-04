@@ -42,8 +42,4 @@ export default class DataCell extends FocusableElement {
   getCheckbox(): Selector {
     return this.element.find(`.${CLASS.checkbox}`);
   }
-
-  getIconByTitle(title: string): Selector {
-    return this.element.find(`a[title=${title}]`);
-  }
 }
