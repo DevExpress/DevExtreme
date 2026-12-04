@@ -269,7 +269,7 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
-        # reporters/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        # tools/flakyReporter.ts stamps every flaky test it records with the job it ran in.
         FLAKY_REPORT_JOB: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
         FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
         FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}

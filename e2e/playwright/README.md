@@ -305,7 +305,7 @@ in [Flaky tests](#flaky-tests).
 A test that passes only on its retry is flaky. It does not fail the job, but it is not forgotten
 either:
 
-- the job annotates it ("Flaky test"), and `reporters/flakyReporter.ts` records it;
+- the job annotates it ("Flaky test"), and `tools/flakyReporter.ts` records it;
 - the run summary lists the flaky tests of every job, and the run keeps them in its
   `flaky-candidates` artifact;
 - `repository-check.yml` adds those up over 72 hours in the repository monitor issue, the tests that

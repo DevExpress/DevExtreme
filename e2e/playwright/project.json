@@ -33,7 +33,6 @@
         "^default",
         "{projectRoot}/helpers/**/*",
         "{projectRoot}/models/**/*",
-        "{projectRoot}/reporters/**/*",
         "{projectRoot}/tests/**/*",
         "{projectRoot}/tools/**/*",
         "{projectRoot}/fixtures.ts",
