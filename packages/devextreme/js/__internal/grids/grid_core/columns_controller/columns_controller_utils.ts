@@ -21,8 +21,6 @@ import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_he
 import { AI_COLUMN_NAME } from '../ai_column/const';
 import type DataSourceAdapter from '../data_source_adapter/data_source_adapter';
 import type { RawItemData } from '../data_source_adapter/types';
-import type { StickyPosition } from '../sticky_columns/const';
-import { getColumnFixedPosition } from '../sticky_columns/utils';
 import gridCoreUtils from '../utils';
 import type { ColumnsController } from './columns_controller';
 import {
@@ -1096,83 +1094,6 @@ export const strictParseNumber = (text: string, format: Format): number | undefi
   }
 
   return undefined;
-};
-
-const isFirstOrLastColumnCore = (
-  that: ColumnsController,
-  column: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const getColumns = (index: number | null): Column[] => that.getVisibleColumns(index)
-    .filter((col) => {
-      if (that.isAdaptiveHiddenColumn(col)) {
-        return false;
-      }
-
-      if (onlyWithinBandColumn) {
-        return col.ownerBand === column.ownerBand;
-      }
-
-      if (fixedPosition) {
-        return !!col.fixed && getColumnFixedPosition(that, col) === fixedPosition;
-      }
-
-      return true;
-    });
-
-  const columnIndex = column.index;
-  const columns = getColumns(rowIndex);
-  const visibleColumnIndex = that.getVisibleIndex(columnIndex, rowIndex);
-
-  return isLast
-    ? visibleColumnIndex === that.getVisibleIndex(columns[columns.length - 1]?.index, rowIndex)
-    : visibleColumnIndex === that.getVisibleIndex(columns[0]?.index, rowIndex);
-};
-
-const isFirstOrLastBandColumn = (
-  that: ColumnsController,
-  bandColumns: Column[],
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => bandColumns.every((column, index) => (onlyWithinBandColumn && index === 0)
-  || isFirstOrLastColumnCore(that, column, index, onlyWithinBandColumn, isLast, fixedPosition));
-
-export const isFirstOrLastColumn = (
-  that: ColumnsController,
-  targetColumn: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const targetColumnIndex = targetColumn.index;
-  const bandColumnsCache = that.getBandColumnsCache();
-  const parentBandColumns = isDefined(targetColumn.type)
-    ? []
-    : getParentBandColumns(targetColumnIndex, bandColumnsCache.columnParentByIndex);
-
-  if (parentBandColumns.length) {
-    return isFirstOrLastBandColumn(
-      that,
-      parentBandColumns.concat([targetColumn]),
-      onlyWithinBandColumn,
-      isLast,
-      fixedPosition,
-    );
-  }
-
-  return onlyWithinBandColumn || isFirstOrLastColumnCore(
-    that,
-    targetColumn,
-    rowIndex,
-    onlyWithinBandColumn,
-    isLast,
-    fixedPosition,
-  );
 };
 
 export const isColumnNameRequired = (column: Column): boolean => (
