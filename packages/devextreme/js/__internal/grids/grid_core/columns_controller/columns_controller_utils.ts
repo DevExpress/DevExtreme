@@ -1,7 +1,7 @@
 import type { DataType, HorizontalAlignment, SortOrder } from '@js/common';
 import type { Format } from '@js/common/core/localization';
 import numberLocalization from '@js/common/core/localization/number';
-import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/common/grids';
+import type { ColumnBase, ColumnCustomizeTextArg } from '@js/common/grids';
 import { normalizeIndexes } from '@js/core/utils/array';
 import { equalByValue } from '@js/core/utils/common';
 import { compileGetter, compileSetter } from '@js/core/utils/data';
@@ -21,7 +21,7 @@ import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_he
 import { AI_COLUMN_NAME } from '../ai_column/const';
 import type DataSourceAdapter from '../data_source_adapter/data_source_adapter';
 import type { RawItemData } from '../data_source_adapter/types';
-import { StickyPosition } from '../sticky_columns/const';
+import type { StickyPosition } from '../sticky_columns/const';
 import { getColumnFixedPosition } from '../sticky_columns/utils';
 import gridCoreUtils from '../utils';
 import type { ColumnsController } from './columns_controller';
@@ -964,19 +964,6 @@ export const getRowCount = (that: ColumnsController): number => {
   return rowCount;
 };
 
-export const getFixedPosition = (that: ColumnsController, column: Column): FixedPosition => {
-  const isDefaultCommandColumn = column.command
-    && !gridCoreUtils.isCustomCommandColumn(that._columns, column);
-
-  if (isDefaultCommandColumn || !column.fixedPosition) {
-    const rtlEnabled = that.option('rtlEnabled');
-
-    return rtlEnabled ? 'right' : 'left';
-  }
-
-  return column.fixedPosition;
-};
-
 export const processExpandColumns = (
   columns: Column[],
   expandColumns: Column[],
@@ -1033,16 +1020,6 @@ export const getCommandColumnIndex = (
     ),
     -1,
   );
-};
-
-export const isColumnFixed = (that: ColumnsController, column: Column): boolean => {
-  const isFixedCommandColumn = column.type && column.type !== AI_COLUMN_NAME;
-
-  if (isFixedCommandColumn) {
-    return !!that._isColumnFixing();
-  }
-
-  return !!column.fixed && column.fixedPosition !== StickyPosition.Sticky;
 };
 
 export const convertOwnerBandToColumnReference = (columns: Column[]): void => {

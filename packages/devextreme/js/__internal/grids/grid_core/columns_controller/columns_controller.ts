@@ -76,13 +76,11 @@ import {
   getCommandColumnIndex,
   getCustomizeTextByDataType,
   getDataColumns,
-  getFixedPosition,
   getParentBandColumns,
   getRowCount,
   getSerializationFormat,
   getValueDataType,
   hasCellValueCalculator,
-  isColumnFixed,
   isColumnNameRequired,
   isFirstOrLastColumn,
   isSortOrderValid,
@@ -675,7 +673,7 @@ export class ColumnsController extends modules.Controller {
           notFixedColumnCount += 1;
           transparentColumnIndex ??= j;
         } else if (prevColumn && prevColumn.fixed
-            && getFixedPosition(this, prevColumn) !== getFixedPosition(this, column)) {
+            && this.getFixedPosition(prevColumn) !== this.getFixedPosition(column)) {
           transparentColumnIndex ??= j;
         } else {
           lastFixedPosition = column.fixedPosition;
@@ -716,6 +714,29 @@ export class ColumnsController extends modules.Controller {
     }
 
     return isColumnFixing;
+  }
+
+  private isColumnFixed(column: Column): boolean {
+    const isFixedCommandColumn = column.type && column.type !== AI_COLUMN_NAME;
+
+    if (isFixedCommandColumn) {
+      return !!this._isColumnFixing();
+    }
+
+    return !!column.fixed && column.fixedPosition !== StickyPosition.Sticky;
+  }
+
+  private getFixedPosition(column: Column): FixedPosition {
+    const isDefaultCommandColumn = column.command
+      && !gridCoreUtils.isCustomCommandColumn(this._columns, column);
+
+    if (isDefaultCommandColumn || !column.fixedPosition) {
+      const rtlEnabled = this.option('rtlEnabled');
+
+      return rtlEnabled ? 'right' : 'left';
+    }
+
+    return column.fixedPosition;
   }
 
   /**
@@ -1176,7 +1197,7 @@ export class ColumnsController extends modules.Controller {
 
         if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
           options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else if (isColumnFixed(this, column) !== isColumnFixed(this, targetColumn)) {
+        } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
           options.visibleIndex = Number.MAX_SAFE_INTEGER;
         } else {
           options.visibleIndex = targetColumn.visibleIndex;
