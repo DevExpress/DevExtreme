@@ -38,8 +38,8 @@ export default defineConfig<TestOptions>({
       ['list'],
       ['blob', { outputDir: './artifacts/blob-report' }],
       // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
-      ['./tools/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
-      ['./tools/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
