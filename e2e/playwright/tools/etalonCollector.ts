@@ -25,6 +25,9 @@ export type Attempt = Shot[];
 // One test: its repetitions (`--repeat-each`), each with its attempts in retry order.
 export interface TestRecord {
   title: string;
+  // The folder of its test file. The snapshot path template places the etalons by it, so two
+  // folders can each have an etalon of one name.
+  folder?: string;
   repetitions: Attempt[][];
   // Its shots by etalon name, without `.png`: the most shots of that name one attempt took.
   shots?: Map<string, number>;
@@ -135,9 +138,11 @@ const matcherText = (title: string): string => {
   }
 };
 
+// The etalon a shot of the test compares with.
+const etalonOf = (test: TestRecord, name: string): string => `${test.folder ?? ''}\u0000${name}`;
+
 // The screenshot comparisons of an attempt, in the order they ran. A match leaves no attachment,
-// only a step without an error. The name stands for the etalon's path: etalon names are unique
-// across the suite.
+// only a step without an error.
 export function comparisons(steps: TestStep[], found: Comparison[] = []): Comparison[] {
   steps.forEach((step) => {
     const comparison = step.category === 'expect' && step.title.startsWith('Expect "')
@@ -154,15 +159,17 @@ export function comparisons(steps: TestStep[], found: Comparison[] = []): Compar
 // The etalons that more than one shot compares with: shots of several tests, or two shots of one
 // attempt. Each shot needs an etalon of its own.
 export function sharedEtalons(tests: TestRecord[]): SharedEtalon[] {
-  const takers = new Map<string, { title: string; count: number }[]>();
-  tests.forEach(({ title, shots }) => {
-    shots?.forEach((count, name) => {
-      takers.set(name, [...takers.get(name) ?? [], { title, count }]);
+  const takers = new Map<string, { name: string; users: { title: string; count: number }[] }>();
+  tests.forEach((test) => {
+    test.shots?.forEach((count, name) => {
+      const etalon = etalonOf(test, name);
+      const { users } = takers.get(etalon) ?? { users: [] };
+      takers.set(etalon, { name, users: [...users, { title: test.title, count }] });
     });
   });
-  return [...takers]
-    .filter(([, users]) => users.length > 1 || users[0].count > 1)
-    .map(([name, users]) => ({
+  return [...takers.values()]
+    .filter(({ users }) => users.length > 1 || users[0].count > 1)
+    .map(({ name, users }) => ({
       name: `${name}.png`,
       tests: users.map(({ title, count }) => (count > 1 ? `${title} (${count} shots)` : title)),
     }));
@@ -212,7 +219,8 @@ export function decide(tests: TestRecord[]): Decision {
   const collected = new Map<string, string>();
   const named: NamedShot[] = [];
   const failingTests = new Map<string, Set<TestRecord>>();
-  const matched = new Set(tests.flatMap((test) => [...test.matched ?? []]));
+  const matched = new Set(tests.flatMap((test) => [...test.matched ?? []]
+    .map((name) => etalonOf(test, name))));
 
   tests.forEach((test) => {
     test.repetitions.flat(2).filter(isFirst).forEach(({ etalon }) => {
@@ -231,9 +239,9 @@ export function decide(tests: TestRecord[]): Decision {
     const hashes = new Set(shots.map((shot) => shot?.picture?.hash));
 
     if (!oneAttempt && hashes.size === 1 && shots.every((shot) => shot?.settled && shot.picture)) {
-      // A shot of the same name that matched, in another test or later in this one, shares the
-      // etalon: the picture would break it.
-      if (matched.has(path.basename(etalon, '.png'))) {
+      // A shot of the etalon that matched, in another test or later in this one: the picture would
+      // break it. The failing tests share the etalon, so they share the folder.
+      if (matched.has(etalonOf(failing[0], path.basename(etalon, '.png')))) {
         named.push({ shot: etalon, test: failing[0].title, reason: 'another shot matched it' });
       } else {
         collected.set(etalon, shots[0]!.picture!.file);
@@ -418,7 +426,11 @@ export default class EtalonCollector implements Reporter {
           // The title path leaves out the repetition, so the repetitions of a test group together.
           const key = test.titlePath().join('\u0000');
           const record: Required<TestRecord> = tests.get(key) ?? {
-            title: test.titlePath().slice(2).join(' › '), repetitions: [], shots: new Map(), matched: new Set(),
+            title: test.titlePath().slice(2).join(' › '),
+            folder: path.dirname(test.location.file),
+            repetitions: [],
+            shots: new Map(),
+            matched: new Set(),
           };
           const attempts = test.results.map((result) => readAttempt(result, this.repositoryRoot));
           record.repetitions.push(attempts);

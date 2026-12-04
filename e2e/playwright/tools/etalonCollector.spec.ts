@@ -162,6 +162,16 @@ test.describe('decide', () => {
     });
   });
 
+  test('keeps etalons of one name in different folders apart', () => {
+    const changed: TestRecord = { ...testOf([[failed('a')], [failed('a')]]), folder: '/repo/tests/grid' };
+    const unchanged: TestRecord = {
+      title: 'other.spec.ts › Grid', folder: '/repo/tests/other', repetitions: [[[]]], matched: new Set(['Grid']),
+    };
+
+    expect(decide([changed, unchanged]).collected).toEqual(new Map([[ETALON, '/results/a.png']]));
+    expect(reasonOf([changed, { ...unchanged, folder: '/repo/tests/grid' }])).toBe('another shot matched it');
+  });
+
   test('decides an etalon that two tests failed by both', () => {
     const virtual = (hash: string): TestRecord => ({
       title: 'grid.spec.ts › Grid (virtual)', repetitions: [[[failed(hash)], [failed(hash)]]],
@@ -262,7 +272,7 @@ test.describe('comparisons', () => {
 
 test.describe('sharedEtalons', () => {
   const taking = (title: string, ...shots: [string, number][]): TestRecord => ({
-    title, repetitions: [], shots: new Map(shots),
+    title, folder: '/repo/tests/grid', repetitions: [], shots: new Map(shots),
   });
 
   test('lists an etalon of several tests, and one a test takes twice in an attempt', () => {
@@ -277,6 +287,12 @@ test.describe('sharedEtalons', () => {
       { name: 'Grid.png', tests: ['grid.spec.ts › Grid (standard)', 'grid.spec.ts › Grid (virtual)'] },
       { name: 'Scroll.png', tests: ['grid.spec.ts › Scroll (2 shots)'] },
     ]);
+  });
+
+  test('does not list one name in different folders', () => {
+    const other: TestRecord = { ...taking('other.spec.ts › Grid', ['Grid', 1]), folder: '/repo/tests/other' };
+
+    expect(sharedEtalons([taking('grid.spec.ts › Grid', ['Grid', 1]), other])).toEqual([]);
   });
 });
 

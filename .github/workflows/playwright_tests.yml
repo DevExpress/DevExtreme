@@ -282,6 +282,18 @@ jobs:
         echo "$all_args"
         pnpm run test $all_args
 
+    # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
+    # and names the new files. It comes before the blob upload, which runs only after a failure.
+    - name: Fail on new etalons
+      if: ${{ always() }}
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'e2e/playwright/tests/**/etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
+
     - name: Upload blob report
       if: ${{ failure() }}
       uses: actions/upload-artifact@v7
@@ -325,17 +337,6 @@ jobs:
         name: playwright-etalons-${{ env.JOB_NAME }}
         path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
-
-    # Playwright already fails a test that writes a missing etalon (without a retry); this names the new files.
-    - name: Fail on new etalons
-      if: ${{ always() }}
-      run: |
-        new_etalons=$(git ls-files --others --exclude-standard -- 'e2e/playwright/tests/**/etalons/*.png')
-        if [ -n "$new_etalons" ]; then
-          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
-          echo "$new_etalons"
-          exit 1
-        fi
 
   merge-artifacts:
     runs-on: ubuntu-latest
