@@ -1698,10 +1698,6 @@ export let SvgElement = class SvgElement {
 
   _applyTransformation(): void {
     const tr = this._settings;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let rotateX;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let rotateY;
     const transformations: string[] = [];
     const sharpMode = tr.sharp;
     const trDirection = tr.sharpDirection || 1;
@@ -1711,17 +1707,8 @@ export let SvgElement = class SvgElement {
     transformations.push(`translate(${(tr.translateX || 0) + correctionX},${(tr.translateY || 0) + correctionY})`);
 
     if (tr.rotate) {
-      if ('rotateX' in tr) {
-        rotateX = tr.rotateX;
-      } else {
-        rotateX = tr.x;
-      }
-
-      if ('rotateY' in tr) {
-        rotateY = tr.rotateY;
-      } else {
-        rotateY = tr.y;
-      }
+      const rotateX = 'rotateX' in tr ? tr.rotateX : tr.x;
+      const rotateY = 'rotateY' in tr ? tr.rotateY : tr.y;
       transformations.push(`rotate(${tr.rotate},${rotateX || 0},${rotateY || 0})`);
     }
     const scaleXDefined = isDefined(tr.scaleX);
