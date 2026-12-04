@@ -63,8 +63,6 @@ import {
   columnOptionCore,
   convertOwnerBandToColumnReference,
   createColumn,
-  createColumnsFromDataSourceAdapter,
-  createColumnsFromOptions,
   defaultSetCellValue,
   digitsCount,
   findColumn,
@@ -85,6 +83,7 @@ import {
   isColumnNameRequired,
   isFirstOrLastColumn,
   isSortOrderValid,
+  isUserStateColumn,
   mergeColumns,
   numberToString,
   processBandColumns,
@@ -108,6 +107,7 @@ import {
   DETAIL_COMMAND_COLUMN_NAME,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
+  UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS,
   USER_STATE_FIELD_NAMES,
 } from './const';
 import { UserStateApplier } from './user_state_applier';
@@ -186,13 +186,13 @@ export class ColumnsController extends modules.Controller {
     this._isColumnsFromOptions = !!columns;
 
     if (this._isColumnsFromOptions) {
-      assignColumns(this, columns ? createColumnsFromOptions(this, columns) : []);
+      assignColumns(this, columns ? this.createColumnsFromOptions(columns) : []);
       this.applyUserState();
     } else {
       assignColumns(
         this,
         this._columnsUserState
-          ? createColumnsFromOptions(this, this._columnsUserState)
+          ? this.createColumnsFromOptions(this._columnsUserState)
           : this._columns,
       );
     }
@@ -436,8 +436,7 @@ export class ColumnsController extends modules.Controller {
       }
 
       if (!this._isColumnsFromOptions) {
-        const columnsFromDataSourceAdapter = createColumnsFromDataSourceAdapter(
-          this,
+        const columnsFromDataSourceAdapter = this.createColumnsFromDataSourceAdapter(
           dataSourceAdapter,
         );
         if (columnsFromDataSourceAdapter.length) {
@@ -1453,7 +1452,7 @@ export class ColumnsController extends modules.Controller {
       }
 
       customizeColumns(columns);
-      assignColumns(this, createColumnsFromOptions(this, columns));
+      assignColumns(this, this.createColumnsFromOptions(columns));
     }
   }
 
@@ -1619,7 +1618,7 @@ export class ColumnsController extends modules.Controller {
           columnsOptions.push(sort.selector);
         }
       });
-      assignColumns(this, createColumnsFromOptions(this, columnsOptions));
+      assignColumns(this, this.createColumnsFromOptions(columnsOptions));
     }
 
     const shouldApplyGrouping = (Boolean(needToApplyGroupingFromDataSource)
@@ -1788,6 +1787,97 @@ export class ColumnsController extends modules.Controller {
     return this.getVisibleIndex(index, rowIndex);
   }
 
+  private createColumnsFromOptions(
+    columnsOptions: (Column | string | undefined)[] | undefined,
+    bandColumn?: Column,
+    createdColumnCount = 0,
+  ): WithCellValueCalculator<Column>[] {
+    if (!columnsOptions) {
+      return [];
+    }
+
+    const result: WithCellValueCalculator<Column>[] = [];
+
+    columnsOptions.forEach((columnOptions) => {
+      const currentIndex = createdColumnCount + result.length;
+      const userStateColumnOptions = this._columnsUserState
+        && isUserStateColumn(columnOptions as ColumnUserState, this._columnsUserState[currentIndex])
+        && this._columnsUserState[currentIndex];
+      const column = createColumn(
+        this,
+        columnOptions,
+        userStateColumnOptions || undefined,
+        bandColumn,
+      );
+
+      if (!column) {
+        return;
+      }
+
+      if (bandColumn) {
+        // @ts-expect-error ownerBand holds the band column until updateColumnIndexes sets its index
+        column.ownerBand = bandColumn;
+      }
+
+      result.push(column);
+
+      if (!column.columns) {
+        return;
+      }
+
+      this.warnFixedInChildColumnsOnce(column.columns);
+      const childColumns = this.createColumnsFromOptions(column.columns, column, result.length);
+      delete column.columns;
+      column.hasColumns = true;
+      result.push(...childColumns);
+    });
+
+    return result;
+  }
+
+  private warnFixedInChildColumnsOnce(childColumns: (Column | string)[]): void {
+    if (this._isWarnedAboutUnsupportedProperties) {
+      return;
+    }
+
+    for (const column of childColumns) {
+      const unsupportedProperty = isObject(column)
+        ? UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS.find((property) => property in column)
+        : undefined;
+
+      if (unsupportedProperty) {
+        this._isWarnedAboutUnsupportedProperties = true;
+        errors.log('W1028', unsupportedProperty);
+        return;
+      }
+    }
+  }
+
+  private createColumnsFromDataSourceAdapter(
+    dataSourceAdapter: DataSourceAdapter,
+  ): WithCellValueCalculator<Column>[] {
+    const fieldNames: Record<string, true> = {};
+
+    this._getFirstItems(dataSourceAdapter).forEach((item) => {
+      if (!item) {
+        return;
+      }
+
+      // eslint-disable-next-line guard-for-in -- inherited fields become columns too
+      for (const fieldName in item) {
+        const value = item[fieldName];
+
+        if (!isFunction(value) || variableWrapper.isWrapped(value)) {
+          fieldNames[fieldName] = true;
+        }
+      }
+    });
+
+    return Object.keys(fieldNames)
+      .filter((fieldName) => !fieldName.startsWith('__'))
+      .map((fieldName) => createColumn(this, fieldName) as WithCellValueCalculator<Column>);
+  }
+
   private addColumn(options: Column | string): void {
     let column = createColumn(this, options) as WithCellValueCalculator<Column>;
     const index = this._columns.length;
@@ -1795,7 +1885,7 @@ export class ColumnsController extends modules.Controller {
     this._columns.push(column);
 
     if (column.isBand) {
-      this._columns = createColumnsFromOptions(this, this._columns);
+      this._columns = this.createColumnsFromOptions(this._columns);
       column = this._columns[index];
     }
 
@@ -1856,7 +1946,7 @@ export class ColumnsController extends modules.Controller {
 
     if (hasAddedBands) {
       updateColumnIndexes(this);
-      assignColumns(this, createColumnsFromOptions(this, columns));
+      assignColumns(this, this.createColumnsFromOptions(columns));
     } else {
       assignColumns(this, columns);
     }
