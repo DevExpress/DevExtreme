@@ -58,8 +58,6 @@ import modules from '../modules/modules';
 import { StickyPosition } from '../sticky_columns/const';
 import gridCoreUtils from '../utils';
 import {
-  addExpandColumn,
-  assignColumns,
   columnOptionCore,
   convertOwnerBandToColumnReference,
   defaultSetCellValue,
@@ -188,18 +186,17 @@ export class ColumnsController extends modules.Controller {
     this._isColumnsFromOptions = !!columns;
 
     if (this._isColumnsFromOptions) {
-      assignColumns(this, columns ? this.createColumnsFromOptions(columns) : []);
+      this.assignColumns(columns ? this.createColumnsFromOptions(columns) : []);
       this.applyUserState();
     } else {
-      assignColumns(
-        this,
+      this.assignColumns(
         this._columnsUserState
           ? this.createColumnsFromOptions(this._columnsUserState)
           : this._columns,
       );
     }
 
-    addExpandColumn(this);
+    this.addExpandColumn();
 
     if (this.dataSourceAdapterApplied) {
       this.applyDataSourceAdapter(this.appliedDataSourceAdapter, true, isApplyingUserState);
@@ -442,7 +439,7 @@ export class ColumnsController extends modules.Controller {
           dataSourceAdapter,
         );
         if (columnsFromDataSourceAdapter.length) {
-          assignColumns(this, columnsFromDataSourceAdapter);
+          this.assignColumns(columnsFromDataSourceAdapter);
           this.generatedColumnsCount = this._columns.length;
           this.applyUserState();
         }
@@ -1454,7 +1451,7 @@ export class ColumnsController extends modules.Controller {
       }
 
       customizeColumns(columns);
-      assignColumns(this, this.createColumnsFromOptions(columns));
+      this.assignColumns(this.createColumnsFromOptions(columns));
     }
   }
 
@@ -1620,7 +1617,7 @@ export class ColumnsController extends modules.Controller {
           columnsOptions.push(sort.selector);
         }
       });
-      assignColumns(this, this.createColumnsFromOptions(columnsOptions));
+      this.assignColumns(this.createColumnsFromOptions(columnsOptions));
     }
 
     const shouldApplyGrouping = (Boolean(needToApplyGroupingFromDataSource)
@@ -1938,6 +1935,13 @@ export class ColumnsController extends modules.Controller {
       .map((fieldName) => this.createColumn(fieldName) as WithCellValueCalculator<Column>);
   }
 
+  private assignColumns(columns: WithCellValueCalculator<Column>[]): void {
+    this._previousColumns = this._columns;
+    this._columns = columns;
+    this.resetColumnsCache();
+    this.updateColumnDataTypes();
+  }
+
   private addColumn(options: Column | string): void {
     let column = this.createColumn(options) as WithCellValueCalculator<Column>;
     const index = this._columns.length;
@@ -1975,6 +1979,12 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
+  private addExpandColumn(): void {
+    const options = this._getExpandColumnOptions();
+
+    this.addCommandColumn(options);
+  }
+
   public addCommandColumn(options: Column): void {
     let commandColumn = this._commandColumns.find((column) => (
       column.command === options.command
@@ -2005,9 +2015,9 @@ export class ColumnsController extends modules.Controller {
 
     if (hasAddedBands) {
       updateColumnIndexes(this);
-      assignColumns(this, this.createColumnsFromOptions(columns));
+      this.assignColumns(this.createColumnsFromOptions(columns));
     } else {
-      assignColumns(this, columns);
+      this.assignColumns(columns);
     }
   }
 
