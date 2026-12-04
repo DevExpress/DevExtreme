@@ -564,8 +564,7 @@ function compensateSegments(
   const newLength = newSegments.length;
   // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let originalNewSegments: PathSegment[] | undefined;
-  // eslint-disable-next-line @typescript-eslint/prefer-includes
-  const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
+  const makeEqualSegments = type.includes('area') ? makeEqualAreaSegments : makeEqualLineSegments;
 
   if (oldLength === 0) {
     for (let i = 0; i < newLength; i += 1) {
