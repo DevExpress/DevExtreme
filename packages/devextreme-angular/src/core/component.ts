@@ -21,6 +21,7 @@ import {
   createNgModule,
   inject,
   Injector,
+  PendingTasks,
 } from '@angular/core';
 
 import { isPlatformServer } from '@angular/common';
@@ -93,6 +94,40 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   templateUpdateRequired = false;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
+  private readonly pendingTasks = inject(PendingTasks);
+
+  private releaseServerLoadingTask?: () => void;
+
+  private _holdServerRenderingWhileLoading() {
+    if (this.releaseServerLoadingTask || !isPlatformServer(this.platformId)) {
+      return;
+    }
+
+    const dataSource = this.instance?.getDataSource?.();
+    if (!dataSource?.isLoading()) {
+      return;
+    }
+
+    const removeTask = this.pendingTasks.add();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const onLoadingChanged = (isLoading: boolean) => {
+      clearTimeout(timer);
+      if (!isLoading) {
+        timer = setTimeout(() => this.releaseServerLoadingTask?.());
+      }
+    };
+
+    this.releaseServerLoadingTask = () => {
+      clearTimeout(timer);
+      dataSource.off('loadingChanged', onLoadingChanged);
+      this.releaseServerLoadingTask = undefined;
+      removeTask();
+    };
+
+    dataSource.on('loadingChanged', onLoadingChanged);
+  }
 
   private _updateTemplates() {
     if (this.templates.length && this.templateUpdateRequired) {
@@ -228,6 +263,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   protected _destroyWidget() {
     this.removedNestedComponents = [];
+    this.releaseServerLoadingTask?.();
     if (this.instance) {
       const element = this.instance.element();
       triggerHandler(element, 'dxremove', { _angularIntegration: true });
@@ -293,6 +329,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   ngAfterViewChecked(): void {
     this._updateTemplates();
+    this._holdServerRenderingWhileLoading();
   }
 
   applyOptions() {

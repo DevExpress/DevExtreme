@@ -11,6 +11,7 @@ import { DxServerModule } from 'devextreme-angular/server';
 import infernoRenderer from 'devextreme/core/inferno_renderer';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { DevExtremeModule } from 'devextreme-angular';
+import CustomStore from 'devextreme/data/custom_store';
 import { componentNames as componentNamesAll } from './component-names';
 import type { MockInstance } from 'vitest';
 import { provideChangeDetection } from '../helpers/zone-mode';
@@ -50,6 +51,39 @@ class AppBrowserModule {}
 })
 class AppSSRModule {}
 
+const gridRows = [{ id: 1, text: 'first' }, { id: 2, text: 'second' }];
+let gridDataSource: unknown;
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-data-grid [dataSource]="dataSource" [columns]="[\'id\', \'text\']"></dx-data-grid>',
+})
+class GridAppComponent {
+  dataSource = gridDataSource;
+}
+
+@NgModule({
+  declarations: [GridAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [GridAppComponent],
+  providers: [
+    provideChangeDetection(),
+    { provide: PLATFORM_ID, useValue: 'server' },
+    importProvidersFrom(DxServerModule),
+  ],
+})
+class GridSSRModule {}
+
+const renderGrid = (dataSource: unknown): Promise<string> => {
+  gridDataSource = dataSource;
+
+  return renderModule(GridSSRModule, {
+    document: '<!DOCTYPE html><html><head></head><body><app-root></app-root></body></html>',
+    url: '/',
+  });
+};
+
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
     const classNames = Array.from(element.classList).sort();
@@ -63,6 +97,29 @@ class TestHelpers {
     return spy.mock.calls.some((args) => messages.some((msg) => args[0].toLowerCase().includes(msg.toLowerCase())));
   }
 }
+
+describe('DataGrid server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should render headers and rows for a local array', async () => {
+    const html = await renderGrid(gridRows);
+
+    expect(html).toContain('dx-header-row');
+    expect(html).toContain('dx-data-row');
+  });
+
+  it('should render headers and rows for an async CustomStore', async () => {
+    const html = await renderGrid(new CustomStore({
+      key: 'id',
+      load: () => new Promise((resolve) => { setTimeout(() => resolve(gridRows), 50); }),
+    }));
+
+    expect(html).toContain('dx-header-row');
+    expect(html).toContain('dx-data-row');
+  });
+});
 
 describe('Angular Components Hydration Test', () => {
   let consoleSpies: {
