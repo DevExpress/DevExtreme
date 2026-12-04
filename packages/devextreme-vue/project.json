@@ -159,6 +159,7 @@
     },
     "pack": {
       "executor": "nx:run-commands",
+      "cache": true,
       "options": {
         "commands": [
           "pnpm --workspace-root nx clean:npm devextreme-vue",
@@ -176,7 +177,13 @@
         "{projectRoot}/npm",
         "{projectRoot}/npm/*.tgz"
       ],
-      "inputs": ["default"]
+      "inputs": [
+        "default",
+        "{projectRoot}/package.json",
+        "{projectRoot}/LICENSE",
+        "{projectRoot}/README.md",
+        "wrapper-pack-dependencies"
+      ]
     },
     "verify:dts": {
       "executor": "devextreme-nx-infra-plugin:check-declarations",

@@ -229,6 +229,7 @@
     },
     "pack": {
       "executor": "nx:run-commands",
+      "cache": true,
       "options": {
         "commands": [
           "pnpm --workspace-root nx run-many --targets=clean:dist,clean:npm --projects=devextreme-angular",
@@ -256,7 +257,18 @@
             "pnpm --workspace-root nx update-node-modules-with-npm-dist devextreme-angular"
           ]
         }
-      }
+      },
+      "outputs": [
+        "{projectRoot}/dist",
+        "{projectRoot}/npm",
+        "{projectRoot}/node_modules/devextreme-angular"
+      ],
+      "inputs": [
+        "default",
+        "{projectRoot}/LICENSE",
+        "{projectRoot}/README.md",
+        "wrapper-pack-dependencies"
+      ]
     },
     "generate-component-names-for-tests": {
       "executor": "devextreme-nx-infra-plugin:generate-component-names",
