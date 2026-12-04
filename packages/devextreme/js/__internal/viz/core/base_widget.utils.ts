@@ -1,9 +1,4 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import { version } from '@js/core/version';
 import { resizeObserverSingleton } from '@ts/core/resize_observer';
@@ -57,6 +52,7 @@ export function createEventTrigger(
       createEvent(name);
     }
   });
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let changes: EventsMap | null | undefined;
 
   function triggerEvent(name: string, arg?: ThemeValue, complete?: () => void): void {
@@ -90,6 +86,7 @@ export function createEventTrigger(
   return triggerEvent;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createIncidentOccurred = function (
   widgetName: string,
   eventTrigger: EventTrigger,
@@ -113,10 +110,12 @@ function createDeferredHandler(
   callback: () => void,
   unsubscribe: ResizeSubscription,
 ): { handler: () => void; dispose: () => void } {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   const handler = function (): void {
     clearTimeout(timeout);
+    // eslint-disable-next-line no-restricted-globals -- debounces resize events
     timeout = setTimeout(callback, 100);
   };
 
@@ -145,6 +144,7 @@ export function createResizeHandler(
   redrawOnResize: boolean | string | undefined,
   resize: () => void,
 ): (() => void) | undefined {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let disposeHandler: (() => void) | undefined;
   const resizeManager = getResizeManager(resize);
 
@@ -165,15 +165,17 @@ export function createResizeHandler(
 /// #DEBUG
 export { createEventTrigger as DEBUG_createEventTrigger };
 
-export const DEBUG_createIncidentOccurred = createIncidentOccurred;
+const originalCreateIncidentOccurred = createIncidentOccurred;
 
-exports.DEBUG_stub_createIncidentOccurred = function (stub: typeof createIncidentOccurred): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_stub_createIncidentOccurred(stub: typeof createIncidentOccurred): void {
   createIncidentOccurred = stub;
-};
+}
 
-exports.DEBUG_restore_createIncidentOccurred = function (): void {
-  createIncidentOccurred = DEBUG_createIncidentOccurred;
-};
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_restore_createIncidentOccurred(): void {
+  createIncidentOccurred = originalCreateIncidentOccurred;
+}
 
 export { createResizeHandler as DEBUG_createResizeHandler };
 /// #ENDDEBUG

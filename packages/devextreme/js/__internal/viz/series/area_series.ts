@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
@@ -24,7 +23,6 @@ import { chart as scatterSeries } from './scatter_series';
 const chartLineSeries = lineSeriesChart.line;
 const polarLineSeries = lineSeriesPolar.line;
 
-const _extend = extend;
 const calculateBezierPoints = lineSeriesChart.spline._calculateBezierPoints;
 
 const baseAreaMethods = {
@@ -162,7 +160,7 @@ function createAreaPoints(points: SeriesPoint[]): AreaPoint[] {
     _map(points.slice().reverse(), (pt) => pt.getCoords(true)),
   );
 }
-const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
+const areaSeries = extend({}, chartLineSeries, baseAreaMethods, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const processedPoints = this._processSinglePointsAreaSegment(points, rotated);
     const areaPoints = createAreaPoints(processedPoints);
@@ -216,7 +214,7 @@ const areaSeries = _extend({}, chartLineSeries, baseAreaMethods, {
     return points;
   },
 });
-const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
+const polarAreaSeries = extend({}, polarLineSeries, baseAreaMethods, {
   _prepareSegment(
     this: PolarSeries,
     points: SeriesPoint[],
@@ -236,7 +234,7 @@ const polarAreaSeries = _extend({}, polarLineSeries, baseAreaMethods, {
     return lineSeriesPolar.line._prepareSegment.call(this, points).line;
   },
 });
-const stepAreaSeries = _extend({}, areaSeries, {
+const stepAreaSeries = extend({}, areaSeries, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
     const stepLineSeries = lineSeriesChart.stepline;
     const segmentPoints = areaSeries._processSinglePointsAreaSegment(points, rotated);
@@ -248,7 +246,7 @@ const stepAreaSeries = _extend({}, areaSeries, {
   },
   getSeriesPairCoord: lineSeriesChart.stepline.getSeriesPairCoord,
 });
-const splineAreaSeries = _extend({}, areaSeries, {
+const splineAreaSeries = extend({}, areaSeries, {
   _areaPointsToSplineAreaPoints(areaPoints: AreaPoint[]): void {
     const previousMiddlePoint = areaPoints[areaPoints.length / 2 - 1];
     const middlePoint = areaPoints[areaPoints.length / 2];

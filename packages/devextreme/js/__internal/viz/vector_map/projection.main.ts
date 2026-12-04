@@ -1,21 +1,11 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the projection and its engine */
 
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { EventEmitterMethods } from '@ts/viz/vector_map/event_emitter';
 import { makeEventEmitter } from '@ts/viz/vector_map/event_emitter';
-
-const _Number = Number;
-const _min = Math.min;
-const _max = Math.max;
-const _abs = Math.abs;
-const _round = Math.round;
-const _ln = Math.log;
 
 const TWO_TO_LN2 = 2 / Math.LN2;
 
@@ -26,7 +16,7 @@ const TWO_TO_LN2 = 2 / Math.LN2;
 const MIN_BOUNDS_RANGE = 1 / 3600 / 180 / 10;
 
 const DEFAULT_MIN_ZOOM = 1;
-const DEFAULT_MAX_ZOOM = 1 << 8;
+const DEFAULT_MAX_ZOOM = 2 ** 8;
 
 const DEFAULT_CENTER = [NaN, NaN];
 
@@ -57,7 +47,7 @@ interface ProjectionCanvas {
 }
 
 function floatsEqual(f1: number, f2: number): boolean {
-  return _abs(f1 - f2) < 1E-8;
+  return Math.abs(f1 - f2) < 1E-8;
 }
 
 function arraysEqual(a1: number[], a2: number[]): boolean {
@@ -70,8 +60,8 @@ function parseAndClamp(
   maxValue: number,
   defaultValue: number,
 ): number {
-  const val = _Number(value);
-  return isFinite(val) ? _min(_max(val, minValue), maxValue) : defaultValue;
+  const val = Number(value);
+  return isFinite(val) ? Math.min(Math.max(val, minValue), maxValue) : defaultValue;
 }
 
 function parseAndClampArray(
@@ -92,8 +82,8 @@ function returnArray(value: number[]): () => number[] {
 
 function findMinMax(p1: number[], p2: number[]): { min: number[]; max: number[] } {
   return {
-    min: [_min(p1[0], p2[0]), _min(p1[1], p2[1])],
-    max: [_max(p1[0], p2[0]), _max(p1[1], p2[1])],
+    min: [Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1])],
+    max: [Math.max(p1[0], p2[0]), Math.max(p1[1], p2[1])],
   };
 }
 
@@ -172,7 +162,7 @@ const Engine = class {
       return extend({}, parameters);
     };
     this.isInvertible = returnValue(!!parameters.from);
-    this.ar = returnValue(parameters.aspectRatio > 0 ? _Number(parameters.aspectRatio) : 1);
+    this.ar = returnValue(parameters.aspectRatio > 0 ? Number(parameters.aspectRatio) : 1);
     this.center = returnArray(unproject([0, 0]));
     setMinMax(this, [
       unproject([-1, 0])[0],
@@ -200,9 +190,9 @@ const Engine = class {
     const b2 = parseAndClampArray([projectionBounds[2], projectionBounds[3]], min, max, max);
     const p1 = parameters.to(b1);
     const p2 = parameters.to(b2);
-    const delta = _min(
-      _abs(p2[0] - p1[0]) > MIN_BOUNDS_RANGE ? _abs(p2[0] - p1[0]) : 2,
-      _abs(p2[1] - p1[1]) > MIN_BOUNDS_RANGE ? _abs(p2[1] - p1[1]) : 2,
+    const delta = Math.min(
+      Math.abs(p2[0] - p1[0]) > MIN_BOUNDS_RANGE ? Math.abs(p2[0] - p1[0]) : 2,
+      Math.abs(p2[1] - p1[1]) > MIN_BOUNDS_RANGE ? Math.abs(p2[1] - p1[1]) : 2,
     );
 
     if (delta < 2) {
@@ -259,7 +249,7 @@ function selectFarthestPoint(
   basePoint2: number,
 ): number {
   const basePoint = (basePoint1 + basePoint2) / 2;
-  return _abs(point1 - basePoint) > _abs(point2 - basePoint) ? point1 : point2;
+  return Math.abs(point1 - basePoint) > Math.abs(point2 - basePoint) ? point1 : point2;
 }
 
 function selectClosestPoint(
@@ -269,7 +259,7 @@ function selectClosestPoint(
   basePoint2: number,
 ): number {
   const basePoint = (basePoint1 + basePoint2) / 2;
-  return _abs(point1 - basePoint) < _abs(point2 - basePoint) ? point1 : point2;
+  return Math.abs(point1 - basePoint) < Math.abs(point2 - basePoint) ? point1 : point2;
 }
 
 function getZoomAndCenterFromViewport(
@@ -285,10 +275,10 @@ function getZoomAndCenterFromViewport(
   const r = selectClosestPoint(rt[0], rb[0], lt[0], lb[0]);
   const t = selectClosestPoint(lt[1], rt[1], lb[1], rb[1]);
   const b = selectClosestPoint(lb[1], rb[1], lt[1], rt[1]);
-  return [2 / _max(_abs(l - r), _abs(t - b)), unproject([(l + r) / 2, (t + b) / 2])];
+  return [2 / Math.max(Math.abs(l - r), Math.abs(t - b)), unproject([(l + r) / 2, (t + b) / 2])];
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Projection = class Projection {
   declare _minZoom: number;
 
@@ -376,13 +366,14 @@ export let Projection = class Projection {
     const max = [this.project([engine.max()[0], 0])[0], this.project([0, engine.max()[1]])[1]];
 
     const screenAR = width / height;
-    const boundsAR = _abs(max[0] - min[0]) / _abs(max[1] - min[1]);
+    const boundsAR = Math.abs(max[0] - min[0]) / Math.abs(max[1] - min[1]);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let correction;
     if (
       isNaN(boundsAR)
       || boundsAR === 0
-      || (_min(screenAR, aspectRatio) <= aspectRatio * boundsAR
-        && aspectRatio * boundsAR <= _max(screenAR, aspectRatio))
+      || (Math.min(screenAR, aspectRatio) <= aspectRatio * boundsAR
+        && aspectRatio * boundsAR <= Math.max(screenAR, aspectRatio))
     ) {
       correction = 1;
     } else {
@@ -488,16 +479,19 @@ export let Projection = class Projection {
   }
 
   getScaledZoom(): number {
-    return _round(((this._scale.length - 1) * _ln(this._zoom)) / _ln(this._maxZoom));
+    return Math.round(((this._scale.length - 1) * Math.log(this._zoom)) / Math.log(this._maxZoom));
   }
 
   setScaledZoom(scaledZoom: number): void {
-    this.setZoom(this._scale[_round(scaledZoom)]);
+    this.setZoom(this._scale[Math.round(scaledZoom)]);
   }
 
   changeScaledZoom(deltaZoom: number): void {
     this.setZoom(
-      this._scale[_max(_min(_round(this.getScaledZoom() + deltaZoom), this._scale.length - 1), 0)],
+      this._scale[Math.max(
+        Math.min(Math.round(this.getScaledZoom() + deltaZoom), this._scale.length - 1),
+        0,
+      )],
     );
   }
 
@@ -506,7 +500,7 @@ export let Projection = class Projection {
   }
 
   _setupScaling(): void {
-    const k = _max(_round(TWO_TO_LN2 * _ln(this._maxZoom)), 4);
+    const k = Math.max(Math.round(TWO_TO_LN2 * Math.log(this._maxZoom)), 4);
     const step = this._maxZoom ** (1 / k);
     let zoom = this._minZoom;
     this._scale = [zoom];
@@ -517,7 +511,7 @@ export let Projection = class Projection {
 
   setMaxZoom(maxZoom: ThemeValue): void {
     this._minZoom = DEFAULT_MIN_ZOOM;
-    this._maxZoom = parseAndClamp(maxZoom, this._minZoom, _Number.MAX_VALUE, DEFAULT_MAX_ZOOM);
+    this._maxZoom = parseAndClamp(maxZoom, this._minZoom, Number.MAX_VALUE, DEFAULT_MAX_ZOOM);
     this._setupScaling();
     if (this._zoom > this._maxZoom) {
       this.setZoom(this._maxZoom);
@@ -658,6 +652,7 @@ export { Engine as _TESTS_Engine };
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Projection(value: typeof Projection): void {
   Projection = value;
 }

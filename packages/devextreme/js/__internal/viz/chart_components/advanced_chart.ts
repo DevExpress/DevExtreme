@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable max-depth */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { reverseEach as _reverseEach } from '@ts/core/utils/iterator';
@@ -103,7 +100,9 @@ function setAxisVisualRangeByOption(
   isDirectOption: boolean,
   index?: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let options: { skipEventRising?: boolean; allowPartialUpdate?: boolean } | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let visualRange: ThemeValue;
 
   if (isDirectOption) {
@@ -252,6 +251,7 @@ export class AdvancedChart extends BaseChart {
     const valueAxesPopulatedOptions: ThemeValue[] = [];
     const axisNames: string[] = [];
     let valueAxesCounter = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let paneWithNonVirtualAxis: string;
     const crosshairMargins = this._getCrosshairMargins();
 
@@ -442,6 +442,7 @@ export class AdvancedChart extends BaseChart {
   _processSeriesFamilies(): void {
     const types: string[] = [];
     const families: InstanceType<typeof SeriesFamily>[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let paneSeries: ChartSeries[];
     const themeManager = this._themeManager;
     const negativesAsZeroes = themeManager.getOptions('negativesAsZeroes');
@@ -890,6 +891,7 @@ export class AdvancedChart extends BaseChart {
     let axes: AxisInstance[] = [];
 
     if (isDirectOption) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let axisPath: string | undefined;
       if (arg.fullName) {
         axisPath = arg.fullName.slice(0, arg.fullName.indexOf('.'));
@@ -912,6 +914,7 @@ export class AdvancedChart extends BaseChart {
   _optionChanged(arg: ThemeValue): void {
     if (!this._optionChangedLocker) {
       const optionName = 'visualRange';
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let isDirectOption: boolean | undefined;
       if (arg.fullName.split('.').indexOf(optionName) > 0) {
         isDirectOption = true;
@@ -922,14 +925,12 @@ export class AdvancedChart extends BaseChart {
       if (_isDefined(isDirectOption)) {
         const axes = this._getAxesByOptionPath(arg, isDirectOption, optionName);
 
-        if (axes) {
-          if (axes.length > 1 || isArray(arg.value)) {
-            axes.forEach((a, index) => {
-              setAxisVisualRangeByOption(arg, a, isDirectOption, index);
-            });
-          } else if (axes.length === 1) {
-            setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
-          }
+        if (axes && (axes.length > 1 || isArray(arg.value))) {
+          axes.forEach((a, index) => {
+            setAxisVisualRangeByOption(arg, a, isDirectOption, index);
+          });
+        } else if (axes?.length === 1) {
+          setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
         }
       }
     }

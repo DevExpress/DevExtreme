@@ -1,13 +1,7 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDate, isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { unique } from '@ts/viz/core/utils';
-
-const _isDefined = isDefined;
-const _isDate = isDate;
-const _isFunction = isFunction;
 
 const minSelector = 'min';
 const maxSelector = 'max';
@@ -44,9 +38,9 @@ function compareAndReplace(
   setValue: (value: ThemeValue) => void,
   compare: ValueComparer,
 ): void {
-  const otherValueDefined = _isDefined(otherValue);
+  const otherValueDefined = isDefined(otherValue);
 
-  if (_isDefined(thisValue)) {
+  if (isDefined(thisValue)) {
     if (otherValueDefined && compare(thisValue, otherValue)) {
       setValue(otherValue);
     }
@@ -55,7 +49,7 @@ function compareAndReplace(
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Range = class Range {
   declare min?: ThemeValue;
 
@@ -120,7 +114,7 @@ export let Range = class Range {
         this[valueField],
         this[visibleValueField],
         (value) => {
-          if (_isDefined(this[valueField])) {
+          if (isDefined(this[valueField])) {
             this[valueField] = value;
           }
         },
@@ -178,13 +172,13 @@ export let Range = class Range {
 
   isEmpty(): boolean {
     return (
-      (!_isDefined(this[minSelector]) || !_isDefined(this[maxSelector]))
+      (!isDefined(this[minSelector]) || !isDefined(this[maxSelector]))
       && (!this.categories || this.categories.length === 0)
     );
   }
 
   correctValueZeroLevel(): this {
-    if (_isDate(this[maxSelector]) || _isDate(this[minSelector])) {
+    if (isDate(this[maxSelector]) || isDate(this[minSelector])) {
       return this;
     }
 
@@ -215,7 +209,7 @@ export let Range = class Range {
       );
       this.categories = sortFunction.concat(filteredSeriesCategories);
     } else {
-      const notAFunction = !_isFunction(sortFunction);
+      const notAFunction = !isFunction(sortFunction);
 
       if (notAFunction && this.dataType !== 'string') {
         sortFunction = (a, b): number => a.valueOf() - b.valueOf();
@@ -232,6 +226,7 @@ export let Range = class Range {
 export type RangeInstance = InstanceType<typeof Range>;
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Range(value: typeof Range): void {
   Range = value;
 }

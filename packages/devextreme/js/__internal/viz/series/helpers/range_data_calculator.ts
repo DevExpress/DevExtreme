@@ -1,5 +1,3 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
 /* eslint-disable @typescript-eslint/prefer-optional-chain */
 
@@ -109,7 +107,7 @@ function getRangeCalculator(
       if (maxValue !== 0) {
         minArgs.push(getLogFunction(maxValue));
       }
-      const linearThreshold = min.apply(null, minArgs);
+      const linearThreshold = min(...minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
         ? range.linearThreshold
         : linearThreshold;
@@ -284,6 +282,8 @@ export default {
           categories: data.map((item): ThemeValue => item.argument),
         };
       } else {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let interval: number | undefined;
         if (data.length > 1) {
           const i1 = series.getArgumentAxis().calculateInterval(data[0].argument, data[1].argument);
