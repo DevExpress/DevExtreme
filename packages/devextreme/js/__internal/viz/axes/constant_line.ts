@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { isDefined } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -30,12 +28,15 @@ export default function createConstantLine(axis: AxisInstance, options: ThemeVal
   const labelOptions = options.label || {};
   const labelPosition: string = labelOptions.position || 'inside';
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let parsedValue: ThemeValue;
   let valueIsParsed = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let lastStoredCoordinates: number | null | undefined;
 
   axis._checkAlignmentConstantLineLabels(labelOptions);
 
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let storedCoord: number | null | undefined;
 
   return {

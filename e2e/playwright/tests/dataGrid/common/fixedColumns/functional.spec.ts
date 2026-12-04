@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import { collectWarnings } from '../../helpers/consoleWarnings';
@@ -157,11 +157,11 @@ test.describe('FixedColumns', () => {
           },
         ],
       },
-      '#otherContainer',
+      OTHER_CONTAINER_SELECTOR,
     );
 
     const dataGridWidthFixedColumns = new DataGrid(page, DEFAULT_SELECTOR);
-    const dataGridUsual = new DataGrid(page, '#otherContainer');
+    const dataGridUsual = new DataGrid(page, OTHER_CONTAINER_SELECTOR);
 
     const firstFixedCell = dataGridWidthFixedColumns.getDataCell(1, 0);
     const firstCell = dataGridUsual.getDataCell(1, 0);
@@ -378,10 +378,10 @@ test.describe('FixedColumns', () => {
       {
         dataSource: [],
       },
-      '#otherContainer',
+      OTHER_CONTAINER_SELECTOR,
     );
 
-    const otherGrid = new DataGrid(page, '#otherContainer');
+    const otherGrid = new DataGrid(page, OTHER_CONTAINER_SELECTOR);
 
     await otherGrid.apiAddColumn({
       dataField: 'test',

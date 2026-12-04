@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
 /* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
 
 import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
 import { isFunction as _isFunction } from '@ts/core/utils/type';
@@ -40,9 +38,8 @@ export interface RowData {
   side: number;
 }
 
-const _round = Math.round;
-
 const algorithms: Record<string, TilingAlgorithm> = {};
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let defaultAlgorithm: TilingAlgorithm;
 
 export function getAlgorithm(value: ThemeValue): TilingAlgorithm {
@@ -97,24 +94,20 @@ export function calculateRectangles(
   sidesData: SidesData,
   rowData: RowData,
 ): void {
-  let i;
-  let ii;
   const variedSidePart = [0, 0, 0, 0];
   const { static1, static2 } = sidesData;
   let position = totalRect[static1];
   const dir = sidesData.staticDir;
   let side = sidesData.staticSide;
   let { sum } = rowData;
-  let rect;
-  let delta;
 
   variedSidePart[sidesData.varied1] = totalRect[sidesData.varied1];
   variedSidePart[sidesData.varied2] = totalRect[sidesData.varied1]
     + sidesData.variedDir * rowData.side;
-  for (i = head, ii = head + rowData.count; i < ii; i += 1) {
-    rect = variedSidePart.slice();
+  for (let i = head, ii = head + rowData.count; i < ii; i += 1) {
+    const rect = variedSidePart.slice();
     rect[static1] = position;
-    delta = _round((side * nodes[i].value) / sum) || 0;
+    const delta = Math.round((side * nodes[i].value) / sum) || 0;
     sum -= nodes[i].value;
     side -= delta;
     position += dir * delta;
