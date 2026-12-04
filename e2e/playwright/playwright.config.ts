@@ -78,7 +78,7 @@ export default defineConfig<TestOptions>({
       // Playwright hides scrollbars in headless by default, which changes the page layout.
       ignoreDefaultArgs: ['--hide-scrollbars'],
     },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     screenshot: 'only-on-failure',
   },
   webServer: {

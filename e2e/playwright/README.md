@@ -260,9 +260,10 @@ the run. `playwright-traces` holds a folder per job, named after its matrix entr
 has no `-fluent` suffix: `playwright-traces-dataGrid-1-3` for the `dataGrid (1/3) - fluent` job,
 `playwright-traces-generic-material` for `generic + material`.
 
-The trace holds every action with the DOM before and after it, the network and the console, and a
+The trace holds every action with a screencast of the page, the network and the console, and a
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
-failure that only happens on CI can be diagnosed without reproducing it.
+failure that only happens on CI can be diagnosed without reproducing it. The trace has no DOM
+snapshots: taking them before and after every action made the tests about a third slower.
 
 On CI a failed test runs once more, in a new browser. A test that passes then does not fail the
 job: the log lists it under "flaky", and the traces artifact keeps its failed run. A missing etalon
