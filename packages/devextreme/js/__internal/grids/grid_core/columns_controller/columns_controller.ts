@@ -2874,7 +2874,7 @@ export class ColumnsController extends modules.Controller {
    * @extended: adaptivity
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public isAdaptiveHiddenColumn(column: Column): boolean {
+  protected isAdaptiveHiddenColumn(column: Column): boolean {
     return false;
   }
 }
