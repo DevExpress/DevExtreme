@@ -125,7 +125,7 @@ export class ColumnsController extends modules.Controller {
 
   private _isColumnsFromOptions!: boolean;
 
-  private _columnsUserState?: SavedColumnState[] | null;
+  private columnsUserState?: SavedColumnState[] | null;
 
   private dataSourceAdapterApplied?: boolean;
 
@@ -145,7 +145,7 @@ export class ColumnsController extends modules.Controller {
 
   private reinitAfterLookupChanges?: boolean;
 
-  private _previousColumns?: Column[];
+  private previousColumns?: Column[];
 
   public _hasUserState!: boolean;
 
@@ -159,7 +159,7 @@ export class ColumnsController extends modules.Controller {
 
   private columnChanges?: ColumnsChanges;
 
-  private _isWarnedAboutUnsupportedProperties?: boolean;
+  private isWarnedAboutUnsupportedProperties?: boolean;
 
   private getCommonColumnSettings(column?: Column): Partial<Column> | undefined {
     switch (true) {
@@ -194,8 +194,8 @@ export class ColumnsController extends modules.Controller {
       this.applyUserState();
     } else {
       this.assignColumns(
-        this._columnsUserState
-          ? this.createColumnsFromOptions(this._columnsUserState)
+        this.columnsUserState
+          ? this.createColumnsFromOptions(this.columnsUserState)
           : this._columns,
       );
     }
@@ -321,7 +321,7 @@ export class ColumnsController extends modules.Controller {
 
         if (!this.skipProcessingColumnsChange) {
           if (args.fullName === 'columns') {
-            this._columnsUserState = null;
+            this.columnsUserState = null;
             this._ignoreColumnOptionNames = null;
             this.init();
           } else {
@@ -481,7 +481,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   public reinit(ignoreColumnOptionNames?: string[] | false): void {
-    this._columnsUserState = this.getUserState();
+    this.columnsUserState = this.getUserState();
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- false clears list
     this._ignoreColumnOptionNames = ignoreColumnOptionNames || null;
     this.init();
@@ -1281,12 +1281,12 @@ export class ColumnsController extends modules.Controller {
   private _updateColumnOptions(column: WithCellValueCalculator<Column>, columnIndex: number): void {
     const defaultSelector = (data: RawItemData): unknown => column.calculateCellValue(data);
     const shouldTakeOriginalCallbackFromPrevious = this.reinitAfterLookupChanges
-      && this._previousColumns?.[columnIndex];
+      && this.previousColumns?.[columnIndex];
 
     column.selector = column.selector ?? defaultSelector;
     column.selector.columnIndex = columnIndex;
     column.selector.originalCallback = shouldTakeOriginalCallbackFromPrevious
-      ? this._previousColumns?.[columnIndex].selector?.originalCallback ?? column.selector
+      ? this.previousColumns?.[columnIndex].selector?.originalCallback ?? column.selector
       : column.selector;
 
     [
@@ -2034,7 +2034,7 @@ export class ColumnsController extends modules.Controller {
       const optionsWithUserState: Column = userStateDataField
         ? extend({}, options, { dataField: userStateDataField })
         : options;
-      const calculatedColumnOptions = this._createCalculatedColumnOptions(
+      const calculatedColumnOptions = this.createCalculatedColumnOptions(
         optionsWithUserState,
         bandColumn,
       );
@@ -2072,9 +2072,9 @@ export class ColumnsController extends modules.Controller {
 
     columnsOptions.forEach((columnOptions) => {
       const currentIndex = createdColumnCount + result.length;
-      const userStateColumnOptions = this._columnsUserState
-        && isUserStateColumn(columnOptions as ColumnUserState, this._columnsUserState[currentIndex])
-        && this._columnsUserState[currentIndex];
+      const userStateColumnOptions = this.columnsUserState
+        && isUserStateColumn(columnOptions as ColumnUserState, this.columnsUserState[currentIndex])
+        && this.columnsUserState[currentIndex];
       const column = this.createColumn(
         columnOptions,
         userStateColumnOptions || undefined,
@@ -2107,7 +2107,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   private warnFixedInChildColumnsOnce(childColumns: (Column | string)[]): void {
-    if (this._isWarnedAboutUnsupportedProperties) {
+    if (this.isWarnedAboutUnsupportedProperties) {
       return;
     }
 
@@ -2117,7 +2117,7 @@ export class ColumnsController extends modules.Controller {
         : undefined;
 
       if (unsupportedProperty) {
-        this._isWarnedAboutUnsupportedProperties = true;
+        this.isWarnedAboutUnsupportedProperties = true;
         errors.log('W1028', unsupportedProperty);
         return;
       }
@@ -2150,7 +2150,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   private assignColumns(columns: WithCellValueCalculator<Column>[]): void {
-    this._previousColumns = this._columns;
+    this.previousColumns = this._columns;
     this._columns = columns;
     this.resetColumnsCache();
     this.updateColumnDataTypes();
@@ -2211,7 +2211,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   private applyUserState(): void {
-    const columnsUserState = this._columnsUserState;
+    const { columnsUserState } = this;
 
     if (!columnsUserState) {
       return;
@@ -2303,7 +2303,7 @@ export class ColumnsController extends modules.Controller {
 
     state?.forEach(this.setName);
 
-    this._columnsUserState = state;
+    this.columnsUserState = state;
     this._ignoreColumnOptionNames = this.getIgnoreColumnOptionNames();
     this._hasUserState = !!state;
 
@@ -2358,7 +2358,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  private _createCalculatedColumnOptions(
+  private createCalculatedColumnOptions(
     columnOptions: Column,
     bandColumn?: Column,
   ): Column {
