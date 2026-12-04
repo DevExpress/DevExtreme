@@ -1346,11 +1346,9 @@ export default {
     },
 
     _getTranslatedValue(this: XYAxis, value: ThemeValue, offset?: number): Coords {
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let interval;
-      if (this._options.type === 'semidiscrete') {
-        interval = this._options.tickInterval;
-      }
+      const interval = this._options.type === 'semidiscrete'
+        ? this._options.tickInterval
+        : undefined;
       const pos1 = this._translator.translate(value, offset, false, interval);
       const pos2 = this._axisPosition;
       const isHorizontal = this._isHorizontal;
@@ -1371,12 +1369,11 @@ export default {
     },
 
     _getSkippedCategory(this: XYAxis, ticks: Tick[]): ThemeValue {
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let skippedCategory;
-
-      if (this._options.type === constants.discrete && this._tickOffset && ticks.length !== 0) {
-        skippedCategory = ticks[ticks.length - 1];
-      }
+      const skippedCategory = this._options.type === constants.discrete
+        && this._tickOffset
+        && ticks.length !== 0
+        ? ticks[ticks.length - 1]
+        : undefined;
 
       return skippedCategory;
     },
@@ -1498,14 +1495,10 @@ export default {
     _createBreakClipRect(this: XYAxis, from: number, to: number): string | undefined {
       const canvas = this._canvas;
       const clipWidth = to - from;
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let clipRect: SvgElementInstance;
 
-      if (this._isHorizontal) {
-        clipRect = this._renderer.clipRect(canvas.left, from, canvas.width, clipWidth);
-      } else {
-        clipRect = this._renderer.clipRect(from, canvas.top, clipWidth, canvas.height);
-      }
+      const clipRect: SvgElementInstance = this._isHorizontal
+        ? this._renderer.clipRect(canvas.left, from, canvas.width, clipWidth)
+        : this._renderer.clipRect(from, canvas.top, clipWidth, canvas.height);
 
       this._breaksElements = this._breaksElements || [];
       this._breaksElements.push(clipRect);
