@@ -13,15 +13,20 @@ pnpm exec nx build devextreme -c testing
 cd e2e/playwright
 pnpm run test                                            # everything, fluent.blue.light
 pnpm run test --componentFolder common/pivotGrid         # one component folder
-pnpm run test --theme material.blue.light                # the material job: tests tagged with it
+pnpm run test --theme material.blue.light                # tests tagged with the theme
 pnpm run test --indices 1/4 --concurrency 5              # one shard, five workers
 pnpm run test --test "PivotGrid markup"                  # one test by name
+pnpm run test --componentFolder scheduler/timezones --timezone Europe/Berlin,America/Los_Angeles
 ```
 
-The runner takes its own flags (`--componentFolder`, `--indices`, `--theme`, `--concurrency`,
-`--test`) and passes everything else straight to `playwright test`, so
+The runner takes its own flags (`--componentFolder`, `--indices`, `--theme`, `--timezone`,
+`--concurrency`, `--test`) and passes everything else straight to `playwright test`, so
 `pnpm run test --headed --repeat-each 3` works too. `--test` matches the name as a whole word, not
 as a regular expression. The static server for the test page starts on its own.
+
+`--theme` and `--timezone` take a comma-separated list: the tests run once per value, one run after
+another. The results of each run go to `artifacts/test-results/<run>`, and the reports of all runs
+come together in `artifacts`, as after one run.
 
 ## Screenshots
 
@@ -173,8 +178,9 @@ macOS or Windows render must not end up among them.
 ## Themes
 
 The job defines the theme, and an etalon is named after it. Every folder runs in `fluent.blue.light`;
-`accessibility` also runs in the dark and Material themes. The jobs that run the whole suite in another
-theme (`generic`, `material`, `material - compact`) take only the tests tagged with that theme:
+`accessibility` also runs in the dark and Material themes. The `generic + material` job runs the whole
+suite in `generic.light`, `material.blue.light` and `material.blue.light.compact`, and each of these
+runs takes only the tests tagged with its theme:
 
 ```ts
 test('PivotGrid renders its areas', { tag: ['@generic.light'] }, async ({ page }) => {
@@ -193,7 +199,7 @@ test.describe('generic.light', onlyTheme('generic.light'), () => {
 test('Lookup in Material', onlyTheme('material.blue.light'), async ({ page }) => {
 ```
 
-It tags the test with the theme, which brings it into the job of that theme, and the
+It tags the test with the theme, which brings it into the run of that theme, and the
 `skipOtherThemes` fixture skips it wherever the theme of the job is from another family: in the
 folder jobs for a generic or Material test. The skip
 happens before the page opens. Do not write the tag and a `test.skip` by `theme` by hand, and do
@@ -251,8 +257,8 @@ pnpm exec playwright show-trace "$OUT/traces/playwright-traces-<job>/<test folde
 Download outside the repository: a folder inside the checkout shows up in `git status`, and the
 files of a PR run are not to be trusted. `playwright-report` is one report for the failed jobs of
 the run. `playwright-traces` holds a folder per job, named after its matrix entry, so a fluent job
-has no `-fluent` suffix: `playwright-traces-dataGrid-1-4` for the `dataGrid (1/4) - fluent` job,
-`playwright-traces-material-compact` for `material - compact`.
+has no `-fluent` suffix: `playwright-traces-dataGrid-1-2` for the `dataGrid (1/2) - fluent` job,
+`playwright-traces-generic-material` for `generic + material`.
 
 The trace holds every action with the DOM before and after it, the network and the console, and a
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
