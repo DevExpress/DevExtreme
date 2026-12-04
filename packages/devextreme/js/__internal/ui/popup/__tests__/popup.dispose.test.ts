@@ -15,7 +15,7 @@ describe('Popup dispose', () => {
   });
 
   // T1339100: framework wrappers trigger dxremove on the element again while it is being removed
-  it('should not unobserve a missing content element when it is disposed twice', () => {
+  it('T1339100: should not unobserve a missing content element when it is disposed twice', () => {
     const unobserveSpy = jest.spyOn(resizeObserverSingleton, 'unobserve');
     const $element = $('<div>').appendTo(document.body);
 
