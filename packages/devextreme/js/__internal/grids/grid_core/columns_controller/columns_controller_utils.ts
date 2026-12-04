@@ -480,16 +480,6 @@ export const updateIndexes = (that: ColumnsController, column?: Column): void =>
   updateColumnVisibleIndexes(that, column);
 };
 
-export function assignColumns(
-  that: ColumnsController,
-  columns: WithCellValueCalculator<Column>[],
-): void {
-  that._previousColumns = that._columns;
-  that._columns = columns;
-  that.resetColumnsCache();
-  that.updateColumnDataTypes();
-}
-
 export const resolveChangeType = (optionName: string): ColumnChangeType => {
   switch (optionName) {
     case 'groupIndex':
@@ -502,12 +492,6 @@ export const resolveChangeType = (optionName: string): ColumnChangeType => {
     default:
       return 'columns';
   }
-};
-
-export const addExpandColumn = (that: ColumnsController): void => {
-  const options = that._getExpandColumnOptions();
-
-  that.addCommandColumn(options);
 };
 
 export function defaultSetCellValue(this: Column, data: RawItemData, value: unknown): void {
