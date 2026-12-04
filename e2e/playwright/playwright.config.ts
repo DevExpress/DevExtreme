@@ -9,6 +9,9 @@ const [width, height] = DEFAULT_BROWSER_SIZE;
 
 const timezone = readEnv(process.env.TIMEZONE, 'GMT');
 
+// runner.mjs gives every run of a job with several themes or timezones a report folder of its own.
+const reportsDir = readEnv(process.env.DX_REPORTS_DIR, './artifacts');
+
 process.env.TZ = timezone;
 
 // The budget follows the renderer, not the job: the agent and the local container draw the same
@@ -36,10 +39,10 @@ export default defineConfig<TestOptions>({
   reporter: process.env.CI
     ? [
       ['list'],
-      ['blob', { outputDir: './artifacts/blob-report' }],
+      ['blob', { outputDir: `${reportsDir}/blob-report` }],
       // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
-      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
-      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: `${reportsDir}/collected-etalons`, repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: `${reportsDir}/flaky-report.json`, defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
