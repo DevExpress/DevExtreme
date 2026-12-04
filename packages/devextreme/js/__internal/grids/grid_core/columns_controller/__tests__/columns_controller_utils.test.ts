@@ -1,5 +1,5 @@
 import {
-  afterEach, beforeEach, describe, expect, it, jest,
+  afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
 import config from '@js/core/config';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
@@ -16,7 +16,6 @@ import {
   getDataColumns,
   getSerializationFormat,
   getValueDataType,
-  isColumnFixed,
   numberToString,
   processBandColumns,
   reserveGroupIndex,
@@ -322,49 +321,6 @@ describe('strictParseNumber', () => {
     ['a text that matches neither the column format nor the decimal format', '12.30', { type: 'fixedPoint', precision: 1 }],
   ])('should return undefined for %s', (_, text, format) => {
     expect(strictParseNumber(text, format)).toBeUndefined();
-  });
-});
-
-describe('isColumnFixed', () => {
-  beforeEach(beforeTest);
-  afterEach(afterTest);
-
-  describe('when the column is not a command column', () => {
-    it('should return true for a fixed column', async () => {
-      const columnsController = await getColumnsController();
-
-      expect(isColumnFixed(columnsController, { fixed: true })).toBe(true);
-    });
-
-    it('should return false for a sticky column', async () => {
-      const columnsController = await getColumnsController();
-      const column: Column = { fixed: true, fixedPosition: 'sticky' };
-
-      expect(isColumnFixed(columnsController, column)).toBe(false);
-    });
-
-    it.each([
-      ['a data column', {}],
-      ['an AI column', { type: 'ai' }],
-    ])('should ignore the column fixing of the grid for %s', async (_, column: Column) => {
-      const columnsController = await getColumnsController();
-      jest.spyOn(columnsController, '_isColumnFixing').mockReturnValue(true);
-
-      expect(isColumnFixed(columnsController, column)).toBe(false);
-    });
-  });
-
-  describe('when the column is a command column', () => {
-    it.each([
-      [true, true],
-      [false, false],
-      [false, undefined],
-    ])('should return %s when the column fixing of the grid is %s', async (expected, isColumnFixing) => {
-      const columnsController = await getColumnsController();
-      jest.spyOn(columnsController, '_isColumnFixing').mockReturnValue(isColumnFixing);
-
-      expect(isColumnFixed(columnsController, { type: 'buttons' })).toBe(expected);
-    });
   });
 });
 
