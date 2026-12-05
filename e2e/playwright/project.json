@@ -34,23 +34,12 @@
         "{projectRoot}/helpers/**/*",
         "{projectRoot}/models/**/*",
         "{projectRoot}/tests/**/*",
-        "{projectRoot}/tools/**/*",
+        "{workspaceRoot}/tools/playwright/**/*",
         "{projectRoot}/fixtures.ts",
         "{projectRoot}/playwright.config.ts",
         "{projectRoot}/runner.mjs",
         "{projectRoot}/serve.mjs",
         "{projectRoot}/tsconfig.json"
-      ]
-    },
-    "test-tools": {
-      "executor": "nx:run-script",
-      "cache": true,
-      "options": {
-        "script": "test:tools"
-      },
-      "inputs": [
-        "{projectRoot}/tools/**/*",
-        "{projectRoot}/package.json"
       ]
     }
   },
