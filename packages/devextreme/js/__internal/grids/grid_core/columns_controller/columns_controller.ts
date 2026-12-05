@@ -1846,14 +1846,10 @@ export class ColumnsController extends modules.Controller {
   }
 
   private createColumnsFromOptions(
-    columnsOptions: (Column | string | undefined)[] | undefined,
+    columnsOptions: (Column | string | undefined)[],
     bandColumn?: Column,
     createdColumnCount = 0,
   ): WithCellValueCalculator<Column>[] {
-    if (!columnsOptions) {
-      return [];
-    }
-
     const result: WithCellValueCalculator<Column>[] = [];
 
     columnsOptions.forEach((columnOptions) => {
