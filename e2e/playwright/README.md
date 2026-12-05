@@ -17,15 +17,20 @@ pnpm exec nx build devextreme -c testing
 cd e2e/playwright
 pnpm run test                                            # everything, fluent.blue.light
 pnpm run test --componentFolder common/pivotGrid         # one component folder
-pnpm run test --theme material.blue.light                # the material job: tests tagged with it
+pnpm run test --theme material.blue.light                # tests tagged with the theme
 pnpm run test --indices 1/4 --concurrency 5              # one shard, five workers
 pnpm run test --test "PivotGrid markup"                  # one test by name
+pnpm run test --componentFolder scheduler/timezones --timezone Europe/Berlin,America/Los_Angeles
 ```
 
 The runner takes the flags the TestCafe one takes (`--componentFolder`, `--indices`, `--theme`,
-`--concurrency`, `--test`) and passes everything else straight to `playwright test`, so
-`pnpm run test --headed --repeat-each 3` works too. `--test` matches the name as a whole word, not
-as a regular expression. The static server for the test page starts on its own.
+`--concurrency`, `--test`) plus `--timezone`, and passes everything else straight to
+`playwright test`, so `pnpm run test --headed --repeat-each 3` works too. `--test` matches the name
+as a whole word, not as a regular expression. The static server for the test page starts on its own.
+
+`--theme` and `--timezone` take a comma-separated list: the tests run once per value, one run after
+another. The results of each run go to `artifacts/test-results/<run>`, and the reports of all runs
+come together in `artifacts`, as after one run.
 
 ## Screenshots
 
@@ -223,9 +228,9 @@ macOS or Windows render must not end up among them.
 The job defines the theme, and an etalon is named after it. Every folder runs in `fluent.blue.light`
 and in `fluent-next.blue.light` (the `- fluent-next` jobs), so a screenshot test needs a
 `(fluent-next.blue.light)` etalon next to its `(fluent.blue.light)` one; `accessibility` also runs
-in the dark and Material themes. The jobs that run the whole suite in another theme (`generic`,
-`material`, `material - compact`) take only the tests tagged with that theme — the same opt-in the
-TestCafe `meta.themes` gives:
+in the dark and Material themes. The `generic + material` job runs the whole suite in
+`generic.light`, `material.blue.light` and `material.blue.light.compact`, and each of these runs
+takes only the tests tagged with its theme — the same opt-in the TestCafe `meta.themes` gives:
 
 ```ts
 test('PivotGrid renders its areas', { tag: ['@generic.light'] }, async ({ page }) => {
@@ -244,7 +249,7 @@ test.describe('generic.light', onlyTheme('generic.light'), () => {
 test('Chat suggestions in light and dark modes', onlyTheme('fluent-next.blue.light'), async ({ page }) => {
 ```
 
-It tags the test with the theme, which brings it into the job of that theme, and the
+It tags the test with the theme, which brings it into the run of that theme, and the
 `skipOtherThemes` fixture skips it wherever the theme of the job is from another family: in the
 folder jobs for a generic or Material test, in the fluent one for a fluent-next test. The skip
 happens before the page opens. Do not write the tag and a `test.skip` by `theme` by hand, and do
@@ -299,9 +304,10 @@ pnpm exec playwright show-report ci-report
 pnpm exec playwright show-trace ci-traces/<test-name>/trace.zip --port 0
 ```
 
-The trace holds every action with the DOM before and after it, the network and the console, and a
+The trace holds every action with a screencast of the page, the network and the console, and a
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
-failure that only happens on CI can be diagnosed without reproducing it.
+failure that only happens on CI can be diagnosed without reproducing it. The trace has no DOM
+snapshots: taking them before and after every action made the tests about a third slower.
 
 On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
 A missing etalon does not fail its test: on CI and in the container Playwright writes what it
@@ -377,7 +383,7 @@ theme matched — usually one of the whole-suite theme jobs — and the folder j
 as the same filter, a skip for every other theme, plus the theme's tag when no folder job runs that
 theme, as for generic and Material (see [Themes](#themes)). The test then renders the same theme as
 before, so its etalons keep their names. Not `test.use({ theme })`: that runs the test in the pinned
-theme in both folder jobs and never in the job of that theme.
+theme in both folder jobs and never in the run of that theme.
 
 **Typing.** `fill` sets the value at once and sends no key events, so masked, numeric and date
 editors do not react to it. Type with `pressSequentially`, and press keys under their Playwright
