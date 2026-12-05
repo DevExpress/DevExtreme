@@ -77,9 +77,9 @@
     },
     "devDependencies": {
         "@axe-core/playwright": "catalog:",
-        "@babel/core": "7.29.7",
-        "@babel/preset-env": "7.29.7",
-        "@babel/preset-typescript": "7.29.7",
+        "@babel/core": "7.29.16",
+        "@babel/preset-env": "7.29.14",
+        "@babel/preset-typescript": "7.29.16",
         "@eslint/js": "catalog:",
         "@playwright/test": "catalog:",
         "@stylistic/eslint-plugin": "catalog:",
