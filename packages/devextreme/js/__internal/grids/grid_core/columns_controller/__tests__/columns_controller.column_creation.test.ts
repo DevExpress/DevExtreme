@@ -199,6 +199,7 @@ describe('column creation', () => {
       instance.option('columns', columns);
 
       const warnings = log.mock.calls.filter(([id]) => id === 'W1028');
+      log.mockRestore();
       expect(warnings).toEqual([['W1028', 'fixed']]);
     });
   });
@@ -304,14 +305,15 @@ describe('column generation from the data source', () => {
   });
 
   it('should put integer-like field names first, as object keys do', async () => {
-    expect(await getDataFields([{ b: 1 }, { 1: 'x' }])).toEqual(['1', 'b']);
+    expect(await getDataFields([{ id: 1, b: 1 }, { id: 2, 1: 'x' }])).toEqual(['1', 'id', 'b']);
   });
 
   it('should include inherited fields', async () => {
     const item = Object.create({ inherited: 1 }) as Record<string, unknown>;
+    item.id = 1;
     item.own = 2;
 
-    expect(await getDataFields([item])).toEqual(['own', 'inherited']);
+    expect(await getDataFields([item])).toEqual(['id', 'own', 'inherited']);
   });
 
   it('should skip function fields', async () => {
