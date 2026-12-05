@@ -56,6 +56,7 @@ import type { Module } from '@ts/grids/grid_core/types';
 import { AI_COLUMN_NAME } from '../ai_column/const';
 import modules from '../modules/modules';
 import { StickyPosition } from '../sticky_columns/const';
+import { getColumnFixedPosition } from '../sticky_columns/utils';
 import gridCoreUtils from '../utils';
 import {
   addExpandColumn,
@@ -73,19 +74,16 @@ import {
   getChildrenByBandColumn,
   getColumnByIndexes,
   getColumnIndexByVisibleIndex,
+  getCommandColumnIndex,
   getCustomizeTextByDataType,
   getDataColumns,
-  getFixedPosition,
   getParentBandColumns,
   getRowCount,
   getSerializationFormat,
   getValueDataType,
   hasCellValueCalculator,
-  isColumnFixed,
   isColumnNameRequired,
-  isFirstOrLastColumn,
   isSortOrderValid,
-  mergeColumns,
   numberToString,
   processBandColumns,
   processExpandColumns,
@@ -675,7 +673,7 @@ export class ColumnsController extends modules.Controller {
           notFixedColumnCount += 1;
           transparentColumnIndex ??= j;
         } else if (prevColumn && prevColumn.fixed
-            && getFixedPosition(this, prevColumn) !== getFixedPosition(this, column)) {
+            && this.getFixedPosition(prevColumn) !== this.getFixedPosition(column)) {
           transparentColumnIndex ??= j;
         } else {
           lastFixedPosition = column.fixedPosition;
@@ -716,6 +714,29 @@ export class ColumnsController extends modules.Controller {
     }
 
     return isColumnFixing;
+  }
+
+  private isColumnFixed(column: Column): boolean {
+    const isFixedCommandColumn = column.type && column.type !== AI_COLUMN_NAME;
+
+    if (isFixedCommandColumn) {
+      return !!this._isColumnFixing();
+    }
+
+    return !!column.fixed && column.fixedPosition !== StickyPosition.Sticky;
+  }
+
+  private getFixedPosition(column: Column): FixedPosition {
+    const isDefaultCommandColumn = column.command
+      && !gridCoreUtils.isCustomCommandColumn(this._columns, column);
+
+    if (isDefaultCommandColumn || !column.fixedPosition) {
+      const rtlEnabled = this.option('rtlEnabled');
+
+      return rtlEnabled ? 'right' : 'left';
+    }
+
+    return column.fixedPosition;
   }
 
   /**
@@ -835,9 +856,75 @@ export class ColumnsController extends modules.Controller {
     });
   }
 
+  private mergeColumns(
+    columns: Column[],
+    commandColumns: Column[],
+    needToExtend?: boolean,
+  ): Column[] {
+    const isColumnFixing = this._isColumnFixing();
+    let defaultCommandColumns = commandColumns.map(
+      (commandColumn) => extend({ fixed: isColumnFixing }, commandColumn) as Column,
+    );
+
+    const mergedColumns = columns.map((column): Column => {
+      const isGroupExpandColumn = column.type === GROUP_COMMAND_COLUMN_NAME;
+      const commandColumnIndex = getCommandColumnIndex(
+        column,
+        commandColumns,
+        needToExtend && isGroupExpandColumn,
+      );
+
+      if (commandColumnIndex < 0) {
+        return extend({}, column);
+      }
+
+      const commandColumn = commandColumns[commandColumnIndex];
+
+      if (needToExtend) {
+        if (!isGroupExpandColumn) {
+          defaultCommandColumns = defaultCommandColumns.filter(
+            ({ command }) => command !== commandColumn.command,
+          );
+        }
+
+        return extend(
+          { fixed: isColumnFixing },
+          commandColumn,
+          column,
+          {
+            calculateCellValue: commandColumn.calculateCellValue,
+            cssClass: [commandColumn.cssClass ?? '', column.cssClass ?? ''].join(' ').trim(),
+          },
+        ) as Column;
+      }
+
+      const columnOptions = {
+        visibleIndex: column.visibleIndex,
+        index: column.index,
+        headerId: column.headerId,
+        allowFixing: column.groupIndex === 0,
+        allowReordering: column.groupIndex === 0,
+        groupIndex: column.groupIndex,
+      };
+
+      return extend(
+        {},
+        column,
+        commandColumn,
+        isGroupExpandColumn && columnOptions,
+      ) as Column;
+    });
+
+    if (columns.length && needToExtend && defaultCommandColumns.length) {
+      return mergedColumns.concat(defaultCommandColumns);
+    }
+
+    return mergedColumns;
+  }
+
   private _compileVisibleColumnsCore(): Column[][] {
     const bandColumnsCache = this.getBandColumnsCache();
-    const columns: Column[] = mergeColumns(this, this._columns, this._commandColumns, true);
+    const columns: Column[] = this.mergeColumns(this._columns, this._commandColumns, true);
 
     processBandColumns(this, columns, bandColumnsCache);
 
@@ -945,7 +1032,7 @@ export class ColumnsController extends modules.Controller {
   }: IndexedColumns): Column[][] {
     const result: Column[][] = [];
     const rowCount: number = this.getRowCount();
-    const expandColumns: Column[] = mergeColumns(this, this.getExpandColumns(), this._columns);
+    const expandColumns: Column[] = this.mergeColumns(this.getExpandColumns(), this._columns);
 
     // Process header rows columns
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
@@ -1110,7 +1197,7 @@ export class ColumnsController extends modules.Controller {
 
         if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
           options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else if (isColumnFixed(this, column) !== isColumnFixed(this, targetColumn)) {
+        } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
           options.visibleIndex = Number.MAX_SAFE_INTEGER;
         } else {
           options.visibleIndex = targetColumn.visibleIndex;
@@ -2270,13 +2357,87 @@ export class ColumnsController extends modules.Controller {
     return parentColumns.at(parentColumnIndex);
   }
 
+  private isFirstOrLastColumnCore(
+    column: Column,
+    rowIndex: number | null,
+    onlyWithinBandColumn = false,
+    isLast = false,
+    fixedPosition?: StickyPosition,
+  ): boolean {
+    const getColumns = (index: number | null): Column[] => this.getVisibleColumns(index)
+      .filter((col) => {
+        if (this.isAdaptiveHiddenColumn(col)) {
+          return false;
+        }
+
+        if (onlyWithinBandColumn) {
+          return col.ownerBand === column.ownerBand;
+        }
+
+        if (fixedPosition) {
+          return !!col.fixed && getColumnFixedPosition(this, col) === fixedPosition;
+        }
+
+        return true;
+      });
+
+    const columnIndex = column.index;
+    const columns = getColumns(rowIndex);
+    const visibleColumnIndex = this.getVisibleIndex(columnIndex, rowIndex);
+
+    return isLast
+      ? visibleColumnIndex === this.getVisibleIndex(columns[columns.length - 1]?.index, rowIndex)
+      : visibleColumnIndex === this.getVisibleIndex(columns[0]?.index, rowIndex);
+  }
+
+  private isFirstOrLastBandColumn(
+    bandColumns: Column[],
+    onlyWithinBandColumn = false,
+    isLast = false,
+    fixedPosition?: StickyPosition,
+  ): boolean {
+    return bandColumns.every((column, index) => (onlyWithinBandColumn && index === 0)
+      || this.isFirstOrLastColumnCore(column, index, onlyWithinBandColumn, isLast, fixedPosition));
+  }
+
+  private isFirstOrLastColumn(
+    targetColumn: Column,
+    rowIndex: number | null,
+    onlyWithinBandColumn = false,
+    isLast = false,
+    fixedPosition?: StickyPosition,
+  ): boolean {
+    const targetColumnIndex = targetColumn.index;
+    const bandColumnsCache = this.getBandColumnsCache();
+    const parentBandColumns = isDefined(targetColumn.type)
+      ? []
+      : getParentBandColumns(targetColumnIndex, bandColumnsCache.columnParentByIndex);
+
+    if (parentBandColumns.length) {
+      return this.isFirstOrLastBandColumn(
+        parentBandColumns.concat([targetColumn]),
+        onlyWithinBandColumn,
+        isLast,
+        fixedPosition,
+      );
+    }
+
+    return onlyWithinBandColumn || this.isFirstOrLastColumnCore(
+      targetColumn,
+      rowIndex,
+      onlyWithinBandColumn,
+      isLast,
+      fixedPosition,
+    );
+  }
+
   public isFirstColumn(
     column: Column,
     rowIndex: number | null,
     onlyWithinBandColumn = false,
     fixedPosition?: StickyPosition,
   ): boolean {
-    return isFirstOrLastColumn(this, column, rowIndex, onlyWithinBandColumn, false, fixedPosition);
+    return this.isFirstOrLastColumn(column, rowIndex, onlyWithinBandColumn, false, fixedPosition);
   }
 
   public isLastColumn(
@@ -2285,7 +2446,7 @@ export class ColumnsController extends modules.Controller {
     onlyWithinBandColumn = false,
     fixedPosition?: StickyPosition,
   ): boolean {
-    return isFirstOrLastColumn(this, column, rowIndex, onlyWithinBandColumn, true, fixedPosition);
+    return this.isFirstOrLastColumn(column, rowIndex, onlyWithinBandColumn, true, fixedPosition);
   }
 
   public isCustomCommandColumn(commandColumn: Column): boolean {
@@ -2344,7 +2505,7 @@ export class ColumnsController extends modules.Controller {
    * @extended: adaptivity
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public isAdaptiveHiddenColumn(column: Column): boolean {
+  protected isAdaptiveHiddenColumn(column: Column): boolean {
     return false;
   }
 }
