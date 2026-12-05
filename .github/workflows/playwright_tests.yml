@@ -416,8 +416,10 @@ jobs:
         path: ${{ github.workspace }}/playwright-report
         if-no-files-found: error
 
+    # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+    # without a status function such as !cancelled() gets an implicit success().
     - name: Merge test traces
-      if: steps.mergeable-artifacts.outputs.traces == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.traces == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -427,7 +429,7 @@ jobs:
         delete-merged: true
 
     - name: Merge etalons
-      if: steps.mergeable-artifacts.outputs.etalons == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.etalons == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -436,7 +438,8 @@ jobs:
         delete-merged: true
 
     - name: Download flaky test reports
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      id: download-flaky-reports
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.flaky == 'true' }}
       uses: actions/download-artifact@v7
       with:
         pattern: playwright-flaky-report-*
@@ -444,7 +447,8 @@ jobs:
 
     # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
     - name: Build flaky candidates report
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      id: build-flaky-candidates
+      if: ${{ !cancelled() && steps.download-flaky-reports.outcome == 'success' }}
       run: |
         mkdir -p artifacts
         report=artifacts/flaky-candidates.json
@@ -465,7 +469,7 @@ jobs:
         } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload flaky candidates report
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
       uses: actions/upload-artifact@v7
       with:
         name: flaky-candidates

@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yargs from 'yargs';
 
-import { renderMarkdown } from './markdown';
-import { CollectOptions, buildFailedReport, collect } from './report';
+import { DEFAULT_TITLE, renderMarkdown } from './markdown';
+import { CollectOptions, MAX_TESTS, buildFailedReport, collect } from './report';
 import { FlakyTestsReport } from './types';
 
 export interface CliArgs {
@@ -14,6 +14,9 @@ export interface CliArgs {
   windowHours: number;
   outJson: string;
   outMarkdown: string;
+  title: string;
+  maxTests: number;
+  maxChars?: number;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -40,6 +43,11 @@ export function parseArgs(argv: string[]): CliArgs {
       .option('window-hours', { type: 'number', demandOption: true, nargs: 1 })
       .option('out-json', { type: 'string', demandOption: true, nargs: 1 })
       .option('out-markdown', { type: 'string', demandOption: true, nargs: 1 })
+      // Several reports go into one issue body, so each needs its own heading, and together
+      // they must stay within the body's size limit.
+      .option('title', { type: 'string', default: DEFAULT_TITLE, nargs: 1 })
+      .option('max-tests', { type: 'number', default: MAX_TESTS, nargs: 1 })
+      .option('max-chars', { type: 'number', nargs: 1 })
       .parseSync()
   );
 }
@@ -61,6 +69,12 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<Fl
   if (!Number.isFinite(args.windowHours) || args.windowHours <= 0) {
     throw new Error(`--window-hours must be a positive number, got: ${args.windowHours}`);
   }
+  if (!Number.isInteger(args.maxTests) || args.maxTests <= 0) {
+    throw new Error(`--max-tests must be a positive integer, got: ${args.maxTests}`);
+  }
+  if (args.maxChars !== undefined && (!Number.isInteger(args.maxChars) || args.maxChars <= 0)) {
+    throw new Error(`--max-chars must be a positive integer, got: ${args.maxChars}`);
+  }
 
   const options: CollectOptions = {
     repo: args.repo,
@@ -69,6 +83,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<Fl
     branch: args.branch,
     windowHours: args.windowHours,
     token,
+    maxTests: args.maxTests,
   };
 
   // Never fail for data reasons: a broken sweep still writes a report saying so, so the
@@ -82,7 +97,7 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<Fl
   }
 
   write(args.outJson, `${JSON.stringify(report, null, 2)}\n`, 'Report');
-  write(args.outMarkdown, `${renderMarkdown(report)}\n`, 'Markdown');
+  write(args.outMarkdown, `${renderMarkdown(report, args.title, args.maxChars)}\n`, 'Markdown');
   console.log(
     `Found ${report.tests.length} flaky test(s) in ${report.runsWithCandidates} of ${report.runsScanned} scanned run(s)`
       + ` (${report.totalCandidates} occurrence(s)`
