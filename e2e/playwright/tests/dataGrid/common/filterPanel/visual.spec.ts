@@ -31,6 +31,6 @@ test.describe('filterPanel', () => {
     await testScreenshot(page, 'dataGrid-filterPanel-popup.png');
 
     await filterBuilder.getField().getValueText().click();
-    await testScreenshot(page, 'dataGrid-filterPanel-popup.-with-editor-popup.png');
+    await testScreenshot(page, 'dataGrid-filterPanel-popup.-with-editor-popup-reopened.png');
   });
 });

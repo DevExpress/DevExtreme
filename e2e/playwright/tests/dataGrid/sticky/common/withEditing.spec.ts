@@ -360,11 +360,11 @@ test.describe('Sticky columns - Editing', () => {
       await editCell.element.click();
       await expect(editCell.getEditor().element).toBeFocused();
 
-      await testScreenshot(page, 'vertical_scroll_and_focused_fixed_column_1.png', { element: dataGrid.element });
+      await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_1_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
 
       await dataGrid.scrollTo({ top: 10000 });
 
-      await testScreenshot(page, 'vertical_scroll_and_focused_fixed_column_2.png', { element: dataGrid.element });
+      await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_2_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
     });
   });
 });
