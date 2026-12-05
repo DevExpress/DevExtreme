@@ -5,6 +5,10 @@ on:
     paths-ignore:
       - 'apps/**/*.md'
   merge_group:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'apps/**/*.md'
   workflow_dispatch:
 
 concurrency:
@@ -59,7 +63,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
 
           lookup-only: true
 
@@ -93,12 +96,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
 
       - name: Build npm packages
         run: pnpm run all:build
 
       - name: Upload build artifacts
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
         with:
           name: devextreme-npm-packages
@@ -118,6 +121,7 @@ jobs:
           key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
 
   custom_bundles:
+    if: github.event_name != 'push'
     runs-on: devextreme-shr2
     timeout-minutes: 7
     needs: build
