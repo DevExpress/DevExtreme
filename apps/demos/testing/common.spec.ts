@@ -5,6 +5,7 @@ import {
   shouldSkipDemo,
 } from '../utils/visual-tests/matrix-test-core';
 import { DEFAULT_THEME_NAME, getScreenshotName } from '../utils/visual-tests/helpers/theme-utils';
+import { checkAccessibility, hasAccessibilityCheck } from '../utils/visual-tests/playwright/accessibility';
 import { THEME } from '../utils/visual-tests/playwright/const';
 import { collectCspViolations, getConsoleMessages } from '../utils/visual-tests/playwright/demo-page';
 import { CSP_LOAD_TEST_TIMEOUT, checkDemoLoadUnderCsp } from '../utils/visual-tests/playwright/csp-load';
@@ -32,9 +33,15 @@ Object.values(FRAMEWORKS).forEach((approach) => {
   const demos = listDemos(approach);
   const hasScreenshotTest = ({ demo, ignored }: ListedDemo): boolean => !ignored
     && !shouldSkipDemo(approach, demo.widgetName, demo.demoName, skippedTests);
+  // The jQuery demos are also checked with axe, on the page of the screenshot test.
+  const isAccessibilityChecked = ({ demo, ignored }: ListedDemo): boolean => approach === FRAMEWORKS.jquery
+    && !ignored
+    && hasAccessibilityCheck(demo.testName);
 
   test.describe(approach, () => {
-    demos.filter(hasScreenshotTest).forEach(({ demo }) => {
+    demos.filter(hasScreenshotTest).forEach((listed) => {
+      const { demo } = listed;
+
       test(demo.testName, async ({ page, cspViolations }) => {
         const pageErrors = await loadDemo(page, demo, true);
 
@@ -46,7 +53,22 @@ Object.values(FRAMEWORKS).forEach((approach) => {
         expect(consoleMessages, 'console errors and warnings').toEqual([]);
         expect(pageErrors, 'uncaught errors in the page').toEqual([]);
 
-        await expect(page).toHaveScreenshot([getScreenshotName(`${demo.testName}.png`, THEME)]);
+        // Soft, so that a changed screenshot does not hide the accessibility violations.
+        await expect.soft(page).toHaveScreenshot([getScreenshotName(`${demo.testName}.png`, THEME)]);
+
+        if (isAccessibilityChecked(listed)) {
+          await checkAccessibility(page, demo.testName);
+        }
+      });
+    });
+
+    demos.filter((listed) => !hasScreenshotTest(listed) && isAccessibilityChecked(listed)).forEach(({ demo }) => {
+      test(`${demo.testName} accessibility`, async ({ page }) => {
+        const pageErrors = await loadDemo(page, demo);
+
+        expect(pageErrors, 'uncaught errors in the page').toEqual([]);
+
+        await checkAccessibility(page, demo.testName);
       });
     });
   });
