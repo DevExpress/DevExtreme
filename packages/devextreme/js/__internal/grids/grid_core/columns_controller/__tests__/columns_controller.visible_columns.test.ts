@@ -174,7 +174,9 @@ describe('getVisibleColumns', () => {
   });
 
   describe('with grouping', () => {
-    const DATA_SOURCE = [{ a: 1, b: 2, c: 3 }];
+    const DATA_SOURCE = [{
+      id: 1, a: 1, b: 2, c: 3,
+    }];
     const GROUPED_COLUMNS: ColumnOptions[] = ['a', { dataField: 'b', groupIndex: 0 }, { dataField: 'c', groupIndex: 1 }];
 
     it('should apply the options of a groupExpand column to every group column', async () => {
@@ -250,7 +252,7 @@ describe('getVisibleColumns', () => {
 
   it('should let a detailExpand column override every option of the detail expand column', async () => {
     const columnsController = await getColumnsController({
-      dataSource: [{ a: 1 }],
+      dataSource: [{ id: 1, a: 1 }],
       columns: ['a', { type: 'detailExpand', width: 40 }],
       masterDetail: { enabled: true },
     });
@@ -288,10 +290,9 @@ describe('moveColumn', () => {
   });
 
   it('should move a column to the end when the target column is fixed and the column is not', async () => {
-    const [a, b, c] = await moveColumn({ columns: [{ dataField: 'a', fixed: true }, 'b', 'c'] }, 2, 0);
+    const [, b, c] = await moveColumn({ columns: [{ dataField: 'a', fixed: true }, 'b', 'c'] }, 1, 0);
 
-    expect(c).toBeGreaterThan(a);
-    expect(c).toBeGreaterThan(b);
+    expect(b).toBeGreaterThan(c);
   });
 
   it('should not treat a sticky column as fixed', async () => {
@@ -306,8 +307,9 @@ describe('moveColumn', () => {
     ['a data column', 'c'],
     ['an AI column', AI_COLUMN],
   ])('should ignore the column fixing of the grid for %s', async (_, target) => {
-    const [a, , c] = await moveColumn({ columns: ['a', 'b', target], columnFixing: { enabled: true } }, 0, 2);
+    const [a, b, c] = await moveColumn({ columns: ['a', 'b', target], columnFixing: { enabled: true } }, 0, 2);
 
+    expect(a).toBeGreaterThan(b);
     expect(a).toBeLessThan(c);
   });
 
@@ -322,11 +324,12 @@ describe('moveColumn', () => {
   });
 
   it('should treat a command column as not fixed when the column fixing of the grid is disabled', async () => {
-    const [a, , buttons] = await moveColumn({
+    const [a, b, buttons] = await moveColumn({
       columns: ['a', 'b', { type: 'buttons' }],
       ...EDITING,
     }, 0, 2);
 
+    expect(a).toBeGreaterThan(b);
     expect(a).toBeLessThan(buttons);
   });
 });
