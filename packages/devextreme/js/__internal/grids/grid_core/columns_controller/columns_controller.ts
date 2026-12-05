@@ -503,7 +503,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   private updateColumnGroupIndexes(currentColumn?: Column): void {
-    normalizeIndexes(this._columns, 'groupIndex', currentColumn, (column: Column) => {
+    normalizeIndexes(this._columns, 'groupIndex', currentColumn, (column) => {
       const { grouped } = column;
 
       delete column.grouped;
@@ -523,20 +523,18 @@ export class ColumnsController extends modules.Controller {
       this._columns,
       'sortIndex',
       currentColumn,
-      (column: Column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
+      (column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
     );
   }
 
-  private updateColumnVisibleIndexes(
-    currentColumn?: Column,
-  ): void {
+  private updateColumnVisibleIndexes(currentColumn?: Column): void {
     const topLevelColumns: Column[] = [];
-    const bandColumnsCache = this.getBandColumnsCache();
+    const { columnParentByIndex } = this.getBandColumnsCache();
     const bandedColumns: Column[] = [];
     const columns = this._columns.filter((column) => !column.command);
 
     columns.forEach((column, i) => {
-      const parentBandColumns = getParentBandColumns(i, bandColumnsCache.columnParentByIndex);
+      const parentBandColumns = getParentBandColumns(i, columnParentByIndex);
 
       if (parentBandColumns.length) {
         bandedColumns.push(column);
@@ -549,10 +547,8 @@ export class ColumnsController extends modules.Controller {
     normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
   }
 
-  private reserveGroupIndex(
-    groupIndex: number | undefined,
-  ): number {
-    const groupColumns: GroupColumn[] = this.getGroupColumns();
+  private reserveGroupIndex(groupIndex: number | undefined): number {
+    const groupColumns = this.getGroupColumns();
 
     if (groupIndex !== undefined && groupIndex >= 0) {
       groupColumns.forEach((groupColumn) => {
