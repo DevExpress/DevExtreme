@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';

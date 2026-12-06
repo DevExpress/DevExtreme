@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { FunnelDataItem } from './funnel';
 
 const CENTER = 0.5;

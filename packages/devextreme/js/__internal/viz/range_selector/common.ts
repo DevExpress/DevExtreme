@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import devices from '@ts/core/devices';
 import { browser } from '@ts/core/utils/browser';
 import { isFunction } from '@ts/core/utils/type';
