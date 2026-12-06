@@ -100,6 +100,19 @@ jobs:
       - name: Build npm packages
         run: pnpm run all:build
 
+      - name: TEMP nx cache size after the first build
+        shell: bash
+        run: |
+          du -sm .nx/cache
+          du -sm .nx/cache/* | sort -n | tail -20
+
+      - name: TEMP second build from the local nx cache
+        run: pnpm run all:build
+
+      - name: TEMP nx cache size after the second build
+        shell: bash
+        run: du -sm .nx/cache
+
       - name: Upload build artifacts
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
