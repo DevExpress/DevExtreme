@@ -1634,6 +1634,7 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
   private deferFocusRestore(): void {
     this.needToRestoreFocus = true;
     this.focusRestoreScrollTop = this._rowsView.getScrollable()?.scrollTop() ?? 0;
+    this._resizeController.resetLastResizeTime();
   }
 
   public cancelFocusRestoreOnScrollAway(scrollTop: number): void {
