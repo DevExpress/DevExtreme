@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDate, isDefined, isNumeric } from '@ts/core/utils/type';

@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { isDefined } from '@ts/core/utils/type';
 import { Tracker } from '@ts/viz/components/tracker';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
