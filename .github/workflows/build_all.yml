@@ -97,6 +97,10 @@ jobs:
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
 
+      - name: TEMP start the first build cold
+        shell: bash
+        run: rm -rf .nx/cache .nx/workspace-data/*.db .nx/workspace-data/*.db-wal .nx/workspace-data/*.db-shm
+
       - name: Build npm packages
         run: pnpm run all:build
 
