@@ -166,6 +166,21 @@ describe('Quick navigation with virtual scrolling while the target row is not re
     expect(getFocusedCell()).toEqual({ rowKey: ROW_COUNT - 1, columnIndex: VIRTUAL_COLUMN_COUNT });
   });
 
+  it('should focus the last cell after Ctrl+End without waiting for a postponed resize', async () => {
+    const instance = await createGridWithVirtualColumns();
+    focusCell(instance, { rowKey: 0, columnIndex: 0 });
+    jest.spyOn(getKeyboardNavigationController(instance), '_getMaxHorizontalOffset').mockReturnValue(MAX_HORIZONTAL_OFFSET);
+    jest.spyOn(instance.getScrollable(), 'scrollLeft').mockReturnValue(MAX_HORIZONTAL_OFFSET);
+
+    triggerKeyDown(instance, 'end', document.activeElement, { ctrlKey: true });
+    // @ts-expect-error
+    instance.getController('data').setViewportPosition(BOTTOM_POSITION);
+    // @ts-expect-error
+    instance.getController('columns').setScrollPosition(MAX_HORIZONTAL_OFFSET);
+
+    expect(getFocusedCell()).toEqual({ rowKey: ROW_COUNT - 1, columnIndex: VIRTUAL_COLUMN_COUNT });
+  });
+
   it('should not move focus to the last cell when the user clicks before its row is rendered', async () => {
     const instance = await createGridWithRows();
     focusCell(instance, { rowKey: 0, columnIndex: 0 });
