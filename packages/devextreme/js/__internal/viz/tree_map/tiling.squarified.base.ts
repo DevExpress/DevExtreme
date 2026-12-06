@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { RowData, TilingData, TilingItem } from '@ts/viz/tree_map/tiling';
 import { buildSidesData, calculateRectangles, getStaticSideIndex } from '@ts/viz/tree_map/tiling';
 
