@@ -28,6 +28,7 @@ const GRID_WIDTH = 300;
 const MAX_HORIZONTAL_OFFSET = (VIRTUAL_COLUMN_COUNT + 1) * VIRTUAL_COLUMN_WIDTH - GRID_WIDTH;
 
 const RESIZE_TIMEOUT = 300;
+const COLUMN_RENDERING_TIMEOUT = 50;
 
 const FOCUSED_LAST_CELL_EVENTS = [
   `changing 0:0 -> ${ROW_COUNT - 1}:${VIRTUAL_COLUMN_COUNT}`,
@@ -225,6 +226,20 @@ describe('Quick navigation with virtual scrolling while the target row is not re
     expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
 
     jest.runAllTimers();
+
+    expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
+  });
+
+  it('should raise onFocusedCellChanging before onFocusedCellChanged after Ctrl+End when the virtual columns are rendered on a timeout', async () => {
+    const { events, options } = trackFocusedCellEvents();
+    const instance = await createGridWithVirtualColumns(options);
+    focusCell(instance, { rowKey: 0, columnIndex: 0 });
+    raiseScrollEventInsideScrollTo(instance);
+    // @ts-expect-error
+    jest.spyOn(instance.getController('columns'), 'getScrollingTimeout').mockReturnValue(COLUMN_RENDERING_TIMEOUT);
+    events.length = 0;
+
+    pressCtrlKey(instance, 'end');
 
     expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
   });
