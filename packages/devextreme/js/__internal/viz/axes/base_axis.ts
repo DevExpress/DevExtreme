@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type {
   ArgumentAxis, ArgumentAxisLabel, CommonAxisSettings, ValueAxis,
 } from '@js/viz/chart';

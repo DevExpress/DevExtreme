@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the projection and its engine */
 
 import { extend } from '@ts/core/utils/extend';

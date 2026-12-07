@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 interface RangeViewParams {

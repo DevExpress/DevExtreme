@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { CommonPaneSettings } from '@js/viz/chart';
 import { each as _each } from '@ts/core/utils/iterator';
 import { refreshPaths } from '@ts/viz/core/renderers/renderer';

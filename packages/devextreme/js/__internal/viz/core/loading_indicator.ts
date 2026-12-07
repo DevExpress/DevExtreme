@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { Size } from '@ts/viz/core/types';
 
 import type { ThemeValue } from './base_theme_manager';
