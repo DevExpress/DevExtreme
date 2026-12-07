@@ -205,9 +205,9 @@ happens before the page opens. Do not write the tag and a `test.skip` by `theme`
 not wrap `onlyTheme` in a method on `test`: Playwright takes the location of a test from the caller
 of `test()`, so every test would point at `fixtures.ts`.
 
-Do not set the theme with `test.use({ theme })`. It overrides the job's theme, so the test runs in
-the pinned theme in both folder jobs, twice with the same result, and never in the job of that
-theme. `test.use` is for the browser size and the optional libraries of the test page:
+The lint rejects `test.use({ theme })`: it overrides the job's theme, so the test runs in the
+pinned theme in both folder jobs, twice with the same result, and never in the job of that theme.
+`test.use` is for the browser size and the optional libraries of the test page:
 
 ```ts
 test.use({ browserSize: [900, 600] });               // this file runs in a 900x600 window

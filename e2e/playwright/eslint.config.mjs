@@ -72,7 +72,6 @@ export default [
     files: ['**/*.ts'],
     ignores: [
       'playwright.config.ts',
-      'tests/scheduler/**/*.ts',
     ],
     rules: {
       'no-restricted-syntax': ['error', {
@@ -90,6 +89,9 @@ export default [
       }, {
         selector: "Property[key.name='timeout']",
         message: 'Do not raise a timeout. If this is a widget option, disable the rule on this line and say so.',
+      }, {
+        selector: "CallExpression[callee.object.name='test'][callee.property.name='use'] > ObjectExpression > Property[key.name='theme']",
+        message: 'Do not pin the theme: the CI job defines it. A test of one theme takes onlyTheme(theme) from fixtures.ts.',
       }],
     },
   },

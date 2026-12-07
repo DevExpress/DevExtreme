@@ -29,6 +29,11 @@ const collectEventsCallbackResults = async (page: Page): Promise<any[][]> => [
   await CallbackTestHelper.getClientResults<any>(page, 'onDragEndToItemData'),
 ];
 
+type UpdatingWindow = Window & {
+  resolveUpdating?: (cancel: boolean) => void;
+  isAppointmentUpdated?: boolean;
+};
+
 const getLeft = (element: Locator): Promise<number> => element.evaluate(
   (node) => node.getBoundingClientRect().left,
 );
@@ -130,10 +135,11 @@ test.describe('Scheduler dragging - drag events', () => {
       ...options,
       onAppointmentUpdating: (e: AppointmentUpdatingEvent) => {
         e.cancel = new Promise((resolve) => {
-          setTimeout(() => {
-            resolve(false);
-          }, 5000);
+          (window as UpdatingWindow).resolveUpdating = resolve;
         });
+      },
+      onAppointmentUpdated: () => {
+        (window as UpdatingWindow).isAppointmentUpdated = true;
       },
     }), DEFAULT_SELECTOR, {
       arg: {
@@ -162,13 +168,13 @@ test.describe('Scheduler dragging - drag events', () => {
     await dragToElement(page, appointment.element, targetCell2);
     await dragToElement(page, appointment.element, targetCell2);
 
-    // The onAppointmentUpdating Promise resolves on a 5s timer that the page does not report.
-    await page.waitForTimeout(6000);
+    await page.evaluate(() => (window as UpdatingWindow).resolveUpdating!(false));
+    await expect.poll(() => page.evaluate(() => (window as UpdatingWindow).isAppointmentUpdated))
+      .toBe(true);
 
-    const leftAfterPromiseResolved = await getLeft(appointment.element);
     const cell1Left = await getLeft(targetCell1);
 
-    expect(leftAfterPromiseResolved).not.toBe(initialLeft);
-    expect(leftAfterPromiseResolved).toBe(cell1Left);
+    expect(cell1Left).not.toBe(initialLeft);
+    await expect.poll(() => getLeft(appointment.element)).toBe(cell1Left);
   });
 });

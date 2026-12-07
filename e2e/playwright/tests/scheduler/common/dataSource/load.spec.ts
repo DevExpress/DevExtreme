@@ -21,14 +21,34 @@ const repaint = (page: Page): Promise<void> => page.evaluate(() => {
   (window as any).widget.repaint();
 });
 
+// The store reports a push once the data source has aggregated it. The scheduler subscribed to the
+// report first and starts its reloads in it, so the data source loads until the last one ends.
 const pushDataToStore = async (
   page: Page,
   key: unknown,
   data: unknown,
-): Promise<void> => page.evaluate(({ storeKey, storeData }) => {
-  const store = (window as any).widget.getDataSource().store();
+): Promise<void> => page.evaluate(({ storeKey, storeData }) => new Promise<void>((resolve) => {
+  const dataSource = (window as any).widget.getDataSource();
+  const store = dataSource.store();
+  const onLoadingChanged = (isLoading: boolean): void => {
+    if (!isLoading) {
+      dataSource.off('loadingChanged', onLoadingChanged);
+      resolve();
+    }
+  };
+  const onPush = (): void => {
+    store.off('push', onPush);
+
+    if (dataSource.isLoading()) {
+      dataSource.on('loadingChanged', onLoadingChanged);
+    } else {
+      resolve();
+    }
+  };
+
+  store.on('push', onPush);
   store.push([{ type: 'update', key: storeKey, data: storeData }]);
-}, { storeKey: key, storeData: data });
+}), { storeKey: key, storeData: data });
 
 const createSchedulerWithLoadOptions = async (
   page: Page,
@@ -138,9 +158,7 @@ test.describe('Scheduler - DataSource loading', () => {
     await repaint(page);
 
     await pushDataToStore(page, 0, {});
-    // No event marks that the store push is processed, and an extra load must have time to happen.
-    await page.waitForTimeout(200);
 
-    await expect.poll(async () => (await getWindow(page))?.loadCount).toBe(2);
+    expect((await getWindow(page))?.loadCount).toBe(2);
   });
 });

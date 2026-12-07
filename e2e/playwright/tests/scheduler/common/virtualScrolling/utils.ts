@@ -135,11 +135,13 @@ export const setZoomLevel = async (page: Page, zoomLevel: number): Promise<void>
   zoomLevel,
 );
 
-// Rendering thousands of appointments can block the page longer than the default expect timeout.
-const RENDER_TIMEOUT = 20000;
+// Rendering thousands of appointments blocks the page longer than the default expect timeout, and
+// nothing on the page changes before the render ends.
+// eslint-disable-next-line no-restricted-syntax
+const RENDER_WAIT = { timeout: 20000 };
 
 export const waitForAppointmentsRender = async (scheduler: Scheduler): Promise<void> => {
-  await expect(scheduler.appointments.first()).toBeAttached({ timeout: RENDER_TIMEOUT });
+  await expect(scheduler.appointments.first()).toBeAttached(RENDER_WAIT);
 };
 
 export const waitForViewportRender = async (scheduler: Scheduler): Promise<void> => {
@@ -150,5 +152,5 @@ export const waitForViewportRender = async (scheduler: Scheduler): Promise<void>
 
     return document.elementsFromPoint(left + width / 2, top + height / 2)
       .some((element) => element.classList.contains('dx-scheduler-date-table-cell'));
-  }), { timeout: RENDER_TIMEOUT }).toBe(true);
+  }), RENDER_WAIT).toBe(true);
 };

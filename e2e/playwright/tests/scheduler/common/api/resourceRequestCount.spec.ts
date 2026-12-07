@@ -22,6 +22,17 @@ const logResourceRequests = (page: Page): { count: number } => {
   return requestLogger;
 };
 
+const expectRequestCount = async (
+  page: Page,
+  requestLogger: { count: number },
+  count: number,
+): Promise<void> => {
+  await expect.poll(() => requestLogger.count).toBe(count);
+  // eslint-disable-next-line no-restricted-syntax -- proves that no extra request goes out
+  await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
+  expect(requestLogger.count).toBe(count);
+};
+
 test.describe('Scheduler API - request counting', () => {
   test('Request should be requested only once for color appointments (week)', async ({ page }) => {
     const requestLogger = logResourceRequests(page);
@@ -61,11 +72,7 @@ test.describe('Scheduler API - request counting', () => {
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
-    await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
-
-    const initialRequestCount = requestLogger.count;
-
-    expect(initialRequestCount).toBe(1);
+    await expectRequestCount(page, requestLogger, 1);
   });
 
   test('Request should be requested only once for color appointments (agenda)', async ({ page }) => {
@@ -106,11 +113,7 @@ test.describe('Scheduler API - request counting', () => {
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
-    await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
-
-    const initialRequestCount = requestLogger.count;
-
-    expect(initialRequestCount).toBe(1);
+    await expectRequestCount(page, requestLogger, 1);
   });
 
   test('Request should be requested only once for grouping', async ({ page }) => {
@@ -139,17 +142,10 @@ test.describe('Scheduler API - request counting', () => {
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
-    await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
-
-    const initialRequestCount = requestLogger.count;
+    await expectRequestCount(page, requestLogger, 1);
 
     await scheduler.option('groups', ['ownerId', 'roomId']);
-    await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
-
-    const afterUpdateRequestCount = requestLogger.count;
-
-    expect(initialRequestCount).toBe(1);
-    expect(afterUpdateRequestCount).toBe(2);
+    await expectRequestCount(page, requestLogger, 2);
   });
 
   test('should be no requests for no grouping and appointments without color', async ({ page }) => {
@@ -186,10 +182,6 @@ test.describe('Scheduler API - request counting', () => {
     const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
-    await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
-
-    const initialRequestCount = requestLogger.count;
-
-    expect(initialRequestCount).toBe(0);
+    await expectRequestCount(page, requestLogger, 0);
   });
 });
