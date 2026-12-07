@@ -5,7 +5,7 @@ import {
 } from '../../helpers/vizMocks.js';
 import { Label } from 'viz/series/points/label';
 import { LayoutManager } from 'viz/chart_components/layout_manager';
-import { LayoutElement as LayoutElementClass, WrapperLayoutElement } from '__internal/viz/core/layout_element';
+import { LayoutElement as LayoutElementClass, StaticLayoutBox } from '__internal/viz/core/layout_element';
 
 const canvasTemplate = {
     width: 1000,
@@ -762,7 +762,7 @@ QUnit.test('position legend, vertical, bottom', function(assert) {
     LM.layoutInsideLegend(LE, this.canvas);
 
     assert.deepEqual(LE.position.getCall(0).args[0], {
-        of: new WrapperLayoutElement(null, { x: 0, y: 0, width: 100, height: 80 }),
+        of: new StaticLayoutBox({ x: 0, y: 0, width: 100, height: 80 }),
         my: { horizontal: 'center', vertical: 'top' },
         at: { horizontal: 'center', vertical: 'bottom' },
     });
@@ -775,7 +775,7 @@ QUnit.test('position legend, horizontal, left', function(assert) {
     LM.layoutInsideLegend(LE, this.canvas);
 
     assert.deepEqual(LE.position.getCall(0).args[0], {
-        of: new WrapperLayoutElement(null, { x: 20, y: 0, width: 80, height: 100 }),
+        of: new StaticLayoutBox({ x: 20, y: 0, width: 80, height: 100 }),
         my: { horizontal: 'right', vertical: 'top' },
         at: { horizontal: 'left', vertical: 'top' },
     });
