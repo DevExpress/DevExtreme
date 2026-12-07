@@ -497,15 +497,8 @@ export class ColumnsController extends modules.Controller {
     });
   }
 
-  private updateColumnGroupIndexes(currentColumn?: Column): void {
-    normalizeIndexes(this._columns, 'groupIndex', currentColumn, (column) => {
-      const { grouped } = column;
-
-      delete column.grouped;
-
-      return grouped;
-    });
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected updateColumnGroupIndexes(currentColumn?: Column): void {}
 
   private updateColumnSortIndexes(currentColumn?: Column): void {
     this._columns.forEach((column) => {
@@ -544,23 +537,9 @@ export class ColumnsController extends modules.Controller {
     normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
   }
 
-  private reserveGroupIndex(groupIndex: number | undefined): number {
-    const groupColumns = this.getGroupColumns();
-
-    if (groupIndex !== undefined && groupIndex >= 0) {
-      groupColumns.forEach((groupColumn) => {
-        if (groupColumn.groupIndex >= groupIndex) {
-          groupColumn.groupIndex += 1;
-        }
-      });
-
-      return groupIndex;
-    }
-
-    return groupColumns.reduce(
-      (nextGroupIndex, groupColumn) => Math.max(nextGroupIndex, groupColumn.groupIndex + 1),
-      0,
-    );
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected reserveGroupIndex(groupIndex: number | undefined): number | undefined {
+    return undefined;
   }
 
   public reinit(ignoreColumnOptionNames?: string[] | false): void {

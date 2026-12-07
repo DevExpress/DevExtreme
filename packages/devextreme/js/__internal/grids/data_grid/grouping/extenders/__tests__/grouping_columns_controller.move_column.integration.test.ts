@@ -2,13 +2,12 @@ import {
   afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
-import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
-
 import {
   afterTest,
   beforeTest,
   createDataGrid,
-} from '../../__tests__/__mock__/helpers/utils';
+} from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
+import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
 
 describe('moveColumn', () => {
   beforeEach(beforeTest);
