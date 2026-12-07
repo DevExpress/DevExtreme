@@ -26,7 +26,6 @@ export async function openContainerPage(page: Page, url: string): Promise<void> 
   }, INITIAL_BODY_KEY);
 }
 
-// What TestCafe's clearTestPage did between the tests of a fixture that kept its page.
 export async function clearContainerPage(page: Page): Promise<void> {
   await page.evaluate((key) => {
     const widgetSelector = '.dx-widget';
@@ -95,8 +94,8 @@ export const a11yCheck = async (
     ? { ...options, runOnly: COLOR_CONTRAST_RULE }
     : options;
 
-  // Legacy mode runs axe.run() in the page, as TestCafe did. The default mode opens a blank page
-  // for every check to merge per-frame results, which the suite pays for thousands of times.
+  // Legacy mode runs axe.run() in the page. The default mode opens a blank page for every check to
+  // merge per-frame results, which the suite pays for thousands of times.
   const builder = new AxeBuilder({ page })
     .setLegacyMode()
     .options({ rules: {}, ...effectiveOptions });

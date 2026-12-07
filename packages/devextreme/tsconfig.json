@@ -46,7 +46,6 @@
   "include": [
     "js/**/*.d.ts",
     "../devextreme-themebuilder",
-    "testing/testcafe",
     "testing/runner/**/*.ts"
   ]
 }
