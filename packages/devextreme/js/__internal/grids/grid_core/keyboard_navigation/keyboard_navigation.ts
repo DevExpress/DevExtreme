@@ -1634,6 +1634,7 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
   private deferFocusRestore(): void {
     this.needToRestoreFocus = true;
     this.focusRestoreScrollTop = this._rowsView.getScrollable()?.scrollTop() ?? 0;
+    this._resizeController.resetLastResizeTime();
   }
 
   public cancelFocusRestoreOnScrollAway(scrollTop: number): void {
@@ -1941,6 +1942,10 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
 
   public updateFocus(isRenderView: boolean, skipFocusEvent = false): void {
     this._updateFocusTimeout = setTimeout(() => {
+      if (isRenderView && this.needToRestoreFocus) {
+        return;
+      }
+
       if (this._needFocusEditingCell()) {
         this._editingController._focusEditingCell();
         return;
