@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 const TOOLTIP_OFFSET = 12;

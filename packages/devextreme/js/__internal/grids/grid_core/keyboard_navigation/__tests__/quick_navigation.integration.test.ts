@@ -1,12 +1,14 @@
 import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
+import type { Properties as DataGridProperties } from '@js/ui/data_grid';
 import type { DataGridInstance } from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
 import {
   afterTest,
   beforeTest,
   createDataGrid,
 } from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
+import type { ScrollOffset } from '@ts/grids/grid_core/keyboard_navigation/types';
 
 import {
   getKeyboardNavigationController,
@@ -24,6 +26,14 @@ const VIRTUAL_COLUMN_COUNT = 30;
 const VIRTUAL_COLUMN_WIDTH = 100;
 const GRID_WIDTH = 300;
 const MAX_HORIZONTAL_OFFSET = (VIRTUAL_COLUMN_COUNT + 1) * VIRTUAL_COLUMN_WIDTH - GRID_WIDTH;
+
+const RESIZE_TIMEOUT = 300;
+const COLUMN_RENDERING_TIMEOUT = 50;
+
+const FOCUSED_LAST_CELL_EVENTS = [
+  `changing 0:0 -> ${ROW_COUNT - 1}:${VIRTUAL_COLUMN_COUNT}`,
+  `changed ${ROW_COUNT - 1}`,
+];
 
 interface FocusedCell {
   rowKey: number;
@@ -72,7 +82,9 @@ const createGridWithRows = async (): Promise<DataGridInstance> => {
   return instance;
 };
 
-const createGridWithVirtualColumns = async (): Promise<DataGridInstance> => {
+const createGridWithVirtualColumns = async (
+  options: DataGridProperties = {},
+): Promise<DataGridInstance> => {
   const dataFields = Array.from({ length: VIRTUAL_COLUMN_COUNT }, (_, index) => `field${index}`);
   const { instance } = await createDataGrid({
     dataSource: Array.from({ length: ROW_COUNT }, (_, id) => ({
@@ -84,6 +96,7 @@ const createGridWithVirtualColumns = async (): Promise<DataGridInstance> => {
     columnWidth: VIRTUAL_COLUMN_WIDTH,
     columns: ['id', ...dataFields],
     scrolling: { mode: 'virtual', columnRenderingMode: 'virtual' },
+    ...options,
   });
 
   return instance;
@@ -101,6 +114,40 @@ const scrollRowsViewTo = (instance: DataGridInstance, top: number): void => {
     scrollOffset: { top, left: 0 },
   });
   jest.runAllTimers();
+};
+
+const raiseScrollEventInsideScrollTo = (instance: DataGridInstance): void => {
+  const scrollable = instance.getScrollable();
+  const rowsView = instance.getView('rowsView') as unknown as ScrollHandler;
+  const controller = getKeyboardNavigationController(instance);
+  const scrollOffset = { top: TOP_POSITION, left: 0 };
+
+  jest.spyOn(controller, '_getMaxVerticalOffset').mockReturnValue(BOTTOM_POSITION);
+  jest.spyOn(controller, '_getMaxHorizontalOffset').mockReturnValue(MAX_HORIZONTAL_OFFSET);
+  jest.spyOn(scrollable, 'scrollLeft').mockImplementation(() => scrollOffset.left);
+  jest.spyOn(scrollable, 'scrollTo').mockImplementation(({ top, left }: ScrollOffset) => {
+    scrollOffset.top = top ?? scrollOffset.top;
+    scrollOffset.left = left ?? scrollOffset.left;
+    // @ts-expect-error
+    instance.getController('data').setViewportPosition(scrollOffset.top);
+    rowsView._handleScroll({ component: scrollable, scrollOffset: { ...scrollOffset } });
+  });
+};
+
+const trackFocusedCellEvents = (): { events: string[]; options: DataGridProperties } => {
+  const events: string[] = [];
+
+  return {
+    events,
+    options: {
+      onFocusedCellChanging: ({
+        prevRowIndex, prevColumnIndex, newRowIndex, newColumnIndex,
+      }): void => {
+        events.push(`changing ${prevRowIndex}:${prevColumnIndex} -> ${newRowIndex}:${newColumnIndex}`);
+      },
+      onFocusedCellChanged: ({ rowIndex }): void => { events.push(`changed ${rowIndex}`); },
+    },
+  };
 };
 
 describe('Quick navigation with virtual scrolling while the target row is not rendered', () => {
@@ -164,6 +211,37 @@ describe('Quick navigation with virtual scrolling while the target row is not re
     renderRowsAt(instance, BOTTOM_POSITION);
 
     expect(getFocusedCell()).toEqual({ rowKey: ROW_COUNT - 1, columnIndex: VIRTUAL_COLUMN_COUNT });
+  });
+
+  it('should raise onFocusedCellChanging before onFocusedCellChanged after Ctrl+End without waiting for a postponed resize', async () => {
+    const { events, options } = trackFocusedCellEvents();
+    const instance = await createGridWithVirtualColumns(options);
+    focusCell(instance, { rowKey: 0, columnIndex: 0 });
+    raiseScrollEventInsideScrollTo(instance);
+    events.length = 0;
+
+    triggerKeyDown(instance, 'end', document.activeElement, { ctrlKey: true });
+    jest.advanceTimersByTime(RESIZE_TIMEOUT - 1);
+
+    expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
+
+    jest.runAllTimers();
+
+    expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
+  });
+
+  it('should raise onFocusedCellChanging before onFocusedCellChanged after Ctrl+End when the virtual columns are rendered on a timeout', async () => {
+    const { events, options } = trackFocusedCellEvents();
+    const instance = await createGridWithVirtualColumns(options);
+    focusCell(instance, { rowKey: 0, columnIndex: 0 });
+    raiseScrollEventInsideScrollTo(instance);
+    // @ts-expect-error
+    jest.spyOn(instance.getController('columns'), 'getScrollingTimeout').mockReturnValue(COLUMN_RENDERING_TIMEOUT);
+    events.length = 0;
+
+    pressCtrlKey(instance, 'end');
+
+    expect(events).toEqual(FOCUSED_LAST_CELL_EVENTS);
   });
 
   it('should not move focus to the last cell when the user clicks before its row is rendered', async () => {

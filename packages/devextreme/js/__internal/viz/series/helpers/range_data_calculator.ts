@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { VisualRange } from '@js/common/charts';
 import { noop } from '@ts/core/utils/common';
 import { isDefined, isObject } from '@ts/core/utils/type';

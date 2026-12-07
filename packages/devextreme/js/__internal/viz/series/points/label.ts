@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import formatHelper from '@ts/core/format_helper';
 import { getNumberFormatLocale, withFormatLocale } from '@ts/core/global_format_config';
 import { extend } from '@ts/core/utils/extend';

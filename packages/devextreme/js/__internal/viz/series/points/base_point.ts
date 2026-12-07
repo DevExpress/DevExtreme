@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesPoint } from '@js/common/charts';
 import type { chartPointAggregationInfoObject } from '@js/viz/chart';
 import { noop as _noop } from '@ts/core/utils/common';

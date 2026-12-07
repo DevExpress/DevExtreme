@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
 import type { BaseWidgetAnnotationConfig } from '@js/viz/core/base_widget';
 import type { dxPieChartAnnotationConfig } from '@js/viz/pie_chart';

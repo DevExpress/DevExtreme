@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
 import { noop } from '@ts/core/utils/common';

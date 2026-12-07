@@ -10,7 +10,7 @@ import type * as HandedOut from '@ts/viz/handed_out';
 import * as rawPalette from '@ts/viz/palette';
 import { getTheme as getRawTheme } from '@ts/viz/themes';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- themes are untyped option trees
 type Theme = Record<string, any>;
 
 const palette = publicPalette as unknown as typeof HandedOut;

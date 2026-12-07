@@ -54,14 +54,29 @@
         ]
       }
     },
+    "update-topics": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "pnpm exec ts-node tools/scripts/update-topics.ts"
+      },
+      "metadata": {
+        "description": "Clone documentation and update topics against metadata artifacts."
+      }
+    },
     "inject-descriptions": {
       "executor": "nx:run-commands",
       "cache": false,
       "options": {
         "command": "pnpm exec ts-node tools/scripts/inject-descriptions.ts"
       },
+      "configurations": {
+        "internal": {
+          "command": "pnpm exec ts-node tools/scripts/inject-descriptions.ts --internal"
+        }
+      },
       "metadata": {
-        "description": "Clone documentation, update topics against metadata artifacts, inject descriptions into dx.all.d.ts and modules."
+        "description": "Inject descriptions into the built devextreme and devextreme-dist declarations. Use -c internal for the internal packages."
       }
     },
     "pack:themebuilder-to-artifacts": {
@@ -148,9 +163,10 @@
       "options": {
         "commands": [
           "pnpm nx make-aspnet-metadata devextreme-metadata",
-          "pnpm nx inject-descriptions workflows",
+          "pnpm nx update-topics workflows",
           "pnpm nx build devextreme-scss",
           "pnpm nx build-dist devextreme",
+          "pnpm nx inject-descriptions workflows",
           "pnpm nx build devextreme-themebuilder",
           "pnpm nx copy:artifacts-to-root workflows",
           "pnpm nx copy:bootstrap workflows",
@@ -166,9 +182,10 @@
         "internal": {
           "commands": [
             "pnpm nx make-aspnet-metadata devextreme-metadata",
-            "pnpm nx inject-descriptions workflows",
+            "pnpm nx update-topics workflows",
             "pnpm nx build devextreme-scss",
             "pnpm nx build-dist devextreme",
+            "pnpm nx inject-descriptions workflows",
             "pnpm nx build devextreme-themebuilder",
             "pnpm nx copy:artifacts-to-root workflows",
             "pnpm nx copy:bootstrap workflows",
@@ -178,6 +195,7 @@
             "pnpm nx pack --configuration with-descriptions devextreme-angular",
             "pnpm nx pack:release-tgz workflows",
             "pnpm nx build-dist devextreme -c internal",
+            "pnpm nx inject-descriptions workflows -c internal",
             "pnpm nx pack:devextreme-internal-to-artifacts workflows",
             "pnpm nx pack:devextreme-dist-internal-to-artifacts workflows"
           ]
