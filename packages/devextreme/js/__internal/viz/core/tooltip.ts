@@ -275,7 +275,8 @@ export let Tooltip = class Tooltip {
               onRendered: () => {
                 removeElements(htmlContainers.splice(0, htmlContainers.length - 1));
 
-                this._textHtml = this._textHtml.replaceWith(containerToTemplateRender);
+                this._textHtml.replaceWith(containerToTemplateRender);
+                this._textHtml = containerToTemplateRender;
 
                 state.html = this._textHtml.html();
                 if (getWidth(this._textHtml) === 0 && getHeight(this._textHtml) === 0) {
