@@ -4,8 +4,8 @@ import {
   enableProdMode,
   inject,
   viewChild,
-  type AfterViewInit,
 } from '@angular/core';
+import type { AfterViewInit } from '@angular/core';
 import {
   DxFormModule,
   DxFormComponent,

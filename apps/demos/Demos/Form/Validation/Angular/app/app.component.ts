@@ -13,12 +13,14 @@ import {
 } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
 import Validator from 'devextreme/ui/validator';
-import type { AsyncRule } from 'devextreme-angular/common';
-import { DxFormModule, DxFormComponent, type DxFormTypes } from 'devextreme-angular/ui/form';
+import type { ValidationCallbackData } from 'devextreme-angular/common';
+import { DxFormModule, DxFormComponent } from 'devextreme-angular/ui/form';
+import type { DxFormTypes } from 'devextreme-angular/ui/form';
 import type { DxTextBoxTypes } from 'devextreme-angular/ui/text-box';
 import type { DxDateBoxTypes } from 'devextreme-angular/ui/date-box';
 import type { DxDateRangeBoxTypes } from 'devextreme-angular/ui/date-range-box';
-import { DxButtonModule, type DxButtonTypes } from 'devextreme-angular/ui/button';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
+import type { DxButtonTypes } from 'devextreme-angular/ui/button';
 import { Service } from './app.service';
 
 type EditorOptions = DxTextBoxTypes.Properties;
@@ -27,7 +29,7 @@ if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
 
-const sendRequest = function (value) {
+const sendRequest = function (value: string) {
   const invalidEmail = 'test@dx-email.com';
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -79,7 +81,7 @@ export class AppComponent {
     valueChangeEvent: 'keyup',
     onValueChanged: () => {
       const editor = this.form().instance.getEditor('ConfirmPassword');
-      if (editor.option('value')) {
+      if (editor?.option('value')) {
         const instance = Validator.getInstance(editor.element()) as Validator;
         instance.validate();
       }
@@ -178,13 +180,13 @@ export class AppComponent {
 
   private readonly changePasswordMode = (name: string) => {
     const editor = this.form().instance.getEditor(name);
-    editor.option(
+    editor?.option(
       'mode',
       editor.option('mode') === 'text' ? 'password' : 'text',
     );
   };
 
-  validateVacationDatesRange({ value }) {
+  validateVacationDatesRange({ value }: ValidationCallbackData): boolean {
     const [startDate, endDate] = value;
 
     if (startDate === null || endDate === null) {
@@ -197,7 +199,7 @@ export class AppComponent {
     return daysDifference < 25;
   }
 
-  validateVacationDatesPresence({ value }) {
+  validateVacationDatesPresence({ value }: ValidationCallbackData): boolean {
     const [startDate, endDate] = value;
 
     if (startDate === null && endDate === null) {
@@ -207,7 +209,7 @@ export class AppComponent {
     return startDate !== null && endDate !== null;
   }
 
-  readonly asyncValidation: AsyncRule['validationCallback'] = ({ value }) => sendRequest(value);
+  readonly asyncValidation = ({ value }: ValidationCallbackData): Promise<unknown> => sendRequest(value);
 
   readonly onFormSubmit = (e: SubmitEvent) => {
     notify({
@@ -224,7 +226,7 @@ export class AppComponent {
   readonly onOptionChanged = (e: DxFormTypes.OptionChangedEvent) => {
     if (e.name === 'isDirty') {
       const resetButton = this.form().instance.getButton('Reset');
-      resetButton.option('disabled', !e.value);
+      resetButton?.option('disabled', !e.value);
     }
   };
 }

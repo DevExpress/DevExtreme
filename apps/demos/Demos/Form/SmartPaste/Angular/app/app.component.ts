@@ -2,14 +2,13 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   Component, enableProdMode, inject, viewChild,
 } from '@angular/core';
-import { AzureOpenAI, type OpenAI } from 'openai';
+import { AzureOpenAI } from 'openai';
+import type { OpenAI } from 'openai';
 import { DxTextAreaModule } from 'devextreme-angular';
-import {
-  AIIntegration,
-  type RequestParams,
-  type Response,
-} from 'devextreme-angular/common/ai-integration';
-import { DxButtonModule, type DxButtonTypes } from 'devextreme-angular/ui/button';
+import { AIIntegration } from 'devextreme-angular/common/ai-integration';
+import type { RequestParams, Response } from 'devextreme-angular/common/ai-integration';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
+import type { DxButtonTypes } from 'devextreme-angular/ui/button';
 import { DxFormModule, DxFormComponent } from 'devextreme-angular/ui/form';
 import notify from 'devextreme/ui/notify';
 
@@ -128,8 +127,8 @@ export class AppComponent {
     const signal = controller.signal;
 
     const aiPrompt: AIMessage[] = [
-      { role: 'system', content: prompt.system },
-      { role: 'user', content: prompt.user },
+      { role: 'system', content: prompt.system ?? '' },
+      { role: 'user', content: prompt.user ?? '' },
     ];
     const promise = this.getAIResponse(aiPrompt, signal);
 
@@ -156,7 +155,7 @@ export class AppComponent {
     };
 
     const response = await this.aiService.chat.completions.create(params, { signal });
-    const result = response.choices[0].message?.content;
+    const result = response.choices[0].message?.content ?? '';
 
     return result;
   }
