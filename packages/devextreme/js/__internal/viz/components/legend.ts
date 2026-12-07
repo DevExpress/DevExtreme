@@ -12,8 +12,8 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
-import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
-import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
+import type { AlignedLayoutRect, LayoutAlignment, LayoutBox } from '@ts/viz/core/layout_element';
+import { LayoutElement, StaticLayoutBox, WrapperLayoutElement } from '@ts/viz/core/layout_element';
 import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { getFuncIri, processHatchingAttrs } from '@ts/viz/core/renderers/renderer';
 import type { TitleInstance } from '@ts/viz/core/title';
@@ -84,7 +84,7 @@ interface CreatedLegendItem {
   states: LegendItemStates;
   itemTextPosition: Position;
   markerOffset: number;
-  bBoxes: WrapperLayoutElement[];
+  bBoxes: LayoutBox[];
   renderMarker: (state: ThemeValue) => void;
 }
 
@@ -1095,7 +1095,7 @@ export let Legend = class Legend extends LayoutElement {
           width: item.width,
           height: item.height,
         };
-        const itemBBox = new WrapperLayoutElement(null, itemBBoxOptions);
+        const itemBBox = new StaticLayoutBox(itemBBoxOptions);
         const itemLegend = this._items[item.itemIndex];
 
         wrap.position({
