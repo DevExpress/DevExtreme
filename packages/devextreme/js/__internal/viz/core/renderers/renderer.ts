@@ -1,16 +1,4 @@
-/* eslint-disable max-classes-per-file */
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable @typescript-eslint/no-use-before-define */
+/* eslint-disable max-classes-per-file -- the SVG element classes and their renderer */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -258,7 +246,7 @@ function restoreRoot(root: SvgElementInstance, container: Element): void {
 }
 
 function isObjectArgument(value: ThemeValue): value is SvgAttributes {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- description returned as is
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- returned as is
   return value && (typeof value !== 'string');
 }
 
@@ -272,7 +260,9 @@ export function getFuncIri(id: string | null, pathModified?: boolean): string | 
 }
 
 function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
+  // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
   for (key in source) {
     target[key] = source[key];
   }
@@ -281,22 +271,22 @@ function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeVa
 
 const preserveAspectRatioMap = {
   full: NONE,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   lefttop: 'xMinYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftcenter: 'xMinYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftbottom: 'xMinYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centertop: 'xMidYMin',
   center: 'xMidYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centerbottom: 'xMidYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   righttop: 'xMaxYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightcenter: 'xMaxYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightbottom: 'xMaxYMax',
 };
 
@@ -369,35 +359,6 @@ const buildArcPath: (...args: ArcParams) => string = function (
   ].join(' ');
 };
 
-function buildPathSegments(points: ThemeValue, type: string): PathSegment[] {
-  let list: PathSegment[] = [['M', 0, 0]];
-  switch (type) {
-    case 'line':
-      list = buildLineSegments(points);
-      break;
-    case 'area':
-      list = buildLineSegments(points, true);
-      break;
-    case 'bezier':
-      list = buildCurveSegments(points);
-      break;
-    case 'bezierarea':
-      list = buildCurveSegments(points, true);
-      break;
-    default:
-      break;
-  }
-  return list;
-}
-
-function buildLineSegments(points: ThemeValue, close?: boolean): PathSegment[] {
-  return buildSegments(points, buildSimpleLineSegment, close);
-}
-
-function buildCurveSegments(points: ThemeValue, close?: boolean): PathSegment[] {
-  return buildSegments(points, buildSimpleCurveSegment, close);
-}
-
 function buildSegments(
   points: ThemeValue,
   buildSimpleSegment: (
@@ -407,11 +368,9 @@ function buildSegments(
   ) => PathSegment[],
   close: boolean | undefined,
 ): PathSegment[] {
-  let i;
-  let ii;
   const list: PathSegment[] = [];
   if (points[0]?.length) {
-    for (i = 0, ii = points.length; i < ii; i += 1) {
+    for (let i = 0, ii = points.length; i < ii; i += 1) {
       buildSimpleSegment(points[i], close, list);
     }
   } else {
@@ -452,12 +411,15 @@ function buildSimpleLineSegment(
   return list;
 }
 
+function buildLineSegments(points: ThemeValue, close?: boolean): PathSegment[] {
+  return buildSegments(points, buildSimpleLineSegment, close);
+}
+
 function buildSimpleCurveSegment(
   points: ThemeValue,
   close: boolean | undefined,
   list: PathSegment[],
 ): PathSegment[] {
-  let i;
   let k = list.length;
   const ii = (points || []).length;
   if (ii) {
@@ -465,7 +427,7 @@ function buildSimpleCurveSegment(
     if (points[0].x !== undefined) {
       list[k] = ['M', points[0].x, points[0].y];
       k += 1;
-      for (i = 1; i < ii; i += 3) {
+      for (let i = 1; i < ii; i += 3) {
         list[k] = [
           'C',
           points[i].x,
@@ -480,7 +442,7 @@ function buildSimpleCurveSegment(
     } else {
       list[k] = ['M', points[0], points[1]];
       k += 1;
-      for (i = 2; i < ii; i += 6) {
+      for (let i = 2; i < ii; i += 6) {
         list[k] = [
           'C',
           points[i],
@@ -502,47 +464,43 @@ function buildSimpleCurveSegment(
   return list;
 }
 
+function buildCurveSegments(points: ThemeValue, close?: boolean): PathSegment[] {
+  return buildSegments(points, buildSimpleCurveSegment, close);
+}
+
+function buildPathSegments(points: ThemeValue, type: string): PathSegment[] {
+  let list: PathSegment[] = [['M', 0, 0]];
+  switch (type) {
+    case 'line':
+      list = buildLineSegments(points);
+      break;
+    case 'area':
+      list = buildLineSegments(points, true);
+      break;
+    case 'bezier':
+      list = buildCurveSegments(points);
+      break;
+    case 'bezierarea':
+      list = buildCurveSegments(points, true);
+      break;
+    default:
+      break;
+  }
+  return list;
+}
+
 function combinePathParam(segments: PathSegment[]): string {
   const d: (number | string)[] = [];
   let k = 0;
-  let i;
   const ii = segments.length;
-  let segment;
-  let j;
-  let jj;
-  for (i = 0; i < ii; i += 1) {
-    segment = segments[i];
-    for (j = 0, jj = segment.length; j < jj; j += 1) {
+  for (let i = 0; i < ii; i += 1) {
+    const segment = segments[i];
+    for (let j = 0, jj = segment.length; j < jj; j += 1) {
       d[k] = segment[j];
       k += 1;
     }
   }
   return d.join(' ');
-}
-
-function compensateSegments(
-  oldSegments: PathSegment[],
-  newSegments: PathSegment[],
-  type: string,
-): PathSegment[] | undefined {
-  const oldLength = oldSegments.length;
-  const newLength = newSegments.length;
-  let i;
-  let originalNewSegments: PathSegment[] | undefined;
-  // eslint-disable-next-line @typescript-eslint/prefer-includes
-  const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
-
-  if (oldLength === 0) {
-    for (i = 0; i < newLength; i += 1) {
-      oldSegments.push(newSegments[i].slice(0));
-    }
-  } else if (oldLength < newLength) {
-    makeEqualSegments(oldSegments, newSegments, type);
-  } else if (oldLength > newLength) {
-    originalNewSegments = newSegments.slice(0);
-    makeEqualSegments(newSegments, oldSegments, type);
-  }
-  return originalNewSegments;
 }
 
 function prepareConstSegment(constSeg: PathSegment, type: string): void {
@@ -578,18 +536,14 @@ function makeEqualLineSegments(short: PathSegment[], long: PathSegment[], type: 
 }
 
 function makeEqualAreaSegments(short: PathSegment[], long: PathSegment[], type: string): void {
-  let i;
-  let head;
   const shortLength = short.length;
   const longLength = long.length;
-  let constsSeg1;
-  let constsSeg2;
 
   if ((shortLength - 1) % 2 === 0 && (longLength - 1) % 2 === 0) {
-    i = (shortLength - 1) / 2 - 1;
-    head = short.slice(0, i + 1);
-    constsSeg1 = head[head.length - 1].slice(0);
-    constsSeg2 = short.slice(i + 1)[0].slice(0);
+    const i = (shortLength - 1) / 2 - 1;
+    const head = short.slice(0, i + 1);
+    const constsSeg1 = head[head.length - 1].slice(0);
+    const constsSeg2 = short.slice(i + 1)[0].slice(0);
     prepareConstSegment(constsSeg1, type);
     prepareConstSegment(constsSeg2, type);
     for (let j = i; j < (longLength - 1) / 2 - 1; j += 1) {
@@ -599,12 +553,39 @@ function makeEqualAreaSegments(short: PathSegment[], long: PathSegment[], type: 
   }
 }
 
+function compensateSegments(
+  oldSegments: PathSegment[],
+  newSegments: PathSegment[],
+  type: string,
+): PathSegment[] | undefined {
+  const oldLength = oldSegments.length;
+  const newLength = newSegments.length;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let originalNewSegments: PathSegment[] | undefined;
+  const makeEqualSegments = type.includes('area') ? makeEqualAreaSegments : makeEqualLineSegments;
+
+  if (oldLength === 0) {
+    for (let i = 0; i < newLength; i += 1) {
+      oldSegments.push(newSegments[i].slice(0));
+    }
+  } else if (oldLength < newLength) {
+    makeEqualSegments(oldSegments, newSegments, type);
+  } else if (oldLength > newLength) {
+    originalNewSegments = newSegments.slice(0);
+    makeEqualSegments(newSegments, oldSegments, type);
+  }
+  return originalNewSegments;
+}
+
 function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T {
   const elemStyles = that._styles;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let value;
 
   const cssStyles = styles || {};
+  // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
   for (key in cssStyles) {
     value = cssStyles[key];
     if (isDefined(value)) {
@@ -614,7 +595,7 @@ function baseCss<T extends CssTarget>(that: T, styles?: SvgAttributes | null): T
   }
   // NOTE: Seems that [].concat is not faster when there are only few entries in the `styles` (and
   // in most cases there are few of them)
-  for (key in elemStyles) {
+  for (key of Object.keys(elemStyles)) {
     // The alternative is to *delete* entries in the previous cycle, but it is *delete*!
     value = elemStyles[key];
     if (value) {
@@ -640,15 +621,17 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
   const attrsToSet = attrs || {};
   const settings = that._settings;
   const attributes = {};
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let value;
   const elem = that.element;
   const { renderer } = that;
   const { rtl } = renderer;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let hasTransformations;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let recalculateDashStyle;
-  let sw;
-  let i;
 
   if (!isObjectArgument(attrsToSet)) {
     if (attrsToSet in settings) {
@@ -662,7 +645,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
 
   extend(attributes, attrsToSet);
 
-  for (key in attributes) {
+  for (key of Object.keys(attributes)) {
     value = attributes[key];
     if (value !== undefined) {
       settings[key] = value;
@@ -687,19 +670,17 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
         // TODO test it
         hasTransformations = true;
       }
-      if (isElementAttribute) {
-        if (value === null) {
-          elem.removeAttribute(key);
-        } else {
-          elem.setAttribute(key, value);
-        }
+      if (isElementAttribute && value === null) {
+        elem.removeAttribute(key);
+      } else if (isElementAttribute) {
+        elem.setAttribute(key, value);
       }
     }
   }
 
   if (recalculateDashStyle && ('dashStyle' in settings)) {
     value = settings.dashStyle;
-    sw = ('_originalSW' in that ? that._originalSW : settings[KEY_STROKE_WIDTH]) || 1;
+    const sw = ('_originalSW' in that ? that._originalSW : settings[KEY_STROKE_WIDTH]) || 1;
     key = 'stroke-dasharray';
 
     value = value === null ? '' : normalizeEnum(value);
@@ -709,7 +690,7 @@ function baseAttr(that: SvgElementInstance, attrs?: string | SvgAttributes | nul
     } else {
       value = value.replace(/longdash/g, '8,3,').replace(/dash/g, '4,3,').replace(/dot/g, '1,3,').replace(/,$/, '')
         .split(',');
-      i = value.length;
+      let i = value.length;
       while (i > 0) {
         i -= 1;
         value[i] = parseInt(value[i], 10) * sw;
@@ -733,11 +714,8 @@ function orderHtmlTree(
   parentClassName: string,
 ): number {
   let lineIndex = line;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let style;
-  let realStyle;
-  let i;
-  let ii;
-  let nodes;
 
   if (node.wholeText !== undefined) {
     list.push({
@@ -766,7 +744,7 @@ function orderHtmlTree(
       default:
         break;
     }
-    realStyle = node.style;
+    const realStyle = node.style;
     if (realStyle.color) {
       style.fill = realStyle.color;
     }
@@ -782,7 +760,7 @@ function orderHtmlTree(
     if (realStyle.textDecoration) {
       style[KEY_TEXT_DECORATION] = realStyle.textDecoration;
     }
-    for (i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
+    for (let i = 0, nodes = node.childNodes, ii = nodes.length; i < ii; i += 1) {
       lineIndex = orderHtmlTree(
         list,
         lineIndex,
@@ -795,13 +773,22 @@ function orderHtmlTree(
   return lineIndex;
 }
 
+function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeValue {
+  const parsedHeight1 = parseFloat(fontSize1);
+  const parsedHeight2 = parseFloat(fontSize2);
+  const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
+  const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
+
+  if (height1 > height2) {
+    return !isNaN(parsedHeight1) ? fontSize1 : height1;
+  }
+  return !isNaN(parsedHeight2) ? fontSize2 : height2;
+}
+
 function adjustLineHeights(items: TextItem[]): void {
-  let i;
-  let ii;
   let currentItem = items[0];
-  let item;
-  for (i = 1, ii = items.length; i < ii; i += 1) {
-    item = items[i];
+  for (let i = 1, ii = items.length; i < ii; i += 1) {
+    const item = items[i];
     if (item.line === currentItem.line) {
       // T177039
       currentItem.height = maxLengthFontSize(currentItem.height, item.height);
@@ -850,11 +837,8 @@ function parseMultiline(text: string): TextItem[] {
 }
 
 function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'stroke'): void {
-  let i;
-  let ii;
-  let item;
-  for (i = 0, ii = items.length; i < ii; i += 1) {
-    item = items[i];
+  for (let i = 0, ii = items.length; i < ii; i += 1) {
+    const item = items[i];
     item[fieldName] = createElement('tspan');
     item[fieldName].appendChild(domAdapter.createTextNode(item.value));
     if (item.style) {
@@ -868,6 +852,7 @@ function createTspans(items: TextItem[], element: Node, fieldName: 'tspan' | 'st
 }
 
 function cloneAndRemoveAttrs(node: ThemeValue): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let clone;
   if (node) {
     clone = node.cloneNode();
@@ -903,10 +888,8 @@ function getIndexForEllipsis(
   startBox: number,
   endBox: number,
 ): number | undefined {
-  let k;
-  let kk;
   if (startBox <= maxWidth && endBox > maxWidth) {
-    for (k = 1, kk = text.value.length; k <= kk; k += 1) {
+    for (let k = 1, kk = text.value.length; k <= kk; k += 1) {
       if (startBox + text.tspan.getSubStringLength(0, k) > maxWidth) {
         return k - 1;
       }
@@ -928,14 +911,15 @@ function prepareLines(
   maxWidth: number,
 ): TextLine[] {
   let lines: TextLine[] = [];
-  let i;
-  let ii;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let text;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let startBox;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let endBox;
 
   if (texts) {
-    for (i = 0, ii = texts.length; i < ii; i += 1) {
+    for (let i = 0, ii = texts.length; i < ii; i += 1) {
       text = texts[i];
       if (!lines[text.line]) {
         text.startBox = 0;
@@ -998,6 +982,18 @@ function getEllipsisString(
   return hideOverflowEllipsis && ellipsisMaxWidth === 0 ? '' : ELLIPSIS;
 }
 
+function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
+  const newText = text.value.substr(0, index) + insertString;
+  text.value = newText;
+  text.tspan.textContent = newText;
+  if (text.stroke) {
+    text.stroke.textContent = newText;
+  }
+  if (insertString === ELLIPSIS) {
+    text.hasEllipsis = true;
+  }
+}
+
 function setEllipsis(text: TextItem, ellipsisMaxWidth: number, options: TextOverflowOptions): void {
   const ellipsis = getEllipsisString(ellipsisMaxWidth, options);
   if (text.value.length && text.tspan.parentNode) {
@@ -1020,12 +1016,14 @@ function wordWrap(
   lastStepBreakIndex?: number,
 ): TextLine[] {
   const wholeText = text.value;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let breakIndex;
   if (options.wordWrap !== 'none') {
     breakIndex = options.wordWrap === 'normal' ? getSpaceBreakIndex(text, maxWidth) : getWordBreakIndex(text, maxWidth);
   }
 
   let restLines: TextLine[] = [];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let restText;
 
   if (isFinite(breakIndex) && !(lastStepBreakIndex === 0 && breakIndex === 0)) {
@@ -1056,6 +1054,7 @@ function wordWrap(
 
       if (restText.endBox > maxWidth) {
         restLines = wordWrap(restText, maxWidth, ellipsisMaxWidth, options, breakIndex);
+        // eslint-disable-next-line max-depth -- the nested steps share the loop state
         if (!restLines.length) {
           return [];
         }
@@ -1084,8 +1083,21 @@ function wordWrap(
   return [{ commonLength: wholeText.length, parts }].concat(restLines);
 }
 
+function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
+  return item.inherits ? maxLengthFontSize(item.height, defaultValue) : item.height || defaultValue;
+}
+
 function calculateLineHeight(line: TextLine, lineHeight: number): number {
   return line.parts.reduce((height, text) => max(height, getItemLineHeight(text, lineHeight)), 0);
+}
+
+function removeTextSpan(text: TextItem): void {
+  if (text.tspan.parentNode) {
+    text.tspan.parentNode.removeChild(text.tspan);
+  }
+  if (text.stroke && text.stroke.parentNode) {
+    text.stroke.parentNode.removeChild(text.stroke);
+  }
 }
 
 function setMaxHeight(
@@ -1110,17 +1122,13 @@ function setMaxHeight(
         l.parts.forEach((item) => {
           removeTextSpan(item);
         });
-        if (textOverflow === 'ellipsis') {
-          const prevLine = arr[index - 1];
-          if (prevLine) {
-            const text = prevLine.parts[prevLine.parts.length - 1];
-            if (!text.hasEllipsis) {
-              if (ellipsisMaxWidth === 0 || text.endBox < ellipsisMaxWidth) {
-                setNewText(text, text.value.length, getEllipsisString(ellipsisMaxWidth, options));
-              } else {
-                setEllipsis(text, ellipsisMaxWidth, options);
-              }
-            }
+        const prevLine = arr[index - 1];
+        if (textOverflow === 'ellipsis' && prevLine) {
+          const text = prevLine.parts[prevLine.parts.length - 1];
+          if (!text.hasEllipsis && (ellipsisMaxWidth === 0 || text.endBox < ellipsisMaxWidth)) {
+            setNewText(text, text.value.length, getEllipsisString(ellipsisMaxWidth, options));
+          } else if (!text.hasEllipsis) {
+            setEllipsis(text, ellipsisMaxWidth, options);
           }
         }
       }
@@ -1206,34 +1214,13 @@ function applyOverflowRules(
   )[0];
 }
 
-function setNewText(text: TextItem, index: number, insertString = ELLIPSIS): void {
-  const newText = text.value.substr(0, index) + insertString;
-  text.value = newText;
-  text.tspan.textContent = newText;
-  if (text.stroke) {
-    text.stroke.textContent = newText;
-  }
-  if (insertString === ELLIPSIS) {
-    text.hasEllipsis = true;
-  }
-}
-
-function removeTextSpan(text: TextItem): void {
-  if (text.tspan.parentNode) {
-    text.tspan.parentNode.removeChild(text.tspan);
-  }
-  if (text.stroke && text.stroke.parentNode) {
-    text.stroke.parentNode.removeChild(text.stroke);
-  }
-}
-
 function createTextNodes(
   wrapper: TextSvgElementInstance,
   text: ThemeValue,
   isStroked: boolean,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let items;
-  let parsedHtml;
 
   wrapper._texts = null;
   wrapper.clear();
@@ -1242,7 +1229,7 @@ function createTextNodes(
 
   const textValue = `${text}`;
   if (!wrapper.renderer.encodeHtml && (/<[a-z][\s\S]*>/i.test(textValue) || textValue.includes('&'))) {
-    parsedHtml = removeExtraAttrs(textValue);
+    const parsedHtml = removeExtraAttrs(textValue);
     items = parseHTML(parsedHtml);
     /// #DEBUG
     wrapper.DEBUG_parsedHtml = parsedHtml;
@@ -1273,21 +1260,15 @@ function setTextNodeAttribute(item: TextItem, name: string, value: ThemeValue): 
   }
 }
 
-function getItemLineHeight(item: TextItem, defaultValue: ThemeValue): ThemeValue {
-  return item.inherits ? maxLengthFontSize(item.height, defaultValue) : item.height || defaultValue;
-}
-
 function locateTextNodes(wrapper: TextSvgElementInstance): void {
   if (!wrapper._texts) return;
   const items = wrapper._texts;
   const { x } = wrapper._settings;
   const lineHeight = wrapper._getLineHeight();
-  let i;
-  let ii;
   let item = items[0];
   setTextNodeAttribute(item, 'x', x);
   setTextNodeAttribute(item, 'y', wrapper._settings.y);
-  for (i = 1, ii = items.length; i < ii; i += 1) {
+  for (let i = 1, ii = items.length; i < ii; i += 1) {
     item = items[i];
     if (parseFloat(item.height) >= 0) {
       setTextNodeAttribute(item, 'x', x);
@@ -1304,7 +1285,7 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
 
   const items = wrapper._texts;
   const direction = alignment === 'left' ? -1 : 1;
-  const maxTextWidth = Math.max.apply(Math, items.map((t) => getTextWidth(t)));
+  const maxTextWidth = Math.max(...items.map((t) => getTextWidth(t)));
 
   for (const item of items) {
     const textWidth = getTextWidth(item);
@@ -1314,29 +1295,14 @@ function alignTextNodes(wrapper: TextSvgElementInstance, alignment: string): voi
   }
 }
 
-function maxLengthFontSize(fontSize1: ThemeValue, fontSize2: ThemeValue): ThemeValue {
-  const parsedHeight1 = parseFloat(fontSize1);
-  const parsedHeight2 = parseFloat(fontSize2);
-  const height1 = parsedHeight1 || DEFAULT_FONT_SIZE;
-  const height2 = parsedHeight2 || DEFAULT_FONT_SIZE;
-
-  if (height1 > height2) {
-    return !isNaN(parsedHeight1) ? fontSize1 : height1;
-  }
-  return !isNaN(parsedHeight2) ? fontSize2 : height2;
-}
-
 function strokeTextNodes(wrapper: TextSvgElementInstance): void {
   if (!wrapper._texts) return;
   const items = wrapper._texts;
   const stroke = wrapper._settings[KEY_STROKE];
   const strokeWidth = wrapper._settings[KEY_STROKE_WIDTH];
   const strokeOpacity = wrapper._settings[KEY_STROKE_OPACITY] || 1;
-  let tspan;
-  let i;
-  let ii;
-  for (i = 0, ii = items.length; i < ii; i += 1) {
-    tspan = items[i].stroke;
+  for (let i = 0, ii = items.length; i < ii; i += 1) {
+    const tspan = items[i].stroke;
     tspan.setAttribute(KEY_STROKE, stroke);
     tspan.setAttribute(KEY_STROKE_WIDTH, strokeWidth);
     tspan.setAttribute(KEY_STROKE_OPACITY, strokeOpacity);
@@ -1351,8 +1317,8 @@ function baseAnimate<T extends SvgElementInstance>(
   complete?: () => void,
 ): T {
   const animationOptions = options || {};
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let key;
-  let value;
   const { renderer } = that;
   const settings = that._settings;
   const animationParams: SvgAttributes = {};
@@ -1372,8 +1338,9 @@ function baseAnimate<T extends SvgElementInstance>(
   }
 
   if (renderer.animationEnabled()) {
+    // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
     for (key in params) {
-      value = params[key];
+      const value = params[key];
       if (/^(translate(X|Y)|rotate[XY]?|scale(X|Y))$/i.test(key)) {
         animationParams.transform = animationParams.transform || { from: {}, to: {} };
         animationParams.transform.from[key] = key in settings
@@ -1425,7 +1392,81 @@ function buildLink(
   };
 }
 
+// paths modifier
+const fixFuncIriCallbacks = (function (): FuncIriCallbacks {
+  let callbacks: FuncIriCallback[] = [];
+
+  return {
+    add(fn): void {
+      callbacks.push(fn);
+    },
+    remove(fn): void {
+      callbacks = callbacks.filter((el) => el !== fn);
+    },
+    removeByRenderer(renderer): void {
+      callbacks = callbacks.filter((el) => el.renderer !== renderer);
+    },
+    fire(): void {
+      callbacks.forEach((fn) => { fn(); });
+    },
+  };
+}());
+
+function removeFuncIriCallback(callback?: FuncIriCallback): void {
+  fixFuncIriCallbacks.remove(callback);
+}
+
+// TextSvgElement
+
+function updateIndexes(items: LinkedItem[], k: number): void {
+  let i = k;
+  let item = items[i];
+  while (item) {
+    item._link.i = i;
+    i += 1;
+    item = items[i];
+  }
+}
+
+function linkItem(target: LinkedItem, container: SvgElementInstance): void {
+  const items = container._links;
+  const key = target._link.after || container._linkAfter;
+  target._link.after = key;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let i;
+  if (key) {
+    i = 0;
+    let item = items[i];
+    while (item && item._link.name !== key) {
+      i += 1;
+      item = items[i];
+    }
+    if (item) {
+      i += 1;
+      item = items[i];
+      while (item && item._link.after === key) {
+        i += 1;
+        item = items[i];
+      }
+    }
+  } else {
+    i = items.length;
+  }
+  items.splice(i, 0, target);
+  updateIndexes(items, i);
+}
+
+function unlinkItem(target: SvgElementInstance): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let i;
+  const items = target._link.to._links;
+  for (i = 0; items[i] !== target; i += 1);
+  items.splice(i, 1);
+  updateIndexes(items, i);
+}
+
 // SvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let SvgElement = class SvgElement {
   declare renderer: RendererInstance;
 
@@ -1490,25 +1531,23 @@ export let SvgElement = class SvgElement {
   }
 
   _addFixIRICallback(): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const fn = function (): void {
-      fixFuncIri(that, 'fill');
-      fixFuncIri(that, 'clip-path');
-      fixFuncIri(that, 'filter');
+    const fn = (): void => {
+      fixFuncIri(this, 'fill');
+      fixFuncIri(this, 'clip-path');
+      fixFuncIri(this, 'filter');
     };
 
-    that.element._fixFuncIri = fn;
-    fn.renderer = that.renderer;
+    this.element._fixFuncIri = fn;
+    fn.renderer = this.renderer;
     fixFuncIriCallbacks.add(fn);
-    that._addFixIRICallback = function (): void {};
+    this._addFixIRICallback = function (): void {};
   }
 
   _clearChildrenFuncIri(): void {
     const clearChildren = function (element: FuncIriNode): void {
-      let i;
-
-      for (i = 0; i < element.childNodes.length; i += 1) {
+      /* eslint-disable-next-line @typescript-eslint/prefer-for-of --
+         not every server DOM iterates DOM collections */
+      for (let i = 0; i < element.childNodes.length; i += 1) {
         removeFuncIriCallback(element.childNodes[i]._fixFuncIri);
         clearChildren(element.childNodes[i]);
       }
@@ -1548,9 +1587,8 @@ export let SvgElement = class SvgElement {
   checkLinks(): void {
     let count = 0;
     const links = this._links;
-    let i;
     const ii = links.length;
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       if (!links[i]._link.virtual) {
         count += 1;
       }
@@ -1589,9 +1627,10 @@ export let SvgElement = class SvgElement {
   linkAppend(): this {
     const link = this._link;
     const items = link.to._links;
-    let i;
+    let i = Number(link.i) + 1;
+    /* eslint-disable-next-line @typescript-eslint/init-declarations --
+       the links are typed without elements */
     let next;
-    i = Number(link.i) + 1;
     next = items[i];
     while (next && !next._link.is) {
       i += 1;
@@ -1657,8 +1696,6 @@ export let SvgElement = class SvgElement {
 
   _applyTransformation(): void {
     const tr = this._settings;
-    let rotateX;
-    let rotateY;
     const transformations: string[] = [];
     const sharpMode = tr.sharp;
     const trDirection = tr.sharpDirection || 1;
@@ -1668,17 +1705,8 @@ export let SvgElement = class SvgElement {
     transformations.push(`translate(${(tr.translateX || 0) + correctionX},${(tr.translateY || 0) + correctionY})`);
 
     if (tr.rotate) {
-      if ('rotateX' in tr) {
-        rotateX = tr.rotateX;
-      } else {
-        rotateX = tr.x;
-      }
-
-      if ('rotateY' in tr) {
-        rotateY = tr.rotateY;
-      } else {
-        rotateY = tr.y;
-      }
+      const rotateX = 'rotateX' in tr ? tr.rotateX : tr.x;
+      const rotateY = 'rotateY' in tr ? tr.rotateY : tr.y;
       transformations.push(`rotate(${tr.rotate},${rotateX || 0},${rotateY || 0})`);
     }
     const scaleXDefined = isDefined(tr.scaleX);
@@ -1736,6 +1764,7 @@ export let SvgElement = class SvgElement {
 
   _getElementBBox(): BBox {
     const elem = this.element;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the try block below
     let bBox: BBox | undefined;
 
     try {
@@ -1793,10 +1822,12 @@ export let SvgElement = class SvgElement {
   data(values: SvgAttributes): this;
   data(obj: ThemeValue, val?: ThemeValue): this {
     const elem = this.element;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let key;
     if (val !== undefined) {
       elem[obj] = val;
     } else {
+      // eslint-disable-next-line no-restricted-syntax, guard-for-in -- copies inherited fields too
       for (key in obj) {
         elem[key] = obj[key];
       }
@@ -1829,13 +1860,10 @@ type ShadowFilterElement = SvgElementInstance
   & Required<Pick<SvgElementInstance, 'gaussianBlur' | 'offset' | 'flood'>>;
 
 type SvgElementWithId = SvgElementInstance & Required<Pick<SvgElementInstance, 'id'>>;
-
-function removeFuncIriCallback(callback?: FuncIriCallback): void {
-  fixFuncIriCallbacks.remove(callback);
-}
 // SvgElement
 
 // PathSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let PathSvgElement = class PathSvgElement extends SvgElement {
   declare type: string;
 
@@ -1849,11 +1877,10 @@ export let PathSvgElement = class PathSvgElement extends SvgElement {
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
-    let segments;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
-      segments = newAttrs.segments;
+      let { segments } = newAttrs;
       if ('points' in newAttrs) {
         segments = buildPathSegments(newAttrs.points, this.type);
         delete newAttrs.points;
@@ -1869,12 +1896,10 @@ export let PathSvgElement = class PathSvgElement extends SvgElement {
 
   animate(params: SvgAttributes, options?: ElementAnimationOptions, complete?: () => void): this {
     const curSegments = this.segments || [];
-    let newSegments;
-    let endSegments;
 
     if (this.renderer.animationEnabled() && 'points' in params) {
-      newSegments = buildPathSegments(params.points, this.type);
-      endSegments = compensateSegments(curSegments, newSegments, this.type);
+      const newSegments = buildPathSegments(params.points, this.type);
+      const endSegments = compensateSegments(curSegments, newSegments, this.type);
 
       params.segments = { from: curSegments, to: newSegments, end: endSegments };
       delete params.points;
@@ -1888,6 +1913,7 @@ type PathSvgElementInstance = InstanceType<typeof PathSvgElement>;
 // PathSvgElement
 
 // ArcSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ArcSvgElement = class ArcSvgElement extends SvgElement {
   constructor(renderer: RendererInstance) {
     super(renderer, 'path', 'arc');
@@ -1898,37 +1924,30 @@ export let ArcSvgElement = class ArcSvgElement extends SvgElement {
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
     const settings = this._settings;
-    let x;
-    let y;
-    let innerRadius;
-    let outerRadius;
-    let startAngle;
-    let endAngle;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
       if ('x' in newAttrs || 'y' in newAttrs || 'innerRadius' in newAttrs || 'outerRadius' in newAttrs || 'startAngle' in newAttrs || 'endAngle' in newAttrs) {
-        x = 'x' in newAttrs ? newAttrs.x : settings.x;
+        const x = 'x' in newAttrs ? newAttrs.x : settings.x;
         settings.x = x;
         delete newAttrs.x;
-        y = 'y' in newAttrs ? newAttrs.y : settings.y;
+        const y = 'y' in newAttrs ? newAttrs.y : settings.y;
         settings.y = y;
         delete newAttrs.y;
-        innerRadius = 'innerRadius' in newAttrs ? newAttrs.innerRadius : settings.innerRadius;
+        const innerRadius = 'innerRadius' in newAttrs ? newAttrs.innerRadius : settings.innerRadius;
         settings.innerRadius = innerRadius;
         delete newAttrs.innerRadius;
-        outerRadius = 'outerRadius' in newAttrs ? newAttrs.outerRadius : settings.outerRadius;
+        const outerRadius = 'outerRadius' in newAttrs ? newAttrs.outerRadius : settings.outerRadius;
         settings.outerRadius = outerRadius;
         delete newAttrs.outerRadius;
-        startAngle = 'startAngle' in newAttrs ? newAttrs.startAngle : settings.startAngle;
+        const startAngle = 'startAngle' in newAttrs ? newAttrs.startAngle : settings.startAngle;
         settings.startAngle = startAngle;
         delete newAttrs.startAngle;
-        endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
+        const endAngle = 'endAngle' in newAttrs ? newAttrs.endAngle : settings.endAngle;
         settings.endAngle = endAngle;
         delete newAttrs.endAngle;
-        newAttrs.d = buildArcPath.apply(
-          null,
-          normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
+        newAttrs.d = buildArcPath(
+          ...normalizeArcParams(x, y, innerRadius, outerRadius, startAngle, endAngle),
         );
       }
     }
@@ -1965,6 +1984,7 @@ type ArcSvgElementInstance = InstanceType<typeof ArcSvgElement>;
 // ArcSvgElement
 
 // RectSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let RectSvgElement = class RectSvgElement extends SvgElement {
   declare _originalX?: number;
 
@@ -1982,13 +2002,16 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
     let newAttrs = attrs;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let width;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let height;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let sw;
-    let maxSW;
-    let newSW;
 
     if (isObjectArgument(newAttrs)) {
       newAttrs = extend({}, newAttrs);
@@ -2028,8 +2051,9 @@ export let RectSvgElement = class RectSvgElement extends SvgElement {
           sw = this._originalSW;
         }
 
-        maxSW = ~~((width < height ? width : height) / 2);
-        newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
+        // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
+        const maxSW = ~~((width < height ? width : height) / 2);
+        const newSW = (sw || 0) < maxSW ? sw || 0 : maxSW;
 
         newAttrs.x = x + newSW / 2;
         newAttrs.y = y + newSW / 2;
@@ -2052,6 +2076,7 @@ type RectSvgElementInstance = InstanceType<typeof RectSvgElement>;
 // RectSvgElement
 
 // TextSvgElement
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let TextSvgElement = class TextSvgElement extends SvgElement {
   declare element: SvgTextDomElement;
 
@@ -2069,6 +2094,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
   attr(name: string): ThemeValue;
   attr(attrs?: SvgAttributes | null): this;
   attr(attrs?: ThemeValue): ThemeValue {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let isResetRequired;
 
     if (!isObjectArgument(attrs)) {
@@ -2131,14 +2157,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 
   applyEllipsis(maxWidth: number): boolean {
     let availableWidth = maxWidth;
-    let lines;
     let hasEllipsis = false;
-    let i;
-    let ii;
-    let lineParts;
-    let j;
-    let jj;
-    let text;
 
     this.restoreText();
 
@@ -2150,13 +2169,14 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
       } else {
         availableWidth -= ellipsisWidth;
       }
-      lines = prepareLines(this.element, this._texts, availableWidth);
+      const lines = prepareLines(this.element, this._texts, availableWidth);
 
-      for (i = 0, ii = lines.length; i < ii; i += 1) {
-        lineParts = lines[i].parts;
+      /* eslint-disable max-depth -- the nested steps share the loop state */
+      for (let i = 0, ii = lines.length; i < ii; i += 1) {
+        const lineParts = lines[i].parts;
         if (lines[i].commonLength !== 1) {
-          for (j = 0, jj = lineParts.length; j < jj; j += 1) {
-            text = lineParts[j];
+          for (let j = 0, jj = lineParts.length; j < jj; j += 1) {
+            const text = lineParts[j];
             if (isDefined(text.endIndex)) {
               setNewText(text, text.endIndex);
               hasEllipsis = true;
@@ -2166,6 +2186,7 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
           }
         }
       }
+      /* eslint-enable max-depth */
     }
 
     ellipsis.remove();
@@ -2255,56 +2276,12 @@ export let TextSvgElement = class TextSvgElement extends SvgElement {
 };
 
 export type TextSvgElementInstance = InstanceType<typeof TextSvgElement>;
-// TextSvgElement
 
-function updateIndexes(items: LinkedItem[], k: number): void {
-  let i;
-  let item;
-  i = k;
-  item = items[i];
-  while (item) {
-    item._link.i = i;
-    i += 1;
-    item = items[i];
-  }
+function getHatchingHash({ color, hatching }: SvgAttributes): string {
+  return `@${color}::${hatching.step}:${hatching.width}:${hatching.opacity}:${hatching.direction}`;
 }
 
-function linkItem(target: LinkedItem, container: SvgElementInstance): void {
-  const items = container._links;
-  const key = target._link.after || container._linkAfter;
-  target._link.after = key;
-  let i;
-  let item;
-  if (key) {
-    i = 0;
-    item = items[i];
-    while (item && item._link.name !== key) {
-      i += 1;
-      item = items[i];
-    }
-    if (item) {
-      i += 1;
-      item = items[i];
-      while (item && item._link.after === key) {
-        i += 1;
-        item = items[i];
-      }
-    }
-  } else {
-    i = items.length;
-  }
-  items.splice(i, 0, target);
-  updateIndexes(items, i);
-}
-
-function unlinkItem(target: SvgElementInstance): void {
-  let i;
-  const items = target._link.to._links;
-  for (i = 0; items[i] !== target; i += 1);
-  items.splice(i, 1);
-  updateIndexes(items, i);
-}
-
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Renderer = class Renderer {
   declare root: SvgElementInstance;
 
@@ -2411,6 +2388,7 @@ export let Renderer = class Renderer {
   }
 
   dispose(): this {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let key;
     this.root.dispose();
     this._defs.dispose();
@@ -2418,7 +2396,7 @@ export let Renderer = class Renderer {
 
     fixFuncIriCallbacks.removeByRenderer(this);
 
-    for (key in this) {
+    for (key of Object.keys(this)) {
       this[key] = null;
     }
     return this;
@@ -2817,20 +2795,18 @@ export let Renderer = class Renderer {
   lockDefsElements(attrs: SvgAttributes, ref: string | null | undefined, type: string): string {
     let patternRef = ref;
     const storage = this._defsElementsStorage;
-    let storageItem: DefsStorageItem | undefined;
     const hash = type === 'pattern' ? getHatchingHash(attrs) : LIGHTENING_HASH;
     const method = type === 'pattern' ? this.drawPattern : this.drawFilter;
-    let pattern: SvgElementWithId;
 
     if (!patternRef || storage.refToHash.get(patternRef) !== hash) {
       if (patternRef) {
         this.releaseDefsElements(patternRef);
       }
-      storageItem = storage.byHash.get(hash);
+      let storageItem: DefsStorageItem | undefined = storage.byHash.get(hash);
       if (!storageItem) {
         const { nextId } = storage;
         storage.nextId += 1;
-        pattern = method.call(this, attrs, storage.baseId, nextId);
+        const pattern: SvgElementWithId = method.call(this, attrs, storage.baseId, nextId);
         storageItem = { pattern, count: 0 };
         storage.byHash.set(hash, storageItem);
         storage.refToHash.set(pattern.id, hash);
@@ -2862,65 +2838,38 @@ export let Renderer = class Renderer {
 
 export type RendererInstance = InstanceType<typeof Renderer>;
 
-function getHatchingHash({ color, hatching }: SvgAttributes): string {
-  return `@${color}::${hatching.step}:${hatching.width}:${hatching.opacity}:${hatching.direction}`;
-}
-
-// paths modifier
-const fixFuncIriCallbacks = (function (): FuncIriCallbacks {
-  let callbacks: FuncIriCallback[] = [];
-
-  return {
-    add(fn): void {
-      callbacks.push(fn);
-    },
-    remove(fn): void {
-      callbacks = callbacks.filter((el) => el !== fn);
-    },
-    removeByRenderer(renderer): void {
-      callbacks = callbacks.filter((el) => el.renderer !== renderer);
-    },
-    fire(): void {
-      callbacks.forEach((fn) => { fn(); });
-    },
-  };
-}());
-
 export const refreshPaths = function (): void {
   fixFuncIriCallbacks.fire();
 };
 
 /// #DEBUG
-const DEBUG_set_SvgElement = function (value: typeof SvgElement): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_SvgElement(value: typeof SvgElement): void {
   SvgElement = value;
-};
+}
 
-const DEBUG_set_RectSvgElement = function (value: typeof RectSvgElement): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_RectSvgElement(value: typeof RectSvgElement): void {
   RectSvgElement = value;
-};
+}
 
-const DEBUG_set_PathSvgElement = function (value: typeof PathSvgElement): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_PathSvgElement(value: typeof PathSvgElement): void {
   PathSvgElement = value;
-};
+}
 
-const DEBUG_set_ArcSvgElement = function (value: typeof ArcSvgElement): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_ArcSvgElement(value: typeof ArcSvgElement): void {
   ArcSvgElement = value;
-};
+}
 
-const DEBUG_set_TextSvgElement = function (value: typeof TextSvgElement): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_TextSvgElement(value: typeof TextSvgElement): void {
   TextSvgElement = value;
-};
+}
 
-const DEBUG_set_Renderer = function (value: typeof Renderer): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_Renderer(value: typeof Renderer): void {
   Renderer = value;
-};
-/// #ENDDEBUG
-
-/// #DEBUG
-exports.DEBUG_set_ArcSvgElement = DEBUG_set_ArcSvgElement;
-exports.DEBUG_set_Renderer = DEBUG_set_Renderer;
-exports.DEBUG_set_PathSvgElement = DEBUG_set_PathSvgElement;
-exports.DEBUG_set_RectSvgElement = DEBUG_set_RectSvgElement;
-exports.DEBUG_set_SvgElement = DEBUG_set_SvgElement;
-exports.DEBUG_set_TextSvgElement = DEBUG_set_TextSvgElement;
+}
 /// #ENDDEBUG

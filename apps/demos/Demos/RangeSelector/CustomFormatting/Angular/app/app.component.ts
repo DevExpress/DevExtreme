@@ -15,8 +15,8 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  customizeText(value) {
-    return `${value.valueText} mg/L`;
+  customizeText({ valueText }: { valueText: string }): string {
+    return `${valueText} mg/L`;
   }
 }
 

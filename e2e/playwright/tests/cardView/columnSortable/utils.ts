@@ -67,11 +67,9 @@ export const getColumnItem = (
 
 const HEADER_DROP_OFFSET_Y = 5;
 // The sortable finds the drop place on the moves made after the pointer enters it, so the pointer
-// travels in small steps, as TestCafe's drag at speed 0.5 did.
+// travels in small steps.
 const DRAG_STEPS = 40;
 
-// TestCafe's dragToElement: press 5px inside the column, then move to the point given by offsets
-// from the destination (a negative one counts from its right edge).
 const startDragToPoint = async (
   page: Page,
   columnElement: Locator,

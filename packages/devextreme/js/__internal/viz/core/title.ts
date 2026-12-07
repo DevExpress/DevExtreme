@@ -1,10 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -23,7 +16,6 @@ import type { BBox, Bounds } from '@ts/viz/core/types';
 
 import { enumParser, patchFontOptions as _patchFontOptions } from './utils';
 
-const _Number = Number;
 const parseHorizontalAlignment = enumParser(['left', 'center', 'right']);
 const parseVerticalAlignment = enumParser(['top', 'bottom']);
 
@@ -53,18 +45,19 @@ function processTitleLength(
 }
 
 function pickMarginValue(value: ThemeValue): number {
-  return value >= 0 ? _Number(value) : DEFAULT_MARGIN;
+  return value >= 0 ? Number(value) : DEFAULT_MARGIN;
 }
 
 function validateMargin(margin: ThemeValue): Bounds {
   let validMargin = margin;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: Bounds;
   if (validMargin >= 0) {
     result = {
-      left: _Number(validMargin),
-      top: _Number(validMargin),
-      right: _Number(validMargin),
-      bottom: _Number(validMargin),
+      left: Number(validMargin),
+      top: Number(validMargin),
+      right: Number(validMargin),
+      bottom: Number(validMargin),
     };
   } else {
     validMargin = validMargin || {};
@@ -81,6 +74,16 @@ function validateMargin(margin: ThemeValue): Bounds {
 function checkRect(rect: number[], boundingRect: BBox): boolean {
   return rect[2] - rect[0] < boundingRect.width || rect[3] - rect[1] < boundingRect.height;
 }
+
+function processTitleOptions(options: ThemeValue): ThemeValue {
+  const newOptions = _isString(options) ? { text: options } : options || {};
+  newOptions.subtitle = _isString(newOptions.subtitle)
+    ? { text: newOptions.subtitle }
+    : newOptions.subtitle || {};
+  return newOptions;
+}
+
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 
@@ -165,10 +168,9 @@ export let Title = class Title extends LayoutElement {
     const titleElement = this._titleElement;
     const subtitleElement = this._subtitleElement;
     const testText = 'A';
-    let titleBox;
 
     titleElement.attr({ text: testText, y: 0 }).css(_patchFontOptions(options.font));
-    titleBox = titleElement.getBBox(); // for multiline text
+    let titleBox = titleElement.getBBox(); // for multiline text
     this._baseLineCorrection = titleBox.height + titleBox.y;
 
     titleElement.attr({ text: options.text });
@@ -212,14 +214,14 @@ export let Title = class Title extends LayoutElement {
 
   update(themeOptions: ThemeValue, userOptions?: ThemeValue): boolean {
     const options = extend(true, {}, themeOptions, processTitleOptions(userOptions));
-    const _hasText = hasText(options.text);
-    const isLayoutChanged = _hasText || _hasText !== this._hasText;
+    const titleHasText = hasText(options.text);
+    const isLayoutChanged = titleHasText || titleHasText !== this._hasText;
 
     this._baseLineCorrection = 0;
 
     this._updateOptions(options);
     this._boundingRect = {} as AlignedLayoutRect;
-    if (_hasText) {
+    if (titleHasText) {
       this._updateStructure();
       this._updateTexts();
     } else {
@@ -227,7 +229,7 @@ export let Title = class Title extends LayoutElement {
     }
     this._updateBoundingRect();
     this._updateBoundingRectAlignment();
-    this._hasText = _hasText;
+    this._hasText = titleHasText;
     return isLayoutChanged;
   }
 
@@ -259,7 +261,7 @@ export let Title = class Title extends LayoutElement {
 
     processTitleLength(this._titleElement, options.text, maxWidth, options, placeholderSize);
     if (this._subtitleElement) {
-      if (_Number(placeholderSize) > 0) {
+      if (Number(placeholderSize) > 0) {
         placeholderSize -= this._titleElement.getBBox().height;
       }
       processTitleLength(
@@ -370,23 +372,15 @@ export let Title = class Title extends LayoutElement {
   // BaseWidget_layout_implementation
 };
 
+export type TitleInstance = InstanceType<typeof Title>;
+
+type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
+
 /// #DEBUG
 Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
   return this._options;
 };
 /// #ENDDEBUG
-
-function processTitleOptions(options: ThemeValue): ThemeValue {
-  const newOptions = _isString(options) ? { text: options } : options || {};
-  newOptions.subtitle = _isString(newOptions.subtitle)
-    ? { text: newOptions.subtitle }
-    : newOptions.subtitle || {};
-  return newOptions;
-}
-
-export type TitleInstance = InstanceType<typeof Title>;
-
-type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
 
 export const plugin = {
   name: 'title',
@@ -420,7 +414,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_title = function (value: typeof Title): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_title(value: typeof Title): void {
   Title = value;
-};
+}
 /// #ENDDEBUG

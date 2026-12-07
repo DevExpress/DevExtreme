@@ -1,11 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import type {
   chartPointAggregationInfoObject,
@@ -397,22 +389,26 @@ function getLabelOptions(labelOptions: ThemeValue, defaultColor: string | undefi
 }
 
 function setPointHoverState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState |= HOVER_STATE;
   point.applyView(legendCallback);
 }
 
 function releasePointHoverState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState &= ~HOVER_STATE;
   point.applyView(legendCallback);
   point.releaseHoverState();
 }
 
 function setPointSelectedState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState |= SELECTED_STATE;
   point.applyView(legendCallback);
 }
 
 function releasePointSelectedState(point: SeriesPoint, legendCallback: LegendCallback): void {
+  // eslint-disable-next-line no-bitwise -- the value is a bit mask
   point.fullState &= ~SELECTED_STATE;
   point.applyView(legendCallback);
 }
@@ -455,7 +451,7 @@ function getValueChecker(
   return (value) => value > 0;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Series = class Series {
   declare fullState: number;
 
@@ -1147,7 +1143,7 @@ export let Series = class Series {
       return createdPoints;
     }, []);
 
-    for (const field in skippedFields) {
+    for (const field of Object.keys(skippedFields)) {
       if (skippedFields[field] === data.length) {
         this._incidentOccurred('W2002', [this.name, field]);
       }
@@ -1318,17 +1314,13 @@ export let Series = class Series {
   }
 
   _checkPolarBarType(widgetType: string, options: SeriesOptions): boolean | undefined {
-    // eslint-disable-next-line @typescript-eslint/prefer-includes
-    return widgetType === 'polar' && options.spiderWidget && this.type.indexOf('bar') !== -1;
+    return widgetType === 'polar' && options.spiderWidget && this.type.includes('bar');
   }
 
   _resetType(seriesType: string | undefined, widgetType: string): void {
-    let methodName;
-    let methods;
-
     if (seriesType) {
-      methods = seriesNS.mixins[widgetType][seriesType];
-      for (methodName in methods) {
+      const methods = seriesNS.mixins[widgetType][seriesType];
+      for (const methodName of Object.keys(methods ?? {})) {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
         delete this[methodName];
       }
@@ -1336,12 +1328,7 @@ export let Series = class Series {
   }
 
   _setType(seriesType: string, widgetType: string): void {
-    let methodName;
-    const methods = seriesNS.mixins[widgetType][seriesType];
-
-    for (methodName in methods) {
-      this[methodName] = methods[methodName];
-    }
+    Object.assign(this, seriesNS.mixins[widgetType][seriesType]);
   }
 
   _setPointsView(view: PointStyleName, target?: SeriesEventTarget): void {
@@ -1370,6 +1357,7 @@ export let Series = class Series {
   _setSelectedState(mode?: string): void {
     this.lastSelectionMode = _normalizeEnum(mode || this._options.selectionMode);
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState |= SELECTED_STATE;
 
     this._resetNearestPoint();
@@ -1385,6 +1373,7 @@ export let Series = class Series {
   }
 
   _releaseSelectedState(): void {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState &= ~SELECTED_STATE;
 
     this._changeStyle(this.lastSelectionMode, SELECTION);
@@ -1399,13 +1388,11 @@ export let Series = class Series {
   }
 
   isFullStackedSeries(): boolean {
-    // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with
-    return this.type.indexOf('fullstacked') === 0;
+    return this.type.startsWith('fullstacked');
   }
 
   isStackedSeries(): boolean {
-    // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with
-    return this.type.indexOf('stacked') === 0;
+    return this.type.startsWith('stacked');
   }
 
   resetApplyingAnimation(isFirstDrawing?: boolean): void {
@@ -1428,10 +1415,12 @@ export let Series = class Series {
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
     if (this.lastHoverMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state &= ~HOVER_STATE;
     }
 
     if (this.lastSelectionMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state &= ~SELECTED_STATE;
     }
 
@@ -1482,12 +1471,16 @@ export let Series = class Series {
   customizePoint(point: SeriesPoint, pointData: PointData): void {
     const options = this._options;
     const { customizePoint } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customizeObject;
-    let pointOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customLabelOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let customOptions;
     const { customizeLabel } = options;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let useLabelCustomOptions;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let usePointCustomOptions;
 
     if (customizeLabel && customizeLabel.call) {
@@ -1508,7 +1501,7 @@ export let Series = class Series {
     }
 
     if (useLabelCustomOptions || usePointCustomOptions) {
-      pointOptions = this._parsePointOptions(
+      const pointOptions = this._parsePointOptions(
         this._preparePointOptions(customOptions),
         customLabelOptions || options.label,
         pointData,
@@ -1706,6 +1699,7 @@ export let Series = class Series {
         const intervalStart = ticks[i - 1];
         const dataInInterval: ThemeValue[] = [];
         while (data[dataIndex] && data[dataIndex].argument < intervalEnd) {
+          // eslint-disable-next-line max-depth -- the nested steps share the loop state
           if (data[dataIndex].argument >= intervalStart) {
             dataInInterval.push(data[dataIndex]);
           }
@@ -1736,10 +1730,12 @@ export let Series = class Series {
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & 1);
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & 2);
   }
 
@@ -1786,6 +1782,7 @@ export let Series = class Series {
 
     this.lastHoverMode = _normalizeEnum(mode || this._options.hoverMode);
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState |= HOVER_STATE;
 
     this._changeStyle(
@@ -1805,6 +1802,7 @@ export let Series = class Series {
     }
 
     this._resetNearestPoint();
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.fullState &= ~HOVER_STATE;
 
     this._changeStyle(
@@ -2157,8 +2155,7 @@ Object.assign(Series.prototype, {
 export const { mixins } = seriesNS;
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Series(value: typeof Series): void {
   Series = value;
 }
