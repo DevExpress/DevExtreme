@@ -506,6 +506,18 @@ test.describe('a real run', () => {
     expect(fs.existsSync(path.join(root, etalons, 'new.png'))).toBe(true);
   });
 
+  test('points the apply command at the apps folder for the demos', () => {
+    const demoEtalons = 'apps/demos/testing/etalons';
+    fs.mkdirSync(path.join(root, demoEtalons), { recursive: true });
+    fs.copyFileSync(path.join(root, etalons, 'stable change.png'), path.join(root, demoEtalons, 'stable change.png'));
+
+    const checked = runFixture(['--grep', 'stable change'], { FIXTURE_ETALONS: demoEtalons });
+
+    expect(checked.status, checked.output).toBe(1);
+    expect(checked.output).toMatch(/Apply them: pnpm run apply-etalons \S*\/collected\/apps\n/);
+    expect(fs.readdirSync(path.join(root, 'collected', demoEtalons))).toEqual(['stable change.png']);
+  });
+
   test('empties the folder on the next run', () => {
     const emptied = runFixture(['--grep', 'pass on retry']);
 

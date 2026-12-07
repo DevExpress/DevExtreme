@@ -563,6 +563,18 @@ jobs:
         DISPLAY: ''
       run: pnpm run test-playwright:accessibility
 
+    # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
+    # and names the new files. It comes before the blob upload, which runs only after a failure.
+    - name: Fail on new etalons
+      if: always() && matrix.STRATEGY == 'screenshots'
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons-jquery artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
+
     - name: Upload Playwright blob report
       if: failure()
       uses: actions/upload-artifact@v7
@@ -579,31 +591,24 @@ jobs:
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
         if-no-files-found: ignore
 
-    - name: Collect new etalons
+    # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
+    # shots that tools/playwright/etalonCollector.ts collected.
+    - name: Collect etalons
       if: always() && matrix.STRATEGY == 'screenshots'
       run: |
-        mkdir -p "$RUNNER_TEMP/new-etalons"
+        mkdir -p "$RUNNER_TEMP/etalons"
         git ls-files --others --exclude-standard -z -- 'apps/demos/testing/*etalons/*.png' \
-          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/etalons"
+        collected=apps/demos/testing/artifacts/playwright/collected-etalons
+        if [ -d "$collected" ]; then cp -R "$collected/." "$RUNNER_TEMP/etalons"; fi
 
-    - name: Upload new etalons
+    - name: Upload etalons
       if: always() && matrix.STRATEGY == 'screenshots'
       uses: actions/upload-artifact@v7
       with:
         name: playwright-etalons-${{ env.PLAYWRIGHT_JOB_NAME }}
-        path: ${{ runner.temp }}/new-etalons
+        path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
-
-    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
-    - name: Fail on new etalons
-      if: always() && matrix.STRATEGY == 'screenshots'
-      run: |
-        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
-        if [ -n "$new_etalons" ]; then
-          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
-          echo "$new_etalons"
-          exit 1
-        fi
 
     - name: Copy accessibility report
       if: always()
@@ -761,6 +766,20 @@ jobs:
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
       run: pnpm run test-playwright
 
+    # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
+    # and names the new files. It comes before the blob upload, which runs only after a failure.
+    - name: Fail on new etalons
+      if: always()
+      env:
+        CONSTEL: ${{ matrix.CONSTEL }}
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons-${CONSTEL%%(*} artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
+
     - name: Upload Playwright blob report
       if: failure()
       uses: actions/upload-artifact@v7
@@ -777,31 +796,24 @@ jobs:
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
         if-no-files-found: ignore
 
-    - name: Collect new etalons
+    # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
+    # shots that tools/playwright/etalonCollector.ts collected.
+    - name: Collect etalons
       if: always()
       run: |
-        mkdir -p "$RUNNER_TEMP/new-etalons"
+        mkdir -p "$RUNNER_TEMP/etalons"
         git ls-files --others --exclude-standard -z -- 'apps/demos/testing/*etalons/*.png' \
-          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/etalons"
+        collected=apps/demos/testing/artifacts/playwright/collected-etalons
+        if [ -d "$collected" ]; then cp -R "$collected/." "$RUNNER_TEMP/etalons"; fi
 
-    - name: Upload new etalons
+    - name: Upload etalons
       if: always()
       uses: actions/upload-artifact@v7
       with:
         name: playwright-etalons-${{ env.PLAYWRIGHT_JOB_NAME }}
-        path: ${{ runner.temp }}/new-etalons
+        path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
-
-    # A retry passes against the etalon its first attempt wrote, so new etalons fail the job here.
-    - name: Fail on new etalons
-      if: always()
-      run: |
-        new_etalons=$(git ls-files --others --exclude-standard -- 'apps/demos/testing/*etalons/*.png')
-        if [ -n "$new_etalons" ]; then
-          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
-          echo "$new_etalons"
-          exit 1
-        fi
 
   merge-artifacts:
     runs-on: ubuntu-latest
@@ -825,7 +837,10 @@ jobs:
             const artifactGroups = {
               blobs: /^playwright-blob-/,
               traces: /^playwright-traces-/,
-              etalons: /^playwright-etalons-/,
+              etalons_jquery: /^playwright-etalons-jquery\(/,
+              etalons_react: /^playwright-etalons-react\(/,
+              etalons_vue: /^playwright-etalons-vue\(/,
+              etalons_angular: /^playwright-etalons-angular\(/,
             };
 
             for (const [outputName, pattern] of Object.entries(artifactGroups)) {
@@ -879,8 +894,10 @@ jobs:
           path: ${{ github.workspace }}/playwright-report
           if-no-files-found: error
 
+      # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+      # without a status function such as !cancelled() gets an implicit success().
       - name: Merge Playwright traces
-        if: steps.playwright-artifacts.outputs.traces == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.traces == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -889,17 +906,46 @@ jobs:
           separate-directories: true
           delete-merged: true
 
-      - name: Merge new etalons
-        if: steps.playwright-artifacts.outputs.etalons == 'true'
+      # One etalon serves every framework of a demo, so each framework gets its own artifact: merged
+      # together, a framework that renders differently would overwrite another's picture.
+      - name: Merge jQuery etalons
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_jquery == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
-          name: playwright-etalons
-          pattern: playwright-etalons-*
+          name: playwright-etalons-jquery
+          pattern: playwright-etalons-jquery(*
+          delete-merged: true
+
+      - name: Merge React etalons
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_react == 'true' }}
+        uses: actions/upload-artifact/merge@v7
+        continue-on-error: true
+        with:
+          name: playwright-etalons-react
+          pattern: playwright-etalons-react(*
+          delete-merged: true
+
+      - name: Merge Vue etalons
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_vue == 'true' }}
+        uses: actions/upload-artifact/merge@v7
+        continue-on-error: true
+        with:
+          name: playwright-etalons-vue
+          pattern: playwright-etalons-vue(*
+          delete-merged: true
+
+      - name: Merge Angular etalons
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_angular == 'true' }}
+        uses: actions/upload-artifact/merge@v7
+        continue-on-error: true
+        with:
+          name: playwright-etalons-angular
+          pattern: playwright-etalons-angular(*
           delete-merged: true
 
       - name: Merge jQuery accessibility reports
-        if: needs.playwright-jquery.result == 'failure'
+        if: ${{ !cancelled() && needs.playwright-jquery.result == 'failure' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:

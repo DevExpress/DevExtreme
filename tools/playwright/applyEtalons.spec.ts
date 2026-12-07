@@ -6,9 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const SCRIPT = 'e2e/playwright/tools/apply-etalons.mjs';
+const SCRIPT = 'tools/playwright/apply-etalons.mjs';
 const GRID = 'e2e/playwright/tests/grid/etalons';
 const EDITORS = 'e2e/playwright/tests/editors/etalons';
+const DEMOS = 'apps/demos/testing/etalons';
+const DEMO_GRID = 'apps/demos/testing/widgets/datagrid/etalons';
 // Root reads and writes through any mode, as the container runs.
 const asRoot = process.getuid?.() === 0;
 
@@ -138,6 +140,48 @@ test('replaces, creates and reports what is up to date; a second call changes no
   expect(wrongLevel.stdout).toContain('  e2e/e2e/playwright/tests/grid/etalons/a.png: not an etalon path in the checkout\n');
   expect(wrongLevel.stdout).toContain('Nothing applied.');
   expect(snapshot(checkout)).toEqual(applied);
+});
+
+test('applies the apps folder of the demo etalons, whatever its name', () => {
+  write(checkout, `${DEMOS}/a.png`, 'a');
+  write(checkout, 'apps/demos/testing/common.spec.ts', '');
+  write(checkout, 'apps/demos/testing/widgets/datagrid/datagrid.spec.ts', '');
+  write(input, `${DEMOS}/a.png`, 'a2');
+  write(input, `${DEMOS}/b.png`, 'b');
+  write(input, `${DEMO_GRID}/c.png`, 'c');
+  const misplaced = [
+    'apps/demos/etalons/x.png',
+    `${DEMOS}/sub/x.png`,
+    'apps/demos/testing/nope/etalons/x.png',
+    'apps/demos/x.png',
+  ];
+  misplaced.forEach((relative) => write(input, relative, 'x'));
+  const apps = path.join(input, 'apps');
+  const demos = path.join(checkout, 'apps/demos');
+
+  const first = apply([apps], demos);
+
+  expect(first.status, first.stderr).toBe(0);
+  expect(first.stdout).toBe([
+    `Applying ${apps} to ${checkout}`,
+    'Replaced (1):',
+    `  ${DEMOS}/a.png`,
+    'Created (2):',
+    `  ${DEMOS}/b.png`,
+    `  ${DEMO_GRID}/c.png`,
+    `Not applied (${misplaced.length}):`,
+    ...misplaced.map((relative) => `  ${relative}: not an etalon path in the checkout`),
+    '',
+  ].join('\n'));
+  expect([`${DEMOS}/a.png`, `${DEMOS}/b.png`, `${DEMO_GRID}/c.png`].map(read)).toEqual(['a2', 'b', 'c']);
+
+  const secondCopy = path.join(root, 'apps 2');
+  fs.cpSync(apps, secondCopy, { recursive: true });
+  const renamed = apply([secondCopy], demos);
+
+  expect(renamed.status, renamed.stderr).toBe(0);
+  expect(renamed.stdout).toContain('Already up to date (3):');
+  expect(renamed.stdout).toContain('Nothing applied.');
 });
 
 test('lists what is not at an etalon path, ignores other files and runs nothing', () => {
@@ -304,7 +348,7 @@ test('rejects bad arguments and writes nothing', () => {
     const result = apply(args);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toBe('Usage: pnpm run apply-etalons <e2e folder>\n');
+    expect(result.stderr).toBe('Usage: pnpm run apply-etalons <e2e or apps folder>\n');
   });
   [[path.join(root, 'missing'), 'ENOENT'], [zip, 'is not a folder']].forEach(([folder, error]) => {
     const result = apply([folder]);

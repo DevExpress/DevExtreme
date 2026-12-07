@@ -3,7 +3,6 @@ import path from 'node:path';
 import type {
   FullConfig, Reporter, Suite, TestCase,
 } from '@playwright/test/reporter';
-import { DEFAULT_THEME, readEnv } from '../helpers/const';
 
 // The shape tools/flaky-test-reporter reads (FlakyCandidate there).
 interface FlakyCandidate {
@@ -19,7 +18,14 @@ interface FlakyCandidate {
 
 interface FlakyReporterOptions {
   outputFile: string;
+  // The theme of a job that sets no THEME.
+  defaultTheme: string;
 }
+
+const readEnv = (name: string, fallback = ''): string => {
+  const value = process.env[name];
+  return value === undefined || value === '' ? fallback : value;
+};
 
 // The title path starts with the root suite and the project; the file path that follows keeps two
 // tests with the same title apart.
@@ -40,10 +46,13 @@ const annotateFlaky = (name: string): void => {
 export default class FlakyReporter implements Reporter {
   private outputFile: string;
 
+  private readonly defaultTheme: string;
+
   private rootSuite?: Suite;
 
-  constructor({ outputFile }: FlakyReporterOptions) {
+  constructor({ outputFile, defaultTheme }: FlakyReporterOptions) {
     this.outputFile = outputFile;
+    this.defaultTheme = defaultTheme;
   }
 
   onBegin(config: FullConfig, suite: Suite): void {
@@ -53,12 +62,12 @@ export default class FlakyReporter implements Reporter {
   }
 
   onEnd(): void {
-    const baseBranch = readEnv(process.env.FLAKY_REPORT_BASE_BRANCH, '').replace(/^refs\/heads\//, '') || undefined;
+    const baseBranch = readEnv('FLAKY_REPORT_BASE_BRANCH').replace(/^refs\/heads\//, '') || undefined;
     const context = {
-      sourceJob: readEnv(process.env.FLAKY_REPORT_JOB, ''),
-      theme: readEnv(process.env.THEME, DEFAULT_THEME),
-      componentFolder: readEnv(process.env.FLAKY_REPORT_COMPONENT_FOLDER, ''),
-      timezone: readEnv(process.env.TIMEZONE, ''),
+      sourceJob: readEnv('FLAKY_REPORT_JOB'),
+      theme: readEnv('THEME', this.defaultTheme),
+      componentFolder: readEnv('FLAKY_REPORT_COMPONENT_FOLDER'),
+      timezone: readEnv('TIMEZONE'),
       platform: '',
       baseBranch,
     };

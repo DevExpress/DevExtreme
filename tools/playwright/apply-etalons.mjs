@@ -1,17 +1,21 @@
-// Applies an e2e folder of etalons, each at its path in the repository's e2e/, to this checkout: a
-// container run's collected etalons or the unpacked playwright-etalons artifact. A PR run controls
-// what it uploads, so the folder is untrusted: only regular PNG files with printable ASCII names at an etalon path
-// of this checkout are written, every file is checked before any is written, and nothing from the
-// folder is run.
+// Applies an e2e or apps folder of etalons, each at its path in the repository's e2e/ or apps/ (the
+// demos), to this checkout: a container run's collected etalons or the unpacked playwright-etalons
+// artifact. A PR run controls what it uploads, so the folder is untrusted: only regular PNG files
+// with printable ASCII names at an etalon path of this checkout are written, every file is checked
+// before any is written, and nothing from the folder is run.
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-const USAGE = 'Usage: pnpm run apply-etalons <e2e folder>';
+const USAGE = 'Usage: pnpm run apply-etalons <e2e or apps folder>';
 // The checkout this script belongs to, whatever the current folder.
-const CHECKOUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const PREFIX = ['e2e', 'playwright', 'tests'];
+const CHECKOUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+// The test folders, with how many folders lie between a test folder and its etalons at least.
+const TEST_FOLDERS = [
+  { prefix: ['e2e', 'playwright', 'tests'], minDepth: 1 },
+  { prefix: ['apps', 'demos', 'testing'], minDepth: 0 },
+];
 const ETALONS = 'etalons';
 
 const NOT_ETALON_PATH = 'not an etalon path in the checkout';
@@ -26,6 +30,10 @@ const ASCII_NAME = /^[\x20-\x7e]+$/;
 // Names come from the folder, so an escape sequence in one must not reach the terminal, and a name
 // must not pass for another's escape: the backslash is escaped too.
 const printable = (text) => text.replace(/[^\x20-\x7e]|\\/gu, (char) => `\\u{${char.codePointAt(0).toString(16)}}`);
+
+// The folder stands for a top folder of the repository, whatever its name (Finder unpacks a second
+// copy of the artifact as `e2e 2`): apps/ when it holds demos/, e2e/ otherwise.
+const topFolderOf = (name) => (TEST_FOLDERS.find(({ prefix }) => prefix[1] === name) ?? TEST_FOLDERS[0]).prefix[0];
 
 const byPath = (a, b) => {
   if (a.relative === b.relative) {
@@ -44,18 +52,17 @@ function walk(folder) {
       if (entry.isDirectory()) {
         visit(path.join(dir, entry.name), entrySegments);
       } else if (entry.name.endsWith('.png')) {
+        const repositorySegments = [topFolderOf(entrySegments[0]), ...entrySegments];
         found.push({
-          segments: entrySegments,
-          relative: entrySegments.join('/'),
+          segments: repositorySegments,
+          relative: repositorySegments.join('/'),
           source: path.join(dir, entry.name),
           regular: entry.isFile(),
         });
       }
     });
   };
-  // The folder stands for the repository's e2e/, whatever its name: Finder unpacks a second copy
-  // of the artifact as `e2e 2`.
-  visit(folder, [PREFIX[0]]);
+  visit(folder, []);
   return found.sort(byPath);
 }
 
@@ -82,11 +89,11 @@ function createPlacer() {
       return { reason: NOT_ASCII };
     }
     const etalonsIndex = segments.length - 2;
-    const isEtalonPath = etalonsIndex > PREFIX.length
-      && PREFIX.every((segment, index) => segments[index] === segment)
-      && segments.slice(PREFIX.length, etalonsIndex).every((segment) => segment !== ETALONS)
-      && segments[etalonsIndex] === ETALONS
-      && segments[etalonsIndex + 1] !== '.png';
+    const isEtalonPath = segments[etalonsIndex] === ETALONS
+      && segments[etalonsIndex + 1] !== '.png'
+      && TEST_FOLDERS.some(({ prefix, minDepth }) => etalonsIndex >= prefix.length + minDepth
+        && prefix.every((segment, index) => segments[index] === segment)
+        && segments.slice(prefix.length, etalonsIndex).every((segment) => segment !== ETALONS));
     if (!isEtalonPath) {
       return { reason: NOT_ETALON_PATH };
     }

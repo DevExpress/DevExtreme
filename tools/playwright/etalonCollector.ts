@@ -380,7 +380,7 @@ export function report(
 }
 
 // Collects the etalons of the shots that failed the same way in every attempt, at their repository
-// paths, so that their e2e folder can be applied as it is.
+// paths, so that their e2e or apps folder can be applied as it is.
 export default class EtalonCollector implements Reporter {
   private readonly options: EtalonCollectorOptions;
 
@@ -414,6 +414,9 @@ export default class EtalonCollector implements Reporter {
   onEnd(): void {
     const errors: string[] = [];
     let collected = 0;
+    // The top folder of the repository the etalons lie in, the folder apply-etalons takes: e2e/, or
+    // apps/ for the demos.
+    let topFolder = '';
     let named: NamedShot[] = [];
     let shared: SharedEtalon[] = [];
 
@@ -462,6 +465,7 @@ export default class EtalonCollector implements Reporter {
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.copyFileSync(picture, target);
             collected += 1;
+            [topFolder] = etalon.split('/');
           } catch (error) {
             errors.push(`${etalon}: ${errorMessage(error)}`);
           }
@@ -473,7 +477,7 @@ export default class EtalonCollector implements Reporter {
 
     // pnpm runs the script from the package folder, the config's; the container sees another
     // absolute path than the host.
-    const folder = path.relative(this.configDir, path.join(this.outputDir, 'e2e'));
+    const folder = path.relative(this.configDir, path.join(this.outputDir, topFolder));
     const applyCommand = `pnpm run apply-etalons ${shellWord(folder)}`;
 
     try {

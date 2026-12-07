@@ -157,18 +157,25 @@ done
 
 `--grep` takes test names, `<Product>-<Demo>`, which also select the widget tests of that demo; without it every jQuery demo and widget test runs, about ten minutes per theme. Record etalons from the jQuery demos only; check a framework against them with `CONSTEL=react` (or `vue`, `angular`) and without `--update-snapshots`. The first run builds the image and takes a few minutes more. The second loop compares as CI does: exactly.
 
+A verify run that fails has already collected the picture of every shot that failed the same way in both attempts into `testing/artifacts/playwright/collected-etalons`, and prints the command that applies them. The next run empties the folder, so apply it after each theme:
+
+```
+THEME=fluent.blue.light utils/visual-tests/playwright/docker/run.sh --grep DataGrid-Overview
+pnpm run apply-etalons testing/artifacts/playwright/collected-etalons/apps
+```
+
 The repository is mounted case-insensitively on macOS: a file that a demo requests in the wrong case loads in the container and is missing on CI.
 
 ### Etalons from CI
 
-Without a container CI records the etalon: delete the file and push. The job fails on the missing etalon and uploads what it rendered:
+A failed run collects the etalons too: the picture of every shot that failed the same way in both attempts, and the new etalons the tests wrote (delete an etalon and push to have CI record it; the job fails on it). Each framework gets its own artifact: `playwright-etalons-jquery`, `-react`, `-vue` and `-angular`. One etalon serves all frameworks of a demo, so apply the jQuery one; the others show what a framework renders, which matters when it differs from jQuery. Download the artifact outside the repository and apply its `apps` folder from `apps/demos`:
 
 ```
-gh run download <run-id> -n playwright-etalons -D ci-etalons
-cp -R ci-etalons/. ../..                 # from apps/demos: the paths start at the repository root
+gh run download <run-id> -n playwright-etalons-jquery -D ~/Downloads/playwright-etalons-jquery-<run-id>
+pnpm run apply-etalons ~/Downloads/playwright-etalons-jquery-<run-id>/apps
 ```
 
-Look at the image before you commit it. One etalon serves all frameworks of a demo.
+The script writes only PNG files at an etalon path of this checkout and prints what it replaced, created, found up to date or did not apply. Look at the images before you commit them. A failed shot that was not collected is listed in the job summary with the reason; "Update etalons" in `e2e/playwright/README.md` explains the reasons.
 
 ### Files next to a demo
 

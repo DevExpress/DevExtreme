@@ -113,11 +113,6 @@ jobs:
         devextreme-react-playground
         devextreme-vue-playground
 
-    # The project's test target is the whole Playwright suite, so run-many leaves it out. The nx cache
-    # skips this one unless the tools changed.
-    - name: Test Playwright tools
-      run: pnpm exec nx run devextreme-playwright-tests:test-tools
-
     - name: Save nx cache
       if: github.event_name != 'pull_request'
       uses: actions/cache/save@v5

@@ -138,6 +138,7 @@
         "lint": "pnpm exec nx run-many -t lint-js lint-demos lint-css lint-html -p devextreme-demos",
         "test-playwright": "playwright test",
         "test-playwright:accessibility": "playwright test --config playwright.accessibility.config.ts",
+        "apply-etalons": "node ../../tools/playwright/apply-etalons.mjs",
         "build-vendor-bundles": "node utils/server/build-vendor-bundles.js",
         "fix-lint": "prettier --write . && eslint --fix . && stylelint **/*.{css,vue} --fix",
         "prettier": "prettier",

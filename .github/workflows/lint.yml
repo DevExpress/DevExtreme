@@ -119,6 +119,10 @@ jobs:
       working-directory: ./e2e/playwright
       run: pnpm exec nx type-check
 
+    - name: Type-check Playwright tools
+      working-directory: ./tools/playwright
+      run: pnpm exec nx type-check
+
     - name: Save nx cache
       if: github.event_name != 'pull_request'
       uses: actions/cache/save@v5

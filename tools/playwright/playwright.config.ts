@@ -5,7 +5,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   testIgnore: 'collector-fixture/**',
-  outputDir: '../artifacts/tools-results',
+  outputDir: './artifacts/test-results',
   timeout: 180000,
   reporter: [['list']],
 });
