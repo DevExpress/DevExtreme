@@ -470,10 +470,6 @@ export class ColumnsController extends modules.Controller {
     this._visibleColumns = undefined;
     this._fixedColumns = undefined;
     this._rowCount = undefined;
-    this.resetBandColumnsCache();
-  }
-
-  private resetBandColumnsCache(): void {
     this.bandColumnsCache = undefined;
   }
 
@@ -482,7 +478,7 @@ export class ColumnsController extends modules.Controller {
     this.updateColumnGroupIndexes(column);
     this.updateColumnSortIndexes(column);
 
-    this.resetBandColumnsCache();
+    this.bandColumnsCache = undefined;
     this.updateColumnVisibleIndexes(column);
   }
 
