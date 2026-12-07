@@ -81,13 +81,25 @@ describe('getVisibleColumns', () => {
       expect(findByCommand(columnsController.getVisibleColumns(), 'select')?.fixed).toBe(true);
     });
 
-    it('should keep the fixed option of a command column', async () => {
+    it('should keep the fixed option of a merged command column', async () => {
       const columnsController = await getColumnsController({
         columns: ['a', AI_COLUMN],
         columnFixing: { enabled: true },
       });
 
       expect(findByCommand(columnsController.getVisibleColumns(), 'ai')?.fixed).toBe(false);
+    });
+
+    it('should keep the fixed option of an appended command column', async () => {
+      const columnsController = await getColumnsController({
+        columns: ['a'],
+        columnFixing: { enabled: true },
+        ...SELECTION,
+      });
+
+      columnsController.columnOption('command:select', 'fixed', false);
+
+      expect(findByCommand(columnsController.getVisibleColumns(), 'select')?.fixed).toBe(false);
     });
 
     it('should merge a column into the command column of its type', async () => {
@@ -103,7 +115,7 @@ describe('getVisibleColumns', () => {
       });
     });
 
-    it('should not change the grid column it merges', async () => {
+    it('should not change the columns it merges', async () => {
       const columnsController = await getColumnsController({
         columns: ['a', { type: 'buttons', cssClass: 'custom' }],
         ...EDITING,
@@ -114,6 +126,7 @@ describe('getVisibleColumns', () => {
       const [, column] = columnsController.getColumns();
       expect(column.command).toBeUndefined();
       expect(column.cssClass).toBe('custom');
+      expect(columnsController.columnOption('command:edit')?.cssClass).toBe('dx-command-edit');
     });
 
     it('should let the column options override the command column options', async () => {
