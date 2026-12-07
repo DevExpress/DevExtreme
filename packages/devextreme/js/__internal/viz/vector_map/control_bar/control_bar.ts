@@ -1,4 +1,3 @@
-/* eslint-disable func-names */
 /* eslint-disable max-classes-per-file -- the control bar and its commands */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';

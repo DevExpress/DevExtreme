@@ -1,6 +1,4 @@
 /* eslint-disable max-classes-per-file -- the SVG element classes and their renderer */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';

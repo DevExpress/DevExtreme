@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
 import { isFunction as _isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
