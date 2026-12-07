@@ -475,7 +475,7 @@ export class ColumnsController extends modules.Controller {
   private updateIndexes(column?: Column): void {
     this.updateColumnIndexes();
     this.updateColumnGroupIndexes?.(column);
-    this.updateColumnSortIndexes?.(column);
+    this.updateColumnSortIndexes(column);
     this.updateColumnVisibleIndexes(column);
   }
 
@@ -498,7 +498,20 @@ export class ColumnsController extends modules.Controller {
 
   protected updateColumnGroupIndexes?(currentColumn?: Column): void;
 
-  protected updateColumnSortIndexes?(currentColumn?: Column): void;
+  private updateColumnSortIndexes(currentColumn?: Column): void {
+    this._columns.forEach((column) => {
+      if (isDefined(column.sortIndex) && !isSortOrderValid(column.sortOrder)) {
+        delete column.sortIndex;
+      }
+    });
+
+    normalizeIndexes(
+      this._columns,
+      'sortIndex',
+      currentColumn,
+      (column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
+    );
+  }
 
   private updateColumnVisibleIndexes(currentColumn?: Column): void {
     this.bandColumnsCache = undefined;

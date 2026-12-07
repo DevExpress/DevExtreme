@@ -89,7 +89,7 @@ const setupModule = function(moduleNames) {
 
     executeAsyncMock.setup();
 
-    dataGridMocks.setupDataGridModules(this, ['columns', 'data', 'selection', 'editing', 'editingRowBased', 'filterRow', 'masterDetail', 'grouping', 'sorting'].concat(moduleNames || []), {
+    dataGridMocks.setupDataGridModules(this, ['columns', 'data', 'selection', 'editing', 'editingRowBased', 'filterRow', 'masterDetail', 'grouping'].concat(moduleNames || []), {
         controllers: {
             data: new dataGridMocks.MockDataController({ items: [] })
         }
