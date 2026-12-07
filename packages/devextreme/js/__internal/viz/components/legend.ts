@@ -1286,8 +1286,6 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   shift(x: number, y: number): this {
-    let box = {} as BBox;
-
     if (this._insideLegendGroup) {
       this._insideLegendGroup.attr({
         translateX: x - this._boundingRect.x,
@@ -1302,11 +1300,13 @@ export let Legend = class Legend extends LayoutElement {
       this._shiftMarkers();
     }
 
-    if (this._insideLegendGroup) box = this._legendGroup.getBBox();
-    this._x1 = box.x;
-    this._y1 = box.y;
-    this._x2 = box.x + box.width;
-    this._y2 = box.y + box.height;
+    if (this._insideLegendGroup) {
+      const box = this._legendGroup.getBBox();
+      this._x1 = box.x;
+      this._y1 = box.y;
+      this._x2 = box.x + box.width;
+      this._y2 = box.y + box.height;
+    }
     return this;
   }
 
