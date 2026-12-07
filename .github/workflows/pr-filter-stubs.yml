@@ -301,34 +301,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  demos_visual_tests19:
-    name: 'react(1/2)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests20:
-    name: 'react(2/2)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests23:
-    name: 'vue(1/2)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests24:
-    name: 'vue(2/2)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
   demos_visual_tests26:
     name: 'vue(1/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
@@ -338,20 +310,6 @@ jobs:
       - run: exit 1
   demos_visual_tests27:
     name: 'vue(2/2)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests29:
-    name: 'angular(1/2)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests32:
-    name: 'angular(2/2)-screenshots-fluent.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest

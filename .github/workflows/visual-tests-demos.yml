@@ -632,7 +632,7 @@ jobs:
           angular(1/2),
           angular(2/2),
         ]
-        THEME: ['fluent.blue.light', 'fluent-next.blue.light']
+        THEME: ['fluent-next.blue.light']
 
     runs-on: devextreme-shr2
     name: ${{ matrix.CONSTEL }}-screenshots-${{ matrix.THEME }}
