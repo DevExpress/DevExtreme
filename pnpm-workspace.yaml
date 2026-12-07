@@ -12,12 +12,12 @@ packageManagerStrict: false
 engineStrict: true
 
 overrides:
-  "websocket-driver@<0.8.1": ^0.8.1
+  "websocket-driver@<0.8.3": ^0.8.3
   "js-yaml@<4.3.2": "^4.3.2"
   qs: ">=6.16.1"
   "vite@>=7.0.0 <=7.3.6": ^7.3.7
   "vite@>=8.3.0 <=8.3.2": ^8.3.3
-  "minimatch@>=7.0.0 <11.0.1": ^11.0.4
+  "minimatch@>=7.0.0 <11.0.10": ^11.0.10
   "micromatch@<4.0.8": ^4.0.8
   "esbuild@<0.28.1": ^0.28.1
   "tmp@<0.2.7": "^0.2.7"
