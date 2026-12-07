@@ -4,8 +4,6 @@ import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
 
-const TIMELINE_VIEWS = ['timelineDay', 'timelineWeek', 'timelineMonth'];
-
 test.describe('Scheduler: Current Time Indication', () => {
   test('Current time indicator should be placed correctly when there are many groups and orientation is horizontal', async ({ page }) => {
     await createWidget(page, 'dxScheduler', {
@@ -70,10 +68,6 @@ test.describe('Scheduler: Current Time Indication', () => {
           '2023-12-03T17:30:00',
           '2023-12-03T23:59:59',
         ].forEach((indicatorTime) => {
-          if (grouping === 'horizontal' && TIMELINE_VIEWS.includes(view)) {
-            return;
-          }
-
           // NOTE: The indicatorTime options works incorrectly
           // in the 'timelineMonth' view with startDayHour/endDayHour.
           if (view === 'timelineMonth' && startDayHour !== 0 && endDayHour !== 24) {
