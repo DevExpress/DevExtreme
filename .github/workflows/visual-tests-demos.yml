@@ -50,6 +50,7 @@ jobs:
               - 'apps/demos/testing/accessibility.spec.ts'
               - 'apps/demos/playwright.accessibility.config.ts'
               - 'apps/demos/utils/axe-reporter/**'
+              - 'apps/demos/utils/visual-tests/inject/**'
               - 'apps/demos/utils/visual-tests/playwright/**'
               - '.github/workflows/visual-tests-demos.yml'
 
