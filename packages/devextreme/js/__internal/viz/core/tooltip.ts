@@ -2,7 +2,6 @@ import { domAdapter } from '@ts/core/dom_adapter';
 import formatHelper from '@ts/core/format_helper';
 import { renderer as $ } from '@ts/core/renderer';
 import type { Renderer as CoreRenderer } from '@ts/core/renderer_base';
-import { replaceWith } from '@ts/core/utils/dom';
 import { extend } from '@ts/core/utils/extend';
 import { camelize } from '@ts/core/utils/inflector';
 import { getHeight, getWidth } from '@ts/core/utils/size';
@@ -232,8 +231,7 @@ export let Tooltip = class Tooltip {
               onRendered: () => {
                 removeElements(htmlContainers.splice(0, htmlContainers.length - 1));
 
-                // @ts-expect-error the core renderer wraps elements as dxElementWrapper does
-                this._textHtml = replaceWith(this._textHtml, containerToTemplateRender);
+                this._textHtml = this._textHtml.replaceWith(containerToTemplateRender);
 
                 state.html = this._textHtml.html();
                 if (getWidth(this._textHtml) === 0 && getHeight(this._textHtml) === 0) {
