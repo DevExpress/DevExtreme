@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { BaseThemeManagerInstance, Palette } from '@ts/viz/core/base_theme_manager';
 import type { ColorGetter, ColorizerOptions } from '@ts/viz/tree_map/colorizing';
 import { addColorizer } from '@ts/viz/tree_map/colorizing';

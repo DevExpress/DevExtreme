@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { name as clickEventName } from '@ts/events/click';

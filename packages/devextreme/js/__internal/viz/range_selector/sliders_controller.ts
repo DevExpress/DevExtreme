@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { noop } from '@ts/core/utils/common';
 import { adjust } from '@ts/core/utils/math';
 import { isDefined, isNumeric } from '@ts/core/utils/type';

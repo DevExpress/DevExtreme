@@ -1,6 +1,5 @@
 node_modules
 /artifacts
-/testing/testcafe/artifacts
 /testing/LastSuiteTime.txt
 /dotnet_packages
 /build/bundle-templates/dx.custom.js
