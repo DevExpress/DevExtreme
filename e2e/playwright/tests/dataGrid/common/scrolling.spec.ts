@@ -2142,7 +2142,7 @@ test.describe('Remote Scrolling', () => {
     await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(0);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    expect(await dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+    await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
     await testScreenshot(page, 'T1338951.png', { element: dataGrid.element });
   });
 
