@@ -80,11 +80,11 @@ catalogs:
       specifier: 4.13.0
       version: 4.13.0
     devexpress-diagram:
-      specifier: 2.2.32
-      version: 2.2.32
+      specifier: 2.2.33
+      version: 2.2.33
     devexpress-gantt:
-      specifier: 4.1.72
-      version: 4.1.72
+      specifier: 4.1.73
+      version: 4.1.73
     devextreme-exceljs-fork:
       specifier: 6.0.0
       version: 6.0.0
@@ -397,10 +397,10 @@ importers:
         version: 0.5.5
       devexpress-diagram:
         specifier: 'catalog:'
-        version: 2.2.32
+        version: 2.2.33
       devexpress-gantt:
         specifier: 'catalog:'
-        version: 4.1.72
+        version: 4.1.73
       devextreme:
         specifier: workspace:*
         version: link:../../packages/devextreme/artifacts/npm/devextreme
@@ -1067,10 +1067,10 @@ importers:
         version: 1.14.1
       devexpress-diagram:
         specifier: 'catalog:'
-        version: 2.2.32
+        version: 2.2.33
       devexpress-gantt:
         specifier: 'catalog:'
-        version: 4.1.72
+        version: 4.1.73
       devextreme:
         specifier: workspace:~
         version: link:../../packages/devextreme/artifacts/npm/devextreme
@@ -1194,10 +1194,10 @@ importers:
         version: 1.14.1
       devexpress-diagram:
         specifier: 'catalog:'
-        version: 2.2.32
+        version: 2.2.33
       devexpress-gantt:
         specifier: 'catalog:'
-        version: 4.1.72
+        version: 4.1.73
       devextreme-quill:
         specifier: 'catalog:'
         version: 1.8.0
@@ -4283,8 +4283,8 @@ packages:
   '@devexpress/design-tokens-internal@262.54.0':
     resolution: {integrity: sha512-PeUnyNwLmQfzRY6aR38Fd8ubVFcXZpMX5moNFCytMwoRfAGO7/fzlyC8cZnELapVqi1Pi3xk/PhJtfTTXZsfvg==}
 
-  '@devexpress/utils@2.1.4':
-    resolution: {integrity: sha512-8s3iGkrQOMAkVnZWGFpoiJt4H7sIVxowxpMGQhiHgdbWg90LXXNj5GlIxO6wnZST17pVbXV0VpZA0lKv8Du+Bg==}
+  '@devexpress/utils@2.1.5':
+    resolution: {integrity: sha512-U02Q0b2EQzK0hEAgTNtbiFJjMRYxxin2Db6mDHKE7dIwJ6HouwlVtq5TiV2SdUkhAEdJhG4Ei/btT7LVOAhQUA==}
 
   '@discoveryjs/json-ext@0.5.7':
     resolution: {integrity: sha512-dBVuXR082gk3jsFp7Rd/JI4kytwGHecnCoTtXFb7DB6CNHp4rg5k1bhg0nWdLGLnOV71lmDzGQaLMy8iPLY0pw==}
@@ -9928,11 +9928,11 @@ packages:
     engines: {node: '>=0.8.0'}
     hasBin: true
 
-  devexpress-diagram@2.2.32:
-    resolution: {integrity: sha512-r4OPIiMDyhLcfCH2zH3oUYxTOqmk9us8BAPON/CuaI2MCwvX0unQzA3R052jI+Z4Rzf+b7Ru52gWmhPtBX8uGQ==}
+  devexpress-diagram@2.2.33:
+    resolution: {integrity: sha512-14ucja93EC+9MxFimFO3DOgU1ZG7vWgWAuvjr/ujNQI4DwWmjN+q7wNjufmGmZc9mWGqQJm9RKwtdPs2Q2Pabw==}
 
-  devexpress-gantt@4.1.72:
-    resolution: {integrity: sha512-tMIHymmtUCzaTJzAqHOFP2+XZC+QF8PlYj6iA+GLkE4Gnh0TFwnxqsyZLcxkJqVNNspMk2Xm3Z5sfM3p8/RtmQ==}
+  devexpress-gantt@4.1.73:
+    resolution: {integrity: sha512-zshOqewR8EqAQHZH/i6G7rBAQsaapIns+M3OrMjze00hWEsAB4seu85XzdjLnmsCcLtOG8iSIY5xprnLB3lIlg==}
 
   devextreme-aspnet-data-nojquery@5.1.0:
     resolution: {integrity: sha512-YJ7HxOLJTzz6bmpp1uOjXdhUL71THR6IidVONjJRF1R1loTyNVesa6s86gU+mUeNN044UnJKQhtCADc0+TmARQ==}
@@ -19961,7 +19961,7 @@ snapshots:
 
   '@devexpress/design-tokens-internal@262.54.0': {}
 
-  '@devexpress/utils@2.1.4':
+  '@devexpress/utils@2.1.5':
     dependencies:
       tslib: 2.3.1
 
@@ -26450,14 +26450,14 @@ snapshots:
       defined: 1.0.1
       minimist: 1.2.8
 
-  devexpress-diagram@2.2.32:
+  devexpress-diagram@2.2.33:
     dependencies:
-      '@devexpress/utils': 2.1.4
+      '@devexpress/utils': 2.1.5
       es6-object-assign: 1.1.0
 
-  devexpress-gantt@4.1.72:
+  devexpress-gantt@4.1.73:
     dependencies:
-      '@devexpress/utils': 2.1.4
+      '@devexpress/utils': 2.1.5
       tslib: 2.3.1
 
   devextreme-aspnet-data-nojquery@5.1.0(devextreme@packages+devextreme+artifacts+npm+devextreme):
