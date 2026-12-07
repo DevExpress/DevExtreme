@@ -476,8 +476,6 @@ export class ColumnsController extends modules.Controller {
     this.updateColumnIndexes();
     this.updateColumnGroupIndexes(column);
     this.updateColumnSortIndexes(column);
-
-    this.bandColumnsCache = undefined;
     this.updateColumnVisibleIndexes(column);
   }
 
@@ -524,6 +522,8 @@ export class ColumnsController extends modules.Controller {
   }
 
   private updateColumnVisibleIndexes(currentColumn?: Column): void {
+    this.bandColumnsCache = undefined;
+
     const topLevelColumns: Column[] = [];
     const { columnParentByIndex } = this.getBandColumnsCache();
     const bandedColumns: Column[] = [];
