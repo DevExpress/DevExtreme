@@ -92,7 +92,6 @@ test.describe('Header Filter', () => {
 
     // act
     await dataGrid.scrollBy({ left: 100 });
-    // The screenshot shows the headers scrolled where TestCafe's click left them.
     await scrollIntoView(filterIconElement);
     await filterIconElement.click();
 

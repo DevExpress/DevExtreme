@@ -11,7 +11,7 @@ DevExtreme is an enterprise-ready suite of UI components for Angular, React, Vue
 - **Package Manager:** pnpm 11.9.0 (`packageManager` field in package.json)
 - **Node Version:** 24.16.0 (`.node-version`; `engines.node` is `^24.16.0`)
 - **Build System:** Nx + custom build scripts + custom Nx executors (via `devextreme-nx-infra-plugin`)
-- **Test Frameworks:** QUnit, Jest, TestCafe, Vitest (Angular)
+- **Test Frameworks:** QUnit, Jest, Playwright, Vitest (Angular)
 
 ## Critical Setup Requirements
 
@@ -72,7 +72,6 @@ pnpm install --frozen-lockfile
   devextreme-monorepo-tools/ # Internal tooling
   nx-infra-plugin/         # Custom Nx executors for build automation
   workflows/               # Cross-package NX build orchestration (all:build, all:build-dev, all:build-testing)
-  testcafe-models/         # TestCafe page object models
 
 /apps/
   demos/                   # Technical demos (Angular, React, Vue, jQuery)
@@ -82,7 +81,7 @@ pnpm install --frozen-lockfile
   react-storybook/         # Storybook for React components
 
 /e2e/
-  testcafe-devextreme/     # TestCafe end-to-end tests
+  playwright/              # Playwright end-to-end tests
   wrappers/                # Wrapper integration tests
   bundlers/                # Bundler compatibility tests
   compilation-cases/       # TypeScript compilation tests
@@ -160,7 +159,7 @@ pnpm nx build:npm devextreme              # npm package preparation
 pnpm nx run-many -t test                  # all packages
 pnpm run test-jest                        # jest jsdom (from packages/devextreme)
 pnpm run test-jest:all                    # jest jsdom + node
-pnpm nx test devextreme-testcafe-tests    # TestCafe e2e
+pnpm nx test devextreme-playwright-tests  # Playwright e2e
 pnpm nx test devextreme-angular           # wrapper tests (also -react, -vue)
 
 # Lint
@@ -189,9 +188,8 @@ packages/
   devextreme-monorepo-tools/        # internal tooling
   nx-infra-plugin/                  # custom Nx executors
   workflows/                        # cross-package Nx orchestration (all:build, all:build-dev, all:build-testing)
-  testcafe-models/                  # TestCafe page object models
 apps/                               # demos and per-framework playgrounds (+ react-storybook)
-e2e/testcafe-devextreme/            # TestCafe e2e suite
+e2e/playwright/                     # Playwright e2e suite
 e2e/{wrappers,bundlers,compilation-cases}/   # integration / bundler / TS compilation tests
 tools/scripts/                      # leaf helpers for workflows targets (not orchestration)
 ```
@@ -207,7 +205,7 @@ clean (`devextreme-nx-infra-plugin:clean` preserving CSS and npm metadata) → l
 **IMPORTANT:** All code contributions must follow the rules defined in @.github/instructions/. Before making any changes, check that directory for file-specific or pattern-specific coding conventions that apply to the files you're modifying.
 
 - Use `pnpm nx <target> <project>` rather than raw npm scripts so Nx caching and the dependency graph stay correct.
-- Build before testing: `pnpm nx build:dev devextreme`; QUnit and TestCafe both require an up-to-date build.
+- Build before testing: QUnit needs `pnpm nx build:dev devextreme`; Playwright needs `pnpm nx build devextreme-scss` and `pnpm nx build devextreme -c testing` (see `e2e/playwright/README.md`).
 - The Angular/React/Vue wrappers are maintained by hand (with AI agents), not regenerated from metadata. When public API in `packages/devextreme/js/{ui,viz}/**/*.d.ts` changes, update all three wrappers in the same PR using the `devextreme-wrappers` skill (`.claude/skills/devextreme-wrappers/SKILL.md`): it covers propagating a change, adding a new component, reviewing, and the `scripts/surface-check.mts` check. The detailed rules it points to are in `.github/instructions/wrapper-{angular,react,vue}.instructions.md` and `.github/instructions/public-api-wrappers.instructions.md`.
 - Edit source files under `packages/devextreme/js/**`, `packages/devextreme-scss/scss/**`, `packages/devextreme-metadata/**`, and the wrapper `packages/devextreme-{angular,react,vue}/src/**` (except each package's `src/core/**`; the one exception is adding a `PROPERTY_TOKEN_<name>` to `devextreme-angular/src/core/tokens/index.ts` for a new collection option).
 - Match the Node and pnpm versions declared in `package.json` (`engines`, `packageManager`); mismatched versions cause CI failure.
