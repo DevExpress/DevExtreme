@@ -6,7 +6,7 @@ export const groupingColumnsControllerExtender = (
   Base: ModuleType<ColumnsController>,
 ): ModuleType<ColumnsController> => class GroupingColumnsExtender extends Base {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  public _getExpandColumnOptions() {
+  protected _getExpandColumnOptions() {
     const options = super._getExpandColumnOptions();
 
     options.cellTemplate = gridCore.getExpandCellTemplate();
