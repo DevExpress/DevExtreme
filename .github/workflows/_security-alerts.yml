@@ -30,7 +30,7 @@ jobs:
     needs: [ fetch ]
 
     steps:
-      - uses: dawidd6/action-download-artifact@v21
+      - uses: dawidd6/action-download-artifact@b6e2e70617bc3265edd6dab6c906732b2f1ae151 # v21
         with:
           name: dependabot_alerts.json
           if_no_artifact_found: warn
@@ -43,7 +43,7 @@ jobs:
           alert_type: Dependabot
           alerts_cache_file: dependabot_alerts.json
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dependabot_alerts.json
           path: dependabot_alerts.json

@@ -38,26 +38,26 @@ jobs:
     steps:
       - name: Checkout PR head commit
         if: inputs.action == 'deploy'
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
           fetch-depth: 1
 
       - name: Checkout base repo
         if: inputs.action == 'remove'
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 1
 
       - name: Use Node.js
         if: inputs.action == 'deploy'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.node-version'
 
       - name: Setup pnpm
         if: inputs.action == 'deploy'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           run_install: false
 
@@ -69,7 +69,7 @@ jobs:
 
       - name: Setup pnpm cache
         if: inputs.action == 'deploy'
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -78,7 +78,7 @@ jobs:
 
       - name: Lookup nx cache
         id: lookup-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             .nx/cache
@@ -113,7 +113,7 @@ jobs:
 
       - name: Setup nx cache
         id: setup-nx-cache
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             .nx/cache
