@@ -25,6 +25,9 @@ minimumReleaseAgeExclude:
   - "devextreme-exceljs-fork@6.0.0"
 
 overrides:
+  "flat-cache@3>rimraf": ^6.1.4
+  karma: "-"
+  "browserify>glob": ^14.0.6
   "websocket-driver@<0.8.3": ^0.8.3
   "js-yaml@<4.3.2": "^4.3.2"
   "rollup@<4.59.0": "^4.59.0"
