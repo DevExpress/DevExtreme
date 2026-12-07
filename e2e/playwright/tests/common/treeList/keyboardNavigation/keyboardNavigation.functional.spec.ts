@@ -43,6 +43,7 @@ test.describe('Keyboard Navigation - common', () => {
     const expectedFocusedCell = treeList.getDataCell(0, 2);
 
     await focusButton.element.click();
+    await treeList.getDataCell(0, 0).expectFocusVisible();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
 
@@ -96,6 +97,7 @@ test.describe('Keyboard Navigation - common', () => {
     const expectedFocusedCell = treeList.getDataCell(0, 2);
 
     await focusButton.element.click();
+    await treeList.getDataCell(0, 1).expectFocusVisible();
     await page.keyboard.press('Tab');
 
     await expectedFocusedCell.expectFocusVisible();
