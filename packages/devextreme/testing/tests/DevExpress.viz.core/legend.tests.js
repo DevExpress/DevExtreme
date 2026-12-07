@@ -1480,6 +1480,17 @@ QUnit.test('coordsIn after erase', function(assert) {
     assert.ok(!legend.coordsIn(20, 45));
 });
 
+QUnit.test('coordsIn after erase of a legend at the top-left corner', function(assert) {
+    this.renderer.bBoxTemplate = { x: 0, y: 0, height: 30, width: 20 };
+    const legend = this.createSimpleLegend()
+        .draw(200, 200)
+        .shift(0, 0)
+        .erase();
+
+    assert.strictEqual(legend.coordsIn(0, 0), false);
+    assert.strictEqual(legend.coordsIn(10, 15), false);
+});
+
 // T205280
 QUnit.test('coordsIn after update without data', function(assert) {
     const legend = this.createSimpleLegend();
