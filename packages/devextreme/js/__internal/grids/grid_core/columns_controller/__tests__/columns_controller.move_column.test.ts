@@ -3,7 +3,6 @@ import {
 } from '@jest/globals';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
 import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
 
 import {
   afterTest,
@@ -23,11 +22,9 @@ describe('moveColumn', () => {
     return instance.getController('columns');
   };
 
-  const getGroupIndexes = (columnsController: ColumnsController): (number | undefined)[] => {
-    const columns: Column[] = columnsController.getColumns();
-
-    return columns.map(({ groupIndex }) => groupIndex);
-  };
+  const getGroupIndexes = (
+    columnsController: ColumnsController,
+  ): (number | undefined)[] => columnsController.getColumns().map(({ groupIndex }) => groupIndex);
 
   const moveToGroupPanel = (
     columnsController: ColumnsController,
