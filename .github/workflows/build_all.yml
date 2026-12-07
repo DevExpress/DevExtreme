@@ -111,7 +111,17 @@ jobs:
           du -sm .nx/cache/* | sort -n | tail -20
 
       - name: TEMP second build from the local nx cache
-        run: pnpm run all:build
+        run: |
+          pnpm nx build devextreme-scss
+          pnpm nx build-dist devextreme
+          pnpm nx build devextreme-themebuilder
+          pnpm nx copy:artifacts-to-root workflows
+          pnpm nx copy:bootstrap workflows
+          pnpm run all:pack-and-copy
+          pnpm nx pack devextreme-react
+          pnpm nx pack devextreme-vue
+          pnpm nx pack --configuration with-descriptions devextreme-angular
+          pnpm nx pack:release-tgz workflows
 
       - name: TEMP nx cache size after the second build
         shell: bash
