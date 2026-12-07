@@ -51,6 +51,7 @@ import type {
   FilterField,
   GroupColumn,
   IndexedColumns,
+  MoveColumnParams,
   SavedColumnState,
   WithCellValueCalculator,
 } from '@ts/grids/grid_core/columns_controller/types';
@@ -535,8 +536,6 @@ export class ColumnsController extends modules.Controller {
     normalizeIndexes(bandedColumns, 'visibleIndex', currentColumn);
     normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
   }
-
-  protected reserveGroupIndex?(groupIndex: number | undefined): number;
 
   public reinit(ignoreColumnOptionNames?: string[] | false): void {
     this.columnsUserState = this.getUserState();
@@ -1230,9 +1229,6 @@ export class ColumnsController extends modules.Controller {
     sourceLocation: DropLocationNames,
     targetLocation: DropLocationNames,
   ): void {
-    const options: Partial<Column> = {};
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- absent groupIndex
-    let prevGroupIndex: number | undefined;
     const fromIndex = getColumnIndexByVisibleIndex(this, fromVisibleIndex, sourceLocation);
     const toIndex = getColumnIndexByVisibleIndex(this, toVisibleIndex, targetLocation);
 
@@ -1240,36 +1236,9 @@ export class ColumnsController extends modules.Controller {
       const column = this._columns[fromIndex];
       const toColumnIndex = isObject(toVisibleIndex)
         ? toVisibleIndex.columnIndex : toVisibleIndex;
-      let targetGroupIndex = toIndex >= 0 ? this._columns[toIndex].groupIndex : -1;
-
-      if (isDefined(column.groupIndex) && sourceLocation === GROUP_LOCATION) {
-        if (isDefined(targetGroupIndex) && targetGroupIndex > column.groupIndex) {
-          targetGroupIndex -= 1;
-        }
-        if (targetLocation !== GROUP_LOCATION) {
-          options.groupIndex = undefined;
-        } else {
-          prevGroupIndex = column.groupIndex;
-          delete column.groupIndex;
-          this.updateColumnGroupIndexes?.();
-        }
-      }
-
-      if (targetLocation === GROUP_LOCATION) {
-        options.groupIndex = this.reserveGroupIndex?.(targetGroupIndex);
-        column.groupIndex = prevGroupIndex;
-      } else if (toColumnIndex >= 0) {
-        const targetColumn = this._columns[toIndex];
-
-        if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
-          options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
-          options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else {
-          options.visibleIndex = targetColumn.visibleIndex;
-        }
-      }
-
+      const options = this.getMoveColumnOptions({
+        column, toIndex, toColumnIndex, sourceLocation, targetLocation,
+      });
       const isVisible = targetLocation !== COLUMN_CHOOSER_LOCATION;
 
       if (column.visible !== isVisible) {
@@ -1278,6 +1247,26 @@ export class ColumnsController extends modules.Controller {
 
       this.columnOption(column.index, options);
     }
+  }
+
+  protected getMoveColumnOptions({
+    column, toIndex, toColumnIndex, targetLocation,
+  }: MoveColumnParams): Partial<Column> {
+    const options: Partial<Column> = {};
+
+    if (targetLocation !== GROUP_LOCATION && toColumnIndex >= 0) {
+      const targetColumn = this._columns[toIndex];
+
+      if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
+        options.visibleIndex = Number.MAX_SAFE_INTEGER;
+      } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
+        options.visibleIndex = Number.MAX_SAFE_INTEGER;
+      } else {
+        options.visibleIndex = targetColumn.visibleIndex;
+      }
+    }
+
+    return options;
   }
 
   public allowColumnSorting(column?: Column): boolean | undefined {
