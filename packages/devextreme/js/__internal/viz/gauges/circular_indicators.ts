@@ -530,14 +530,14 @@ class RangeBar extends BaseRangeBar {
 export {
   RectangleNeedle as _default,
   RangeBar as rangebar,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   RectangleNeedle as rectangleneedle,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TextCloud as textcloud,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TriangleMarker as trianglemarker,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TriangleNeedle as triangleneedle,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TwoColorNeedle as twocolorneedle,
 };

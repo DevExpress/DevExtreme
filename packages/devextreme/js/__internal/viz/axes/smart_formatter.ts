@@ -44,7 +44,7 @@ const dateUnitIntervals = ['millisecond', 'second', 'minute', 'hour', 'day', 'mo
 const INTERVALS_MAP = {
   week: 'day',
   quarter: 'month',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a format name
   shorttime: 'hour',
   longtime: 'second',
 };
