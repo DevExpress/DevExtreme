@@ -34,7 +34,7 @@
     },
     "extraExports": {
       "type": "object",
-      "description": "Subpath entries appended to the generated map as-is, such as asset folders or wildcard patterns.",
+      "description": "Subpath entries appended to the generated map as-is, such as asset folders or wildcard patterns. A null pattern, such as \"./esm/__internal/*\": null, hides its subpaths: generated entries under it are dropped, because an explicit entry would take precedence over the pattern.",
       "default": {}
     }
   },

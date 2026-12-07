@@ -212,6 +212,22 @@ describe('GenerateExportsMapExecutor E2E', () => {
     });
   });
 
+  it('should drop generated entries under a null pattern', async () => {
+    await write('esm/__internal/core/di/index.js');
+    await write('esm/core/options/index.js');
+
+    const result = await run({
+      directoryIndexes: ['esm'],
+      extraExports: { './esm/__internal/*': null, './esm/*': './esm/*.js' },
+    });
+    expect(result.success).toBe(true);
+
+    const exportsMap = await readExports();
+    expect(exportsMap['./esm/__internal/core/di']).toBeUndefined();
+    expect(exportsMap['./esm/__internal/*']).toBeNull();
+    expect(exportsMap['./esm/core/options']).toBe('./esm/core/options/index.js');
+  });
+
   it('should not map folder modules by default', async () => {
     await write('esm/ui/list/index.js');
 

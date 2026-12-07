@@ -7,7 +7,7 @@ import { readJson, writeJson } from '../../utils/file-operations';
 import { toPosixPath } from '../../utils/path-resolver';
 import { ExportsTarget, GenerateExportsMapExecutorSchema } from './schema';
 
-type ExportsMap = Record<string, ExportsTarget>;
+type ExportsMap = Record<string, ExportsTarget | null>;
 
 interface ModuleStub {
   main?: string;
@@ -139,7 +139,36 @@ export async function createDirectoryIndexEntries(
   return entries;
 }
 
-function collectTargets(target: ExportsTarget): string[] {
+// The '*' matches at least one character, as in Node's exports resolution
+function matchesPattern(subpath: string, pattern: string): boolean {
+  const [prefix, suffix] = pattern.split('*');
+  return (
+    subpath.length > prefix.length + suffix.length
+    && subpath.startsWith(prefix)
+    && subpath.endsWith(suffix)
+  );
+}
+
+// Drops generated entries under a null pattern, such as './esm/__internal/*': they would win over it
+export function removeHiddenEntries(exportsMap: ExportsMap, extraExports: ExportsMap): number {
+  const hiddenPatterns = Object.keys(extraExports).filter(
+    (key) => extraExports[key] === null && key.includes('*'),
+  );
+  const hidden = Object.keys(exportsMap).filter((subpath) =>
+    hiddenPatterns.some((pattern) => matchesPattern(subpath, pattern)),
+  );
+
+  for (const subpath of hidden) {
+    delete exportsMap[subpath];
+  }
+
+  return hidden.length;
+}
+
+function collectTargets(target: ExportsTarget | null): string[] {
+  if (target === null) {
+    return [];
+  }
   return typeof target === 'string' ? [target] : Object.values(target);
 }
 
@@ -232,7 +261,7 @@ export default createExecutor<GenerateExportsMapExecutorSchema, ResolvedGenerate
       if (dtsFile.endsWith(`/${INDEX_DTS_FILE}`)) {
         const folderEntry = exportsMap[subpath];
         exportsMap[types.slice(0, -DTS_EXTENSION.length)] =
-          typeof folderEntry === 'object' && folderEntry.types === types ? folderEntry : { types };
+          typeof folderEntry === 'object' && folderEntry?.types === types ? folderEntry : { types };
       }
     }
 
@@ -246,6 +275,7 @@ export default createExecutor<GenerateExportsMapExecutorSchema, ResolvedGenerate
       directoryIndexTypesFrom,
     );
     Object.assign(exportsMap, directoryIndexEntries);
+    const hiddenCount = removeHiddenEntries(exportsMap, extraExports);
 
     for (const [subpath, target] of Object.entries(extraExports)) {
       if (subpath in exportsMap) {
@@ -265,6 +295,7 @@ export default createExecutor<GenerateExportsMapExecutorSchema, ResolvedGenerate
     logger.verbose(
       `Generated exports in ${rootPackageJsonPath}: ${stubCount} modules, ${typeOnlyCount} type-only modules, `
         + `${Object.keys(directoryIndexEntries).length} folder indexes, `
+        + `${hiddenCount} entries hidden by null patterns, `
         + `${Object.keys(extraExports).length} extra entries`,
     );
   },

@@ -1308,9 +1308,11 @@
           "./localization/messages/*": "./localization/messages/*.json",
           "./dist/*": "./dist/*",
           "./scss/*": "./scss/*",
+          "./esm/__internal/*": null,
           "./esm/*.json": "./esm/*.json",
           "./esm/*.js": "./esm/*.js",
           "./esm/*": "./esm/*.js",
+          "./cjs/__internal/*": null,
           "./cjs/*.json": "./cjs/*.json",
           "./cjs/*.js": "./cjs/*.js",
           "./cjs/*": "./cjs/*.js"
