@@ -349,7 +349,7 @@ export const layout: SankeyLayout = {
           x: link.from.x + link.from.width,
           y: Math.min(link.from.y, link.to.y),
           width: link.to.x - (link.from.x + link.from.width),
-          height: Math.max(link.from.x + link.from.height, link.to.y + link.to.height)
+          height: Math.max(link.from.y + link.from.height, link.to.y + link.to.height)
             - Math.min(link.from.y, link.to.y),
         },
         _weight: link.from.weight,

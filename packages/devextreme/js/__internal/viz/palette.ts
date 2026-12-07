@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { PaletteColorSet } from '@js/common/charts';
 import { Color } from '@ts/color';
 import { fallbackOf } from '@ts/core/utils/css_variables';
@@ -227,15 +224,13 @@ export function getPalette(
   const paletteColors = palette
     || (currentPaletteName === undefined ? paletteParameters.themeDefault : currentPalette());
 
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-  let result: PaletteSet | undefined;
   const { type } = paletteParameters;
   if (Array.isArray(paletteColors)) {
     return paletteColors.slice(0);
   }
-  if (isString(paletteColors)) {
-    result = palettes[normalizeEnum(paletteColors)];
-  }
+  let result: PaletteSet | undefined = isString(paletteColors)
+    ? palettes[normalizeEnum(paletteColors)]
+    : undefined;
   if (!result) {
     result = palettes[currentPalette()];
   }

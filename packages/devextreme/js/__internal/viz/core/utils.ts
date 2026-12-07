@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
-
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import { noop } from '@ts/core/utils/common';
@@ -184,8 +181,8 @@ export interface MarginOptions {
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
 
-// an untyped array gives untyped items
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any --
+   an untyped array gives untyped items */
 type Item<TArray> = IsAny<TArray> extends true ? any
   : TArray extends ArrayLike<infer TItem> ? TItem : never;
 

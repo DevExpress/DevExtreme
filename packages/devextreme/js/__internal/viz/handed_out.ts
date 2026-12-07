@@ -125,7 +125,8 @@ function paletteSource(
   set: PaletteColorSet | undefined,
   themeDefault: PaletteSource,
 ): Source {
-  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+  /* eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing --
+     an empty name falls back too */
   const colors = raw.getPalette(source, { type: set || 'simpleSet', themeDefault });
   const names = colors.filter(isLeftToTheBrowser);
 

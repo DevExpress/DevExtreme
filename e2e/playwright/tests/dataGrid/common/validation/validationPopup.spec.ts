@@ -6,7 +6,6 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { getData } from '../../helpers/generateDataSourceData';
 
-// TestCafe's maximizeWindow gives a headless browser a 1920x1080 window.
 const MAXIMIZED_WINDOW_SIZE = { width: 1920, height: 1080 };
 
 test.describe('Validation', () => {
@@ -68,7 +67,6 @@ test.describe('Validation', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
-    // The screenshots show the grid scrolled where TestCafe's clicks left it.
     await scrollIntoView(dataGrid.getDataRow(5).getCommandCell(0).element);
     await dataGrid.getDataRow(5).getCommandCell(0).element.click();
     await scrollIntoView(dataGrid.getDataCell(5, 2).element);
@@ -117,7 +115,6 @@ test.describe('Validation', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
-    // The screenshots show the grid scrolled where TestCafe's clicks left it.
     await scrollIntoView(dataGrid.getFixedDataRow(5).getCommandCell(0).element);
     await dataGrid.getFixedDataRow(5).getCommandCell(0).element.click();
     await scrollIntoView(dataGrid.getDataCell(5, 2).element);

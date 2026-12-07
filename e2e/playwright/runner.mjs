@@ -33,20 +33,20 @@ function parseArgs(argv) {
 
 const { values, rest } = parseArgs(process.argv.slice(2));
 
-// The matrix already covers every component folder, but the tests are migrated squad by squad,
-// so a job whose folder is still TestCafe-only has nothing to run and must not fail. A run asking
-// for one test by name is the opposite case: matching nothing there means the name is wrong.
-const args = values.test ? [] : ['--pass-with-no-tests'];
+const args = [];
 
 if(values.componentFolder) {
     args.push(`tests/${values.componentFolder}/`);
 }
 
 if(values.indices) {
-    // "1/4", "1_4" and "1 of 4" all mean the same shard, the way the TestCafe runner read them.
-    const [current, total] = values.indices.split(/[_/\\]|of/i).map((part) => Number(part));
+    const parts = values.indices.split('/');
+    const [current, total] = parts.map((part) => Number(part));
 
-    if(!Number.isInteger(current) || !Number.isInteger(total) || current < 1 || total < 1) {
+    const isShard = parts.length === 2
+        && Number.isInteger(current) && Number.isInteger(total) && current >= 1 && total >= 1;
+
+    if(!isShard) {
         console.error(`❌ Invalid --indices: ${values.indices}. Pass it as "current/total", for example --indices 1/4.`);
         process.exit(1);
     }

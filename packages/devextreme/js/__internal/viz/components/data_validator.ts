@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
-
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import type { PieChartSeries } from '@js/viz/pie_chart';
 import { extend } from '@ts/core/utils/extend';

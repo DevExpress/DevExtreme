@@ -44,7 +44,7 @@ const dateUnitIntervals = ['millisecond', 'second', 'minute', 'hour', 'day', 'mo
 const INTERVALS_MAP = {
   week: 'day',
   quarter: 'month',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a format name
   shorttime: 'hour',
   longtime: 'second',
 };
@@ -359,7 +359,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
         return formatLogarithmicNumber(tickValue, localeOnlyFormat);
       }
       let separatedTickInterval = splitDecimalNumber(tickInterval);
-      if (Number(separatedTickInterval) < 2) {
+      if (separatedTickInterval.length < 2 && !isExponential(tickValue)) {
         separatedTickInterval = splitDecimalNumber(tickValue);
       }
       if (separatedTickInterval.length > 1 && !isExponential(tickInterval)) {

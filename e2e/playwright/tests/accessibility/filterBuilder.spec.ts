@@ -78,7 +78,6 @@ elements.forEach(({
     });
 
     const filterBuilder = new FilterBuilder(page, '#parentContainer');
-    // TestCafe reads the attributes of the first match.
     const elementSelector = selector(filterBuilder).first();
     const labelValue = ['button', 'combobox'].includes(role) && await elementSelector.innerText() ? 'title' : 'aria-label';
 

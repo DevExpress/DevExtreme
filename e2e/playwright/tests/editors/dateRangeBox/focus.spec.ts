@@ -48,8 +48,6 @@ const expectFocusState = async (
   await dateRangeBox.getEndDateBox().expectFocused(isEndDateBoxFocused);
 };
 
-// The TestCafe click offsets: a negative one counts from the opposite edge, a missing one is the
-// middle of the element.
 const clickWithOffset = async (
   target: Locator,
   offsetX?: number,

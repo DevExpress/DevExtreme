@@ -24,10 +24,38 @@ jobs:
     timeout-minutes: 6
     outputs:
       should-run: ${{ steps.check.outputs.should-run }}
+      # The dark themes differ from the light ones only in colors. A pull request checks their
+      # accessibility when it changes the styles or the test; the run after the merge checks it always.
+      dark-accessibility: ${{ github.event_name != 'pull_request' || steps.changes.outputs.accessibility == 'true' }}
     steps:
       - name: Check RUN_TESTS flag
         id: check
         run: echo "should-run=${{ env.RUN_TESTS }}" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v6
+        if: github.event_name == 'pull_request'
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: changes
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            accessibility:
+              - 'packages/devextreme-scss/scss/**'
+              - 'packages/devextreme-scss/icons/**'
+              - 'packages/devextreme-scss/images/**'
+              - 'packages/devextreme-scss/fonts/**'
+              - 'packages/devextreme-scss/build/**'
+              # Pins the design tokens that fluent-next takes its colors from.
+              - 'packages/devextreme-scss/package.json'
+              - 'packages/devextreme/js/**/themes/**'
+              - 'apps/demos/Demos/**/*.css'
+              - 'apps/demos/testing/accessibility.spec.ts'
+              - 'apps/demos/playwright.accessibility.config.ts'
+              - 'apps/demos/utils/axe-reporter/**'
+              - 'apps/demos/utils/visual-tests/inject/**'
+              - 'apps/demos/utils/visual-tests/playwright/**'
+              - '.github/workflows/visual-tests-demos.yml'
 
   build-devextreme:
     runs-on: devextreme-shr2
@@ -414,9 +442,6 @@ jobs:
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(1/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(2/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(3/3) }
-          - { STRATEGY: accessibility, THEME: material.blue.light, CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent.blue.light,   CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent-next.blue.light, CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: material.blue.dark,  CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent.blue.dark,    CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent-next.blue.dark, CONSTEL: jquery }
@@ -518,10 +543,15 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # With the agent's X display the Azure maps of Map-Markers and Map-Routes never draw their
+        # controls, and their accessibility tests wait for them.
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     - name: Run Playwright accessibility tests (jQuery)
-      if: matrix.STRATEGY == 'accessibility'
+      if: |
+        matrix.STRATEGY == 'accessibility' &&
+        (!contains(matrix.THEME, '.dark') || needs.check-should-run.outputs.dark-accessibility == 'true')
       timeout-minutes: 10
       working-directory: apps/demos
       env:
@@ -580,15 +610,11 @@ jobs:
         path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
 
-    - name: Sanitize job name
-      if: ${{ failure() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
-
     - name: Copy accessibility report
-      if: always() && matrix.STRATEGY == 'accessibility'
+      if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: accessibility-reports-${{ env.JOB_NAME }}-${{ matrix.THEME }}
+        name: accessibility-reports-${{ env.PLAYWRIGHT_JOB_NAME }}
         path: apps/demos/testing/artifacts/axe-reports/*
         if-no-files-found: ignore
 

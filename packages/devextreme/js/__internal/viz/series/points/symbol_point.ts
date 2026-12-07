@@ -1,6 +1,3 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -663,7 +660,7 @@ export default {
     navigator = this.__debug_navigator || navigator;
     this.__debug_browserNavigator = navigator;
     /// #ENDDEBUG
-    const minTrackerSize = hasProperty('ontouchstart') || (navigator.msPointerEnabled && navigator.msMaxTouchPoints || navigator.pointerEnabled && navigator.maxTouchPoints) ? 20 : 6;
+    const minTrackerSize = hasProperty('ontouchstart') || ((navigator.msPointerEnabled && navigator.msMaxTouchPoints) || (navigator.pointerEnabled && navigator.maxTouchPoints)) ? 20 : 6;
     this._options.trackerR = r < minTrackerSize ? minTrackerSize : r;
     return this._options.trackerR;
   },
@@ -768,23 +765,19 @@ export default {
     style: SvgAttributes,
   ): void {
     const options = this._options;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let settings;
     const { image } = options;
     const visibility = !this.isVisible() ? { visibility: 'hidden' } : {};
 
-    if (this._checkImage(image)) {
-      settings = extend(
+    const settings = this._checkImage(image)
+      ? extend(
         {},
         { visibility: style.visibility },
         visibility,
         this._getImageSettings(image),
-      );
-    } else {
-      settings = extend({}, style, visibility, {
+      )
+      : extend({}, style, visibility, {
         points: this._populatePointShape(options.symbol, style.r),
       });
-    }
 
     if (!animationEnabled) {
       settings.translateX = this.x;

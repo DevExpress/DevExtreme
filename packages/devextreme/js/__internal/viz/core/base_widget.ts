@@ -139,9 +139,9 @@ function sizeIsValid(value: number | null | undefined): boolean {
 }
 
 /* eslint-disable @typescript-eslint/method-signature-style --
-description subclasses define these as methods, which property signatures reject (TS2425) */
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description widgets override these prototype members as methods */
+widgets override these prototype members as methods */
 interface BaseWidget {
   _customChangesOrder: string[];
   _eventsMap: EventsMap;
@@ -177,7 +177,7 @@ interface BaseWidget {
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description widgets override these prototype members as methods */
+widgets override these prototype members as methods */
 class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
   static addChange: (settings: ChangeSettings) => void;
 

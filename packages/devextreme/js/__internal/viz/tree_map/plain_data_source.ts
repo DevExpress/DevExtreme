@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { ProcessedDataItems } from '@ts/viz/tree_map/tree_map.base';
 import TreeMapBase from '@ts/viz/tree_map/tree_map.base';

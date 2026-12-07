@@ -52,16 +52,16 @@ describeManualTest('Drawer', 'TopOrBottomPosition', { width: 900, height: 1200 }
 
     await menuButton.click();
 
-    await testScreenshot(page, 'drawer_opened(overlap, bottom, expand).png');
+    await testScreenshot(page, 'drawer_opened(overlap, bottom, expand, position last).png');
 
     await page.setViewportSize({ width: 900, height: 1000 });
 
-    await testScreenshot(page, 'drawer_after_resize(overlap, bottom, expand).png');
+    await testScreenshot(page, 'drawer_after_resize(overlap, bottom, expand, position last).png');
 
     await page.setViewportSize({ width: 900, height: 1200 });
 
     await menuButton.click();
 
-    await testScreenshot(page, 'drawer_closed(overlap, bottom, expand).png');
+    await testScreenshot(page, 'drawer_closed(overlap, bottom, expand, position last).png');
   });
 });

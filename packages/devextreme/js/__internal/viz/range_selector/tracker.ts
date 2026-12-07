@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { domAdapter } from '@ts/core/dom_adapter';
 import { each } from '@ts/core/utils/iterator';
 import { pointerEvents as msPointerEnabled } from '@ts/core/utils/support';

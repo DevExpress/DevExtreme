@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import type {
   chartPointAggregationInfoObject,
@@ -1317,8 +1314,7 @@ export let Series = class Series {
   }
 
   _checkPolarBarType(widgetType: string, options: SeriesOptions): boolean | undefined {
-    // eslint-disable-next-line @typescript-eslint/prefer-includes
-    return widgetType === 'polar' && options.spiderWidget && this.type.indexOf('bar') !== -1;
+    return widgetType === 'polar' && options.spiderWidget && this.type.includes('bar');
   }
 
   _resetType(seriesType: string | undefined, widgetType: string): void {
@@ -1392,13 +1388,11 @@ export let Series = class Series {
   }
 
   isFullStackedSeries(): boolean {
-    // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with
-    return this.type.indexOf('fullstacked') === 0;
+    return this.type.startsWith('fullstacked');
   }
 
   isStackedSeries(): boolean {
-    // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with
-    return this.type.indexOf('stacked') === 0;
+    return this.type.startsWith('stacked');
   }
 
   resetApplyingAnimation(isFirstDrawing?: boolean): void {
