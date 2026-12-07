@@ -739,7 +739,7 @@ export class ColumnsController extends modules.Controller {
     const isDefaultCommandColumn = column.command && !this.isCustomCommandColumn(column);
 
     if (isDefaultCommandColumn || !column.fixedPosition) {
-      return getDefaultAlignment(this.option('rtlEnabled'));
+      return getDefaultAlignment(!!this.option('rtlEnabled'));
     }
 
     return column.fixedPosition;
@@ -760,7 +760,7 @@ export class ColumnsController extends modules.Controller {
     const rtlEnabled = this.option('rtlEnabled');
     const expandColumn = expandColumns.length ? this.columnOption('command:expand') : undefined;
 
-    const fixedPosition: FixedPosition = getDefaultAlignment(rtlEnabled);
+    const fixedPosition: FixedPosition = getDefaultAlignment(!!rtlEnabled);
 
     expandColumns = map(expandColumns, (column: Column): Column => {
       const columnReset: Partial<Column> = {
