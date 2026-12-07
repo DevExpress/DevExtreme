@@ -11,7 +11,7 @@ import type {
 } from '../types';
 import { getRelativeOffset } from './get_relative_offset';
 
-// this function tested by testcafe
+// this function tested by the Playwright e2e tests
 /* istanbul ignore next */
 export function getElementLocationInternal(
   targetElement: HTMLElement,

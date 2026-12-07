@@ -104,7 +104,6 @@ catalog:
   jquery: 4.0.0
   playwright: 1.62.1
   stylelint: 16.22.0
-  testcafe: 3.7.5
   zod: 4.6.7
   "@playwright/test": 1.65.1
   "@stylistic/eslint-plugin": 5.10.0
@@ -150,7 +149,3 @@ allowBuilds:
   nx: true
   puppeteer: true
   unrs-resolver: true
-
-patchedDependencies:
-  testcafe-hammerhead@31.7.8: patches/testcafe-hammerhead@31.7.8.patch
-  testcafe@3.7.5: patches/testcafe@3.7.5.patch

@@ -111,13 +111,12 @@ packages/
   devextreme-vue/       # Vue wrapper (hand/AI-maintained — do not edit src/core/)
   devextreme-scss/      # SCSS themes
   devextreme-metadata/  # Metadata that drives wrapper generation
-  testcafe-models/      # TestCafe page object models
 
 apps/
   demos/                # Technical demos (Angular, React, Vue, jQuery) — esbuild on demand
 
 e2e/
-  testcafe-devextreme/  # E2E tests
+  playwright/           # E2E tests (Playwright)
 ```
 
 The folders under `js/` (except `__internal/`) contain only the public API surface — `.d.ts` type definitions and reexports. All actual implementation is in `js/__internal/`.
@@ -190,7 +189,7 @@ Files under `**/localization/messages/**/*.json` are managed by a dedicated team
 | `build_all.yml`        | Full production build (requires .NET 8.0.x) — CI only                |
 | `wrapper_tests.yml`    | Angular/React/Vue wrapper tests                                      |
 | `qunit_tests.yml`      | Legacy QUnit tests                                                    |
-| `testcafe_tests.yml`   | E2E accessibility and component tests                                 |
+| `playwright_tests.yml` | E2E accessibility and component tests (Playwright)                    |
 
 **Common CI failure fixes:**
 - *"dx.all.d.ts is outdated"* → run `pnpm run regenerate` from `packages/devextreme`
