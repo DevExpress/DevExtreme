@@ -475,8 +475,8 @@ export class ColumnsController extends modules.Controller {
 
   private updateIndexes(column?: Column): void {
     this.updateColumnIndexes();
-    this.updateColumnGroupIndexes(column);
-    this.updateColumnSortIndexes(column);
+    this.updateColumnGroupIndexes?.(column);
+    this.updateColumnSortIndexes?.(column);
     this.updateColumnVisibleIndexes(column);
   }
 
@@ -497,11 +497,9 @@ export class ColumnsController extends modules.Controller {
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  protected updateColumnGroupIndexes(currentColumn?: Column): void {}
+  protected updateColumnGroupIndexes?(currentColumn?: Column): void;
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  protected updateColumnSortIndexes(currentColumn?: Column): void {}
+  protected updateColumnSortIndexes?(currentColumn?: Column): void;
 
   private updateColumnVisibleIndexes(currentColumn?: Column): void {
     this.bandColumnsCache = undefined;
@@ -525,10 +523,7 @@ export class ColumnsController extends modules.Controller {
     normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  protected reserveGroupIndex(groupIndex: number | undefined): number | undefined {
-    return undefined;
-  }
+  protected reserveGroupIndex?(groupIndex: number | undefined): number;
 
   public reinit(ignoreColumnOptionNames?: string[] | false): void {
     this.columnsUserState = this.getUserState();
@@ -1243,12 +1238,12 @@ export class ColumnsController extends modules.Controller {
         } else {
           prevGroupIndex = column.groupIndex;
           delete column.groupIndex;
-          this.updateColumnGroupIndexes();
+          this.updateColumnGroupIndexes?.();
         }
       }
 
       if (targetLocation === GROUP_LOCATION) {
-        options.groupIndex = this.reserveGroupIndex(targetGroupIndex);
+        options.groupIndex = this.reserveGroupIndex?.(targetGroupIndex);
         column.groupIndex = prevGroupIndex;
       } else if (toColumnIndex >= 0) {
         const targetColumn = this._columns[toIndex];
