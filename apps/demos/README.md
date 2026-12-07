@@ -63,7 +63,7 @@ pnpm run convert-to-js "JSDemos/Demos/Diagram/**/React"
 The "Check generated JS demos" GitHub Action ensures that the React JavaScript and TypeScript sources remain in sync.
 ## Screenshot Tests
 
-Every demo page is compared with an etalon in `testing/etalons` (`testing/common.spec.ts`), and the widget tests in `testing/widgets` click through some demos and compare the steps with their own etalons. Both run on [Playwright](https://playwright.dev/) for jQuery, React, Vue and Angular, as do the jQuery accessibility checks (`testing/accessibility.spec.ts`).
+Every demo page is compared with an etalon in `testing/etalons` (`testing/common.spec.ts`), and the widget tests in `testing/widgets` click through some demos and compare the steps with their own etalons. Both run on [Playwright](https://playwright.dev/) for jQuery, React, Vue and Angular. The jQuery demo tests also check the page with axe (see [Accessibility Tests](#accessibility-tests)).
 
 One etalon serves all four frameworks of a demo, and it is recorded from the jQuery demo. A framework that draws a demo differently is not given an etalon of its own: find out why it differs and make the demo the same in every framework.
 
@@ -197,7 +197,7 @@ A failed comparison uploads its `-expected`, `-actual` and `-diff` images with t
 
 ## Accessibility Tests
 
-`testing/accessibility.spec.ts` checks the `.demo-container` of every jQuery demo with [axe](https://github.com/dequelabs/axe-core) on Playwright. The rules switched off for a demo are listed in `getIgnoredRules` of the same file. CI runs the light and dark variants of fluent and material. The dark themes differ from the light ones only in colors, so a pull request checks them only when it changes a demo, the styles, their build, or the accessibility test. The run on the branch after the merge checks them always.
+The `.demo-container` of every jQuery demo is checked with [axe](https://github.com/dequelabs/axe-core). In the themes with screenshot tests (the light fluent and material), `testing/common.spec.ts` runs the check on the page of the screenshot test, after the comparison; a demo without a screenshot test gets a test with the check alone. The dark themes have no screenshot tests, so CI checks them with `testing/accessibility.spec.ts`, which runs only axe in any theme. The rules switched off for a demo are listed in `getIgnoredRules` of `utils/visual-tests/playwright/accessibility.ts`. The dark themes differ from the light ones only in colors, so a pull request checks them only when it changes a demo, the styles, their build, or the accessibility test. The run on the branch after the merge checks them always.
 
 Build DevExtreme as for the screenshot tests, then:
 

@@ -280,13 +280,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  demos_visual_tests7:
-    name: 'jquery-accessibility-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
   # playwright_tests.yml
   playwright_tests1:
     name: 'accessibility - fluent'
