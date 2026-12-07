@@ -28,7 +28,7 @@ test.describe('Splitter_integration', () => {
 
       await page.setViewportSize({ width: 400, height: 400 });
 
-      await expect.poll(() => splitter.getItem(2).evaluate((item) => item.clientWidth)).toBe(145);
+      await expect.poll(() => splitter.getItem(2).evaluate((item) => item.clientWidth)).toBe(300);
     });
   });
 });

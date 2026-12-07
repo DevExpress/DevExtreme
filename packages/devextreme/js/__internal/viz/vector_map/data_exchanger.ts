@@ -8,7 +8,7 @@ interface DataItem {
   data?: ThemeValue;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let DataExchanger = class DataExchanger {
   declare _store: Record<string, Record<string, DataItem>>;
 
@@ -54,8 +54,7 @@ export let DataExchanger = class DataExchanger {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_DataExchanger(value: typeof DataExchanger): void {
   DataExchanger = value;
 }

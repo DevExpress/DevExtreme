@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds, Canvas } from '@ts/viz/core/types';
 
@@ -8,8 +5,6 @@ interface LabeledItem {
   getContentContainer: () => Pick<SvgElementInstance, 'getBBox'> | null | undefined;
   labelBBox?: BBox;
 }
-
-const _max = Math.max;
 
 export const calculateCanvasMargins = function (
   bBoxes: (BBox | null | undefined)[],
@@ -25,10 +20,10 @@ export const calculateCanvasMargins = function (
         return margins;
       }
       return {
-        left: _max(margins.left, cLeft - bBox.x),
-        top: _max(margins.top, cTop - bBox.y),
-        right: _max(margins.right, bBox.x + bBox.width - cRight),
-        bottom: _max(margins.bottom, bBox.y + bBox.height - cBottom),
+        left: Math.max(margins.left, cLeft - bBox.x),
+        top: Math.max(margins.top, cTop - bBox.y),
+        right: Math.max(margins.right, bBox.x + bBox.width - cRight),
+        bottom: Math.max(margins.bottom, bBox.y + bBox.height - cBottom),
       };
     }, {
       left: 0,

@@ -1,9 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { noop } from '@ts/core/utils/common';
 import { adjust } from '@ts/core/utils/math';
 import { isDefined, isNumeric } from '@ts/core/utils/type';
@@ -79,10 +73,9 @@ function isGreater(a: ThemeValue, b: ThemeValue): boolean {
 function selectClosestValue(target: ThemeValue, values: ThemeValue[] | null): ThemeValue {
   let start = 0;
   let end = values ? values.length - 1 : 0;
-  let middle;
   let val = target;
   while (values && end - start > 1) {
-    middle = (start + end) >> 1;
+    const middle = Math.floor((start + end) / 2);
     val = values[middle];
     if (val === target) {
       return target;
@@ -115,7 +108,7 @@ function restoreSetSelectedRange(controller: SelectionState): void {
   delete controller.setSelectedRange;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let SlidersController = class SlidersController {
   declare _params: SlidersControllerParams;
 
@@ -334,7 +327,7 @@ export let SlidersController = class SlidersController {
     const verticalRange = this._verticalRange;
     const pos1 = this._sliders[0].getPosition();
     const pos2 = this._sliders[1].getPosition();
-    let screenRange;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let points;
     if (this._isCompactMode) {
       points = [
@@ -344,7 +337,7 @@ export let SlidersController = class SlidersController {
         (verticalRange[0] + verticalRange[1]) / 2,
       ];
     } else {
-      screenRange = this._params.axis.getVisibleArea();
+      const screenRange = this._params.axis.getVisibleArea();
       points = [
         buildRectPoints(
           screenRange[0],
@@ -417,27 +410,25 @@ export let SlidersController = class SlidersController {
   }
 
   beginSelectedAreaMoving(initialPosition: number): MovingHandler {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const sliders = that._sliders;
+    const sliders = this._sliders;
     const offset = (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - initialPosition;
     let currentPosition = initialPosition;
 
-    move.complete = function (e: ThemeValue): void {
-      that._dockSelectedArea(e);
-    };
-    return move;
-
-    function move(position: number, e?: ThemeValue): void {
+    const move = (position: number, e?: ThemeValue): void => {
       if (
         position !== currentPosition
         && position > currentPosition
           === position > (sliders[0].getPosition() + sliders[1].getPosition()) / 2 - offset
       ) {
-        that._moveSelectedArea(position + offset, false, e);
+        this._moveSelectedArea(position + offset, false, e);
       }
       currentPosition = position;
-    }
+    };
+
+    move.complete = (e: ThemeValue): void => {
+      this._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _dockSelectedArea(e?: ThemeValue): void {
@@ -500,7 +491,6 @@ export let SlidersController = class SlidersController {
     const dir = index > 0 ? +1 : -1;
     const compare = index > 0 ? isGreater : isLess;
     const antiCompare = index > 0 ? isLess : isGreater;
-    let thresholdPosition;
     const positions: number[] = [];
     const values: ThemeValue[] = [];
     values[index] = translator.from(firstPosition, dir);
@@ -517,7 +507,7 @@ export let SlidersController = class SlidersController {
       }
     }
     if (this._minRange) {
-      thresholdPosition = translator.to(
+      let thresholdPosition = translator.to(
         translator.add(selectClosestValue(values[index], this._values), this._minRange, -dir),
         -dir,
       );
@@ -557,10 +547,8 @@ export let SlidersController = class SlidersController {
   }
 
   beginSliderMoving(initialIndex: number, initialPosition: number): MovingHandler {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const { translator } = that._params;
-    const sliders = that._sliders;
+    const { translator } = this._params;
+    const sliders = this._sliders;
     const [minPosition, maxPosition] = translator.getScreenRange();
     let index = initialIndex;
     const staticPosition = sliders[1 - index].getPosition();
@@ -573,34 +561,25 @@ export let SlidersController = class SlidersController {
       ? -moveOffset
       : moveOffset;
 
-    move.complete = function (e: ThemeValue): void {
-      sliders[index]._setValid(true);
-      that._dockSelectedArea(e);
-    };
-    return move;
-
-    function move(position: number, e?: ThemeValue): void {
+    const move = (position: number, e?: ThemeValue): void => {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let isValid;
-      let temp;
-      let pos;
-      let slider;
-      let value;
 
       if (position !== currentPosition) {
         if (compareMin(position + swapOffset, staticPosition)) {
-          isValid = that._allowSlidersSwap;
+          isValid = this._allowSlidersSwap;
           // TODO: Validate "_minRange" so that for discrete translator it is always null - that
           // will allow to split "isValueProlonged" and "_minRange" checks
-          if (isValid && !translator.isValueProlonged && that._minRange) {
+          if (isValid && !translator.isValueProlonged && this._minRange) {
             isValid = translator.isValid(
-              translator.add(sliders[1 - index].getValue(), that._minRange, -dir),
+              translator.add(sliders[1 - index].getValue(), this._minRange, -dir),
             );
           }
           if (isValid) {
-            that._changeMovingSlider(index);
+            this._changeMovingSlider(index);
             index = 1 - index;
             dir = -dir;
-            temp = compareMin;
+            const temp = compareMin;
             compareMin = compareMax;
             compareMax = temp;
             moveOffset = -dir * Math.abs(moveOffset);
@@ -608,53 +587,59 @@ export let SlidersController = class SlidersController {
           }
         }
         if (compareMax(position + moveOffset, staticPosition)) {
-          slider = sliders[index];
-          value = sliders[1 - index].getValue();
-          pos = Math.max(Math.min(position + moveOffset, maxPosition), minPosition);
+          const slider = sliders[index];
+          const value = sliders[1 - index].getValue();
+          const pos = Math.max(Math.min(position + moveOffset, maxPosition), minPosition);
           // TODO: Write it as single operation (isValid = ... && ... && ...) when code is stable.
           // Check - if moving slider is closer to static slider than a span of a single category.
           isValid = translator.isValueProlonged
             ? !compareMin(pos, translator.to(value, dir))
             : true;
+          /* eslint-disable-next-line @typescript-eslint/init-declarations --
+             set in the branches below */
           let invalidStateValue;
           // Check - if moving slider is closer to static slider than it is allowed "minRange".
-          if (isValid && that._minRange) {
-            isValid = !compareMin(
-              pos,
-              translator.to(translator.add(value, that._minRange, dir), dir),
-            );
-            if (!isValid) {
-              invalidStateValue = translator.add(value, that._minRange, dir);
-            }
+          if (
+            isValid
+            && this._minRange
+            && compareMin(pos, translator.to(translator.add(value, this._minRange, dir), dir))
+          ) {
+            isValid = false;
+            invalidStateValue = translator.add(value, this._minRange, dir);
           }
           // Check - if moving slider is farther from static slider than it is allowed by "maxRange"
-          if (isValid && that._maxRange) {
-            isValid = !compareMax(
-              pos,
-              translator.to(translator.add(value, that._maxRange, dir), dir),
-            );
-            if (!isValid) {
-              invalidStateValue = translator.add(value, that._maxRange, dir);
-            }
+          if (
+            isValid
+            && this._maxRange
+            && compareMax(pos, translator.to(translator.add(value, this._maxRange, dir), dir))
+          ) {
+            isValid = false;
+            invalidStateValue = translator.add(value, this._maxRange, dir);
           }
           slider._setValid(isValid);
           if (isValid) {
-            slider.setDisplayValue(selectClosestValue(translator.from(pos, dir), that._values));
+            slider.setDisplayValue(selectClosestValue(translator.from(pos, dir), this._values));
           } else {
             slider.setDisplayValue(
               isDefined(invalidStateValue) ? invalidStateValue : slider.getValue(),
             );
           }
           slider._position = pos;
-          that._applyTotalPosition(false);
+          this._applyTotalPosition(false);
           slider.toForeground();
-          if (that._isOnMoving) {
-            that._processSelectionChanged(e);
+          if (this._isOnMoving) {
+            this._processSelectionChanged(e);
           }
         }
       }
       currentPosition = position;
-    }
+    };
+
+    move.complete = (e: ThemeValue): void => {
+      sliders[index]._setValid(true);
+      this._dockSelectedArea(e);
+    };
+    return move;
   }
 
   _changeMovingSlider(index: number): void {
@@ -662,11 +647,10 @@ export let SlidersController = class SlidersController {
     const sliders = this._sliders;
     const position = sliders[1 - index].getPosition();
     const dir = index > 0 ? +1 : -1;
-    let newValue;
     sliders[index].setDisplayValue(
       selectClosestValue(translator.from(position, dir), this._values),
     );
-    newValue = translator.from(position, -dir);
+    let newValue = translator.from(position, -dir);
     if (translator.isValueProlonged) {
       newValue = translator.from(position, dir);
     } else if (this._minRange) {
@@ -687,8 +671,7 @@ export let SlidersController = class SlidersController {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_SlidersController(value: typeof SlidersController): void {
   SlidersController = value;
 }

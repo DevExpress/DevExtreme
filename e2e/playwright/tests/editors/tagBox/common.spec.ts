@@ -110,9 +110,9 @@ test.describe('TagBox', () => {
 
       const tagBox = new TagBox(page, DEFAULT_SELECTOR);
 
-      // The editor and the body margin are wider than the window. TestCafe scrolled the whole
-      // target into view before a click; Playwright scrolls only to the click point, so the focus
-      // scrolls the page afterward, and the drop-down closes on that scroll.
+      // The editor and the body margin are wider than the window. A click scrolls only to its
+      // point, so the focus would scroll the page after it, and the drop-down would close on that
+      // scroll.
       await tagBox.element.evaluate((element) => {
         element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       });

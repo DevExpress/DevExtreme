@@ -1,11 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { TimeInterval } from '@js/common/charts';
 import formatHelper from '@ts/core/format_helper';
 import { noop } from '@ts/core/utils/common';
@@ -151,8 +143,6 @@ export type XYAxis = AxisInstance & {
 };
 
 const { getNextDateUnit, correctDateWithUnitBeginning } = dateUtils;
-const _math = Math;
-const _max = _math.max;
 const TOP = constants.top;
 const BOTTOM = constants.bottom;
 const LEFT = constants.left;
@@ -175,8 +165,6 @@ const TICKS_CORRECTIONS = {
 
 function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterval: string): void {
   let datesInterval = tickInterval;
-  let dateUnitInterval;
-  let i;
 
   if (datesInterval === 'week') {
     datesInterval = 'day';
@@ -185,8 +173,7 @@ function prepareDatesDifferences(datesDifferences: DatesDifferences, tickInterva
     datesInterval = 'month';
   }
   if (datesDifferences[datesInterval]) {
-    for (i = 0; i < dateUtils.dateUnitIntervals.length; i += 1) {
-      dateUnitInterval = dateUtils.dateUnitIntervals[i];
+    for (const dateUnitInterval of dateUtils.dateUnitIntervals) {
       if (datesDifferences[dateUnitInterval]) {
         datesDifferences[dateUnitInterval] = false;
         datesDifferences.count -= 1;
@@ -204,12 +191,11 @@ function sortingBreaks(breaks: AxisBreak[]): AxisBreak[] {
 
 function getMarkerDates(min: Date, max: Date, markerInterval: 0 | TimeInterval): Date[] {
   const origMin = min;
-  let dates: Date[];
 
   const startDate = correctDateWithUnitBeginning(min, markerInterval);
   const endDate = correctDateWithUnitBeginning(max, markerInterval);
 
-  dates = dateUtils.getSequenceByInterval(startDate, endDate, markerInterval) as Date[];
+  let dates: Date[] = dateUtils.getSequenceByInterval(startDate, endDate, markerInterval) as Date[];
   if (dates.length && origMin > dates[0]) {
     dates = dates.slice(1);
   }
@@ -262,24 +248,24 @@ function getMarkerFormat(
 }
 
 function getMaxSide(act: (box: BBox) => number, boxes: BBox[]): number {
-  return boxes.reduce((prevValue, box) => _max(prevValue, act(box)), 0);
+  return boxes.reduce((prevValue, box) => Math.max(prevValue, act(box)), 0);
 }
 
 function getDistanceByAngle(bBox: Size, rotationAngle: number): number {
   let angle = rotationAngle;
-  angle = _math.abs(angle);
+  angle = Math.abs(angle);
   angle = (angle % 180) >= 90 ? 90 - (angle % 90) : angle % 90;
-  const a = angle * (_math.PI / 180);
+  const a = angle * (Math.PI / 180);
 
-  if (a >= _math.atan(bBox.height / bBox.width)) {
-    return bBox.height / _math.abs(_math.sin(a));
+  if (a >= Math.atan(bBox.height / bBox.width)) {
+    return bBox.height / Math.abs(Math.sin(a));
   }
   return bBox.width;
 }
 
 function getMaxConstantLinePadding(constantLines: ThemeValue[]): number {
   return constantLines.reduce(
-    (padding: number, options) => _max(padding, options.paddingTopBottom),
+    (padding: number, options) => Math.max(padding, options.paddingTopBottom),
     0,
   );
 }
@@ -297,11 +283,11 @@ function getConstantLineLabelMarginForVerticalAlignment(
 }
 
 function getLeftMargin(bBox: BBox): number {
-  return _math.abs(bBox.x) || 0;
+  return Math.abs(bBox.x) || 0;
 }
 
 function getRightMargin(bBox: BBox): number {
-  return _math.abs(bBox.width - _math.abs(bBox.x)) || 0;
+  return Math.abs(bBox.width - Math.abs(bBox.x)) || 0;
 }
 
 function generateRangesOnPoints(
@@ -309,21 +295,16 @@ function generateRangesOnPoints(
   edgePoints: number[],
   getRange: (a: number, b: number) => number,
 ): PointsRange[] {
-  let i;
-  let length;
   let maxRange: PointsRange | null = null;
   const ranges: PointsRange[] = [];
-  let curValue: number;
-  let prevValue: number;
-  let curRange: number;
 
-  for (i = 1, length = points.length; i < length; i += 1) {
-    curValue = points[i];
-    prevValue = points[i - 1];
-    curRange = getRange(curValue, prevValue);
+  for (let i = 1, { length } = points; i < length; i += 1) {
+    const curValue: number = points[i];
+    const prevValue: number = points[i - 1];
+    const curRange: number = getRange(curValue, prevValue);
 
     /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-    description indexOf never matches NaN, includes would */
+    indexOf never matches NaN, includes would */
     if (edgePoints.indexOf(curValue) >= 0) {
       if (!maxRange || curRange > maxRange.length) {
         maxRange = { start: curValue, end: prevValue, length: curRange };
@@ -368,7 +349,7 @@ function generateAutoBreaks(
 
   const sortedAllPoints = points[0].concat(points[1]).sort((a, b) => b - a);
   /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-  description indexOf never matches NaN, includes would */
+  indexOf never matches NaN, includes would */
   const edgePoints = points[1].filter((p) => points[0].indexOf(p) < 0);
 
   let minDiff = RANGE_RATIO * visibleRange;
@@ -376,15 +357,15 @@ function generateAutoBreaks(
   const ranges = generateRangesOnPoints(sortedAllPoints, edgePoints, getRange)
     .filter(({ length }) => !!length)
     .sort((a, b) => b.length - a.length);
-  const epsilon = _math.min.apply(
+  const epsilon = Math.min.apply(
     null,
     ranges.map((r) => r.length),
   ) / 1000;
-  const _maxAutoBreakCount = isDefined(maxAutoBreakCount)
-    ? _math.min(maxAutoBreakCount, ranges.length)
+  const autoBreakCount = isDefined(maxAutoBreakCount)
+    ? Math.min(maxAutoBreakCount, ranges.length)
     : ranges.length;
 
-  for (let i = 0; i < _maxAutoBreakCount; i += 1) {
+  for (let i = 0; i < autoBreakCount; i += 1) {
     if (ranges[i].length >= minDiff) {
       if (visibleRange <= ranges[i].length) {
         break;
@@ -402,6 +383,81 @@ function generateAutoBreaks(
   sortingBreaks(breaks);
 
   return breaks;
+}
+
+function getPoints(
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  offset: number,
+  isWaved: boolean,
+): number[] {
+  let start = breakStart;
+  if (!isWaved) {
+    return [positionFrom, start + offset, positionTo, start + offset];
+  }
+
+  start += offset;
+
+  const topPoint = start + WAVED_LINE_TOP;
+  const centerPoint = start + WAVED_LINE_CENTER;
+  const bottomPoint = start + WAVED_LINE_BOTTOM;
+  const points = [[positionFrom, centerPoint]];
+
+  for (
+    let currentPosition: number = positionFrom;
+    currentPosition < positionTo + WAVED_LINE_LENGTH;
+    currentPosition += WAVED_LINE_LENGTH
+  ) {
+    points.push([
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 6,
+      topPoint,
+      currentPosition + 12,
+      centerPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 18,
+      bottomPoint,
+      currentPosition + 24,
+      centerPoint,
+    ]);
+  }
+  return ([] as number[]).concat.apply([], points);
+}
+
+function getLineDrawer(
+  renderer: RendererInstance,
+  root: SvgElementInstance,
+  rotatePoints: (points: number[]) => number[],
+  positionFrom: number,
+  breakStart: number,
+  positionTo: number,
+  isWaved: boolean,
+): LineDrawer {
+  const elementType = isWaved ? 'bezier' : 'line';
+  const group = renderer.g().append(root);
+
+  return function (offset: number, attr: SvgAttributes): void {
+    renderer
+      .path(
+        rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)),
+        elementType,
+      )
+      .attr(attr)
+      .append(group);
+  };
+}
+
+function rotateLine(lineCoords: number[]): number[] {
+  const points: number[] = [];
+
+  for (let i = 0; i < lineCoords.length; i += 2) {
+    points.push(lineCoords[i + 1]);
+    points.push(lineCoords[i]);
+  }
+  return points;
 }
 
 export default {
@@ -443,7 +499,7 @@ export default {
     },
 
     _getSharpParam(this: XYAxis, opposite?: boolean): 'h' | 'v' {
-      return Number(this._isHorizontal) ^ Number(opposite) ? 'h' : 'v';
+      return this._isHorizontal !== Boolean(opposite) ? 'h' : 'v';
     },
 
     _createAxisElement(this: XYAxis): SvgElementInstance {
@@ -486,6 +542,7 @@ export default {
       const isHorizontal = this._isHorizontal;
       const { tickOrientation } = this._options;
       const labelPosition = this._options.label.position;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tickStartCoord: number;
 
       if (isDefined(tickOrientation)) {
@@ -530,6 +587,7 @@ export default {
       const fromStartToEnd = horizontal || this._options.position === LEFT;
       const canvasStart = fromStartToEnd ? canvas.start : canvas.end;
       const canvasEnd = fromStartToEnd ? canvas.end : canvas.start;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let coord;
       if (align === LEFT) {
         coord = canvasStart;
@@ -612,6 +670,7 @@ export default {
       const markerOptions: DateMarkerSettings = this._options.marker;
       const { invert } = this._translator.getBusinessRange();
       const textIndent = markerOptions.width + markerOptions.textLeftIndent;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let pathElement: SvgElementInstance | null | undefined;
 
       if (options.x === null) return undefined;
@@ -662,33 +721,29 @@ export default {
     },
 
     _drawDateMarkers(this: XYAxis): DateMarker[] {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-      const that = this;
-      const options = that._options;
-      const translator = that._translator;
-      const viewport = that._getViewportRange();
+      const options = this._options;
+      const translator = this._translator;
+      const viewport = this._getViewportRange();
       const minBound = viewport.minVisible;
       let dateMarkers: DateMarker[] = [];
-      let dateMarker: DateMarker | undefined;
 
-      function draw(
-        markerDate: Date,
-        format: ThemeValue,
-        withoutStick?: boolean,
-      ): DateMarker | undefined {
-        return that._drawDateMarker(markerDate, {
-          x: translator.translate(markerDate),
-          y: markersAreaTop,
-          labelOptions: that._getLabelFormatOptions(format),
-          withoutStick,
-        }, viewport);
-      }
-
-      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || that._majorTicks.length <= 1) {
+      if (viewport.isEmpty() || !options.marker.visible || options.argumentType !== 'datetime' || options.type === 'discrete' || this._majorTicks.length <= 1) {
         return [];
       }
 
-      const markersAreaTop = that._axisPosition + options.marker.topIndent;
+      const markersAreaTop = this._axisPosition + options.marker.topIndent;
+
+      const draw = (
+        markerDate: Date,
+        format: ThemeValue,
+        withoutStick?: boolean,
+      ): DateMarker | undefined => this._drawDateMarker(markerDate, {
+        x: translator.translate(markerDate),
+        y: markersAreaTop,
+        labelOptions: this._getLabelFormatOptions(format),
+        withoutStick,
+      }, viewport);
+
       const tickInterval = dateUtils.getDateUnitInterval(this._tickInterval);
       const markerInterval = getMarkerInterval(tickInterval);
 
@@ -713,7 +768,7 @@ export default {
         }, []);
 
         if (minBound < markerDates[0]) {
-          dateMarker = draw(
+          const dateMarker: DateMarker | undefined = draw(
             minBound,
             getMarkerFormat(minBound, markerDates[0], tickInterval, markerInterval),
             true,
@@ -744,6 +799,7 @@ export default {
         }
       }
 
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
       let prevDateMarker: DateMarker | undefined;
       dateMarkers.forEach((marker) => {
         if (marker.cropped) {
@@ -876,7 +932,11 @@ export default {
         const labelIsInside = labelOptions.position === 'inside';
         const { label } = item;
         const box = item.labelBBox;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let translateX;
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let translateY;
 
         if (label === null || box.isEmpty) {
@@ -903,7 +963,7 @@ export default {
             }
           } else {
             if (axisPosition === labelVerticalAlignment) {
-              maxLabel = _max(maxLabel, box.height + paddingTopBottom);
+              maxLabel = Math.max(maxLabel, box.height + paddingTopBottom);
             }
 
             translateX = item.coord - box.x - box.width / 2;
@@ -932,7 +992,7 @@ export default {
           }
         } else {
           if (axisPosition === labelHorizontalAlignment) {
-            maxLabel = _max(maxLabel, box.width + paddingLeftRight);
+            maxLabel = Math.max(maxLabel, box.width + paddingLeftRight);
           }
 
           translateY = item.coord - box.y - box.height / 2;
@@ -1021,8 +1081,8 @@ export default {
         : 0;
       const height = labelHeight + titleHeight;
       const margins: Bounds = {
-        left: _max(getLeftMargin(labelBox), getLeftMargin(constantLinesBox)),
-        right: _max(getRightMargin(labelBox), getRightMargin(constantLinesBox)),
+        left: Math.max(getLeftMargin(labelBox), getLeftMargin(constantLinesBox)),
+        right: Math.max(getRightMargin(labelBox), getRightMargin(constantLinesBox)),
         top: (options.position === 'top' ? height : 0) + getConstantLineLabelMarginForVerticalAlignment(constantLineOptions, 'top', constantLinesHeight),
         bottom: (options.position !== 'top' ? height : 0) + getConstantLineLabelMarginForVerticalAlignment(constantLineOptions, 'bottom', constantLinesHeight),
       };
@@ -1254,7 +1314,9 @@ export default {
       const orthogonalPositions = this._orthogonalPositions;
       const isHorizontal = this._isHorizontal;
       const { horizontalAlignment, verticalAlignment } = stripLabelOptions;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let x;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let y;
 
       if (isHorizontal) {
@@ -1281,10 +1343,9 @@ export default {
     },
 
     _getTranslatedValue(this: XYAxis, value: ThemeValue, offset?: number): Coords {
-      let interval;
-      if (this._options.type === 'semidiscrete') {
-        interval = this._options.tickInterval;
-      }
+      const interval = this._options.type === 'semidiscrete'
+        ? this._options.tickInterval
+        : undefined;
       const pos1 = this._translator.translate(value, offset, false, interval);
       const pos2 = this._axisPosition;
       const isHorizontal = this._isHorizontal;
@@ -1305,11 +1366,11 @@ export default {
     },
 
     _getSkippedCategory(this: XYAxis, ticks: Tick[]): ThemeValue {
-      let skippedCategory;
-
-      if (this._options.type === constants.discrete && this._tickOffset && ticks.length !== 0) {
-        skippedCategory = ticks[ticks.length - 1];
-      }
+      const skippedCategory = this._options.type === constants.discrete
+        && this._tickOffset
+        && ticks.length !== 0
+        ? ticks[ticks.length - 1]
+        : undefined;
 
       return skippedCategory;
     },
@@ -1325,7 +1386,6 @@ export default {
       return breaks.reduce((result: VisibleAxisBreak[], currentBreak) => {
         let { from, to } = currentBreak;
         const lastResult = result[result.length - 1];
-        let newBreak: VisibleAxisBreak;
 
         if (!isDefined(from) || !isDefined(to)) {
           return result;
@@ -1348,7 +1408,7 @@ export default {
           from = from >= minVisible ? from : minVisible;
           to = to <= maxVisible ? to : maxVisible;
           if (to - from < maxVisible - minVisible) {
-            newBreak = {
+            const newBreak: VisibleAxisBreak = {
               from,
               to,
               cumulativeWidth: (lastResult?.cumulativeWidth ?? 0) + breakSize,
@@ -1432,13 +1492,10 @@ export default {
     _createBreakClipRect(this: XYAxis, from: number, to: number): string | undefined {
       const canvas = this._canvas;
       const clipWidth = to - from;
-      let clipRect: SvgElementInstance;
 
-      if (this._isHorizontal) {
-        clipRect = this._renderer.clipRect(canvas.left, from, canvas.width, clipWidth);
-      } else {
-        clipRect = this._renderer.clipRect(from, canvas.top, clipWidth, canvas.height);
-      }
+      const clipRect: SvgElementInstance = this._isHorizontal
+        ? this._renderer.clipRect(canvas.left, from, canvas.width, clipWidth)
+        : this._renderer.clipRect(from, canvas.top, clipWidth, canvas.height);
 
       this._breaksElements = this._breaksElements || [];
       this._breaksElements.push(clipRect);
@@ -1468,11 +1525,16 @@ export default {
     drawScaleBreaks(this: XYAxis, customCanvas?: { start: number; end: number }): void {
       const options = this._options;
       const { breakStyle, position } = options;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let positionFrom: number;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let positionTo: number;
       const breaks = this._translator.getBusinessRange().breaks || [];
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionGroup: SvgElementInstance;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionBreakFrom: number;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let additionBreakTo: number;
 
       this._disposeBreaksGroup();
@@ -1572,10 +1634,11 @@ export default {
       const orthogonalTranslator = orthogonalAxis.getTranslator();
       const orthogonalAxisType = orthogonalAxis.getOptions().type;
       let validPosition = orthogonalAxis.validateUnit(resolvedPosition);
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let currentPosition: number;
 
       /* eslint-disable-next-line @typescript-eslint/prefer-includes --
-      description indexOf never matches NaN, includes would */
+      indexOf never matches NaN, includes would */
       if (orthogonalAxisType === 'discrete' && (!orthogonalTranslator._categories || orthogonalTranslator._categories.indexOf(validPosition) < 0)) {
         validPosition = undefined;
       }
@@ -1707,14 +1770,14 @@ export default {
                 this._shiftThroughOrthogonalAxisOverlappedTick(label, orthogonalAxis);
               }
 
-              for (const oppositeTick of orthogonalAxis._majorTicks) {
+              const overlapsOppositeLabel = orthogonalAxis._majorTicks.some((oppositeTick) => {
                 const oppositeLabel = oppositeTick.label;
-                if (oppositeLabel && this._detectElementsOverlapping(label, oppositeLabel)) {
-                  overlappingObj.ticks.push(tick);
-                  this._shiftThroughAxisOverlappedTick(tick);
-                  i = this._majorTicks.length;
-                  break;
-                }
+                return oppositeLabel && this._detectElementsOverlapping(label, oppositeLabel);
+              });
+              if (overlapsOppositeLabel) {
+                overlappingObj.ticks.push(tick);
+                this._shiftThroughAxisOverlappedTick(tick);
+                i = this._majorTicks.length;
               }
             }
             if (tick.mark && !overlappingObj.ticks.includes(tick)) {
@@ -1819,80 +1882,3 @@ export default {
     },
   },
 };
-
-function getLineDrawer(
-  renderer: RendererInstance,
-  root: SvgElementInstance,
-  rotatePoints: (points: number[]) => number[],
-  positionFrom: number,
-  breakStart: number,
-  positionTo: number,
-  isWaved: boolean,
-): LineDrawer {
-  const elementType = isWaved ? 'bezier' : 'line';
-  const group = renderer.g().append(root);
-
-  return function (offset: number, attr: SvgAttributes): void {
-    renderer
-      .path(
-        rotatePoints(getPoints(positionFrom, breakStart, positionTo, offset, isWaved)),
-        elementType,
-      )
-      .attr(attr)
-      .append(group);
-  };
-}
-
-function getPoints(
-  positionFrom: number,
-  breakStart: number,
-  positionTo: number,
-  offset: number,
-  isWaved: boolean,
-): number[] {
-  let start = breakStart;
-  if (!isWaved) {
-    return [positionFrom, start + offset, positionTo, start + offset];
-  }
-
-  start += offset;
-
-  let currentPosition: number;
-  const topPoint = start + WAVED_LINE_TOP;
-  const centerPoint = start + WAVED_LINE_CENTER;
-  const bottomPoint = start + WAVED_LINE_BOTTOM;
-  const points = [[positionFrom, centerPoint]];
-
-  for (
-    currentPosition = positionFrom;
-    currentPosition < positionTo + WAVED_LINE_LENGTH;
-    currentPosition += WAVED_LINE_LENGTH
-  ) {
-    points.push([
-      currentPosition + 6,
-      topPoint,
-      currentPosition + 6,
-      topPoint,
-      currentPosition + 12,
-      centerPoint,
-      currentPosition + 18,
-      bottomPoint,
-      currentPosition + 18,
-      bottomPoint,
-      currentPosition + 24,
-      centerPoint,
-    ]);
-  }
-  return ([] as number[]).concat.apply([], points);
-}
-
-function rotateLine(lineCoords: number[]): number[] {
-  const points: number[] = [];
-  let i;
-
-  for (i = 0; i < lineCoords.length; i += 2) {
-    points.push(lineCoords[i + 1]);
-    points.push(lineCoords[i]);
-  }
-  return points;
-}

@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SankeyDataItem } from '@ts/viz/sankey/sankey';
 
@@ -30,12 +27,12 @@ const BLACK = 'black';
 const routines = {
   maxOfArray(arr: ThemeValue[], callback?: (value: ThemeValue) => number): number {
     let m = 0;
-    let callback_function = (v: ThemeValue): ThemeValue => v;
+    let callbackFunction = (v: ThemeValue): ThemeValue => v;
     if (callback) {
-      callback_function = callback;
+      callbackFunction = callback;
     }
     for (const value of arr) {
-      if (callback_function(value) > m) m = callback_function(value);
+      if (callbackFunction(value) > m) m = callbackFunction(value);
     }
     return m;
   },

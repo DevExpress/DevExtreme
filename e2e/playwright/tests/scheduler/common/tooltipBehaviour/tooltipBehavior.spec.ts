@@ -262,7 +262,7 @@ test.describe('Appointment tooltip behavior during scrolling in the Scheduler (T
       await scheduler.collectors.find('7').element.click();
       await resolveAllRenderDeferred();
 
-      await testScreenshot(page, 'tooltip-rendering-with-react.png');
+      await testScreenshot(page, 'tooltip-rendering-with-react-reopened.png');
     });
   });
 });

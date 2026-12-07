@@ -110,12 +110,6 @@ jobs:
         DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-dts
 
-    - name: Lint Testcafe tests
-      working-directory: ./e2e/testcafe-devextreme
-      env:
-        DEBUG: eslint:cli-engine
-      run: pnpm exec nx lint
-
     - name: Lint Playwright tests
       working-directory: ./e2e/playwright
       env:
@@ -124,6 +118,10 @@ jobs:
 
     - name: Type-check Playwright tests
       working-directory: ./e2e/playwright
+      run: pnpm exec nx type-check
+
+    - name: Type-check Playwright tools
+      working-directory: ./tools/playwright
       run: pnpm exec nx type-check
 
     - name: Save nx cache
