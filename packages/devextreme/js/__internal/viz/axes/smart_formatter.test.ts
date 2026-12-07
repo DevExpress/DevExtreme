@@ -181,4 +181,11 @@ describe('smartFormatter: numeric tick with a whole tick interval', () => {
   it('should keep the format of a whole tick', () => {
     expect(formatNumeric(4000, [2000, 4000], 2000)).toBe('4K');
   });
+
+  it.each([
+    [1.1e21, 1e20, [1e21, 1.1e21], '1.1E+21'],
+    [1.5e-7, 2, [], '0'],
+  ])('should keep the format of the exponential tick %p (tickInterval %p)', (tick, tickInterval, ticks, expected) => {
+    expect(formatNumeric(tick, ticks, tickInterval)).toBe(expected);
+  });
 });
