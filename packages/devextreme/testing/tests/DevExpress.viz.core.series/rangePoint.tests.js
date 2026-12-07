@@ -89,6 +89,7 @@ const environment = {
             getVisibleArea: function() { return this._visibleArea; },
             getValueAxis: getMockAxisFunction(this.renderer, () => this.translators.val),
             getArgumentAxis: getMockAxisFunction(this.renderer, () => this.translators.arg),
+            getRenderer: () => this.renderer,
             _argumentChecker: function() { return true; },
             _valueChecker: function() { return true; }
         };
@@ -388,6 +389,7 @@ QUnit.module('Draw Point', {
             getValueAxis: function() { return { getTranslator: function() { return that.translators.val; } }; },
             getArgumentAxis: function() { return { getTranslator: function() { return that.translators.arg; } }; },
             getVisibleArea: function() { return { minX: 0, maxX: 600, minY: 0, maxY: 800 }; },
+            getRenderer: () => this.renderer,
             _argumentChecker: function() { return true; },
             _valueChecker: function() { return true; }
         };
@@ -1086,6 +1088,7 @@ QUnit.module('Update Point', {
             getValueAxis: function() { return { getTranslator: function() { return that.translators.val; } }; },
             getArgumentAxis: function() { return { getTranslator: function() { return that.translators.arg; } }; },
             getVisibleArea: function() { return { minX: 0, maxX: 600, minY: 0, maxY: 800 }; },
+            getRenderer: () => this.renderer,
             _argumentChecker: function() { return true; },
             _valueChecker: function() { return true; }
         };
@@ -1679,6 +1682,24 @@ QUnit.test('Update markers style when bottom marker is image', function(assert) 
         'translateY': 22,
         'width': 20
     });
+});
+
+QUnit.test('Create the marker that came into the visible area when the view is applied', function(assert) {
+    this.options.symbol = 'circle';
+    const point = createPoint(this.series, { argument: 1, value: 1, minValue: 2 }, this.options);
+
+    point.visibleTopMarker = false;
+    point.visibleBottomMarker = true;
+    point.translate();
+    point.draw(this.renderer, this.groups);
+
+    point.visibleTopMarker = true;
+    point.applyView();
+
+    assert.strictEqual(this.renderer.stub('circle').callCount, 2);
+    assert.strictEqual(point.graphic.topMarker, this.renderer.stub('circle').getCall(1).returnValue);
+    assert.strictEqual(point.graphic.topMarker.stub('append').lastCall.args[0], point.graphic);
+    assert.deepEqual(point.graphic.topMarker.stub('attr').firstCall.args[0], { r: 6, translateX: 11, translateY: 22 });
 });
 
 QUnit.module('Point visibility', {

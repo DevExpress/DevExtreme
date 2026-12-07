@@ -338,7 +338,7 @@ export default extend({}, symbolPoint, {
 
   _drawOneMarker(
     this: ChartPoint & { graphic: PointGraphic },
-    renderer: RendererInstance | undefined,
+    renderer: RendererInstance,
     markerType: 'topMarker' | 'bottomMarker',
     imageSettings: PointImage | undefined,
     settings: SvgAttributes,
@@ -348,7 +348,7 @@ export default extend({}, symbolPoint, {
       this._updateOneMarker(markerType, settings);
     } else {
       graphic[markerType] = this._createMarker(
-        renderer as RendererInstance,
+        renderer,
         graphic,
         imageSettings,
         settings,
@@ -358,7 +358,7 @@ export default extend({}, symbolPoint, {
 
   _drawMarker(
     this: ChartPoint,
-    renderer: RendererInstance | undefined,
+    renderer: RendererInstance,
     group: SvgElementInstance | undefined,
     animationEnabled?: boolean,
     firstDrawing?: boolean,
@@ -374,7 +374,6 @@ export default extend({}, symbolPoint, {
       settings.bottom = this._getImageSettings(settings.bottom, image.bottom);
     }
 
-    // @ts-expect-error _updateMarker() redraws without a renderer, the graphic exists then
     this.graphic = this.graphic || renderer.g().append(group);
     if (this.visibleTopMarker) {
       this._drawOneMarker(renderer, 'topMarker', image.top, settings.top);
@@ -528,7 +527,7 @@ export default extend({}, symbolPoint, {
     animationEnabled: boolean | undefined,
     style: SvgAttributes,
   ): void {
-    this._drawMarker(undefined, undefined, false, false, style);
+    this._drawMarker(this.series.getRenderer(), undefined, false, false, style);
   },
 
   _getFormatObject(this: ChartPoint, tooltip: TooltipInstance): PointFormatObject {
