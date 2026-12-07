@@ -344,9 +344,8 @@ of the value.
 moment late.
 
 **Waiting.** A step waits for the state it needs, never for time. `eslint.config.mjs` enforces it in
-the tests, models and helpers outside `tests/scheduler/`: no `waitForTimeout`, `setTimeout`,
-`force: true`, `toPass`, `timeout` option or call that raises a timeout (`test.setTimeout`,
-`page.setDefaultTimeout`).
+the tests, models and helpers: no `waitForTimeout`, `setTimeout`, `force: true`, `toPass`, `timeout`
+option or call that raises a timeout (`test.setTimeout`, `page.setDefaultTimeout`).
 
 **Animations.** `show()` of an overlay returns a promise that resolves when the show animation ends,
 so `await popup.show()` needs nothing after it. A widget created visible with animations on returns
