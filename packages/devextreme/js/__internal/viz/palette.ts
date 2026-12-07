@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { PaletteColorSet } from '@js/common/charts';
 import { Color } from '@ts/color';
 import { extend } from '@ts/core/utils/extend';

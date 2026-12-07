@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SankeyDataItem } from '@ts/viz/sankey/sankey';
 

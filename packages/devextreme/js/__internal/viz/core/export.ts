@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable func-names */
-
 import type { DeferredObj } from '@js/core/utils/deferred';
 import {
   export as _export, image as imageExporter, pdf as pdfExporter, svg as svgExporter,

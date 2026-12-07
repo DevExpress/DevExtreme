@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file -- the legends control and its legend */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';

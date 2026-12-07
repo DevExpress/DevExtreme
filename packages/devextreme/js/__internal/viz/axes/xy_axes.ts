@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { TimeInterval } from '@js/common/charts';
 import formatHelper from '@ts/core/format_helper';
 import { noop } from '@ts/core/utils/common';
