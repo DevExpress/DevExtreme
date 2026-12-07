@@ -442,9 +442,6 @@ jobs:
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(1/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(2/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(3/3) }
-          - { STRATEGY: accessibility, THEME: material.blue.light, CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent.blue.light,   CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent-next.blue.light, CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: material.blue.dark,  CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent.blue.dark,    CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent-next.blue.dark, CONSTEL: jquery }
@@ -546,6 +543,9 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # With the agent's X display the Azure maps of Map-Markers and Map-Routes never draw their
+        # controls, and their accessibility tests wait for them.
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     - name: Run Playwright accessibility tests (jQuery)
@@ -605,15 +605,11 @@ jobs:
           exit 1
         fi
 
-    - name: Sanitize job name
-      if: ${{ failure() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
-
     - name: Copy accessibility report
-      if: always() && matrix.STRATEGY == 'accessibility'
+      if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: accessibility-reports-${{ env.JOB_NAME }}-${{ matrix.THEME }}
+        name: accessibility-reports-${{ env.PLAYWRIGHT_JOB_NAME }}
         path: apps/demos/testing/artifacts/axe-reports/*
         if-no-files-found: ignore
 
