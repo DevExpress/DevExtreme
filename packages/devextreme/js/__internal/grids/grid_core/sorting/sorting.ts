@@ -4,15 +4,12 @@ import { addNamespace, isCommandKeyPressed } from '@js/common/core/events/utils/
 import messageLocalization from '@js/common/core/localization/message';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import { normalizeIndexes } from '@js/core/utils/array';
 import { isDefined } from '@js/core/utils/type';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { ColumnHeadersView } from '@ts/grids/grid_core/column_headers/column_headers';
-import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
 import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { InternalGridOptions, ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
 
-import { isSortOrderValid } from '../columns_controller/columns_controller_utils';
 import type { Column, ColumnsChanges } from '../columns_controller/types';
 import type { CellRenderOptions, ViewCellOptions, ViewRow } from '../views/types';
 import sortingMixin from './sorting_mixin';
@@ -176,25 +173,6 @@ const headerPanel = (
   }
 };
 
-const columns = (
-  Base: ModuleType<ColumnsController>,
-): ModuleType<ColumnsController> => class ColumnsControllerSortingExtender extends Base {
-  protected override updateColumnSortIndexes(currentColumn?: Column): void {
-    this._columns.forEach((column) => {
-      if (isDefined(column.sortIndex) && !isSortOrderValid(column.sortOrder)) {
-        delete column.sortIndex;
-      }
-    });
-
-    normalizeIndexes(
-      this._columns,
-      'sortIndex',
-      currentColumn,
-      (column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
-    );
-  }
-};
-
 export const sortingModule = {
   defaultOptions(): InternalGridOptions {
     return {
@@ -208,9 +186,6 @@ export const sortingModule = {
     };
   },
   extenders: {
-    controllers: {
-      columns,
-    },
     views: {
       columnHeadersView,
       headerPanel,
