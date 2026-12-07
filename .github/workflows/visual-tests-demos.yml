@@ -45,6 +45,9 @@ jobs:
               - 'packages/devextreme-scss/icons/**'
               - 'packages/devextreme-scss/images/**'
               - 'packages/devextreme-scss/fonts/**'
+              - 'packages/devextreme-scss/build/**'
+              # Pins the design tokens that fluent-next takes its colors from.
+              - 'packages/devextreme-scss/package.json'
               - 'packages/devextreme/js/**/themes/**'
               - 'apps/demos/Demos/**/*.css'
               - 'apps/demos/testing/accessibility.spec.ts'
