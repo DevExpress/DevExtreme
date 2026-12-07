@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the data sources and the layer classes */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
 import { DataHelperMixin } from '@js/common/data';

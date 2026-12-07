@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { extend } from '@ts/core/utils/extend';
 import { isNumeric } from '@ts/core/utils/type';
 import type {

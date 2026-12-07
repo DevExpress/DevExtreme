@@ -46,37 +46,55 @@ jobs:
       run: |
         # tee opens the log before the tool runs, so the directory must already exist.
         mkdir -p "$GITHUB_WORKSPACE/artifacts"
-        report="$GITHUB_WORKSPACE/artifacts/flaky-tests-report.json"
-        markdown="$GITHUB_WORKSPACE/artifacts/flaky-tests-report.md"
-        log="$GITHUB_WORKSPACE/artifacts/collect.log"
 
-        # --silent keeps pnpm's own banner out of the summary; 2>&1 keeps the tool's warnings in.
-        # tee stores the plain text for the summary, then sed turns the tool's warnings into
-        # GitHub annotations so they surface on the run page.
-        pnpm --silent --filter flaky-test-reporter run collect -- \
-          --repo "${{ github.repository }}" \
-          --workflow playwright_tests.yml \
-          --artifact flaky-candidates \
-          --branch "${{ github.ref_name }}" \
-          --window-hours "$WINDOW_HOURS" \
-          --out-json "$report" \
-          --out-markdown "$markdown" 2>&1 \
-          | tee "$log" \
-          | sed -e 's/^warning: /::warning::/' -e 's/^Collection failed: /::error::/'
+        # One report per workflow. The suffix names its files, the label its summary section, and
+        # the rest of the arguments go to the tool.
+        collect_flaky() {
+          suffix="$1"
+          label="$2"
+          shift 2
+          log="$GITHUB_WORKSPACE/artifacts/collect$suffix.log"
 
-        {
-          echo "## Flaky test candidates"
-          echo ""
-          echo '```'
-          cat "$log"
-          echo '```'
-        } >> "$GITHUB_STEP_SUMMARY"
+          # --silent keeps pnpm's own banner out of the summary; 2>&1 keeps the tool's warnings in.
+          # tee stores the plain text for the summary, then sed turns the tool's warnings into
+          # GitHub annotations so they surface on the run page.
+          pnpm --silent --filter flaky-test-reporter run collect -- \
+            --repo "${{ github.repository }}" \
+            --artifact flaky-candidates \
+            --branch "${{ github.ref_name }}" \
+            --window-hours "$WINDOW_HOURS" \
+            --out-json "$GITHUB_WORKSPACE/artifacts/flaky-tests-report$suffix.json" \
+            --out-markdown "$GITHUB_WORKSPACE/artifacts/flaky-tests-report$suffix.md" \
+            "$@" 2>&1 \
+            | tee "$log" \
+            | sed -e 's/^warning: /::warning::/' -e 's/^Collection failed: /::error::/'
+
+          {
+            echo "## Flaky test candidates: $label"
+            echo ""
+            echo '```'
+            cat "$log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        }
+
+        # Both reports go into one issue body after the monitor's own sections, and GitHub caps the
+        # body at 65,536 characters: each report gets a share of it, the demos a smaller one.
+        collect_flaky "" "component tests" --workflow playwright_tests.yml --max-chars 36000
+        collect_flaky "-demos" "demos" --workflow visual-tests-demos.yml \
+          --title "Flaky Test Candidates (Demos)" --max-tests 10 --max-chars 18000
 
         # Multiline output form, so the markdown crosses the job boundary as-is. The delimiter
         # must not occur in the content, which markdown headings and tables never produce.
+        # A report the tool did not write leaves out its section only.
         {
           echo 'details<<FLAKY_DETAILS_EOF'
-          cat "$markdown"
+          for markdown in flaky-tests-report.md flaky-tests-report-demos.md; do
+            if [ -f "$GITHUB_WORKSPACE/artifacts/$markdown" ]; then
+              cat "$GITHUB_WORKSPACE/artifacts/$markdown"
+              echo ""
+            fi
+          done
           echo 'FLAKY_DETAILS_EOF'
         } >> "$GITHUB_OUTPUT"
 
@@ -88,6 +106,8 @@ jobs:
         path: |
           ${{ github.workspace }}/artifacts/flaky-tests-report.json
           ${{ github.workspace }}/artifacts/collect.log
+          ${{ github.workspace }}/artifacts/flaky-tests-report-demos.json
+          ${{ github.workspace }}/artifacts/collect-demos.log
         retention-days: 7
         if-no-files-found: ignore
 

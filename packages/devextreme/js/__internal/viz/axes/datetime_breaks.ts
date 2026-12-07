@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { ArgumentAxis } from '@js/viz/chart';
 import { dateUtils } from '@ts/core/utils/date';
 

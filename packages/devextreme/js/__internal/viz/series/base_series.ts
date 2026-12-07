@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesLabel, SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import type {
   chartPointAggregationInfoObject,

@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { TimeInterval, TimeIntervalConfig } from '@js/common/charts';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';

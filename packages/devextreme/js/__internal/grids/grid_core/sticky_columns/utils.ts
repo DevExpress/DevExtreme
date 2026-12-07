@@ -1,5 +1,4 @@
 import { isDefined } from '@js/core/utils/type';
-import gridCoreUtils from '@ts/grids/grid_core/utils';
 
 import { HIDDEN_COLUMNS_WIDTH } from '../adaptivity/const';
 import type { ColumnsController } from '../columns_controller/columns_controller';
@@ -16,8 +15,7 @@ export const getColumnFixedPosition = (
   // NOTE: in RTL for master-detail & group rows, command column has already right position
   const isExceptionCommandColumn = column.command
     && column.command === 'expand';
-  const isDefaultCommandColumn = column.command
-    && !gridCoreUtils.isCustomCommandColumn(that._columns, column);
+  const isDefaultCommandColumn = column.command && !that.isCustomCommandColumn(column);
 
   if (isDefaultCommandColumn && rtlEnabled && !isExceptionCommandColumn) {
     return fixedPosition === StickyPosition.Right ? StickyPosition.Left : StickyPosition.Right;

@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the trackers of the chart types */
 
 import { domAdapter } from '@ts/core/dom_adapter';

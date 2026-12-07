@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { ChartsDataType } from '@js/common/charts';
 import { noop } from '@ts/core/utils/common';
 import { dateSerialization } from '@ts/core/utils/date_serialization';

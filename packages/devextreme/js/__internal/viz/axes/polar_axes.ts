@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
@@ -51,7 +48,6 @@ export type PolarAxis = AxisInstance & {
   _center: Coords;
   _radius: number;
   _spiderTicks: ThemeValue[];
-  renderer?: ThemeValue;
   _getGridPoints: () => SvgAttributes;
   _getGridPointsByRadius: (radius: number) => { points: Coords[] | null };
   _getSpiderCategoryOption: () => ThemeValue;
@@ -590,7 +586,7 @@ export const circularSpider = extend({}, circularAxes, {
 
     this._spiderTicks = ticks.map(createTick(
       this,
-      this.renderer,
+      this._renderer,
       {},
       {},
       this._getSkippedCategory(ticks),

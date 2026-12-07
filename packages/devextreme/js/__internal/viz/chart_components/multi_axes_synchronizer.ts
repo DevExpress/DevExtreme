@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { debug } from '@ts/core/utils/console';
 import { each } from '@ts/core/utils/iterator';
 import { adjust } from '@ts/core/utils/math';

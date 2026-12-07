@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds, Canvas } from '@ts/viz/core/types';
 

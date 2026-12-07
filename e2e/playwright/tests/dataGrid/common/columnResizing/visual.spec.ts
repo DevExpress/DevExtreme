@@ -53,8 +53,8 @@ test.describe('Column resizing', () => {
       await dataGrid.resizeHeader(index, 0, false);
       await testScreenshot(page, `column-separator-${index}.png`);
 
-      // A dispatched mouseup ends the resizing, as in TestCafe. Releasing the real button where it
-      // was pressed would click the header and sort the column.
+      // A dispatched mouseup ends the resizing. Releasing the real button where it was pressed
+      // would click the header and sort the column.
       await dataGrid.element.dispatchEvent('mouseup');
     };
 
