@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';

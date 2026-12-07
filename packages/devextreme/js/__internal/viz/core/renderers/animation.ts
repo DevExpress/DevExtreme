@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file -- the controller and its animations */
-/* eslint-disable func-names */
 
 import { cancelAnimationFrame, requestAnimationFrame } from '@ts/common/core/animation/frame';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';

@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
 import { noop as _noop } from '@ts/core/utils/common';
 import type { BaseThemeManagerInstance } from '@ts/viz/core/base_theme_manager';

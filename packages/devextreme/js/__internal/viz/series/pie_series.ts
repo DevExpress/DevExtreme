@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 /// #DEBUG
 import { debug } from '@ts/core/utils/console';

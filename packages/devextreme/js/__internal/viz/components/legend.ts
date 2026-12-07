@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { Position } from '@js/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { noop } from '@ts/core/utils/common';

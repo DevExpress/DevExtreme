@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {

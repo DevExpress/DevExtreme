@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { version } from '@js/core/version';
 import { resizeObserverSingleton } from '@ts/core/resize_observer';
 import { each } from '@ts/core/utils/iterator';

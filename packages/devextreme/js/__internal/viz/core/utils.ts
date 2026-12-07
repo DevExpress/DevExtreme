@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
-
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import { noop } from '@ts/core/utils/common';
