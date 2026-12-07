@@ -6,5 +6,5 @@ export interface GenerateExportsMapExecutorSchema {
   declarationImports?: boolean;
   directoryIndexes?: string[];
   directoryIndexTypesFrom?: Record<string, string>;
-  extraExports?: Record<string, ExportsTarget>;
+  extraExports?: Record<string, ExportsTarget | null>;
 }
