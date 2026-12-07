@@ -197,7 +197,7 @@ A failed comparison uploads its `-expected`, `-actual` and `-diff` images with t
 
 ## Accessibility Tests
 
-`testing/accessibility.spec.ts` checks the `.demo-container` of every jQuery demo with [axe](https://github.com/dequelabs/axe-core) on Playwright. The rules switched off for a demo are listed in `getIgnoredRules` of the same file. CI runs the light and dark variants of fluent and material.
+`testing/accessibility.spec.ts` checks the `.demo-container` of every jQuery demo with [axe](https://github.com/dequelabs/axe-core) on Playwright. The rules switched off for a demo are listed in `getIgnoredRules` of the same file. CI runs the light and dark variants of fluent and material. The dark themes differ from the light ones only in colors, so a pull request checks them only when it changes a demo, the styles, their build, or the accessibility test. The run on the branch after the merge checks them always.
 
 Build DevExtreme as for the screenshot tests, then:
 
