@@ -64,16 +64,15 @@ export const pie = extend({}, barSeries, {
     return point;
   },
 
-  adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean | undefined {
-    return (this._points || []).reduce<boolean | undefined>((r, p) => {
-      let wrapped = r;
-      if (p._label.isVisible()) {
-        p.setLabelTrackerData();
-        wrapped = p.applyWordWrap(moveLabelsFromCenter) || wrapped;
-        p.updateLabelCoord(moveLabelsFromCenter);
+  adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean {
+    return (this._points || []).reduce<boolean>((wrapped, p) => {
+      if (!p._label.isVisible()) {
         return wrapped;
       }
-      return undefined;
+      p.setLabelTrackerData();
+      const rowCountChanged = p.applyWordWrap(moveLabelsFromCenter);
+      p.updateLabelCoord(moveLabelsFromCenter);
+      return rowCountChanged || wrapped;
     }, false);
   },
 
