@@ -893,6 +893,24 @@ QUnit.test('Get coordinates using argument and location `edge`', function(assert
     checkCoords(assert, pieChart, { argument: 'Cat3', location: 'edge' }, { x: 72.7, y: 140 });
 });
 
+QUnit.test('No coordinates for an unknown series', function(assert) {
+    const pieChart = this.getPieChartForSeriesTests();
+
+    checkCoords(assert, pieChart, { argument: 'Cat3', series: 'unknown' }, { x: undefined, y: undefined });
+});
+
+QUnit.test('No coordinates for an unknown argument', function(assert) {
+    const pieChart = this.getPieChartForSeriesTests();
+
+    checkCoords(assert, pieChart, { argument: 'unknown', series: 's2' }, { x: undefined, y: undefined });
+});
+
+QUnit.test('No coordinates for an argument when there are no points', function(assert) {
+    const pieChart = this.getPieChartForSeriesTests({ dataSource: [] });
+
+    checkCoords(assert, pieChart, { argument: 'Cat3' }, { x: undefined, y: undefined });
+});
+
 QUnit.module('Lifecycle', {
     beforeEach() {
         this.renderer = new Renderer();
