@@ -66,6 +66,9 @@ export interface LegendDataItem {
   points?: ThemeValue[];
 }
 
+// The legend fills `size` and `marker` of the items itself
+export type LegendDataInput = Omit<LegendDataItem, 'size' | 'marker'> & { size?: number };
+
 interface LegendTrackerData {
   id?: number;
   argument?: ThemeValue;
@@ -578,7 +581,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   update(
-    data: LegendDataItem[] | undefined,
+    data: LegendDataInput[] | undefined,
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
@@ -593,28 +596,31 @@ export let Legend = class Legend extends LayoutElement {
     const initMarkerSize = legendOptions.markerSize;
     this._updated = true;
     this._data = legendData.map((dataItem) => {
-      dataItem.size = Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
-      dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
-      Object.defineProperty(dataItem.marker, 'size', {
+      const { size } = dataItem;
+      const item = Object.assign(dataItem, {
+        size: Number(size !== undefined && size > 0 ? size : initMarkerSize),
+        marker: getAttributes(dataItem, dataItem.states.normal),
+      });
+      Object.defineProperty(item.marker, 'size', {
         get(): number {
-          return dataItem.size;
+          return item.size;
         },
         set(value) {
-          dataItem.size = value;
+          item.size = value;
         },
       });
-      Object.defineProperty(dataItem.marker, 'opacity', {
+      Object.defineProperty(item.marker, 'opacity', {
         get(): ThemeValue {
-          return dataItem.states.normal.opacity;
+          return item.states.normal.opacity;
         },
         set(value) {
-          dataItem.states.normal.opacity = value;
-          dataItem.states.hover.opacity = value;
-          dataItem.states.selection.opacity = value;
+          item.states.normal.opacity = value;
+          item.states.hover.opacity = value;
+          item.states.selection.opacity = value;
         },
       });
 
-      return dataItem;
+      return item;
     });
 
     if (legendOptions.customizeItems) {
