@@ -2827,9 +2827,6 @@ module('internal methods', () => {
 module('construction and initialization', {
     beforeEach: function() {
         this.element = document.createElement('div');
-    },
-    afterEach: function() {
-        TestComponent._initUserOptions = undefined;
     }
 });
 
@@ -2849,14 +2846,19 @@ test('passed options should be properly written in the non-static class field', 
     );
 });
 
-test('_initUserOptions static field should be cleared after init', function(assert) {
-    const testOptions = { items: [1, 2, 3] };
+test('passed options should be kept when another collection widget is created during initialization', function(assert) {
+    const testOptions = {
+        items: [1, 2, 3],
+        onInitializing: () => {
+            new TestComponent(document.createElement('div'), { items: [1] });
+        },
+    };
 
-    new TestComponent(this.element, testOptions);
+    const widget = new TestComponent(this.element, testOptions);
 
-    assert.strictEqual(
-        TestComponent._initUserOptions,
-        undefined,
-        'static _initUserOptions should be cleared after widget initialization'
+    assert.deepEqual(
+        widget._userOptions,
+        testOptions,
+        '_userOptions should contain passed options'
     );
 });

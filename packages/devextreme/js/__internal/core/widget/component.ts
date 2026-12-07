@@ -79,6 +79,25 @@ interface MixinTarget {
 
 const SKIPPED_MIXIN_MEMBERS = ['ctor', 'postCtor', 'default'];
 
+// A class with an own static `_startsAfterFields = true` runs the lifecycle at the end of its
+// constructor, after its field initializers, instead of inside the base constructor.
+const startsAfterFields = (target: object): boolean => Object.prototype.hasOwnProperty
+  .call(target, '_startsAfterFields') && (target as { _startsAfterFields?: boolean })._startsAfterFields === true;
+
+const hasClassStartingAfterFields = (from: object, to: object | null): boolean => {
+  for (
+    let target: object | null = from;
+    target !== null && target !== to;
+    target = Object.getPrototypeOf(target) as object | null
+  ) {
+    if (startsAfterFields(target)) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
 export interface ComponentProperties<TComponent> extends ComponentOptions<
   EventInfo<TComponent>,
   InitializedEventInfo<TComponent>,
@@ -145,8 +164,30 @@ export class Component<
 
   _cancelOptionChange?: string | boolean;
 
+  _pendingCtorArgs?: unknown[];
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   constructor(...args: any[]) {
+    if (hasClassStartingAfterFields(new.target, null)) {
+      this._pendingCtorArgs = args;
+      return;
+    }
+
+    this._runCtor(args);
+  }
+
+  _startAfterFields(owner: object, target: object): void {
+    const args = this._pendingCtorArgs;
+
+    if (args === undefined || hasClassStartingAfterFields(target, owner)) {
+      return;
+    }
+
+    this._pendingCtorArgs = undefined;
+    this._runCtor(args);
+  }
+
+  _runCtor(args: unknown[]): void {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { _includedCtors, _includedPostCtors } = this.constructor as unknown as MixinTarget;
 

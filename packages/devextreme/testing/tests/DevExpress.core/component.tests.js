@@ -1834,3 +1834,129 @@ QUnit.module('construction order', {
         assert.deepEqual(log, ['postCtor disposing handler', 'disposing handler subscribed after construction', 'onDisposing']);
     });
 });
+
+QUnit.module('start after fields', {
+    beforeEach: function() {
+        const log = this.log = [];
+
+        this.createFieldsComponent = (startsAfterFields) => {
+            class FieldsComponent extends Component {
+                items = ['field'];
+
+                constructor(options) {
+                    super(options);
+                    this._startAfterFields(FieldsComponent, new.target);
+                }
+
+                _init() {
+                    log.push(`_init: items ${JSON.stringify(this.items)}`);
+                    super._init();
+                }
+            }
+            FieldsComponent._startsAfterFields = startsAfterFields;
+
+            return FieldsComponent;
+        };
+    }
+}, () => {
+    QUnit.test('a marked class sees its field values in _init and is initialized after the constructor', function(assert) {
+        const FieldsComponent = this.createFieldsComponent(true);
+
+        const component = new FieldsComponent({});
+
+        assert.deepEqual(this.log, ['_init: items ["field"]']);
+        assert.strictEqual(component._initialized, true, 'initialized');
+        assert.deepEqual(component.items, ['field'], 'the field keeps its value');
+    });
+
+    QUnit.test('an unmarked class runs _init before its field values are set', function(assert) {
+        const FieldsComponent = this.createFieldsComponent(false);
+
+        const component = new FieldsComponent({});
+
+        assert.deepEqual(this.log, ['_init: items undefined']);
+        assert.strictEqual(component._initialized, true, 'initialized');
+    });
+
+    QUnit.test('an unmarked subclass of a marked class starts at the end of the marked class constructor', function(assert) {
+        const log = this.log;
+        const FieldsComponent = this.createFieldsComponent(true);
+
+        class SubComponent extends FieldsComponent {
+            ownField = 'own';
+
+            constructor(options) {
+                super(options);
+                log.push(`subclass constructor body: initialized ${this._initialized}`);
+            }
+
+            _init() {
+                log.push(`subclass _init: ownField ${this.ownField}`);
+                super._init();
+            }
+        }
+
+        new SubComponent({});
+
+        assert.deepEqual(log, [
+            'subclass _init: ownField undefined',
+            '_init: items ["field"]',
+            'subclass constructor body: initialized true'
+        ]);
+    });
+
+    QUnit.test('two marked classes start once, after the fields of the most derived one', function(assert) {
+        const log = this.log;
+        const FieldsComponent = this.createFieldsComponent(true);
+
+        class MarkedSubComponent extends FieldsComponent {
+            ownField = 'own';
+
+            constructor(options) {
+                super(options);
+                this._startAfterFields(MarkedSubComponent, new.target);
+            }
+
+            _init() {
+                log.push(`subclass _init: ownField ${this.ownField}`);
+                super._init();
+            }
+        }
+        MarkedSubComponent._startsAfterFields = true;
+
+        const component = new MarkedSubComponent({});
+
+        assert.deepEqual(log, ['subclass _init: ownField own', '_init: items ["field"]']);
+        assert.strictEqual(component._initialized, true, 'initialized');
+    });
+
+    QUnit.test('a ctor override passed to inherit() and the mixin hooks run on a marked class', function(assert) {
+        const log = this.log;
+        const FieldsComponent = this.createFieldsComponent(true);
+
+        FieldsComponent.include({
+            ctor() {
+                log.push('mixin ctor');
+            },
+            postCtor() {
+                log.push(`mixin postCtor: initialized ${this._initialized}`);
+            }
+        });
+
+        const InheritedComponent = FieldsComponent.inherit({
+            ctor(options) {
+                log.push('inherited ctor');
+                this.callBase(options);
+            }
+        });
+
+        new InheritedComponent({});
+
+        assert.deepEqual(log, [
+            'mixin ctor',
+            'inherited ctor',
+            '_init: items ["field"]',
+            'mixin postCtor: initialized true'
+        ]);
+    });
+});
