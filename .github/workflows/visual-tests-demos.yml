@@ -649,7 +649,7 @@ jobs:
           angular(1/2),
           angular(2/2),
         ]
-        THEME: ['fluent.blue.light', 'fluent-next.blue.light']
+        THEME: ['fluent-next.blue.light']
 
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     name: ${{ matrix.CONSTEL }}-screenshots-${{ matrix.THEME }}

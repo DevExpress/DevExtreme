@@ -155,7 +155,7 @@ for theme in fluent.blue.light material.blue.light fluent-next.blue.light; do
 done
 ```
 
-`--grep` takes test names, `<Product>-<Demo>`, which also select the widget tests of that demo; without it every jQuery demo and widget test runs, about ten minutes per theme. Record etalons from the jQuery demos only; check a framework against them with `CONSTEL=react` (or `vue`, `angular`) and without `--update-snapshots`. The first run builds the image and takes a few minutes more. The second loop compares as CI does: exactly.
+`--grep` takes test names, `<Product>-<Demo>`, which also select the widget tests of that demo; without it every jQuery demo and widget test runs, about ten minutes per theme. Record etalons from the jQuery demos only; check a framework against them with `CONSTEL=react` (or `vue`, `angular`) and without `--update-snapshots`. CI runs the React, Vue and Angular demos in fluent-next only. The first run builds the image and takes a few minutes more. The second loop compares as CI does: exactly.
 
 A verify run that fails has already collected the picture of every shot that failed the same way in both attempts into `testing/artifacts/playwright/collected-etalons`, and prints the command that applies them. The next run empties the folder, so apply it after each theme:
 
