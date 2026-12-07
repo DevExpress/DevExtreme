@@ -1,7 +1,9 @@
 import { normalizeIndexes } from '@js/core/utils/array';
+import { isDefined } from '@js/core/utils/type';
 import gridCore from '@ts/grids/data_grid/core';
 import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import { GROUP_LOCATION } from '@ts/grids/grid_core/columns_controller/const';
+import type { Column, MoveColumnParams } from '@ts/grids/grid_core/columns_controller/types';
 import type { ModuleType } from '@ts/grids/grid_core/types';
 
 export const groupingColumnsControllerExtender = (
@@ -26,7 +28,36 @@ export const groupingColumnsControllerExtender = (
     });
   }
 
-  protected override reserveGroupIndex(groupIndex: number | undefined): number {
+  protected override getMoveColumnOptions(params: MoveColumnParams): Partial<Column> {
+    const {
+      column, toIndex, sourceLocation, targetLocation,
+    } = params;
+    const isFromGroupPanel = sourceLocation === GROUP_LOCATION && isDefined(column.groupIndex);
+
+    if (targetLocation !== GROUP_LOCATION) {
+      const options = super.getMoveColumnOptions(params);
+
+      return isFromGroupPanel ? { groupIndex: undefined, ...options } : options;
+    }
+
+    let targetGroupIndex = toIndex >= 0 ? this._columns[toIndex].groupIndex : -1;
+    const prevGroupIndex = isFromGroupPanel ? column.groupIndex : undefined;
+
+    if (isDefined(prevGroupIndex)) {
+      if (isDefined(targetGroupIndex) && targetGroupIndex > prevGroupIndex) {
+        targetGroupIndex -= 1;
+      }
+      delete column.groupIndex;
+      this.updateColumnGroupIndexes();
+    }
+
+    const groupIndex = this.reserveGroupIndex(targetGroupIndex);
+    column.groupIndex = prevGroupIndex;
+
+    return { groupIndex };
+  }
+
+  private reserveGroupIndex(groupIndex: number | undefined): number {
     const groupColumns = this.getGroupColumns();
 
     if (groupIndex !== undefined && groupIndex >= 0) {
