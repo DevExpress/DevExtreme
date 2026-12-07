@@ -344,7 +344,7 @@ export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions)
         return formatLogarithmicNumber(tickValue);
       }
       let separatedTickInterval = splitDecimalNumber(tickInterval);
-      if (Number(separatedTickInterval) < 2) {
+      if (separatedTickInterval.length < 2 && !isExponential(tickValue)) {
         separatedTickInterval = splitDecimalNumber(tickValue);
       }
       if (separatedTickInterval.length > 1 && !isExponential(tickInterval)) {
