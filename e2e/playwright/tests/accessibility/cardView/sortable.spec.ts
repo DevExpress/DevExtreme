@@ -39,7 +39,6 @@ const getDragCoordinates = async (
   return { dragOffsetX, dragOffsetY };
 };
 
-// The TestCafe test disabled the mouseup of its drag action, so the item stays dragged.
 const dragWithoutDrop = async (
   page: Page,
   element: Locator,

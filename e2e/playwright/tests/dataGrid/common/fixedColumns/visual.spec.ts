@@ -72,8 +72,7 @@ test.describe('FixedColumns', () => {
     await firstFixedDataRow.expectHovered();
 
     // act
-    // The main table lies over the middle of the fixed row and takes the pointer there, as it did
-    // when TestCafe hovered the fixed row.
+    // The main table lies over the middle of the fixed row and takes the pointer there.
     const secondFixedRowCenter = await pointWithin(secondFixedDataRow.element);
     await page.mouse.move(secondFixedRowCenter.x, secondFixedRowCenter.y);
 
