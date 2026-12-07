@@ -7,8 +7,8 @@ import { createExecutor } from '../../utils/create-executor';
 import { CleanExecutorSchema } from './schema';
 
 const DEFAULT_TARGET_DIR = './src';
-const rimrafAsync = async (target: string): Promise<void> => {
-  await rimraf(target, { glob: true });
+const rimrafAsync = async (target: string, { glob = false } = {}): Promise<void> => {
+  await rimraf(target, { glob });
 };
 
 function resolveExcludePatterns(patterns: string[], baseDir: string): string[] {
@@ -64,8 +64,8 @@ export async function removeDirectoryRespectingExclusions(
   }
 
   if (excludePaths.length === 0) {
-    await rimrafAsync(path.join(targetDirectory, '*'));
-    await rimrafAsync(path.join(targetDirectory, '.*'));
+    await rimrafAsync(path.join(targetDirectory, '*'), { glob: true });
+    await rimrafAsync(path.join(targetDirectory, '.*'), { glob: true });
     return;
   }
 
