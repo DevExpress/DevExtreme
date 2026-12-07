@@ -88,9 +88,8 @@ test.describe('Menu_common', () => {
           const menu = new Menu(page);
           const item = menu.getItem(3);
 
-          // The page overflows the window. TestCafe scrolled the whole item into view before the
-          // click; Playwright scrolls only to the click point, so the focus scrolls the page
-          // afterward, and the submenu closes on that scroll.
+          // The page overflows the window. A click scrolls only to its point, so the focus would
+          // scroll the page after it, and the submenu would close on that scroll.
           await scrollIntoView(item);
           await item.click();
 

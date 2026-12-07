@@ -5,10 +5,6 @@
       "name": "DevExtreme"
     },
     {
-      "path": "testing/testcafe",
-      "name": "TestCafe Tests"
-    },
-    {
       "path": "testing/tests",
       "name": "QUnit Tests"
     },
