@@ -499,20 +499,8 @@ export class ColumnsController extends modules.Controller {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   protected updateColumnGroupIndexes(currentColumn?: Column): void {}
 
-  private updateColumnSortIndexes(currentColumn?: Column): void {
-    this._columns.forEach((column) => {
-      if (isDefined(column.sortIndex) && !isSortOrderValid(column.sortOrder)) {
-        delete column.sortIndex;
-      }
-    });
-
-    normalizeIndexes(
-      this._columns,
-      'sortIndex',
-      currentColumn,
-      (column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
-    );
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected updateColumnSortIndexes(currentColumn?: Column): void {}
 
   private updateColumnVisibleIndexes(currentColumn?: Column): void {
     this.bandColumnsCache = undefined;
