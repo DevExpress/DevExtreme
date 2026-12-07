@@ -25,7 +25,7 @@ jobs:
     outputs:
       should-run: ${{ steps.check.outputs.should-run }}
       # The dark themes differ from the light ones only in colors. A pull request checks their
-      # accessibility when it changes the styles or the test; the merge queue checks it always.
+      # accessibility when it changes the styles or the test; the run after the merge checks it always.
       dark-accessibility: ${{ github.event_name != 'pull_request' || steps.changes.outputs.accessibility == 'true' }}
     steps:
       - name: Check RUN_TESTS flag
