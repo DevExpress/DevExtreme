@@ -257,6 +257,7 @@ $material-grid-base-group-panel-message-line-height: $material-button-text-line-
 
             .dx-link.dx-link-icon {
               @include dx-icon-target-sizing($material-command-edit-icon-size, $material-button-height, $material-command-edit-icon-margin);
+              @include dx-command-custom-icon-sizing($material-command-edit-icon-size);
             }
           }
 

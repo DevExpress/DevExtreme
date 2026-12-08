@@ -201,6 +201,7 @@ $generic-grid-base-cell-input-height: math.round($generic-base-line-height * $ge
             $generic-command-edit-icon-target-size,
             $generic-command-edit-icon-margin
           );
+          @include dx-command-custom-icon-sizing($generic-command-edit-icon-size);
         }
       }
 

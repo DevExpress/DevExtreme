@@ -321,6 +321,7 @@
 
             .dx-link.dx-link-icon {
               @include dx-icon-target-sizing(var(--dx-grid-command-edit-icon-size), buttonSizes.$button-height, var(--dx-grid-command-edit-icon-margin));
+              @include dx-command-custom-icon-sizing(var(--dx-grid-command-edit-icon-size));
             }
           }
 
