@@ -141,6 +141,9 @@ jobs:
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
             ${{ runner.os }}-nx-v2-
 
+      - name: Use the restored nx database on this runner
+        uses: ./.github/actions/use-restored-nx-database
+
       - name: DevExtreme - Build-all
         run: pnpm nx all:build-testing workflows
 
