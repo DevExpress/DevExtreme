@@ -134,7 +134,7 @@ jobs:
           key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
 
   save_main_cache:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'push'
     runs-on: devextreme-shr2
     timeout-minutes: 10
     permissions:
@@ -146,12 +146,13 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const { data: { workflow_runs: runs } } = await github.rest.actions.listWorkflowRuns({
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: 'build_all.yml',
               event: 'merge_group',
-              per_page: 20,
+              head_sha: context.sha,
+              per_page: 100,
             });
 
             for (const run of runs) {
@@ -195,8 +196,6 @@ jobs:
             target="$machine_id-${file#*-}"
             [ -e "$target" ] || cp "$file" "$target"
           done
-          echo "machine id: $machine_id"
-          ls -l
 
       - name: Save nx cache
         if: steps.merge-queue-run.outputs.run-id
