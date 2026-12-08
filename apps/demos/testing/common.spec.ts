@@ -13,6 +13,8 @@ import { listDemos, loadDemo, type ListedDemo } from '../utils/visual-tests/play
 import { knownWarnings } from './known-warnings';
 import { skippedTests } from './skipped-tests';
 
+const MAP_SERVICE = 'https://atlas.microsoft.com/';
+
 // A resource the policy blocks can keep a demo from settling. The test then ends by its timeout before
 // it checks the violations, so they are reported next to the timeout.
 const test = base.extend<{ cspViolations: Set<string> }>({
@@ -63,12 +65,20 @@ Object.values(FRAMEWORKS).forEach((approach) => {
     });
 
     demos.filter((listed) => !hasScreenshotTest(listed) && isAccessibilityChecked(listed)).forEach(({ demo }) => {
-      test(`${demo.testName} accessibility`, async ({ page }) => {
-        const pageErrors = await loadDemo(page, demo);
+      test(`${demo.testName} accessibility`, async ({ page, context }) => {
+        let demoPage = page;
+        let pageErrors = await loadDemo(demoPage, demo);
+
+        // These demos take the map from a live service. When it refuses a request, its script throws
+        // and leaves the map half-built, so the demo is loaded once more.
+        if (pageErrors.some((error) => error.includes(MAP_SERVICE))) {
+          demoPage = await context.newPage();
+          pageErrors = await loadDemo(demoPage, demo);
+        }
 
         expect(pageErrors, 'uncaught errors in the page').toEqual([]);
 
-        await checkAccessibility(page, demo.testName);
+        await checkAccessibility(demoPage, demo.testName);
       });
     });
   });
