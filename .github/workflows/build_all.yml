@@ -110,7 +110,7 @@ jobs:
           retention-days: 1
 
       - name: Upload nx cache
-        if: github.event_name == 'merge_group' || github.event_name == 'pull_request'
+        if: github.event_name == 'merge_group'
         uses: actions/upload-artifact@v7
         with:
           name: nx-cache
@@ -134,8 +134,7 @@ jobs:
           key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
 
   save_main_cache:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
-    needs: build
+    if: github.event_name == 'push'
     runs-on: devextreme-shr2
     timeout-minutes: 10
     permissions:
@@ -151,8 +150,8 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: 'build_all.yml',
-              event: 'pull_request',
-              head_sha: context.payload.pull_request.head.sha,
+              event: 'merge_group',
+              head_sha: context.sha,
               per_page: 100,
             });
 
