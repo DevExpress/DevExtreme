@@ -1709,16 +1709,6 @@
       "options": {
         "command": "pnpm nx run devextreme:build -c production"
       },
-      "inputs": [
-        "internalPackageEnv",
-        "default",
-        "test",
-        "{workspaceRoot}/pnpm-lock.yaml"
-      ],
-      "outputs": [
-        "{projectRoot}/artifacts"
-      ],
-      "cache": true,
       "configurations": {
         "internal": {
           "command": "pnpm nx run devextreme:build -c production-internal"
