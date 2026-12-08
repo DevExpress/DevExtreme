@@ -1,6 +1,14 @@
 import * as sass from 'sass-embedded';
-import { promises as fs, existsSync } from 'fs';
+import { promises as fs, existsSync, readFileSync } from 'fs';
+import * as path from 'path';
 import bootstrap5meta from '../data/bootstrap-metadata/bootstrap5-metadata';
+import extractBootstrap6 from './bootstrap6-extractor';
+
+interface BootstrapPackage {
+  name: string;
+  root: string;
+  version: string;
+}
 
 export default class BootstrapExtractor {
   compiler: (input: string) => Promise<string>;
@@ -13,18 +21,58 @@ export default class BootstrapExtractor {
 
   version: number;
 
-  constructor(source: string, version: number) {
+  dark: boolean;
+
+  package: BootstrapPackage;
+
+  constructor(source: string, version?: number, colorScheme = '') {
     this.input = source;
-    this.version = version;
+    // Requests for Bootstrap 3 and 4 were served by Bootstrap 5 before Bootstrap 6 support.
+    this.version = version > 5 ? Number(version) : version && 5;
+    this.dark = colorScheme.includes('dark');
     this.meta = bootstrap5meta;
     this.compiler = BootstrapExtractor.sassRender;
     this.sourceProcessor = this.sassProcessor;
   }
 
+  static getPackageNames(version: number): string[] {
+    return version ? [`bootstrap${version}`, 'bootstrap'] : ['bootstrap'];
+  }
+
+  static resolvePackage(version: number): BootstrapPackage {
+    const packages = BootstrapExtractor.getPackageNames(version)
+      .map((name): BootstrapPackage => {
+        try {
+          // Bootstrap 6 does not export its package.json, so read it next to the resolved sources.
+          const root = path.resolve(require.resolve(`${name}/scss/bootstrap.scss`), '..', '..');
+          const { version: installed } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as BootstrapPackage;
+          return { name, root, version: installed };
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+    const match = packages.find((pkg) => !version || parseInt(pkg.version, 10) === version);
+
+    if (!match) {
+      const found = packages.map((pkg) => `${pkg.name}@${pkg.version}`).join(', ') || 'none';
+      const wanted = version ? `Bootstrap ${version}` : 'Bootstrap';
+      const alias = version ? ` or under the "bootstrap${version}" alias` : '';
+      throw new Error(`${wanted} is not installed (found: ${found}). Install it as "bootstrap"${alias}.`);
+    }
+
+    return match;
+  }
+
+  getPackage(): BootstrapPackage {
+    this.package = this.package ?? BootstrapExtractor.resolvePackage(this.version);
+    return this.package;
+  }
+
   async getRootVariablesSass(): Promise<ConfigMetaItem[]> {
     const result: ConfigMetaItem[] = [];
-    const path = require.resolve('bootstrap/dist/css/bootstrap.css');
-    const content = await fs.readFile(path, 'utf8');
+    const cssPath = path.join(this.getPackage().root, 'dist', 'css', 'bootstrap.css');
+    const content = await fs.readFile(cssPath, 'utf8');
     const rootVariables = new RegExp(':root(,.+?])? {.+?}', 's').exec(content)[0];
 
     const ruleRegex = /(--.+): (.+);/gm;
@@ -62,8 +110,8 @@ export default class BootstrapExtractor {
   }
 
   async readSassFile(fileName: string): Promise<string> {
-    const path = this.getFilePath(fileName);
-    return fs.readFile(path, 'utf8');
+    const filePath = this.getFilePath(fileName);
+    return fs.readFile(filePath, 'utf8');
   }
 
   async sassProcessor(): Promise<string> {
@@ -93,7 +141,7 @@ ${this.getCollectorServiceCode()}`;
   }
 
   getFilePath(fileName: string): string {
-    return require.resolve(`bootstrap/scss/${fileName}`);
+    return path.join(this.getPackage().root, 'scss', fileName);
   }
 
   getSetterServiceCode(postfix = ''): string {
@@ -111,6 +159,21 @@ ${this.getCollectorServiceCode()}`;
   }
 
   async extract(): Promise<ConfigMetaItem[]> {
+    const { root, version } = this.getPackage();
+    const major = parseInt(version, 10);
+
+    if (major === 6) {
+      const items = await extractBootstrap6(this.input, path.join(root, 'scss'), this.dark);
+      return items.map(({ key, value }) => ({
+        key,
+        value: BootstrapExtractor.convertRemToPx(value),
+      }));
+    }
+
+    if (major !== 5) {
+      throw new Error(`Bootstrap ${version} is not supported. Use Bootstrap 5 or 6.`);
+    }
+
     const css = await this.compiler(await this.sourceProcessor());
     const serviceCodeRegex = /dx-varibles-collector\s{([\s\S]*)}/;
     const ruleRegex = /([\w-]*):\s(.*);/g;

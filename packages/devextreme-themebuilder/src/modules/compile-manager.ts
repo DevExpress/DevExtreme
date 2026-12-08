@@ -16,7 +16,7 @@ export default class CompileManager {
   async compile(config: ConfigSettings): Promise<PackageResult> {
     const bundleOptions = resolveBundle(config.themeName, config.colorScheme);
     const {
-      items, widgets, isBootstrap, bootstrapVersion, data,
+      items, widgets, isBootstrap, bootstrapVersion, data, colorScheme,
     } = config;
 
     const widgetsHandler = new WidgetsHandler(widgets, bundleOptions.file, dependencies);
@@ -27,7 +27,7 @@ export default class CompileManager {
 
     try {
       if (isBootstrap) {
-        const bootstrapExtractor = new BootstrapExtractor(data, bootstrapVersion);
+        const bootstrapExtractor = new BootstrapExtractor(data, bootstrapVersion, colorScheme);
         modifiedVariables = await bootstrapExtractor.extract();
       }
 
@@ -81,6 +81,7 @@ export default class CompileManager {
       };
     } catch (e) {
       const { span, message } = e as sass.Exception;
+      if (!span) throw e;
       const { url, start } = span;
       const { line, column } = start;
       throw new Error(`Compilation failed.\nbundle: ${bundleOptions.file},\nfile: ${url}:${line}:${column},\n${message}`);

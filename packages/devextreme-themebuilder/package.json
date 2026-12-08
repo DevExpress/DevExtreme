@@ -26,7 +26,7 @@
     "pack": "cd dist && pnpm pack"
   },
   "peerDependencies": {
-    "bootstrap": "^5.3.8"
+    "bootstrap": "^5.3.8 || ^6.0.0-alpha.2"
   },
   "dependencies": {
     "autoprefixer": "^10.4.21",
@@ -43,6 +43,8 @@
     "@stylistic/eslint-plugin": "catalog:",
     "@typescript-eslint/eslint-plugin": "catalog:",
     "@typescript-eslint/parser": "catalog:",
+    "bootstrap": "5.3.8",
+    "bootstrap6": "npm:bootstrap@6.0.0-alpha.2",
     "eslint": "catalog:",
     "eslint-config-devextreme": "catalog:",
     "eslint-plugin-import": "catalog:",

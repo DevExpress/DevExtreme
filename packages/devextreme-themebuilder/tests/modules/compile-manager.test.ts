@@ -121,6 +121,26 @@ describe('Compile manager - integration test on test sass', () => {
     })).rejects.toThrow(Error);
   });
 
+  test('compile test bundle with Bootstrap 6 variables', () => {
+    const manager = new CompileManager();
+    return manager.compile({
+      isBootstrap: true,
+      bootstrapVersion: 6,
+      data: ':root { --primary-base: #123456; }',
+    }).then((result) => {
+      expect(result.compiledMetadata['$base-accent']).toBe('#123456');
+    });
+  });
+
+  test('compile test bundle with a Bootstrap import error', () => {
+    const manager = new CompileManager();
+    return expect(manager.compile({
+      isBootstrap: true,
+      bootstrapVersion: 7,
+      data: '',
+    })).rejects.toThrow('Bootstrap 7 is not installed');
+  });
+
   test('compile test bundle with removeExternalResources option', () => {
     const manager = new CompileManager();
     return manager.compile({
