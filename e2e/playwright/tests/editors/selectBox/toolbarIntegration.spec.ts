@@ -30,7 +30,7 @@ test.describe('SelectBox as Toolbar item', () => {
 
     const selectBox = new SelectBox(page, DEFAULT_SELECTOR);
 
-    // innerText, as TestCafe read it: Material capitalizes the text with CSS.
+    // innerText: Material capitalizes the text with CSS.
     await expect(selectBox.getButton(0).text)
       .toHaveText(isMaterial(theme) ? 'TEST' : 'test', { useInnerText: true });
   });

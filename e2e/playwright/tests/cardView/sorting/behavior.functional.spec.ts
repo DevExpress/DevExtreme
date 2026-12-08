@@ -26,8 +26,8 @@ const getModifiers = (shift: boolean, ctrl: boolean, meta: boolean): Modifier[] 
   return modifiers;
 };
 
-// An item of a column that cannot change its sorting is disabled. TestCafe clicked it anyway, and
-// nothing happened; a mouse click at its center does the same.
+// An item of a column that cannot change its sorting is disabled, and a locator click would wait
+// for it to be enabled. A mouse click at its center lands on it, and nothing happens.
 const clickMenuItem = (page: Page, cardView: CardView, index: number): Promise<void> => (
   clickWithOffset(page, cardView.getContextMenu().getItemByIndex(index))
 );

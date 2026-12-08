@@ -92,8 +92,8 @@ test.describe('Column reordering', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe pressed the header's corner with no pointer over it before. A real pointer there
-    // hovers the column's border and resizes the column, so the drag starts inside the header.
+    // A pointer at the header's corner hovers the column's border and resizes the column, so the
+    // drag starts inside the header.
     const firstHeader = dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0);
     const dragStart = await pointWithin(firstHeader.element);
     await page.mouse.move(dragStart.x, dragStart.y);

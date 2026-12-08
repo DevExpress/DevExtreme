@@ -1,35 +1,26 @@
 import type { DataType, HorizontalAlignment, SortOrder } from '@js/common';
 import type { Format } from '@js/common/core/localization';
 import numberLocalization from '@js/common/core/localization/number';
-import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/common/grids';
+import type { ColumnBase, ColumnCustomizeTextArg } from '@js/common/grids';
 import { normalizeIndexes } from '@js/core/utils/array';
 import dateSerialization from '@js/core/utils/date_serialization';
-import { extend } from '@js/core/utils/extend';
-import { deepExtendArraySafe } from '@js/core/utils/object';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
-  isDefined, isFunction, isNumeric, isObject, isString, type,
+  isDefined, isNumeric, isObject, isString, type,
 } from '@js/core/utils/type';
-import variableWrapper from '@js/core/utils/variable_wrapper';
 import type { DataGridCommandColumnType } from '@js/ui/data_grid';
-import errors from '@js/ui/widget/ui.errors';
 import { getNumberFormatLocale } from '@ts/core/global_format_config';
 import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_headers/const';
 
 import { AI_COLUMN_NAME } from '../ai_column/const';
-import type DataSourceAdapter from '../data_source_adapter/data_source_adapter';
 import type { RawItemData } from '../data_source_adapter/types';
-import { StickyPosition } from '../sticky_columns/const';
-import { getColumnFixedPosition } from '../sticky_columns/utils';
 import gridCoreUtils from '../utils';
 import type { ColumnsController } from './columns_controller';
 import {
   COLUMN_CHOOSER_LOCATION,
   COMMAND_COLUMNS_WITH_REQUIRED_NAMES,
-  DEFAULT_COLUMN_OPTIONS,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
-  UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS,
   USER_STATE_FIELD_NAMES,
   USER_STATE_FIELD_NAMES_15_1,
   VIRTUAL_COMMAND_COLUMN_NAME,
@@ -39,27 +30,6 @@ import type {
   DropLocationNames, GroupColumn, ValueSerializers, WithCellValueCalculator,
 } from './types';
 
-const warnFixedInChildColumnsOnce = (
-  controller: ColumnsController,
-  childColumns: (Column | string)[],
-): void => {
-  if (controller._isWarnedAboutUnsupportedProperties) {
-    return;
-  }
-
-  for (const column of childColumns) {
-    const unsupportedProperty = isObject(column)
-      ? UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS.find((property) => property in column)
-      : undefined;
-
-    if (unsupportedProperty) {
-      controller._isWarnedAboutUnsupportedProperties = true;
-      errors.log('W1028', unsupportedProperty);
-      return;
-    }
-  }
-};
-
 export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown }>(
   item: T,
 ): item is WithCellValueCalculator<T> => Boolean(item.calculateCellValue);
@@ -67,68 +37,6 @@ export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown 
 export const setFilterOperationsAsDefaultValues = (column: Column): void => {
   column.filterOperations = column.defaultFilterOperations;
 };
-
-let globalColumnId = 1;
-
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column>;
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column | string | undefined,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column> | undefined;
-export function createColumn(
-  that: ColumnsController,
-  columnOptions: Column | string | undefined,
-  userStateColumnOptions?: ColumnUserState,
-  bandColumn?: Column,
-): WithCellValueCalculator<Column> | undefined {
-  if (!columnOptions) {
-    return undefined;
-  }
-
-  const options: Column = isString(columnOptions) ? { dataField: columnOptions } : columnOptions;
-  let result: Column = {};
-
-  that.setName(options);
-
-  if (options.command) {
-    result = deepExtendArraySafe({}, options);
-  } else {
-    const commonColumnOptions = that.getCommonSettings(options);
-    const userStateDataField = userStateColumnOptions?.name && userStateColumnOptions.dataField;
-    const optionsWithUserState: Column = userStateDataField
-      ? extend({}, options, { dataField: userStateDataField })
-      : options;
-    const calculatedColumnOptions = that._createCalculatedColumnOptions(
-      optionsWithUserState,
-      bandColumn,
-    );
-
-    if (!optionsWithUserState.type) {
-      result = { headerId: `dx-col-${globalColumnId}` };
-      globalColumnId += 1;
-    }
-
-    deepExtendArraySafe(result, DEFAULT_COLUMN_OPTIONS, false, true);
-    deepExtendArraySafe(result, commonColumnOptions, false, true);
-    deepExtendArraySafe(result, calculatedColumnOptions, false, true);
-    deepExtendArraySafe(result, optionsWithUserState, false, true);
-    deepExtendArraySafe(result, { selector: null }, false, true);
-  }
-
-  if (options.filterOperations === options.defaultFilterOperations) {
-    setFilterOperationsAsDefaultValues(result);
-  }
-
-  // @ts-expect-error the calculated options set calculateCellValue; command options are internal
-  return result;
-}
 
 export function isUserStateColumn(
   column: ColumnUserState | undefined,
@@ -144,55 +52,6 @@ export function isUserStateColumn(
 
   return isNameMatched && (isDataFieldMatched || !!column.name);
 }
-
-export const createColumnsFromOptions = (
-  that: ColumnsController,
-  columnsOptions: (Column | string | undefined)[] | undefined,
-  bandColumn?: Column,
-  createdColumnCount = 0,
-): WithCellValueCalculator<Column>[] => {
-  if (!columnsOptions) {
-    return [];
-  }
-
-  const result: WithCellValueCalculator<Column>[] = [];
-
-  columnsOptions.forEach((columnOptions) => {
-    const currentIndex = createdColumnCount + result.length;
-    const userStateColumnOptions = that._columnsUserState
-      && isUserStateColumn(columnOptions as ColumnUserState, that._columnsUserState[currentIndex])
-      && that._columnsUserState[currentIndex];
-    const column = createColumn(
-      that,
-      columnOptions,
-      userStateColumnOptions || undefined,
-      bandColumn,
-    );
-
-    if (!column) {
-      return;
-    }
-
-    if (bandColumn) {
-      // @ts-expect-error ownerBand holds the band column until updateColumnIndexes sets its index
-      column.ownerBand = bandColumn;
-    }
-
-    result.push(column);
-
-    if (!column.columns) {
-      return;
-    }
-
-    warnFixedInChildColumnsOnce(that, column.columns);
-    const childColumns = createColumnsFromOptions(that, column.columns, column, result.length);
-    delete column.columns;
-    column.hasColumns = true;
-    result.push(...childColumns);
-  });
-
-  return result;
-};
 
 export const getParentBandColumns = (
   columnIndex: number | undefined,
@@ -428,32 +287,6 @@ export const getCustomizeTextByDataType = (dataType: string | undefined): Column
   return undefined;
 };
 
-export const createColumnsFromDataSourceAdapter = (
-  that: ColumnsController,
-  dataSourceAdapter: DataSourceAdapter,
-): WithCellValueCalculator<Column>[] => {
-  const fieldNames: Record<string, true> = {};
-
-  that._getFirstItems(dataSourceAdapter).forEach((item) => {
-    if (!item) {
-      return;
-    }
-
-    // eslint-disable-next-line guard-for-in -- inherited fields become columns too
-    for (const fieldName in item) {
-      const value = item[fieldName];
-
-      if (!isFunction(value) || variableWrapper.isWrapped(value)) {
-        fieldNames[fieldName] = true;
-      }
-    }
-  });
-
-  return Object.keys(fieldNames)
-    .filter((fieldName) => !fieldName.startsWith('__'))
-    .map((fieldName) => createColumn(that, fieldName) as WithCellValueCalculator<Column>);
-};
-
 export const updateColumnIndexes = (that: ColumnsController): void => {
   that._columns.forEach((column, index) => {
     column.index = index;
@@ -644,16 +477,6 @@ export const updateIndexes = (that: ColumnsController, column?: Column): void =>
   updateColumnVisibleIndexes(that, column);
 };
 
-export function assignColumns(
-  that: ColumnsController,
-  columns: WithCellValueCalculator<Column>[],
-): void {
-  that._previousColumns = that._columns;
-  that._columns = columns;
-  that.resetColumnsCache();
-  that.updateColumnDataTypes();
-}
-
 export const resolveChangeType = (optionName: string): ColumnChangeType => {
   switch (optionName) {
     case 'groupIndex':
@@ -666,12 +489,6 @@ export const resolveChangeType = (optionName: string): ColumnChangeType => {
     default:
       return 'columns';
   }
-};
-
-export const addExpandColumn = (that: ColumnsController): void => {
-  const options = that._getExpandColumnOptions();
-
-  that.addCommandColumn(options);
 };
 
 export function defaultSetCellValue(this: Column, data: RawItemData, value: unknown): void {
@@ -735,19 +552,6 @@ export const getRowCount = (that: ColumnsController): number => {
   return rowCount;
 };
 
-export const getFixedPosition = (that: ColumnsController, column: Column): FixedPosition => {
-  const isDefaultCommandColumn = column.command
-    && !gridCoreUtils.isCustomCommandColumn(that._columns, column);
-
-  if (isDefaultCommandColumn || !column.fixedPosition) {
-    const rtlEnabled = that.option('rtlEnabled');
-
-    return rtlEnabled ? 'right' : 'left';
-  }
-
-  return column.fixedPosition;
-};
-
 export const processExpandColumns = (
   columns: Column[],
   expandColumns: Column[],
@@ -804,83 +608,6 @@ export const getCommandColumnIndex = (
     ),
     -1,
   );
-};
-
-export const mergeColumns = (
-  that: ColumnsController,
-  columns: Column[],
-  commandColumns: Column[],
-  needToExtend?: boolean,
-): Column[] => {
-  const isColumnFixing = that._isColumnFixing();
-  let defaultCommandColumns = commandColumns.map(
-    (commandColumn) => extend({ fixed: isColumnFixing }, commandColumn) as Column,
-  );
-
-  const mergedColumns = columns.map((column): Column => {
-    const isGroupExpandColumn = column.type === GROUP_COMMAND_COLUMN_NAME;
-    const commandColumnIndex = getCommandColumnIndex(
-      column,
-      commandColumns,
-      needToExtend && isGroupExpandColumn,
-    );
-
-    if (commandColumnIndex < 0) {
-      return extend({}, column);
-    }
-
-    const commandColumn = commandColumns[commandColumnIndex];
-
-    if (needToExtend) {
-      if (!isGroupExpandColumn) {
-        defaultCommandColumns = defaultCommandColumns.filter(
-          ({ command }) => command !== commandColumn.command,
-        );
-      }
-
-      return extend(
-        { fixed: isColumnFixing },
-        commandColumn,
-        column,
-        {
-          calculateCellValue: commandColumn.calculateCellValue,
-          cssClass: [commandColumn.cssClass ?? '', column.cssClass ?? ''].join(' ').trim(),
-        },
-      ) as Column;
-    }
-
-    const columnOptions = {
-      visibleIndex: column.visibleIndex,
-      index: column.index,
-      headerId: column.headerId,
-      allowFixing: column.groupIndex === 0,
-      allowReordering: column.groupIndex === 0,
-      groupIndex: column.groupIndex,
-    };
-
-    return extend(
-      {},
-      column,
-      commandColumn,
-      isGroupExpandColumn && columnOptions,
-    ) as Column;
-  });
-
-  if (columns.length && needToExtend && defaultCommandColumns.length) {
-    return mergedColumns.concat(defaultCommandColumns);
-  }
-
-  return mergedColumns;
-};
-
-export const isColumnFixed = (that: ColumnsController, column: Column): boolean => {
-  const isFixedCommandColumn = column.type && column.type !== AI_COLUMN_NAME;
-
-  if (isFixedCommandColumn) {
-    return !!that._isColumnFixing();
-  }
-
-  return !!column.fixed && column.fixedPosition !== StickyPosition.Sticky;
 };
 
 export const convertOwnerBandToColumnReference = (columns: Column[]): void => {
@@ -957,83 +684,6 @@ export const strictParseNumber = (text: string, format: Format): number | undefi
   }
 
   return undefined;
-};
-
-const isFirstOrLastColumnCore = (
-  that: ColumnsController,
-  column: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const getColumns = (index: number | null): Column[] => that.getVisibleColumns(index)
-    .filter((col) => {
-      if (that.isAdaptiveHiddenColumn(col)) {
-        return false;
-      }
-
-      if (onlyWithinBandColumn) {
-        return col.ownerBand === column.ownerBand;
-      }
-
-      if (fixedPosition) {
-        return !!col.fixed && getColumnFixedPosition(that, col) === fixedPosition;
-      }
-
-      return true;
-    });
-
-  const columnIndex = column.index;
-  const columns = getColumns(rowIndex);
-  const visibleColumnIndex = that.getVisibleIndex(columnIndex, rowIndex);
-
-  return isLast
-    ? visibleColumnIndex === that.getVisibleIndex(columns[columns.length - 1]?.index, rowIndex)
-    : visibleColumnIndex === that.getVisibleIndex(columns[0]?.index, rowIndex);
-};
-
-const isFirstOrLastBandColumn = (
-  that: ColumnsController,
-  bandColumns: Column[],
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => bandColumns.every((column, index) => (onlyWithinBandColumn && index === 0)
-  || isFirstOrLastColumnCore(that, column, index, onlyWithinBandColumn, isLast, fixedPosition));
-
-export const isFirstOrLastColumn = (
-  that: ColumnsController,
-  targetColumn: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const targetColumnIndex = targetColumn.index;
-  const bandColumnsCache = that.getBandColumnsCache();
-  const parentBandColumns = isDefined(targetColumn.type)
-    ? []
-    : getParentBandColumns(targetColumnIndex, bandColumnsCache.columnParentByIndex);
-
-  if (parentBandColumns.length) {
-    return isFirstOrLastBandColumn(
-      that,
-      parentBandColumns.concat([targetColumn]),
-      onlyWithinBandColumn,
-      isLast,
-      fixedPosition,
-    );
-  }
-
-  return onlyWithinBandColumn || isFirstOrLastColumnCore(
-    that,
-    targetColumn,
-    rowIndex,
-    onlyWithinBandColumn,
-    isLast,
-    fixedPosition,
-  );
 };
 
 export const isColumnNameRequired = (column: Column): boolean => (

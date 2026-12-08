@@ -23,10 +23,38 @@ jobs:
     timeout-minutes: 6
     outputs:
       should-run: ${{ steps.check.outputs.should-run }}
+      # The dark themes differ from the light ones only in colors. A pull request checks their
+      # accessibility when it changes the styles or the test; the merge queue checks it always.
+      dark-accessibility: ${{ github.event_name != 'pull_request' || steps.changes.outputs.accessibility == 'true' }}
     steps:
       - name: Check RUN_TESTS flag
         id: check
         run: echo "should-run=${{ env.RUN_TESTS }}" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v6
+        if: github.event_name == 'pull_request'
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: changes
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            accessibility:
+              - 'packages/devextreme-scss/scss/**'
+              - 'packages/devextreme-scss/icons/**'
+              - 'packages/devextreme-scss/images/**'
+              - 'packages/devextreme-scss/fonts/**'
+              - 'packages/devextreme-scss/build/**'
+              # Pins the design tokens that fluent-next takes its colors from.
+              - 'packages/devextreme-scss/package.json'
+              - 'packages/devextreme/js/**/themes/**'
+              - 'apps/demos/Demos/**/*.css'
+              - 'apps/demos/testing/accessibility.spec.ts'
+              - 'apps/demos/playwright.accessibility.config.ts'
+              - 'apps/demos/utils/axe-reporter/**'
+              - 'apps/demos/utils/visual-tests/inject/**'
+              - 'apps/demos/utils/visual-tests/playwright/**'
+              - '.github/workflows/visual-tests-demos.yml'
 
   build-devextreme:
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
@@ -419,9 +447,6 @@ jobs:
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(1/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(2/3) }
           - { STRATEGY: screenshots,   THEME: fluent-next.blue.light, CONSTEL: jquery(3/3) }
-          - { STRATEGY: accessibility, THEME: material.blue.light, CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent.blue.light,   CONSTEL: jquery }
-          - { STRATEGY: accessibility, THEME: fluent-next.blue.light, CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: material.blue.dark,  CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent.blue.dark,    CONSTEL: jquery }
           - { STRATEGY: accessibility, THEME: fluent-next.blue.dark, CONSTEL: jquery }
@@ -523,10 +548,18 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        FLAKY_REPORT_JOB: ${{ matrix.CONSTEL }}-${{ matrix.STRATEGY }}-${{ matrix.THEME }}
+        FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
+        # With the agent's X display the Azure maps of Map-Markers and Map-Routes never draw their
+        # controls, and their accessibility tests wait for them.
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     - name: Run Playwright accessibility tests (jQuery)
-      if: matrix.STRATEGY == 'accessibility'
+      if: |
+        matrix.STRATEGY == 'accessibility' &&
+        (!contains(matrix.THEME, '.dark') || needs.check-should-run.outputs.dark-accessibility == 'true')
       timeout-minutes: 10
       working-directory: apps/demos
       env:
@@ -566,6 +599,15 @@ jobs:
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
         if-no-files-found: ignore
 
+    - name: Upload flaky test report
+      if: always() && matrix.STRATEGY == 'screenshots'
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-flaky-report-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/flaky-report.json
+        retention-days: 1
+        if-no-files-found: ignore
+
     # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
     # shots that tools/playwright/etalonCollector.ts collected.
     - name: Collect etalons
@@ -585,15 +627,11 @@ jobs:
         path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
 
-    - name: Sanitize job name
-      if: ${{ failure() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.CONSTEL }}-${{ matrix.THEME }}" | tr '/' '-')" >> $GITHUB_ENV
-
     - name: Copy accessibility report
-      if: always() && matrix.STRATEGY == 'accessibility'
+      if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: accessibility-reports-${{ env.JOB_NAME }}-${{ matrix.THEME }}
+        name: accessibility-reports-${{ env.PLAYWRIGHT_JOB_NAME }}
         path: apps/demos/testing/artifacts/axe-reports/*
         if-no-files-found: ignore
 
@@ -743,6 +781,9 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        FLAKY_REPORT_JOB: ${{ matrix.CONSTEL }}-screenshots-${{ matrix.THEME }}
+        FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
       run: pnpm run test-playwright
 
     # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
@@ -773,6 +814,15 @@ jobs:
       with:
         name: playwright-traces-${{ env.PLAYWRIGHT_JOB_NAME }}
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/test-results
+        if-no-files-found: ignore
+
+    - name: Upload flaky test report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-flaky-report-${{ env.PLAYWRIGHT_JOB_NAME }}
+        path: ${{ github.workspace }}/apps/demos/testing/artifacts/playwright/flaky-report.json
+        retention-days: 1
         if-no-files-found: ignore
 
     # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
@@ -820,6 +870,7 @@ jobs:
               etalons_react: /^playwright-etalons-react\(/,
               etalons_vue: /^playwright-etalons-vue\(/,
               etalons_angular: /^playwright-etalons-angular\(/,
+              flaky: /^playwright-flaky-report-/,
             };
 
             for (const [outputName, pattern] of Object.entries(artifactGroups)) {
@@ -873,8 +924,10 @@ jobs:
           path: ${{ github.workspace }}/playwright-report
           if-no-files-found: error
 
+      # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+      # without a status function such as !cancelled() gets an implicit success().
       - name: Merge Playwright traces
-        if: steps.playwright-artifacts.outputs.traces == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.traces == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -886,7 +939,7 @@ jobs:
       # One etalon serves every framework of a demo, so each framework gets its own artifact: merged
       # together, a framework that renders differently would overwrite another's picture.
       - name: Merge jQuery etalons
-        if: steps.playwright-artifacts.outputs.etalons_jquery == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_jquery == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -895,7 +948,7 @@ jobs:
           delete-merged: true
 
       - name: Merge React etalons
-        if: steps.playwright-artifacts.outputs.etalons_react == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_react == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -904,7 +957,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Vue etalons
-        if: steps.playwright-artifacts.outputs.etalons_vue == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_vue == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -913,7 +966,7 @@ jobs:
           delete-merged: true
 
       - name: Merge Angular etalons
-        if: steps.playwright-artifacts.outputs.etalons_angular == 'true'
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.etalons_angular == 'true' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:
@@ -921,8 +974,48 @@ jobs:
           pattern: playwright-etalons-angular(*
           delete-merged: true
 
+      - name: Download flaky test reports
+        id: download-flaky-reports
+        if: ${{ !cancelled() && steps.playwright-artifacts.outputs.flaky == 'true' }}
+        uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-flaky-report-*
+          path: ${{ github.workspace }}/flaky-reports
+
+      # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
+      - name: Build flaky candidates report
+        id: build-flaky-candidates
+        if: ${{ !cancelled() && steps.download-flaky-reports.outcome == 'success' }}
+        run: |
+          mkdir -p artifacts
+          report=artifacts/flaky-candidates.json
+          find flaky-reports -type f -name flaky-report.json -print0 \
+            | xargs -0 jq -s '{ schemaVersion: 1, candidates: (map(.candidates) | add) }' \
+            > "$report"
+
+          {
+            echo "## Flaky tests"
+            echo ""
+            if [ "$(jq '.candidates | length' "$report")" -eq 0 ]; then
+              echo "_none_"
+            else
+              echo "| Test | Job |"
+              echo "|---|---|"
+              jq -r '.candidates[] | "| \(.test | gsub("\\|"; "\\|")) | \(.sourceJob) |"' "$report"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload flaky candidates report
+        if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: flaky-candidates
+          path: ${{ github.workspace }}/artifacts/flaky-candidates.json
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Merge jQuery accessibility reports
-        if: needs.playwright-jquery.result == 'failure'
+        if: ${{ !cancelled() && needs.playwright-jquery.result == 'failure' }}
         uses: actions/upload-artifact/merge@v7
         continue-on-error: true
         with:

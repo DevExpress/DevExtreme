@@ -241,6 +241,14 @@ describe('aggregate', () => {
     expect(report.totalCandidates).toBe(MAX_TESTS + 5);
   });
 
+  it('truncates the test list at the given cap', () => {
+    const candidates = Array.from({ length: 4 }, (_, i) => candidate(`test ${i}`));
+    const report = aggregate(input([{ run: run(1), candidates }], { maxTests: 3 }));
+
+    expect(report.truncated).toBe(true);
+    expect(report.tests).toHaveLength(3);
+  });
+
   it('is not truncated when everything fits', () => {
     const report = aggregate(input([{ run: run(1), candidates: [candidate('t')] }]));
     expect(report.truncated).toBe(false);

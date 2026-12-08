@@ -25,9 +25,9 @@ const offsetWithin = (size: number, offset: number | undefined): number => {
   return offset < 0 ? size + offset : offset;
 };
 
-// Mirrors TestCafe's ScrollAutomation, which leaves up to 50px between the element and the edge.
-// TestCafe ran it before every click and drag; a test that relied on where it left the page calls
-// it before the click.
+// Brings the element into view with up to 50px between it and the edge: the whole element when it
+// fits, otherwise its offset point. A click scrolls only as far as its point, so a test whose next
+// step depends on the scroll position calls this before the click.
 export const scrollIntoView = (
   element: Locator,
   offsetX?: number,
