@@ -101,7 +101,6 @@ import {
   IGNORE_COLUMN_OPTION_NAMES,
   UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS,
   USER_STATE_FIELD_NAMES,
-  VIRTUAL_COMMAND_COLUMN_NAME,
 } from './const';
 import { UserStateApplier } from './user_state_applier';
 
@@ -1080,7 +1079,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  private getColumnByVisibleIndex(
+  protected getColumnByVisibleIndex(
     visibleIndex: ColumnIndex,
     location: DropLocationNames,
   ): Column | undefined {
@@ -1090,12 +1089,6 @@ export class ColumnsController extends modules.Controller {
 
     if (column?.type === GROUP_COMMAND_COLUMN_NAME) {
       return this._columns.find((col) => column.type === col.type) ?? column;
-    }
-
-    if (this.isVirtualMode() && (!column || column.command === VIRTUAL_COMMAND_COLUMN_NAME)) {
-      const columnIndexOffset = this.getColumnIndexOffset();
-
-      return this.getVisibleColumns(rowIndex, true)[columnIndex + columnIndexOffset];
     }
 
     return column;
