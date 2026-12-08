@@ -35,7 +35,9 @@ const LayoutManager = stubClass(layoutManagerModule.LayoutManager);
 let validateData; // It lives outside of a test context because of "resetMocksInChart" which lives outside of a test context
 const ScrollBar = scrollBarModule.ScrollBar;
 
-$('<div id="chartContainer">').appendTo('#qunit-fixture');
+QUnit.testStart(() => {
+    $('<div id="chartContainer">').appendTo('#qunit-fixture');
+});
 setupSeriesFamily();
 
 rendererModule.DEBUG_set_Renderer(function(parameters) {

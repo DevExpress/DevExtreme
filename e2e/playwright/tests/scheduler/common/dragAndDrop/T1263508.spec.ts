@@ -1,5 +1,12 @@
 import type { Page } from '@playwright/test';
+import type { DragStartEvent } from 'devextreme/ui/draggable';
+import type {
+  AppointmentDraggingAddEvent,
+  AppointmentDraggingEndEvent,
+  AppointmentDraggingRemoveEvent,
+} from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { dragToElement, finishDrag, startDragToElement } from '../../../../helpers/dragUtils';
 import { textMatcher } from '../../../../models/internal/textMatcher';
@@ -28,7 +35,7 @@ const createItemElement = async (page: Page, task: Task): Promise<void> => {
     group,
     data,
     clone: true,
-    onDragStart(e) {
+    onDragStart(e: DragStartEvent) {
       e.itemData = e.fromData;
     },
   }), `.${DRAGGABLE_ITEM_CLASS}:contains(${task.text})`, { arg: { group: draggingGroupName, data: task } });
@@ -47,17 +54,17 @@ test.describe('Scheduler Drag-and-Drop Fix', () => {
       ...options,
       appointmentDragging: {
         group,
-        onDragEnd(e) {
-          e.cancel = e.event.ctrlKey;
+        onDragEnd(e: AppointmentDraggingEndEvent) {
+          e.cancel = e.event!.ctrlKey;
         },
-        onRemove(e) {
+        onRemove(e: AppointmentDraggingRemoveEvent) {
           e.component.deleteAppointment(e.itemData);
         },
-        onAdd(e) {
+        onAdd(e: AppointmentDraggingAddEvent) {
           e.component.addAppointment(e.itemData);
         },
       },
-    }), '#container', {
+    }), DEFAULT_SELECTOR, {
       arg: {
         group: draggingGroupName,
         options: {
@@ -77,7 +84,7 @@ test.describe('Scheduler Drag-and-Drop Fix', () => {
       },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Book').element;
     const targetCell = scheduler.getDateTableCell(5, 0);
     const draggableItem = page.locator(`.${DRAGGABLE_ITEM_CLASS}`).filter({ hasText: textMatcher('Brochures') });

@@ -14,7 +14,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   main:
@@ -108,7 +108,6 @@ jobs:
         devextreme-vue
         devextreme-react-storybook
         devextreme-angular-playground
-        devextreme-testcafe-tests
         devextreme-playwright-tests
         devextreme-demos
         devextreme-react-playground

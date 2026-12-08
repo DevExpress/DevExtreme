@@ -1,6 +1,5 @@
 import globals from 'globals';
 import spellcheckDevextreme from 'eslint-config-devextreme/spell-check';
-import testcafeConfig from 'eslint-config-devextreme/testcafe';
 import typescriptConfig from 'eslint-config-devextreme/typescript';
 import javascriptConfig from 'eslint-config-devextreme/javascript';
 import spellcheckPlugin from 'eslint-plugin-spellcheck';
@@ -28,14 +27,14 @@ export default [
       'node_modules',
       'bundles',
       'coverage',
-      'Demos/**/testcafe-test-code.js',
       'shared/empty-file.ts',
       'Demos/**/Vue/**/*.html',
       'utils/templates/**/*.ts',
       'utils/templates/**/*.tsx',
       '**/.DS_Store',
-
-      '**/*.{png,json,mjs,css,html,md}',
+      'Demos/_chunks',
+      '**/bundle.js',
+      '**/*.{png,json,mjs,css,html,md,sh}',
     ],
   },
 
@@ -433,19 +432,42 @@ export default [
         "minProperties": 4 
       }],
       'no-unused-vars': 0,
+      'no-restricted-syntax': 0,
     }
   },
 
-  // testcafe tests
-  ...testcafeConfig.map(config => ({
-    ...config,
-    rules: {
-      ...config.rules,
-      'require-await': 'warn',
-
-    },
+  // Playwright tests
+  {
     files: ['testing/**/*.{js,ts}', 'utils/visual-tests/**/*.*'],
-  })),
+    rules: {
+      // The steps of a test run one after another.
+      'no-await-in-loop': 'off',
+    },
+  },
+
+  {
+    files: [
+      'playwright.config.ts',
+      'playwright.accessibility.config.ts',
+      'testing/**/*.{js,ts}',
+      'utils/visual-tests/**/*.*',
+    ],
+    rules: {
+      'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+    },
+  },
+
+  {
+    files: [
+      'playwright*.config.ts',
+      'testing/**/*.ts',
+      'utils/axe-reporter/**/*.ts',
+      'utils/visual-tests/**/*.ts',
+    ],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'error',
+    },
+  },
 
   {
     files: ['testing/**/*.{js,ts}'],

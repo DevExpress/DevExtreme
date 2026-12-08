@@ -1,9 +1,9 @@
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { classMatcher } from '../../../../../models/internal/classMatcher';
 import Scheduler, { CLASS } from '../../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const ALL_DAY_PANEL_OPTION_NAME = 'allDayPanelMode';
 
 test.describe('Layout:AllDayPanelMode', () => {
@@ -70,7 +70,7 @@ test.describe('Layout:AllDayPanelMode', () => {
           dataSource,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         for (const [idx, mode] of modesOrder.entries()) {
           await scheduler.option(ALL_DAY_PANEL_OPTION_NAME, mode);

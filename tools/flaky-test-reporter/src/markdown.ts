@@ -1,8 +1,8 @@
 import { AggregatedTest, FlakyTestsReport } from './types';
 
 /**
- * A candidate that passed its quarantine rerun is genuinely flaky. One that failed every
- * attempt is far more likely a real regression, so the two are never summed into one number.
+ * A candidate that passed on a retry is genuinely flaky. One that failed every attempt is
+ * far more likely a real regression, so the two are never summed into one number.
  */
 function countConfirmed(report: FlakyTestsReport): number {
   return report.tests.filter((test) => test.flakyConfirmed > 0).length;
@@ -83,30 +83,6 @@ export function renderMarkdown(report: FlakyTestsReport): string {
   }
 
   if (report.tests.length > 0) {
-    const confirmed = report.tests.filter((test) => test.flakyConfirmed > 0);
-    if (confirmed.length > 0) {
-      // The report exists to feed this file, so hand over something ready to paste. The shape
-      // is the one `readQuarantinedTests` in e2e/testcafe-devextreme/runner.ts parses; `file`
-      // is omitted so the entry matches the test in any fixture.
-      const quarantine = JSON.stringify(
-        { tests: confirmed.map((test) => ({ test: test.test })) },
-        null,
-        2,
-      );
-
-      parts.push(
-        ``,
-        `<details>`,
-        `<summary>Suggested \`quarantine.json\` (${confirmed.length})</summary>`,
-        ``,
-        '```json',
-        quarantine,
-        '```',
-        ``,
-        `</details>`,
-      );
-    }
-
     parts.push(...report.tests.flatMap(renderTest));
   }
 

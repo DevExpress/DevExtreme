@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
@@ -9,7 +10,7 @@ test.describe('AppointmentForm screenshot tests', () => {
   // visual: material.blue.light
   ['day', 'week', 'workWeek', 'month', 'timelineDay', 'timelineWeek', 'timelineWorkWeek', 'timelineMonth', 'agenda'].forEach((currentView) => {
     [true, false].forEach((rtlEnabled) => {
-      test(`Appointemt form tests (currentView: ${currentView}, rtlEnabled: ${rtlEnabled})`, async ({ page }) => {
+      test(`Appointment form tests (currentView: ${currentView}, rtlEnabled: ${rtlEnabled})`, async ({ page }) => {
         await createWidget(page, 'dxScheduler', {
           dataSource: [{
             text: 'Long Long Long Long Long Long Long Long Long Description',
@@ -23,7 +24,7 @@ test.describe('AppointmentForm screenshot tests', () => {
           rtlEnabled,
         });
 
-        const scheduler = new Scheduler(page, '#container');
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
         await testScreenshot(
           page,

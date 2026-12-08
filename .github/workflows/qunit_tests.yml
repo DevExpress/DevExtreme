@@ -15,7 +15,7 @@ on:
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
   RUN_ALL_TESTS: true
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   check-should-run-all:
@@ -141,7 +141,7 @@ jobs:
     needs: build
     runs-on: devextreme-shr2
     name: Constel ${{ matrix.CONSTEL }}${{ matrix.TIMEZONE != '' && format('-{0}', matrix.TIMEZONE) || '' }}${{ matrix.CSP == 'false' && '-no-csp' || '' }}
-    timeout-minutes: 11
+    timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
@@ -178,7 +178,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Run QUnit tests
       uses: ./.github/actions/run-qunit-tests
@@ -190,12 +190,12 @@ jobs:
         useCsp: ${{ matrix.CSP }}
         maxWorkers: ${{ matrix.MAX_WORKERS || '' }}
 
-  qunit-tests-shadow-dom:
+  qunit-tests-modes:
     needs: [check-should-run-all, build]
     if: needs.check-should-run-all.outputs.should-run == 'true'
     runs-on: devextreme-shr2
-    name: ${{ matrix.constel }}-shadow-dom
-    timeout-minutes: 11
+    name: ${{ matrix.constel }}-${{ matrix.mode }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -206,6 +206,10 @@ jobs:
           'ui.grid',
           'ui.scheduler',
         ]
+        mode: [
+          'shadow-dom',
+          'jquery',
+        ]
 
     steps:
       - name: Get sources
@@ -214,15 +218,15 @@ jobs:
       - name: Setup Chrome
         uses: ./.github/actions/setup-chrome
         with:
-          chrome-version: '155.0.8059.39'
+          chrome-version: '157.0.8103.78'
 
       - name: Run QUnit tests
         uses: ./.github/actions/run-qunit-tests
         with:
-          name: ${{ matrix.constel }}-shadow-dom
+          name: ${{ matrix.constel }}-${{ matrix.mode }}
           constel: ${{ matrix.constel }}
-          useJQuery: 'true'
-          useShadowDom: 'true'
+          useJQuery: ${{ matrix.mode == 'jquery' && 'true' || 'false' }}
+          useShadowDom: ${{ matrix.mode == 'shadow-dom' && 'true' || 'false' }}
           useCsp: 'true'
           maxWorkers: ${{ (matrix.constel == 'ui.editors' || matrix.constel == 'ui.widgets') && '1' || '' }}
 
@@ -231,7 +235,7 @@ jobs:
     name: Send notifications
     needs: [
       build,
-      qunit-tests-shadow-dom,
+      qunit-tests-modes,
       qunit-tests,
     ]
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')

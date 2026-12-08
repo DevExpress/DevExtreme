@@ -1,9 +1,8 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { classMatcher } from '../../../../models/internal/classMatcher';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Agenda:API', () => {
   test('Html elements should be absent in Agenda view', async ({ page }) => {
@@ -72,7 +71,7 @@ test.describe('Agenda:API', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.element.locator('.dx-scheduler-all-day-panel')).toHaveCount(0);
 

@@ -1,6 +1,4 @@
-/* eslint-disable max-classes-per-file */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
+/* eslint-disable max-classes-per-file -- the gauge and its indicator set */
 
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -10,6 +8,8 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import { map, normalizeEnum } from '@ts/viz/core/utils';
 import { BaseGauge, compareArrays } from '@ts/viz/gauges/base_gauge';
+import type { BaseIndicator } from '@ts/viz/gauges/base_indicators';
+import type BaseRangeContainer from '@ts/viz/gauges/base_range_container';
 
 const SHIFT_ANGLE = 90;
 
@@ -38,6 +38,12 @@ export interface TicksCoefficients {
   outer: number;
 }
 
+type GaugeElement = BaseRangeContainer | BaseIndicator | ValueIndicatorsSet;
+
+type HardModeGauge = Gauge & { _valueIndicators: BaseIndicator[] | null };
+
+type HardModeIndicator = BaseIndicator & { index: number };
+
 function processValue(value: ThemeValue, fallbackValue: ThemeValue): ThemeValue {
   if (value === null) {
     return value;
@@ -45,7 +51,9 @@ function processValue(value: ThemeValue, fallbackValue: ThemeValue): ThemeValue 
   return isFinite(value) ? Number(value) : fallbackValue;
 }
 
-function parseArrayOfNumbers(arg: ThemeValue): ThemeValue[] | null {
+function parseArrayOfNumbers(
+  arg: unknown[] | number | string | null | undefined,
+): unknown[] | null {
   if (Array.isArray(arg)) {
     return arg;
   }
@@ -59,12 +67,276 @@ function pickDomainValue(value: ThemeValue, scaleValue: ThemeValue, defaultValue
   return isNumeric(scaleValue) ? Number(scaleValue) : defaultValue;
 }
 
+function disableDefaultMode(that: ThemeValue): void {
+  that.subvalues = noop;
+  that.value = noop;
+  that._updateSubvalueIndicators = null;
+  that._updateValueIndicator = null;
+  that._setupSubvalues = null;
+  that._setupValue = null;
+}
+
+function valueGetter(arg: ThemeValue): ThemeValue {
+  return arg ? arg.value : null;
+}
+
+function setupValues(that: ThemeValue, fieldName: string, optionItems: ThemeValue): void {
+  const currentValues = that[fieldName];
+  const newValues: ThemeValue[] = Array.isArray(optionItems) ? map(optionItems, valueGetter) : [];
+  const list: ThemeValue[] = [];
+  for (let i = 0; i < newValues.length; i += 1) {
+    list.push(processValue(newValues[i], currentValues[i]));
+  }
+  that[fieldName] = list;
+}
+
+function updateActiveElementsHardMode(this: ThemeValue): void {
+  this._valueIndicators.forEach((valueIndicator: HardModeIndicator) => {
+    valueIndicator.value(this._indicatorValues[valueIndicator.index], this._noAnimation);
+  });
+}
+
+function prepareValueIndicatorsHardMode(this: HardModeGauge): ThemeValue[] {
+  const valueIndicators = this._valueIndicators || [];
+  const userOptions = this.option('valueIndicators');
+  const optionList: ThemeValue[] = [];
+  let i = 0;
+  for (const ii = Array.isArray(userOptions) ? userOptions.length : 0; i < ii; i += 1) {
+    optionList.push(userOptions[i]);
+  }
+  for (const ii = valueIndicators.length; i < ii; i += 1) {
+    optionList.push(null);
+  }
+  const newValueIndicators: ThemeValue[] = [];
+  optionList.forEach((userSettings, index) => {
+    let valueIndicator: BaseIndicator | null = valueIndicators[index];
+    if (!userSettings) {
+      if (valueIndicator) {
+        valueIndicator.dispose();
+      }
+      return;
+    }
+    const settings = this._prepareIndicatorSettings(userSettings, 'valueIndicatorType');
+    if (valueIndicator && valueIndicator.type !== settings.type) {
+      valueIndicator.dispose();
+      valueIndicator = null;
+    }
+    if (!valueIndicator) {
+      valueIndicator = this._createIndicator(settings.type, this._renderer.root, 'dxg-value-indicator', 'value-indicator', index, true);
+    }
+    if (valueIndicator) {
+      valueIndicator.index = index;
+      valueIndicator.render(settings);
+      newValueIndicators.push(valueIndicator);
+    }
+  });
+  this._valueIndicators = newValueIndicators;
+  return this._valueIndicators;
+}
+
+function disposeValueIndicatorsHardMode(this: ThemeValue): void {
+  this._valueIndicators.forEach((valueIndicator: BaseIndicator) => valueIndicator.dispose());
+  this._valueIndicators = null;
+}
+
+function cleanValueIndicatorsHardMode(this: ThemeValue): void {
+  this._valueIndicators.forEach((valueIndicator: BaseIndicator) => valueIndicator.clean());
+}
+
+function accessPointerValue(
+  that: ThemeValue,
+  pointers: ThemeValue[],
+  values: ThemeValue[],
+  index: number,
+  value?: ThemeValue,
+): ThemeValue {
+  if (value !== undefined) {
+    if (values[index] !== undefined) {
+      values[index] = processValue(value, values[index]);
+      if (pointers[index]) {
+        pointers[index].value(values[index]);
+      }
+    }
+    return that;
+  }
+  return values[index];
+}
+
+function indicatorValueHardMode(this: ThemeValue, index: number, value?: ThemeValue): ThemeValue {
+  return accessPointerValue(this, this._valueIndicators, this._indicatorValues, index, value);
+}
+
+function selectHardMode(that: ThemeValue): void {
+  that._indicatorValues = [];
+  setupValues(that, '_indicatorValues', that.option('valueIndicators'));
+  that._valueIndicators = [];
+  const applyMostlyTotalChange = that._applyMostlyTotalChange;
+  that._applyMostlyTotalChange = function applyMostlyTotalChangeHardMode(this: ThemeValue): void {
+    setupValues(this, '_indicatorValues', this.option('valueIndicators'));
+    applyMostlyTotalChange.call(this);
+  };
+  that._updateActiveElements = updateActiveElementsHardMode;
+  that._prepareValueIndicators = prepareValueIndicatorsHardMode;
+  that._disposeValueIndicators = disposeValueIndicatorsHardMode;
+  that._cleanValueIndicators = cleanValueIndicatorsHardMode;
+  that.indicatorValue = indicatorValueHardMode;
+}
+
+function selectMode(gauge: ThemeValue): void {
+  if (gauge.option(OPTION_VALUE) === undefined && gauge.option(OPTION_SUBVALUES) === undefined) {
+    if (gauge.option('valueIndicators') !== undefined) {
+      disableDefaultMode(gauge);
+      selectHardMode(gauge);
+    }
+  }
+}
+
+interface ValueIndicatorsSetParameters {
+  createIndicator: (type: string, index?: number) => BaseIndicator;
+  createPalette: (palette: ThemeValue) => ThemeValue;
+}
+
+class ValueIndicatorsSet {
+  _parameters: ValueIndicatorsSetParameters;
+
+  _indicators: BaseIndicator[];
+
+  _options: ThemeValue;
+
+  _sample!: BaseIndicator;
+
+  _palette: ThemeValue;
+
+  _colorPalette: ThemeValue;
+
+  _layout: ThemeValue;
+
+  type?: string;
+
+  enabled?: boolean | null;
+
+  constructor(parameters: ValueIndicatorsSetParameters) {
+    this._parameters = parameters;
+    this._indicators = [];
+  }
+
+  dispose(): this {
+    this._indicators.forEach((indicator) => indicator.dispose());
+    Object.assign(this, {
+      _palette: null, _colorPalette: null, _indicators: null, _options: null, _parameters: null,
+    });
+    return this;
+  }
+
+  clean(): this {
+    if (this._sample) {
+      this._sample.clean().dispose();
+    }
+    this._indicators.forEach((indicator) => indicator.clean());
+    this._palette = null;
+    this._options = null;
+    // @ts-expect-error clean() drops the reference
+    this._sample = null;
+    return this;
+  }
+
+  render(options: ThemeValue, isRecreate?: boolean): this {
+    this._options = options;
+    this._sample = this._parameters.createIndicator(this.type as string);
+    this._sample.render(options);
+    this.enabled = this._sample.enabled;
+    this._palette = isDefined(options.palette)
+      ? this._parameters.createPalette(options.palette)
+      : null;
+    if (this.enabled) {
+      this._generatePalette(this._indicators.length);
+      this._indicators = map(this._indicators, (indicator, i) => {
+        let current = indicator;
+        if (isRecreate) {
+          current.dispose();
+          current = this._parameters.createIndicator(this.type as string, i);
+        }
+        current.render(this._getIndicatorOptions(i));
+        return current;
+      });
+    }
+    return this;
+  }
+
+  getOffset(): number {
+    return this._sample.getOffset();
+  }
+
+  resize(layout: ThemeValue): this {
+    this._layout = layout;
+    this._indicators.forEach((indicator) => indicator.resize(layout));
+    return this;
+  }
+
+  measure(layout: ThemeValue): ThemeValue {
+    return this._sample.measure(layout);
+  }
+
+  _getIndicatorOptions(index: number): ThemeValue {
+    let result = this._options;
+    if (this._colorPalette) {
+      result = extend({}, result, { color: this._colorPalette[index] });
+    }
+    return result;
+  }
+
+  _generatePalette(count: number): void {
+    let colors = null;
+    if (this._palette) {
+      this._palette.reset();
+      colors = this._palette.generateColors(count, { repeat: true });
+    }
+    this._colorPalette = colors;
+  }
+
+  _adjustIndicatorsCount(count: number): void {
+    const indicators = this._indicators;
+    const indicatorsLen = indicators.length;
+
+    if (indicatorsLen > count) {
+      for (let i = count; i < indicatorsLen; i += 1) {
+        indicators[i].clean().dispose();
+      }
+      this._indicators = indicators.slice(0, count);
+      this._generatePalette(indicators.length);
+    } else if (indicatorsLen < count) {
+      this._generatePalette(count);
+      for (let i = indicatorsLen; i < count; i += 1) {
+        const indicator = this._parameters.createIndicator(this.type as string, i);
+        indicator.render(this._getIndicatorOptions(i)).resize(this._layout);
+        indicators.push(indicator);
+      }
+    }
+  }
+
+  values(arg?: ThemeValue, noAnimation?: boolean): this | ThemeValue[] | undefined {
+    if (!this.enabled) return undefined;
+    if (arg !== undefined) {
+      let values = arg;
+      if (!Array.isArray(values)) {
+        values = isFinite(values) ? [Number(values)] : null;
+      }
+      if (values) {
+        this._adjustIndicatorsCount(values.length);
+        this._indicators.forEach((indicator, i) => indicator.value(values[i], noAnimation));
+      }
+      return this;
+    }
+    return map(this._indicators, (indicator) => indicator.value());
+  }
+}
+
 abstract class Gauge extends BaseGauge {
   __value: ThemeValue;
 
   __subvalues!: ThemeValue[] | null;
 
-  _rangeContainer;
+  _rangeContainer!: BaseRangeContainer;
 
   _subvalueIndicatorContainer;
 
@@ -74,9 +346,9 @@ abstract class Gauge extends BaseGauge {
 
   _scale;
 
-  _valueIndicator;
+  _valueIndicator?: BaseIndicator | null;
 
-  _subvalueIndicatorsSet;
+  _subvalueIndicatorsSet?: ValueIndicatorsSet | null;
 
   _baseValue!: number;
 
@@ -132,6 +404,7 @@ abstract class Gauge extends BaseGauge {
     this._disposeValueIndicators();
     this._subvalueIndicatorContainer.linkOff();
 
+    // @ts-expect-error dispose() drops the reference
     this._rangeContainer = null;
     this._labelsAxesGroup = null;
     this._scaleGroup = null;
@@ -202,7 +475,7 @@ abstract class Gauge extends BaseGauge {
     this._renderScale(scaleOptions);
     this._subvalueIndicatorContainer.linkAppend();
 
-    const elements: ThemeValue[] = map(
+    const elements: GaugeElement[] = map(
       [this._rangeContainer].concat(this._prepareValueIndicators()),
       (element) => (element && element.enabled ? element : null),
     );
@@ -222,7 +495,7 @@ abstract class Gauge extends BaseGauge {
 
     scaleOptions.label.indentFromAxis = 0;
     scaleOptions.isHorizontal = !this._area.vertical;
-    // eslint-disable-next-line no-bitwise
+    // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
     scaleOptions.forceUserTickInterval |= Number(
       isDefined(userOptions)
       && isDefined(userOptions.tickInterval)
@@ -234,11 +507,11 @@ abstract class Gauge extends BaseGauge {
     scaleOptions.numberMultipliers = DEFAULT_NUMBER_MULTIPLIERS;
     scaleOptions.tickOrientation = this._getTicksOrientation(scaleOptions);
     if (scaleOptions.label.useRangeColors) {
-      const getColorForValue = (value: number): ThemeValue => this._rangeContainer
+      const getColorForValue = (value: number): string | null | undefined => this._rangeContainer
         .getColorForValue(value);
       scaleOptions.label.customizeColor = function customizeColor(
         this: { value: number },
-      ): ThemeValue {
+      ): string | null | undefined {
         return getColorForValue(this.value);
       };
     }
@@ -444,9 +717,27 @@ abstract class Gauge extends BaseGauge {
     className?: string,
     trackerType?: string,
     trackerIndex?: number,
+    strict?: false,
+  ): BaseIndicator;
+
+  _createIndicator(
+    type: string,
+    owner: ThemeValue,
+    className: string,
+    trackerType: string,
+    trackerIndex: number,
+    strict: boolean,
+  ): BaseIndicator | null;
+
+  _createIndicator(
+    type: string,
+    owner: ThemeValue,
+    className?: string,
+    trackerType?: string,
+    trackerIndex?: number,
     strict?: boolean,
-  ): ThemeValue {
-    const indicator = this._factory.createIndicator({
+  ): BaseIndicator | null {
+    const indicator: BaseIndicator | null = this._factory.createIndicator({
       renderer: this._renderer,
       translator: this._translator,
       owner,
@@ -500,269 +791,6 @@ setupWidgetPrototype(Gauge, {
   },
   _customChangesOrder: ['VALUE', 'SUBVALUES'],
 });
-
-function valueGetter(arg: ThemeValue): ThemeValue {
-  return arg ? arg.value : null;
-}
-
-function setupValues(that: ThemeValue, fieldName: string, optionItems: ThemeValue): void {
-  const currentValues = that[fieldName];
-  const newValues: ThemeValue[] = Array.isArray(optionItems) ? map(optionItems, valueGetter) : [];
-  const list: ThemeValue[] = [];
-  for (let i = 0; i < newValues.length; i += 1) {
-    list.push(processValue(newValues[i], currentValues[i]));
-  }
-  that[fieldName] = list;
-}
-
-function selectMode(gauge: ThemeValue): void {
-  if (gauge.option(OPTION_VALUE) === undefined && gauge.option(OPTION_SUBVALUES) === undefined) {
-    if (gauge.option('valueIndicators') !== undefined) {
-      disableDefaultMode(gauge);
-      selectHardMode(gauge);
-    }
-  }
-}
-
-function disableDefaultMode(that: ThemeValue): void {
-  that.subvalues = noop;
-  that.value = noop;
-  that._updateSubvalueIndicators = null;
-  that._updateValueIndicator = null;
-  that._setupSubvalues = null;
-  that._setupValue = null;
-}
-
-function selectHardMode(that: ThemeValue): void {
-  that._indicatorValues = [];
-  setupValues(that, '_indicatorValues', that.option('valueIndicators'));
-  that._valueIndicators = [];
-  const applyMostlyTotalChange = that._applyMostlyTotalChange;
-  that._applyMostlyTotalChange = function applyMostlyTotalChangeHardMode(this: ThemeValue): void {
-    setupValues(this, '_indicatorValues', this.option('valueIndicators'));
-    applyMostlyTotalChange.call(this);
-  };
-  that._updateActiveElements = updateActiveElementsHardMode;
-  that._prepareValueIndicators = prepareValueIndicatorsHardMode;
-  that._disposeValueIndicators = disposeValueIndicatorsHardMode;
-  that._cleanValueIndicators = cleanValueIndicatorsHardMode;
-  that.indicatorValue = indicatorValueHardMode;
-}
-
-function updateActiveElementsHardMode(this: ThemeValue): void {
-  this._valueIndicators.forEach((valueIndicator) => {
-    valueIndicator.value(this._indicatorValues[valueIndicator.index], this._noAnimation);
-  });
-}
-
-function prepareValueIndicatorsHardMode(this: ThemeValue): ThemeValue[] {
-  const valueIndicators = this._valueIndicators || [];
-  const userOptions = this.option('valueIndicators');
-  const optionList: ThemeValue[] = [];
-  let i = 0;
-  for (const ii = Array.isArray(userOptions) ? userOptions.length : 0; i < ii; i += 1) {
-    optionList.push(userOptions[i]);
-  }
-  for (const ii = valueIndicators.length; i < ii; i += 1) {
-    optionList.push(null);
-  }
-  const newValueIndicators: ThemeValue[] = [];
-  optionList.forEach((userSettings, index) => {
-    let valueIndicator = valueIndicators[index];
-    if (!userSettings) {
-      if (valueIndicator) {
-        valueIndicator.dispose();
-      }
-      return;
-    }
-    const settings = this._prepareIndicatorSettings(userSettings, 'valueIndicatorType');
-    if (valueIndicator && valueIndicator.type !== settings.type) {
-      valueIndicator.dispose();
-      valueIndicator = null;
-    }
-    if (!valueIndicator) {
-      valueIndicator = this._createIndicator(settings.type, this._renderer.root, 'dxg-value-indicator', 'value-indicator', index, true);
-    }
-    if (valueIndicator) {
-      valueIndicator.index = index;
-      valueIndicator.render(settings);
-      newValueIndicators.push(valueIndicator);
-    }
-  });
-  this._valueIndicators = newValueIndicators;
-  return this._valueIndicators;
-}
-
-function disposeValueIndicatorsHardMode(this: ThemeValue): void {
-  this._valueIndicators.forEach((valueIndicator) => valueIndicator.dispose());
-  this._valueIndicators = null;
-}
-
-function cleanValueIndicatorsHardMode(this: ThemeValue): void {
-  this._valueIndicators.forEach((valueIndicator) => valueIndicator.clean());
-}
-
-function indicatorValueHardMode(this: ThemeValue, index: number, value?: ThemeValue): ThemeValue {
-  return accessPointerValue(this, this._valueIndicators, this._indicatorValues, index, value);
-}
-
-function accessPointerValue(
-  that: ThemeValue,
-  pointers: ThemeValue[],
-  values: ThemeValue[],
-  index: number,
-  value?: ThemeValue,
-): ThemeValue {
-  if (value !== undefined) {
-    if (values[index] !== undefined) {
-      values[index] = processValue(value, values[index]);
-      if (pointers[index]) {
-        pointers[index].value(values[index]);
-      }
-    }
-    return that;
-  }
-  return values[index];
-}
-
-interface ValueIndicatorsSetParameters {
-  createIndicator: (type: string, index?: number) => ThemeValue;
-  createPalette: (palette: ThemeValue) => ThemeValue;
-}
-
-class ValueIndicatorsSet {
-  _parameters: ValueIndicatorsSetParameters;
-
-  _indicators: ThemeValue[];
-
-  _options: ThemeValue;
-
-  _sample: ThemeValue;
-
-  _palette: ThemeValue;
-
-  _colorPalette: ThemeValue;
-
-  _layout: ThemeValue;
-
-  type?: string;
-
-  enabled?: boolean;
-
-  constructor(parameters: ValueIndicatorsSetParameters) {
-    this._parameters = parameters;
-    this._indicators = [];
-  }
-
-  dispose(): this {
-    this._indicators.forEach((indicator) => indicator.dispose());
-    Object.assign(this, {
-      _palette: null, _colorPalette: null, _indicators: null, _options: null, _parameters: null,
-    });
-    return this;
-  }
-
-  clean(): this {
-    if (this._sample) {
-      this._sample.clean().dispose();
-    }
-    this._indicators.forEach((indicator) => indicator.clean());
-    this._palette = null;
-    this._options = null;
-    this._sample = null;
-    return this;
-  }
-
-  render(options: ThemeValue, isRecreate?: boolean): this {
-    this._options = options;
-    this._sample = this._parameters.createIndicator(this.type as string);
-    this._sample.render(options);
-    this.enabled = this._sample.enabled;
-    this._palette = isDefined(options.palette)
-      ? this._parameters.createPalette(options.palette)
-      : null;
-    if (this.enabled) {
-      this._generatePalette(this._indicators.length);
-      this._indicators = map(this._indicators, (indicator, i) => {
-        let current = indicator;
-        if (isRecreate) {
-          current.dispose();
-          current = this._parameters.createIndicator(this.type as string, i);
-        }
-        current.render(this._getIndicatorOptions(i));
-        return current;
-      });
-    }
-    return this;
-  }
-
-  getOffset(): number {
-    return this._sample.getOffset();
-  }
-
-  resize(layout: ThemeValue): this {
-    this._layout = layout;
-    this._indicators.forEach((indicator) => indicator.resize(layout));
-    return this;
-  }
-
-  measure(layout: ThemeValue): ThemeValue {
-    return this._sample.measure(layout);
-  }
-
-  _getIndicatorOptions(index: number): ThemeValue {
-    let result = this._options;
-    if (this._colorPalette) {
-      result = extend({}, result, { color: this._colorPalette[index] });
-    }
-    return result;
-  }
-
-  _generatePalette(count: number): void {
-    let colors = null;
-    if (this._palette) {
-      this._palette.reset();
-      colors = this._palette.generateColors(count, { repeat: true });
-    }
-    this._colorPalette = colors;
-  }
-
-  _adjustIndicatorsCount(count: number): void {
-    const indicators = this._indicators;
-    const indicatorsLen = indicators.length;
-
-    if (indicatorsLen > count) {
-      for (let i = count; i < indicatorsLen; i += 1) {
-        indicators[i].clean().dispose();
-      }
-      this._indicators = indicators.slice(0, count);
-      this._generatePalette(indicators.length);
-    } else if (indicatorsLen < count) {
-      this._generatePalette(count);
-      for (let i = indicatorsLen; i < count; i += 1) {
-        const indicator = this._parameters.createIndicator(this.type as string, i);
-        indicator.render(this._getIndicatorOptions(i)).resize(this._layout);
-        indicators.push(indicator);
-      }
-    }
-  }
-
-  values(arg?: ThemeValue, noAnimation?: boolean): this | ThemeValue[] | undefined {
-    if (!this.enabled) return undefined;
-    if (arg !== undefined) {
-      let values = arg;
-      if (!Array.isArray(values)) {
-        values = isFinite(values) ? [Number(values)] : null;
-      }
-      if (values) {
-        this._adjustIndicatorsCount(values.length);
-        this._indicators.forEach((indicator, i) => indicator.value(values[i], noAnimation));
-      }
-      return this;
-    }
-    return map(this._indicators, (indicator) => indicator.value());
-  }
-}
 
 export function createIndicatorCreator(
   indicators: Record<string, ThemeValue>,

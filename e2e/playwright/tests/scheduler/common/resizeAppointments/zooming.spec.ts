@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -30,7 +31,7 @@ test.describe('Resize appointments - Zooming', () => {
       },
     );
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Appt-01');
 
     await dragToOffset(page, resizableAppointment.resizableHandle.bottom, 0, 430, { offsetY: 20 });

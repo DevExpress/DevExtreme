@@ -1,18 +1,7 @@
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @stylistic/max-len */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDate, isDefined, isFunction } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { unique } from '@ts/viz/core/utils';
-
-const _isDefined = isDefined;
-const _isDate = isDate;
-const _isFunction = isFunction;
 
 const minSelector = 'min';
 const maxSelector = 'max';
@@ -30,8 +19,8 @@ export interface RangeData {
   minVisible?: ThemeValue;
   maxVisible?: ThemeValue;
   categories?: ThemeValue[];
-  axisType?: string;
-  dataType?: string;
+  axisType?: string | null;
+  dataType?: string | null;
   interval?: number;
 }
 
@@ -49,9 +38,9 @@ function compareAndReplace(
   setValue: (value: ThemeValue) => void,
   compare: ValueComparer,
 ): void {
-  const otherValueDefined = _isDefined(otherValue);
+  const otherValueDefined = isDefined(otherValue);
 
-  if (_isDefined(thisValue)) {
+  if (isDefined(thisValue)) {
     if (otherValueDefined && compare(thisValue, otherValue)) {
       setValue(otherValue);
     }
@@ -60,7 +49,7 @@ function compareAndReplace(
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Range = class Range {
   declare min?: ThemeValue;
 
@@ -95,25 +84,46 @@ export let Range = class Range {
   declare userBreaks?: ThemeValue[];
 
   constructor(range?: RangeData) {
-    range && extend(this, range);
+    if (range) {
+      extend(this, range);
+    }
   }
 
   addRange(otherRange: RangeData): this {
-    const that = this;
-    const { categories } = that;
+    const { categories } = this;
     const otherCategories = otherRange.categories;
-    const isDiscrete = that[axisTypeSelector] === 'discrete';
+    const isDiscrete = this[axisTypeSelector] === 'discrete';
 
-    const compareAndReplaceByField = function (field: string, compare: ValueComparer): void {
-      compareAndReplace(that[field], otherRange[field], (value) => { that[field] = value; }, compare);
+    const compareAndReplaceByField = (field: string, compare: ValueComparer): void => {
+      compareAndReplace(
+        this[field],
+        otherRange[field],
+        (value) => {
+          this[field] = value;
+        },
+        compare,
+      );
     };
 
-    const controlValuesByVisibleBounds = function (valueField: string, visibleValueField: string, compare: ValueComparer): void {
-      compareAndReplace(that[valueField], that[visibleValueField], (value) => { _isDefined(that[valueField]) && (that[valueField] = value); }, compare);
+    const controlValuesByVisibleBounds = (
+      valueField: string,
+      visibleValueField: string,
+      compare: ValueComparer,
+    ): void => {
+      compareAndReplace(
+        this[valueField],
+        this[visibleValueField],
+        (value) => {
+          if (isDefined(this[valueField])) {
+            this[valueField] = value;
+          }
+        },
+        compare,
+      );
     };
 
-    const checkField = function (field: string): void {
-      that[field] = that[field] || otherRange[field];
+    const checkField = (field: string): void => {
+      this[field] = this[field] || otherRange[field];
     };
 
     checkField('invert');
@@ -122,10 +132,10 @@ export let Range = class Range {
     checkField('dataType');
     checkField('isSpacedMargin');
 
-    if (that[axisTypeSelector] === 'logarithmic') {
+    if (this[axisTypeSelector] === 'logarithmic') {
       checkField(baseSelector);
     } else {
-      that[baseSelector] = undefined;
+      this[baseSelector] = undefined;
     }
 
     compareAndReplaceByField(minSelector, otherLessThan);
@@ -147,58 +157,68 @@ export let Range = class Range {
     }
 
     if (categories === undefined) {
-      that.categories = otherCategories;
+      this.categories = otherCategories;
     } else {
-      that.categories = otherCategories ? unique(categories.concat(otherCategories)) : categories;
+      this.categories = otherCategories ? unique(categories.concat(otherCategories)) : categories;
     }
 
-    if (that[axisTypeSelector] === 'logarithmic') {
+    if (this[axisTypeSelector] === 'logarithmic') {
       checkField('allowNegatives');
       compareAndReplaceByField('linearThreshold', otherLessThan);
     }
 
-    return that;
+    return this;
   }
 
   isEmpty(): boolean {
-    return (!_isDefined(this[minSelector]) || !_isDefined(this[maxSelector])) && (!this.categories || this.categories.length === 0);
+    return (
+      (!isDefined(this[minSelector]) || !isDefined(this[maxSelector]))
+      && (!this.categories || this.categories.length === 0)
+    );
   }
 
   correctValueZeroLevel(): this {
-    const that = this;
-
-    if (_isDate(that[maxSelector]) || _isDate(that[minSelector])) {
-      return that;
+    if (isDate(this[maxSelector]) || isDate(this[minSelector])) {
+      return this;
     }
 
-    function setZeroLevel(min: string, max: string): void {
-      (that[min] < 0 && that[max] < 0) && (that[max] = 0);
-      (that[min] > 0 && that[max] > 0) && (that[min] = 0);
-    }
+    const setZeroLevel = (min: string, max: string): void => {
+      if (this[min] < 0 && this[max] < 0) {
+        this[max] = 0;
+      }
+      if (this[min] > 0 && this[max] > 0) {
+        this[min] = 0;
+      }
+    };
 
     setZeroLevel(minSelector, maxSelector);
     setZeroLevel(minVisibleSelector, maxVisibleSelector);
-    return that;
+    return this;
   }
 
   sortCategories(sort?: ThemeValue): void {
-    if (sort === false || !this.categories) {
+    let sortFunction = sort;
+    if (sortFunction === false || !this.categories) {
       return;
     }
 
-    if (Array.isArray(sort)) {
-      const sortValues = sort.map((item): ThemeValue => item.valueOf());
-      const filteredSeriesCategories = this.categories.filter((item) => !sortValues.includes(item.valueOf()));
-      this.categories = sort.concat(filteredSeriesCategories);
+    if (Array.isArray(sortFunction)) {
+      const sortValues = sortFunction.map((item): ThemeValue => item.valueOf());
+      const filteredSeriesCategories = this.categories.filter(
+        (item) => !sortValues.includes(item.valueOf()),
+      );
+      this.categories = sortFunction.concat(filteredSeriesCategories);
     } else {
-      const notAFunction = !_isFunction(sort);
+      const notAFunction = !isFunction(sortFunction);
 
       if (notAFunction && this.dataType !== 'string') {
-        sort = (a, b): number => a.valueOf() - b.valueOf();
+        sortFunction = (a, b): number => a.valueOf() - b.valueOf();
       } else if (notAFunction) {
-        sort = false;
+        sortFunction = false;
       }
-      sort && this.categories.sort(sort);
+      if (sortFunction) {
+        this.categories.sort(sortFunction);
+      }
     }
   }
 };
@@ -206,6 +226,7 @@ export let Range = class Range {
 export type RangeInstance = InstanceType<typeof Range>;
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Range(value: typeof Range): void {
   Range = value;
 }

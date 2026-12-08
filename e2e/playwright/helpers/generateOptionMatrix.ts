@@ -60,8 +60,8 @@ export const generateOptionMatrix = <T, U extends Partial<T> = Partial<T>>(
   }
 
   return result.filter((item) => {
-    const areItemsEqual = exclude.some((itemToExclude) => {
-      const excludeKeys = Object.keys(itemToExclude);
+    const areItemsEqual = exclude.some((itemToExclude: Partial<T>) => {
+      const excludeKeys = Object.keys(itemToExclude) as (keyof T)[];
       return excludeKeys.every((key) => item[key] === itemToExclude[key]);
     });
 

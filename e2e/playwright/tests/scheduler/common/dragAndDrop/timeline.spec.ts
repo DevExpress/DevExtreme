@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import { dataSource } from './init/widget.data';
@@ -12,7 +13,7 @@ test.describe('Drag-and-drop appointments in the Scheduler timeline views', () =
       dataSource,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToElement(page, draggableAppointment.element, scheduler.getDateTableCell(0, 4));
@@ -27,7 +28,7 @@ test.describe('Drag-and-drop appointments in the Scheduler timeline views', () =
       dataSource,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Brochure Design Review');
     const getHeight = async (): Promise<number> => parseInt(
       await draggableAppointment.element.evaluate((element) => getComputedStyle(element).height),

@@ -258,6 +258,11 @@ $datagrid-cell-focus-outline: null !default;
   background-color: $datagrid-base-background-color;
 }
 
+// (0,5,1)
+.dx-datagrid-rowsview .dx-row.dx-group-row td.dx-group-cell.dx-datagrid-transparent-group-cell {
+  background-clip: text;
+}
+
 // #endregion
 
 // #region typography

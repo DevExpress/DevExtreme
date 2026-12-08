@@ -1,15 +1,14 @@
-/* eslint-disable no-plusplus */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 let nextDataKey = 1;
 
-export function generateDataKey() {
-  return `vectormap-data-${nextDataKey++}`;
+export function generateDataKey(): string {
+  const dataKey = `vectormap-data-${nextDataKey}`;
+  nextDataKey += 1;
+  return dataKey;
 }
 
 /// #DEBUG
-exports._TESTS_resetDataKey = function () {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
+export function _TESTS_resetDataKey(): void {
   nextDataKey = 1;
-};
+}
 /// #ENDDEBUG

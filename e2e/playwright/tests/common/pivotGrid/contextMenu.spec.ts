@@ -1,3 +1,4 @@
+import type { ContextMenuPreparingEvent } from 'devextreme/ui/pivot_grid';
 import { test } from '../../../fixtures';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
@@ -22,11 +23,11 @@ test('ContextMenu width should be adjusted to the width of the item text (T11062
       allowFieldDragging: false,
       visible: true,
     },
-    onContextMenuPreparing(e) {
+    onContextMenuPreparing(e: ContextMenuPreparingEvent) {
       if (e.field?.dataField === 'amount') {
         const menuItems = [] as any;
 
-        e.items.push({ text: 'Summary Type', items: menuItems });
+        e.items!.push({ text: 'Summary Type', items: menuItems });
         ['Sum', 'Avg', 'Min', 'Max'].forEach((summaryType) => {
           const summaryTypeValue = summaryType.toLowerCase();
           const text = summaryType === 'Min'
@@ -35,7 +36,7 @@ test('ContextMenu width should be adjusted to the width of the item text (T11062
           menuItems.push({
             text,
             value: summaryType.toLowerCase(),
-            selected: e.field.summaryType === summaryTypeValue,
+            selected: e.field!.summaryType === summaryTypeValue,
           });
         });
       }

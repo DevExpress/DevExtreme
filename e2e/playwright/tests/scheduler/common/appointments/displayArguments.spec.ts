@@ -1,4 +1,10 @@
+import type {
+  AppointmentClickEvent,
+  AppointmentTemplateData,
+  AppointmentTooltipTemplateData,
+} from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -18,26 +24,26 @@ test.describe('Display* arguments in appointment templates and events', () => {
         startDayHour: 9,
         height: 600,
 
-        onAppointmentClick: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        onAppointmentClick: (model: AppointmentClickEvent) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           (window as any).testDisplayValue = `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
 
-        appointmentTooltipTemplate: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        appointmentTooltipTemplate: (model: AppointmentTooltipTemplateData) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           return `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
 
-        appointmentTemplate: (model) => {
-          const { displayStartDate, displayEndDate } = model.targetedAppointmentData;
+        appointmentTemplate: (model: AppointmentTemplateData) => {
+          const { displayStartDate, displayEndDate } = model.targetedAppointmentData!;
 
           return `${displayStartDate.toLocaleTimeString('en-US', { hour12: false })} ${displayEndDate.toLocaleTimeString('en-US', { hour12: false })}`;
         },
-      }), '#container', { arg: { timeZone } });
+      }), DEFAULT_SELECTOR, { arg: { timeZone } });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const etalon = '09:30:00 10:00:00';
 
       await scheduler.getDateTableCell(1, 0).dblclick();

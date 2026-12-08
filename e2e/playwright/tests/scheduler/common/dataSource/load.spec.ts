@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
+import type { LoadOptions } from 'devextreme/common/data';
+import type { Appointment, Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 interface TestOptions {
   startDate?: Date;
@@ -32,9 +33,10 @@ const pushDataToStore = async (
 const createSchedulerWithLoadOptions = async (
   page: Page,
   groupByDate: boolean,
-): Promise<void> => createWidget(page, 'dxScheduler', (groupByDateArg: boolean) => ({
+): Promise<void> => createWidget(page, 'dxScheduler', (groupByDateArg: boolean): Properties => ({
+  // @ts-expect-error load-only data source
   dataSource: {
-    load: (loadOptions) => {
+    load: (loadOptions: LoadOptions) => {
       const { startDate, endDate } = loadOptions;
 
       // added dates to global scope because there isn't another acceptable way to test them
@@ -52,7 +54,7 @@ const createSchedulerWithLoadOptions = async (
   groupByDate: groupByDateArg,
   views: ['week'],
   currentView: 'week',
-}), SCHEDULER_SELECTOR, { arg: groupByDate });
+}), DEFAULT_SELECTOR, { arg: groupByDate });
 
 test.describe('Scheduler - DataSource loading', () => {
   test('it should correctly load items with post processing', async ({ page }) => {
@@ -73,7 +75,7 @@ test.describe('Scheduler - DataSource loading', () => {
             endDate: new Date(2021, 3, 28, 11, 30),
           },
         ],
-        postProcess: (items) => [items[0]],
+        postProcess: (items: Appointment[]) => [items[0]],
       },
       views: ['workWeek'],
       currentView: 'workWeek',
@@ -84,7 +86,7 @@ test.describe('Scheduler - DataSource loading', () => {
       width: 800,
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment0 = scheduler.getAppointment('appt-0');
 
     await expect(scheduler.appointments).toHaveCount(1);
@@ -104,7 +106,7 @@ test.describe('Scheduler - DataSource loading', () => {
     test(`it should have dates in load options when view dates changing. groupByDate=${groupByDate}`, async ({ page }) => {
       await createSchedulerWithLoadOptions(page, groupByDate);
 
-      const { toolbar } = new Scheduler(page, SCHEDULER_SELECTOR);
+      const { toolbar } = new Scheduler(page, DEFAULT_SELECTOR);
 
       await toolbar.navigator.nextButton.click();
 

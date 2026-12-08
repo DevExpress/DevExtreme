@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the indicators of the linear gauge */
 
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Coords, Size } from '@ts/viz/core/types';
@@ -502,14 +502,14 @@ class RangeBar extends BaseRangeBar {
   }
 }
 
-/* eslint-disable spellcheck/spell-checker */
-
 export {
   RangeBar as _default,
   Circle as circle,
   RangeBar as rangebar,
   Rectangle as rectangle,
   Rhombus as rhombus,
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TextCloud as textcloud,
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TriangleMarker as trianglemarker,
 };

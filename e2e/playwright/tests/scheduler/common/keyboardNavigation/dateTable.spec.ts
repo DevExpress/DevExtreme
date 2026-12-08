@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { appendElementTo } from '../../../../helpers/domUtils';
 import Scheduler from '../../../../models/scheduler';
 
 const PARENT_SELECTOR = '#parentContainer';
-const SCHEDULER_SELECTOR = '#container';
 const BOTTOM_BTN_ID = 'bottom-btn';
 const BOTTOM_BTN_SELECTOR = `#${BOTTOM_BTN_ID}`;
 
@@ -16,7 +16,7 @@ const setMacOsScrollableOptions = async (page: Page): Promise<void> => page.eval
       .getWorkSpaceScrollable()
       .option('useNative', true);
   },
-  SCHEDULER_SELECTOR,
+  DEFAULT_SELECTOR,
 );
 
 test.describe('KeyboardNavigation.DateTable', () => {
@@ -49,7 +49,7 @@ test.describe('KeyboardNavigation.DateTable', () => {
       await setMacOsScrollableOptions(page);
 
       const bottomBtn = page.locator(BOTTOM_BTN_SELECTOR);
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const usualAppointment = scheduler.getAppointment('All-day');
 
       await usualAppointment.element.click();

@@ -50,7 +50,6 @@ import eventsEngine from '@ts/events/core/events_engine';
 import type {
   CollectionItemInfo,
   CollectionItemKey,
-  Constructor,
   DataChange,
   InkRippleEvent,
   PostprocessRenderItemInfo,
@@ -90,7 +89,7 @@ const SELECT_ALL_ITEM_SELECTOR = '.dx-list-select-all';
 
 const LIST_FEEDBACK_SHOW_TIMEOUT = 70;
 
-type ScrollViewConstructor = Constructor<ScrollViewType>;
+type ScrollViewConstructor = typeof ScrollView;
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 let _scrollView: ScrollViewConstructor | null = null;
@@ -677,7 +676,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
     const dataController = this._dataController;
     const scrollBottomMode = this._scrollBottomMode();
     const isDataControllerLoading = dataController.isLoading();
-    // @ts-expect-error mixin method
     const isLastPage = this._isLastPage();
 
     const shouldLoadNextPage = scrollBottomMode
@@ -689,7 +687,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
       this._infiniteDataLoading();
     } else {
       this._scrollView.release(!shouldLoadNextPage && !dataController.isLoading());
-      // @ts-expect-error mixin method
       this._toggleNextButton(this._shouldRenderNextButton() && !this._isLastPage());
       this._loadIndicationSuppressed(false);
     }
@@ -817,7 +814,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
   _scrollBottomHandler(e: ReachBottomEvent | PageLoadingEvent): void {
     this._pageLoadingAction?.(e as PageLoadingEvent);
     const dataController = this._dataController;
-    // @ts-expect-error ts-error mixin method
     if (!dataController.isLoading() && !this._isLastPage()) {
       this._loadNextPage();
     } else {
@@ -850,7 +846,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
 
   _attachGroupCollapseEvent(): void {
     const { collapsibleGroups } = this.option();
-    // @ts-expect-error ts-error
     const eventNameClick = addNamespace(clickEventName, this.NAME);
     const headerSelector = `.${LIST_GROUP_HEADER_CLASS}`;
 
@@ -1108,7 +1103,6 @@ export class ListBase extends CollectionWidget<ListBaseProperties, Item> {
   }
 
   _updateSwipeEventSubscription($itemElement: dxElementWrapper = this._itemElements()): void {
-    // @ts-expect-error ts-error
     const endEventName = addNamespace(swipeEventEnd, this.NAME);
     eventsEngine.off($itemElement, endEventName);
 

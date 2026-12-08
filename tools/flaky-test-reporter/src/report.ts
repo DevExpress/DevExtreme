@@ -54,7 +54,7 @@ export function parseCandidatesFile(content: string): FlakyCandidate[] {
       typeof candidate?.test === 'string'
       && candidate.test.length > 0
       // aggregate() reads anything that is not 'failed' as a confirmed flake, so an entry
-      // with a missing or unknown verdict would be recommended for quarantine.
+      // with a missing or unknown verdict would be counted as one.
       && (candidate.verdict === 'passed' || candidate.verdict === 'failed')
       // The predicate claims a whole FlakyCandidate, so every field has to hold.
       && CONTEXT_FIELDS.every((field) => typeof candidate[field] === 'string'),

@@ -12,7 +12,7 @@ import Guid from '@js/core/guid';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { BindableTemplate } from '@js/core/templates/bindable_template';
-import type { TemplateBase } from '@js/core/templates/template_base';
+import type { FunctionTemplate } from '@js/core/templates/function_template';
 import { getIntersection, removeDuplicates } from '@js/core/utils/array';
 import { ensureDefined, equalByValue } from '@js/core/utils/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -109,7 +109,7 @@ class TagBox<
 
   _isDataSourceChanged?: boolean;
 
-  _tagTemplate?: TemplateBase;
+  _tagTemplate?: FunctionTemplate;
 
   _isDataSourceOptionChanged?: boolean;
 
@@ -464,7 +464,6 @@ class TagBox<
   }
 
   _initDynamicTemplates(): void {
-    // @ts-expect-error internal property
     super._initDynamicTemplates();
 
     this._templateManager.addDefaultTemplates({
@@ -484,7 +483,6 @@ class TagBox<
 
         $container.append($tagContent);
       }, ['text'], this.option('integrationOptions.watchMethod'), {
-        // @ts-expect-error DataExpressionMixin must be typed
         text: this._displayGetter,
       }),
     });
@@ -532,7 +530,6 @@ class TagBox<
     const $options = value.map((item) => {
       const useDisplayText = this._shouldUseDisplayValue(item);
       return $('<option>')
-        // @ts-expect-error DataExpressionMixin must be typed
         .val(useDisplayText ? this._displayGetter(item) : item)
         .attr('selected', 'selected');
     });
@@ -632,7 +629,7 @@ class TagBox<
   }
 
   _renderSingleLineScroll(): void {
-    const mouseWheelEvent = addNamespace('dxmousewheel', this.NAME as string);
+    const mouseWheelEvent = addNamespace('dxmousewheel', this.NAME);
     const $element = this.$element();
     const { multiline } = this.option();
 
@@ -671,7 +668,7 @@ class TagBox<
     super._renderEvents();
 
     const input = this._input();
-    const namespace = addNamespace('keydown', this.NAME as string);
+    const namespace = addNamespace('keydown', this.NAME);
     eventsEngine.on(input, namespace, (e: DxEvent<KeyboardEvent>) => {
       const keyName = normalizeKeyName(e) ?? '';
 
@@ -913,7 +910,6 @@ class TagBox<
     const isListItemsLoaded = !!listSelectedItems && this._list?._dataController.isLoaded();
     const { selectedItems: optionSelectedItems } = this.option();
     const selectedItems = (listSelectedItems ?? optionSelectedItems) as unknown[];
-    // @ts-expect-error _valueGetter is injected by DataExpressionMixin
     const clientFilterFunction = creator.getLocalFilter(this._valueGetter);
     const filteredItems = selectedItems.filter(clientFilterFunction);
     const selectedItemsAlreadyLoaded = filteredItems.length === values.length;
@@ -960,7 +956,6 @@ class TagBox<
   _createTagsData(values: unknown[], filteredItems: TagBoxItem[]): Promise<TagBoxItem[]> {
     const items: TagBoxItem[] = [];
     const cache = {};
-    // @ts-expect-error _valueGetterExpr is injected by DataExpressionMixin
     const isValueExprSpecified = this._valueGetterExpr() === 'this';
     const { acceptCustomValue } = this.option();
     const filteredValues: Record<string, TagBoxItem> = {};
@@ -968,9 +963,9 @@ class TagBox<
     filteredItems.forEach((filteredItem) => {
       const filteredItemValue = isValueExprSpecified
         ? JSON.stringify(filteredItem)
-        // @ts-expect-error _valueGetter is injected by DataExpressionMixin
         : this._valueGetter(filteredItem);
 
+      // @ts-expect-error the value getter returns unknown
       filteredValues[filteredItemValue] = filteredItem;
     });
 
@@ -1019,7 +1014,6 @@ class TagBox<
       return item;
     }
     const { selectedItem } = this.option();
-    // @ts-expect-error _valueGetter is injected by DataExpressionMixin
     const customItem = this._valueGetter(selectedItem) === value ? selectedItem : value;
 
     return customItem;
@@ -1191,12 +1185,11 @@ class TagBox<
     if (!this._shouldUseClickOrderForTags(values) || !selectedItems.length) {
       return selectedItems;
     }
-    // @ts-expect-error _valueGetterExpr is injected by DataExpressionMixin
     const isValueExprDefault = this._valueGetterExpr() === 'this';
 
     const mappedSelectedItems = selectedItems.reduce<SelectedItemsMap>((result, item) => {
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
       const itemValue = isValueExprDefault ? JSON.stringify(item) : this._valueGetter(item);
+      // @ts-expect-error the value getter returns unknown
       result[itemValue] = item;
 
       return result;
@@ -1219,10 +1212,8 @@ class TagBox<
   _filterSelectedItems(plainItems: TagBoxItem[], values: unknown[]): TagBoxItem[] {
     return plainItems.filter((dataItem: TagBoxItem) => values.some((currentValue) => {
       if (isObject(currentValue)) {
-        // @ts-expect-error _isValueEquals is injected by DataExpressionMixin
         return this._isValueEquals(dataItem, currentValue);
       }
-      // @ts-expect-error _valueGetter/_isValueEquals are injected by DataExpressionMixin
       return this._isValueEquals(this._valueGetter(dataItem), currentValue);
     }));
   }
@@ -1298,8 +1289,6 @@ class TagBox<
       const $tags = this._tagElements();
 
       const { selectedItems = [] } = this.option();
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       const values = selectedItems.map((item) => this._valueGetter(item));
 
       Array.from($tags as unknown as ArrayLike<Element>).forEach((tag) => {
@@ -1342,7 +1331,6 @@ class TagBox<
   }
 
   _renderTag(item: TagBoxItem, $input: dxElementWrapper): void {
-    // @ts-expect-error _valueGetter is injected by DataExpressionMixin
     const value = this._valueGetter(item);
 
     if (!isDefined(value)) {
@@ -1350,7 +1338,6 @@ class TagBox<
     }
 
     let $tag = this._getTag(value);
-    // @ts-expect-error DataExpressionMixin must be typed
     const displayValue = this._displayGetter(item);
     const itemModel = this._getItemModel(item, displayValue);
 
@@ -1494,12 +1481,10 @@ class TagBox<
     const value = this._getValue().slice();
 
     e.removedItems.forEach((removedItem: TagBoxItem) => {
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
       this._removeTag(value, this._valueGetter(removedItem));
     });
 
     e.addedItems.forEach((addedItem: TagBoxItem) => {
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
       this._addTag(value, this._valueGetter(addedItem));
     });
 
@@ -1596,7 +1581,6 @@ class TagBox<
 
     const resolvedValues = values ?? this._getValue();
 
-    // @ts-expect-error _isValueEquals is injected by DataExpressionMixin
     return resolvedValues.findIndex((selectedValue) => this._isValueEquals(value, selectedValue));
   }
 
@@ -1637,7 +1621,6 @@ class TagBox<
   }
 
   _refreshSelected(): void {
-    // @ts-expect-error Fix on list level
     if (this._list?.getDataSource()) {
       this._list.option('selectedItems', this._selectedItems);
     }
@@ -1658,7 +1641,6 @@ class TagBox<
     }
 
     const dataController = this._dataController;
-    // @ts-expect-error _valueGetterExpr is injected by DataExpressionMixin
     const valueGetterExpr = this._valueGetterExpr();
 
     if (isString(valueGetterExpr) && valueGetterExpr !== 'this') {
@@ -1684,15 +1666,12 @@ class TagBox<
   }
 
   _dataSourceFilterExpr(): unknown[] {
-    // @ts-expect-error _valueGetterExpr is injected by DataExpressionMixin
     return this._getValue().map((value) => ['!', [this._valueGetterExpr(), value]]);
   }
 
   _dataSourceFilterFunction(itemData: TagBoxItem): boolean {
-    // @ts-expect-error _valueGetter is injected by DataExpressionMixin
     const itemValue = this._valueGetter(itemData);
 
-    // @ts-expect-error _isValueEquals is injected by DataExpressionMixin
     return !this._getValue().some((value) => this._isValueEquals(value, itemValue));
   }
 
@@ -1730,8 +1709,6 @@ class TagBox<
 
     return this
       ._getPlainItems(selectedItems)
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       .map((item) => this._valueGetter(item)) as TagBoxItem[];
   }
 
@@ -1792,19 +1769,20 @@ class TagBox<
     }
 
     const previousItemsValuesMap = previousItems.reduce<SelectedItemsMap>((map, item) => {
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
       const value = this._valueGetter(item);
+      // @ts-expect-error the value getter returns unknown
       map[value] = item;
       return map;
     }, {});
 
     const addedItems: TagBoxItem[] = [];
     newItems.forEach((item) => {
-      // @ts-expect-error _valueGetter is injected by DataExpressionMixin
       const value = this._valueGetter(item);
+      // @ts-expect-error the value getter returns unknown
       if (!previousItemsValuesMap[value]) {
         addedItems.push(item);
       }
+      // @ts-expect-error the value getter returns unknown
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete previousItemsValuesMap[value];
     });

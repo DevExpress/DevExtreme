@@ -1,24 +1,5 @@
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable array-callback-return */
-/* eslint-disable consistent-return */
-/* eslint-disable func-names */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-multi-assign */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable prefer-destructuring */
-
+import type { Properties as ChartProperties } from '@js/viz/chart';
+import type { PieChartSeries } from '@js/viz/pie_chart';
 import { extend } from '@ts/core/utils/extend';
 import {
   isDate as _isDate,
@@ -28,8 +9,53 @@ import {
   isObject as _isObject,
   isString as _isString,
 } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import { getParser as _getParser } from '@ts/viz/components/parse_utils';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import { enumParser } from '@ts/viz/core/utils';
+import type { WidgetSeries } from '@ts/viz/series/base_series';
+
+type DataItem = Record<string, ThemeValue>;
+
+type DataType = string | null | undefined;
+
+type UnitParser = (unit: ThemeValue, field?: string) => ThemeValue;
+
+type FieldParser = [field: string, parser: UnitParser];
+
+type DataSorter = (data: DataItem[], argumentField: string) => DataItem[];
+
+type DataComparer = (a: DataItem, b: DataItem) => number;
+
+type DataPrepareSettings = NonNullable<ChartProperties['dataPrepareSettings']> & {
+  _skipArgumentSorting?: boolean;
+};
+
+interface ValueGroup {
+  series: WidgetSeries[];
+  valueAxis?: AxisInstance;
+  valueOptions?: ThemeValue;
+  valueType?: DataType;
+  valueAxisType?: DataType;
+}
+
+export interface GroupsData {
+  groups: ValueGroup[];
+  argumentAxes?: AxisInstance[];
+  argumentOptions?: ThemeValue;
+  argumentType?: DataType;
+  argumentAxisType?: DataType;
+  categories?: ThemeValue[];
+}
+
+export interface SeriesDataTypes {
+  argumentAxisType?: DataType;
+  valueAxisType?: DataType;
+  argumentType?: DataType;
+  valueType?: DataType;
+  showZero?: boolean;
+}
 
 const STRING = 'string';
 const NUMERIC = 'numeric';
@@ -42,10 +68,13 @@ const VALUE_TYPE = 'valueType';
 const ARGUMENT_TYPE = 'argumentType';
 const axisTypeParser = enumParser([STRING, NUMERIC, DATETIME]);
 
-const _isArray = Array.isArray;
-
-function groupingValues(data, others, valueField, index) {
-  if (index >= 0) {
+function groupingValues(
+  data: DataItem[],
+  others: DataItem,
+  valueField: string,
+  index: number | undefined,
+): void {
+  if (index !== undefined && index >= 0) {
     data.slice(index).forEach((cell) => {
       if (_isDefined(cell[valueField])) {
         others[valueField] += cell[valueField];
@@ -55,18 +84,27 @@ function groupingValues(data, others, valueField, index) {
   }
 }
 
-function processGroups(groups) {
+function processGroups(groups: ValueGroup[]): void {
   groups.forEach((group) => {
-    group.valueType = group.valueAxisType = null;
+    group.valueType = null;
+    group.valueAxisType = null;
     group.series.forEach((series) => {
       series.updateDataType({});
     });
-    group.valueAxis && group.valueAxis.resetTypes(VALUE_TYPE);
+    if (group.valueAxis) {
+      group.valueAxis.resetTypes(VALUE_TYPE);
+    }
   });
 }
 
-function sortValues(data, asc, selector) {
-  const func = asc ? function (a, b) { return a - b; } : function (a, b) { return b - a; };
+function sortValues<T>(data: T[], asc: boolean, selector: (item: T) => ThemeValue): T[] {
+  const func = asc
+    ? function (a: number, b: number): number {
+      return a - b;
+    }
+    : function (a: number, b: number): number {
+      return b - a;
+    };
   data.sort((a, b) => {
     const valA = selector(a);
     const valB = selector(b);
@@ -77,24 +115,27 @@ function sortValues(data, asc, selector) {
   return data;
 }
 
-function resetArgumentAxes(axes) {
-  axes && axes.forEach((axis) => {
-    axis.resetTypes(ARGUMENT_TYPE);
-  });
+function resetArgumentAxes(axes?: AxisInstance[]): void {
+  if (axes) {
+    axes.forEach((axis) => {
+      axis.resetTypes(ARGUMENT_TYPE);
+    });
+  }
 }
 
-function parseCategories(categories, parser) {
-  const newArray = [];
+function parseCategories(categories: ThemeValue[], parser: UnitParser): ThemeValue[] {
+  const newArray: ThemeValue[] = [];
 
   categories.forEach((category) => {
     const parsedCategory = parser(category);
-    // @ts-expect-error
-    parsedCategory !== undefined && newArray.push(parsedCategory);
+    if (parsedCategory !== undefined) {
+      newArray.push(parsedCategory);
+    }
   });
   return newArray;
 }
 
-function parseAxisCategories(groupsData, parsers) {
+function parseAxisCategories(groupsData: GroupsData, parsers: UnitParser[]): void {
   const argumentCategories = groupsData.argumentOptions && groupsData.argumentOptions.categories;
 
   groupsData.groups.forEach((valueGroup, i) => {
@@ -109,11 +150,11 @@ function parseAxisCategories(groupsData, parsers) {
   }
 }
 
-function eigen(x) {
+function eigen<T>(x: T): T {
   return x;
 }
 
-function getType(unit, type) {
+function getType(unit: unknown, type: DataType): DataType {
   let result = type;
   if (type === STRING || _isString(unit)) {
     result = STRING;
@@ -125,25 +166,51 @@ function getType(unit, type) {
   return result;
 }
 
-function correctAxisType(type, axisType, hasCategories, incidentOccurred) {
-  if (type === STRING && (axisType === CONTINUOUS || axisType === LOGARITHMIC || axisType === SEMIDISCRETE)) {
+function correctAxisType(
+  type: DataType,
+  axisType: DataType,
+  hasCategories: boolean,
+  incidentOccurred: IncidentOccurred,
+): 'logarithmic' | 'discrete' | 'semidiscrete' | 'continuous' {
+  if (
+    type === STRING
+    && (axisType === CONTINUOUS || axisType === LOGARITHMIC || axisType === SEMIDISCRETE)
+  ) {
     incidentOccurred('E2002');
   }
-  return axisType === LOGARITHMIC ? LOGARITHMIC : hasCategories || axisType === DISCRETE || type === STRING ? DISCRETE : axisType === SEMIDISCRETE ? SEMIDISCRETE : CONTINUOUS;
+  if (axisType === LOGARITHMIC) {
+    return LOGARITHMIC;
+  }
+  if (hasCategories || axisType === DISCRETE || type === STRING) {
+    return DISCRETE;
+  }
+  return axisType === SEMIDISCRETE ? SEMIDISCRETE : CONTINUOUS;
 }
 
 // Do we really need this one if all it is only for logarithmic case?
-function validUnit(unit, field, incidentOccurred) {
+function validUnit(
+  unit: unknown,
+  field: string | undefined,
+  incidentOccurred: IncidentOccurred,
+): void {
   if (unit) {
     incidentOccurred(!_isNumber(unit) && !_isDate(unit) && !_isString(unit) ? 'E2003' : 'E2004', [field]);
   }
 }
 
-function createParserUnit(type, axisType, incidentOccurred) {
+function createParserUnit(
+  type: DataType,
+  axisType: DataType,
+  incidentOccurred: IncidentOccurred,
+): UnitParser {
   const parser = type ? _getParser(type) : eigen;
-  const filterInfinity = axisType !== DISCRETE ? function (x) { return isFinite(x) || x === undefined ? x : null; } : eigen;
+  const filterInfinity = axisType !== DISCRETE
+    ? function (x: ThemeValue): ThemeValue {
+      return isFinite(x) || x === undefined ? x : null;
+    }
+    : eigen;
 
-  return function (unit, field) {
+  return function (unit: ThemeValue, field?: string): ThemeValue {
     const parseUnit = filterInfinity(parser(unit));
 
     if (parseUnit === undefined) {
@@ -153,13 +220,19 @@ function createParserUnit(type, axisType, incidentOccurred) {
   };
 }
 
-function prepareParsers(groupsData, incidentOccurred) {
-  const argumentParser = createParserUnit(groupsData.argumentType, groupsData.argumentAxisType, incidentOccurred);
-  let sizeParser;
-  let valueParser;
+function prepareParsers(groupsData: GroupsData, incidentOccurred: IncidentOccurred): FieldParser[] {
+  const argumentParser = createParserUnit(
+    groupsData.argumentType,
+    groupsData.argumentAxisType,
+    incidentOccurred,
+  );
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+  let sizeParser: UnitParser;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+  let valueParser: UnitParser;
   const categoryParsers = [argumentParser];
-  const cache = {};
-  const list = [];
+  const cache: Record<string, UnitParser> = {};
+  const list: FieldParser[] = [];
 
   groupsData.groups.forEach((group, groupIndex) => {
     group.series.forEach((series) => {
@@ -167,7 +240,7 @@ function prepareParsers(groupsData, incidentOccurred) {
       sizeParser = createParserUnit(NUMERIC, CONTINUOUS, incidentOccurred);
 
       cache[series.getArgumentField()] = argumentParser;
-      series.getValueFields().forEach((field) => {
+      series.getValueFields().forEach((field: string) => {
         categoryParsers[groupIndex + 1] = valueParser;
         cache[field] = valueParser;
       });
@@ -177,73 +250,79 @@ function prepareParsers(groupsData, incidentOccurred) {
       }
     });
   });
-  for (const field in cache) {
-    // @ts-expect-error
+  for (const field of Object.keys(cache)) {
     list.push([field, cache[field]]);
   }
 
-  list.length && parseAxisCategories(groupsData, categoryParsers);
+  if (list.length) {
+    parseAxisCategories(groupsData, categoryParsers);
+  }
 
   return list;
 }
 
-function getParsedCell(cell, parsers) {
-  let i;
+function getParsedCell(cell: DataItem, parsers: FieldParser[]): DataItem {
   const ii = parsers.length;
-  const obj = extend({}, cell);
-  let field;
-  let value;
-  for (i = 0; i < ii; ++i) {
-    field = parsers[i][0];
-    value = cell[field];
-    obj[field] = parsers[i][1](value, field);
+  const obj: DataItem = extend({}, cell);
+  for (let i = 0; i < ii; i += 1) {
+    const [field, parseField] = parsers[i];
+    obj[field] = parseField(cell[field], field);
   }
   return obj;
 }
 
-function parse(data, parsers) {
-  const parsedData = [];
-  let i;
+function parse(data: DataItem[], parsers: FieldParser[]): DataItem[] {
+  const parsedData: DataItem[] = [];
   const ii = data.length;
   parsedData.length = ii;
-  for (i = 0; i < ii; ++i) {
-    // @ts-expect-error
+  for (let i = 0; i < ii; i += 1) {
     parsedData[i] = getParsedCell(data[i], parsers);
   }
   return parsedData;
 }
 
-function findIndexByThreshold(data, valueField, threshold) {
-  let i;
+function findIndexByThreshold(
+  data: DataItem[],
+  valueField: string,
+  threshold: number | undefined,
+): number {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let i: number;
   const ii = data.length;
-  let value;
-  for (i = 0; i < ii; ++i) {
-    value = data[i][valueField];
-    if (_isDefined(value) && threshold > value) {
+  for (i = 0; i < ii; i += 1) {
+    const value = data[i][valueField];
+    if (_isDefined(value) && threshold !== undefined && threshold > value) {
       break;
     }
   }
   return i;
 }
 
-function groupMinSlices(originalData, argumentField, valueField, smallValuesGrouping) {
-  smallValuesGrouping = smallValuesGrouping || {};
+function groupMinSlices(
+  originalData: DataItem[],
+  argumentField: string,
+  valueField: string,
+  smallValuesGrouping: PieChartSeries['smallValuesGrouping'],
+): void {
+  const groupingOptions = smallValuesGrouping || {};
 
-  const mode = smallValuesGrouping.mode;
-  const others = {};
+  const { mode } = groupingOptions;
+  const others: DataItem = {};
 
   if (!mode || mode === 'none') { return; }
-  others[argumentField] = String(smallValuesGrouping.groupName || 'others');
+  others[argumentField] = String(groupingOptions.groupName || 'others');
   others[valueField] = 0;
 
-  const data = sortValues(originalData.slice(), false, (a) => a[valueField]);
+  const data = sortValues(originalData.slice(), false, (a): ThemeValue => a[valueField]);
 
-  groupingValues(data, others, valueField, mode === 'smallValueThreshold' ? findIndexByThreshold(data, valueField, smallValuesGrouping.threshold) : smallValuesGrouping.topCount);
+  groupingValues(data, others, valueField, mode === 'smallValueThreshold' ? findIndexByThreshold(data, valueField, groupingOptions.threshold) : groupingOptions.topCount);
 
-  others[valueField] && originalData.push(others);
+  if (others[valueField]) {
+    originalData.push(others);
+  }
 }
 
-function groupPieData(data, groupsData) {
+function groupPieData(data: DataItem[], groupsData: GroupsData): void {
   const firstSeries = groupsData.groups[0] && groupsData.groups[0].series[0];
   const isPie = firstSeries && (firstSeries.type === 'pie' || firstSeries.type === 'doughnut' || firstSeries.type === 'donut');
 
@@ -251,21 +330,30 @@ function groupPieData(data, groupsData) {
 
   groupsData.groups.forEach((group) => {
     group.series.forEach((series) => {
-      groupMinSlices(data, series.getArgumentField(), series.getValueFields()[0], series.getOptions().smallValuesGrouping);
+      groupMinSlices(
+        data,
+        series.getArgumentField(),
+        series.getValueFields()[0],
+        series.getOptions().smallValuesGrouping,
+      );
     });
   });
 }
 
-function addUniqueItemToCollection(item, collection, itemsHash) {
+function addUniqueItemToCollection(
+  item: string,
+  collection: string[],
+  itemsHash: Record<string, boolean>,
+): void {
   if (!itemsHash[item]) {
     collection.push(item);
     itemsHash[item] = true;
   }
 }
 
-function getUniqueArgumentFields(groupsData) {
-  const uniqueArgumentFields = [];
-  const hash = {};
+function getUniqueArgumentFields(groupsData: GroupsData): string[] {
+  const uniqueArgumentFields: string[] = [];
+  const hash: Record<string, boolean> = {};
 
   groupsData.groups.forEach((group) => {
     group.series.forEach((series) => {
@@ -276,7 +364,7 @@ function getUniqueArgumentFields(groupsData) {
   return uniqueArgumentFields;
 }
 
-function sort(a, b) {
+function sort(a: ThemeValue, b: ThemeValue): number {
   const result = a - b;
 
   if (isNaN(result)) {
@@ -292,17 +380,17 @@ function sort(a, b) {
   return result;
 }
 
-function sortByArgument(data, argumentField) {
+function sortByArgument(data: DataItem[], argumentField: string): DataItem[] {
   return data.slice().sort((a, b) => sort(a[argumentField], b[argumentField]));
 }
 
-function sortByCallback(data, callback) {
+function sortByCallback(data: DataItem[], callback: DataComparer): DataItem[] {
   return data.slice().sort(callback);
 }
 
-function checkValueTypeOfGroup(group, cell) {
+function checkValueTypeOfGroup(group: ValueGroup, cell: DataItem): DataType {
   group.series.forEach((series) => {
-    series.getValueFields().forEach((field) => {
+    series.getValueFields().forEach((field: string) => {
       group.valueType = getType(cell[field], group.valueType);
     });
   });
@@ -310,57 +398,25 @@ function checkValueTypeOfGroup(group, cell) {
   return group.valueType;
 }
 
-function getSortByCategories(categories) {
-  const hash = {};
+function getSortByCategories(categories: ThemeValue[]): DataSorter {
+  const hash: Record<PropertyKey, number> = {};
 
   categories.forEach((value, i) => {
     hash[value] = i;
   });
 
-  return function (data, argumentField) {
+  return function (data: DataItem[], argumentField: string): DataItem[] {
     return sortValues(data.slice(), true, (a) => hash[a[argumentField]]);
   };
 }
 
-function sortData(data, groupsData, options, uniqueArgumentFields) {
-  const dataByArguments = {};
-  const isDiscrete = groupsData.argumentAxisType === DISCRETE;
-  const userCategories = isDiscrete && groupsData.argumentOptions && groupsData.argumentOptions.categories;
-  let sortFunction = function (data) { return data; };
-  const sortingMethodOption = options.sortingMethod;
-  let reSortCategories;
-
-  if (!userCategories && _isFunction(sortingMethodOption)) {
-    data = sortByCallback(data, sortingMethodOption);
-  }
-  if (isDiscrete) {
-    groupsData.categories = getCategories(data, uniqueArgumentFields, userCategories);
-  }
-
-  if (userCategories || (!_isFunction(sortingMethodOption) && groupsData.argumentType === STRING && !options._skipArgumentSorting)) {
-    // @ts-expect-error
-    sortFunction = getSortByCategories(groupsData.categories);
-  } else if (sortingMethodOption === true && groupsData.argumentType !== STRING) {
-    // @ts-expect-error
-    sortFunction = sortByArgument;
-    reSortCategories = isDiscrete;
-  }
-
-  uniqueArgumentFields.forEach((field) => {
-    // @ts-expect-error
-    dataByArguments[field] = sortFunction(data, field);
-  });
-
-  if (reSortCategories) {
-    groupsData.categories = groupsData.categories.sort(sort);
-  }
-
-  return dataByArguments;
-}
-
-function getCategories(data, uniqueArgumentFields, userCategories) {
-  const categories = userCategories ? userCategories.slice() : [];
-  const existingValues = new Set(categories.map((item) => item.valueOf()));
+function getCategories(
+  data: DataItem[],
+  uniqueArgumentFields: string[],
+  userCategories: ThemeValue[] | false | undefined,
+): ThemeValue[] {
+  const categories: ThemeValue[] = userCategories ? userCategories.slice() : [];
+  const existingValues = new Set(categories.map((item): ThemeValue => item.valueOf()));
 
   uniqueArgumentFields.forEach((field) => {
     data.forEach((item) => {
@@ -380,50 +436,109 @@ function getCategories(data, uniqueArgumentFields, userCategories) {
   return categories;
 }
 
-function checkArgumentTypeOfGroup(series, cell, groupsData) {
+function sortData(
+  data: DataItem[],
+  groupsData: GroupsData,
+  options: DataPrepareSettings,
+  uniqueArgumentFields: string[],
+): Record<string, DataItem[]> {
+  let sortedData = data;
+  const dataByArguments: Record<string, DataItem[]> = {};
+  const isDiscrete = groupsData.argumentAxisType === DISCRETE;
+  const userCategories = isDiscrete
+    && groupsData.argumentOptions
+    && groupsData.argumentOptions.categories;
+  let sortFunction: DataSorter = function (unsortedData) { return unsortedData; };
+  const sortingMethodOption = options.sortingMethod;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let reSortCategories: boolean | undefined;
+
+  if (!userCategories && _isFunction(sortingMethodOption)) {
+    sortedData = sortByCallback(sortedData, sortingMethodOption);
+  }
+  if (isDiscrete) {
+    groupsData.categories = getCategories(sortedData, uniqueArgumentFields, userCategories);
+  }
+
+  if (
+    userCategories
+    || (!_isFunction(sortingMethodOption)
+      && groupsData.argumentType === STRING
+      && !options._skipArgumentSorting)
+  ) {
+    sortFunction = getSortByCategories(groupsData.categories as ThemeValue[]);
+  } else if (sortingMethodOption === true && groupsData.argumentType !== STRING) {
+    sortFunction = sortByArgument;
+    reSortCategories = isDiscrete;
+  }
+
+  uniqueArgumentFields.forEach((field) => {
+    dataByArguments[field] = sortFunction(sortedData, field);
+  });
+
+  if (reSortCategories) {
+    groupsData.categories = (groupsData.categories as ThemeValue[]).sort(sort);
+  }
+
+  return dataByArguments;
+}
+
+function checkArgumentTypeOfGroup(
+  series: WidgetSeries[],
+  cell: DataItem,
+  groupsData: GroupsData,
+): DataType {
   series.forEach((currentSeries) => {
-    groupsData.argumentType = getType(cell[currentSeries.getArgumentField()], groupsData.argumentType);
+    groupsData.argumentType = getType(
+      cell[currentSeries.getArgumentField()],
+      groupsData.argumentType,
+    );
   });
   return groupsData.argumentType;
 }
 
-function checkType(data, groupsData, checkTypeForAllData) {
-  const groupsWithUndefinedValueType = [];
-  const groupsWithUndefinedArgumentType = [];
-  // @ts-expect-error
-  const argumentTypeGroup = groupsData.argumentOptions && axisTypeParser(groupsData.argumentOptions.argumentType);
-  let groupsIndexes;
+function checkType(
+  data: DataItem[],
+  groupsData: GroupsData,
+  checkTypeForAllData: boolean | undefined,
+): void {
+  const groupsWithUndefinedValueType: ValueGroup[] = [];
+  const groupsWithUndefinedArgumentType: ValueGroup[] = [];
+  const argumentTypeGroup = groupsData.argumentOptions
+    && axisTypeParser(groupsData.argumentOptions.argumentType);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let groupsIndexes: number[];
 
   groupsData.groups.forEach((group) => {
     if (!group.series.length) {
       return;
     }
-    // @ts-expect-error
     const valueTypeGroup = group.valueOptions && axisTypeParser(group.valueOptions.valueType);
 
     group.valueType = valueTypeGroup;
     groupsData.argumentType = argumentTypeGroup;
-    // @ts-expect-error
-    !valueTypeGroup && groupsWithUndefinedValueType.push(group);
-    // @ts-expect-error
-    !argumentTypeGroup && groupsWithUndefinedArgumentType.push(group);
+    if (!valueTypeGroup) {
+      groupsWithUndefinedValueType.push(group);
+    }
+    if (!argumentTypeGroup) {
+      groupsWithUndefinedArgumentType.push(group);
+    }
   });
 
   if (groupsWithUndefinedValueType.length || groupsWithUndefinedArgumentType.length) {
     groupsIndexes = groupsWithUndefinedValueType.map((_, index) => index);
-    // @ts-expect-error
     data.some((cell) => {
-      let defineArg;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+      let defineArg: DataType;
 
       groupsWithUndefinedValueType.forEach((group, groupIndex) => {
-        if (checkValueTypeOfGroup(group, cell) && groupsIndexes.indexOf(groupIndex) >= 0) {
+        if (checkValueTypeOfGroup(group, cell) && groupsIndexes.includes(groupIndex)) {
           groupsIndexes.splice(groupIndex, 1);
         }
       });
 
       if (!defineArg) {
         groupsWithUndefinedArgumentType.forEach((group) => {
-          // @ts-expect-error
           defineArg = checkArgumentTypeOfGroup(group.series, cell, groupsData);
         });
       }
@@ -431,35 +546,40 @@ function checkType(data, groupsData, checkTypeForAllData) {
       if (!checkTypeForAllData && defineArg && groupsIndexes.length === 0) {
         return true;
       }
+
+      return undefined;
     });
   }
 }
 
-function checkAxisType(groupsData, incidentOccurred) {
+function checkAxisType(groupsData: GroupsData, incidentOccurred: IncidentOccurred): void {
   const argumentOptions = groupsData.argumentOptions || {};
   const userArgumentCategories = (argumentOptions && argumentOptions.categories) || [];
-  const argumentAxisType = correctAxisType(groupsData.argumentType, argumentOptions.type, !!userArgumentCategories.length, incidentOccurred);
+  const argumentAxisType = correctAxisType(
+    groupsData.argumentType,
+    argumentOptions.type,
+    !!userArgumentCategories.length,
+    incidentOccurred,
+  );
 
   groupsData.groups.forEach((group) => {
     const valueOptions = group.valueOptions || {};
     const valueCategories = valueOptions.categories || [];
-    const valueAxisType = correctAxisType(group.valueType, valueOptions.type, !!valueCategories.length, incidentOccurred);
+    const valueAxisType = correctAxisType(
+      group.valueType,
+      valueOptions.type,
+      !!valueCategories.length,
+      incidentOccurred,
+    );
 
     group.series.forEach((series) => {
-      const optionsSeries = {};
-      // @ts-expect-error
+      const optionsSeries: SeriesDataTypes = {};
       optionsSeries.argumentAxisType = argumentAxisType;
-      // @ts-expect-error
       optionsSeries.valueAxisType = valueAxisType;
-      // @ts-expect-error
       groupsData.argumentAxisType = groupsData.argumentAxisType || optionsSeries.argumentAxisType;
-      // @ts-expect-error
       group.valueAxisType = group.valueAxisType || optionsSeries.valueAxisType;
-      // @ts-expect-error
       optionsSeries.argumentType = groupsData.argumentType;
-      // @ts-expect-error
       optionsSeries.valueType = group.valueType;
-      // @ts-expect-error
       optionsSeries.showZero = valueOptions.showZero;
       series.updateDataType(optionsSeries);
     });
@@ -480,20 +600,16 @@ function checkAxisType(groupsData, incidentOccurred) {
   }
 }
 
-function verifyData(source, incidentOccurred) {
-  const data = [];
+function verifyData(source: ThemeValue, incidentOccurred: IncidentOccurred): DataItem[] {
+  const data: DataItem[] = [];
   const sourceIsDefined = _isDefined(source);
-  let hasError = sourceIsDefined && !_isArray(source);
-  let i;
-  let ii;
-  let k;
-  let item;
+  let hasError = sourceIsDefined && !Array.isArray(source);
   if (sourceIsDefined && !hasError) {
-    for (i = 0, ii = source.length, k = 0; i < ii; ++i) {
-      item = source[i];
+    for (let i = 0, ii = source.length, k = 0; i < ii; i += 1) {
+      const item = source[i];
       if (_isObject(item)) {
-        // @ts-expect-error
-        data[k++] = item;
+        data[k] = item;
+        k += 1;
       } else if (item) { // TODO: And what about `null`, `undefined` and `0`?
         hasError = true;
       }
@@ -505,29 +621,42 @@ function verifyData(source, incidentOccurred) {
   return data;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let validateData = function (data, groupsData, incidentOccurred, options) {
-  data = verifyData(data, incidentOccurred);
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+export let validateData = function (
+  data: ThemeValue,
+  groupsData: GroupsData,
+  incidentOccurred: IncidentOccurred,
+  options: DataPrepareSettings,
+): Record<string, DataItem[]> {
+  let validData = data;
+  validData = verifyData(validData, incidentOccurred);
 
-  groupsData.argumentType = groupsData.argumentAxisType = null;
+  groupsData.argumentType = null;
+  groupsData.argumentAxisType = null;
 
   processGroups(groupsData.groups);
   resetArgumentAxes(groupsData.argumentAxes);
 
-  checkType(data, groupsData, options.checkTypeForAllData);
+  checkType(validData, groupsData, options.checkTypeForAllData);
   checkAxisType(groupsData, incidentOccurred);
 
   if (options.convertToAxisDataType) {
-    data = parse(data, prepareParsers(groupsData, incidentOccurred));
+    validData = parse(validData, prepareParsers(groupsData, incidentOccurred));
   }
-  groupPieData(data, groupsData);
+  groupPieData(validData, groupsData);
 
-  const dataByArgumentFields = sortData(data, groupsData, options, getUniqueArgumentFields(groupsData));
+  const dataByArgumentFields = sortData(
+    validData,
+    groupsData,
+    options,
+    getUniqueArgumentFields(groupsData),
+  );
 
   return dataByArgumentFields;
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_validateData(value: typeof validateData): void {
   validateData = value;
 }

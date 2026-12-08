@@ -1,7 +1,7 @@
 import $ from 'jquery';
 import windowUtils from 'core/utils/window';
 
-import '__internal/grids/pivot_grid/m_widget';
+import '__internal/grids/pivot_grid/widget';
 
 const createPivotGrid = function(options) {
     const pivotGridElement = $('#pivotGrid').dxPivotGrid(options);

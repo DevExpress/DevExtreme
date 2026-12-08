@@ -454,6 +454,81 @@ QUnit.module('basic options', moduleConfig, () => {
         });
     });
 
+    QUnit.test('current style image should be hidden from assistive technologies because the style name follows it as text', function(assert) {
+        const done = assert.async();
+
+        $('#map').dxMap({
+            provider: 'azure',
+            controls: true,
+            onReady: () => {
+                const $currentStyleImage = $('#map').find('.curr-style img');
+
+                assert.strictEqual($currentStyleImage.attr('aria-hidden'), 'true');
+
+                done();
+            }
+        });
+    });
+
+    QUnit.test('current style image should be hidden from assistive technologies after controls are turned off and on again', function(assert) {
+        const done = assert.async();
+        const mapReadyDeferred = $.Deferred();
+
+        const map = $('#map').dxMap({
+            provider: 'azure',
+            controls: true,
+            onReady: () => {
+                mapReadyDeferred.resolve();
+            }
+        }).dxMap('instance');
+
+        mapReadyDeferred.done(() => {
+            map.option('onUpdated', () => {
+                assert.strictEqual($('#map').find('.curr-style img').length, 0);
+
+                map.option('onUpdated', () => {
+                    const $currentStyleImage = $('#map').find('.curr-style img');
+
+                    assert.strictEqual($currentStyleImage.length, 1);
+                    assert.strictEqual($currentStyleImage.attr('aria-hidden'), 'true');
+
+                    done();
+                });
+
+                map.option('controls', true);
+            });
+
+            map.option('controls', false);
+        });
+    });
+
+    QUnit.test('marker icon should stay available to assistive technologies when controls are turned on at runtime', function(assert) {
+        const done = assert.async();
+        const mapReadyDeferred = $.Deferred();
+
+        const map = $('#map').dxMap({
+            provider: 'azure',
+            markers: [{ location: [33, 33], iconSrc: 'customMarker.png' }],
+            onReady: () => {
+                mapReadyDeferred.resolve();
+            }
+        }).dxMap('instance');
+
+        mapReadyDeferred.done(() => {
+            map.option('onUpdated', () => {
+                const $markerIcon = $('#map').find(`.${MARKER_CLASS}`);
+
+                assert.strictEqual($('#map').find('.curr-style img').attr('aria-hidden'), 'true');
+                assert.strictEqual($markerIcon.attr('alt'), 'Marker icon');
+                assert.strictEqual($markerIcon.attr('aria-hidden'), undefined);
+
+                done();
+            });
+
+            map.option('controls', true);
+        });
+    });
+
     QUnit.test('map should set interactive state depending on disabled option', function(assert) {
         const done = assert.async();
         const d1 = $.Deferred();

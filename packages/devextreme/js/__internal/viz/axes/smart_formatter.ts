@@ -1,20 +1,5 @@
-/* eslint-disable no-else-return */
-/* eslint-disable spellcheck/spell-checker */
-/* eslint-disable max-depth */
-/* eslint-disable radix */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable no-plusplus */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { TimeInterval } from '@js/common/charts';
+import type { FormatObject } from '@js/common/core/localization';
 import formatHelper from '@ts/core/format_helper';
 import {
   applyDataTypePreset,
@@ -22,14 +7,35 @@ import {
   isLocaleOnlyFormat,
   withFormatLocale,
 } from '@ts/core/global_format_config';
+import type { DatesDifferences } from '@ts/core/utils/date';
 import { dateUtils } from '@ts/core/utils/date';
 import { adjust, getExponent, getPrecision } from '@ts/core/utils/math';
 import {
   isDefined, isExponential, isFunction, isObject,
 } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { getAdjustedLog10 as log10 } from '@ts/viz/core/utils';
+import type { PointInstance } from '@ts/viz/series/points/base_point';
 
-const _format = formatHelper.format;
+interface SmartFormatterOptions {
+  labelOptions: Record<string, ThemeValue>;
+  ticks: ThemeValue[];
+  tickInterval?: ThemeValue;
+  type?: string;
+  dataType?: string;
+  logarithmBase?: number;
+  showTransition?: boolean;
+  point?: PointInstance;
+}
+
+interface FormatRangeOptions {
+  startValue: ThemeValue;
+  endValue: ThemeValue;
+  tickInterval: ThemeValue;
+  argumentFormat: ThemeValue;
+  axisOptions: Pick<SmartFormatterOptions, 'dataType' | 'type' | 'logarithmBase'>;
+}
+
 const { abs, floor } = Math;
 
 const EXPONENTIAL = 'exponential';
@@ -38,12 +44,31 @@ const dateUnitIntervals = ['millisecond', 'second', 'minute', 'hour', 'day', 'mo
 const INTERVALS_MAP = {
   week: 'day',
   quarter: 'month',
+  // eslint-disable-next-line spellcheck/spell-checker -- a format name
   shorttime: 'hour',
   longtime: 'second',
 };
 
-function patchFirstTickDiff(differences, tickFormatIndex) {
-  for (let i = tickFormatIndex; i < dateUnitIntervals.length - 1; i++) {
+function resetDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
+  const dateUnitInterval = dateUnitIntervals[intervalIndex];
+
+  if (differences[dateUnitInterval]) {
+    differences[dateUnitInterval] = false;
+    differences.count -= 1;
+  }
+}
+
+function setDateUnitInterval(differences: DatesDifferences, intervalIndex: number): void {
+  const dateUnitInterval = dateUnitIntervals[intervalIndex];
+
+  if (differences[dateUnitInterval] === false) {
+    differences[dateUnitInterval] = true;
+    differences.count += 1;
+  }
+}
+
+function patchFirstTickDiff(differences: DatesDifferences, tickFormatIndex: number): void {
+  for (let i = tickFormatIndex; i < dateUnitIntervals.length - 1; i += 1) {
     const dateUnitInterval = dateUnitIntervals[i];
     if (i === tickFormatIndex) {
       setDateUnitInterval(differences, tickFormatIndex + (differences.millisecond ? 2 : 1));
@@ -55,75 +80,56 @@ function patchFirstTickDiff(differences, tickFormatIndex) {
   }
 }
 
-function patchTickDiff(differences, tickFormatIndex) {
+function patchTickDiff(differences: DatesDifferences, tickFormatIndex: number): boolean {
   let patched = false;
-  for (let i = dateUnitIntervals.length - 1; i >= tickFormatIndex; i--) {
+  for (let i = dateUnitIntervals.length - 1; i >= tickFormatIndex; i -= 1) {
     const dateUnitInterval = dateUnitIntervals[i];
-    if (differences[dateUnitInterval]) {
-      if (i - tickFormatIndex > 1) {
-        for (let j = 0; j <= tickFormatIndex; j++) {
-          resetDateUnitInterval(differences, j);
-          patched = true;
-        }
-        break;
+    if (differences[dateUnitInterval] && i - tickFormatIndex > 1) {
+      for (let j = 0; j <= tickFormatIndex; j += 1) {
+        resetDateUnitInterval(differences, j);
+        patched = true;
       }
+      break;
     }
   }
   return patched;
 }
 
-function getDatesDifferences(prevDate, curDate, nextDate?, tickIntervalFormat?) {
-  tickIntervalFormat = INTERVALS_MAP[tickIntervalFormat] || tickIntervalFormat;
+function getDatesDifferences(
+  prevDate: Date,
+  curDate: Date,
+  nextDate?: Date,
+  tickIntervalFormat?: ThemeValue,
+): DatesDifferences {
+  const intervalFormat = INTERVALS_MAP[tickIntervalFormat] || tickIntervalFormat;
 
-  const tickFormatIndex = dateUnitIntervals.indexOf(tickIntervalFormat);
+  const tickFormatIndex = dateUnitIntervals.indexOf(intervalFormat);
 
   if (nextDate) {
     const nextDifferences = dateUtils.getDatesDifferences(curDate, nextDate);
-    if (nextDifferences[tickIntervalFormat]) {
+    if (nextDifferences[intervalFormat]) {
       patchFirstTickDiff(nextDifferences, tickFormatIndex);
     }
     return nextDifferences;
-  } else {
-    const prevDifferences = dateUtils.getDatesDifferences(prevDate, curDate);
-    const patched = patchTickDiff(prevDifferences, tickFormatIndex);
-    if (!patched && prevDifferences.count === 1) {
-      setDateUnitInterval(prevDifferences, tickFormatIndex);
-    }
-    return prevDifferences;
   }
-}
-
-function resetDateUnitInterval(differences, intervalIndex) {
-  const dateUnitInterval = dateUnitIntervals[intervalIndex];
-
-  if (differences[dateUnitInterval]) {
-    differences[dateUnitInterval] = false;
-    differences.count--;
+  const prevDifferences = dateUtils.getDatesDifferences(prevDate, curDate);
+  const patched = patchTickDiff(prevDifferences, tickFormatIndex);
+  if (!patched && prevDifferences.count === 1) {
+    setDateUnitInterval(prevDifferences, tickFormatIndex);
   }
+  return prevDifferences;
 }
 
-function setDateUnitInterval(differences, intervalIndex) {
-  const dateUnitInterval = dateUnitIntervals[intervalIndex];
-
-  if (differences[dateUnitInterval] === false) {
-    differences[dateUnitInterval] = true;
-    differences.count++;
-  }
+function getNoZeroIndex(str: string): number {
+  return str.length - parseInt(str, 10).toString().length;
 }
 
-function getNoZeroIndex(str) {
-  return str.length - parseInt(str).toString().length;
-}
-
-function getTransitionTickIndex(ticks, value) {
-  let i;
-  let curDiff;
-  let minDiff;
+function getTransitionTickIndex(ticks: ThemeValue[], value: ThemeValue): number {
   let nearestTickIndex = 0;
 
-  minDiff = abs(value - ticks[0]);
-  for (i = 1; i < ticks.length; i++) {
-    curDiff = abs(value - ticks[i]);
+  let minDiff = abs(value - ticks[0]);
+  for (let i = 1; i < ticks.length; i += 1) {
+    const curDiff = abs(value - ticks[i]);
     if (curDiff < minDiff) {
       minDiff = curDiff;
       nearestTickIndex = i;
@@ -133,22 +139,25 @@ function getTransitionTickIndex(ticks, value) {
   return nearestTickIndex;
 }
 
-function splitDecimalNumber(value) {
+function splitDecimalNumber(value: number): string[] {
   return value.toString().split('.');
 }
 
-function createFormat(type) {
+function createFormat(type: ThemeValue): FormatObject {
+  let formatType = type;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let formatter;
 
-  if (isFunction(type)) {
-    formatter = type;
-    type = null;
+  if (isFunction(formatType)) {
+    formatter = formatType;
+    formatType = null;
   }
-  return { type, formatter };
+  return { type: formatType, formatter };
 }
 
-function formatLogarithmicNumber(tick, localeOnlyFormat?) {
+function formatLogarithmicNumber(tick: number, localeOnlyFormat?: ThemeValue): string {
   const log10Tick = log10(abs(tick));
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let type;
 
   if (log10Tick > 0) {
@@ -156,15 +165,23 @@ function formatLogarithmicNumber(tick, localeOnlyFormat?) {
   } else if (log10Tick < -4) {
     type = EXPONENTIAL;
   } else {
-    return _format(adjust(tick), localeOnlyFormat);
+    return formatHelper.format(adjust(tick), localeOnlyFormat) as string;
   }
 
-  return _format(tick, withFormatLocale({ type, precision: 0 }, localeOnlyFormat?.locale));
+  return formatHelper.format(
+    tick,
+    withFormatLocale({ type, precision: 0 }, localeOnlyFormat?.locale),
+  ) as string;
 }
 
-function getDateTimeFormat(tick, { showTransition, ticks, tickInterval }) {
-  let typeFormat = dateUtils.getDateFormatByTickInterval(tickInterval);
+function getDateTimeFormat(
+  tick: ThemeValue,
+  { showTransition, ticks, tickInterval }: SmartFormatterOptions,
+): FormatObject {
+  let typeFormat: ThemeValue = dateUtils.getDateFormatByTickInterval(tickInterval);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let prevDateIndex;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let nextDateIndex;
 
   if (showTransition && ticks.length) {
@@ -178,26 +195,37 @@ function getDateTimeFormat(tick, { showTransition, ticks, tickInterval }) {
         prevDateIndex = indexOfTick === 0 ? ticks.length - 1 : indexOfTick - 1;
         nextDateIndex = indexOfTick === 0 ? 1 : -1;
       }
-      const datesDifferences = getDatesDifferences(ticks[prevDateIndex], tick, ticks[nextDateIndex], typeFormat);
+      const datesDifferences = getDatesDifferences(
+        ticks[prevDateIndex],
+        tick,
+        ticks[nextDateIndex],
+        typeFormat,
+      );
       typeFormat = formatHelper.getDateFormatByDifferences(datesDifferences, typeFormat);
     }
   }
   return createFormat(typeFormat);
 }
 
-function getFormatExponential(tick, tickInterval) {
+function getFormatExponential(tick: number, tickInterval: number): number {
   const stringTick = abs(tick).toString();
   if (isExponential(tick)) {
-    return Math.max(abs(getExponent(tick) - getExponent(tickInterval)), abs(getPrecision(tick) - getPrecision(tickInterval)));
+    return Math.max(
+      abs(getExponent(tick) - getExponent(tickInterval)),
+      abs(getPrecision(tick) - getPrecision(tickInterval)),
+    );
   }
   return abs(getNoZeroIndex(stringTick.split('.')[1]) - getExponent(tickInterval) + 1);
 }
 
-function getFormatWithModifier(tick, tickInterval) {
+function getFormatWithModifier(
+  tick: number,
+  tickInterval: number,
+): { precision: number; type: string } {
   const tickIntervalIndex = floor(log10(tickInterval));
-  let tickIndex;
   let precision = 0;
-  let actualIndex = tickIndex = floor(log10(abs(tick)));
+  const tickIndex = floor(log10(abs(tick)));
+  let actualIndex = tickIndex;
 
   if (tickIndex - tickIntervalIndex >= 2) {
     actualIndex = tickIntervalIndex;
@@ -220,9 +248,9 @@ function getFormatWithModifier(tick, tickInterval) {
   return { precision, type: typeFormat };
 }
 
-function getHighDiffFormat(diff) {
+function getHighDiffFormat(diff: DatesDifferences): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (diff[i] === true || i === 'hour' || stop) {
       diff[i] = false;
       stop = true;
@@ -233,9 +261,9 @@ function getHighDiffFormat(diff) {
   return createFormat(formatHelper.getDateFormatByDifferences(diff));
 }
 
-function getHighAndSelfDiffFormat(diff, interval) {
+function getHighAndSelfDiffFormat(diff: DatesDifferences, interval: ThemeValue): FormatObject {
   let stop = false;
-  for (const i in diff) {
+  for (const i of Object.keys(diff)) {
     if (stop) {
       diff[i] = false;
     } else if (i === interval) {
@@ -247,42 +275,43 @@ function getHighAndSelfDiffFormat(diff, interval) {
   return createFormat(formatHelper.getDateFormatByDifferences(diff));
 }
 
-function formatDateRange(startValue, endValue, tickInterval) {
+function formatDateRange(startValue: Date, endValue: Date, tickInterval: ThemeValue): string {
   const diff = getDatesDifferences(startValue, endValue);
   const typeFormat = dateUtils.getDateFormatByTickInterval(tickInterval);
   const diffFormatType = formatHelper.getDateFormatByDifferences(diff, typeFormat);
   const diffFormat = createFormat(diffFormatType);
-  const values = [];
+  const values: string[] = [];
 
   if (tickInterval in diff) {
-    const rangeFormat = getHighAndSelfDiffFormat(getDatesDifferences(startValue, endValue), tickInterval);
-    const value = _format(startValue, rangeFormat);
+    const rangeFormat = getHighAndSelfDiffFormat(
+      getDatesDifferences(startValue, endValue),
+      tickInterval,
+    );
+    const value = formatHelper.format(startValue, rangeFormat);
 
     if (value) {
-      // @ts-expect-error
       values.push(value);
     }
   } else {
     const rangeFormat = getHighDiffFormat(getDatesDifferences(startValue, endValue));
-    const highValue = _format(startValue, rangeFormat);
+    const highValue = formatHelper.format(startValue, rangeFormat);
 
     if (highValue) {
-      // @ts-expect-error
       values.push(highValue);
     }
-    // @ts-expect-error
-    values.push(`${_format(startValue, diffFormat)} - ${_format(endValue, diffFormat)}`);
+    values.push(`${formatHelper.format(startValue, diffFormat)} - ${formatHelper.format(endValue, diffFormat)}`);
   }
 
   return values.join(', ');
 }
 
-function processDateInterval(interval) {
+function processDateInterval(
+  interval: Record<string, number> | TimeInterval | number | undefined,
+): Record<string, number> | string | number | undefined {
   if (isObject(interval)) {
-    // @ts-expect-error an interval object holds numbers
     const units: Record<string, number> = interval;
     const dateUnits = Object.keys(units);
-    const sum = dateUnits.reduce((sum, k) => units[k] + sum, 0);
+    const sum = dateUnits.reduce((partialSum, k) => units[k] + partialSum, 0);
     if (sum === 1) {
       const dateUnit = dateUnits.filter((k) => units[k] === 1)[0];
       return dateUnit.slice(0, dateUnit.length - 1);
@@ -291,21 +320,23 @@ function processDateInterval(interval) {
   return interval;
 }
 
-export function smartFormatter(tick, options) {
+export function smartFormatter(tick: ThemeValue, options: SmartFormatterOptions): string {
+  let tickValue = tick;
   let { tickInterval } = options;
-  const stringTick = abs(tick).toString();
+  const stringTick = abs(tickValue).toString();
   let { format } = options.labelOptions;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let localeOnlyFormat;
   const { ticks } = options;
   const isLogarithmic = options.type === 'logarithmic';
   const globalFormatDataType = options.dataType === 'datetime' ? 'datetime' : 'number';
 
-  if (ticks.length === 1 && ticks.indexOf(tick) === 0 && !isDefined(tickInterval)) {
-    tickInterval = abs(tick) >= 1 ? 1 : adjust(1 - abs(tick), tick);
+  if (ticks.length === 1 && ticks.indexOf(tickValue) === 0 && !isDefined(tickInterval)) {
+    tickInterval = abs(tickValue) >= 1 ? 1 : adjust(1 - abs(tickValue), tickValue);
   }
 
-  if (Object.is(tick, -0)) {
-    tick = 0;
+  if (Object.is(tickValue, -0)) {
+    tickValue = 0;
   }
 
   if (!isDefined(format)) {
@@ -317,35 +348,35 @@ export function smartFormatter(tick, options) {
     format = undefined;
   }
 
-  if (!isDefined(format) && options.type !== 'discrete' && tick && (options.logarithmBase === 10 || !isLogarithmic)) {
+  if (!isDefined(format) && options.type !== 'discrete' && tickValue && (options.logarithmBase === 10 || !isLogarithmic)) {
     if (options.dataType !== 'datetime' && isDefined(tickInterval)) {
-      if (ticks.length && ticks.indexOf(tick) === -1) {
-        const indexOfTick = getTransitionTickIndex(ticks, tick);
-        tickInterval = adjust(abs(tick - ticks[indexOfTick]), tick);
+      if (ticks.length && !ticks.includes(tickValue)) {
+        const indexOfTick = getTransitionTickIndex(ticks, tickValue);
+        tickInterval = adjust(abs(tickValue - ticks[indexOfTick]), tickValue);
       }
 
       if (isLogarithmic) {
-        return formatLogarithmicNumber(tick, localeOnlyFormat);
+        return formatLogarithmicNumber(tickValue, localeOnlyFormat);
       }
       let separatedTickInterval = splitDecimalNumber(tickInterval);
-      if (separatedTickInterval < 2) {
-        separatedTickInterval = splitDecimalNumber(tick);
+      if (separatedTickInterval.length < 2 && !isExponential(tickValue)) {
+        separatedTickInterval = splitDecimalNumber(tickValue);
       }
       if (separatedTickInterval.length > 1 && !isExponential(tickInterval)) {
         format = {
           type: formats[0],
           precision: separatedTickInterval[1].length,
         };
-      } else if (isExponential(tickInterval) && (stringTick.includes('.') || isExponential(tick))) {
+      } else if (isExponential(tickInterval) && (stringTick.includes('.') || isExponential(tickValue))) {
         format = {
           type: EXPONENTIAL,
-          precision: getFormatExponential(tick, tickInterval),
+          precision: getFormatExponential(tickValue, tickInterval),
         };
       } else {
-        format = getFormatWithModifier(tick, tickInterval);
+        format = getFormatWithModifier(tickValue, tickInterval);
       }
     } else if (options.dataType === 'datetime') {
-      format = getDateTimeFormat(tick, options);
+      format = getDateTimeFormat(tickValue, options);
     }
   }
 
@@ -353,12 +384,16 @@ export function smartFormatter(tick, options) {
     ? withFormatLocale(format, localeOnlyFormat?.locale)
     : applyDataTypePreset(localeOnlyFormat, globalFormatDataType);
 
-  return _format(tick, format);
+  return formatHelper.format(tickValue, format) as string;
 }
 
 export function formatRange({
-  startValue, endValue, tickInterval, argumentFormat, axisOptions: { dataType, type, logarithmBase },
-}) {
+  startValue,
+  endValue,
+  tickInterval,
+  argumentFormat,
+  axisOptions: { dataType, type, logarithmBase },
+}: FormatRangeOptions): string {
   if (type === 'discrete') {
     return '';
   }

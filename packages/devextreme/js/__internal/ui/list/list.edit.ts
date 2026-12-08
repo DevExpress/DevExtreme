@@ -190,11 +190,9 @@ class ListEdit extends ListBase {
   }
 
   _initDataSource(): void {
-    // @ts-expect-error ts-error
     super._initDataSource();
 
     if (!this._isPageSelectAll()) {
-      // @ts-expect-error ts-error
       this._dataSource?.requireTotalCount(true);
     }
   }

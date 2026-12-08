@@ -1,4 +1,5 @@
 import { test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../../helpers/screenshots';
 import Scheduler from '../../../../../../models/scheduler';
@@ -95,7 +96,7 @@ const resourceDataSource = [{
 }];
 
 test.describe('Layout:BrowserResize', () => {
-  [{
+  ([{
     currentView: 'agenda',
     currentDate: new Date(2017, 4, 25),
   }, {
@@ -110,7 +111,7 @@ test.describe('Layout:BrowserResize', () => {
   }, {
     currentView: 'timelineDay',
     currentDate: new Date(2017, 4, 26),
-  }].forEach(({ currentView, currentDate }) => {
+  }] as const).forEach(({ currentView, currentDate }) => {
     test(`Appointment layout after resize should be rendered right in '${currentView}'`, async ({ page }) => {
       await createWidget(page, 'dxScheduler', {
         dataSource: data,
@@ -125,7 +126,7 @@ test.describe('Layout:BrowserResize', () => {
         height: 600,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await testScreenshot(
         page,

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="utf-8">
     <title>Playwright Tests Container</title>
 
     <link rel="dx-theme" data-theme="fluent.blue.light" href="/packages/devextreme/artifacts/css/dx.fluent.blue.light.css" data-active="true">
@@ -15,9 +16,36 @@
     <link rel="dx-theme" data-theme="material.blue.dark" href="/packages/devextreme/artifacts/css/dx.material.blue.dark.css" data-active="false">
     <link rel="dx-theme" data-theme="material.blue.light.compact" href="/packages/devextreme/artifacts/css/dx.material.blue.light.compact.css" data-active="false">
 
+    <script type="text/javascript">
+        // The optional libraries: a test lists the ones it needs in the "libraries" option
+        // (fixtures.ts), which passes them in the query string, e.g. "container.html?libraries=quill".
+        // Every test loads this page, so the others do without them.
+        (() => {
+            const ARTIFACTS = '/packages/devextreme/artifacts';
+            const LIBRARIES = {
+                quill: [`<script type="text/javascript" src="${ARTIFACTS}/js/dx-quill.min.js"><\/script>`],
+                gantt: [
+                    `<link rel="stylesheet" type="text/css" href="${ARTIFACTS}/css/dx-gantt.min.css">`,
+                    `<script type="text/javascript" src="${ARTIFACTS}/js/dx-gantt.min.js"><\/script>`,
+                ],
+                aiIntegration: [`<script type="text/javascript" src="${ARTIFACTS}/js/dx.ai-integration.js"><\/script>`],
+            };
+            const requested = (new URLSearchParams(window.location.search).get('libraries') ?? '').split(',');
+
+            window.writeLibraries = (...names) => {
+                names
+                    .filter((name) => requested.includes(name))
+                    .forEach((name) => document.write(LIBRARIES[name].join('')));
+            };
+        })();
+    </script>
+
     <script type="text/javascript" src="/packages/devextreme/artifacts/js/jquery.min.js"></script>
+    <!-- dx.all.js reads Quill and Gantt once, while it loads, so they have to come first -->
+    <script type="text/javascript">writeLibraries('quill', 'gantt');</script>
     <script type="text/javascript" src="/packages/devextreme/artifacts/js/dx.all.js"></script>
     <script type="text/javascript" src="/packages/devextreme/artifacts/js/dx.aspnet.data.js"></script>
+    <script type="text/javascript">writeLibraries('aiIntegration');</script>
 
     <style>
         * { caret-color: transparent !important; }

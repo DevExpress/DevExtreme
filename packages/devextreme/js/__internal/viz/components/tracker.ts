@@ -1,9 +1,4 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-
+import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { name as clickEventName } from '@ts/events/click';
 import eventsEngine from '@ts/events/core/events_engine';
@@ -20,7 +15,7 @@ interface TrackerNode {
 }
 
 interface TrackerWidget {
-  _renderer: { getRootOffset: () => { left: number; top: number } };
+  _renderer: { getRootOffset: () => Coordinates };
   _getOption: (name: string) => ThemeValue;
   clearHover: () => void;
   hideTooltip: () => void;
@@ -32,7 +27,7 @@ interface TrackerClickEvent {
   event: ThemeValue;
 }
 
-interface TrackerParameters {
+export interface TrackerParameters {
   widget: TrackerWidget;
   root: ThemeValue;
   getData: (e: ThemeValue, tooltipData?: boolean) => ThemeValue;
@@ -41,75 +36,14 @@ interface TrackerParameters {
   getCoords?: (e: ThemeValue) => number[];
 }
 
-export class Tracker {
-  declare _disposeHandlers: () => void;
+type ClickTrackerParameters = TrackerParameters & Required<Pick<TrackerParameters, 'getCoords'>>;
 
-  constructor(parameters: TrackerParameters) {
-    this._initHandlers(parameters);
-  }
-
-  _initHandlers(parameters: TrackerParameters): void {
-    const document = domAdapter.getDocument();
-
-    parameters.getCoords = function (e): number[] {
-      // TODO: Looks like "eventData" just returns e.pageX, e.pageY. Investigate and use just e.pageX, e.pageY is possible. Don't forget about touch.
-      const data = _eventData(e);
-      const offset = parameters.widget._renderer.getRootOffset();
-      return [data.x - offset.left, data.y - offset.top];
-    };
-
-    parameters.root.on(clickEventName, clickHandler);
-    parameters.root.on(downPointerEventName, downHandler);
-    eventsEngine.on(document, downPointerEventName, downHandler);
-    eventsEngine.on(document, movePointerEventName, moveHandler);
-    this._disposeHandlers = function (): void {
-      parameters.root.off(clickEventName, clickHandler);
-      parameters.root.off(downPointerEventName, downHandler);
-      eventsEngine.off(document, downPointerEventName, downHandler);
-      eventsEngine.off(document, movePointerEventName, moveHandler);
-    };
-
-    function clickHandler(e: ThemeValue): void {
-      processClick(e, parameters);
-    }
-
-    // Previously "stopPropagation" was called from the "downHandler" - so event triggered on "root" is not then triggered on "document".
-    // Unfortunately it occurred (during T396917) that on touch devices calling "stopPropagation" prevents the following "dxclick" event.
-    // Generally I think it would be better to use only (dxpointerdown, dxpointermove, dxpointerup) events (of course click is then implemented manually).
-    // But for now removing "stopPropagation" will suffice - it can be implemented faster and with less changes, there are no known drawbacks in it.
-    // We use "stopPropagation" to prevent unexpected scrolling or zooming when widget has some own scrolling behavior and is located inside another widget
-    // (like dxScrollable) with its own scrolling behavior - dxTreeMap does not have own scrolling behavior.
-    let isRootDown = false;
-
-    function downHandler(e: ThemeValue): void {
-      if (isRootDown) {
-        isRootDown = false;
-      } else {
-        if (parameters.getData(e) !== undefined) {
-          isRootDown = true;
-        }
-        moveHandler(e);
-      }
-    }
-
-    function moveHandler(e: ThemeValue): void {
-      processHover(e, parameters);
-      parameters.widget._getOption('tooltip').enabled && processTooltip(e, parameters);
-    }
-  }
-
-  dispose(): void {
-    this._disposeHandlers();
-  }
-}
-
-function processClick(e: ThemeValue, params: TrackerParameters): void {
+function processClick(e: ThemeValue, params: ClickTrackerParameters): void {
   const id = params.getData(e);
 
   if (id >= 0) {
     params.click({
       node: params.getNode(id),
-      // @ts-expect-error getCoords is optional for the caller; _initHandlers assigns it before any handler is attached
       coords: params.getCoords(e),
       event: e,
     });
@@ -128,12 +62,83 @@ function processHover(e: ThemeValue, params: TrackerParameters): void {
 
 function processTooltip(e: ThemeValue, params: TrackerParameters): void {
   const id = params.getData(e, true);
-  let coords;
 
   if (id >= 0) {
-    coords = _eventData(e);
+    const coords = _eventData(e);
     params.getNode(id).showTooltip([coords.x, coords.y]);
   } else {
     params.widget.hideTooltip();
+  }
+}
+
+export class Tracker {
+  declare _disposeHandlers: () => void;
+
+  constructor(parameters: TrackerParameters) {
+    this._initHandlers(parameters);
+  }
+
+  _initHandlers(parameters: TrackerParameters): void {
+    const document = domAdapter.getDocument();
+
+    const getCoords: ClickTrackerParameters['getCoords'] = function (e): number[] {
+      // TODO: Looks like "eventData" just returns e.pageX, e.pageY. Investigate and use just
+      // e.pageX, e.pageY is possible. Don't forget about touch.
+      const data = _eventData(e);
+      const offset = parameters.widget._renderer.getRootOffset();
+      return [data.x - offset.left, data.y - offset.top];
+    };
+    const params = Object.assign(parameters, { getCoords });
+
+    function clickHandler(e: ThemeValue): void {
+      processClick(e, params);
+    }
+
+    parameters.root.on(clickEventName, clickHandler);
+
+    function moveHandler(e: ThemeValue): void {
+      processHover(e, parameters);
+      if (parameters.widget._getOption('tooltip').enabled) {
+        processTooltip(e, parameters);
+      }
+    }
+
+    // Previously "stopPropagation" was called from the "downHandler" - so event triggered on "root"
+    // is not then triggered on "document".
+    // Unfortunately it occurred (during T396917) that on touch devices calling "stopPropagation"
+    // prevents the following "dxclick" event.
+    // Generally I think it would be better to use only (dxpointerdown, dxpointermove, dxpointerup)
+    // events (of course click is then implemented manually).
+    // But for now removing "stopPropagation" will suffice - it can be implemented faster and with
+    // less changes, there are no known drawbacks in it.
+    // We use "stopPropagation" to prevent unexpected scrolling or zooming when widget has some own
+    // scrolling behavior and is located inside another widget
+    // (like dxScrollable) with its own scrolling behavior - dxTreeMap does not have own scrolling
+    // behavior.
+    let isRootDown = false;
+
+    function downHandler(e: ThemeValue): void {
+      if (isRootDown) {
+        isRootDown = false;
+      } else {
+        if (parameters.getData(e) !== undefined) {
+          isRootDown = true;
+        }
+        moveHandler(e);
+      }
+    }
+    parameters.root.on(downPointerEventName, downHandler);
+    eventsEngine.on(document, downPointerEventName, downHandler);
+    eventsEngine.on(document, movePointerEventName, moveHandler);
+    this._disposeHandlers = function (): void {
+      parameters.root.off(clickEventName, clickHandler);
+      parameters.root.off(downPointerEventName, downHandler);
+      eventsEngine.off(document, downPointerEventName, downHandler);
+      eventsEngine.off(document, movePointerEventName, moveHandler);
+    };
+  }
+
+  dispose(): void {
+    this._disposeHandlers();
   }
 }

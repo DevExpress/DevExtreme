@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
 import { mockApi } from '../../../../helpers/apiMock';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 import { resourceApiMock } from '../../apiMocks/resourceApiMock';
 
-const SCHEDULER_SELECTOR = '#container';
 const RESOURCE_PATH = '/api/data';
 // No event marks the end of the resource loading, so an extra request needs time to go out.
 const REQUESTS_SETTLE_TIMEOUT = 300;
@@ -58,7 +58,7 @@ test.describe('Scheduler API - request counting', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
     await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
@@ -103,7 +103,7 @@ test.describe('Scheduler API - request counting', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
     await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
@@ -136,7 +136,7 @@ test.describe('Scheduler API - request counting', () => {
       groups: ['ownerId'],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
     await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);
@@ -183,7 +183,7 @@ test.describe('Scheduler API - request counting', () => {
       }],
     }));
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await expect(scheduler.workSpace).toBeAttached();
     await page.waitForTimeout(REQUESTS_SETTLE_TIMEOUT);

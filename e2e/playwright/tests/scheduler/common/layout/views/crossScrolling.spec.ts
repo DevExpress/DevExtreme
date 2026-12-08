@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
@@ -36,7 +37,7 @@ test.describe('Scheduler: View with cross-scrolling', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentDate', new Date(2021, 4, 5));
     await scheduler.scrollTo(new Date(2021, 4, 15), { priorityId: 2 });
@@ -60,7 +61,7 @@ test.describe('Scheduler: View with cross-scrolling', () => {
       height: 400,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('visible', true);
     await scheduler.scrollTo(new Date(2021, 1, 12));

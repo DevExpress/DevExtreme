@@ -1,9 +1,8 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Agenda:view switching', () => {
   test('View switching should work for empty agenda', async ({ page }) => {
@@ -19,7 +18,7 @@ test.describe('Agenda:view switching', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.option('currentDate', new Date(2021, 4, 26));
     await scheduler.option('currentView', 'agenda');

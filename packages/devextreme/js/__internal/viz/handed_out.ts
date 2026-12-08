@@ -1,9 +1,20 @@
+import type { PaletteColorSet } from '@js/common/charts';
 import { isPlainObject } from '@js/core/utils/type';
 import { getWindow, hasWindow } from '@js/core/utils/window';
 import domAdapter from '@ts/core/dom_adapter';
 import {
   asRgb, fallbackOf, isCssVariableReference, portableColor, resolvedInScope,
 } from '@ts/core/utils/css_variables';
+import type {
+  ColorGetter,
+  GenerationOptions,
+  GetPaletteParameters,
+  PaletteColors,
+  PaletteInstance,
+  PaletteOptions,
+  PaletteSet,
+  PaletteSource,
+} from '@ts/viz/palette';
 import * as raw from '@ts/viz/palette';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -15,23 +26,8 @@ type Page = HTMLElement | undefined;
 type Resolved = Map<string, string | number | undefined>;
 
 interface Source {
-  source: unknown;
+  source: PaletteSource;
   page?: HTMLElement;
-}
-
-interface Colors {
-  getColor: (at: number) => unknown;
-}
-
-interface Extension {
-  extensionMode?: string;
-  keepLastColorInEnd?: boolean;
-  useHighlight?: boolean;
-}
-
-interface GenerationOptions extends Omit<Extension, 'extensionMode'> {
-  baseColorSet?: string;
-  paletteExtensionMode?: string;
 }
 
 function isLeftToTheBrowser(value: unknown): value is string {
@@ -124,9 +120,14 @@ export function handedOut<T>(value: T, page: Page): T {
   return rebuilt(value, resolved) as T;
 }
 
-function paletteSource(source: unknown, set: string | undefined, themeDefault: unknown): Source {
-  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-  const colors: unknown[] = raw.getPalette(source, { type: set || 'simpleSet', themeDefault });
+function paletteSource(
+  source: PaletteSource,
+  set: PaletteColorSet | undefined,
+  themeDefault: PaletteSource,
+): Source {
+  /* eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing --
+     an empty name falls back too */
+  const colors = raw.getPalette(source, { type: set || 'simpleSet', themeDefault });
   const names = colors.filter(isLeftToTheBrowser);
 
   if (!names.length) {
@@ -142,34 +143,36 @@ function paletteSource(source: unknown, set: string | undefined, themeDefault: u
   return { source: handedOut(colors, undefined) };
 }
 
-export function getPalette(palette: unknown, parameters?: unknown): unknown {
+export function getPalette(
+  palette: PaletteSource,
+  parameters?: GetPaletteParameters,
+): PaletteColors | PaletteSet {
   return handedOut(raw.getPalette(palette, parameters), paintingPage());
 }
 
-export function getAccentColor(palette: unknown, themeDefault?: unknown): unknown {
+export function getAccentColor(
+  palette: PaletteSource,
+  themeDefault?: PaletteSource,
+): string | undefined {
   return handedOut(raw.getAccentColor(palette, themeDefault), paintingPage());
 }
 
 export function generateColors(
-  palette: unknown,
+  palette: PaletteSource,
   count: number,
   options?: GenerationOptions,
-): unknown {
+): string[] {
   const { source, page } = paletteSource(palette, options?.baseColorSet, undefined);
-  const generated = raw.generateColors(
-    source,
-    count,
-    options as Parameters<typeof raw.generateColors>[2],
-  );
+  const generated = raw.generateColors(source, count, options);
 
   return handedOut(generated, page);
 }
 
 export function createPalette(
-  palette: unknown,
-  parameters?: Extension & { type?: string },
-  themeDefaultPalette?: unknown,
-): ReturnType<typeof raw.createPalette> {
+  palette: PaletteSource,
+  parameters?: PaletteOptions,
+  themeDefaultPalette?: PaletteSource,
+): PaletteInstance {
   const { source, page } = paletteSource(palette, parameters?.type, themeDefaultPalette);
   const created = raw.createPalette(source, parameters, themeDefaultPalette);
 
@@ -179,8 +182,8 @@ export function createPalette(
 
   const { getNextColor, generateColors: generate } = created;
 
-  created.getNextColor = (count): unknown => handedOut(getNextColor.call(created, count), page);
-  created.generateColors = (count, options): unknown => handedOut(
+  created.getNextColor = (count): string => handedOut(getNextColor.call(created, count), page);
+  created.generateColors = (count, options): string[] => handedOut(
     generate.call(created, count, options),
     page,
   );
@@ -189,26 +192,26 @@ export function createPalette(
 }
 
 export function getDiscretePalette(
-  source: unknown,
+  source: PaletteSource,
   size: number,
-  themeDefaultPalette?: unknown,
-): Colors {
+  themeDefaultPalette?: PaletteSource,
+): ColorGetter<number> {
   const input: Source = size > 0 ? paletteSource(source, 'gradientSet', themeDefaultPalette) : { source };
   const discrete = raw.getDiscretePalette(input.source, size, themeDefaultPalette);
 
   return input.page
-    ? { getColor: (index): unknown => handedOut(discrete.getColor(index), input.page) }
+    ? { getColor: (index): string | null => handedOut(discrete.getColor(index), input.page) }
     : discrete;
 }
 
 export function getGradientPalette(
-  source: unknown,
-  themeDefaultPalette?: unknown,
-): Colors {
+  source: PaletteSource,
+  themeDefaultPalette?: PaletteSource,
+): ColorGetter<number> {
   const { source: input, page } = paletteSource(source, 'gradientSet', themeDefaultPalette);
   const gradient = raw.getGradientPalette(input, themeDefaultPalette);
 
   return page
-    ? { getColor: (ratio): unknown => handedOut(gradient.getColor(ratio), page) }
+    ? { getColor: (ratio): string | null => handedOut(gradient.getColor(ratio), page) }
     : gradient;
 }

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import dataSource from './init/widget.data';
@@ -12,7 +13,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
       dataSource,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToOffset(page, resizableAppointment.resizableHandle.right, 400, 0);
@@ -39,7 +40,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
       dataSource,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const resizableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToOffset(page, resizableAppointment.resizableHandle.right, 400, 0);
@@ -77,7 +78,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
         }],
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
 
       await dragToOffset(page, appointment.resizableHandle.right, -400, 0);
@@ -105,7 +106,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
       endDayHour: 24,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment');
 
     await dragToOffset(page, appointment.resizableHandle.right, 100, 0);
@@ -131,7 +132,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
       width: 1200,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment');
 
     await dragToOffset(page, appointment.resizableHandle.right, 200, 0);
@@ -159,7 +160,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
         endDayHour: 12,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment('Appointment');
 
       await dragToOffset(page, appointment.resizableHandle.right, 200, 0);
@@ -187,7 +188,7 @@ test.describe('Resize appointments in the Scheduler basic views', () => {
       endDayHour: 12,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Appointment');
 
     await dragToOffset(page, appointment.resizableHandle.right, 200, 0);

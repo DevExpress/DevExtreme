@@ -11,7 +11,7 @@ import {
 } from '@ts/viz/palette';
 import { addCacheItem, getTheme, removeCacheItem } from '@ts/viz/themes';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- description theme option tree
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- theme option tree
 export type ThemeValue = any;
 
 export interface Theme {
@@ -24,6 +24,11 @@ export interface Theme {
 }
 
 export type ThemeSetting = string | Theme;
+
+export interface ThemeRegistration {
+  theme: Theme;
+  baseThemeName?: string;
+}
 
 export type Palette = ReturnType<typeof getPalette>;
 
@@ -43,7 +48,7 @@ function getThemePart(theme: ThemeValue, path?: string): ThemeValue {
   return themePart;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let BaseThemeManager = class BaseThemeManager {
   _themeSection?: string;
 
@@ -146,9 +151,10 @@ export let BaseThemeManager = class BaseThemeManager {
   }
 };
 
+export type BaseThemeManagerInstance = InstanceType<typeof BaseThemeManager>;
+
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_BaseThemeManager(value: typeof BaseThemeManager): void {
   BaseThemeManager = value;
 }

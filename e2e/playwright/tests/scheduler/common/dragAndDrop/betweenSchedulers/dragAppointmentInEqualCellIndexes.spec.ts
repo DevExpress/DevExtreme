@@ -1,4 +1,6 @@
+import type { AppointmentDraggingAddEvent, AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../helpers/domUtils';
 import { dragToElement } from '../../../../../helpers/dragUtils';
@@ -25,10 +27,10 @@ const withAppointmentDragging = (options: Record<string, unknown>): Record<strin
   ...options,
   appointmentDragging: {
     group: 'testDragGroup',
-    onRemove(e) {
+    onRemove(e: AppointmentDraggingRemoveEvent) {
       e.component.deleteAppointment(e.itemData);
     },
-    onAdd(e) {
+    onAdd(e: AppointmentDraggingAddEvent) {
       e.component.addAppointment(e.itemData);
     },
   },
@@ -36,9 +38,9 @@ const withAppointmentDragging = (options: Record<string, unknown>): Record<strin
 
 test.describe('Drag-n-drop appointments between two schedulers with equal cell indexes (T1094035)', () => {
   test('Should not lose drag-n-dropped appointment in the second scheduler', async ({ page }) => {
-    await setStyleAttribute(page, '#container', 'display: flex;');
-    await appendElementTo(page, '#container', 'div', FIRST_SCHEDULER_SELECTOR);
-    await appendElementTo(page, '#container', 'div', SECOND_SCHEDULER_SELECTOR);
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'display: flex;');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', FIRST_SCHEDULER_SELECTOR);
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', SECOND_SCHEDULER_SELECTOR);
 
     await createWidget(page, 'dxScheduler', withAppointmentDragging, `#${FIRST_SCHEDULER_SELECTOR}`, { arg: getSchedulerOptions([TEST_APPOINTMENT]) });
     await createWidget(page, 'dxScheduler', withAppointmentDragging, `#${SECOND_SCHEDULER_SELECTOR}`, { arg: getSchedulerOptions([]) });

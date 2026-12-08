@@ -1,11 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable prefer-destructuring */
-
 import { extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type {
@@ -33,9 +25,9 @@ type LabelSide = 'left' | 'right' | 'top' | 'bottom';
 type CoordName = 'x' | 'y';
 type SizeName = 'width' | 'height';
 
-interface CrosshairPane {
+export interface CrosshairPane {
   coords: Bounds;
-  clipRect: { id: string | null };
+  clipRect: { id?: string | null };
 }
 
 interface CrosshairParams {
@@ -85,20 +77,36 @@ function getRectangleBBox(bBox: BBox): BBox {
   };
 }
 
-function getLabelCheckerPosition(x: number, y: number, isHorizontal: boolean, canvas: Canvas): LabelPositionChecker {
-  const params: [CoordName, SizeName, CoordName, SizeName, number, number] = isHorizontal ? ['x', 'width', 'y', 'height', y, 0] : ['y', 'height', 'x', 'width', x, 1];
+function getLabelCheckerPosition(
+  x: number,
+  y: number,
+  isHorizontal: boolean,
+  canvas: Canvas,
+): LabelPositionChecker {
+  const params: [CoordName, SizeName, CoordName, SizeName, number, number] = isHorizontal
+    ? ['x', 'width', 'y', 'height', y, 0]
+    : ['y', 'height', 'x', 'width', x, 1];
 
   return function (bBox, position, coord) {
     const labelCoord = { x: coord.x, y: coord.y };
     const rectangleBBox = getRectangleBBox(bBox);
     const delta = isHorizontal ? coord.y - bBox.y - bBox.height / 2 : coord.y - bBox.y;
 
-    labelCoord.y = isHorizontal || (!isHorizontal && position === BOTTOM) ? coord.y + delta : coord.y;
+    labelCoord.y = isHorizontal || (!isHorizontal && position === BOTTOM)
+      ? coord.y + delta
+      : coord.y;
 
     if (rectangleBBox[params[0]] < 0) {
       labelCoord[params[0]] -= rectangleBBox[params[0]];
-    } else if (rectangleBBox[params[0]] + rectangleBBox[params[1]] + delta * params[5] > canvas[params[1]]) {
-      labelCoord[params[0]] -= rectangleBBox[params[0]] + rectangleBBox[params[1]] + delta * params[5] - canvas[params[1]];
+    } else if (
+      rectangleBBox[params[0]] + rectangleBBox[params[1]] + delta * params[5]
+      > canvas[params[1]]
+    ) {
+      labelCoord[params[0]]
+        -= rectangleBBox[params[0]]
+        + rectangleBBox[params[1]]
+        + delta * params[5]
+        - canvas[params[1]];
     }
     if (params[4] - rectangleBBox[params[3]] / 2 < 0) {
       labelCoord[params[2]] -= params[4] - rectangleBBox[params[3]] / 2;
@@ -110,7 +118,7 @@ function getLabelCheckerPosition(x: number, y: number, isHorizontal: boolean, ca
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Crosshair = class Crosshair {
   declare _renderer: ThemeValue;
 
@@ -136,7 +144,12 @@ export let Crosshair = class Crosshair {
 
   declare _linesCanvas: Bounds;
 
-  constructor(renderer: ThemeValue, options: ThemeValue, params: CrosshairParams, group: ThemeValue) {
+  constructor(
+    renderer: ThemeValue,
+    options: ThemeValue,
+    params: CrosshairParams,
+    group: ThemeValue,
+  ) {
     this._renderer = renderer;
     this._crosshairGroup = group;
     this._options = {};
@@ -144,7 +157,7 @@ export let Crosshair = class Crosshair {
   }
 
   update(options: ThemeValue, params: CrosshairParams): void {
-    const canvas = params.canvas;
+    const { canvas } = params;
     this._canvas = {
       top: canvas.top,
       bottom: canvas.height - canvas.bottom,
@@ -160,8 +173,21 @@ export let Crosshair = class Crosshair {
   }
 
   dispose(): void {
+    this._renderer = null;
+    this._crosshairGroup = null;
     // @ts-expect-error dispose drops the references kept in non-nullable fields
-    this._renderer = this._crosshairGroup = this._options = this._axes = this._canvas = this._horizontalGroup = this._verticalGroup = this._horizontal = this._vertical = this._circle = this._panes = null;
+    this._options = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._axes = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._canvas = null;
+    this._horizontalGroup = null;
+    this._verticalGroup = null;
+    this._horizontal = null;
+    this._vertical = null;
+    this._circle = null;
+    // @ts-expect-error dispose drops the references kept in non-nullable fields
+    this._panes = null;
   }
 
   _prepareOptions(options: ThemeValue, direction: Direction): void {
@@ -183,7 +209,7 @@ export let Crosshair = class Crosshair {
     const lines: ThemeValue[] = [];
     const canvas = this._canvas;
     const points = [canvas.left, canvas.top, canvas.left, canvas.top];
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 2; i += 1) {
       lines.push(this._renderer.path(points, 'line').attr(options).sharp(sharpParam).append(group));
     }
     return lines;
@@ -203,36 +229,59 @@ export let Crosshair = class Crosshair {
     this._horizontal = {};
     this._vertical = {};
 
-    this._circle = renderer.circle(canvas.left, canvas.top, 0).attr(circleOptions).append(this._crosshairGroup);
+    this._circle = renderer
+      .circle(canvas.left, canvas.top, 0)
+      .attr(circleOptions)
+      .append(this._crosshairGroup);
     this._horizontalGroup = renderer.g().append(this._crosshairGroup);
     this._verticalGroup = renderer.g().append(this._crosshairGroup);
 
     if (verticalOptions.visible) {
       this._vertical.lines = this._createLines(verticalOptions.line, 'h', this._verticalGroup);
-      this._vertical.labels = this._createLabels(this._axes[0], verticalOptions, false, this._verticalGroup);
+      this._vertical.labels = this._createLabels(
+        this._axes[0],
+        verticalOptions,
+        false,
+        this._verticalGroup,
+      );
     }
     if (horizontalOptions.visible) {
       this._horizontal.lines = this._createLines(horizontalOptions.line, 'v', this._horizontalGroup);
-      this._horizontal.labels = this._createLabels(this._axes[1], horizontalOptions, true, this._horizontalGroup);
+      this._horizontal.labels = this._createLabels(
+        this._axes[1],
+        horizontalOptions,
+        true,
+        this._horizontalGroup,
+      );
     }
 
     this.hide();
   }
 
-  _createLabels(axes: ThemeValue[], options: CrosshairLineSettings, isHorizontal: boolean, group: ThemeValue): CrosshairLabel[] {
+  _createLabels(
+    axes: ThemeValue[],
+    options: CrosshairLineSettings,
+    isHorizontal: boolean,
+    group: ThemeValue,
+  ): CrosshairLabel[] {
     const canvas = this._canvas;
     const renderer = this._renderer;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let y;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let text;
     const labels: CrosshairLabel[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let background;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let currentLabelPos;
     const labelOptions = options.label;
 
     if (labelOptions.visible) {
       axes.forEach((axis) => {
-        const position = axis.getOptions().position;
+        const { position } = axis.getOptions();
         if (axis.getTranslator().getBusinessRange().isEmpty()) {
           return;
         }
@@ -245,14 +294,31 @@ export let Crosshair = class Crosshair {
           x = canvas.left;
           y = currentLabelPos;
         }
-        const align = position === TOP || position === BOTTOM ? CENTER : position === RIGHT ? LEFT : RIGHT;
-        background = renderer.rect(0, 0, 0, 0).attr({ fill: labelOptions.backgroundColor || options.line.stroke }).append(group);
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
+        let align;
+        if (position === TOP || position === BOTTOM) {
+          align = CENTER;
+        } else if (position === RIGHT) {
+          align = LEFT;
+        } else {
+          align = RIGHT;
+        }
+        background = renderer
+          .rect(0, 0, 0, 0)
+          .attr({ fill: labelOptions.backgroundColor || options.line.stroke })
+          .append(group);
         text = renderer.text('0', 0, 0).css(patchFontOptions(options.label.font)).attr({
           align,
           class: labelOptions.cssClass,
         }).append(group);
         labels.push({
-          text, background, axis, options: labelOptions, pos: { coord: currentLabelPos, side: position }, startXY: { x, y },
+          text,
+          background,
+          axis,
+          options: labelOptions,
+          pos: { coord: currentLabelPos, side: position },
+          startXY: { x, y },
         });
       });
     }
@@ -260,9 +326,15 @@ export let Crosshair = class Crosshair {
     return labels;
   }
 
-  _updateText(value: ThemeValue, axisName: ThemeValue, labels: CrosshairLabel[], point: ThemeValue, func: LabelPositionChecker): void {
+  _updateText(
+    value: ThemeValue,
+    axisName: ThemeValue,
+    labels: CrosshairLabel[],
+    point: ThemeValue,
+    func: LabelPositionChecker,
+  ): void {
     labels.forEach((label) => {
-      const axis = label.axis;
+      const { axis } = label;
       const coord = label.startXY;
       const textElement = label.text;
       const backgroundElement = label.background;
@@ -300,7 +372,10 @@ export let Crosshair = class Crosshair {
     const coords = this._linesCanvas;
     const canvas = this._canvas;
 
-    coords[position] = coords[position] !== canvas[position] && mathAbs(coords[position] - canvas[position]) < mathAbs(labelCoord - canvas[position]) ? coords[position] : labelCoord;
+    coords[position] = coords[position] !== canvas[position]
+      && mathAbs(coords[position] - canvas[position]) < mathAbs(labelCoord - canvas[position])
+      ? coords[position]
+      : labelCoord;
   }
 
   _updateLines(lines: ThemeValue[], x: number, y: number, r: number, isHorizontal: boolean): void {
@@ -315,8 +390,9 @@ export let Crosshair = class Crosshair {
         [canvas.left, mathMin(coords.top, y - r), canvas.left, y - r],
         [canvas.left, y + r, canvas.left, mathMax(coords.bottom, y + r)],
       ];
-    for (let i = 0; i < 2; i++) {
-      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isHorizontal ? y === canvas.bottom ? -1 : 1 : x === canvas.right ? -1 : 1);
+    for (let i = 0; i < 2; i += 1) {
+      const isAtEdge = isHorizontal ? y === canvas.bottom : x === canvas.right;
+      lines[i].attr({ points: points[i] }).sharp(isHorizontal ? 'v' : 'h', isAtEdge ? -1 : 1);
     }
   }
 
@@ -330,21 +406,19 @@ export let Crosshair = class Crosshair {
     };
   }
 
-  _getClipRectForPane(x: number, y: number): { id: string | null } {
+  _getClipRectForPane(x: number, y: number): CrosshairPane['clipRect'] {
     const panes = this._panes;
-    let i;
-    let coords;
-    for (i = 0; i < panes.length; i++) {
-      coords = panes[i].coords;
+    for (const pane of panes) {
+      const { coords } = pane;
       if (coords.left <= x && coords.right >= x && coords.top <= y && coords.bottom >= y) {
-        return panes[i].clipRect;
+        return pane.clipRect;
       }
     }
     return { id: null };
   }
 
   show(data: { point: ThemeValue; x: number; y: number }): void {
-    const point = data.point;
+    const { point } = data;
     const pointData = point.getCrosshairData(data.x, data.y);
     const r = point.getPointRadius();
     const horizontal = this._horizontal;
@@ -362,13 +436,25 @@ export let Crosshair = class Crosshair {
       });
 
       if (horizontal.lines) {
-        this._updateText(pointData.yValue, pointData.axis, horizontal.labels, point, getLabelCheckerPosition(x, y, true, canvas));
+        this._updateText(
+          pointData.yValue,
+          pointData.axis,
+          horizontal.labels,
+          point,
+          getLabelCheckerPosition(x, y, true, canvas),
+        );
         this._updateLines(horizontal.lines, x, y, rad, true);
         this._horizontalGroup.attr({ translateY: y - canvas.top });
       }
 
       if (vertical.lines) {
-        this._updateText(pointData.xValue, pointData.axis, vertical.labels, point, getLabelCheckerPosition(x, y, false, canvas));
+        this._updateText(
+          pointData.xValue,
+          pointData.axis,
+          vertical.labels,
+          point,
+          getLabelCheckerPosition(x, y, false, canvas),
+        );
         this._updateLines(vertical.lines, x, y, rad, false);
         this._verticalGroup.attr({ translateX: x - canvas.left });
       }
@@ -379,8 +465,7 @@ export let Crosshair = class Crosshair {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Crosshair(value: typeof Crosshair): void {
   Crosshair = value;
 }

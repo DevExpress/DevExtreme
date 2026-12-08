@@ -1,23 +1,63 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { Coordinates } from '@js/core/renderer';
+import type { EmitterEvent } from '@ts/events/core/emitter';
 import {
   end as dragEventEnd,
   move as dragEventMove,
   start as dragEventStart,
 } from '@ts/events/drag';
+import type Chart from '@ts/viz/chart';
+import type {
+  RendererInstance,
+  SvgAttributes,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+
+interface ShutterCanvas {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  width: number;
+  height: number;
+}
+
+interface Shutter {
+  rect: SvgElementInstance;
+  root: SvgElementInstance;
+  rotated: boolean;
+  rootOffset?: Coordinates;
+  canvas?: ShutterCanvas;
+  startCoord?: number;
+  curCoord?: number;
+  triggerStart: () => void;
+  triggerEnd: (this: Shutter) => void;
+  dispose: () => void;
+  getRootOffset: () => Coordinates;
+  getCanvas: () => ShutterCanvas;
+}
+
+type DraggingShutter = Shutter & Required<Pick<Shutter, 'rootOffset' | 'canvas' | 'startCoord'>>;
+
+interface ShutterZoomOptions {
+  chart: Chart;
+  renderer: RendererInstance;
+  rotated: boolean;
+  shutterOptions: SvgAttributes;
+}
+
+type ShutterZoomHost = Chart & { _shutterZoom?: Shutter };
 
 const SHUTTER_EVENTS_NS = '.shutter-zoom';
 const DRAG_START_EVENT_NAME = dragEventStart + SHUTTER_EVENTS_NS;
 const DRAG_UPDATE_EVENT_NAME = dragEventMove + SHUTTER_EVENTS_NS;
 const DRAG_END_EVENT_NAME = dragEventEnd + SHUTTER_EVENTS_NS;
 
-function getPointerCoord(rootOffset, canvas, rotated, e) {
+function getPointerCoord(
+  rootOffset: Coordinates,
+  canvas: ShutterCanvas,
+  rotated: boolean,
+  e: EmitterEvent,
+): number {
   let coord = Math.floor(rotated ? e.pageY - rootOffset.top : e.pageX - rootOffset.left);
   const min = rotated ? canvas.y1 : canvas.x1;
   const max = rotated ? canvas.y2 : canvas.x2;
@@ -30,15 +70,15 @@ function getPointerCoord(rootOffset, canvas, rotated, e) {
   return coord;
 }
 
-function checkCoords(rootOffset, canvas, e) {
+function checkCoords(rootOffset: Coordinates, canvas: ShutterCanvas, e: EmitterEvent): boolean {
   const x = e.pageX - rootOffset.left;
   const y = e.pageY - rootOffset.top;
   return x >= canvas.x1 && x <= canvas.x2
         && y >= canvas.y1 && y <= canvas.y2;
 }
 
-function dragStartHandler(ctx) {
-  return function (e) {
+function dragStartHandler(ctx: Shutter): (e: EmitterEvent) => void {
+  return function (e): void {
     const offset = ctx.getRootOffset();
     const canvas = ctx.getCanvas();
 
@@ -62,10 +102,10 @@ function dragStartHandler(ctx) {
   };
 }
 
-function dragHandler(ctx) {
-  return function (e) {
+function dragHandler(ctx: DraggingShutter): (e: EmitterEvent) => void {
+  return function (e): void {
     const curCoord = getPointerCoord(ctx.rootOffset, ctx.canvas, ctx.rotated, e);
-    const attr = {};
+    const attr: SvgAttributes = {};
     ctx.curCoord = curCoord;
 
     attr[ctx.rotated ? 'y' : 'x'] = Math.min(ctx.startCoord, curCoord);
@@ -74,37 +114,37 @@ function dragHandler(ctx) {
   };
 }
 
-function dragEndHandler(ctx) {
-  return function (e) {
+function dragEndHandler(ctx: Shutter): () => void {
+  return function (): void {
     ctx.triggerEnd();
     ctx.rect.remove();
   };
 }
 
-function shutterZoom(options) {
+function shutterZoom(options: ShutterZoomOptions): Shutter {
   const { chart } = options;
   const { renderer } = options;
   const { rotated } = options;
   const rect = renderer.rect(0, 0, 0, 0).attr(options.shutterOptions);
-  const shutter = {
+  const shutter: Shutter = {
     rect,
     root: renderer.root,
     rotated,
-    triggerStart() { chart._eventTrigger('zoomStart'); },
-    triggerEnd() {
+    triggerStart(): void { chart._eventTrigger('zoomStart'); },
+    triggerEnd(this: Shutter): void {
       const tr = chart._argumentAxes[0].getTranslator();
-      const rangeStart = Math.min(this.startCoord, this.curCoord);
-      const rangeEnd = Math.max(this.startCoord, this.curCoord);
+      const rangeStart = Math.min(Number(this.startCoord), Number(this.curCoord));
+      const rangeEnd = Math.max(Number(this.startCoord), Number(this.curCoord));
       chart._eventTrigger('zoomEnd', { rangeStart: tr.from(rangeStart), rangeEnd: tr.from(rangeEnd) });
     },
-    dispose() {
+    dispose(): void {
       renderer.root.off(SHUTTER_EVENTS_NS);
       rect.dispose();
     },
-    getRootOffset() {
+    getRootOffset(): Coordinates {
       return renderer.getRootOffset();
     },
-    getCanvas() {
+    getCanvas(): ShutterCanvas {
       const canvas = chart._canvas;
       const { panes } = chart;
       const firstPane = panes[0].canvas;
@@ -123,7 +163,7 @@ function shutterZoom(options) {
 
   renderer.root.off(SHUTTER_EVENTS_NS)
     .on(DRAG_START_EVENT_NAME, { direction: rotated ? 'vertical' : 'horizontal', immediate: true }, dragStartHandler(shutter))
-    .on(DRAG_UPDATE_EVENT_NAME, dragHandler(shutter))
+    .on(DRAG_UPDATE_EVENT_NAME, dragHandler(shutter as DraggingShutter))
     .on(DRAG_END_EVENT_NAME, dragEndHandler(shutter));
 
   return shutter;
@@ -132,7 +172,7 @@ function shutterZoom(options) {
 export default {
   name: 'shutter_zoom',
 
-  init() {
+  init(this: ShutterZoomHost): void {
     const options = this.option('shutterZoom') || {};
 
     if (!options.enabled) {
@@ -147,7 +187,9 @@ export default {
     });
   },
 
-  dispose() {
-    this._shutterZoom && this._shutterZoom.dispose();
+  dispose(this: ShutterZoomHost): void {
+    if (this._shutterZoom) {
+      this._shutterZoom.dispose();
+    }
   },
 };

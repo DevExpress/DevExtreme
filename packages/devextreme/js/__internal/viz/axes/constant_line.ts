@@ -1,25 +1,43 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 import { isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { BBox } from '@ts/viz/core/types';
 
-export default function createConstantLine(axis, options) {
+interface ConstantLineMembers {
+  options: ThemeValue;
+  labelOptions: ThemeValue;
+  labelPosition: string;
+  line: SvgElementInstance | null;
+  labelBBox: BBox;
+  getParsedValue: () => ThemeValue;
+  draw: () => ConstantLine;
+  getContentContainer: () => SvgElementInstance | null;
+  removeLabel: () => void;
+  updatePosition: (animate?: boolean) => void;
+  saveCoords: () => void;
+  resetCoordinates: () => void;
+}
+
+export type ConstantLine = ConstantLineMembers & (
+  { label: SvgElementInstance; coord: number }
+  | { label: null; coord?: number | null }
+);
+
+export default function createConstantLine(axis: AxisInstance, options: ThemeValue): ConstantLine {
   const labelOptions = options.label || {};
-  const labelPosition = labelOptions.position || 'inside';
+  const labelPosition: string = labelOptions.position || 'inside';
 
-  let parsedValue;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+  let parsedValue: ThemeValue;
   let valueIsParsed = false;
-  let lastStoredCoordinates;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+  let lastStoredCoordinates: number | null | undefined;
 
   axis._checkAlignmentConstantLineLabels(labelOptions);
 
-  let storedCoord;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+  let storedCoord: number | null | undefined;
 
   return {
     options,
@@ -32,7 +50,7 @@ export default function createConstantLine(axis, options) {
 
     line: null,
 
-    getParsedValue() {
+    getParsedValue(): ThemeValue {
       if (!valueIsParsed) {
         parsedValue = axis.validateUnit(options.value, 'E2105', 'constantLine');
         valueIsParsed = true;
@@ -41,20 +59,24 @@ export default function createConstantLine(axis, options) {
       return parsedValue;
     },
 
-    draw() {
+    draw(this: ConstantLine): ConstantLine {
       if (!isDefined(options.value) || axis._translator.getBusinessRange().isEmpty()) {
         return this;
       }
       const canvas = axis._getCanvasStartEnd();
-      const parsedValue = this.getParsedValue();
+      const lineValue = this.getParsedValue();
 
-      this.coord = axis._getConstantLinePos(parsedValue, canvas.start, canvas.end);
+      this.coord = axis._getConstantLinePos(lineValue, canvas.start, canvas.end);
 
-      const rootGroup = options.displayBehindSeries ? axis._axisConstantLineGroups.under : axis._axisConstantLineGroups.above;
+      const rootGroup = options.displayBehindSeries
+        ? axis._axisConstantLineGroups.under
+        : axis._axisConstantLineGroups.above;
       let group = rootGroup[labelPosition];
 
       if (!group) {
-        const side = axis._isHorizontal ? labelOptions.verticalAlignment : labelOptions.horizontalAlignment;
+        const side = axis._isHorizontal
+          ? labelOptions.verticalAlignment
+          : labelOptions.horizontalAlignment;
         group = rootGroup[side];
       }
 
@@ -69,22 +91,26 @@ export default function createConstantLine(axis, options) {
       });
 
       this.line = path.append(rootGroup.inside);
-      this.label = labelOptions.visible ? axis._drawConstantLineLabels(parsedValue, labelOptions, this.coord, group) : null;
+      this.label = labelOptions.visible
+        ? axis._drawConstantLineLabels(lineValue, labelOptions, this.coord, group)
+        : null;
 
       this.updatePosition();
 
       return this;
     },
 
-    getContentContainer() {
+    getContentContainer(this: ConstantLine): SvgElementInstance | null {
       return this.label;
     },
 
-    removeLabel() {
-      this.label && this.label.remove();
+    removeLabel(this: ConstantLine): void {
+      if (this.label) {
+        this.label.remove();
+      }
     },
 
-    updatePosition(animate) {
+    updatePosition(this: ConstantLine, animate?: boolean): void {
       const canvas = axis._getCanvasStartEnd();
 
       const coord = axis._getConstantLinePos(this.getParsedValue(), canvas.start, canvas.end);
@@ -95,25 +121,37 @@ export default function createConstantLine(axis, options) {
 
       this.coord = coord;
       if (animate && storedCoord) {
-        this.label && this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(storedCoord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(storedCoord));
+        }
 
-        this.label && this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.animate(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.animate(axis._getConstantLineGraphicAttributes(this.coord));
+        }
       } else {
-        this.label && this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
-        this.line && this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        if (this.label) {
+          this.label.attr(axis._getConstantLineLabelsCoords(this.coord, this.labelOptions));
+        }
+        if (this.line) {
+          this.line.attr(axis._getConstantLineGraphicAttributes(this.coord));
+        }
         axis._rotateConstantLine(this.line, this.coord);
       }
     },
 
-    saveCoords() {
+    saveCoords(this: ConstantLine): void {
       lastStoredCoordinates = storedCoord;
       storedCoord = this.coord;
     },
 
-    resetCoordinates() {
+    resetCoordinates(): void {
       storedCoord = lastStoredCoordinates;
     },
-  };
+  } as ConstantLine;
 }

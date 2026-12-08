@@ -1,11 +1,12 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import { generateAppointments } from '../../helpers/generateAppointments';
 
-const SCHEDULER_SELECTOR = '#container';
 const REDUCE_CELLS_CSS = `
 .dx-scheduler-cell-sizes-vertical {
   height: 25px;
@@ -81,10 +82,10 @@ const getScreenshotName = (
   startDayHour: number,
   endDayHour: number,
   firstDay?: number,
-) => `view_markup_all-day_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
+): string => `view_markup_all-day_${viewType}_offset-${offset}_start-${startDayHour}_end-${endDayHour}_first-day-${firstDay}.png`;
 
 test.describe('Offset: Markup all-day appointments', () => {
-  [
+  ([
     { views: [{ type: 'day', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.day },
     { views: [{ type: 'week', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.week },
     { views: [{ type: 'workWeek', cellDuration: 60, firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.week },
@@ -100,7 +101,7 @@ test.describe('Offset: Markup all-day appointments', () => {
       dataSource: APPOINTMENTS.workWeekWithFirstDay,
     },
     { views: [{ type: 'timelineMonth', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.month },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,
@@ -133,7 +134,7 @@ first day: ${views[0].firstDayOfWeek}
             endDayHour,
           });
 
-          const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           await testScreenshot(
             page,

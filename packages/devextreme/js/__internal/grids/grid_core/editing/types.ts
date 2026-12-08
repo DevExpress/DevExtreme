@@ -13,7 +13,7 @@ import type {
 } from '@js/ui/form';
 import type { Column, WithCellValueCalculator } from '@ts/grids/grid_core/columns_controller/types';
 
-import type { ProcessedItem } from '../data_controller/types';
+import type { DataChange as DataControllerChange, ProcessedItem } from '../data_controller/types';
 import type { RawItemData } from '../data_source_adapter/types';
 import type {
   InternalGrid, OptionChanged, OptionChangedFor, RowKey,
@@ -253,7 +253,14 @@ export interface EditingRowsViewExtension {
 
 export interface EditingDataControllerExtension {
   _editingController: EditingController;
+
+  // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods
+  isRowAffectedBySave(item: ProcessedItem, isSavedKey: (key: RowKey) => boolean): boolean;
 }
+
+export type EditingDataChange = DataControllerChange & {
+  savedRowKeys?: RowKey[];
+};
 
 export interface CellBasedEditingControllerExtension {
   // eslint-disable-next-line @typescript-eslint/method-signature-style -- overridden by methods

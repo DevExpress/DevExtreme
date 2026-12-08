@@ -1,9 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 const TOOLTIP_OFFSET = 12;
@@ -47,7 +41,7 @@ interface TooltipViewerParams {
 }
 
 // TODO: Somehow it should be merged with the core.Tooltip
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let TooltipViewer = class TooltipViewer {
   declare _offTracker: () => void;
 
@@ -68,18 +62,29 @@ export let TooltipViewer = class TooltipViewer {
   ): void {
     this._offTracker = tracker.on({
       'focus-on': function (arg) {
-        let layer;
-        let proxy;
         if (tooltip.isEnabled()) {
-          layer = layerCollection.byName(arg.data.name);
-          proxy = layer && layer.getProxy(arg.data.index);
+          const layer = layerCollection.byName(arg.data.name);
+          const proxy = layer && layer.getProxy(arg.data.index);
           const callback = (result: boolean): void => {
-            result && arg.done(result);
+            if (result) {
+              arg.done(result);
+            }
           };
-          proxy && callback(tooltip.show(proxy, { x: arg.x, y: arg.y, offset: TOOLTIP_OFFSET }, { target: proxy }, undefined, callback));
+          if (proxy) {
+            callback(
+              tooltip.show(
+                proxy,
+                { x: arg.x, y: arg.y, offset: TOOLTIP_OFFSET },
+                { target: proxy },
+                undefined,
+                callback,
+              ),
+            );
+          }
         }
       },
-      // There are no checks for `tooltip.isEnabled()` in the following two handlers because they are called only if the previous one has finished with `true`
+      // There are no checks for `tooltip.isEnabled()` in the following two handlers because they
+      // are called only if the previous one has finished with `true`
       'focus-move': function (arg) {
         tooltip.move(arg.x, arg.y, TOOLTIP_OFFSET);
       },
@@ -91,8 +96,7 @@ export let TooltipViewer = class TooltipViewer {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_TooltipViewer(value: typeof TooltipViewer): void {
   TooltipViewer = value;
 }

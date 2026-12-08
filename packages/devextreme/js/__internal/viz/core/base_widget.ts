@@ -1,43 +1,37 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/method-signature-style */
-/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable consistent-return */
-/* eslint-disable max-classes-per-file */
-/* eslint-disable max-depth */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable no-plusplus */
-/* eslint-disable prefer-spread */
+/* eslint-disable max-classes-per-file -- the stub component is used only by the widget */
 
+import type { IncidentInfo } from '@js/viz/core/base_widget';
 import graphicObject from '@ts/common/charts';
 import devices from '@ts/core/devices';
 import { domAdapter } from '@ts/core/dom_adapter';
 import { renderer as $ } from '@ts/core/renderer';
+import type { Renderer as CoreRenderer } from '@ts/core/renderer_base';
 import { noop } from '@ts/core/utils/common';
 import { when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { getHeight, getWidth } from '@ts/core/utils/size';
 import {
-  isDefined, isNumeric, isObject as _isObject, type,
+  isDefined, isNumeric, isObject as _isObject, type as getType,
 } from '@ts/core/utils/type';
 import { getWindow, hasWindow } from '@ts/core/utils/window';
+import type { ActionConfig } from '@ts/core/widget/component';
 import DOMComponent from '@ts/core/widget/dom_component';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { BaseThemeManager } from '@ts/viz/core/base_theme_manager';
+import type { EventsMap, EventTrigger, IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import {
   createEventTrigger,
   createIncidentOccurred, createResizeHandler,
 } from '@ts/viz/core/base_widget.utils';
 import warnings from '@ts/viz/core/errors_warnings';
-import { changes, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
+import type { ChangeSettings, Plugin } from '@ts/viz/core/helpers';
+import { changes as createChanges, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
 import _Layout from '@ts/viz/core/layout';
+import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
-import type { Canvas } from '@ts/viz/core/types';
+import type { Canvas, RawCanvas, Size } from '@ts/viz/core/types';
 import { parseScalar as _parseScalar } from '@ts/viz/core/utils';
 import { areCanvasesDifferent, floorCanvasDimensions } from '@ts/viz/utils';
 
@@ -47,9 +41,7 @@ const OPTION_RTL_ENABLED = 'rtlEnabled';
 
 const SIZED_ELEMENT_CLASS = 'dx-sized-element';
 
-const baseOptionMethod = DOMComponent.prototype.option;
-
-type RawCanvas = Pick<Canvas, 'width' | 'height'> & Partial<Canvas>;
+const baseOptionMethod: (...args: ThemeValue[]) => ThemeValue = DOMComponent.prototype.option;
 
 interface TemplatesItems {
   items: ThemeValue[];
@@ -66,14 +58,14 @@ function getFalse(): boolean {
   return false;
 }
 
-function defaultOnIncidentOccurred(e): void {
+function defaultOnIncidentOccurred(e: IncidentInfo & { component: BaseWidget }): void {
   if (!e.component._eventsStrategy.hasEvent('incidentOccurred')) {
     const details = e.target.args || [];
     log(e.target.id, ...(Array.isArray(details) ? details : [details]));
   }
 }
 
-function pickPositiveValue(values): number {
+function pickPositiveValue(values: number[]): number {
   return values.reduce((result, value) => (value > 0 && !result ? value : result), 0);
 }
 
@@ -96,7 +88,7 @@ function pickPositiveValue(values): number {
 //     }]
 
 const getEmptyComponent = function (): ThemeValue {
-  class EmptyComponent extends DOMComponent<any, any> {
+  class EmptyComponent extends DOMComponent<ThemeValue, ThemeValue> {
     _getDefaultSize!: () => RawCanvas;
 
     _initTemplates(): void {}
@@ -116,9 +108,14 @@ const getEmptyComponent = function (): ThemeValue {
     }
   }
 
-  const originalInherit = (EmptyComponent as ThemeValue).inherit;
+  const originalInherit: (
+    config: Record<string, ThemeValue>,
+  ) => typeof EmptyComponent = (EmptyComponent as ThemeValue).inherit;
 
-  (EmptyComponent as ThemeValue).inherit = function (config) {
+  (EmptyComponent as ThemeValue).inherit = function (
+    this: typeof EmptyComponent,
+    config: Record<string, ThemeValue>,
+  ): typeof EmptyComponent {
     Object.keys(config).forEach((field) => {
       if (isDisabledOnServer(field, config[field])) {
         config[field] = noop;
@@ -131,19 +128,23 @@ const getEmptyComponent = function (): ThemeValue {
   return EmptyComponent;
 };
 
-function callForEach(functions): void {
+function callForEach(functions: (() => void)[]): void {
   functions.forEach((c) => c());
 }
 
 const isServerSide = !hasWindow();
 
-function sizeIsValid(value): boolean {
+function sizeIsValid(value: number | null | undefined): boolean {
   return isDefined(value) && value > 0;
 }
 
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+widgets override these prototype members as methods */
 interface BaseWidget {
   _customChangesOrder: string[];
-  _eventsMap: Record<string, ThemeValue>;
+  _eventsMap: EventsMap;
   _fontFields: string[];
   _initialChanges: string[];
   _layoutChangesOrder: string[];
@@ -151,7 +152,7 @@ interface BaseWidget {
   _optionChangesOrder: string[];
   _partialOptionChangesMap: Record<string, string>;
   _partialOptionChangesPath: Record<string, ThemeValue>;
-  _plugins: ThemeValue[];
+  _plugins: Plugin[];
   _rootClass: string;
   _rootClassPrefix: string;
   _themeDependentChanges: string[];
@@ -173,13 +174,16 @@ interface BaseWidget {
   _stopCurrentHandling(): void;
   isReady(): boolean;
 }
+/* eslint-enable @typescript-eslint/method-signature-style */
 
-class BaseWidget extends DOMComponent<any, any> {
-  static addChange: (settings: ThemeValue) => void;
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+widgets override these prototype members as methods */
+class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
+  static addChange: (settings: ChangeSettings) => void;
 
-  static addPlugin: (plugin: ThemeValue) => void;
+  static addPlugin: (plugin: Plugin) => void;
 
-  _$prevRootParents;
+  _$prevRootParents?: CoreRenderer;
 
   _applyingChanges?: boolean;
 
@@ -187,33 +191,33 @@ class BaseWidget extends DOMComponent<any, any> {
 
   _canvas!: Canvas;
 
-  _changes!: ReturnType<typeof changes>;
+  _changes!: ReturnType<typeof createChanges>;
 
   _changesApplying?: boolean;
 
   _changesLocker!: number;
 
-  _disposeResizeHandler;
+  _disposeResizeHandler?: (() => void) | null;
 
-  _eventTrigger!: ThemeValue;
+  _eventTrigger!: EventTrigger;
 
   _graphicObjects!: Record<string, ThemeValue>;
 
-  _incidentOccurred!: ThemeValue;
+  _incidentOccurred!: IncidentOccurred;
 
-  _initDisabledState;
+  _initDisabledState?: string | null;
 
-  _layout!: ThemeValue;
+  _layout!: InstanceType<typeof _Layout>;
 
   _legend?: ThemeValue;
 
   _optionChangedLocker!: number;
 
-  _optionsQueue;
+  _optionsQueue?: (() => void)[] | null;
 
-  _proxiedTargetParentsScrollHandler;
+  _proxiedTargetParentsScrollHandler?: () => void;
 
-  _renderer!: ThemeValue;
+  _renderer!: RendererInstance;
 
   _themeManager!: ThemeValue;
 
@@ -235,7 +239,7 @@ class BaseWidget extends DOMComponent<any, any> {
     this._changesLocker = 0;
     this._optionChangedLocker = 0;
     this._asyncFirstDrawing = true;
-    this._changes = changes();
+    this._changes = createChanges();
     this._suspendChanges();
     this._themeManager = this._createThemeManager();
     this._themeManager.setCallback(() => {
@@ -295,7 +299,7 @@ class BaseWidget extends DOMComponent<any, any> {
     });
   }
 
-  _change(codes): void {
+  _change(codes: string[]): void {
     this._changes.add(codes);
   }
 
@@ -304,7 +308,8 @@ class BaseWidget extends DOMComponent<any, any> {
   }
 
   _resumeChanges(): void {
-    if (--this._changesLocker === 0 && this._changes.count() > 0 && !this._applyingChanges) {
+    this._changesLocker -= 1;
+    if (this._changesLocker === 0 && this._changes.count() > 0 && !this._applyingChanges) {
       this._renderer.lock();
       this._applyingChanges = true;
       this._applyChanges();
@@ -322,18 +327,18 @@ class BaseWidget extends DOMComponent<any, any> {
     }
   }
 
-  resolveItemsDeferred(items): void {
+  resolveItemsDeferred(items: ThemeValue[]): void {
     this._resolveDeferred(this._getTemplatesItems(items));
   }
 
-  _collectTemplatesFromItems(items): ThemeValue {
+  _collectTemplatesFromItems(items: ThemeValue[]): ThemeValue {
     return items.reduce((prev, i) => ({
       items: prev.items.concat(i.getTemplatesDef()),
       groups: prev.groups.concat(i.getTemplatesGroups()),
     }), { items: [], groups: [] });
   }
 
-  _getTemplatesItems(items): TemplatesItems {
+  _getTemplatesItems(items: ThemeValue[]): TemplatesItems {
     const elements = this._collectTemplatesFromItems(items);
     const extraItems = this._getExtraTemplatesItems();
     return {
@@ -348,8 +353,8 @@ class BaseWidget extends DOMComponent<any, any> {
     return {
       items: [],
       groups: [],
-      launchRequest: () => {},
-      doneRequest: () => {},
+      launchRequest: (): void => {},
+      doneRequest: (): void => {},
     };
   }
 
@@ -390,7 +395,7 @@ class BaseWidget extends DOMComponent<any, any> {
     syncRendering = false;
   }
 
-  _setGroupsVisibility(groups, visibility): void {
+  _setGroupsVisibility(groups: SvgElementInstance[], visibility: string): void {
     groups.forEach((g) => g.attr({ visibility }));
   }
 
@@ -405,7 +410,7 @@ class BaseWidget extends DOMComponent<any, any> {
     this.endUpdate();
   }
 
-  _requestChange(codes): void {
+  _requestChange(codes: string[]): void {
     this._suspendChanges();
     this._change(codes);
     this._resumeChanges();
@@ -474,7 +479,7 @@ class BaseWidget extends DOMComponent<any, any> {
     // Canvas is calculated before the renderer is created in order to capture actual
     // size of the container
     const rawCanvas = this._calculateRawCanvas();
-    this._canvas = floorCanvasDimensions(rawCanvas);
+    this._canvas = floorCanvasDimensions(rawCanvas) as Canvas;
     this._renderer = new Renderer({ cssClass: `${this._rootClassPrefix} ${this._rootClass}`, pathModified: this.option('pathModified'), container: this._$element[0] });
     this._renderer.resize(this._canvas.width, this._canvas.height);
   }
@@ -482,7 +487,9 @@ class BaseWidget extends DOMComponent<any, any> {
   _disposeRenderer(): void {
     /// #DEBUG
     // NOTE: This is temporary - until links mechanism is stabilized
-    this._useLinks && this._renderer.root.checkLinks();
+    if (this._useLinks) {
+      this._renderer.root.checkLinks();
+    }
     /// #ENDDEBUG
     this._renderer.dispose();
   }
@@ -499,10 +506,12 @@ class BaseWidget extends DOMComponent<any, any> {
 
     const visible = this._isVisible();
     this._toggleParentsScrollSubscription(visible);
-    !visible && this._stopCurrentHandling();
+    if (!visible) {
+      this._stopCurrentHandling();
+    }
   }
 
-  _toggleParentsScrollSubscription(subscribe): void {
+  _toggleParentsScrollSubscription(subscribe: boolean): void {
     let $parents = $(this._renderer.root.element).parents();
     const scrollEvents = 'scroll.viz_widgets';
 
@@ -511,7 +520,7 @@ class BaseWidget extends DOMComponent<any, any> {
     }
 
     this._proxiedTargetParentsScrollHandler = this._proxiedTargetParentsScrollHandler
-            || function () { this._stopCurrentHandling(); }.bind(this);
+            || function (this: BaseWidget): void { this._stopCurrentHandling(); }.bind(this);
 
     eventsEngine.off($('').add(this._$prevRootParents), scrollEvents, this._proxiedTargetParentsScrollHandler);
 
@@ -544,7 +553,7 @@ class BaseWidget extends DOMComponent<any, any> {
   }
 
   _initEventTrigger(): void {
-    const callback = (name, actionSettings): ThemeValue => this
+    const callback = (name: string, actionSettings?: ActionConfig): ThemeValue => this
       ._createActionByOption(name, actionSettings);
     this._eventTrigger = createEventTrigger(this._eventsMap, callback);
   }
@@ -553,11 +562,15 @@ class BaseWidget extends DOMComponent<any, any> {
     const size = this.option('size') || {};
     const margin = this.option('margin') || {};
     const defaultCanvas = this._getDefaultSize() || {};
-    const getSizeOfSide = (size, side, getter): number => {
-      if (sizeIsValid(size[side]) || !hasWindow()) {
+    const getSizeOfSide = (
+      sizeOption: Partial<Size>,
+      side: keyof Size,
+      getter: (element: BaseWidget['_$element']) => number | undefined,
+    ): number => {
+      if (sizeIsValid(sizeOption[side]) || !hasWindow()) {
         return 0;
       }
-      const elementSize = getter(this._$element);
+      const elementSize = getter(this._$element) as number;
       return elementSize <= 1 ? 0 : elementSize;
     };
     const elementWidth = getSizeOfSide(size, 'width', (x) => getWidth(x));
@@ -589,7 +602,7 @@ class BaseWidget extends DOMComponent<any, any> {
     const rawCanvas = this._calculateRawCanvas();
 
     if (areCanvasesDifferent(this._canvas, rawCanvas) || this.__forceRender /* for charts */) {
-      this._canvas = floorCanvasDimensions(rawCanvas);
+      this._canvas = floorCanvasDimensions(rawCanvas) as Canvas;
       this._recreateSizeDependentObjects(true);
       this._renderer.resize(this._canvas.width, this._canvas.height);
       this._change(['LAYOUT']);
@@ -617,15 +630,18 @@ class BaseWidget extends DOMComponent<any, any> {
     return this._canvas;
   }
 
-  DEBUG_getEventTrigger(): ThemeValue {
+  DEBUG_getEventTrigger(): EventTrigger {
     return this._eventTrigger;
   }
   /// #ENDDEBUG
 
-  _getOption(name, isScalar?): ThemeValue {
+  _getOption(name: string, isScalar?: boolean): ThemeValue {
     const theme = this._themeManager.theme(name);
     const option = this.option(name);
-    return isScalar ? option !== undefined ? option : theme : extend(true, {}, theme, option);
+    if (isScalar) {
+      return option !== undefined ? option : theme;
+    }
+    return extend(true, {}, theme, option);
   }
 
   _setupResizeHandler(): void {
@@ -658,7 +674,9 @@ class BaseWidget extends DOMComponent<any, any> {
 
   endUpdate(): this {
     super.endUpdate();
-    this._isUpdateAllowed() && this._resumeChanges();
+    if (this._isUpdateAllowed()) {
+      this._resumeChanges();
+    }
 
     return this;
   }
@@ -671,17 +689,18 @@ class BaseWidget extends DOMComponent<any, any> {
       this._optionsQueue = this._optionsQueue || [];
       this._optionsQueue.push(this._getActionForUpdating(args));
     } else {
-      return baseOptionMethod.apply(this, args as [never, never]);
+      return baseOptionMethod.apply(this, args);
     }
+    return undefined;
   }
 
-  _getActionForUpdating(args): () => void {
+  _getActionForUpdating(args: ThemeValue[]): () => void {
     return () => {
       baseOptionMethod.apply(this, args);
     };
   }
 
-  _optionChanged(arg): void {
+  _optionChanged(arg: Record<string, ThemeValue>): void {
     if (this._optionChangedLocker) {
       return;
     }
@@ -706,7 +725,7 @@ class BaseWidget extends DOMComponent<any, any> {
     }
   }
 
-  getPartialChangeOptionsName(changedOption): string[] {
+  getPartialChangeOptionsName(changedOption: Record<string, ThemeValue>): string[] {
     const { fullName } = changedOption;
     const sections = fullName.split(/[.]/);
     const { name } = changedOption;
@@ -714,41 +733,47 @@ class BaseWidget extends DOMComponent<any, any> {
     const options = this._partialOptionChangesPath[name];
     const partialChangeOptionsName: string[] = [];
 
-    if (options) {
-      if (options === true) {
-        partialChangeOptionsName.push(name);
-      } else {
-        options.forEach((op) => {
-          fullName.indexOf(op) >= 0 && partialChangeOptionsName.push(op);
-        });
-        if (sections.length === 1) {
-          if (type(value) === 'object') {
-            this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
-          } else if (type(value) === 'array') {
-            if (value.length > 0
-              && value.every((item) => this._checkOptionsForPartialUpdate(item, options))
-            ) {
-              value.forEach((item) => {
-                this._addOptionsNameForPartialUpdate(item, options, partialChangeOptionsName);
-              });
-            }
-          }
+    if (options === true) {
+      partialChangeOptionsName.push(name);
+    } else if (options) {
+      options.forEach((op: string) => {
+        if (fullName.indexOf(op) >= 0) {
+          partialChangeOptionsName.push(op);
+        }
+      });
+      if (sections.length === 1) {
+        if (getType(value) === 'object') {
+          this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
+        } else if (
+          getType(value) === 'array'
+          && value.length > 0
+          && value.every((item: object) => this._checkOptionsForPartialUpdate(item, options))
+        ) {
+          value.forEach((item: object) => {
+            this._addOptionsNameForPartialUpdate(item, options, partialChangeOptionsName);
+          });
         }
       }
     }
 
-    return partialChangeOptionsName.filter((value, index, self) => self.indexOf(value) === index);
+    return partialChangeOptionsName.filter(
+      (optionName, index, self) => self.indexOf(optionName) === index,
+    );
   }
 
-  _checkOptionsForPartialUpdate(optionObject, options): boolean {
-    return !Object.keys(optionObject).some((key) => options.indexOf(key) === -1);
+  _checkOptionsForPartialUpdate(optionObject: object, options: string[]): boolean {
+    return !Object.keys(optionObject).some((key) => !options.includes(key));
   }
 
-  _addOptionsNameForPartialUpdate(optionObject, options, partialChangeOptionsName): void {
+  _addOptionsNameForPartialUpdate(
+    optionObject: object,
+    options: string[],
+    partialChangeOptionsName: string[],
+  ): void {
     const optionKeys = Object.keys(optionObject);
 
     if (this._checkOptionsForPartialUpdate(optionObject, options)) {
-      optionKeys.forEach((key) => options.indexOf(key) > -1 && partialChangeOptionsName.push(key));
+      optionKeys.forEach((key) => options.includes(key) && partialChangeOptionsName.push(key));
     }
   }
 
@@ -772,11 +797,11 @@ class BaseWidget extends DOMComponent<any, any> {
     this._renderer.setOptions(this._getRendererOptions());
   }
 
-  svg(): ThemeValue {
+  svg(): string {
     return this._renderer.svg();
   }
 
-  getSize(): { width: number; height: number } {
+  getSize(): Size {
     const canvas = this._canvas || {};
     return { width: canvas.width, height: canvas.height };
   }
@@ -887,6 +912,8 @@ Object.assign(BaseWidget.prototype, {
 
   _dataIsReady: getTrue,
 });
+
+export type BaseWidgetInstance = BaseWidget;
 
 const baseWidget: typeof BaseWidget = isServerSide ? getEmptyComponent() : BaseWidget;
 

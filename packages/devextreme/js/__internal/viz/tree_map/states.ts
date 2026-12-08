@@ -1,25 +1,17 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import Node from '@ts/viz/tree_map/node';
 import TreeMapBase from '@ts/viz/tree_map/tree_map.base';
 
 const proto = TreeMapBase.prototype;
 const nodeProto = Node.prototype;
 const handlers = proto._handlers;
-const _calculateState = handlers.calculateState;
-const { _buildState } = nodeProto;
+const baseCalculateState = handlers.calculateState;
+const { _buildState: baseBuildState } = nodeProto;
 
-handlers.calculateState = function (options) {
-  const states = { 0: _calculateState(options) };
+handlers.calculateState = function (options: ThemeValue): Record<number, ThemeValue> {
+  const states = { 0: baseCalculateState(options) };
 
   handlers.calculateAdditionalStates(states, options);
   return states;
@@ -33,8 +25,16 @@ nodeProto.statesMap = { 0: 0 };
 
 nodeProto.additionalStates = [];
 
-nodeProto._buildState = function (state, extra) {
-  const states = { 0: _buildState(state[0], extra) };
+function buildAdditionalStates(states, base, source, list): void {
+  const ii = list.length;
+
+  for (let i = 0; i < ii; i += 1) {
+    states[list[i]] = _extend({}, base, source[list[i]]);
+  }
+}
+
+nodeProto._buildState = function (this: Node, state: ThemeValue, extra: ThemeValue): ThemeValue {
+  const states = { 0: baseBuildState(state[0], extra) };
 
   if (this.additionalStates.length) {
     buildAdditionalStates(states, states[0], state, this.additionalStates);
@@ -42,24 +42,17 @@ nodeProto._buildState = function (state, extra) {
   return states;
 };
 
-nodeProto._getState = function () {
+nodeProto._getState = function (this: Node): ThemeValue {
   return this.state[this.statesMap[this.code]];
 };
 
-nodeProto.setState = function (code, state) {
+nodeProto.setState = function (this: Node, code, state): void {
   if (state) {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.code |= code;
   } else {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     this.code &= ~code;
   }
   this.ctx.change(['TILES']);
 };
-
-function buildAdditionalStates(states, base, source, list) {
-  let i;
-  const ii = list.length;
-
-  for (i = 0; i < ii; ++i) {
-    states[list[i]] = _extend({}, base, source[list[i]]);
-  }
-}

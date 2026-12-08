@@ -14,7 +14,7 @@ process.env.TZ = timezone;
 // The budget follows the renderer, not the job: the agent and the local container draw the same
 // pixels, so both are judged strictly — including the UI mode, where an etalon gets rewritten by
 // hand and a lenient budget would let CI-breaking drift through. A host run stays lenient because
-// its comparison is not trustworthy in the first place: another OS rasterises text differently.
+// its comparison is not trustworthy in the first place: another OS rasterizes text differently.
 const rendersLikeCI = !!process.env.CI || !!process.env.DX_CONTAINER;
 
 const screenshotBudget = rendersLikeCI
@@ -27,9 +27,20 @@ export default defineConfig<TestOptions>({
   outputDir: './artifacts/test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  // Playwright's default fails a test that writes a missing etalon and skips its retry, so the
+  // collector could not take the test's changed etalons in the same run. The job still fails on
+  // the new etalon.
+  updateSnapshots: process.env.CI ? 'missing' : undefined,
   workers: process.env.CI ? 8 : 4,
   reporter: process.env.CI
-    ? [['list'], ['blob', { outputDir: './artifacts/blob-report' }]]
+    ? [
+      ['list'],
+      ['blob', { outputDir: './artifacts/blob-report' }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
+    ]
     : [['list']],
   timeout: 60000,
   expect: {
@@ -38,16 +49,13 @@ export default defineConfig<TestOptions>({
   },
   use: {
     theme: readEnv(process.env.THEME, DEFAULT_THEME),
-    // The TestCafe run changes the machine timezone on the CI agent; the browser context
-    // takes it per run instead, so the same agent can serve any timezone job.
     timezoneId: timezone,
     baseURL,
     channel: 'chrome',
     headless: true,
     viewport: { width, height },
     launchOptions: {
-      // The same flags the TestCafe runner passes as the "chrome:devextreme-shr2" alias:
-      // they pin the rendering pipeline so screenshots stay comparable between runs.
+      // The rendering flags keep screenshots comparable between runs.
       args: [
         '--no-sandbox',
         '--disable-dev-shm-usage',

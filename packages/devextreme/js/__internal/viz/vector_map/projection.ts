@@ -1,30 +1,16 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-
 import { projection } from '@ts/viz/vector_map/projection.main';
 
-const _min = Math.min;
-const _max = Math.max;
-const _sin = Math.sin;
-const _asin = Math.asin;
-const _tan = Math.tan;
-const _atan = Math.atan;
-const _exp = Math.exp;
-const _log = Math.log;
-
-const PI = Math.PI;
+const { PI } = Math;
 const PI_DIV_4 = PI / 4;
 const GEO_LON_BOUND = 180;
 const GEO_LAT_BOUND = 90;
 const RADIANS = PI / 180;
 
-const MERCATOR_LAT_BOUND = (2 * _atan(_exp(PI)) - PI / 2) / RADIANS;
-const MILLER_LAT_BOUND = (2.5 * _atan(_exp(0.8 * PI)) - 0.625 * PI) / RADIANS;
+const MERCATOR_LAT_BOUND = (2 * Math.atan(Math.exp(PI)) - PI / 2) / RADIANS;
+const MILLER_LAT_BOUND = (2.5 * Math.atan(Math.exp(0.8 * PI)) - 0.625 * PI) / RADIANS;
 
-function clamp(value, threshold) {
-  return _max(_min(value, +threshold), -threshold);
+function clamp(value, threshold): number {
+  return Math.max(Math.min(value, +threshold), -threshold);
 }
 
 // https://en.wikipedia.org/wiki/Mercator_projection
@@ -34,14 +20,14 @@ projection.add('mercator', projection({
   to(coordinates) {
     return [
       coordinates[0] / GEO_LON_BOUND,
-      _log(_tan(PI_DIV_4 + clamp(coordinates[1], MERCATOR_LAT_BOUND) * RADIANS / 2)) / PI,
+      Math.log(Math.tan(PI_DIV_4 + (clamp(coordinates[1], MERCATOR_LAT_BOUND) * RADIANS) / 2)) / PI,
     ];
   },
 
   from(coordinates) {
     return [
       coordinates[0] * GEO_LON_BOUND,
-      (2 * _atan(_exp(coordinates[1] * PI)) - PI / 2) / RADIANS,
+      (2 * Math.atan(Math.exp(coordinates[1] * PI)) - PI / 2) / RADIANS,
     ];
   },
 }));
@@ -72,14 +58,14 @@ projection.add('lambert', projection({
   to(coordinates) {
     return [
       coordinates[0] / GEO_LON_BOUND,
-      _sin(clamp(coordinates[1], GEO_LAT_BOUND) * RADIANS),
+      Math.sin(clamp(coordinates[1], GEO_LAT_BOUND) * RADIANS),
     ];
   },
 
   from(coordinates) {
     return [
       coordinates[0] * GEO_LON_BOUND,
-      _asin(clamp(coordinates[1], 1)) / RADIANS,
+      Math.asin(clamp(coordinates[1], 1)) / RADIANS,
     ];
   },
 }));
@@ -91,14 +77,16 @@ projection.add('miller', projection({
   to(coordinates) {
     return [
       coordinates[0] / GEO_LON_BOUND,
-      1.25 * _log(_tan(PI_DIV_4 + clamp(coordinates[1], MILLER_LAT_BOUND) * RADIANS * 0.4)) / PI,
+      (1.25 * Math.log(
+        Math.tan(PI_DIV_4 + clamp(coordinates[1], MILLER_LAT_BOUND) * RADIANS * 0.4),
+      )) / PI,
     ];
   },
 
   from(coordinates) {
     return [
       coordinates[0] * GEO_LON_BOUND,
-      (2.5 * _atan(_exp(0.8 * coordinates[1] * PI)) - 0.625 * PI) / RADIANS,
+      (2.5 * Math.atan(Math.exp(0.8 * coordinates[1] * PI)) - 0.625 * PI) / RADIANS,
     ];
   },
 }));

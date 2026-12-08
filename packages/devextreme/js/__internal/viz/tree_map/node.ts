@@ -1,8 +1,14 @@
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { extend as _extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+
+function updateLeaf(content: ThemeValue, attrs: ThemeValue): void {
+  content.smartAttr(attrs);
+}
+
+function updateGroup(content: ThemeValue, attrs: ThemeValue): void {
+  content.outer.attr({ stroke: attrs.stroke, 'stroke-width': attrs['stroke-width'], 'stroke-opacity': attrs['stroke-opacity'] });
+  content.inner.smartAttr({ fill: attrs.fill, opacity: attrs.opacity, hatching: attrs.hatching });
+}
 
 const updateTile = [updateLeaf, updateGroup];
 
@@ -17,7 +23,9 @@ class Node {
 
   declare data: ThemeValue;
 
-  declare label: ThemeValue;
+  declare label: string | null;
+
+  declare customLabel?: string | null;
 
   declare proxy: ThemeValue;
 
@@ -45,7 +53,17 @@ class Node {
 
   declare labelParams: ThemeValue;
 
-  isNode(): boolean {
+  declare _groupColor?: string | null;
+
+  declare rect: number[];
+
+  declare _custom: ThemeValue;
+
+  declare _partialState: ThemeValue;
+
+  declare _partialLabelState: ThemeValue;
+
+  isNode(): this is Node & { nodes: Node[] } {
     return !!(this.nodes && this.level < this.ctx.maxLevel);
   }
 
@@ -58,7 +76,10 @@ class Node {
   updateStyles(): void {
     const isNode = Number(this.isNode());
 
-    this.state = this._buildState(this.ctx.settings[isNode].state, !isNode && this.color && { fill: this.color });
+    this.state = this._buildState(
+      this.ctx.settings[isNode].state,
+      !isNode && this.color && { fill: this.color },
+    );
   }
 
   _buildState(state: ThemeValue, extra: ThemeValue): ThemeValue {
@@ -86,14 +107,5 @@ class Node {
 _extend(Node.prototype, {
   value: 0,
 });
-
-function updateLeaf(content: ThemeValue, attrs: ThemeValue): void {
-  content.smartAttr(attrs);
-}
-
-function updateGroup(content: ThemeValue, attrs: ThemeValue): void {
-  content.outer.attr({ stroke: attrs.stroke, 'stroke-width': attrs['stroke-width'], 'stroke-opacity': attrs['stroke-opacity'] });
-  content.inner.smartAttr({ fill: attrs.fill, opacity: attrs.opacity, hatching: attrs.hatching });
-}
 
 export default Node;

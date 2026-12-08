@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -63,14 +64,14 @@ const views = [{
 test.describe('Scheduler: Layout Customization: Header Panel', () => {
   [false, true].forEach((crossScrollingEnabled) => {
     test(`Header panel customization should work (crossScrollingEnabled: ${crossScrollingEnabled})`, async ({ page }) => {
-      await insertStylesheetRulesToPage(page, '#container .dx-scheduler-group-header, #container .dx-scheduler-header-panel-cell { height: 100px; }');
+      await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-scheduler-group-header, ${DEFAULT_SELECTOR} .dx-scheduler-header-panel-cell { height: 100px; }`);
 
       await createScheduler(page, {
         views,
         crossScrollingEnabled,
       });
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       for (const view of views) {
         await scheduler.option('currentView', view.type);

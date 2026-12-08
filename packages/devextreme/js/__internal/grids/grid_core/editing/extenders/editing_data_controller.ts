@@ -6,16 +6,18 @@ import type {
   GeneratedItem,
   ItemProcessingOptions,
   ProcessedItem,
+  RowIndexByKey,
   UpdateChange,
 } from '@ts/grids/grid_core/data_controller/types';
 import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
-import type { ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
+import type { ModuleType, OptionChanged, RowKey } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
 
 import { EDITING_EDITROWKEY_OPTION_NAME } from '../const';
 import type { EditingController } from '../editing';
 import { isCellModified } from '../editing_utils';
-import type { EditingDataControllerExtension } from '../types';
+import type { EditingDataChange, EditingDataControllerExtension } from '../types';
+import { createIsSavedKey, findMovedRowKeys, getDistinctRowKeys } from '../utils/moved_rows';
 
 export const editingDataControllerExtender = <TBase extends ModuleType<DataController>>(
   Base: TBase,
@@ -76,6 +78,88 @@ export const editingDataControllerExtender = <TBase extends ModuleType<DataContr
   protected applyChangesOnly(change: DataChange): void {
     this._updateEditRow(change.items);
     super.applyChangesOnly(change);
+  }
+
+  public updateItems(
+    change: EditingDataChange = { changeType: 'refresh' },
+    isDataChanged?: boolean,
+  ): void {
+    const savedRowKeys = this._editingController.getRefreshingSavedRowKeys();
+
+    if (savedRowKeys) {
+      change.savedRowKeys ??= savedRowKeys;
+    }
+
+    super.updateItems(change, isDataChanged);
+  }
+
+  protected mergeChanges(changes: EditingDataChange[]): EditingDataChange {
+    const change: EditingDataChange = super.mergeChanges(changes);
+    const savedRowKeys = changes.flatMap((queuedChange) => queuedChange.savedRowKeys ?? []);
+
+    if (savedRowKeys.length) {
+      change.savedRowKeys ??= savedRowKeys;
+    }
+
+    return change;
+  }
+
+  protected applyChangeFull(change: EditingDataChange): void {
+    const oldItems = this._items;
+
+    super.applyChangeFull(change);
+
+    if (change.savedRowKeys && oldItems.length) {
+      this.correctRowIndicesAfterSave(oldItems, change.savedRowKeys);
+    }
+  }
+
+  private correctRowIndicesAfterSave(oldItems: ProcessedItem[], savedRowKeys: RowKey[]): void {
+    const newIndexByKey = this.indexRowsByKeyAfterSave(oldItems, savedRowKeys);
+
+    if (newIndexByKey) {
+      this.fireRowIndicesChanged(oldItems, newIndexByKey);
+    }
+  }
+
+  // A row the save moved keeps its index:
+  // following a moved record is focusedRowEnabled's navigation
+  private indexRowsByKeyAfterSave(
+    oldItems: ProcessedItem[],
+    savedRowKeys: RowKey[],
+  ): RowIndexByKey | undefined {
+    const oldRowKeys = getDistinctRowKeys(oldItems);
+    const newRowKeys = getDistinctRowKeys(this._items);
+
+    if (!oldRowKeys || !newRowKeys) {
+      return undefined;
+    }
+
+    const isSavedKey = createIsSavedKey(savedRowKeys);
+    const affectedRowKeys = new Set([
+      ...oldRowKeys.filter((_, index) => this.isRowAffectedBySave(oldItems[index], isSavedKey)),
+      ...newRowKeys.filter((_, index) => this.isRowAffectedBySave(this._items[index], isSavedKey)),
+    ]);
+    const movedRowKeys = findMovedRowKeys(oldRowKeys, newRowKeys, affectedRowKeys);
+    const indexByKey: RowIndexByKey = {};
+
+    newRowKeys.forEach((rowKey, index) => {
+      if (!movedRowKeys.has(rowKey)) {
+        indexByKey[rowKey] = index;
+      }
+    });
+
+    return indexByKey;
+  }
+
+  /**
+   * @extended: TreeList's editing
+   */
+  public isRowAffectedBySave(
+    item: ProcessedItem,
+    isSavedKey: (key: RowKey) => boolean,
+  ): boolean {
+    return isSavedKey(item.key);
   }
 
   protected _processItems(items: RawItemData[], change: DataChange): ProcessedItem[] {

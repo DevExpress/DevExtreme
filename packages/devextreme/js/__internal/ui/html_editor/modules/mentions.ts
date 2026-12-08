@@ -206,9 +206,9 @@ if (Quill) {
     }
 
     _moveToItem(direction: MoveDirection): boolean {
-      // @ts-expect-error getDataSource is mixed in by DataHelperMixin at runtime; not on the type
       const dataSource = this._list.getDataSource();
 
+      // @ts-expect-error getDataSource() returns null without a data source
       if (this._isMentionActive && !dataSource.isLoading()) {
         const $focusedItem = $(this._list.option('focusedElement'));
         const defaultItemPosition = direction === 'next' ? 'first' : 'last';
@@ -224,18 +224,6 @@ if (Quill) {
 
     _ignoreKeyHandler(): boolean {
       return !this._isMentionActive;
-    }
-
-    _fitIntoRange(value: number, start: number, end: number): number {
-      if (value > end) {
-        return start;
-      }
-
-      if (value < start) {
-        return end;
-      }
-
-      return value;
     }
 
     _selectItemHandler(): boolean {

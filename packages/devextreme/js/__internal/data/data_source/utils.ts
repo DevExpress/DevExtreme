@@ -18,7 +18,7 @@ interface GroupItem {
 }
 
 export interface NormalizationOptions {
-  fromUrlLoadMode?: string;
+  fromUrlLoadMode?: string | false;
 }
 
 interface DataSourceOptionsInput extends Record<string, unknown> {

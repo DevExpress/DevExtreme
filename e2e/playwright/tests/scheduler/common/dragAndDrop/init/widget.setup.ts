@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 
 type SchedulerOptions = Record<string, unknown>;
@@ -32,7 +33,7 @@ const getOptions = (options: SchedulerOptions): SchedulerOptions => ({
 export default async (
   page: Page,
   options: SchedulerOptions = {},
-  selector = '#container',
+  selector = DEFAULT_SELECTOR,
   withHandlers?: (options: SchedulerOptions) => SchedulerOptions,
 ): Promise<void> => {
   const widgetOptions = getOptions(options);

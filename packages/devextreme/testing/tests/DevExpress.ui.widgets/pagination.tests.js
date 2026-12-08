@@ -3,6 +3,7 @@ import $ from 'jquery';
 import commonUtils from 'core/utils/common';
 import typeUtils from 'core/utils/type';
 import resizeCallbacks from 'core/utils/resize_callbacks';
+import { addShadowDomStyles } from 'core/utils/shadow_dom';
 
 import 'fluent_blue_light.css!';
 
@@ -1108,12 +1109,15 @@ function() {
     });
 
     QUnit.test('Light mode. Page index width is recalculated after the theme css is applied', function(assert) {
-        const styleSheets = Array.from(document.styleSheets);
+        const $container = $('#container');
+        addShadowDomStyles($container);
+        const root = $container.get(0).getRootNode();
+        const styleSheets = Array.from(document.styleSheets).concat(root.adoptedStyleSheets || []);
         styleSheets.forEach(sheet => { sheet.disabled = true; });
 
         let $pagination;
         try {
-            $pagination = $('#container').width(PAGER_LIGHT_MODE_WIDTH).dxPagination({
+            $pagination = $container.width(PAGER_LIGHT_MODE_WIDTH).dxPagination({
                 maxPagesCount: 8,
                 pageCount: 10,
                 itemCount: 46,

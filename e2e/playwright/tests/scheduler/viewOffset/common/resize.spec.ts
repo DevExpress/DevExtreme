@@ -1,5 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
@@ -7,7 +9,6 @@ import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 import type Appointment from '../../../../models/scheduler/appointment';
 
-const SCHEDULER_SELECTOR = '#container';
 const APPOINTMENT_TITLES = {
   usual: 'Usual',
   allDay: 'All-day',
@@ -120,14 +121,14 @@ const getScreenshotName = (
   viewType: string,
   resizeType: string,
   offset: number,
-) => `offset_resize-appts_${viewType}_${resizeType}_offset-${offset}.png`;
+): string => `offset_resize-appts_${viewType}_${resizeType}_offset-${offset}.png`;
 
 test.describe('Offset: Resize appointments', () => {
-  [
+  ([
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.week },
     { views: [{ type: 'month', firstDayOfWeek: 0 }], dataSource: APPOINTMENTS.month },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.timelineMonth },
-  ].forEach(({ views, dataSource }) => {
+  ] satisfies Properties[]).forEach(({ views, dataSource }) => {
     [
       0,
       735,
@@ -144,7 +145,7 @@ test.describe('Offset: Resize appointments', () => {
           offset,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
         const allDayAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.allDay);
         const viewType = views[0].type;
@@ -211,7 +212,7 @@ test.describe('Offset: Resize appointments', () => {
         offset,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
       const allDayAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.allDay);
 
@@ -247,7 +248,7 @@ test.describe('Offset: Resize appointments', () => {
         offset,
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const usualAppointment = scheduler.getAppointment(APPOINTMENT_TITLES.usual);
 
       await dragToOffset(page, usualAppointment.resizableHandle.left, 200, 0);

@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the axis wrapper is used only by the widget */
 
 import type { VisualRange } from '@js/common/charts';
 import { registerComponent } from '@ts/core/component_registrator';
@@ -30,7 +29,7 @@ import { plugin as exportPlugin } from '@ts/viz/core/export';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import { plugin as LoadingIndicatorPlugin } from '@ts/viz/core/loading_indicator';
 import { plugin as titlePlugin } from '@ts/viz/core/title';
-import type { Bounds } from '@ts/viz/core/types';
+import type { Bounds, Size } from '@ts/viz/core/types';
 import {
   convertVisualRangeObject,
   getCategoriesInfo,
@@ -700,7 +699,7 @@ function prepareScaleOptions(
   incidentOccurred: ThemeValue,
   containerColor: ThemeValue,
 ): ThemeValue {
-  let valueType = correctValueType(normalizeEnum(scaleOption.valueType));
+  let valueType: string = correctValueType(normalizeEnum(scaleOption.valueType));
   const validateStartEndValues = (field: string, parser: ThemeValue): void => {
     const messageToIncidentOccurred = field === START_VALUE ? 'start' : 'end';
 
@@ -747,7 +746,7 @@ function prepareScaleOptions(
     scaleOption.marker.visible = false;
     scaleOption.maxRange = undefined;
   }
-  // eslint-disable-next-line no-bitwise
+  // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
   scaleOption.forceUserTickInterval |= Number(
     isDefined(scaleOption.tickInterval) && !isDefined(scaleOption.axisDivisionFactor),
   );
@@ -856,7 +855,7 @@ function checkShiftedLabels(
   majorTicks: ThemeValue[],
   boxes: ThemeValue[],
   minSpacing: number,
-  alignment: string,
+  alignment?: string,
 ): void {
   function checkLabelsOverlapping(nearestLabelsIndexes: number[]): void {
     if (nearestLabelsIndexes.length === 2
@@ -971,17 +970,20 @@ Object.getOwnPropertyNames(Axis.prototype).forEach((field: string) => {
     AxisWrapper.prototype[field] = function callAxisMethod(
       this: { _axis: ThemeValue },
       ...args: unknown[]
-    ): ThemeValue {
-      const axis: ThemeValue = this._axis;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    ): unknown {
+      const axis: Record<string, (...methodArgs: unknown[]) => unknown> = this._axis;
       return axis[field](...args);
     };
   }
 });
 
-interface RangeSelector extends DataSourcePluginMembers {}
-
 class RangeSelector extends BaseWidget {
+  declare _dataIsLoaded: DataSourcePluginMembers['_dataIsLoaded'];
+
+  declare _dataSourceItems: DataSourcePluginMembers['_dataSourceItems'];
+
+  declare _updateDataSource: DataSourcePluginMembers['_updateDataSource'];
+
   _clipRect;
 
   _axis!: ThemeValue;
@@ -1010,7 +1012,7 @@ class RangeSelector extends BaseWidget {
     return this._dataIsLoaded();
   }
 
-  _getDefaultSize(): { width: number; height: number } {
+  _getDefaultSize(): Size {
     return {
       width: 400, height: 160,
     };
@@ -1513,7 +1515,6 @@ class RangeSelector extends BaseWidget {
   }
 
   getValue(): (number | string | Date)[] {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return convertVisualRangeObject(this._slidersController.getSelectedRange());
   }
 

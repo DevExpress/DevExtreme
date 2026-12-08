@@ -13,12 +13,12 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   TS:
     runs-on: devextreme-shr2
-    timeout-minutes: 13
+    timeout-minutes: 16
     steps:
     - name: Get sources
       uses: actions/checkout@v6
@@ -109,12 +109,6 @@ jobs:
         DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-dts
 
-    - name: Lint Testcafe tests
-      working-directory: ./e2e/testcafe-devextreme
-      env:
-        DEBUG: eslint:cli-engine
-      run: pnpm exec nx lint
-
     - name: Lint Playwright tests
       working-directory: ./e2e/playwright
       env:
@@ -123,6 +117,10 @@ jobs:
 
     - name: Type-check Playwright tests
       working-directory: ./e2e/playwright
+      run: pnpm exec nx type-check
+
+    - name: Type-check Playwright tools
+      working-directory: ./tools/playwright
       run: pnpm exec nx type-check
 
     - name: Save nx cache

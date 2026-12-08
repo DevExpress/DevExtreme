@@ -1,21 +1,4 @@
-/* eslint-disable max-depth */
-/* eslint-disable no-continue */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-else-return */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
+import type { PaletteColorSet } from '@js/common/charts';
 import { Color } from '@ts/color';
 import { fallbackOf } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
@@ -26,7 +9,7 @@ import { normalizeEnum } from '@ts/viz/core/utils';
 const FLUENT_NEXT_VIZ = {
   primary: 'var(--dx-viz-primary, #0f6cbd)',
 
-  blue: 'var(--dx-viz-blue, #0078d4)',
+  blue: 'var(--dx-viz-blue, #0c69b7)',
   red: 'var(--dx-viz-red, #c83d3d)',
   green: 'var(--dx-viz-green, #008f04)',
   yellow: 'var(--dx-viz-yellow, #eaa300)',
@@ -38,6 +21,62 @@ const FLUENT_NEXT_VIZ = {
   danger: 'var(--dx-viz-danger, #c50f1f)',
 };
 
+export interface PaletteSet {
+  readonly [index: number]: undefined;
+  simpleSet?: string[];
+  indicatingSet?: string[];
+  gradientSet?: string[];
+  accentColor?: string;
+}
+
+export type PaletteColors = string[] & { accentColor?: undefined };
+
+export type PaletteSource = string | string[] | null | undefined;
+
+export interface PaletteExtension {
+  extensionMode?: string;
+  keepLastColorInEnd?: boolean;
+  useHighlight?: boolean;
+}
+
+export interface PaletteOptions extends PaletteExtension {
+  type?: PaletteColorSet;
+  count?: number;
+}
+
+export interface GenerationOptions extends PaletteOptions {
+  baseColorSet?: PaletteColorSet;
+  paletteExtensionMode?: string;
+}
+
+export interface GetPaletteParameters {
+  type?: PaletteColorSet;
+  themeDefault?: PaletteSource;
+}
+
+interface ExtensionStrategy {
+  getColor: (this: ExtensionStrategy, index: number, count?: number) => string;
+  generateColors: (this: ExtensionStrategy, count?: number, repeat?: boolean) => string[];
+  reset: () => void;
+}
+
+export interface PaletteInstance {
+  _extensionStrategy: ExtensionStrategy;
+  _currentColor: number;
+  dispose: (this: PaletteInstance) => void;
+  getNextColor: (this: PaletteInstance, count?: number) => string;
+  generateColors: (
+    this: PaletteInstance,
+    count?: number,
+    parameters?: { repeat?: boolean },
+  ) => string[];
+  reset: (this: PaletteInstance) => PaletteInstance;
+}
+
+export interface ColorGetter<TArgument> {
+  getColor: (argument: TArgument) => string | null;
+}
+
 const HIGHLIGHTING_STEP = 50;
 const DEFAULT_PALETTE = 'material';
 
@@ -48,7 +87,7 @@ const officePalette = {
   accentColor: '#ba4d51',
 };
 
-const palettes = {
+const palettes: Record<string, PaletteSet> = {
   [DEFAULT_PALETTE]: {
     simpleSet: ['#1db2f5', '#f5564a', '#97c95c', '#ffc720', '#eb3573', '#a63db8'],
     indicatingSet: ['#97c95c', '#ffc720', '#f5564a'],
@@ -155,336 +194,109 @@ const palettes = {
   },
 };
 
-let currentPaletteName;
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+let currentPaletteName: string | undefined;
 
-export function currentPalette(name?) {
+export function currentPalette(): string;
+export function currentPalette(name: string): void;
+export function currentPalette(name?: string): string | undefined {
   if (name === undefined) {
     return currentPaletteName || DEFAULT_PALETTE;
-  } else {
-    name = normalizeEnum(name);
-    currentPaletteName = name in palettes ? name : undefined;
   }
+  const paletteName = normalizeEnum(name);
+  currentPaletteName = paletteName in palettes ? paletteName : undefined;
+  return undefined;
 }
 
-export function generateColors(palette, count, options = { keepLastColorInEnd: false }) {
-  // @ts-expect-error
-  options.type = options.baseColorSet;
-  // @ts-expect-error
-  options.extensionMode = options.paletteExtensionMode;
+export function getPalette(
+  palette: PaletteSource,
+  parameters: GetPaletteParameters & { type: PaletteColorSet },
+): string[];
+export function getPalette(
+  palette: PaletteSource,
+  parameters?: GetPaletteParameters,
+): PaletteColors | PaletteSet;
+export function getPalette(
+  palette: PaletteSource,
+  parameters?: GetPaletteParameters,
+): PaletteColors | PaletteSet {
+  const paletteParameters = parameters || {};
+  const paletteColors = palette
+    || (currentPaletteName === undefined ? paletteParameters.themeDefault : currentPalette());
 
-  return createPalette(palette, options).generateColors(count);
-}
-
-export function getPalette(palette, parameters) {
-  parameters = parameters || {};
-  palette = palette || (currentPaletteName === undefined ? parameters.themeDefault : currentPalette());
-
-  let result;
-  const type = parameters.type;
-  if (Array.isArray(palette)) {
-    return palette.slice(0);
-  } else {
-    if (isString(palette)) {
-      result = palettes[normalizeEnum(palette)];
-    }
-    if (!result) {
-      result = palettes[currentPalette()];
-    }
+  const { type } = paletteParameters;
+  if (Array.isArray(paletteColors)) {
+    return paletteColors.slice(0);
+  }
+  let result: PaletteSet | undefined = isString(paletteColors)
+    ? palettes[normalizeEnum(paletteColors)]
+    : undefined;
+  if (!result) {
+    result = palettes[currentPalette()];
   }
 
-  return type ? result[type].slice(0) : result;
+  return type ? (result[type] as string[]).slice(0) : result;
 }
 
-export function registerPalette(name, palette) {
-  const item = {};
-  let paletteName;
+export function registerPalette(name: string, palette: string[] | PaletteSet | undefined): void {
+  const item: PaletteSet = {};
 
   if (Array.isArray(palette)) {
-    // @ts-expect-error
     item.simpleSet = palette.slice(0);
   } else if (palette) {
-    // @ts-expect-error
     item.simpleSet = Array.isArray(palette.simpleSet) ? palette.simpleSet.slice(0) : undefined;
-    // @ts-expect-error
-    item.indicatingSet = Array.isArray(palette.indicatingSet) ? palette.indicatingSet.slice(0) : undefined;
-    // @ts-expect-error
-    item.gradientSet = Array.isArray(palette.gradientSet) ? palette.gradientSet.slice(0) : undefined;
-    // @ts-expect-error
+    item.indicatingSet = Array.isArray(palette.indicatingSet)
+      ? palette.indicatingSet.slice(0)
+      : undefined;
+    item.gradientSet = Array.isArray(palette.gradientSet)
+      ? palette.gradientSet.slice(0)
+      : undefined;
     item.accentColor = palette.accentColor;
   }
-  // @ts-expect-error
   if (!item.accentColor) {
-    // @ts-expect-error
     item.accentColor = item.simpleSet && item.simpleSet[0];
   }
-  // @ts-expect-error
   if (item.simpleSet || item.indicatingSet || item.gradientSet) {
-    paletteName = normalizeEnum(name);
+    const paletteName: string = normalizeEnum(name);
     extend(palettes[paletteName] = palettes[paletteName] || {}, item);
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let getAccentColor = function (palette, themeDefault) {
-  palette = getPalette(palette, { themeDefault });
-  return palette.accentColor || palette[0];
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+export let getAccentColor = function (
+  palette: PaletteSource,
+  themeDefault?: PaletteSource,
+): string | undefined {
+  const colors = getPalette(palette, { themeDefault });
+  return colors.accentColor || colors[0];
 };
 
-function RingBuf(buf) {
-  let ind = 0;
-  this.next = function () {
-    const res = buf[ind++];
-    if (ind === buf.length) {
-      this.reset();
-    }
-    return res;
-  };
-  this.reset = function () {
-    ind = 0;
-  };
+class RingBuf {
+  declare next: (this: RingBuf) => number;
+
+  declare reset: () => void;
+
+  constructor(buf: number[]) {
+    let ind = 0;
+    this.next = function (this: RingBuf): number {
+      const res = buf[ind];
+      ind += 1;
+      if (ind === buf.length) {
+        this.reset();
+      }
+      return res;
+    };
+    this.reset = function (): void {
+      ind = 0;
+    };
+  }
 }
 
-function getAlternateColorsStrategy(palette, parameters) {
-  const stepHighlight = parameters.useHighlight ? HIGHLIGHTING_STEP : 0;
-  const paletteSteps = new RingBuf([0, stepHighlight, -stepHighlight]);
-  let currentPalette = [];
-
-  function reset() {
-    const step = paletteSteps.next();
-    currentPalette = step ? getAlteredPalette(palette, step) : palette.slice(0);
-  }
-
-  return {
-    getColor(index) {
-      const color = currentPalette[index % palette.length];
-
-      if (index % palette.length === palette.length - 1) {
-        reset();
-      }
-      return color;
-    },
-
-    generateColors(count) {
-      const colors = [];
-      count = count || parameters.count;
-      for (let i = 0; i < count; i++) {
-        // @ts-expect-error
-        colors.push(this.getColor(i));
-      }
-
-      return colors;
-    },
-
-    reset() {
-      paletteSteps.reset();
-      reset();
-    },
-  };
+function getLightness(color: Color): number {
+  return color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
 }
 
-function getExtrapolateColorsStrategy(palette, parameters) {
-  return {
-    getColor(index, count) {
-      const paletteCount = palette.length;
-      const cycles = Math.floor((count - 1) / paletteCount + 1);
-      const color = palette[index % paletteCount];
-
-      if (cycles > 1) {
-        return shiftLightness(color, Math.floor(index / paletteCount), cycles);
-      }
-
-      return color;
-    },
-
-    generateColors(count) {
-      const colors = [];
-      count = count || parameters.count;
-      // @ts-expect-error
-      for (let i = 0; i < count; i++) colors.push(this.getColor(i, count));
-      return colors;
-    },
-
-    reset() {
-
-    },
-  };
-}
-
-function getColorMixer(palette, parameters) {
-  const paletteCount = palette.length;
-  let extendedPalette = [];
-
-  function distributeColors(count, colorsCount, startIndex, distribution) {
-    const groupSize = Math.floor(count / colorsCount);
-    let extraItems = count - colorsCount * groupSize;
-    let i = startIndex;
-    let middleIndex;
-    let size;
-
-    while (i < startIndex + count) {
-      size = groupSize;
-      if (extraItems > 0) {
-        size += 1;
-        extraItems--;
-      }
-      middleIndex = size > 2 ? Math.floor(size / 2) : 0;
-
-      distribution.push(i + middleIndex);
-      i += size;
-    }
-
-    return distribution.sort((a, b) => a - b);
-  }
-  // @ts-expect-error
-  function getColorAndDistance(arr, startIndex, count) {
-    startIndex = (count + startIndex) % count;
-
-    let distance = 0;
-
-    for (let i = startIndex; i < count * 2; i += 1) {
-      const index = (count + i) % count;
-      if (arr[index]) {
-        return [arr[index], distance];
-      }
-      distance++;
-    }
-  }
-
-  function blendColors(paletteWithEmptyColors, paletteLength) {
-    for (let i = 0; i < paletteLength; i++) {
-      const color = paletteWithEmptyColors[i];
-      if (!color) {
-        const color1 = paletteWithEmptyColors[i - 1];
-        if (!color1) {
-          continue;
-        } else {
-          const c2 = getColorAndDistance(paletteWithEmptyColors, i, paletteLength);
-
-          // @ts-expect-error
-          for (let j = 0; j < c2[1]; j++, i++) {
-            // @ts-expect-error
-            paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
-          }
-        }
-      }
-    }
-
-    return paletteWithEmptyColors;
-  }
-
-  function extendPalette(count) {
-    if (count <= paletteCount) {
-      return palette;
-    }
-
-    let result = [];
-    const colorInGroups = paletteCount - 2;
-    let currentColorIndex = 0;
-    let cleanColorIndices = [];
-
-    if (parameters.keepLastColorInEnd) {
-      cleanColorIndices = distributeColors(count - 2, colorInGroups, 1, [0, count - 1]);
-    } else {
-      cleanColorIndices = distributeColors(count - 1, paletteCount - 1, 1, [0]);
-    }
-
-    for (let i = 0; i < count; i++) {
-      // @ts-expect-error
-      if (cleanColorIndices.includes(i)) {
-        // @ts-expect-error
-        result[i] = palette[currentColorIndex++];
-      }
-    }
-
-    result = blendColors(result, count);
-
-    return result;
-  }
-
-  return {
-    getColor(index, count) {
-      count = count || parameters.count || paletteCount;
-
-      if (extendedPalette.length !== count) {
-        extendedPalette = extendPalette(count);
-      }
-
-      return extendedPalette[index % count];
-    },
-
-    generateColors(count, repeat) {
-      count = count || parameters.count || paletteCount;
-      if (repeat && count > paletteCount) {
-        const colors = extendPalette(paletteCount);
-        for (let i = 0; i < count - paletteCount; i++) {
-          colors.push(colors[i]);
-        }
-        return colors;
-      } else {
-        return paletteCount > 0 ? extendPalette(count).slice(0, count) : [];
-      }
-    },
-
-    reset() {
-
-    },
-  };
-}
-
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let createPalette = function (palette, parameters, themeDefaultPalette?) {
-  const paletteObj = {
-    dispose() {
-      this._extensionStrategy = null;
-    },
-
-    getNextColor(count) {
-      return this._extensionStrategy.getColor(this._currentColor++, count);
-    },
-
-    generateColors(count, parameters?) {
-      return this._extensionStrategy.generateColors(count, (parameters || {}).repeat);
-    },
-
-    reset() {
-      this._currentColor = 0;
-      this._extensionStrategy.reset();
-      return this;
-    },
-  };
-  parameters = parameters || {};
-
-  const extensionMode = (parameters.extensionMode || '').toLowerCase();
-  const colors = getPalette(palette, { type: parameters.type || 'simpleSet', themeDefault: themeDefaultPalette });
-
-  if (extensionMode === 'alternate') {
-    // @ts-expect-error
-    paletteObj._extensionStrategy = getAlternateColorsStrategy(colors, parameters);
-  } else if (extensionMode === 'extrapolate') {
-    // @ts-expect-error
-    paletteObj._extensionStrategy = getExtrapolateColorsStrategy(colors, parameters);
-  } else {
-    // @ts-expect-error
-    paletteObj._extensionStrategy = getColorMixer(colors, parameters);
-  }
-
-  paletteObj.reset();
-
-  return paletteObj;
-};
-
-function getAlteredPalette(originalPalette, step) {
-  const palette = [];
-  let i;
-  const ii = originalPalette.length;
-  for (i = 0; i < ii; ++i) {
-    // @ts-expect-error
-    palette.push(getNewColor(originalPalette[i], step));
-  }
-  return palette;
-}
-
-function getNewColor(currentColor, step) {
+function getNewColor(currentColor: string, step: number): string {
   const newColor = new Color(fallbackOf(currentColor)).alter(step);
   const lightness = getLightness(newColor);
   let shift = step;
@@ -494,37 +306,286 @@ function getNewColor(currentColor, step) {
   return shiftChannels(currentColor, shift);
 }
 
-function getLightness(color) {
-  return color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
+function getAlteredPalette(originalPalette: string[], step: number): string[] {
+  const palette: string[] = [];
+  const ii = originalPalette.length;
+  for (let i = 0; i < ii; i += 1) {
+    palette.push(getNewColor(originalPalette[i], step));
+  }
+  return palette;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-export let getDiscretePalette = function (source, size, themeDefaultPalette) {
-  const palette = size > 0 ? createDiscreteColors(getPalette(source, { type: 'gradientSet', themeDefault: themeDefaultPalette }), size) : [];
+function getAlternateColorsStrategy(
+  palette: string[],
+  parameters: PaletteOptions,
+): ExtensionStrategy {
+  const stepHighlight = parameters.useHighlight ? HIGHLIGHTING_STEP : 0;
+  const paletteSteps = new RingBuf([0, stepHighlight, -stepHighlight]);
+  let paletteColors: string[] = [];
+
+  function reset(): void {
+    const step = paletteSteps.next();
+    paletteColors = step ? getAlteredPalette(palette, step) : palette.slice(0);
+  }
 
   return {
-    getColor(index) {
-      return palette[index] || null;
+    getColor(index): string {
+      const color = paletteColors[index % palette.length];
+
+      if (index % palette.length === palette.length - 1) {
+        reset();
+      }
+      return color;
+    },
+
+    generateColors(this: ExtensionStrategy, count): string[] {
+      const colors: string[] = [];
+      const colorsCount = count || parameters.count;
+      for (let i = 0; i < Number(colorsCount); i += 1) {
+        colors.push(this.getColor(i));
+      }
+
+      return colors;
+    },
+
+    reset(): void {
+      paletteSteps.reset();
+      reset();
     },
   };
+}
+
+function getExtrapolateColorsStrategy(
+  palette: string[],
+  parameters: PaletteOptions,
+): ExtensionStrategy {
+  return {
+    getColor(index, count): string {
+      const paletteCount = palette.length;
+      const cycles = Math.floor((Number(count) - 1) / paletteCount + 1);
+      const color = palette[index % paletteCount];
+
+      if (cycles > 1) {
+        return shiftLightness(color, Math.floor(index / paletteCount), cycles);
+      }
+
+      return color;
+    },
+
+    generateColors(this: ExtensionStrategy, count): string[] {
+      const colors: string[] = [];
+      const colorsCount = count || parameters.count;
+      for (let i = 0; i < Number(colorsCount); i += 1) colors.push(this.getColor(i, colorsCount));
+      return colors;
+    },
+
+    reset(): void {
+
+    },
+  };
+}
+
+function getColorMixer(palette: string[], parameters: PaletteOptions): ExtensionStrategy {
+  const paletteCount = palette.length;
+  let extendedPalette: string[] = [];
+
+  function distributeColors(
+    count: number,
+    colorsCount: number,
+    startIndex: number,
+    distribution: number[],
+  ): number[] {
+    const groupSize = Math.floor(count / colorsCount);
+    let extraItems = count - colorsCount * groupSize;
+    let i = startIndex;
+
+    while (i < startIndex + count) {
+      let size = groupSize;
+      if (extraItems > 0) {
+        size += 1;
+        extraItems -= 1;
+      }
+      const middleIndex = size > 2 ? Math.floor(size / 2) : 0;
+
+      distribution.push(i + middleIndex);
+      i += size;
+    }
+
+    return distribution.sort((a, b) => a - b);
+  }
+  function getColorAndDistance(
+    arr: string[],
+    startIndex: number,
+    count: number,
+  ): [string, number] | undefined {
+    const normalizedIndex = (count + startIndex) % count;
+
+    let distance = 0;
+
+    for (let i = normalizedIndex; i < count * 2; i += 1) {
+      const index = (count + i) % count;
+      if (arr[index]) {
+        return [arr[index], distance];
+      }
+      distance += 1;
+    }
+
+    return undefined;
+  }
+
+  function blendColors(paletteWithEmptyColors: string[], paletteLength: number): string[] {
+    for (let i = 0; i < paletteLength; i += 1) {
+      const color = paletteWithEmptyColors[i];
+      const color1 = paletteWithEmptyColors[i - 1];
+      if (!color && color1) {
+        const c2 = getColorAndDistance(
+          paletteWithEmptyColors,
+          i,
+          paletteLength,
+        ) as [string, number];
+
+        for (let j = 0; j < c2[1]; j += 1, i += 1) {
+          paletteWithEmptyColors[i] = mixColors(color1, c2[0], (j + 1) / (c2[1] + 1));
+        }
+      }
+    }
+
+    return paletteWithEmptyColors;
+  }
+
+  function extendPalette(count: number): string[] {
+    if (count <= paletteCount) {
+      return palette;
+    }
+
+    let result: string[] = [];
+    const colorInGroups = paletteCount - 2;
+    let currentColorIndex = 0;
+    let cleanColorIndices: number[] = [];
+
+    if (parameters.keepLastColorInEnd) {
+      cleanColorIndices = distributeColors(count - 2, colorInGroups, 1, [0, count - 1]);
+    } else {
+      cleanColorIndices = distributeColors(count - 1, paletteCount - 1, 1, [0]);
+    }
+
+    for (let i = 0; i < count; i += 1) {
+      if (cleanColorIndices.includes(i)) {
+        result[i] = palette[currentColorIndex];
+        currentColorIndex += 1;
+      }
+    }
+
+    result = blendColors(result, count);
+
+    return result;
+  }
+
+  return {
+    getColor(index, count): string {
+      const colorsCount = count || parameters.count || paletteCount;
+
+      if (extendedPalette.length !== colorsCount) {
+        extendedPalette = extendPalette(colorsCount);
+      }
+
+      return extendedPalette[index % colorsCount];
+    },
+
+    generateColors(count, repeat): string[] {
+      const colorsCount = count || parameters.count || paletteCount;
+      if (repeat && colorsCount > paletteCount) {
+        const colors = extendPalette(paletteCount);
+        for (let i = 0; i < colorsCount - paletteCount; i += 1) {
+          colors.push(colors[i]);
+        }
+        return colors;
+      }
+      return paletteCount > 0 ? extendPalette(colorsCount).slice(0, colorsCount) : [];
+    },
+
+    reset(): void {
+
+    },
+  };
+}
+
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+export let createPalette = function (
+  palette: PaletteSource,
+  parameters?: PaletteOptions,
+  themeDefaultPalette?: PaletteSource,
+): PaletteInstance {
+  const paletteParameters = parameters || {};
+
+  const extensionMode = (paletteParameters.extensionMode || '').toLowerCase();
+  const colors = getPalette(palette, { type: paletteParameters.type || 'simpleSet', themeDefault: themeDefaultPalette });
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+  let extensionStrategy: ExtensionStrategy;
+
+  if (extensionMode === 'alternate') {
+    extensionStrategy = getAlternateColorsStrategy(colors, paletteParameters);
+  } else if (extensionMode === 'extrapolate') {
+    extensionStrategy = getExtrapolateColorsStrategy(colors, paletteParameters);
+  } else {
+    extensionStrategy = getColorMixer(colors, paletteParameters);
+  }
+
+  const paletteObj: PaletteInstance = {
+    dispose(this: PaletteInstance): void {
+      // @ts-expect-error dispose() drops the reference
+      this._extensionStrategy = null;
+    },
+
+    getNextColor(this: PaletteInstance, count): string {
+      const colorIndex = this._currentColor;
+      this._currentColor += 1;
+      return this._extensionStrategy.getColor(colorIndex, count);
+    },
+
+    generateColors(this: PaletteInstance, count, generateOptions): string[] {
+      return this._extensionStrategy.generateColors(count, (generateOptions || {}).repeat);
+    },
+
+    reset(this: PaletteInstance): PaletteInstance {
+      this._currentColor = 0;
+      this._extensionStrategy.reset();
+      return this;
+    },
+    _extensionStrategy: extensionStrategy,
+    _currentColor: 0,
+  };
+
+  paletteObj.reset();
+
+  return paletteObj;
 };
 
-function createDiscreteColors(source, count) {
+export function generateColors(
+  palette: PaletteSource,
+  count: number,
+  options: GenerationOptions = { keepLastColorInEnd: false },
+): string[] {
+  options.type = options.baseColorSet;
+  options.extensionMode = options.paletteExtensionMode;
+
+  return createPalette(palette, options).generateColors(count);
+}
+
+function createDiscreteColors(source: string[], count: number): string[] {
   const colorCount = count - 1;
   const sourceCount = source.length - 1;
-  const gradient = [];
-  let i;
+  const gradient: string[] = [];
 
-  function addColor(pos) {
+  function addColor(pos: number): void {
     const k = sourceCount * pos;
     const kl = Math.floor(k);
     const kr = Math.ceil(k);
-    // @ts-expect-error
     gradient.push(mixColors(source[kl], source[kr], k - kl));
   }
 
   if (colorCount > 0) {
-    for (i = 0; i <= colorCount; ++i) {
+    for (let i = 0; i <= colorCount; i += 1) {
       addColor(i / colorCount);
     }
   } else {
@@ -533,28 +594,50 @@ function createDiscreteColors(source, count) {
   return gradient;
 }
 
-export function getGradientPalette(source, themeDefaultPalette) {
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+export let getDiscretePalette = function (
+  source: PaletteSource,
+  size: number,
+  themeDefaultPalette?: PaletteSource,
+): ColorGetter<number> {
+  const palette = size > 0 ? createDiscreteColors(getPalette(source, { type: 'gradientSet', themeDefault: themeDefaultPalette }), size) : [];
+
+  return {
+    getColor(index): string | null {
+      return palette[index] || null;
+    },
+  };
+};
+
+export function getGradientPalette(
+  source: PaletteSource,
+  themeDefaultPalette?: PaletteSource,
+): ColorGetter<number> {
   // TODO: Looks like some new set is going to be added
   const palette = getPalette(source, { type: 'gradientSet', themeDefault: themeDefaultPalette });
 
   return {
-    getColor(ratio) {
+    getColor(ratio): string | null {
       return ratio >= 0 && ratio <= 1 ? mixColors(palette[0], palette[1], ratio) : null;
     },
   };
 }
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const _DEBUG_palettes = palettes;
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getAccentColor(value: typeof getAccentColor): void {
   getAccentColor = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_createPalette(value: typeof createPalette): void {
   createPalette = value;
 }
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getDiscretePalette(value: typeof getDiscretePalette): void {
   getDiscretePalette = value;
 }

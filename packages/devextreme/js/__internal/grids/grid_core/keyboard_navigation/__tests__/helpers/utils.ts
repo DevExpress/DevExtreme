@@ -8,9 +8,10 @@ import type { DataGridInstance } from '@ts/grids/grid_core/__tests__/__mock__/he
 import { CLICK_EVENT, NAV_KEYS } from './const';
 
 type KeyDownEventInit = Partial<Pick<KeyboardEvent, 'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey' | 'which'>>;
+type GridInstance = Pick<DataGridInstance, 'getController'>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getKeyboardNavigationController(instance: DataGridInstance): any {
+export function getKeyboardNavigationController(instance: GridInstance): any {
   return instance.getController('keyboardNavigation');
 }
 
@@ -63,7 +64,7 @@ function processKeyDown(
 }
 
 export function triggerKeyDown(
-  instance: DataGridInstance,
+  instance: GridInstance,
   keyName: string,
   target?: Element | null,
   modifiers: KeyDownEventInit = {},

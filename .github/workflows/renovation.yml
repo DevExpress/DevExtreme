@@ -13,12 +13,12 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
 
 jobs:
   jest-tests:
     runs-on: devextreme-shr2
-    timeout-minutes: 13
+    timeout-minutes: 17
     steps:
     - name: Get sources
       uses: actions/checkout@v6

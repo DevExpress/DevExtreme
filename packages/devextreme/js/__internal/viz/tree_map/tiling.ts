@@ -1,44 +1,73 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-
+import type { Properties as TreeMapProperties } from '@js/viz/tree_map';
 import { isFunction as _isFunction } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
 
-const _round = Math.round;
+type LayoutAlgorithmArgs = Parameters<Exclude<TreeMapProperties['layoutAlgorithm'], string | undefined>>[0];
 
-const algorithms = {};
-let defaultAlgorithm;
+export interface TilingItem {
+  value: number;
+  i: number;
+  rect?: number[];
+}
 
-export function getAlgorithm(value) {
+export interface TilingData extends Required<LayoutAlgorithmArgs> {
+  items: TilingItem[];
+  isRotated: boolean;
+  directions: number[];
+}
+
+export type TilingAlgorithm = (data: TilingData) => void;
+
+export interface SidesData {
+  staticSide: number;
+  variedSide: number;
+  static1: number;
+  static2: number;
+  varied1: number;
+  varied2: number;
+  staticDir: number;
+  variedDir: number;
+}
+
+export interface RowData {
+  sum: number;
+  count: number;
+  side: number;
+}
+
+const algorithms: Record<string, TilingAlgorithm> = {};
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+let defaultAlgorithm: TilingAlgorithm;
+
+export function getAlgorithm(value: ThemeValue): TilingAlgorithm {
   return algorithms[_normalizeEnum(value)] || (_isFunction(value) && value) || defaultAlgorithm;
 }
 
-export function addAlgorithm(name, callback) {
+export function addAlgorithm(name: string, callback: TilingAlgorithm): void {
   algorithms[name] = callback;
 }
 
-export function setDefaultAlgorithm(name) {
+export function setDefaultAlgorithm(name: string): void {
   defaultAlgorithm = algorithms[name];
 }
 
-const directionToIndexOffsets = {};
+const directionToIndexOffsets: Record<number, number[]> = {};
 directionToIndexOffsets[-1] = [2, 0];
 directionToIndexOffsets[+1] = [0, 2];
 
-export const getStaticSideIndex = function (rect) {
+export const getStaticSideIndex = function (rect: number[]): 0 | 1 {
   return (rect[2] - rect[0]) < (rect[3] - rect[1]) ? 0 : 1;
 };
 
-export function buildSidesData(rect, directions, _staticSideIndex) {
-  const staticSideIndex = _staticSideIndex !== undefined ? _staticSideIndex : getStaticSideIndex(rect);
+export function buildSidesData(
+  rect: number[],
+  directions: number[],
+  _staticSideIndex?: number,
+): SidesData {
+  const staticSideIndex = _staticSideIndex !== undefined
+    ? _staticSideIndex
+    : getStaticSideIndex(rect);
   const variedSideIndex = 1 - staticSideIndex;
   const staticSideDirection = directions[staticSideIndex];
   const variedSideDirection = directions[variedSideIndex];
@@ -56,25 +85,27 @@ export function buildSidesData(rect, directions, _staticSideIndex) {
   };
 }
 
-export function calculateRectangles(nodes, head, totalRect, sidesData, rowData) {
-  let i;
-  let ii;
+export function calculateRectangles(
+  nodes: TilingItem[],
+  head: number,
+  totalRect: number[],
+  sidesData: SidesData,
+  rowData: RowData,
+): void {
   const variedSidePart = [0, 0, 0, 0];
-  const static1 = sidesData.static1;
-  const static2 = sidesData.static2;
+  const { static1, static2 } = sidesData;
   let position = totalRect[static1];
   const dir = sidesData.staticDir;
   let side = sidesData.staticSide;
-  let sum = rowData.sum;
-  let rect;
-  let delta;
+  let { sum } = rowData;
 
   variedSidePart[sidesData.varied1] = totalRect[sidesData.varied1];
-  variedSidePart[sidesData.varied2] = totalRect[sidesData.varied1] + sidesData.variedDir * rowData.side;
-  for (i = head, ii = head + rowData.count; i < ii; ++i) {
-    rect = variedSidePart.slice();
+  variedSidePart[sidesData.varied2] = totalRect[sidesData.varied1]
+    + sidesData.variedDir * rowData.side;
+  for (let i = head, ii = head + rowData.count; i < ii; i += 1) {
+    const rect = variedSidePart.slice();
     rect[static1] = position;
-    delta = _round(side * nodes[i].value / sum) || 0;
+    const delta = Math.round((side * nodes[i].value) / sum) || 0;
     sum -= nodes[i].value;
     side -= delta;
     position += dir * delta;

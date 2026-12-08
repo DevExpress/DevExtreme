@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Appointment, Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { dragToElement } from '../../../helpers/dragUtils';
@@ -18,22 +19,21 @@ interface TestCase {
   expectedTopPosition: number[];
 }
 
-const SCHEDULER_SELECTOR = '#container';
 const APPOINTMENT_TEXT = 'Appointment';
 // TODO remove first two selectors after fix of the currentTimeIndicator option
 const CUSTOM_CSS = `
-#container .dx-scheduler-header-panel-cell {
+${DEFAULT_SELECTOR} .dx-scheduler-header-panel-cell {
   color: rgba(0,0,0,.54);
 }
 
-#container .dx-scheduler-header-panel-cell::before {
+${DEFAULT_SELECTOR} .dx-scheduler-header-panel-cell::before {
   display: none;
 }
 
 .dx-scheduler-cell-sizes-vertical {
   height: 25px;
 }`;
-// NOTE: half of an regular (1 hour) appointment size
+// NOTE: half of a regular (1 hour) appointment size
 const DRAG_Y_OFFSET_PX = 12;
 
 const getAppointmentFromStartDate = (startDate: Date, offset: number): Appointment => {
@@ -180,7 +180,7 @@ test.describe('Scheduler render during DST', () => {
             (window as any).updatedCount += 1;
           },
         };
-      }, SCHEDULER_SELECTOR, {
+      }, DEFAULT_SELECTOR, {
         arg: {
           timeZone: timezone,
           dataSource: [getAppointmentFromStartDate(startDate, offset)],
@@ -195,7 +195,7 @@ test.describe('Scheduler render during DST', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointment = scheduler.getAppointment(APPOINTMENT_TEXT);
       const [[firstCellRowIdx, firstCellColIdx]] = cellIdxArray;
       const firstCell = scheduler.getDateTableCell(firstCellRowIdx, firstCellColIdx);

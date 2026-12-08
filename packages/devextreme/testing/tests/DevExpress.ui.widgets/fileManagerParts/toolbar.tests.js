@@ -1143,7 +1143,7 @@ QUnit.module('Toolbar sizes declared by the theme', {
         fx.off = true;
         this.$style = $('<style nonce="qunit-test">')
             .text('.dx-filemanager { --dx-file-manager-toolbar-viewmode-popup-width: 77px; }')
-            .appendTo('head');
+            .appendTo('#qunit-fixture');
         this.$element = $('<div>').appendTo('#qunit-fixture');
     },
 

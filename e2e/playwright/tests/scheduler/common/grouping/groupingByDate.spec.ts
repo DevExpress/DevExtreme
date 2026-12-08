@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import dataSource from './init/widget.data';
@@ -11,7 +12,7 @@ test.describe('Drag-and-drop appointments into allDay panel in the grouped Sched
       groupByDate: true,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Website Re-Design Plan');
 
     await dragToElement(page, draggableAppointment.element, scheduler.getAllDayTableCell(1));

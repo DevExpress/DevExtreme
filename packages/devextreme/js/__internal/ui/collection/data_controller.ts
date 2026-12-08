@@ -164,7 +164,7 @@ class DataController {
   }
 
   searchExpr(): StoreLoadOptions['searchExpr'];
-  searchExpr(expr: NonNullable<StoreLoadOptions['searchExpr']>): void;
+  searchExpr(expr: StoreLoadOptions['searchExpr']): void;
   searchExpr(expr?: StoreLoadOptions['searchExpr']): StoreLoadOptions['searchExpr'] {
     if (!arguments.length) {
       return this._dataSource.searchExpr();

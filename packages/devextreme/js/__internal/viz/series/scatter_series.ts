@@ -1,44 +1,33 @@
-/* eslint-disable operator-assignment */
-/* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/prefer-for-of */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
-/* eslint-disable default-case */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
+import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each as _each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isString as _isString } from '@ts/core/utils/type';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import type { Coords } from '@ts/viz/core/types';
+import type { MarginOptions } from '@ts/viz/core/utils';
 import {
   convertXYToPolar, extractColor, map as _map, normalizeEnum as _normalizeEnum,
 } from '@ts/viz/core/utils';
 
+import type {
+  AggregationInfo,
+  AggregationMethod,
+  ChartSeries,
+  DrawPointOptions,
+  PieSeries,
+  PolarPairParams,
+  PolarSeries,
+  SeriesInstance,
+  SeriesOptions,
+  VisibleArea,
+} from './base_series';
+import type { SeriesRangeData } from './helpers/range_data_calculator';
 import rangeCalculator from './helpers/range_data_calculator';
-
-const math = Math;
-const _abs = math.abs;
-const _sqrt = math.sqrt;
-const _max = math.max;
+import type {
+  PointData, PointInstance as SeriesPoint, PointOptions, PointStyle, PointStyles,
+} from './points/base_point';
 
 const DEFAULT_TRACKER_WIDTH = 12;
 const DEFAULT_DURATION = 400;
@@ -57,10 +46,7 @@ const DISCRETE = 'discrete';
 const LOGARITHMIC = 'logarithmic';
 const DATETIME = 'datetime';
 
-let chart = {};
-let polar = {};
-
-function sum(array) {
+function sum(array: number[]): number {
   let result = 0;
   _each(array, (_, value) => {
     result += value;
@@ -68,34 +54,41 @@ function sum(array) {
   return result;
 }
 
-function isErrorBarTypeCorrect(type) {
+function isErrorBarTypeCorrect(type: string): boolean {
   // TODO why UNDEFINED is here
-  // return inArray(type, [FIXED, PERCENT, VARIANCE, STANDARD_DEVIATION, STANDARD_ERROR, UNDEFINED]) !== -1;
+  // return inArray(type, [FIXED, PERCENT, VARIANCE, STANDARD_DEVIATION, STANDARD_ERROR, UNDEFINED])
+  // !== -1;
   return [FIXED, PERCENT, VARIANCE, STANDARD_DEVIATION, STANDARD_ERROR].includes(type);
 }
 
-function variance(array, expectedValue) {
-  return sum(_map(array, (value) => (value - expectedValue) * (value - expectedValue))) / array.length;
+function variance(array: number[], expectedValue: number): number {
+  return (
+    sum(_map(array, (value) => (value - expectedValue) * (value - expectedValue))) / array.length
+  );
 }
 
-function calculateAvgErrorBars(result, data, series) {
+function calculateAvgErrorBars(
+  result: ThemeValue,
+  data: ThemeValue[],
+  series: ChartSeries,
+): ThemeValue {
   const errorBarsOptions = series.getOptions().valueErrorBar;
   const valueField = series.getValueFields()[0];
   const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
   const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
 
   if (series.areErrorBarsVisible() && errorBarsOptions.type === undefined) {
-    const fusionData = data.reduce((result, item) => {
+    const fusionData = data.reduce<number[]>((sums, item) => {
       if (_isDefined(item[lowValueField])) {
-        result[0] += item[valueField] - item[lowValueField];
-        result[1]++;
+        sums[0] += item[valueField] - item[lowValueField];
+        sums[1] += 1;
       }
       if (_isDefined(item[highValueField])) {
-        result[2] += item[highValueField] - item[valueField];
-        result[3]++;
+        sums[2] += item[highValueField] - item[valueField];
+        sums[3] += 1;
       }
 
-      return result;
+      return sums;
     }, [0, 0, 0, 0]);
 
     if (fusionData[1]) {
@@ -108,39 +101,47 @@ function calculateAvgErrorBars(result, data, series) {
 
   return result;
 }
-function calculateSumErrorBars(result, data, series) {
+function calculateSumErrorBars(
+  result: ThemeValue,
+  data: ThemeValue[],
+  series: ChartSeries,
+): ThemeValue {
+  let errorBarsSum = result;
   const errorBarsOptions = series.getOptions().valueErrorBar;
   const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
   const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
 
   if (series.areErrorBarsVisible() && errorBarsOptions.type === undefined) {
-    result[lowValueField] = 0;
-    result[highValueField] = 0;
-    result = data.reduce((result, item) => {
-      result[lowValueField] += item[lowValueField];
-      result[highValueField] += item[highValueField];
+    errorBarsSum[lowValueField] = 0;
+    errorBarsSum[highValueField] = 0;
+    errorBarsSum = data.reduce((sums, item): ThemeValue => {
+      sums[lowValueField] += item[lowValueField];
+      sums[highValueField] += item[highValueField];
 
-      return result;
-    }, result);
+      return sums;
+    }, errorBarsSum);
   }
 
-  return result;
+  return errorBarsSum;
 }
 
-function getMinMaxAggregator(compare) {
-  return ({ intervalStart, intervalEnd, data }, series) => {
+function getMinMaxAggregator(
+  compare: (value: ThemeValue, other: ThemeValue) => boolean,
+): AggregationMethod {
+  return ({ intervalStart, intervalEnd, data }, series): ThemeValue => {
     const valueField = series.getValueFields()[0];
     let targetData = data[0];
 
-    targetData = data.reduce((result, item) => {
+    targetData = data.reduce((result, item): ThemeValue => {
+      let extremum = result;
       const value = item[valueField];
-      if (result[valueField] === null) {
-        result = item;
+      if (extremum[valueField] === null) {
+        extremum = item;
       }
-      if (value !== null && compare(value, result[valueField])) {
+      if (value !== null && compare(value, extremum[valueField])) {
         return item;
       }
-      return result;
+      return extremum;
     }, targetData);
 
     return _extend({}, targetData, {
@@ -149,10 +150,14 @@ function getMinMaxAggregator(compare) {
   };
 }
 
-function checkFields(data, fieldsToCheck, skippedFields) {
+function checkFields(
+  data: PointData,
+  fieldsToCheck: Record<string, string>,
+  skippedFields: Record<string, number>,
+): boolean {
   let allFieldsIsValid = true;
 
-  for (const field in fieldsToCheck) {
+  for (const field of Object.keys(fieldsToCheck)) {
     const isArgument = field === 'argument';
     if (isArgument || field === 'size' ? !_isDefined(data[field]) : data[field] === undefined) {
       const selector = fieldsToCheck[field];
@@ -180,11 +185,11 @@ const baseScatterMethods = {
 
   _drawSegment: _noop,
 
-  _appendInGroup() {
+  _appendInGroup(this: SeriesInstance): void {
     this._group.append(this._extGroups.seriesGroup);
   },
 
-  _createLegendState(styleOptions, defaultColor) {
+  _createLegendState(styleOptions: SeriesOptions, defaultColor: string): SvgAttributes {
     return {
       fill: extractColor(styleOptions.color, true) || defaultColor,
       hatching: styleOptions.hatching ? _extend({}, styleOptions.hatching, { direction: 'right' }) : undefined,
@@ -193,21 +198,32 @@ const baseScatterMethods = {
 
   _getColorId: _noop,
 
-  _applyElementsClipRect(settings) {
+  _applyElementsClipRect(this: SeriesInstance, settings: SvgAttributes): void {
     settings['clip-path'] = this._paneClipRectID;
   },
 
-  _applyMarkerClipRect(settings) {
+  _applyMarkerClipRect(this: SeriesInstance, settings: SvgAttributes): void {
     settings['clip-path'] = this._forceClipping ? this._paneClipRectID : null;
   },
 
-  _createGroup(groupName, parent, target, settings) {
-    const group = parent[groupName] = parent[groupName] || this._renderer.g();
-    target && group.append(target);
-    settings && group.attr(settings);
+  _createGroup(
+    this: SeriesInstance,
+    groupName: string,
+    parent: object,
+    target?: SvgElementInstance,
+    settings?: SvgAttributes,
+  ): void {
+    const group = parent[groupName] || this._renderer.g();
+    parent[groupName] = group;
+    if (target) {
+      group.append(target);
+    }
+    if (settings) {
+      group.attr(settings);
+    }
   },
 
-  _applyClearingSettings(settings) {
+  _applyClearingSettings(this: SeriesInstance, settings: SvgAttributes): void {
     settings.opacity = null;
     settings.scale = null;
     if (this._options.rotated) {
@@ -217,82 +233,84 @@ const baseScatterMethods = {
     }
   },
 
-  _createGroups() {
-    const that = this;
-    that._createGroup('_markersGroup', that, that._group);
-    that._createGroup('_labelsGroup', that);
+  _createGroups(this: SeriesInstance): void {
+    this._createGroup('_markersGroup', this, this._group);
+    this._createGroup('_labelsGroup', this);
   },
 
-  _setMarkerGroupSettings() {
-    const that = this;
-    const settings = that._createPointStyles(that._getMarkerGroupOptions()).normal;
+  _setMarkerGroupSettings(this: SeriesInstance): void {
+    const settings = this._createPointStyles(this._getMarkerGroupOptions()).normal;
     settings.class = 'dxc-markers';
     settings.opacity = 1; // T172577
-    that._applyMarkerClipRect(settings);
-    that._markersGroup.attr(settings);
+    this._applyMarkerClipRect(settings);
+    this._markersGroup.attr(settings);
   },
 
-  getVisibleArea() {
+  getVisibleArea(this: SeriesInstance): VisibleArea {
     return this._visibleArea;
   },
 
-  areErrorBarsVisible() {
+  areErrorBarsVisible(this: SeriesInstance): boolean | undefined {
     const errorBarOptions = this._options.valueErrorBar;
     return errorBarOptions && this._errorBarsEnabled() && errorBarOptions.displayMode !== 'none' && (isErrorBarTypeCorrect(_normalizeEnum(errorBarOptions.type)) || (_isDefined(errorBarOptions.lowValueField) || _isDefined(errorBarOptions.highValueField)));
   },
 
-  groupPointsByCoords(rotated) {
-    const cat = [];
+  groupPointsByCoords(
+    this: SeriesInstance,
+    rotated: boolean | undefined,
+  ): (SeriesPoint | SeriesPoint[])[] {
+    const cat: (SeriesPoint | SeriesPoint[])[] = [];
 
     _each(this.getVisiblePoints(), (_, p) => {
-      const pointCoord = parseInt(rotated ? p.vy : p.vx);
+      const pointCoord = parseInt(String(rotated ? p.vy : p.vx), 10);
       if (!cat[pointCoord]) {
-        // @ts-expect-error
         cat[pointCoord] = p;
+      } else if (Array.isArray(cat[pointCoord])) {
+        cat[pointCoord].push(p);
       } else {
-        // @ts-expect-error
-        Array.isArray(cat[pointCoord]) ? cat[pointCoord].push(p) : cat[pointCoord] = [cat[pointCoord], p];
+        cat[pointCoord] = [cat[pointCoord], p];
       }
     });
 
     return cat;
   },
 
-  _createErrorBarGroup(animationEnabled) {
-    const that = this;
-    const errorBarOptions = that._options.valueErrorBar;
-    let settings;
+  _createErrorBarGroup(this: SeriesInstance, animationEnabled: boolean): void {
+    const errorBarOptions = this._options.valueErrorBar;
 
-    if (that.areErrorBarsVisible()) {
-      settings = {
+    if (this.areErrorBarsVisible()) {
+      const settings = {
         class: 'dxc-error-bars',
         stroke: errorBarOptions.color,
         'stroke-width': errorBarOptions.lineWidth,
         opacity: animationEnabled ? 0.001 : errorBarOptions.opacity || 1,
         'stroke-linecap': 'square',
         sharp: true,
-        'clip-path': that._forceClipping ? that._paneClipRectID : that._widePaneClipRectID,
+        'clip-path': this._forceClipping ? this._paneClipRectID : this._widePaneClipRectID,
       };
-      that._createGroup('_errorBarGroup', that, that._group, settings);
+      this._createGroup('_errorBarGroup', this, this._group, settings);
     }
   },
 
-  _setGroupsSettings(animationEnabled) {
-    const that = this;
-    that._setMarkerGroupSettings();
-    that._setLabelGroupSettings(animationEnabled);
-    that._createErrorBarGroup(animationEnabled);
+  _setGroupsSettings(this: SeriesInstance | PieSeries, animationEnabled: boolean): void {
+    this._setMarkerGroupSettings();
+    this._setLabelGroupSettings(animationEnabled);
+    this._createErrorBarGroup(animationEnabled);
   },
 
-  _getCreatingPointOptions() {
-    const that = this;
-    let defaultPointOptions;
-    let creatingPointOptions = that._predefinedPointOptions;
-    let normalStyle;
+  _getCreatingPointOptions(this: SeriesInstance): PointOptions {
+    let creatingPointOptions = this._predefinedPointOptions;
     if (!creatingPointOptions) {
-      defaultPointOptions = that._getPointOptions();
-      that._predefinedPointOptions = creatingPointOptions = _extend(true, { styles: {} }, defaultPointOptions);
-      normalStyle = defaultPointOptions.styles && defaultPointOptions.styles.normal || {};
+      const defaultPointOptions: PointOptions = this._getPointOptions();
+      creatingPointOptions = _extend(
+        true,
+        { styles: {} },
+        defaultPointOptions,
+      );
+      this._predefinedPointOptions = creatingPointOptions;
+      const normalStyle: PointStyle | Record<string, never> = (
+        defaultPointOptions.styles && defaultPointOptions.styles.normal
+      ) || {};
 
       creatingPointOptions.styles = creatingPointOptions.styles || {};
       creatingPointOptions.styles.normal = {
@@ -305,48 +323,70 @@ const baseScatterMethods = {
     return creatingPointOptions;
   },
 
-  _getPointOptions() {
+  _getPointOptions(this: SeriesInstance): PointOptions {
     return this._parsePointOptions(this._preparePointOptions(), this._options.label);
   },
 
-  _getOptionsForPoint() {
+  _getOptionsForPoint(this: SeriesInstance): SeriesPointOptions {
     return this._options.point;
   },
 
-  _parsePointStyle(style, defaultColor, defaultBorderColor, defaultSize) {
+  _parsePointStyle(
+    style: ThemeValue,
+    defaultColor: string,
+    defaultBorderColor: string,
+    defaultSize?: number,
+  ): PointStyle {
     const border = style.border || {};
     const sizeValue = style.size !== undefined ? style.size : defaultSize;
     return {
       fill: extractColor(style.color, true) || defaultColor,
       stroke: border.color || defaultBorderColor,
       'stroke-width': border.visible ? border.width : 0,
+      // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
       r: sizeValue / 2 + (border.visible && sizeValue !== 0 ? ~~(border.width / 2) || 0 : 0),
     };
   },
 
-  _createPointStyles(pointOptions) {
-    const that = this;
-    const mainPointColor = extractColor(pointOptions.color, true) || that._options.mainSeriesColor;
-    const containerColor = that._options.containerBackgroundColor;
-    const normalStyle = that._parsePointStyle(pointOptions, mainPointColor, mainPointColor);
+  _createPointStyles(this: SeriesInstance, pointOptions: SeriesPointOptions): PointStyles {
+    const mainPointColor = extractColor(pointOptions.color, true) || this._options.mainSeriesColor;
+    const containerColor = this._options.containerBackgroundColor;
+    const normalStyle = this._parsePointStyle(pointOptions, mainPointColor, mainPointColor);
 
     normalStyle.visibility = pointOptions.visible ? 'visible' : 'hidden';
 
     return {
       labelColor: mainPointColor,
       normal: normalStyle,
-      hover: that._parsePointStyle(pointOptions.hoverStyle, containerColor, mainPointColor, pointOptions.size),
-      selection: that._parsePointStyle(pointOptions.selectionStyle, containerColor, mainPointColor, pointOptions.size),
+      hover: this._parsePointStyle(
+        pointOptions.hoverStyle,
+        containerColor,
+        mainPointColor,
+        pointOptions.size,
+      ),
+      selection: this._parsePointStyle(
+        pointOptions.selectionStyle,
+        containerColor,
+        mainPointColor,
+        pointOptions.size,
+      ),
     };
   },
 
-  _checkData(data, skippedFields, fieldsToCheck) {
-    fieldsToCheck = fieldsToCheck || { value: this.getValueFields()[0] };
-    fieldsToCheck.argument = this.getArgumentField();
-    return checkFields(data, fieldsToCheck, skippedFields || {}) && data.value === data.value;
+  _checkData(
+    this: SeriesInstance | PieSeries,
+    data: PointData,
+    skippedFields?: Record<string, number>,
+    fieldsToCheck?: Record<string, string>,
+  ): boolean {
+    const checkedFields = fieldsToCheck || { value: this.getValueFields()[0] };
+    checkedFields.argument = this.getArgumentField();
+    return checkFields(data, checkedFields, skippedFields || {}) && !Number.isNaN(data.value);
   },
 
-  getArgumentRangeInitialValue() {
+  getArgumentRangeInitialValue(
+    this: SeriesInstance,
+  ): { min: ThemeValue; max: ThemeValue } | undefined {
     const points = this.getPoints();
 
     if (this.useAggregation() && points.length) {
@@ -359,20 +399,22 @@ const baseScatterMethods = {
     return undefined;
   },
 
-  getValueRangeInitialValue() {
+  getValueRangeInitialValue(): undefined {
     return undefined;
   },
 
-  _getRangeData() {
+  _getRangeData(this: ChartSeries): SeriesRangeData {
     return rangeCalculator.getRangeData(this);
   },
 
-  _getPointDataSelector() {
+  _getPointDataSelector(this: SeriesInstance): (data: ThemeValue) => PointData {
     const valueField = this.getValueFields()[0];
     const argumentField = this.getArgumentField();
     const tagField = this.getTagField();
     const areErrorBarsVisible = this.areErrorBarsVisible();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let lowValueField;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let highValueField;
 
     if (areErrorBarsVisible) {
@@ -381,8 +423,8 @@ const baseScatterMethods = {
       highValueField = errorBarOptions.highValueField || HIGH_ERROR;
     }
 
-    return (data) => {
-      const pointData = {
+    return (data): PointData => {
+      const pointData: PointData = {
         value: this._processEmptyValue(data[valueField]),
         argument: data[argumentField],
         tag: data[tagField],
@@ -390,21 +432,23 @@ const baseScatterMethods = {
       };
 
       if (areErrorBarsVisible) {
-        // @ts-expect-error
         pointData.lowError = data[lowValueField];
-        // @ts-expect-error
         pointData.highError = data[highValueField];
       }
       return pointData;
     };
   },
 
-  _errorBarsEnabled() {
-    return this.valueAxisType !== DISCRETE && this.valueAxisType !== LOGARITHMIC && this.valueType !== DATETIME;
+  _errorBarsEnabled(this: SeriesInstance): boolean {
+    return (
+      this.valueAxisType !== DISCRETE
+      && this.valueAxisType !== LOGARITHMIC
+      && this.valueType !== DATETIME
+    );
   },
 
-  _drawPoint(options) {
-    const point = options.point;
+  _drawPoint(this: SeriesInstance | PieSeries, options: DrawPointOptions): void {
+    const { point } = options;
 
     if (point.isInVisibleArea()) {
       point.clearVisibility();
@@ -415,24 +459,40 @@ const baseScatterMethods = {
     }
   },
 
-  _animateComplete() {
-    const that = this;
-    const animationSettings = { duration: that._defaultDuration };
+  _animateComplete(this: SeriesInstance): void {
+    const animationSettings = { duration: this._defaultDuration };
 
-    that._labelsGroup && that._labelsGroup.animate({ opacity: 1 }, animationSettings);
-    that._errorBarGroup && that._errorBarGroup.animate({ opacity: that._options.valueErrorBar.opacity || 1 }, animationSettings);
+    if (this._labelsGroup) {
+      this._labelsGroup.animate({ opacity: 1 }, animationSettings);
+    }
+    if (this._errorBarGroup) {
+      this._errorBarGroup.animate(
+        { opacity: this._options.valueErrorBar.opacity || 1 },
+        animationSettings,
+      );
+    }
   },
 
-  _animate() {
-    const that = this;
-    const lastPointIndex = that._drawnPoints.length - 1;
+  _animate(this: SeriesInstance): void {
+    const lastPointIndex = this._drawnPoints.length - 1;
 
-    _each(that._drawnPoints || [], (i, p) => {
-      p.animate(i === lastPointIndex ? () => { that._animateComplete(); } : undefined, { translateX: p.x, translateY: p.y });
+    _each(this._drawnPoints || [], (i, p) => {
+      p.animate(
+        i === lastPointIndex
+          ? (): void => {
+            this._animateComplete();
+          }
+          : undefined,
+        { translateX: p.x, translateY: p.y },
+      );
     });
   },
 
-  _getIntervalCenter(intervalStart, intervalEnd) {
+  _getIntervalCenter(
+    this: ChartSeries,
+    intervalStart: ThemeValue,
+    intervalEnd: ThemeValue,
+  ): ThemeValue {
     const argAxis = this.getArgumentAxis();
     const axisOptions = argAxis.getOptions();
 
@@ -448,56 +508,63 @@ const baseScatterMethods = {
   _defaultAggregator: 'avg',
 
   _aggregators: {
-    avg({ data, intervalStart, intervalEnd }, series) {
+    avg({ data, intervalStart, intervalEnd }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
       const valueField = series.getValueFields()[0];
-      const aggregationResult = data.reduce((result, item) => {
+      const aggregationResult = data.reduce<number[]>((result, item) => {
         const value = item[valueField];
         if (_isDefined(value)) {
           result[0] += value;
-          result[1]++;
+          result[1] += 1;
         } else if (value === null) {
-          result[2]++;
+          result[2] += 1;
         }
 
         return result;
       }, [0, 0, 0]);
 
-      return calculateAvgErrorBars({
-        [valueField]: aggregationResult[2] === data.length ? null : aggregationResult[0] / aggregationResult[1],
-        [series.getArgumentField()]: series._getIntervalCenter(intervalStart, intervalEnd),
-      }, data, series);
+      return calculateAvgErrorBars(
+        {
+          [valueField]:
+            aggregationResult[2] === data.length
+              ? null
+              : aggregationResult[0] / aggregationResult[1],
+          [series.getArgumentField()]: series._getIntervalCenter(intervalStart, intervalEnd),
+        },
+        data,
+        series,
+      );
     },
 
-    sum({ intervalStart, intervalEnd, data }, series) {
+    sum({ intervalStart, intervalEnd, data }: AggregationInfo, series: ChartSeries): ThemeValue {
       if (!data.length) {
-        return;
+        return undefined;
       }
 
       const valueField = series.getValueFields()[0];
-      const aggregationResult = data.reduce((result, item) => {
+      const aggregationResult = data.reduce<number[]>((result, item) => {
         const value = item[valueField];
         if (value !== undefined) {
           result[0] += value;
         }
         if (value === null) {
-          result[1]++;
+          result[1] += 1;
         } else if (value === undefined) {
-          result[2]++;
+          result[2] += 1;
         }
         return result;
       }, [0, 0, 0]);
 
-      let value = aggregationResult[0];
+      let value: number | null = aggregationResult[0];
 
       if (aggregationResult[1] === data.length) {
         value = null;
       }
 
       if (aggregationResult[2] === data.length) {
-        return;
+        return undefined;
       }
 
       return calculateSumErrorBars({
@@ -506,7 +573,7 @@ const baseScatterMethods = {
       }, data, series);
     },
 
-    count({ data, intervalStart, intervalEnd }, series) {
+    count({ data, intervalStart, intervalEnd }: AggregationInfo, series: ChartSeries): ThemeValue {
       const valueField = series.getValueFields()[0];
 
       return {
@@ -519,49 +586,54 @@ const baseScatterMethods = {
     max: getMinMaxAggregator((a, b) => a > b),
   },
 
-  _endUpdateData() {
+  _endUpdateData(this: SeriesInstance): void {
     delete this._predefinedPointOptions;
   },
 
-  getArgumentField() {
+  getArgumentField(this: SeriesInstance): string {
     return this._options.argumentField || 'arg';
   },
 
-  getValueFields() {
+  getValueFields(this: SeriesInstance): string[] {
     const options = this._options;
     const errorBarsOptions = options.valueErrorBar;
     const valueFields = [options.valueField || 'val'];
-    let lowValueField;
-    let highValueField;
 
     if (errorBarsOptions) {
-      lowValueField = errorBarsOptions.lowValueField;
-      highValueField = errorBarsOptions.highValueField;
-      _isString(lowValueField) && valueFields.push(lowValueField);
-      _isString(highValueField) && valueFields.push(highValueField);
+      const { lowValueField, highValueField } = errorBarsOptions;
+      if (_isString(lowValueField)) {
+        valueFields.push(lowValueField);
+      }
+      if (_isString(highValueField)) {
+        valueFields.push(highValueField);
+      }
     }
     return valueFields;
   },
 
-  _calculateErrorBars(data) {
+  _calculateErrorBars(this: SeriesInstance, data: PointData[]): void {
     if (!this.areErrorBarsVisible()) {
       return;
     }
 
-    const that = this;
-    const options = that._options;
+    const options = this._options;
     const errorBarsOptions = options.valueErrorBar;
     const errorBarType = _normalizeEnum(errorBarsOptions.type);
-    let floatErrorValue = parseFloat(errorBarsOptions.value);
-    const valueField = that.getValueFields()[0];
+    let floatErrorValue = parseFloat(String(errorBarsOptions.value));
+    const valueField = this.getValueFields()[0];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let value;
     const lowValueField = errorBarsOptions.lowValueField || LOW_ERROR;
     const highValueField = errorBarsOptions.highValueField || HIGH_ERROR;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let valueArray;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let valueArrayLength;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let meanValue;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
     let processDataItem;
-    const addSubError = function (_i, item) {
+    const addSubError = function (_i: number, item: PointData): void {
       value = item.value;
       item.lowError = value - floatErrorValue;
       item.highError = value + floatErrorValue;
@@ -572,116 +644,134 @@ const baseScatterMethods = {
         processDataItem = addSubError;
         break;
       case PERCENT:
-        processDataItem = function (_, item) {
+        processDataItem = function (_: number, item: PointData): void {
           value = item.value;
-          const error = value * floatErrorValue / 100;
+          const error = (value * floatErrorValue) / 100;
           item.lowError = value - error;
           item.highError = value + error;
         };
         break;
       case UNDEFINED: // TODO: rework this
-        processDataItem = function (_, item) {
+        processDataItem = function (_: number, item: PointData): void {
           item.lowError = item.data[lowValueField];
           item.highError = item.data[highValueField];
         };
         break;
       default:
-        valueArray = _map(data, (item) => (_isDefined(item.data[valueField]) ? item.data[valueField] : null));
+        valueArray = _map(data, (item): ThemeValue => (_isDefined(item.data[valueField])
+          ? item.data[valueField]
+          : null));
         valueArrayLength = valueArray.length;
         floatErrorValue = floatErrorValue || 1;
         switch (errorBarType) {
           case VARIANCE:
-            floatErrorValue = variance(valueArray, sum(valueArray) / valueArrayLength) * floatErrorValue;
+            floatErrorValue *= variance(valueArray, sum(valueArray) / valueArrayLength);
             processDataItem = addSubError;
             break;
           case STANDARD_DEVIATION:
             meanValue = sum(valueArray) / valueArrayLength;
-            floatErrorValue = _sqrt(variance(valueArray, meanValue)) * floatErrorValue;
-            processDataItem = function (_, item) {
+            floatErrorValue *= Math.sqrt(variance(valueArray, meanValue));
+            processDataItem = function (_: number, item: PointData): void {
               item.lowError = meanValue - floatErrorValue;
               item.highError = meanValue + floatErrorValue;
             };
             break;
           case STANDARD_ERROR:
-            floatErrorValue = _sqrt(variance(valueArray, sum(valueArray) / valueArrayLength) / valueArrayLength) * floatErrorValue;
+            floatErrorValue *= Math.sqrt(
+              variance(valueArray, sum(valueArray) / valueArrayLength)
+                  / valueArrayLength,
+            );
             processDataItem = addSubError;
+            break;
+          default:
             break;
         }
     }
 
-    processDataItem && _each(data, processDataItem);
+    if (processDataItem) {
+      _each(data, processDataItem);
+    }
   },
 
-  _patchMarginOptions(options) {
+  _patchMarginOptions(this: SeriesInstance, options: MarginOptions): MarginOptions {
     const pointOptions = this._getCreatingPointOptions();
-    const styles = pointOptions.styles;
+    const { styles } = pointOptions;
     const maxSize = [styles.normal, styles.hover, styles.selection]
-      .reduce((max, style) => _max(max, style.r * 2 + style['stroke-width']), 0);
+      .reduce((max, style) => Math.max(max, Number(style.r) * 2 + style['stroke-width']), 0);
 
     options.size = pointOptions.visible ? maxSize : 0;
-    options.sizePointNormalState = pointOptions.visible ? styles.normal.r * 2 + styles.normal['stroke-width'] : 2;
+    options.sizePointNormalState = pointOptions.visible
+      ? Number(styles.normal.r) * 2 + styles.normal['stroke-width']
+      : 2;
 
     return options;
   },
 
-  usePointsToDefineAutoHiding() {
+  usePointsToDefineAutoHiding(this: SeriesInstance): boolean {
     return !!this._getOptionsForPoint().visible;
   },
 };
 
-chart = _extend({}, baseScatterMethods, {
-  drawTrackers() {
-    const that = this;
+const chart = _extend({}, baseScatterMethods, {
+  drawTrackers(this: ChartSeries): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let trackers;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let trackersGroup;
-    const segments = that._segments || [];
-    const rotated = that._options.rotated;
+    const segments = this._segments || [];
+    const { rotated } = this._options;
 
-    if (!that.isVisible()) {
+    if (!this.isVisible()) {
       return;
     }
 
     if (segments.length) {
-      trackers = that._trackers = that._trackers || [];
-      trackersGroup = that._trackersGroup = (that._trackersGroup || that._renderer.g().attr({
+      trackers = this._trackers || [];
+      this._trackers = trackers;
+      trackersGroup = (this._trackersGroup || this._renderer.g().attr({
         fill: 'gray',
         opacity: 0.001,
         stroke: 'gray',
         class: 'dxc-trackers',
-      })).attr({ 'clip-path': this._paneClipRectID || null }).append(that._group);
+      })).attr({ 'clip-path': this._paneClipRectID || null }).append(this._group);
+      this._trackersGroup = trackersGroup;
 
       _each(segments, (i, segment) => {
         if (!trackers[i]) {
-          trackers[i] = that._drawTrackerElement(segment).data({ 'chart-data-series': that }).append(trackersGroup);
+          trackers[i] = this._drawTrackerElement(segment).data({ 'chart-data-series': this }).append(trackersGroup);
         } else {
-          that._updateTrackerElement(segment, trackers[i]);
+          this._updateTrackerElement(segment, trackers[i]);
         }
       });
     }
 
-    that._trackersTranslator = that.groupPointsByCoords(rotated);
+    this._trackersTranslator = this.groupPointsByCoords(rotated);
   },
 
-  _checkAxisVisibleAreaCoord(isArgument, coord) {
+  _checkAxisVisibleAreaCoord(this: ChartSeries, isArgument: boolean, coord: ThemeValue): boolean {
     const axis = isArgument ? this.getArgumentAxis() : this.getValueAxis();
     const visibleArea = axis.getVisibleArea();
 
     return _isDefined(coord) && visibleArea[0] <= coord && visibleArea[1] >= coord;
   },
 
-  checkSeriesViewportCoord(axis, coord) {
+  checkSeriesViewportCoord(this: ChartSeries): number | boolean {
     return this.getPoints().length && this.isVisible();
   },
 
-  getSeriesPairCoord(coord, isArgument) {
-    let oppositeCoord = null;
-    const isOpposite = !isArgument && !this._options.rotated || isArgument && this._options.rotated;
+  getSeriesPairCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): number | null | undefined {
+    let oppositeCoord: number | null | undefined = null;
+    const isOpposite = (!isArgument && !this._options.rotated)
+      || (isArgument && this._options.rotated);
     const coordName = !isOpposite ? 'vx' : 'vy';
     const oppositeCoordName = !isOpposite ? 'vy' : 'vx';
     const points = this.getVisiblePoints();
 
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
+    for (const p of points) {
       const tmpCoord = p[coordName] === coord ? p[oppositeCoordName] : undefined;
 
       if (this._checkAxisVisibleAreaCoord(!isArgument, tmpCoord)) {
@@ -693,46 +783,48 @@ chart = _extend({}, baseScatterMethods, {
     return oppositeCoord;
   },
 
-  _getNearestPoints(point, nextPoint) {
+  _getNearestPoints(point: SeriesPoint, nextPoint: SeriesPoint): SeriesPoint[] {
     return [point, nextPoint];
   },
 
-  _getBezierPoints() {
+  _getBezierPoints(): SeriesPoint[] {
     return [];
   },
 
-  _getNearestPointsByCoord(coord, isArgument) {
-    const that = this;
-    const rotated = that.getOptions().rotated;
-    const isOpposite = !isArgument && !rotated || isArgument && rotated;
+  _getNearestPointsByCoord(
+    this: ChartSeries,
+    coord: number,
+    isArgument: boolean,
+  ): SeriesPoint[][] {
+    const { rotated } = this.getOptions();
+    const isOpposite = (!isArgument && !rotated) || (isArgument && rotated);
     const coordName = isOpposite ? 'vy' : 'vx';
-    const allPoints = that.getPoints();
-    const bezierPoints = that._getBezierPoints();
-    const nearestPoints = [];
+    const allPoints = this.getPoints();
+    const bezierPoints = this._getBezierPoints();
+    const nearestPoints: SeriesPoint[][] = [];
 
     if (allPoints.length > 1) {
       allPoints.forEach((point, i) => {
         const nextPoint = allPoints[i + 1];
-        if (nextPoint && (point[coordName] <= coord && nextPoint[coordName] >= coord
-                        || point[coordName] >= coord && nextPoint[coordName] <= coord)) {
-          // @ts-expect-error
-          nearestPoints.push(that._getNearestPoints(point, nextPoint, bezierPoints));
+        if (nextPoint && ((point[coordName] <= coord && nextPoint[coordName] >= coord)
+                        || (point[coordName] >= coord && nextPoint[coordName] <= coord))) {
+          nearestPoints.push(this._getNearestPoints(point, nextPoint, bezierPoints));
         }
       });
     } else {
-      // @ts-expect-error
       nearestPoints.push([allPoints[0], allPoints[0]]);
     }
 
     return nearestPoints;
   },
 
-  getNeighborPoint(x, y) {
+  getNeighborPoint(this: SeriesInstance, x: number, y: number): SeriesPoint | null {
     let pCoord = this._options.rotated ? y : x;
     let nCoord = pCoord;
     const cat = this._trackersTranslator;
-    let point = null;
-    let minDistance;
+    let point: SeriesPoint | SeriesPoint[] | null | undefined = null;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+    let minDistance: number;
     const oppositeCoord = this._options.rotated ? x : y;
     const oppositeCoordName = this._options.rotated ? 'vx' : 'vy';
 
@@ -740,14 +832,14 @@ chart = _extend({}, baseScatterMethods, {
       point = cat[pCoord];
       do {
         point = cat[nCoord] || cat[pCoord];
-        pCoord--;
-        nCoord++;
+        pCoord -= 1;
+        nCoord += 1;
       } while ((pCoord >= 0 || nCoord < cat.length) && !point);
 
       if (Array.isArray(point)) {
-        minDistance = _abs(point[0][oppositeCoordName] - oppositeCoord);
+        minDistance = Math.abs(point[0][oppositeCoordName] - oppositeCoord);
         _each(point, (i, p) => {
-          const distance = _abs(p[oppositeCoordName] - oppositeCoord);
+          const distance = Math.abs(p[oppositeCoordName] - oppositeCoord);
           if (minDistance >= distance) {
             minDistance = distance;
             point = p;
@@ -756,16 +848,15 @@ chart = _extend({}, baseScatterMethods, {
       }
     }
 
-    return point;
+    return point as SeriesPoint | null;
   },
 
-  _applyVisibleArea() {
-    const that = this;
-    const rotated = that._options.rotated;
-    const visibleX = (rotated ? that.getValueAxis() : that.getArgumentAxis()).getVisibleArea();
-    const visibleY = (rotated ? that.getArgumentAxis() : that.getValueAxis()).getVisibleArea();
+  _applyVisibleArea(this: ChartSeries): void {
+    const { rotated } = this._options;
+    const visibleX = (rotated ? this.getValueAxis() : this.getArgumentAxis()).getVisibleArea();
+    const visibleY = (rotated ? this.getArgumentAxis() : this.getValueAxis()).getVisibleArea();
 
-    that._visibleArea = {
+    this._visibleArea = {
       minX: visibleX[0],
       maxX: visibleX[1],
       minY: visibleY[0],
@@ -773,43 +864,43 @@ chart = _extend({}, baseScatterMethods, {
     };
   },
 
-  getPointCenterByArg(arg) {
+  getPointCenterByArg(this: SeriesInstance, arg: ThemeValue): Coords | undefined {
     const point = this.getPointsByArg(arg)[0];
     return point ? point.getCenterCoord() : undefined;
   },
 });
 
-polar = _extend({}, baseScatterMethods, {
-  drawTrackers() {
-    // @ts-expect-error
+const polar = _extend({}, baseScatterMethods, {
+  drawTrackers(this: PolarSeries): void {
     chart.drawTrackers.call(this);
     const cat = this._trackersTranslator;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let index;
 
     if (!this.isVisible()) {
       return;
     }
-    // @ts-expect-error
     _each(cat, (i, category) => {
       if (category) {
         index = i;
         return false;
       }
+
+      return undefined;
     });
 
+    // @ts-expect-error drawTrackers() fills the translator of a visible series
     cat[index + 360] = cat[index];
   },
 
-  getNeighborPoint(x, y) {
+  getNeighborPoint(this: PolarSeries, x: number, y: number): SeriesPoint | null {
     const pos = convertXYToPolar(this.getValueAxis().getCenter(), x, y);
-    // @ts-expect-error
     return chart.getNeighborPoint.call(this, pos.phi, pos.r);
   },
 
-  _applyVisibleArea() {
-    const that = this;
-    const canvas = that.getValueAxis().getCanvas();
-    that._visibleArea = {
+  _applyVisibleArea(this: PolarSeries): void {
+    const canvas = this.getValueAxis().getCanvas();
+    this._visibleArea = {
       minX: canvas.left,
       maxX: canvas.width - canvas.right,
       minY: canvas.top,
@@ -817,17 +908,23 @@ polar = _extend({}, baseScatterMethods, {
     };
   },
 
-  getSeriesPairCoord(params, isArgument) {
-    let coords = null;
+  getSeriesPairCoord(
+    this: PolarSeries,
+    params: PolarPairParams,
+    isArgument: boolean,
+  ): Coords | null {
+    let coords: Coords | null = null;
     const paramName = isArgument ? 'argument' : 'radius';
     const points = this.getVisiblePoints();
 
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      const tmpPoint = _isDefined(p[paramName]) && _isDefined(params[paramName]) && p[paramName].valueOf() === params[paramName].valueOf() ? { x: p.x, y: p.y } : undefined;
+    for (const p of points) {
+      const tmpPoint = _isDefined(p[paramName])
+        && _isDefined(params[paramName])
+        && p[paramName].valueOf() === params[paramName].valueOf()
+        ? { x: p.x, y: p.y }
+        : undefined;
 
       if (_isDefined(tmpPoint)) {
-        // @ts-expect-error
         coords = tmpPoint;
         break;
       }

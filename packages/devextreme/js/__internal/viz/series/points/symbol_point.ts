@@ -1,43 +1,42 @@
-/* eslint-disable @stylistic/no-mixed-operators */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable radix */
-/* eslint-disable default-case */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable consistent-return */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-else-return */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
 import { getWindow, hasProperty } from '@ts/core/utils/window';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { BBox, Coords } from '@ts/viz/core/types';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
+import type { VisibleArea } from '@ts/viz/series/base_series';
+import type {
+  ChartPoint,
+  CrosshairData,
+  DrawnPoint,
+  LabelConnector,
+  PiePoint,
+  PointData,
+  PointFormatObject,
+  PointGraphic,
+  PointImage,
+  PointInstance,
+  PointLabel,
+  PointOptions,
+  SymbolPoint,
+  TooltipParams,
+} from '@ts/viz/series/points/base_point';
+import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import { Label } from '@ts/viz/series/points/label';
 
 const window = getWindow();
-const _extend = extend;
-
-const _math = Math;
-const _round = _math.round;
-const _floor = _math.floor;
-const _ceil = _math.ceil;
-
 const DEFAULT_IMAGE_WIDTH = 20;
 const DEFAULT_IMAGE_HEIGHT = 20;
 const LABEL_OFFSET = 10;
 const CANVAS_POSITION_DEFAULT = 'canvas_position_default';
 
-function getSquareMarkerCoords(radius) {
+function getSquareMarkerCoords(radius: number): number[] {
   return [
     -radius, -radius,
     radius, -radius,
@@ -47,8 +46,8 @@ function getSquareMarkerCoords(radius) {
   ];
 }
 
-function getPolygonMarkerCoords(radius) {
-  const r = _ceil(radius); // T100386
+function getPolygonMarkerCoords(radius: number): number[] {
+  const r = Math.ceil(radius); // T100386
   return [
     -r, 0,
     0, -r,
@@ -58,10 +57,10 @@ function getPolygonMarkerCoords(radius) {
   ];
 }
 
-function getCrossMarkerCoords(radius) {
-  const r = _ceil(radius); // T100386
-  const floorHalfRadius = _floor(r / 2);
-  const ceilHalfRadius = _ceil(r / 2);
+function getCrossMarkerCoords(radius: number): number[] {
+  const r = Math.ceil(radius); // T100386
+  const floorHalfRadius = Math.floor(r / 2);
+  const ceilHalfRadius = Math.ceil(r / 2);
 
   return [
     -r, -floorHalfRadius,
@@ -79,7 +78,7 @@ function getCrossMarkerCoords(radius) {
   ];
 }
 
-function getTriangleDownMarkerCoords(radius) {
+function getTriangleDownMarkerCoords(radius: number): number[] {
   return [
     -radius, -radius,
     radius, -radius,
@@ -88,7 +87,7 @@ function getTriangleDownMarkerCoords(radius) {
   ];
 }
 
-function getTriangleUpMarkerCoords(radius) {
+function getTriangleUpMarkerCoords(radius: number): number[] {
   return [
     -radius, radius,
     radius, radius,
@@ -98,43 +97,46 @@ function getTriangleUpMarkerCoords(radius) {
 }
 
 export default {
-  deleteLabel() {
+  deleteLabel(this: PointInstance): void {
     this._label.dispose();
+    // @ts-expect-error deleteLabel() drops the label until _updateLabelOptions() creates a new one
     this._label = null;
   },
 
-  _hasGraphic() {
+  _hasGraphic(this: PointInstance): PointGraphic | null | undefined {
     return this.graphic;
   },
 
-  clearVisibility() {
-    const that = this;
-    const graphic = that.graphic;
+  clearVisibility(this: PointInstance): void {
+    const { graphic } = this;
     if (graphic && graphic.attr('visibility')) {
       graphic.attr({ visibility: null });
     }
   },
 
-  isVisible() {
+  isVisible(this: PointInstance): boolean {
     return this.inVisibleArea && this.series.isVisible();
   },
 
-  setInvisibility() {
-    const that = this;
-    const graphic = that.graphic;
+  setInvisibility(this: PointInstance): void {
+    const { graphic } = this;
     if (graphic && graphic.attr('visibility') !== 'hidden') {
       graphic.attr({ visibility: 'hidden' });
     }
-    that._errorBar && that._errorBar.attr({ visibility: 'hidden' });
-    that._label.draw(false);
+    if (this._errorBar) {
+      this._errorBar.attr({ visibility: 'hidden' });
+    }
+    this._label.draw(false);
   },
 
-  clearMarker() {
-    const graphic = this.graphic;
-    graphic && graphic.attr(this._emptySettings);
+  clearMarker(this: PointInstance): void {
+    const { graphic } = this;
+    if (graphic) {
+      graphic.attr(this._emptySettings);
+    }
   },
 
-  _createLabel() {
+  _createLabel(this: PointInstance): void {
     this._label = new Label({
       renderer: this.series._renderer,
       labelsGroup: this.series._labelsGroup,
@@ -142,7 +144,7 @@ export default {
     });
   },
 
-  _calculateVisibility(x, y) {
+  _calculateVisibility(this: PointInstance, x: number, y: number): void {
     const {
       minX, maxX, minY, maxY,
     } = this._getVisibleArea();
@@ -150,24 +152,26 @@ export default {
     this.inVisibleArea = minX <= x && maxX >= x && minY <= y && maxY >= y;
   },
 
-  _updateLabelData() {
+  _updateLabelData(this: PointInstance): void {
     this._label.setData(this._getLabelFormatObject());
   },
 
-  _updateLabelOptions() {
-    !this._label && this._createLabel();
+  _updateLabelOptions(this: PointInstance): void {
+    if (!this._label) {
+      this._createLabel();
+    }
     this._label.setOptions(this._options.label);
   },
 
-  _checkImage(image) {
+  _checkImage(image: PointImage | undefined): image is PointImage {
     return _isDefined(image) && (typeof image === 'string' || _isDefined(image.url));
   },
 
-  _fillStyle() {
+  _fillStyle(this: PointInstance): void {
     this._styles = this._options.styles;
   },
 
-  _checkSymbol(oldOptions, newOptions) {
+  _checkSymbol(this: PointInstance, oldOptions: PointOptions, newOptions: PointOptions): boolean {
     const oldSymbol = oldOptions.symbol;
     const newSymbol = newOptions.symbol;
     const symbolChanged = (oldSymbol === 'circle' && newSymbol !== 'circle') || (oldSymbol !== 'circle' && newSymbol === 'circle');
@@ -175,8 +179,7 @@ export default {
 
     return !!(symbolChanged || imageChanged);
   },
-  // @ts-expect-error
-  _populatePointShape(symbol, radius) {
+  _populatePointShape(symbol: string, radius: number): number[] | undefined {
     switch (symbol) {
       case 'square':
         return getSquareMarkerCoords(radius);
@@ -189,38 +192,46 @@ export default {
         return getTriangleUpMarkerCoords(radius);
       case 'cross':
         return getCrossMarkerCoords(radius);
+      default:
+        break;
     }
+
+    return undefined;
   },
 
-  hasCoords() {
+  hasCoords(this: PointInstance): boolean {
     return this.x !== null && this.y !== null;
   },
 
-  correctValue(correction) {
-    const that = this;
-    const axis = that.series.getValueAxis();
-    if (that.hasValue()) {
-      that.value = that.properValue = axis.validateUnit(that.initialValue.valueOf() + correction.valueOf());
-      that.minValue = axis.validateUnit(correction);
+  correctValue(this: ChartPoint, correction: number): void {
+    const axis = this.series.getValueAxis();
+    if (this.hasValue()) {
+      this.properValue = axis.validateUnit(
+        this.initialValue.valueOf() + correction.valueOf(),
+      );
+      this.value = this.properValue;
+      this.minValue = axis.validateUnit(correction);
     }
   },
 
-  resetCorrection() {
-    this.value = this.properValue = this.initialValue;
+  resetCorrection(this: PointInstance): void {
+    this.properValue = this.initialValue;
+    this.value = this.properValue;
     this.minValue = CANVAS_POSITION_DEFAULT;
   },
 
-  resetValue() {
-    const that = this;
-    if (that.hasValue()) {
-      that.value = that.properValue = that.initialValue = 0;
-      that.minValue = 0;
+  resetValue(this: PointInstance): void {
+    if (this.hasValue()) {
+      this.value = 0;
+      this.properValue = 0;
+      this.initialValue = 0;
+      this.minValue = 0;
 
-      that._label.setDataField('value', that.value);
+      this._label.setDataField('value', this.value);
     }
   },
 
-  _getTranslates(animationEnabled) {
+  _getTranslates(this: PointInstance, animationEnabled?: boolean): Coords {
     let translateX = this.x;
     let translateY = this.y;
 
@@ -234,17 +245,38 @@ export default {
     return { x: translateX, y: translateY };
   },
 
-  _createImageMarker(renderer, settings, options) {
+  _createImageMarker(
+    renderer: RendererInstance,
+    settings: SvgAttributes,
+    options: PointImage,
+  ): SvgElementInstance {
     const width = options.width || DEFAULT_IMAGE_WIDTH;
     const height = options.height || DEFAULT_IMAGE_HEIGHT;
 
-    return renderer.image(-_round(width * 0.5), -_round(height * 0.5), width, height, options.url ? options.url.toString() : options.toString(), 'center')
-      .attr({ translateX: settings.translateX, translateY: settings.translateY, visibility: settings.visibility });
+    return renderer
+      .image(
+        -Math.round(width * 0.5),
+        -Math.round(height * 0.5),
+        width,
+        height,
+        options.url ? options.url.toString() : options.toString(),
+        'center',
+      )
+      .attr({
+        translateX: settings.translateX,
+        translateY: settings.translateY,
+        visibility: settings.visibility,
+      });
   },
 
-  _createSymbolMarker(renderer, pointSettings) {
-    let marker;
-    const symbol = this._options.symbol;
+  _createSymbolMarker(
+    this: PointInstance,
+    renderer: RendererInstance,
+    pointSettings: SvgAttributes,
+  ): SvgElementInstance | undefined {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+    let marker: SvgElementInstance | undefined;
+    const { symbol } = this._options;
 
     if (symbol === 'circle') {
       delete pointSettings.points;
@@ -256,16 +288,23 @@ export default {
     return marker;
   },
 
-  _createMarker(renderer, group, image, settings) {
-    const that = this;
-    const marker = that._checkImage(image) ? that._createImageMarker(renderer, settings, image) : that._createSymbolMarker(renderer, settings);
+  _createMarker(
+    this: PointInstance,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    image: PointImage | undefined,
+    settings: SvgAttributes,
+  ): SvgElementInstance | undefined {
+    const marker = this._checkImage(image)
+      ? this._createImageMarker(renderer, settings, image)
+      : this._createSymbolMarker(renderer, settings);
     if (marker) {
-      marker.data({ 'chart-data-point': that }).append(group);
+      marker.data({ 'chart-data-point': this }).append(group);
     }
     return marker;
   },
 
-  _getSymbolBBox(x, y, r) {
+  _getSymbolBBox(x: number, y: number, r: number): BBox {
     return {
       x: x - r,
       y: y - r,
@@ -274,28 +313,29 @@ export default {
     };
   },
 
-  _getImageBBox(x, y) {
-    const image = this._options.image;
+  _getImageBBox(this: PointInstance, x: number, y: number): BBox {
+    const { image } = this._options;
     const width = image.width || DEFAULT_IMAGE_WIDTH;
     const height = image.height || DEFAULT_IMAGE_HEIGHT;
 
     return {
-      x: x - _round(width / 2),
-      y: y - _round(height / 2),
+      x: x - Math.round(width / 2),
+      y: y - Math.round(height / 2),
       width,
       height,
     };
   },
 
-  _getGraphicBBox() {
-    const that = this;
-    const options = that._options;
-    const x = that.x;
-    const y = that.y;
-    let bBox;
+  _getGraphicBBox(this: SymbolPoint): BBox {
+    const options = this._options;
+    const { x, y } = this;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
+    let bBox: BBox;
 
     if (options.visible) {
-      bBox = that._checkImage(options.image) ? that._getImageBBox(x, y) : that._getSymbolBBox(x, y, options.styles.normal.r);
+      bBox = this._checkImage(options.image)
+        ? this._getImageBBox(x, y)
+        : this._getSymbolBBox(x, y, options.styles.normal.r);
     } else {
       bBox = {
         x, y, width: 0, height: 0,
@@ -307,63 +347,71 @@ export default {
 
   hideInsideLabel: noop,
 
-  _getShiftLabelCoords(label) {
+  _getShiftLabelCoords(this: PointInstance, label: PointLabel): Coords {
     const coord = this._addLabelAlignmentAndOffset(label, this._getLabelCoords(label));
 
     return this._checkLabelPosition(label, coord);
   },
 
-  _drawLabel() {
-    const that = this;
-    const customVisibility = that._getCustomLabelVisibility();
-    const label = that._label;
-    const isVisible = that._showForZeroValues() && that.hasValue() && customVisibility !== false && (that.series.getLabelVisibility() || customVisibility);
+  _drawLabel(this: PointInstance): void {
+    const customVisibility = this._getCustomLabelVisibility();
+    const label = this._label;
+    const isVisible = this._showForZeroValues()
+      && this.hasValue()
+      && customVisibility !== false
+      && (this.series.getLabelVisibility() || customVisibility);
 
     label.draw(!!isVisible);
   },
 
-  correctLabelPosition(label) {
-    const that = this;
-    const coord = that._getShiftLabelCoords(label);
-    if (!that.hideInsideLabel(label, coord)) {
-      label.setFigureToDrawConnector(that._getLabelConnector(label.pointPosition));
-      label.shift(_round(coord.x), _round(coord.y));
+  correctLabelPosition(this: PointInstance, label: PointLabel): void {
+    const coord = this._getShiftLabelCoords(label);
+    if (!this.hideInsideLabel(label, coord)) {
+      label.setFigureToDrawConnector(this._getLabelConnector(label.pointPosition));
+      label.shift(Math.round(coord.x), Math.round(coord.y));
     }
   },
 
-  _showForZeroValues() {
+  _showForZeroValues(): unknown {
     return true;
   },
 
-  _getLabelConnector(pointPosition) {
+  _getLabelConnector(
+    this: PointInstance,
+    pointPosition?: LabelPointPosition,
+  ): LabelConnector {
     const bBox = this._getGraphicBBox(pointPosition);
     const w2 = bBox.width / 2;
     const h2 = bBox.height / 2;
-    // This is to make label connector end at the center of point; "width" and "height" are required by the path building algorithm
+    // This is to make label connector end at the center of point; "width" and "height" are required
+    // by the path building algorithm
     // TODO: When path building algorithm is updated remove "width" and "height"
     return { x: bBox.x + w2, y: bBox.y + h2, r: this._options.visible ? Math.max(w2, h2) : 0 };
   },
 
-  _getPositionFromLocation() {
+  _getPositionFromLocation(this: PointInstance): Coords {
     return { x: this.x, y: this.y };
   },
 
-  _isPointInVisibleArea(visibleArea, graphicBBox) {
-    return (visibleArea.minX <= (graphicBBox.x + graphicBBox.width)) && (visibleArea.maxX >= graphicBBox.x)
-                && (visibleArea.minY <= graphicBBox.y + graphicBBox.height) && (visibleArea.maxY >= graphicBBox.y);
+  _isPointInVisibleArea(visibleArea: VisibleArea, graphicBBox: BBox): boolean {
+    return (
+      visibleArea.minX <= graphicBBox.x + graphicBBox.width
+      && visibleArea.maxX >= graphicBBox.x
+      && visibleArea.minY <= graphicBBox.y + graphicBBox.height
+      && visibleArea.maxY >= graphicBBox.y
+    );
   },
 
-  _checkLabelPosition(label, coord) {
-    const that = this;
-    const visibleArea = that._getVisibleArea();
+  _checkLabelPosition(this: PointInstance, label: PointLabel, coord: Coords): Coords {
+    const visibleArea = this._getVisibleArea();
     const labelBBox = label.getBoundingRect();
-    const graphicBBox = that._getGraphicBBox(label.pointPosition);
-    const fullGraphicBBox = that._getGraphicBBox();
+    const graphicBBox = this._getGraphicBBox(label.pointPosition);
+    const fullGraphicBBox = this._getGraphicBBox();
     const isInside = label.getLayoutOptions().position === 'inside';
     const offset = LABEL_OFFSET;
 
-    if (that._isPointInVisibleArea(visibleArea, fullGraphicBBox)) {
-      if (!that._options.rotated) {
+    if (this._isPointInVisibleArea(visibleArea, fullGraphicBBox)) {
+      if (!this._options.rotated) {
         if (visibleArea.minX > coord.x) {
           coord.x = visibleArea.minX;
         }
@@ -403,7 +451,11 @@ export default {
     return coord;
   },
 
-  _addLabelAlignmentAndOffset(label, coord) {
+  _addLabelAlignmentAndOffset(
+    this: PointInstance,
+    label: PointLabel,
+    coord: Coords,
+  ): Coords {
     const labelBBox = label.getBoundingRect();
     const labelOptions = label.getLayoutOptions();
 
@@ -420,19 +472,21 @@ export default {
     return coord;
   },
 
-  _getLabelCoords(label) {
+  _getLabelCoords(this: PointInstance, label: PointLabel): Coords {
     return this._getLabelCoordOfPosition(label, this._getLabelPosition(label.pointPosition));
   },
 
-  _getLabelCoordOfPosition(label, position) {
-    const that = this;
+  _getLabelCoordOfPosition(
+    this: PointInstance,
+    label: PointLabel,
+    position: string,
+  ): Coords {
     const labelBBox = label.getBoundingRect();
-    const graphicBBox = that._getGraphicBBox(label.pointPosition);
+    const graphicBBox = this._getGraphicBBox(label.pointPosition);
     const offset = LABEL_OFFSET;
     const centerY = graphicBBox.height / 2 - labelBBox.height / 2;
     const centerX = graphicBBox.width / 2 - labelBBox.width / 2;
-    let x = graphicBBox.x;
-    let y = graphicBBox.y;
+    let { x, y } = graphicBBox;
 
     switch (position) {
       case 'left':
@@ -455,168 +509,222 @@ export default {
         x += centerX;
         y += centerY;
         break;
+      default:
+        break;
     }
 
     return { x, y };
   },
 
-  _drawMarker(renderer, group, animationEnabled) {
-    const that = this;
-    const options = that._options;
-    const translates = that._getTranslates(animationEnabled);
-    const style = that._getStyle();
+  _drawMarker(
+    this: SymbolPoint,
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    animationEnabled?: boolean,
+  ): void {
+    const options = this._options;
+    const translates = this._getTranslates(animationEnabled);
+    const style = this._getStyle();
 
-    that.graphic = that._createMarker(renderer, group, options.image, _extend({ translateX: translates.x, translateY: translates.y, points: that._populatePointShape(options.symbol, style.r) }, style));
+    this.graphic = this._createMarker(
+      renderer,
+      group,
+      options.image,
+      extend(
+        {
+          translateX: translates.x,
+          translateY: translates.y,
+          points: this._populatePointShape(options.symbol, style.r),
+        },
+        style,
+      ),
+    );
   },
 
-  _getErrorBarSettings() {
+  _getErrorBarSettings(): SvgAttributes {
     return { visibility: 'visible' };
   },
 
-  _getErrorBarBaseEdgeLength() {
+  _getErrorBarBaseEdgeLength(this: PointInstance): number {
     return this.getPointRadius() * 2;
   },
 
-  _drawErrorBar(renderer, group) {
+  _drawErrorBar(
+    this: PointInstance,
+    renderer: RendererInstance,
+    group?: SvgElementInstance,
+  ): void {
     if (!this._options.errorBars) {
       return;
     }
-    const that = this;
-    const options = that._options;
+    const options = this._options;
     const errorBarOptions = options.errorBars;
     const points: number[][] = [];
-    let settings;
-    const pos = that._errorBarPos;
-    let high = that._highErrorCoord;
-    let low = that._lowErrorCoord;
+    const pos = this._errorBarPos;
+    let high = this._highErrorCoord;
+    let low = this._lowErrorCoord;
     const displayMode = _normalizeEnum(errorBarOptions.displayMode);
     const isHighDisplayMode = displayMode === 'high';
     const isLowDisplayMode = displayMode === 'low';
-    const highErrorOnly = (isHighDisplayMode || !_isDefined(low)) && (_isDefined(high) && !isLowDisplayMode);
-    const lowErrorOnly = (isLowDisplayMode || !_isDefined(high)) && (_isDefined(low) && !isHighDisplayMode);
+    const highErrorOnly = (isHighDisplayMode || !_isDefined(low))
+      && _isDefined(high)
+      && !isLowDisplayMode;
+    const lowErrorOnly = (isLowDisplayMode || !_isDefined(high))
+      && _isDefined(low)
+      && !isHighDisplayMode;
 
-    let edgeLength = errorBarOptions.edgeLength;
+    let { edgeLength } = errorBarOptions;
 
     if (edgeLength <= 1 && edgeLength > 0) {
       edgeLength = this._getErrorBarBaseEdgeLength() * errorBarOptions.edgeLength;
     }
 
-    edgeLength = _floor(parseInt(edgeLength) / 2);
+    edgeLength = Math.floor(parseInt(edgeLength, 10) / 2);
 
-    highErrorOnly && (low = that._baseErrorBarPos);
-    lowErrorOnly && (high = that._baseErrorBarPos);
+    if (highErrorOnly) {
+      low = this._baseErrorBarPos;
+    }
+    if (lowErrorOnly) {
+      high = this._baseErrorBarPos;
+    }
 
     if (displayMode !== 'none' && _isDefined(high) && _isDefined(low) && _isDefined(pos)) {
-      !lowErrorOnly && points.push([pos - edgeLength, high, pos + edgeLength, high]);
+      if (!lowErrorOnly) {
+        points.push([pos - edgeLength, high, pos + edgeLength, high]);
+      }
       points.push([pos, high, pos, low]);
-      !highErrorOnly && points.push([pos + edgeLength, low, pos - edgeLength, low]);
+      if (!highErrorOnly) {
+        points.push([pos + edgeLength, low, pos - edgeLength, low]);
+      }
 
-      options.rotated && each(points, (_, p) => {
-        p.reverse();
-      });
+      if (options.rotated) {
+        each(points, (_, p) => {
+          p.reverse();
+        });
+      }
 
-      settings = that._getErrorBarSettings(errorBarOptions);
-      if (!that._errorBar) {
-        that._errorBar = renderer.path(points, 'line').attr(settings).append(group);
+      const settings = this._getErrorBarSettings(errorBarOptions);
+      if (!this._errorBar) {
+        this._errorBar = renderer.path(points, 'line').attr(settings).append(group);
       } else {
         settings.points = points;
-        that._errorBar.attr(settings);
+        this._errorBar.attr(settings);
       }
-    } else {
-      that._errorBar && that._errorBar.attr({ visibility: 'hidden' });
+    } else if (this._errorBar) {
+      this._errorBar.attr({ visibility: 'hidden' });
     }
   },
 
-  getTooltipParams() {
-    const that = this;
-    const graphic = that.graphic;
+  getTooltipParams(this: PointInstance): TooltipParams {
+    const { graphic } = this;
     return {
-      x: that.x,
-      y: that.y,
+      x: this.x,
+      y: this.y,
       offset: graphic ? graphic.getBBox().height / 2 : 0,
     };
   },
 
-  setPercentValue(absTotal, total, leftHoleTotal, rightHoleTotal) {
-    const that = this;
-    const valuePercent = (that.value / absTotal) || 0;
-    const minValuePercent = (that.minValue / absTotal) || 0;
+  setPercentValue(
+    this: PointInstance,
+    absTotal: number,
+    total: number,
+    leftHoleTotal: number,
+    rightHoleTotal: number,
+  ): void {
+    const valuePercent = (this.value / absTotal) || 0;
+    const minValuePercent = (this.minValue / absTotal) || 0;
     const percent = valuePercent - minValuePercent;
 
-    that._label.setDataField('percent', percent);
-    that._label.setDataField('total', total);
+    this._label.setDataField('percent', percent);
+    this._label.setDataField('total', total);
 
-    if (that.series.isFullStackedSeries() && that.hasValue()) {
-      if (that.leftHole) {
-        that.leftHole /= absTotal - leftHoleTotal;
-        that.minLeftHole /= absTotal - leftHoleTotal;
+    if (this.series.isFullStackedSeries() && this.hasValue()) {
+      if (this.leftHole) {
+        this.leftHole /= absTotal - leftHoleTotal;
+        this.minLeftHole = Number(this.minLeftHole) / (absTotal - leftHoleTotal);
       }
-      if (that.rightHole) {
-        that.rightHole /= absTotal - rightHoleTotal;
-        that.minRightHole /= absTotal - rightHoleTotal;
+      if (this.rightHole) {
+        this.rightHole /= absTotal - rightHoleTotal;
+        this.minRightHole = Number(this.minRightHole) / (absTotal - rightHoleTotal);
       }
-      that.value = that.properValue = valuePercent;
-      that.minValue = !minValuePercent ? that.minValue : minValuePercent;
+      this.value = valuePercent;
+      this.properValue = valuePercent;
+      this.minValue = !minValuePercent ? this.minValue : minValuePercent;
     }
   },
 
-  _storeTrackerR() {
-    const that = this;
-    let navigator = window.navigator;
-    const r = that._options.styles.normal.r;
+  _storeTrackerR(this: SymbolPoint): number {
+    let { navigator } = window;
+    const { r } = this._options.styles.normal;
     /// #DEBUG
-    navigator = that.__debug_navigator || navigator;
-    that.__debug_browserNavigator = navigator;
+    navigator = this.__debug_navigator || navigator;
+    this.__debug_browserNavigator = navigator;
     /// #ENDDEBUG
-    const minTrackerSize = hasProperty('ontouchstart') || (navigator.msPointerEnabled && navigator.msMaxTouchPoints || navigator.pointerEnabled && navigator.maxTouchPoints) ? 20 : 6;
-    that._options.trackerR = r < minTrackerSize ? minTrackerSize : r;
-    return that._options.trackerR;
+    const minTrackerSize = hasProperty('ontouchstart') || ((navigator.msPointerEnabled && navigator.msMaxTouchPoints) || (navigator.pointerEnabled && navigator.maxTouchPoints)) ? 20 : 6;
+    this._options.trackerR = r < minTrackerSize ? minTrackerSize : r;
+    return this._options.trackerR;
   },
 
-  _translateErrorBars() {
-    const that = this;
-    const options = that._options;
-    const rotated = options.rotated;
-    const errorBars = options.errorBars;
-    const translator = that._getValTranslator();
+  _translateErrorBars(this: ChartPoint): void {
+    const options = this._options;
+    const { rotated, errorBars } = options;
+    const translator = this._getValTranslator();
 
     if (!errorBars) {
       return;
     }
 
-    _isDefined(that.lowError) && (that._lowErrorCoord = translator.translate(that.lowError));
-    _isDefined(that.highError) && (that._highErrorCoord = translator.translate(that.highError));
-    that._errorBarPos = _floor(rotated ? that.vy : that.vx);
-    that._baseErrorBarPos = errorBars.type === 'stdDeviation' ? that._lowErrorCoord + (that._highErrorCoord - that._lowErrorCoord) / 2 : rotated ? that.vx : that.vy;
-  },
-
-  _translate() {
-    const that = this;
-    const valTranslator = that._getValTranslator();
-    const argTranslator = that._getArgTranslator();
-
-    if (that._options.rotated) {
-      that.vx = that.x = valTranslator.translate(that.value, undefined, true);
-      that.vy = that.y = argTranslator.translate(that.argument, undefined, true);
-      that.minX = valTranslator.translate(that.minValue, undefined, true);
-      that.defaultX = valTranslator.translate(CANVAS_POSITION_DEFAULT);
-    } else {
-      that.vy = that.y = valTranslator.translate(that.value, undefined, true);
-      that.vx = that.x = argTranslator.translate(that.argument, undefined, true);
-      that.minY = valTranslator.translate(that.minValue, undefined, true);
-      that.defaultY = valTranslator.translate(CANVAS_POSITION_DEFAULT);
+    if (_isDefined(this.lowError)) {
+      this._lowErrorCoord = translator.translate(this.lowError);
     }
-    that._translateErrorBars();
-    that._calculateVisibility(that.x, that.y);
+    if (_isDefined(this.highError)) {
+      this._highErrorCoord = translator.translate(this.highError);
+    }
+    this._errorBarPos = Math.floor(rotated ? this.vy : this.vx);
+    if (errorBars.type === 'stdDeviation') {
+      this._baseErrorBarPos = this._lowErrorCoord
+        + (this._highErrorCoord - this._lowErrorCoord) / 2;
+    } else {
+      this._baseErrorBarPos = rotated ? this.vx : this.vy;
+    }
   },
 
-  _updateData(data) {
-    const that = this;
-    that.value = that.properValue = that.initialValue = that.originalValue = data.value;
-    that.minValue = that.initialMinValue = that.originalMinValue = _isDefined(data.minValue) ? data.minValue : CANVAS_POSITION_DEFAULT;
+  _translate(this: ChartPoint): void {
+    const valTranslator = this._getValTranslator();
+    const argTranslator = this._getArgTranslator();
+
+    if (this._options.rotated) {
+      this.x = valTranslator.translate(this.value, undefined, true);
+      this.vx = this.x;
+      this.y = argTranslator.translate(this.argument, undefined, true);
+      this.vy = this.y;
+      this.minX = valTranslator.translate(this.minValue, undefined, true);
+      this.defaultX = valTranslator.translate(CANVAS_POSITION_DEFAULT);
+    } else {
+      this.y = valTranslator.translate(this.value, undefined, true);
+      this.vy = this.y;
+      this.x = argTranslator.translate(this.argument, undefined, true);
+      this.vx = this.x;
+      this.minY = valTranslator.translate(this.minValue, undefined, true);
+      this.defaultY = valTranslator.translate(CANVAS_POSITION_DEFAULT);
+    }
+    this._translateErrorBars();
+    this._calculateVisibility(this.x, this.y);
   },
 
-  _getImageSettings(image) {
+  _updateData(this: PointInstance | PiePoint, data: PointData): void {
+    this.originalValue = data.value;
+    this.value = this.originalValue;
+    this.properValue = this.originalValue;
+    this.initialValue = this.originalValue;
+    this.originalMinValue = _isDefined(data.minValue)
+      ? data.minValue
+      : CANVAS_POSITION_DEFAULT;
+    this.minValue = this.originalMinValue;
+    this.initialMinValue = this.originalMinValue;
+  },
+
+  _getImageSettings(image: PointImage): SvgAttributes {
     return {
       href: image.url || image.toString(),
       width: image.width || DEFAULT_IMAGE_WIDTH,
@@ -624,127 +732,143 @@ export default {
     };
   },
 
-  getCrosshairData() {
-    const that = this;
-    const r = that._options.rotated;
-    const value = that.properValue;
-    const argument = that.argument;
+  getCrosshairData(this: PointInstance): CrosshairData {
+    const r = this._options.rotated;
+    const value = this.properValue;
+    const { argument } = this;
     return {
-      x: that.vx,
-      y: that.vy,
+      x: this.vx,
+      y: this.vy,
       xValue: r ? value : argument,
       yValue: r ? argument : value,
-      axis: that.series.axis,
+      axis: this.series.axis,
     };
   },
 
-  getPointRadius() {
+  getPointRadius(this: SymbolPoint): number {
     const style = this._getStyle();
     const options = this._options;
-    const r = style.r;
-    let extraSpace;
-    const symbol = options.symbol;
+    const { r } = style;
+    const { symbol } = options;
     const isSquare = symbol === 'square';
     const isTriangle = symbol === 'triangle' || symbol === 'triangleDown' || symbol === 'triangleUp';
     if (options.visible && !options.image && r) {
-      extraSpace = style['stroke-width'] / 2;
+      const extraSpace: number = style['stroke-width'] / 2;
       return (isSquare || isTriangle ? 1.4 * r : r) + extraSpace;
     }
     return 0;
   },
 
-  _updateMarker(animationEnabled, style) {
-    const that = this;
-    const options = that._options;
-    let settings;
-    const image = options.image;
-    const visibility = !that.isVisible() ? { visibility: 'hidden' } : {};
+  _updateMarker(
+    this: DrawnPoint,
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+  ): void {
+    const options = this._options;
+    const { image } = options;
+    const visibility = !this.isVisible() ? { visibility: 'hidden' } : {};
 
-    if (that._checkImage(image)) {
-      settings = _extend({}, { visibility: style.visibility }, visibility, that._getImageSettings(image));
-    } else {
-      settings = _extend({}, style, visibility, { points: that._populatePointShape(options.symbol, style.r) });
-    }
+    const settings = this._checkImage(image)
+      ? extend(
+        {},
+        { visibility: style.visibility },
+        visibility,
+        this._getImageSettings(image),
+      )
+      : extend({}, style, visibility, {
+        points: this._populatePointShape(options.symbol, style.r),
+      });
 
     if (!animationEnabled) {
-      settings.translateX = that.x;
-      settings.translateY = that.y;
+      settings.translateX = this.x;
+      settings.translateY = this.y;
     }
 
-    that.graphic.attr(settings).sharp();
+    this.graphic.attr(settings).sharp();
   },
 
-  _getLabelFormatObject() {
-    const that = this;
+  _getLabelFormatObject(this: PointInstance): PointFormatObject {
     return {
-      argument: that.initialArgument,
-      value: that.initialValue,
-      originalArgument: that.originalArgument,
-      originalValue: that.originalValue,
-      seriesName: that.series.name,
-      lowErrorValue: that.lowError,
-      highErrorValue: that.highError,
-      point: that,
+      argument: this.initialArgument,
+      value: this.initialValue,
+      originalArgument: this.originalArgument,
+      originalValue: this.originalValue,
+      seriesName: this.series.name,
+      lowErrorValue: this.lowError,
+      highErrorValue: this.highError,
+      point: this,
     };
   },
 
-  _getLabelPosition() {
-    const rotated = this._options.rotated;
+  _getLabelPosition(this: PointInstance): 'left' | 'right' | 'top' | 'bottom' {
+    const { rotated } = this._options;
     if (this.initialValue > 0) {
       return rotated ? 'right' : 'top';
-    } else {
-      return rotated ? 'left' : 'bottom';
     }
+    return rotated ? 'left' : 'bottom';
   },
 
-  _getFormatObject(tooltip) {
-    const that = this;
-    const labelFormatObject = that._label.getData();
+  _getFormatObject(
+    this: PointInstance | PiePoint,
+    tooltip: TooltipInstance,
+  ): PointFormatObject {
+    const labelFormatObject: PointFormatObject = this._label.getData();
 
-    return _extend(
+    return extend(
       {},
       labelFormatObject,
       {
-        argumentText: tooltip.formatValue(that.initialArgument, 'argument', that.series.argumentType),
-        valueText: tooltip.formatValue(that.initialValue, undefined, that.series.valueType),
+        argumentText: tooltip.formatValue(
+          this.initialArgument,
+          'argument',
+          this.series.argumentType,
+        ),
+        valueText: tooltip.formatValue(this.initialValue, undefined, this.series.valueType),
       },
-      _isDefined(labelFormatObject.percent) ? { percentText: tooltip.formatValue(labelFormatObject.percent, 'percent') } : {},
-      _isDefined(labelFormatObject.total) ? { totalText: tooltip.formatValue(labelFormatObject.total) } : {},
+      _isDefined(labelFormatObject.percent)
+        ? { percentText: tooltip.formatValue(labelFormatObject.percent, 'percent') }
+        : {},
+      _isDefined(labelFormatObject.total)
+        ? { totalText: tooltip.formatValue(labelFormatObject.total) }
+        : {},
     );
   },
 
-  getMarkerVisibility() {
+  getMarkerVisibility(this: PointInstance): boolean | undefined {
     return this._options.visible;
   },
 
-  coordsIn(x, y) {
+  coordsIn(this: PointInstance, x: number, y: number): boolean {
     const trackerRadius = this._storeTrackerR();
-    return (x >= this.x - trackerRadius) && (x <= this.x + trackerRadius) && (y >= this.y - trackerRadius) && (y <= this.y + trackerRadius);
+    return (
+      x >= this.x - trackerRadius
+      && x <= this.x + trackerRadius
+      && y >= this.y - trackerRadius
+      && y <= this.y + trackerRadius
+    );
   },
 
-  getMinValue(noErrorBar) {
+  getMinValue(this: PointInstance, noErrorBar?: boolean): ThemeValue {
     const errorBarOptions = this._options.errorBars;
     if (errorBarOptions && !noErrorBar) {
-      const displayMode = errorBarOptions.displayMode;
+      const { displayMode } = errorBarOptions;
       const lowValue = displayMode !== 'high' && _isDefined(this.lowError) ? this.lowError : this.value;
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue < highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 
-  getMaxValue(noErrorBar) {
+  getMaxValue(this: PointInstance, noErrorBar?: boolean): ThemeValue {
     const errorBarOptions = this._options.errorBars;
     if (errorBarOptions && !noErrorBar) {
-      const displayMode = errorBarOptions.displayMode;
+      const { displayMode } = errorBarOptions;
       const lowValue = displayMode !== 'high' && _isDefined(this.lowError) ? this.lowError : this.value;
       const highValue = displayMode !== 'low' && _isDefined(this.highError) ? this.highError : this.value;
 
       return lowValue > highValue ? lowValue : highValue;
-    } else {
-      return this.value;
     }
+    return this.value;
   },
 };

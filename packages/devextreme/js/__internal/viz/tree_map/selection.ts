@@ -1,15 +1,3 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 import '@ts/viz/tree_map/api';
 import '@ts/viz/tree_map/states';
 
@@ -34,20 +22,22 @@ expand(proto._handlers, 'calculateAdditionalStates', (states, options) => {
   states[2] = options.selectionStyle ? buildRectAppearance(options.selectionStyle) : {};
 });
 
-nodeProto.statesMap[2] = nodeProto.statesMap[3] = STATE_CODE;
+nodeProto.statesMap[2] = STATE_CODE;
+nodeProto.statesMap[3] = STATE_CODE;
 nodeProto.additionalStates.push(2);
 
-expand(proto, '_onNodesCreated', function () {
+expand(proto, '_onNodesCreated', function (this: TreeMapBase) {
   this._selectionList.length = 0;
 });
 
-expand(proto, '_extendProxyType', function (proto) {
+expand(proto, '_extendProxyType', function (this: TreeMapBase, proxyProto) {
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
   const that = this;
 
-  proto.select = function (state) {
+  proxyProto.select = function (this: Pick<Node, '_id'>, state): void {
     that._selectNode(this._id, !!state);
   };
-  proto.isSelected = function () {
+  proxyProto.isSelected = function (this: Pick<Node, '_id'>): boolean {
     return that._selectionList.includes(this._id);
   };
   that._selectionList = [];
@@ -55,101 +45,93 @@ expand(proto, '_extendProxyType', function (proto) {
 
 TreeMapBase.addChange({
   code: 'SELECTION_MODE',
-  handler() {
-    const that = this;
-    const option = _normalizeEnum(that._getOption('selectionMode', true));
-    const selectionList = that._selectionList;
-    let tmp;
+  handler(this: TreeMapBase) {
+    const option = _normalizeEnum(this._getOption('selectionMode', true));
+    const selectionList = this._selectionList;
 
-    const mode = option === 'none' ? MODE_NONE : option === 'multiple' ? MODE_MULTIPLE : MODE_SINGLE;
+    let mode = MODE_SINGLE;
+    if (option === 'none') {
+      mode = MODE_NONE;
+    } else if (option === 'multiple') {
+      mode = MODE_MULTIPLE;
+    }
     if (mode === MODE_SINGLE && selectionList.length > 1) {
-      tmp = selectionList.pop();
-      that.clearSelection();
+      const tmp = selectionList.pop() as number;
+      this.clearSelection();
       selectionList.push(tmp);
     } else if (mode === MODE_NONE) {
-      that.clearSelection();
+      this.clearSelection();
     }
-    that._selectionMode = mode;
+    this._selectionMode = mode;
   },
   isThemeDependent: true,
   isOptionChange: true,
   option: 'selectionMode',
 });
 
-expand(proto, '_applyTilesAppearance', function () {
+function leafToFront(content): void {
+  content.toForeground();
+}
+
+function groupToFront(content): void {
+  content.outer.toForeground();
+  content.inner.toForeground();
+}
+
+const tileToFront = [leafToFront, groupToFront];
+
+function bringSelectedTilesToForeground(nodes, selectionList): void {
+  const ii = selectionList.length;
+
+  for (let i = 0; i < ii; i += 1) {
+    const node = nodes[selectionList[i]];
+    tileToFront[Number(node.isNode())](node.tile);
+  }
+}
+
+expand(proto, '_applyTilesAppearance', function (this: TreeMapBase) {
   if (this._selectionList.length) {
     bringSelectedTilesToForeground(this._nodes, this._selectionList);
   }
 });
 
-const tileToFront = [leafToFront, groupToFront];
-
-function bringSelectedTilesToForeground(nodes, selectionList) {
-  let i;
-  const ii = selectionList.length;
-  let node;
-
-  for (i = 0; i < ii; ++i) {
-    node = nodes[selectionList[i]];
-    tileToFront[Number(node.isNode())](node.tile);
-  }
-}
-
-function leafToFront(content) {
-  content.toForeground();
-}
-
-function groupToFront(content) {
-  content.outer.toForeground();
-  content.inner.toForeground();
-}
-
-proto._applySelectionState = function (index, state) {
+proto._applySelectionState = function (this: TreeMapBase, index, state): void {
   const node = this._nodes[index];
 
   node.setState(STATE_CODE, state);
   this._eventTrigger('selectionChanged', { node: node.proxy });
 };
 
-proto._selectNode = function (index, state) {
-  const that = this;
-  let selectionList;
-  let k;
-  let tmp;
-
-  if (that._selectionMode !== MODE_NONE) {
-    that._context.suspend();
-    selectionList = that._selectionList;
-    k = selectionList.indexOf(index);
+proto._selectNode = function (this: TreeMapBase, index, state): void {
+  if (this._selectionMode !== MODE_NONE) {
+    this._context.suspend();
+    const selectionList = this._selectionList;
+    const k = selectionList.indexOf(index);
     if (state && k === -1) {
-      if (that._selectionMode === MODE_SINGLE) {
-        if (selectionList.length) {
-          tmp = selectionList.pop();
-          that._applySelectionState(tmp, false);
-        }
+      if (this._selectionMode === MODE_SINGLE && selectionList.length) {
+        const tmp = selectionList.pop() as number;
+        this._applySelectionState(tmp, false);
       }
       selectionList.push(index);
-      that._applySelectionState(index, true);
+      this._applySelectionState(index, true);
     } else if (!state && k >= 0) {
       selectionList.splice(k, 1);
-      that._applySelectionState(index, false);
+      this._applySelectionState(index, false);
     }
-    that._context.resume();
+    this._context.resume();
   }
 };
 
-proto.clearSelection = function () {
-  const that = this;
-  const selectionList = that._selectionList;
-  let i;
+proto.clearSelection = function (this: TreeMapBase): void {
+  const selectionList = this._selectionList;
   const ii = selectionList.length;
 
-  if (that._selectionMode !== MODE_NONE) {
-    that._context.suspend();
-    for (i = 0; i < ii; ++i) {
-      that._applySelectionState(selectionList[i], false);
+  if (this._selectionMode !== MODE_NONE) {
+    this._context.suspend();
+    for (let i = 0; i < ii; i += 1) {
+      this._applySelectionState(selectionList[i], false);
     }
     selectionList.length = 0;
-    that._context.resume();
+    this._context.resume();
   }
 };

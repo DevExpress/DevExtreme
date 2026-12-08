@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Scheduler from '../../../models/scheduler';
 
@@ -15,10 +16,10 @@ const createScheduler = async (page: Page, container: string): Promise<void> => 
 
 test.describe('Interaction of two schedulers', () => {
   test('First scheduler should work after removing second (T1063130)', async ({ page }) => {
-    await createScheduler(page, '#container');
+    await createScheduler(page, DEFAULT_SELECTOR);
     await createScheduler(page, '#otherContainer');
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const { navigator } = scheduler.toolbar;
 
     await navigator.nextButton.click();

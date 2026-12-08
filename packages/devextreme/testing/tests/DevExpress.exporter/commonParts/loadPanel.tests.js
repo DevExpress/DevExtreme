@@ -317,14 +317,14 @@ const LoadPanelTests = {
             QUnit.test('loadPanel: { enabled: true }, use unical instance of exportLoadPanel for each exportDataGrid\'s function call', function(assert) {
                 const clock = sinon.useFakeTimers();
 
-                const $secondGrid = $('<div>');
                 $('#qunit-fixture').css({ position: 'static' });
-                $('#qunit-fixture').append($secondGrid);
 
                 const loadingTimeout = 30;
                 componentOptions.loadingTimeout = loadingTimeout;
                 const component = getComponent(componentOptions);
+                const $secondGrid = $('<div>').insertAfter(component.$element());
                 const secondComponent = $secondGrid[component.NAME](componentOptions)[component.NAME]('instance');
+                const getLoadPanels = () => component.$element().add(secondComponent.$element()).find(`.${LOAD_PANEL_CLASS}`);
 
                 const initialComponentLoadPanelValue = component.option('loadPanel');
 
@@ -333,15 +333,15 @@ const LoadPanelTests = {
                 exportFunc({ component: component, [documentPropertyName]: this[documentPropertyName], loadPanel: { enabled: true } });
                 exportFunc({ component: secondComponent, [documentPropertyName]: this[documentPropertyName], loadPanel: { enabled: true } });
 
-                assert.strictEqual($(`.${LOAD_PANEL_CLASS}`).not(`.${EXPORT_LOAD_PANEL_CLASS}`).length, 0, 'builtin loadpanel is turn off');
-                assert.strictEqual($(`.${LOAD_PANEL_CLASS}.${EXPORT_LOAD_PANEL_CLASS}`).length, 2, 'export loadpanel exist');
+                assert.strictEqual(getLoadPanels().not(`.${EXPORT_LOAD_PANEL_CLASS}`).length, 0, 'builtin loadpanel is turn off');
+                assert.strictEqual(getLoadPanels().filter(`.${EXPORT_LOAD_PANEL_CLASS}`).length, 2, 'export loadpanel exist');
 
                 clock.tick(300);
 
-                assert.strictEqual($(`.${LOAD_PANEL_CLASS}`).not(`.${EXPORT_LOAD_PANEL_CLASS}`).length, hasBuildInLoadPanel(component.NAME) ? 2 : 0, 'builtin loadpanel is turn off');
+                assert.strictEqual(getLoadPanels().not(`.${EXPORT_LOAD_PANEL_CLASS}`).length, hasBuildInLoadPanel(component.NAME) ? 2 : 0, 'builtin loadpanel is turn off');
                 assert.deepEqual(component.option('loadPanel'), initialComponentLoadPanelValue, 'component.loadPanel');
                 assert.deepEqual(secondComponent.option('loadPanel'), initialComponentLoadPanelValue, 'component.loadPanel');
-                assert.strictEqual($(`.${LOAD_PANEL_CLASS}.${EXPORT_LOAD_PANEL_CLASS}`).length, 0, 'export loadpanel exist');
+                assert.strictEqual(getLoadPanels().filter(`.${EXPORT_LOAD_PANEL_CLASS}`).length, 0, 'export loadpanel exist');
 
                 $secondGrid.remove();
                 clock.restore();

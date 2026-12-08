@@ -6,8 +6,9 @@ import type { Item } from '@js/ui/diagram';
 import type { ComponentProperties } from '@ts/core/widget/component';
 import { Component } from '@ts/core/widget/component';
 import type Store from '@ts/data/abstract_store';
+import { DataHelperMixin } from '@ts/data/data_helper';
 import type { DataSource } from '@ts/data/data_source/data_source';
-import { DataHelperMixin } from '@ts/data/m_data_helper';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import type Diagram from '@ts/ui/diagram/ui.diagram';
 
 export type ItemKey = string | number | object;
@@ -38,23 +39,14 @@ export interface ItemsOptionProperties extends ComponentProperties<ItemsOptionBa
 }
 
 // the DataHelperMixin members live on this intermediate prototype, so ItemsOption can override them
-/* eslint-disable @typescript-eslint/method-signature-style */
-/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-interface ItemsOptionBase {
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface ItemsOptionBase extends DataHelperMixinMembers {
   _dataSource: DataSource;
-  _initDataSource(): void;
-  _loadDataSource(): void;
-  _refreshDataSource(): void;
-  _disposeDataSource(): void;
-  getDataSource(): DataSource;
 }
-/* eslint-enable @typescript-eslint/method-signature-style */
-/* eslint-enable @typescript-eslint/no-unsafe-declaration-merging */
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 class ItemsOptionBase extends Component<ItemsOptionBase, ItemsOptionProperties> {}
 
-// @ts-expect-error include is a Class.inherit static that the Component typing does not declare
 ItemsOptionBase.include(DataHelperMixin);
 
 class ItemsOption extends ItemsOptionBase {

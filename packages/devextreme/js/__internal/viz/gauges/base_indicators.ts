@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the base indicator classes */
 
 import type { Font } from '@js/common/charts';
 import { extend } from '@ts/core/utils/extend';
@@ -114,6 +114,8 @@ export abstract class BaseIndicator extends BaseElement {
   enabled?: boolean | null;
 
   visible?: boolean;
+
+  declare index?: number;
 
   _init(): void {
     this._rootElement = this._createRoot()
@@ -251,6 +253,8 @@ export abstract class BaseIndicator extends BaseElement {
   abstract _clear(): void;
 
   abstract _move(): void;
+
+  abstract measure(layout: unknown): IndicatorMeasure;
 }
 
 // The following is from baseMarker.js

@@ -25,7 +25,7 @@ const REMOVE = 'remove';
 
 export interface CustomStoreOptions extends StoreOptions {
   useDefaultSearch?: boolean;
-  loadMode?: string;
+  loadMode?: string | false;
   cacheRawData?: boolean;
   load?: Function;
   totalCount?: Function;
@@ -292,7 +292,7 @@ export function isItemsArray(res: unknown): boolean {
 }
 
 class CustomStore extends Store {
-  _loadMode?: string;
+  _loadMode?: string | false;
 
   _cacheRawData: boolean;
 

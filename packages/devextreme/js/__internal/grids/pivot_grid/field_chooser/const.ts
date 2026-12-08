@@ -1,13 +1,8 @@
-import type { CellClickEvent } from '@js/ui/pivot_grid';
 import type { DataKey } from '@ts/core/element_data';
 
-// Field is not exported from @js/ui/pivot_grid, and @typescript-eslint/no-restricted-imports
-// forbids @js/ui/pivot_grid/* in internal code, so take it from a type the root exports
-type Field = NonNullable<CellClickEvent['columnFields']>[number];
+import type { PivotGridPreparedField } from '../types';
 
-export type FieldChooserField = Field & { index: number };
-
-export const FIELD_DATA_KEY: DataKey<FieldChooserField> = 'field';
+export const FIELD_DATA_KEY: DataKey<PivotGridPreparedField> = 'field';
 
 export const ATTRIBUTES = {
   treeViewItem: 'tree-view-item',
@@ -50,6 +45,7 @@ export const CLASSES = {
   allFields: 'dx-all-fields',
   col: 'dx-col',
   headerFilter: 'dx-header-filter',
+  headerFilterEmpty: 'dx-header-filter-empty',
   row: 'dx-row',
   widget: 'dx-widget',
 } as const;
@@ -71,6 +67,13 @@ export const SORTABLE_CONST = {
     drag: 'drag',
   },
 } as const;
+
+export const FIELD_NAVIGATION_DELTAS: Record<string, number> = {
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  ArrowDown: 1,
+  ArrowRight: 1,
+};
 
 export const SORT_ORDER = {
   descending: 'desc',

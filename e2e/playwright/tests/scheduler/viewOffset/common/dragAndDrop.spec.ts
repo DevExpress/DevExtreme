@@ -1,11 +1,12 @@
+import type { Properties } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
 
-const SCHEDULER_SELECTOR = '#container';
 const APPOINTMENT_TITLE = 'Test';
 const REDUCE_CELLS_CSS = `
 .dx-scheduler-cell-sizes-vertical {
@@ -64,17 +65,17 @@ const getScreenshotName = (
   viewType: string,
   offset: number,
   isAllDay: boolean,
-) => `offset_drag-n-drop_${isAllDay ? 'all-day' : 'usual'}-appts_${viewType}_offset-${offset}.png`;
+): string => `offset_drag-n-drop_${isAllDay ? 'all-day' : 'usual'}-appts_${viewType}_offset-${offset}.png`;
 
 test.describe('Offset: Drag-n-drop appointments', () => {
-  [
+  ([
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.week, isAllDay: false },
     { views: [{ type: 'week', cellDuration: 60 }], dataSource: APPOINTMENTS.allDayWeek, isAllDay: true },
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.month, isAllDay: false },
     { views: [{ type: 'month' }], dataSource: APPOINTMENTS.allDayMonth, isAllDay: true },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.timelineMonth, isAllDay: false },
     { views: [{ type: 'timelineMonth' }], dataSource: APPOINTMENTS.allDayTimelineMonth, isAllDay: true },
-  ].forEach(({ views, dataSource, isAllDay }) => {
+  ] satisfies (Properties & { isAllDay: boolean })[]).forEach(({ views, dataSource, isAllDay }) => {
     [
       0,
       735,
@@ -91,7 +92,7 @@ test.describe('Offset: Drag-n-drop appointments', () => {
           offset,
         });
 
-        const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const appointment = scheduler.getAppointment(APPOINTMENT_TITLE);
         const viewType = views[0].type;
 

@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 const hasWarningCode = (message: string): boolean => message.startsWith('W1023');
 
@@ -49,7 +48,7 @@ test.describe('Agenda:KeyField', () => {
 
     expect(warnings.some(hasWarningCode)).toBe(false);
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     await scheduler.option('views', ['week', 'agenda']);
 
     await expect.poll(() => warnings.some(hasWarningCode)).toBe(true);
@@ -109,7 +108,7 @@ test.describe('Agenda:KeyField', () => {
         currentView: view,
         currentDate: new Date(2021, 2, 28),
         height: 600,
-      }), SCHEDULER_SELECTOR, { arg: currentView });
+      }), DEFAULT_SELECTOR, { arg: currentView });
 
       await expect.poll(() => warnings.some(hasWarningCode)).toBe(true);
     });
@@ -128,9 +127,9 @@ test.describe('Agenda:KeyField', () => {
       currentDate: new Date(2021, 2, 28),
       recurrenceEditMode: 'series',
       height: 600,
-    }, SCHEDULER_SELECTOR);
+    }, DEFAULT_SELECTOR);
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Test').element.dblclick();
     await scheduler.appointmentPopup.textEditor.input.fill('Updated');

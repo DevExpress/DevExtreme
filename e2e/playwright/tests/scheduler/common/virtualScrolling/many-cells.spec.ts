@@ -1,12 +1,13 @@
 import type { Orientation, ViewType } from 'devextreme/ui/scheduler';
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { generateOptionMatrix } from '../../../../helpers/generateOptionMatrix';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-import { waitForViewportRender } from './utils';
+import { waitForAppointmentsRender, waitForViewportRender } from './utils';
 
-const buildScreenshotName = (viewType: ViewType, orientation: Orientation, step: string) => `virtual-scrolling-many-cells-${viewType}-${orientation}-${step}.png`;
+const buildScreenshotName = (viewType: ViewType, orientation: Orientation, step: string): string => `virtual-scrolling-many-cells-${viewType}-${orientation}-${step}.png`;
 
 const testCases = generateOptionMatrix<{ viewType: ViewType; groupOrientation: Orientation }>({
   viewType: ['month', 'week', 'workWeek'],
@@ -62,7 +63,8 @@ test.describe('Scheduler: Virtual scrolling (many cells)', () => {
         },
       );
 
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
+      await waitForAppointmentsRender(scheduler);
 
       await testScreenshot(page, buildScreenshotName(viewType, groupOrientation, 'start'), { element: scheduler.element });
 

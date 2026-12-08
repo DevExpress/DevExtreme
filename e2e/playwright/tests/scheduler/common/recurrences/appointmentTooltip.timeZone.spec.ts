@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -21,7 +22,7 @@ test.describe('Appointment tooltip with recurrence appointment and custom time z
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentCount = await scheduler.appointments.count();
 
     for (let i = 0; i < appointmentCount; i += 1) {
@@ -53,7 +54,7 @@ test.describe('Appointment tooltip with recurrence appointment and custom time z
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('apt').element.click();
     await expect(scheduler.appointmentTooltip.getListItem('apt').date)

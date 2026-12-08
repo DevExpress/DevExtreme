@@ -1,23 +1,12 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable no-restricted-globals */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/no-shadow */
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { DeferredObj } from '@js/core/utils/deferred';
 import {
   export as _export, image as imageExporter, pdf as pdfExporter, svg as svgExporter,
 } from '@js/exporter';
+import type { BaseWidgetExport } from '@js/viz/core/base_widget';
+import type {
+  exportFromMarkup as publicExportFromMarkup,
+  exportWidgets as publicExportWidgets,
+} from '@js/viz/export';
 import { domAdapter } from '@ts/core/dom_adapter';
 import messageLocalization from '@ts/core/localization/message';
 import { renderer as $ } from '@ts/core/renderer';
@@ -31,7 +20,16 @@ import { getWindow } from '@ts/core/utils/window';
 import { end as hoverEventEnd, start as hoverEventStart } from '@ts/events/hover';
 import pointerEvents from '@ts/events/pointer';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
+import type {
+  RendererInstance,
+  SvgDomElement,
+  SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
+import type { BBox, Bounds } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
 import { getTheme } from '@ts/viz/themes';
 
@@ -66,7 +64,13 @@ const FORMAT_DATA_KEY = 'export-element-format';
 
 const GET_COLOR_REGEX = /data-backgroundcolor="([^"]*)"/;
 
-type IncidentOccurred = (errorOrWarningId: string, options?: ThemeValue[]) => void;
+type ExportDataCreator = (data: ThemeValue, options: ThemeValue) => ThemeValue;
+
+type PrintOptions = Pick<ExportOptions, 'width' | '__test'>;
+
+type ExportFromMarkupParams = Parameters<typeof publicExportFromMarkup>;
+
+type ExportWidgetsParams = Parameters<typeof publicExportWidgets>;
 
 interface ValidFormats {
   unsupported: string[];
@@ -88,17 +92,17 @@ interface MenuItemAttributes {
 }
 
 interface MenuItem {
-  g: ThemeValue;
-  rect: ThemeValue;
+  g: SvgElementInstance;
+  rect: SvgElementInstance;
   resetState: () => void;
   fixPosition: () => void;
 }
 
 interface ExportMenuParams {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   incidentOccurred: IncidentOccurred;
-  print: () => void;
-  exportTo: (format: string) => void;
+  print: () => DeferredObj<unknown>;
+  exportTo: (format: string) => DeferredObj<unknown>;
 }
 
 interface ExportMenuLayoutOptions {
@@ -106,6 +110,9 @@ interface ExportMenuLayoutOptions {
   height: number;
   cutSide: string;
   cutLayoutSide: string;
+  position?: { vertical: string; horizontal: string };
+  verticalAlignment?: string;
+  horizontalAlignment?: string;
 }
 
 interface CombineMarkupsOptions {
@@ -120,8 +127,8 @@ interface ExportOptions {
   backgroundColor: ThemeValue;
   width: number;
   height: number;
-  margin: ThemeValue;
-  svgToCanvas: ThemeValue;
+  margin?: number;
+  svgToCanvas: BaseWidgetExport['svgToCanvas'];
   exportingAction: ThemeValue;
   exportedAction: ThemeValue;
   fileSavingAction: ThemeValue;
@@ -129,7 +136,52 @@ interface ExportOptions {
   __test?: ThemeValue;
 }
 
-function getRendererWrapper(width, height, backgroundColor) {
+interface RendererWrapper {
+  createGroup: () => SvgElementInstance;
+  getRootContent: () => SvgDomElement;
+  dispose: () => void;
+}
+
+interface ExportItem {
+  node: Element;
+  width: number;
+  height: number;
+  c: number;
+  r: number;
+  hOffset: number;
+}
+
+interface ExportRowInfo {
+  items: ExportItem[];
+  height: number;
+  itemWidth: number;
+  hOffset: number;
+  width: number;
+  backgroundColors: string[];
+}
+
+interface ExportItemsInfo {
+  items: ExportItem[];
+  rowOffsets: number[];
+  rowHeights: number[];
+  itemWidth: number;
+  totalHeight: number;
+  maxItemLen: number;
+  totalWidth: number;
+  backgroundColors: string[];
+}
+
+interface MarkupInfo {
+  root: SvgDomElement;
+  width: number;
+  height: number;
+}
+
+function getRendererWrapper(
+  width: number,
+  height: number,
+  backgroundColor: string,
+): RendererWrapper {
   const rendererContainer = $('<div>').get(0);
 
   const renderer = new Renderer({
@@ -140,13 +192,13 @@ function getRendererWrapper(width, height, backgroundColor) {
   renderer.root.element.setAttribute('data-backgroundcolor', backgroundColor);
 
   return {
-    createGroup() {
+    createGroup(): SvgElementInstance {
       return renderer.g();
     },
-    getRootContent() {
+    getRootContent(): SvgDomElement {
       return renderer.root.element.cloneNode(true);
     },
-    dispose() {
+    dispose(): void {
       renderer.dispose();
       rendererContainer.remove();
     },
@@ -161,19 +213,25 @@ function getValidFormats(): ValidFormats {
   };
 }
 
-function validateFormat(format, incidentOccurred?: IncidentOccurred, validFormats?) {
-  validFormats = validFormats || getValidFormats();
-  format = String(format).toUpperCase();
+function validateFormat(
+  format: string | undefined,
+  incidentOccurred?: IncidentOccurred,
+  validFormats?: ValidFormats,
+): string | undefined {
+  const formats = validFormats || getValidFormats();
+  const upperFormat = String(format).toUpperCase();
 
-  if (validFormats.supported.indexOf(format) !== -1) {
-    return format;
+  if (formats.supported.includes(upperFormat)) {
+    return upperFormat;
   }
-  if (validFormats.unsupported.indexOf(format) !== -1) {
-    incidentOccurred?.('W2108', [format]);
+  if (formats.unsupported.includes(upperFormat)) {
+    incidentOccurred?.('W2108', [upperFormat]);
   }
+
+  return undefined;
 }
 
-function getCreatorFunc(format) {
+function getCreatorFunc(format: string): ExportDataCreator {
   if (format === 'SVG') {
     return svgExporter.getData;
   } if (format === 'PDF') {
@@ -182,19 +240,7 @@ function getCreatorFunc(format) {
   return imageExporter.getData;
 }
 
-function print(imageSrc, options) {
-  const { document } = getWindow();
-  const iFrame = document.createElement('iframe');
-  iFrame.onload = setPrint(imageSrc, options);
-  iFrame.style.position = 'fixed';
-  iFrame.style.width = '0';
-  iFrame.style.height = '0';
-  iFrame.style.right = '0';
-  iFrame.style.bottom = '0';
-  document.body.appendChild(iFrame);
-}
-
-function calculatePrintPageWidth(iFrameBody) {
+function calculatePrintPageWidth(iFrameBody: HTMLElement): number {
   iFrameBody.style.width = A4WidthCm;
 
   const width = getWidth(iFrameBody);
@@ -204,8 +250,9 @@ function calculatePrintPageWidth(iFrameBody) {
   return width;
 }
 
-function setPrint(imageSrc, options) {
-  return function () {
+function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) => void {
+  let printImageSrc = imageSrc;
+  return function (this: ThemeValue): void {
     let window = this.contentWindow;
     const img = window.document.createElement('img');
     window.document.body.appendChild(img);
@@ -213,9 +260,9 @@ function setPrint(imageSrc, options) {
     const widthRatio = calculatePrintPageWidth(window.document.body) / options.width;
 
     /// #DEBUG
-    const origImageSrc = imageSrc;
+    const origImageSrc = printImageSrc;
     if (options.__test) {
-      imageSrc = options.__test.imageSrc;
+      printImageSrc = options.__test.imageSrc;
       window = options.__test.mockWindow;
     }
     /// #ENDDEBUG
@@ -225,7 +272,7 @@ function setPrint(imageSrc, options) {
       window.document.body.style['transform-origin'] = '0 0';
     }
 
-    const removeFrame = () => {
+    const removeFrame = (): void => {
       /// #DEBUG
       options.__test?.checkAssertions();
       /// #ENDDEBUG
@@ -242,14 +289,31 @@ function setPrint(imageSrc, options) {
     img.addEventListener('error', removeFrame);
 
     window.addEventListener('afterprint', () => { // T933486
-      setTimeout(removeFrame, 0);// timeout needed for FF
+      // eslint-disable-next-line no-restricted-globals -- Firefox needs the frame in afterprint
+      setTimeout(removeFrame, 0);
     });
 
-    img.src = imageSrc;
+    img.src = printImageSrc;
   };
 }
 
-function getItemAttributes(options: ThemeValue, type: string, itemIndex: number): MenuItemAttributes {
+function print(imageSrc: string, options: PrintOptions): void {
+  const { document } = getWindow();
+  const iFrame = document.createElement('iframe');
+  iFrame.onload = setPrint(imageSrc, options);
+  iFrame.style.position = 'fixed';
+  iFrame.style.width = '0';
+  iFrame.style.height = '0';
+  iFrame.style.right = '0';
+  iFrame.style.bottom = '0';
+  document.body.appendChild(iFrame);
+}
+
+function getItemAttributes(
+  options: ThemeValue,
+  type: string,
+  itemIndex: number,
+): MenuItemAttributes {
   const x = BUTTON_SIZE - LIST_WIDTH;
   const y = BUTTON_SIZE + LIST_PADDING_TOP + LIST_STROKE_WIDTH + itemIndex * MENU_ITEM_HEIGHT;
 
@@ -272,15 +336,20 @@ function getItemAttributes(options: ThemeValue, type: string, itemIndex: number)
       'stroke-width': LIST_STROKE_WIDTH,
       cursor: 'pointer',
       sharp: 'v',
-      d: `M ${x} ${y + MENU_ITEM_HEIGHT - LIST_STROKE_WIDTH} `
-      + `L ${x + LIST_WIDTH} ${y + MENU_ITEM_HEIGHT - LIST_STROKE_WIDTH}`,
+      d:
+        `M ${x} ${y + MENU_ITEM_HEIGHT - LIST_STROKE_WIDTH} `
+        + `L ${x + LIST_WIDTH} ${y + MENU_ITEM_HEIGHT - LIST_STROKE_WIDTH}`,
     };
   }
 
   return attr;
 }
 
-function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: ThemeValue): MenuItem {
+function createMenuItem(
+  renderer: RendererInstance,
+  options: ThemeValue,
+  settings: ThemeValue,
+): MenuItem {
   const itemData = {};
   const { type } = settings;
   const { format } = settings;
@@ -288,14 +357,14 @@ function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: The
   const fontStyle = patchFontOptions(options.font);
   fontStyle['pointer-events'] = 'none';
 
-  const menuItem = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list-item` });
+  const menuItem: SvgElementInstance = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list-item` });
 
   itemData[EXPORT_DATA_KEY] = type;
   if (format) {
     itemData[FORMAT_DATA_KEY] = format;
   }
 
-  const rect = renderer.rect();
+  const rect: SvgElementInstance = renderer.rect();
   rect.attr(attr.rect)
     .css({
       cursor: 'pointer',
@@ -322,14 +391,14 @@ function createMenuItem(renderer: ThemeValue, options: ThemeValue, settings: The
     g: menuItem,
     rect,
     resetState: () => rect.attr({ fill: null }),
-    fixPosition: () => {
+    fixPosition: (): void => {
       const textBBox = text.getBBox();
       text.move(attr.text.x - textBBox.x - (options.rtl ? textBBox.width : 0));
     },
   };
 }
 
-function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] {
+function createMenuItems(renderer: RendererInstance, options: ThemeValue): MenuItem[] {
   let items: MenuItem[] = [];
 
   if (options.printingEnabled) {
@@ -339,7 +408,7 @@ function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] 
       itemIndex: items.length,
     }));
   }
-  items = options.formats.reduce((r, format) => {
+  items = options.formats.reduce((r: MenuItem[], format: string) => {
     r.push(createMenuItem(renderer, options, {
       type: 'exporting',
       text: messageLocalization.getFormatter('vizExport-exportButtonText')(format),
@@ -352,7 +421,7 @@ function createMenuItems(renderer: ThemeValue, options: ThemeValue): MenuItem[] 
   return items;
 }
 
-function getBackgroundColorFromMarkup(markup) {
+function getBackgroundColorFromMarkup(markup: ExportFromMarkupParams[0]): string | undefined {
   if (!isString(markup)) {
     return $(markup).attr('data-backgroundcolor');
   }
@@ -360,7 +429,11 @@ function getBackgroundColorFromMarkup(markup) {
   return GET_COLOR_REGEX.exec(markup)?.[1];
 }
 
-export const exportFromMarkup = function (markup, options) {
+export const exportFromMarkup = function (
+  markup: ExportFromMarkupParams[0],
+  options: ExportFromMarkupParams[1]
+  & Partial<Pick<ExportOptions, 'exportingAction' | 'exportedAction' | 'fileSavingAction'>>,
+): void {
   options.format = validateFormat(options.format) || DEFAULT_EXPORT_FORMAT;
   options.fileName = options.fileName || 'file';
 
@@ -368,63 +441,133 @@ export const exportFromMarkup = function (markup, options) {
   options.exportedAction = options.onExported;
   options.fileSavingAction = options.onFileSaving;
   options.margin = isDefined(options.margin) ? options.margin : MARGIN;
-  options.backgroundColor = resolvedInScope(isDefined(options.backgroundColor) ? options.backgroundColor : getBackgroundColorFromMarkup(markup) || getTheme().backgroundColor, domAdapter.getDocumentElement());
-  _export(markup, options, getCreatorFunc(options.format));
+  options.backgroundColor = resolvedInScope(
+    isDefined(options.backgroundColor)
+      ? options.backgroundColor
+      : getBackgroundColorFromMarkup(markup) || getTheme().backgroundColor,
+    domAdapter.getDocumentElement(),
+  );
+  _export(markup, options as ExportOptions, getCreatorFunc(options.format));
 };
 
-export const getMarkup = (widgets) => combineMarkups(widgets).root.outerHTML;
+function wrapItemsToElement(
+  width: number,
+  height: number,
+  backgroundColor: string,
+  { exportItems, options, compactView }: {
+    exportItems: ExportItemsInfo;
+    options: CombineMarkupsOptions;
+    compactView: boolean;
+  },
+): SvgDomElement {
+  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
+  const getVOffset = (item: ExportItem): number => {
+    const align = options.verticalAlignment;
+    const dy = exportItems.rowHeights[item.r] - item.height;
 
-export const exportWidgets = function (widgets, options) {
-  options = options || {};
-  const markupInfo = combineMarkups(widgets, {
-    gridLayout: options.gridLayout,
-    verticalAlignment: options.verticalAlignment,
-    horizontalAlignment: options.horizontalAlignment,
+    let alignOffset = 0;
+    if (align === 'bottom') {
+      alignOffset = dy;
+    } else if (align === 'center') {
+      alignOffset = dy / 2;
+    }
+    return exportItems.rowOffsets[item.r] + alignOffset;
+  };
+  const getHOffset = (item: ExportItem): number => {
+    if (compactView) {
+      return item.hOffset;
+    }
+
+    const align = options.horizontalAlignment;
+    const colWidth = exportItems.itemWidth;
+    const dx = colWidth - item.width;
+
+    let alignOffset = 0;
+    if (align === 'right') {
+      alignOffset = dx;
+    } else if (align === 'center') {
+      alignOffset = dx / 2;
+    }
+    return item.c * colWidth + alignOffset;
+  };
+
+  exportItems.items.forEach((item) => {
+    const container = rendererWrapper.createGroup();
+
+    container.attr({
+      translateX: getHOffset(item),
+      translateY: getVOffset(item),
+    });
+    container.element.appendChild(item.node);
+    container.append();
   });
-  options.width = markupInfo.width;
-  options.height = markupInfo.height;
-  exportFromMarkup(markupInfo.root, options);
-};
 
-export let combineMarkups = function (widgets, options: CombineMarkupsOptions = { }) {
-  if (!Array.isArray(widgets)) {
-    widgets = [[widgets]];
-  } else if (!Array.isArray(widgets[0])) {
-    widgets = widgets.map((item) => [item]);
+  const result = rendererWrapper.getRootContent();
+
+  rendererWrapper.dispose();
+
+  return result;
+}
+
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+export let combineMarkups = function (
+  widgets: ThemeValue,
+  options: CombineMarkupsOptions = { },
+): MarkupInfo {
+  let widgetRows = widgets;
+  if (!Array.isArray(widgetRows)) {
+    widgetRows = [[widgetRows]];
+  } else if (!Array.isArray(widgetRows[0])) {
+    widgetRows = widgetRows.map((item: BaseWidgetInstance) => [item]);
   }
   const compactView = !options.gridLayout;
-  const exportItems = widgets.reduce((r, row, rowIndex) => {
-    const rowInfo = row.reduce((r, item, colIndex) => {
-      const size = item.getSize();
-      const container = $(item.element());
-      const backgroundColor = resolvedInScope(
-        item.option('backgroundColor') || getTheme(item.option('theme')).backgroundColor,
-        container.get(0),
-      );
-      const source = container.find('svg').get(0);
-      const node = source.cloneNode(true) as Element;
+  const exportItems: ExportItemsInfo = widgetRows.reduce((
+    r: ExportItemsInfo,
+    row: ThemeValue[],
+    rowIndex: number,
+  ) => {
+    const rowInfo = row.reduce(
+      (rowItems: ExportRowInfo, item, colIndex) => {
+        const size = item.getSize();
+        const container = $(item.element());
+        const backgroundColor = resolvedInScope(
+          item.option('backgroundColor') || getTheme(item.option('theme')).backgroundColor,
+          container.get(0),
+        );
+        const source = container.find('svg').get(0);
+        const node = source.cloneNode(true) as Element;
 
-      copyResolvedStyles(source, node);
+        copyResolvedStyles(source, node);
 
-      backgroundColor && r.backgroundColors.indexOf(backgroundColor) === -1 && r.backgroundColors.push(backgroundColor);
+        if (backgroundColor
+          && !rowItems.backgroundColors.includes(backgroundColor)) {
+          rowItems.backgroundColors.push(backgroundColor);
+        }
 
-      r.hOffset = r.width;
-      r.width += size.width;
-      r.height = Math.max(r.height, size.height);
-      r.itemWidth = Math.max(r.itemWidth, size.width);
-      r.items.push({
-        node,
-        width: size.width,
-        height: size.height,
-        c: colIndex,
-        r: rowIndex,
-        hOffset: r.hOffset,
-      });
+        rowItems.hOffset = rowItems.width;
+        rowItems.width += size.width;
+        rowItems.height = Math.max(rowItems.height, size.height);
+        rowItems.itemWidth = Math.max(rowItems.itemWidth, size.width);
+        rowItems.items.push({
+          node,
+          width: size.width,
+          height: size.height,
+          c: colIndex,
+          r: rowIndex,
+          hOffset: rowItems.hOffset,
+        });
 
-      return r;
-    }, {
-      items: [], height: 0, itemWidth: 0, hOffset: 0, width: 0, backgroundColors: r.backgroundColors,
-    });
+        return rowItems;
+      },
+      {
+        items: [],
+        height: 0,
+        itemWidth: 0,
+        hOffset: 0,
+        width: 0,
+        backgroundColors: r.backgroundColors,
+      },
+    );
 
     r.rowOffsets.push(r.totalHeight);
     r.rowHeights.push(rowInfo.height);
@@ -436,7 +579,14 @@ export let combineMarkups = function (widgets, options: CombineMarkupsOptions = 
 
     return r;
   }, {
-    items: [], rowOffsets: [], rowHeights: [], itemWidth: 0, totalHeight: 0, maxItemLen: 0, totalWidth: 0, backgroundColors: [],
+    items: [],
+    rowOffsets: [],
+    rowHeights: [],
+    itemWidth: 0,
+    totalHeight: 0,
+    maxItemLen: 0,
+    totalWidth: 0,
+    backgroundColors: [],
   });
 
   const backgroundColor = `${exportItems.backgroundColors.length === 1 ? exportItems.backgroundColors[0] : ''}`;
@@ -460,62 +610,44 @@ export let combineMarkups = function (widgets, options: CombineMarkupsOptions = 
   };
 };
 
-function wrapItemsToElement(width, height, backgroundColor, { exportItems, options, compactView }) {
-  const rendererWrapper = getRendererWrapper(width, height, backgroundColor);
-  const getVOffset = (item) => {
-    const align = options.verticalAlignment;
-    const dy = exportItems.rowHeights[item.r] - item.height;
+export const getMarkup = (
+  widgets: ExportWidgetsParams[0],
+): string => combineMarkups(widgets).root.outerHTML;
 
-    return exportItems.rowOffsets[item.r] + (align === 'bottom' ? dy : align === 'center' ? dy / 2 : 0);
-  };
-  const getHOffset = (item) => {
-    if (compactView) {
-      return item.hOffset;
-    }
-
-    const align = options.horizontalAlignment;
-    const colWidth = exportItems.itemWidth;
-    const dx = colWidth - item.width;
-
-    return item.c * colWidth + (align === 'right' ? dx : align === 'center' ? dx / 2 : 0);
-  };
-
-  exportItems.items.forEach((item) => {
-    const container = rendererWrapper.createGroup();
-
-    container.attr({
-      translateX: getHOffset(item),
-      translateY: getVOffset(item),
-    });
-    container.element.appendChild(item.node);
-    container.append();
+export const exportWidgets = function (
+  widgets: ExportWidgetsParams[0],
+  options: ExportWidgetsParams[1] & Pick<ExportFromMarkupParams[1], 'width' | 'height'>,
+): void {
+  const exportOptions = options || {};
+  const markupInfo = combineMarkups(widgets, {
+    gridLayout: exportOptions.gridLayout,
+    verticalAlignment: exportOptions.verticalAlignment,
+    horizontalAlignment: exportOptions.horizontalAlignment,
   });
+  exportOptions.width = markupInfo.width;
+  exportOptions.height = markupInfo.height;
+  exportFromMarkup(markupInfo.root, exportOptions);
+};
 
-  const result = rendererWrapper.getRootContent();
-
-  rendererWrapper.dispose();
-
-  return result;
-}
-
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ExportMenu = class ExportMenu {
-  declare _renderer: ThemeValue;
+  declare _renderer: RendererInstance;
 
   declare _incidentOccurred: IncidentOccurred;
 
-  declare _exportTo: (format: string) => void;
+  declare _exportTo: ExportMenuParams['exportTo'];
 
-  declare _print: () => void;
+  declare _print: ExportMenuParams['print'];
 
-  declare _shadow: ThemeValue;
+  declare _shadow: SvgElementInstance;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
-  declare _buttonGroup: ThemeValue;
+  declare _buttonGroup: SvgElementInstance;
 
-  declare _listGroup: ThemeValue;
+  declare _listGroup: SvgElementInstance;
 
-  declare _overlay: ThemeValue;
+  declare _overlay: SvgElementInstance;
 
   declare validFormats: ValidFormats;
 
@@ -527,12 +659,13 @@ export let ExportMenu = class ExportMenu {
 
   declare _menuItems: MenuItem[];
 
-  declare _button: ThemeValue;
+  declare _button: SvgElementInstance;
 
-  declare _icon: ThemeValue;
+  declare _icon: SvgElementInstance;
 
   constructor(params: ExportMenuParams) {
-    const renderer = this._renderer = params.renderer;
+    const { renderer } = params;
+    this._renderer = renderer;
     this._incidentOccurred = params.incidentOccurred;
     this._exportTo = params.exportTo;
     this._print = params.print;
@@ -546,7 +679,12 @@ export let ExportMenu = class ExportMenu {
     this._buttonGroup = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-button` }).append(this._group);
     this._listGroup = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list` }).append(this._group);
 
-    this._overlay = renderer.rect(-LIST_WIDTH + BUTTON_SIZE, BUTTON_SIZE + LIST_PADDING_TOP, LIST_WIDTH, 0);
+    this._overlay = renderer.rect(
+      -LIST_WIDTH + BUTTON_SIZE,
+      BUTTON_SIZE + LIST_PADDING_TOP,
+      LIST_WIDTH,
+      0,
+    );
     this._overlay.attr({
       'stroke-width': LIST_STROKE_WIDTH,
       cursor: 'pointer',
@@ -566,7 +704,7 @@ export let ExportMenu = class ExportMenu {
         width: 0, height: 0, cutSide: 'vertical', cutLayoutSide: 'top',
       };
     }
-    const bBox = this._buttonGroup.getBBox();
+    const bBox: BBox & Partial<ExportMenuLayoutOptions> = this._buttonGroup.getBBox();
 
     bBox.cutSide = 'vertical';
     bBox.cutLayoutSide = 'top';
@@ -579,7 +717,7 @@ export let ExportMenu = class ExportMenu {
     bBox.verticalAlignment = 'top';
     bBox.horizontalAlignment = 'right';
 
-    return bBox;
+    return bBox as ExportMenuLayoutOptions;
   }
 
   shift(_: number, y: number): void {
@@ -587,7 +725,10 @@ export let ExportMenu = class ExportMenu {
   }
 
   draw(width: number, height: number, canvas: { left: number }): this {
-    this._group.move(width - BUTTON_SIZE - SHADOW_OFFSET - SHADOW_BLUR + canvas.left, Math.floor(height / 2 - BUTTON_SIZE / 2));
+    this._group.move(
+      width - BUTTON_SIZE - SHADOW_OFFSET - SHADOW_BLUR + canvas.left,
+      Math.floor(height / 2 - BUTTON_SIZE / 2),
+    );
 
     const layoutOptions = this.getLayoutOptions();
     if (layoutOptions.width > width || layoutOptions.height > height) {
@@ -609,16 +750,20 @@ export let ExportMenu = class ExportMenu {
     this._options = options;
 
     if (options.formats) {
-      options.formats = options.formats.reduce((r, format) => {
-        format = validateFormat(format, this._incidentOccurred, this.validFormats);
-        format && r.push(format);
+      options.formats = options.formats.reduce((r: string[], format: string | undefined) => {
+        const validFormat = validateFormat(format, this._incidentOccurred, this.validFormats);
+        if (validFormat) {
+          r.push(validFormat);
+        }
         return r;
       }, []);
     } else {
       options.formats = this.validFormats.supported.slice();
     }
 
-    options.printingEnabled = options.printingEnabled === undefined ? true : options.printingEnabled;
+    options.printingEnabled = options.printingEnabled === undefined
+      ? true
+      : options.printingEnabled;
 
     if (options.enabled && (options.formats.length || options.printingEnabled)) {
       this.show();
@@ -645,7 +790,7 @@ export let ExportMenu = class ExportMenu {
 
   measure(): number[] {
     this._fillSpace();
-    const { margin } = this._options.button;
+    const { margin }: { margin: Bounds } = this._options.button;
     return [BUTTON_SIZE + margin.left + margin.right, BUTTON_SIZE + margin.top + margin.bottom];
   }
 
@@ -694,7 +839,7 @@ export let ExportMenu = class ExportMenu {
   }
 
   _subscribeEvents(): void {
-    this._renderer.root.on(`${pointerEvents.up}.export`, (e) => {
+    this._renderer.root.on(`${pointerEvents.up}.export`, (e: { target: Record<string, string> }) => {
       const elementType = e.target[EXPORT_DATA_KEY];
 
       if (!elementType) {
@@ -721,7 +866,7 @@ export let ExportMenu = class ExportMenu {
       }
     });
 
-    this._listGroup.on(pointerActions, (e) => e.stopPropagation());
+    this._listGroup.on(pointerActions, (e: Event) => e.stopPropagation());
 
     this._buttonGroup.on(pointerEvents.enter, () => this._setButtonState('hover'));
     this._buttonGroup.on(pointerEvents.leave, () => this._setButtonState(this._listShown ? 'focus' : 'default'));
@@ -787,47 +932,65 @@ export let ExportMenu = class ExportMenu {
 };
 
 // BaseWidget.js
-function getExportOptions(widget: ThemeValue, exportOptions: ThemeValue, fileName?: string, format?: string): ExportOptions {
-  if (format || exportOptions.format) {
-    format = validateFormat(format || exportOptions.format, widget._incidentOccurred);
+function getExportOptions(
+  widget: BaseWidgetInstance,
+  exportOptions: BaseWidgetExport & { format?: string; backgroundColor: string },
+  fileName?: string,
+  format?: string,
+): ExportOptions {
+  let exportFormat = format;
+  if (exportFormat || exportOptions.format) {
+    exportFormat = validateFormat(exportFormat || exportOptions.format, widget._incidentOccurred);
   }
   const { width, height } = widget.getSize();
 
   return {
-    format: format || DEFAULT_EXPORT_FORMAT,
+    format: exportFormat || DEFAULT_EXPORT_FORMAT,
     fileName: fileName || exportOptions.fileName || 'file',
     backgroundColor: resolvedInScope(exportOptions.backgroundColor, $(widget.element()).get(0)),
     width,
     height,
     margin: exportOptions.margin,
     svgToCanvas: exportOptions.svgToCanvas,
-    exportingAction: widget._createActionByOption('onExporting', { excludeValidators: ['disabled'] }),
+    exportingAction: widget._createActionByOption('onExporting', {
+      excludeValidators: ['disabled'],
+    }),
     exportedAction: widget._createActionByOption('onExported', { excludeValidators: ['disabled'] }),
-    fileSavingAction: widget._createActionByOption('onFileSaving', { excludeValidators: ['disabled'] }),
+    fileSavingAction: widget._createActionByOption('onFileSaving', {
+      excludeValidators: ['disabled'],
+    }),
   };
 }
 
+type ExportHost = BaseWidgetInstance & {
+  _exportMenu: InstanceType<typeof ExportMenu>;
+  _getExportMenuOptions: () => ThemeValue;
+  _disablePointerEvents: () => ThemeValue;
+  exportTo: (fileName?: string, format?: string) => DeferredObj<unknown>;
+  print: () => DeferredObj<unknown>;
+};
+
 export const plugin = {
   name: 'export',
-  init() {
+  init(this: ExportHost): void {
     this._exportMenu = new ExportMenu({
       renderer: this._renderer,
       incidentOccurred: this._incidentOccurred,
-      print: () => this.print(),
-      exportTo: (format) => this.exportTo(undefined, format),
+      print: (): DeferredObj<unknown> => this.print(),
+      exportTo: (format): DeferredObj<unknown> => this.exportTo(undefined, format),
     });
     this._layout.add(this._exportMenu);
   },
-  dispose() {
+  dispose(this: ExportHost): void {
     this._exportMenu.dispose();
   },
 
   members: {
-    _getExportMenuOptions() {
+    _getExportMenuOptions(this: ExportHost): ThemeValue {
       return extend({}, this._getOption('export'), { rtl: this._getOption('rtlEnabled', true) });
     },
 
-    _disablePointerEvents() {
+    _disablePointerEvents(this: ExportHost): ThemeValue {
       const pointerEventsValue = this._renderer.root.attr('pointer-events');
 
       this._renderer.root.attr({
@@ -837,7 +1000,7 @@ export const plugin = {
       return pointerEventsValue;
     },
 
-    exportTo(fileName, format) {
+    exportTo(this: ExportHost, fileName?: string, format?: string): DeferredObj<unknown> {
       const menu = this._exportMenu;
       const options = getExportOptions(this, this._getOption('export') || {}, fileName, format);
 
@@ -855,7 +1018,7 @@ export const plugin = {
       menu?.show();
       return promise;
     },
-    print() {
+    print(this: ExportHost): DeferredObj<unknown> {
       const menu = this._exportMenu;
       const options = getExportOptions(this, this._getOption('export') || {});
 
@@ -868,7 +1031,7 @@ export const plugin = {
       options.margin = 0;
       options.format = 'PNG';
       options.useBase64 = true;
-      options.fileSavingAction = (eventArgs) => {
+      options.fileSavingAction = (eventArgs: { data: string; cancel: boolean }): void => {
         print(`data:image/png;base64,${eventArgs.data}`, { width: options.width, __test: options.__test });
         eventArgs.cancel = true;
       };
@@ -887,12 +1050,12 @@ export const plugin = {
       return promise;
     },
   },
-  customize(constructor) {
+  customize(constructor: typeof BaseWidget): void {
     const proto = constructor.prototype;
 
     constructor.addChange({
       code: 'EXPORT',
-      handler() {
+      handler(this: ExportHost) {
         this._exportMenu.setOptions(this._getExportMenuOptions());
         this._change(['LAYOUT']);
       },
@@ -901,7 +1064,8 @@ export const plugin = {
       option: 'export',
     });
 
-    // TODO: Event options change processing either should be done by the eventTrigger or shouldn't be done at all
+    // TODO: Event options change processing either should be done by the eventTrigger or shouldn't
+    // be done at all
     proto._optionChangesMap.onExporting = 'EXPORT';
     proto._optionChangesMap.onExported = 'EXPORT';
     proto._optionChangesMap.onFileSaving = 'EXPORT';
@@ -910,11 +1074,13 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_combineMarkups = function (value) {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_combineMarkups(value: typeof combineMarkups): void {
   combineMarkups = value;
-};
+}
 
-exports.DEBUG_set_ExportMenu = function (value) {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_ExportMenu(value: typeof ExportMenu): void {
   ExportMenu = value;
-};
+}
 /// #ENDDEBUG

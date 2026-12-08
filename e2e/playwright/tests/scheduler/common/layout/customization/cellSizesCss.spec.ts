@@ -1,19 +1,18 @@
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { classMatcher } from '../../../../../models/internal/classMatcher';
 import Scheduler from '../../../../../models/scheduler';
 
-const SELECTOR = '#container';
-
 const HORIZONTAL_SIZE_CLASSNAME = 'dx-scheduler-cell-sizes-horizontal';
 const VERTICAL_SIZE_CLASSNAME = 'dx-scheduler-cell-sizes-vertical';
 const CELL_SIZE_CSS = `
-#container .${HORIZONTAL_SIZE_CLASSNAME} {
+${DEFAULT_SELECTOR} .${HORIZONTAL_SIZE_CLASSNAME} {
   width: 300px;
 }
 
-#container .${VERTICAL_SIZE_CLASSNAME} {
+${DEFAULT_SELECTOR} .${VERTICAL_SIZE_CLASSNAME} {
   height: 300px;
 }
 `;
@@ -105,10 +104,10 @@ test.describe('Scheduler: Layout Customization: Cell Sizes CSS classes', () => {
             crossScrollingEnabled,
           });
 
-          const scheduler = new Scheduler(page, SELECTOR);
+          const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
           const cell = scheduler.getDateTableCell(0, 0);
-          const getCellSize = () => cell.evaluate((element) => {
+          const getCellSize = (): Promise<Pick<DOMRect, 'width' | 'height'>> => cell.evaluate((element) => {
             const { width, height } = element.getBoundingClientRect();
 
             return { width, height };

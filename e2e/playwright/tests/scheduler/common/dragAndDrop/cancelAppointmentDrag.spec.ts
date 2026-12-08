@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { finishDrag, startDragToElement } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from './init/widget.setup';
@@ -22,7 +23,7 @@ test.describe('Cancel appointment Drag-and-Drop', () => {
       showAllDayPanel: false,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Appointment');
 
     await startDragToElement(page, draggableAppointment.element, scheduler.getDateTableCell(4, 0));

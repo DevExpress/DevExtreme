@@ -32,13 +32,13 @@ export async function getAIResponseStream(
     messages,
     model: AzureOpenAIConfig.deployment,
     max_completion_tokens: 1000,
-    temperature: 0.7,
+    reasoning_effort: 'none' as const,
     stream: true as const,
   };
 
   try {
     const stream = await chatService.chat.completions.create(params, { signal, maxRetries: 0 });
-    // eslint-disable-next-line no-restricted-syntax
+
     for await (const event of stream) {
       const delta = event.choices?.[0]?.delta?.content;
       if (delta) {

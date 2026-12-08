@@ -3,8 +3,6 @@ import type { Format } from '@js/common/core/localization';
 import numberLocalization from '@js/common/core/localization/number';
 import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/common/grids';
 import { normalizeIndexes } from '@js/core/utils/array';
-import { equalByValue } from '@js/core/utils/common';
-import { compileGetter, compileSetter } from '@js/core/utils/data';
 import dateSerialization from '@js/core/utils/date_serialization';
 import { extend } from '@js/core/utils/extend';
 import { deepExtendArraySafe } from '@js/core/utils/object';
@@ -27,20 +25,17 @@ import gridCoreUtils from '../utils';
 import type { ColumnsController } from './columns_controller';
 import {
   COLUMN_CHOOSER_LOCATION,
-  COLUMN_INDEX_OPTIONS,
   COMMAND_COLUMNS_WITH_REQUIRED_NAMES,
   DEFAULT_COLUMN_OPTIONS,
   GROUP_COMMAND_COLUMN_NAME,
   GROUP_LOCATION,
-  IGNORE_COLUMN_OPTION_NAMES,
   UNSUPPORTED_PROPERTIES_FOR_CHILD_COLUMNS,
   USER_STATE_FIELD_NAMES,
   USER_STATE_FIELD_NAMES_15_1,
   VIRTUAL_COMMAND_COLUMN_NAME,
 } from './const';
 import type {
-  BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnIndex, ColumnOptionChangeArgs,
-  ColumnOptionGetter, ColumnOptionSetter, ColumnsChanges, ColumnsControllerOptions, ColumnUserState,
+  BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnIndex, ColumnUserState,
   DropLocationNames, GroupColumn, ValueSerializers, WithCellValueCalculator,
 } from './types';
 
@@ -268,35 +263,6 @@ export const getColumnByIndexes = (
   });
 
   return targetColumn;
-};
-
-export const getColumnFullPath = (that: ColumnsController, column: Column): string => {
-  const bandColumnsCache = that.getBandColumnsCache();
-
-  if (bandColumnsCache.isPlain) {
-    const columns: Column[] = that._columns;
-    const columnIndex = columns.indexOf(column);
-
-    return columnIndex >= 0 ? `columns[${columnIndex}]` : '';
-  }
-
-  const getSiblingColumns = (target: Column): Column[] => that._columns
-    .filter((item) => hasOwnerBand(item, target.ownerBand));
-
-  const result: string[] = [];
-  let currentColumn: Column | undefined = column;
-  let columns = getSiblingColumns(column);
-
-  while (currentColumn && columns.includes(currentColumn)) {
-    result.unshift(`columns[${columns.indexOf(currentColumn)}]`);
-
-    currentColumn = isDefined(currentColumn.index)
-      ? bandColumnsCache.columnParentByIndex[currentColumn.index]
-      : undefined;
-    columns = currentColumn ? getSiblingColumns(currentColumn) : [];
-  }
-
-  return result.join('.');
 };
 
 export const calculateColspan = (
@@ -688,121 +654,6 @@ export function assignColumns(
   that.updateColumnDataTypes();
 }
 
-export function updateColumnChanges(
-  that: ColumnsController,
-  changeType: ColumnChangeType,
-  optionName?: string,
-  columnIndex?: number,
-): ColumnsChanges {
-  const columnChanges: ColumnsChanges = that._columnChanges ?? {
-    optionNames: { length: 0 },
-    changeTypes: { length: 0 },
-    columnIndex, // TODO replace columnIndex -> columnIndices
-  };
-
-  const normalizedOptionName = (optionName ?? 'all').split('.')[0] as keyof Column | 'all';
-
-  const { changeTypes, optionNames } = columnChanges;
-
-  if (changeType && !changeTypes[changeType]) {
-    changeTypes[changeType] = true;
-    changeTypes.length += 1;
-  }
-
-  if (normalizedOptionName && !optionNames[normalizedOptionName]) {
-    optionNames[normalizedOptionName] = true;
-    optionNames.length += 1;
-  }
-
-  if (columnIndex === undefined || columnIndex !== columnChanges.columnIndex) {
-    if (isDefined(columnIndex)) {
-      columnChanges.columnIndices ??= [];
-
-      if (isDefined(columnChanges.columnIndex)) {
-        columnChanges.columnIndices.push(columnChanges.columnIndex);
-      }
-
-      columnChanges.columnIndices.push(columnIndex);
-    }
-
-    delete columnChanges.columnIndex;
-  }
-
-  that._columnChanges = columnChanges;
-  that.resetColumnsCache();
-  return columnChanges;
-}
-
-export const fireColumnsChanged = (that: ColumnsController): void => {
-  const { onColumnsChanging } = that.option() as ColumnsControllerOptions;
-  const columnChanges = that._columnChanges;
-  const reinitOptionNames = ['dataField', 'lookup', 'dataType', 'columns'] as const;
-  const needReinit = (
-    optionNames: ColumnsChanges['optionNames'],
-  ): boolean => reinitOptionNames.some((name) => optionNames[name]);
-
-  if (that.isInitialized() && !that._updateLockCount && columnChanges) {
-    if (onColumnsChanging) {
-      that._updateLockCount += 1;
-      onColumnsChanging({ component: that.component, ...columnChanges });
-      that._updateLockCount -= 1;
-    }
-
-    that._columnChanges = undefined;
-
-    if (needReinit(columnChanges.optionNames)) {
-      that._reinitAfterLookupChanges = columnChanges.optionNames.lookup;
-      that.reinit();
-      that._reinitAfterLookupChanges = undefined;
-    } else {
-      that.columnsChanged.fire(columnChanges);
-    }
-  }
-};
-
-export const updateSortOrderWhenGrouping = (
-  that: ColumnsController,
-  column: Column,
-  groupIndex: number | undefined,
-  prevGroupIndex: number | undefined,
-): void => {
-  const columnIsGrouped = groupIndex !== undefined && groupIndex >= 0;
-  const columnWasGrouped = prevGroupIndex !== undefined && prevGroupIndex >= 0;
-
-  if (columnIsGrouped) {
-    if (!columnWasGrouped) {
-      column.lastSortOrder = column.sortOrder;
-    }
-
-    return;
-  }
-
-  const sortedByAnotherColumn = that.option('sorting.mode') === 'single'
-    && that._columns.some((col) => col !== column && isDefined(col.sortIndex));
-
-  column.sortOrder = sortedByAnotherColumn ? undefined : column.lastSortOrder;
-};
-
-export const fireOptionChanged = (
-  that: ColumnsController,
-  options: ColumnOptionChangeArgs,
-): void => {
-  const { value } = options;
-  const { optionName } = options;
-  const { prevValue } = options;
-  const { fullOptionName } = options;
-  const fullOptionPath = `${fullOptionName}.${optionName}`;
-
-  if (
-    !IGNORE_COLUMN_OPTION_NAMES[optionName]
-    && that._skipProcessingColumnsChange !== fullOptionPath
-  ) {
-    that._skipProcessingColumnsChange = fullOptionPath;
-    that.component._notifyOptionChanged(fullOptionPath, value, prevValue);
-    that._skipProcessingColumnsChange = false;
-  }
-};
-
 export const resolveChangeType = (optionName: string): ColumnChangeType => {
   switch (optionName) {
     case 'groupIndex':
@@ -815,86 +666,6 @@ export const resolveChangeType = (optionName: string): ColumnChangeType => {
     default:
       return 'columns';
   }
-};
-
-// will be converted to method, no need to create special name for func
-// eslint-disable-next-line func-names
-export const columnOptionCore = function (
-  that: ColumnsController,
-  column: Column,
-  optionName: string,
-  value?: unknown,
-  notFireEvent?: boolean,
-): unknown {
-  const optionGetter = compileGetter(optionName) as ColumnOptionGetter;
-
-  if (arguments.length === 3) {
-    return optionGetter(column, { functionsAsIs: true });
-  }
-  const prevValue = optionGetter(column, { functionsAsIs: true });
-  if (equalByValue(prevValue, value, { maxDepth: 5 })) {
-    return undefined;
-  }
-
-  const changeType = resolveChangeType(optionName);
-  const columnIndex = column.index;
-
-  if (optionName === 'groupIndex') {
-    // @ts-expect-error value and prevValue hold groupIndex values for this option
-    updateSortOrderWhenGrouping(that, column, value, prevValue);
-  }
-
-  const optionSetter = compileSetter(optionName) as ColumnOptionSetter;
-  optionSetter(column, value, { functionsAsIs: true });
-  const fullOptionName = getColumnFullPath(that, column);
-
-  if (COLUMN_INDEX_OPTIONS[optionName]) {
-    updateIndexes(that, column);
-    // eslint-disable-next-line no-param-reassign
-    value = optionGetter(column);
-  }
-
-  if (optionName === 'name' || optionName === 'allowEditing') {
-    that._checkColumns();
-  }
-
-  if (!isDefined(prevValue) && !isDefined(value) && !optionName.startsWith('buffer') && notFireEvent !== false) {
-    // eslint-disable-next-line no-param-reassign
-    notFireEvent = true;
-  }
-
-  if (!notFireEvent) {
-    // T346972
-    if (!(USER_STATE_FIELD_NAMES as readonly string[]).includes(optionName) && optionName !== 'visibleWidth') {
-      const columns = that.option('columns');
-      let initialColumn = that.getColumnByPath(fullOptionName, columns);
-      if (columns && isString(initialColumn)) {
-        initialColumn = { dataField: initialColumn };
-        columns[columnIndex as number] = initialColumn;
-      }
-      if (initialColumn && !isString(initialColumn) && isUserStateColumn(initialColumn, column)) {
-        optionSetter(initialColumn, value, { functionsAsIs: true });
-      }
-    }
-    updateColumnChanges(that, changeType, optionName, columnIndex);
-  } else {
-    that.resetColumnsCache();
-  }
-
-  if (fullOptionName) {
-    fireOptionChanged(that, {
-      fullOptionName,
-      optionName,
-      value,
-      prevValue,
-    });
-  }
-
-  if (column.type === AI_COLUMN_NAME) {
-    that.aiColumnOptionChanged.fire(column, optionName, value);
-  }
-
-  return undefined;
 };
 
 export const addExpandColumn = (that: ColumnsController): void => {

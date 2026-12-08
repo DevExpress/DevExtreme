@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -62,7 +63,7 @@ test.describe('Scheduler: Layout Customization: Time Panel', () => {
   [false, true].forEach((crossScrollingEnabled) => {
     ['week', 'agenda'].forEach((view) => {
       test(`Time panel customization should work in ${view} view (crossScrollingEnabled: ${crossScrollingEnabled})`, async ({ page }) => {
-        await insertStylesheetRulesToPage(page, '#container .dx-scheduler-time-panel { width: 150px;}');
+        await insertStylesheetRulesToPage(page, `${DEFAULT_SELECTOR} .dx-scheduler-time-panel { width: 150px;}`);
 
         await createScheduler(page, {
           views: [view],
@@ -73,7 +74,7 @@ test.describe('Scheduler: Layout Customization: Time Panel', () => {
         await testScreenshot(
           page,
           `custom-time-panel-in-${view}-cross-scrolling=${crossScrollingEnabled}.png`,
-          { element: '#container' },
+          { element: DEFAULT_SELECTOR },
         );
       });
     });

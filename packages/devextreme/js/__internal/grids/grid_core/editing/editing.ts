@@ -184,6 +184,8 @@ export class EditingController extends modules.ViewController {
 
   private _saving?: boolean;
 
+  private refreshingSavedRowKeys?: RowKey[];
+
   protected _editForm?: Form | null;
 
   protected _pageIndex?: number;
@@ -2071,12 +2073,15 @@ export class EditingController extends modules.ViewController {
       this.dataSourceController.push(dataChanges);
     }
 
+    this.refreshingSavedRowKeys = changes.map(({ key }) => key);
+
     when(dataController.refresh({
       selection: isFullRefresh,
       reload: isFullRefresh,
       load: refreshMode === 'reshape',
       changesOnly: this.option('repaintChangesOnly'),
     })).always(() => {
+      this.refreshingSavedRowKeys = undefined;
       this._fireSaveEditDataEvents(changes);
     }).done(() => {
       this._resolveAfterSave(saveDeferred);
@@ -2087,6 +2092,10 @@ export class EditingController extends modules.ViewController {
 
   public isSaving(): boolean | undefined {
     return this._saving;
+  }
+
+  public getRefreshingSavedRowKeys(): RowKey[] | undefined {
+    return this.refreshingSavedRowKeys;
   }
 
   private _updateEditColumn(): void {

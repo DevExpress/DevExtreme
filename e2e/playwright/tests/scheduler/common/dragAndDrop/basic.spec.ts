@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToElement, finishDrag, startDragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { getThemeName } from '../../../../helpers/themeUtils';
@@ -61,7 +62,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       dataSource,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToElement(page, draggableAppointment.element, scheduler.getDateTableCell(4, 0));
@@ -77,7 +78,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       height: 834,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Brochure Design Review');
 
     await dragToElement(page, draggableAppointment.element, scheduler.getDateTableCell(0, 4));
@@ -99,7 +100,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       width: 1800,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Staff Productivity Report');
 
     await dragToOffsetWithPageScroll(page, draggableAppointment.element, 250, -50);
@@ -119,7 +120,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       height: 1800,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Staff Productivity Report');
 
     await dragToElement(page, draggableAppointment.element, scheduler.getDateTableCell(25, 0));
@@ -153,7 +154,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       currentDate: new Date(2019, 2, 26),
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('Recurrence two');
     const collector = scheduler.collectors.find('2');
     const { appointmentTooltip } = scheduler;
@@ -187,7 +188,7 @@ test.describe('Drag-and-drop appointments in the Scheduler basic views', () => {
       height: 600,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const draggableAppointment = scheduler.getAppointment('Test appointment');
 
     await dragToElement(

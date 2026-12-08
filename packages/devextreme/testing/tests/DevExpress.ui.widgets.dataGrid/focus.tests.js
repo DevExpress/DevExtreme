@@ -12,6 +12,7 @@ import { setupDataGridModules, generateItems } from '../../helpers/dataGridMocks
 import DataGridWrapper from '../../helpers/wrappers/dataGridWrappers.js';
 import { CLICK_EVENT, isMobile, device, fireKeyDown, triggerKeyDown } from '../../helpers/grid/keyboardNavigationHelper.js';
 import commonUtils from 'core/utils/common';
+import { addShadowDomStyles } from 'core/utils/shadow_dom';
 
 const dataGridWrapper = new DataGridWrapper('#container');
 const rowsViewWrapper = dataGridWrapper.rowsView;
@@ -78,6 +79,8 @@ QUnit.testStart(function() {
         </div>`;
 
     $('#qunit-fixture').html(markup);
+
+    addShadowDomStyles($('#qunit-fixture'));
 });
 
 QUnit.module('Focused row', getModuleConfig(true), () => {

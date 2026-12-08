@@ -1,3 +1,3 @@
-import { DataHelperMixin } from './__internal/data/m_data_helper';
+import { DataHelperMixin } from './__internal/data/data_helper';
 
 export default DataHelperMixin;

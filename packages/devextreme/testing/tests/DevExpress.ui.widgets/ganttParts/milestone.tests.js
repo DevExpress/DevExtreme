@@ -123,10 +123,16 @@ QUnit.module('Milestone', moduleConfig, () => {
             { 'id': 2, 'parentId': 1, 'title': 'Milestone 1', 'start': new Date('2019-02-21'), 'end': new Date('2019-02-21'), 'progress': 0 },
             { 'id': 3, 'parentId': 2, 'title': 'Milestone 2', 'start': new Date('2019-02-21'), 'end': new Date('2019-02-21'), 'progress': 0 },
         ];
+        $('#qunit-fixture').append(`
+            <style nonce="qunit-test">
+                .test-milestone-small { width: 10px; height: 10px; }
+                .test-milestone-large { width: 100px; height: 50px; }
+            </style>
+        `);
         const customTaskFunction = (item, _) => {
             if(item.isMilestone) {
-                const style = item.taskData.id === 2 ? 'width: 10px; height: 10px;' : 'width: 100px; height: 50px;';
-                return $(document.createElement('div')).attr('style', style);
+                const className = item.taskData.id === 2 ? 'test-milestone-small' : 'test-milestone-large';
+                return $(document.createElement('div')).addClass(className);
             }
         };
         const options = {

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noImplicitAny": true,
+    "types": ["node"]
+  },
+  "include": [
+    "playwright*.config.ts",
+    "testing/**/*.ts",
+    "utils/axe-reporter/**/*.ts",
+    "utils/visual-tests/**/*.ts"
+  ]
+}

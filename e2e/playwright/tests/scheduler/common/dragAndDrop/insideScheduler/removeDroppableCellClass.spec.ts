@@ -1,4 +1,6 @@
+import type { Cancelable } from 'devextreme/common/core/events';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { dragToElement } from '../../../../../helpers/dragUtils';
 import Scheduler from '../../../../../models/scheduler';
@@ -8,7 +10,6 @@ const METHODS_TO_CANCEL = [
   'onDragMove',
   'onDragEnd',
 ];
-const SCHEDULER_SELECTOR = '#container';
 
 const TEST_APPOINTMENT = {
   id: 10,
@@ -35,13 +36,13 @@ test.describe('Cancel drag-n-drop when dragging an appointment inside the schedu
       await createWidget(page, 'dxScheduler', ({ options, methodName: cancelMethodName }: WidgetArg) => ({
         ...options,
         appointmentDragging: {
-          [cancelMethodName]: (e) => {
+          [cancelMethodName]: (e: Cancelable) => {
             e.cancel = true;
           },
         },
-      }), SCHEDULER_SELECTOR, { arg: { options: getSchedulerOptions(), methodName } });
+      }), DEFAULT_SELECTOR, { arg: { options: getSchedulerOptions(), methodName } });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const appointmentToMoveElement = scheduler
         .getAppointment(TEST_APPOINTMENT.text)

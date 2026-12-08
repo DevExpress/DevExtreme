@@ -1,32 +1,15 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-plusplus */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
+import type { BaseThemeManagerInstance, Palette } from '@ts/viz/core/base_theme_manager';
+import type { ColorGetter, ColorizerOptions } from '@ts/viz/tree_map/colorizing';
 import { addColorizer } from '@ts/viz/tree_map/colorizing';
+import type Node from '@ts/viz/tree_map/node';
 
-function discreteColorizer(options, themeManager, root) {
-  const palette = themeManager.createPalette(options.palette, {
-    useHighlight: true,
-    extensionMode: options.paletteExtensionMode,
-    count: options.colorizeGroups ? getNodesCount(root) : getLeafsCount(root),
-  });
-
-  return (options.colorizeGroups ? discreteGroupColorizer : discreteLeafColorizer)(palette, root);
-}
-
-function getLeafsCount(root) {
-  const allNodes = root.nodes.slice();
-  let i;
+function getLeafsCount(root: Node): number {
+  const allNodes = (root.nodes as Node[]).slice();
   const ii = allNodes.length;
   let count = 0;
-  let node;
 
-  for (i = 0; i < ii; ++i) {
-    node = allNodes[i];
+  for (let i = 0; i < ii; i += 1) {
+    const node = allNodes[i];
     if (node.isNode()) {
       count = Math.max(count, getLeafsCount(node));
     } else {
@@ -37,23 +20,21 @@ function getLeafsCount(root) {
   return count;
 }
 
-function discreteLeafColorizer(palette) {
-  const colors = palette.generateColors();
+function discreteLeafColorizer(palette: Palette): ColorGetter {
+  const colors: string[] = palette.generateColors();
 
   return function (node) {
     return colors[node.index];
   };
 }
 
-function getNodesCount(root) {
-  const allNodes = root.nodes.slice();
-  let i;
+function getNodesCount(root: Node): number {
+  const allNodes = (root.nodes as Node[]).slice();
   const ii = allNodes.length;
   let count = 0;
-  let node;
 
-  for (i = 0; i < ii; ++i) {
-    node = allNodes[i];
+  for (let i = 0; i < ii; i += 1) {
+    const node = allNodes[i];
     if (node.isNode()) {
       count += getNodesCount(node) + 1;
     }
@@ -62,15 +43,13 @@ function getNodesCount(root) {
   return count;
 }
 
-function prepareDiscreteGroupColors(palette, root) {
-  const colors = {};
-  let allNodes = root.nodes.slice();
-  let i;
+function prepareDiscreteGroupColors(palette: Palette, root: Node): Record<number, string> {
+  const colors: Record<number, string> = {};
+  let allNodes = (root.nodes as Node[]).slice();
   let ii = allNodes.length;
-  let node;
 
-  for (i = 0; i < ii; ++i) {
-    node = allNodes[i];
+  for (let i = 0; i < ii; i += 1) {
+    const node = allNodes[i];
     if (node.isNode()) {
       allNodes = allNodes.concat(node.nodes);
       ii = allNodes.length;
@@ -81,12 +60,26 @@ function prepareDiscreteGroupColors(palette, root) {
   return colors;
 }
 
-function discreteGroupColorizer(palette, root) {
+function discreteGroupColorizer(palette: Palette, root: Node): ColorGetter {
   const colors = prepareDiscreteGroupColors(palette, root);
 
   return function (node) {
     return colors[node._id];
   };
+}
+
+function discreteColorizer(
+  options: ColorizerOptions,
+  themeManager: BaseThemeManagerInstance,
+  root: Node,
+): ColorGetter {
+  const palette = themeManager.createPalette(options.palette, {
+    useHighlight: true,
+    extensionMode: options.paletteExtensionMode,
+    count: options.colorizeGroups ? getNodesCount(root) : getLeafsCount(root),
+  });
+
+  return (options.colorizeGroups ? discreteGroupColorizer : discreteLeafColorizer)(palette, root);
 }
 
 addColorizer('discrete', discreteColorizer);

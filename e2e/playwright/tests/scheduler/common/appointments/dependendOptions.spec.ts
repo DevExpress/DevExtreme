@@ -1,10 +1,9 @@
-import { expect, test } from '../../../../fixtures';
+import { expect, onlyTheme, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
-test.describe('Appointment dependend options', () => {
-  test.use({ theme: 'generic.light' });
-
+test.describe('Appointment dependent options', onlyTheme('generic.light'), () => {
   test('cellDuration (T1076138)', async ({ page }) => {
     await createWidget(page, 'dxScheduler', {
       dataSource: [{
@@ -22,9 +21,10 @@ test.describe('Appointment dependend options', () => {
       cellDuration: 20,
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment = scheduler.getAppointment('test-appt');
-    const getClientHeight = () => appointment.element.evaluate((node) => node.clientHeight);
+    const getClientHeight = (): Promise<number> => appointment.element
+      .evaluate((node) => node.clientHeight);
 
     await scheduler.option('cellDuration', 30);
 

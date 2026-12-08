@@ -207,7 +207,6 @@ class TileView extends CollectionWidget<TileViewProperties> {
   }
 
   _indicateLoadingIfAlreadyStarted(): void {
-    // @ts-expect-error ts-error
     if (this._isDataSourceLoading()) {
       this._dataSourceLoadingChangedHandler(true);
     }

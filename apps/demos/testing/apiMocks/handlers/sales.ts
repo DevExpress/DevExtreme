@@ -13,7 +13,29 @@ const matches = (url: string): boolean => /\/api\/Sales\b/i.test(url) && !isSale
 // Grouped responses
 // ---------------------------------------------------------------------------
 
-const toGroup = ({ key, count }: { key: string; count: number }) => ({
+type SalesGroup = {
+  key: string;
+  items: null;
+  count: number;
+  summary: number[];
+};
+
+type GroupPayload = {
+  data: SalesGroup[];
+  totalCount: number;
+  groupCount: number;
+};
+
+type SalesRow = {
+  Id: number;
+  StoreName: string;
+  ProductCategoryName: string;
+  ProductName: string;
+  DateKey: string;
+  SalesAmount: number;
+};
+
+const toGroup = ({ key, count }: { key: string; count: number }): SalesGroup => ({
   key,
   items: null,
   count,
@@ -89,7 +111,7 @@ const categoryGroups = {
   groupCount: 8,
 };
 
-const emptyGroups = { data: [], totalCount: 0, groupCount: 0 };
+const emptyGroups: GroupPayload = { data: [], totalCount: 0, groupCount: 0 };
 
 // ---------------------------------------------------------------------------
 // Flat page
@@ -122,7 +144,7 @@ const salesDate = (index: number): string => {
   return `${base.getUTCFullYear()}-${pad(base.getUTCMonth() + 1)}-${pad(base.getUTCDate())}T00:00:00`;
 };
 
-const buildRow = (index: number) => ({
+const buildRow = (index: number): SalesRow => ({
   Id: index + 1,
   StoreName: stores[index % stores.length],
   ProductCategoryName: categories[index % categories.length],

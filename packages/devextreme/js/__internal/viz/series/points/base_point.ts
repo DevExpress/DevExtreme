@@ -1,63 +1,249 @@
-/* eslint-disable @typescript-eslint/no-dynamic-delete */
-/* eslint-disable no-bitwise */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable no-plusplus */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
+import type { SeriesPoint } from '@js/common/charts';
+import type { chartPointAggregationInfoObject } from '@js/viz/chart';
 import { noop as _noop } from '@ts/core/utils/common';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
+import type { AxisInstance } from '@ts/viz/axes/base_axis';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-import type { Coords } from '@ts/viz/core/types';
+import type {
+  RendererInstance, SvgAttributes, SvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
+import type { TooltipInstance } from '@ts/viz/core/tooltip';
+import type { BBox, Coords } from '@ts/viz/core/types';
 import { normalizeEnum as _normalizeEnum } from '@ts/viz/core/utils';
+import type {
+  ChartSeries, LegendCallback, PieSeries, PolarSeries, SeriesInstance, VisibleArea,
+} from '@ts/viz/series/base_series';
 import barPoint from '@ts/viz/series/points/bar_point';
 import bubblePoint from '@ts/viz/series/points/bubble_point';
 import candlestickPoint from '@ts/viz/series/points/candlestick_point';
-import type { Label } from '@ts/viz/series/points/label';
+import type {
+  Label, LabelLayoutOptions, LabelPointPosition, LabelRect,
+} from '@ts/viz/series/points/label';
 import piePoint from '@ts/viz/series/points/pie_point';
 import { polarBarPoint, polarSymbolPoint } from '@ts/viz/series/points/polar_point';
 import rangeBarPoint from '@ts/viz/series/points/range_bar_point';
 import rangeSymbolPoint from '@ts/viz/series/points/range_symbol_point';
 import stockPoint from '@ts/viz/series/points/stock_point';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
+import type { Translator1DInstance } from '@ts/viz/translators/translator1d';
+import type { Translator2DInstance } from '@ts/viz/translators/translator2d';
 
-type PointMixin = Record<string, ThemeValue>;
+type PointMixin = Record<string, unknown>;
 
-type PointLabel = InstanceType<typeof Label>;
+export type PointLabel = InstanceType<typeof Label>;
 
-type PointInstance = InstanceType<typeof Point>;
+export type PointInstance = InstanceType<typeof Point>;
 
-interface PointSeries {
-  autoHidePointMarkers?: boolean;
-  customizePoint: (point: PointInstance, pointData: ThemeValue) => void;
-  getColor: () => string;
-  getRenderer: () => ThemeValue;
-  getMarkersGroup: () => ThemeValue;
-  selectPoint: (point: PointInstance) => void;
-  deselectPoint: (point: PointInstance) => void;
-  hoverPoint: (point: PointInstance) => void;
-  clearPointHover: () => void;
-  showPointTooltip: (point: PointInstance) => void;
-  hidePointTooltip: (point: PointInstance) => void;
-  getVisibleArea: () => ThemeValue;
-  getArgumentAxis: () => ThemeValue;
-  getValueAxis: () => ThemeValue;
-  getStackName: () => ThemeValue;
-  _argumentChecker: (value: ThemeValue) => boolean;
-  _valueChecker: (value: ThemeValue) => boolean;
+type Override<T, U> = Omit<T, keyof U> & U;
+
+export type ChartPoint = Override<PointInstance, { series: ChartSeries }>;
+
+export type SymbolPoint = Override<PointInstance, {
+  _options: SymbolPointOptions;
+  _styles: SymbolPointStyles;
+  _getStyle: () => SymbolStyle;
+}>;
+
+export type BarPoint = Override<ChartPoint, { getMarkerCoords: () => BBox }>;
+
+export type FinancialPoint = ChartPoint & { _options: FinancialPointOptions };
+
+export type PolarPoint = Override<PointInstance, {
+  series: PolarSeries;
+  vy: number | null;
+  radiusOuter: number | null;
+}>;
+
+export type PolarBarPoint = Override<PolarPoint, {
+  radiusOuter: number;
+  getMarkerCoords: () => ArcCoords;
+}>;
+
+export type PiePoint = Override<PointInstance, {
+  series: PieSeries;
+  animate: (complete: (() => void) | undefined, duration?: number, delay?: number) => void;
+}>;
+
+export type WidgetPoint = PointInstance | PiePoint;
+
+export type DrawnPoint = PointInstance & { graphic: PointGraphic };
+
+export type PointGraphic = SvgElementInstance & {
+  topMarker?: SvgElementInstance;
+  bottomMarker?: SvgElementInstance;
+};
+
+export interface PointData {
+  argument: ThemeValue;
+  value?: ThemeValue;
+  minValue?: ThemeValue;
+  tag?: ThemeValue;
+  data?: ThemeValue;
+  index?: number;
+  size?: ThemeValue;
+  lowError?: ThemeValue;
+  highError?: ThemeValue;
+  aggregationInfo?: chartPointAggregationInfoObject;
+  openValue?: ThemeValue;
+  closeValue?: ThemeValue;
+  highValue?: ThemeValue;
+  lowValue?: ThemeValue;
+  reductionValue?: ThemeValue;
+  isReduction?: boolean;
+}
+
+export interface PointStyle {
+  [key: string]: ThemeValue;
+  'stroke-width': number;
+  r?: number;
+}
+
+export interface SymbolStyle extends PointStyle {
+  r: number;
+}
+
+export type PointStyleName = 'normal' | 'hover' | 'selection';
+
+export interface PointStyles {
+  labelColor?: string;
+  normal: PointStyle;
+  hover: PointStyle;
+  selection: PointStyle;
+  legendStyles?: Record<string, SvgAttributes>;
+  useLabelCustomOptions?: boolean;
+  usePointCustomOptions?: boolean;
+  positive?: PointStyles;
+  reduction?: PointStyles;
+  reductionPositive?: PointStyles;
+}
+
+export interface PointOptions {
+  [key: string]: ThemeValue;
+  type: string;
+  widgetType: string;
+  rotated?: boolean;
+  visible?: boolean;
+  styles: PointStyles;
+  trackerR?: number;
+}
+
+export interface FinancialPointStyles extends PointStyles {
+  positive: PointStyles;
+  reduction: PointStyles;
+  reductionPositive: PointStyles;
+}
+
+export interface FinancialPointOptions extends PointOptions {
+  styles: FinancialPointStyles;
+}
+
+export interface SymbolPointStyles extends PointStyles {
+  normal: SymbolStyle;
+  hover: SymbolStyle;
+  selection: SymbolStyle;
+}
+
+export interface SymbolPointOptions extends PointOptions {
+  styles: SymbolPointStyles;
+}
+
+export interface PointGroups {
+  markers: MarkersGroup;
+  errorBars?: SvgElementInstance;
+}
+
+export interface TooltipParams extends Coords {
+  offset?: number;
+}
+
+export interface PointFormatObject {
+  [key: string]: ThemeValue;
+  argument?: ThemeValue;
+  value?: ThemeValue;
+  seriesName?: string;
+  argumentText?: string;
+  valueText?: string;
+  percent?: number;
+  total?: number;
+  index?: number;
+  point?: PointInstance;
+}
+
+export interface PieRadii {
+  radiusInner: number;
+  radiusOuter: number;
+}
+
+export interface PieCorrection extends PieRadii {
+  centerX: number;
+  centerY: number;
+}
+
+export interface ArcCoords extends Coords {
+  outerRadius: number;
+  innerRadius: number;
+  startAngle: number;
+  endAngle: number;
+}
+
+export interface PolarCoords extends Coords {
+  angle: number;
+  radius: number;
+}
+
+export interface RangeImages {
+  top?: PointImage;
+  bottom?: PointImage;
+}
+
+export interface OverlayCorrections {
+  coord1: number;
+  coord2: number;
+}
+
+export interface TwoMarkersSettings {
+  top: SvgAttributes;
+  bottom: SvgAttributes;
+}
+
+export interface CorrectOptions {
+  offset: number;
+  width: number;
+}
+
+export interface PointImage {
+  url?: string;
+  width?: number;
+  height?: number;
+  toString: () => string;
+}
+
+export type MarkersGroup = SvgElementInstance & {
+  defaultMarkersGroup?: SvgElementInstance;
+  reductionMarkersGroup?: SvgElementInstance;
+  defaultPositiveMarkersGroup?: SvgElementInstance;
+  reductionPositiveMarkersGroup?: SvgElementInstance;
+};
+
+export interface LabelConnector extends Coords {
+  r?: number;
+  angle?: number;
+  width?: number;
+  height?: number;
+}
+
+export interface CrosshairData {
+  x: number | null;
+  y: number | null;
+  xValue: ThemeValue;
+  yValue: ThemeValue;
+  axis?: string;
 }
 
 const mixins: Record<string, PointMixin> = {};
-const _extend = extend;
 
 const statesConsts = consts.states;
 const SYMBOL_POINT = 'symbolPoint';
@@ -112,15 +298,15 @@ const pointTypes = {
   },
 };
 
-function isNoneMode(mode: ThemeValue): boolean {
+function isNoneMode(mode: unknown): boolean {
   return _normalizeEnum(mode) === 'none';
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Point = class Point {
   declare fullState: number;
 
-  declare series: PointSeries;
+  declare series: SeriesInstance;
 
   declare _viewCounters: Record<string, number>;
 
@@ -134,9 +320,11 @@ export let Point = class Point {
 
   declare tag: ThemeValue;
 
-  declare index: number;
+  declare index?: number;
 
-  declare _dataItem: ThemeValue;
+  declare argumentIndex?: number;
+
+  declare _dataItem: PointData;
 
   declare data: ThemeValue;
 
@@ -144,27 +332,77 @@ export let Point = class Point {
 
   declare highError: ThemeValue;
 
-  declare aggregationInfo: ThemeValue;
+  declare aggregationInfo?: chartPointAggregationInfoObject;
 
   declare value: ThemeValue;
 
   declare minValue: ThemeValue;
 
-  declare graphic: ThemeValue;
+  declare initialValue: ThemeValue;
+
+  declare initialMinValue: ThemeValue;
+
+  declare originalValue: ThemeValue;
+
+  declare originalMinValue: ThemeValue;
+
+  declare properValue: ThemeValue;
+
+  declare normalInitialValue: number;
+
+  declare percent?: number;
+
+  declare size: ThemeValue;
+
+  declare initialSize: ThemeValue;
+
+  declare openValue: ThemeValue;
+
+  declare closeValue: ThemeValue;
+
+  declare highValue: ThemeValue;
+
+  declare lowValue: ThemeValue;
+
+  declare originalOpenValue: ThemeValue;
+
+  declare originalCloseValue: ThemeValue;
+
+  declare originalHighValue: ThemeValue;
+
+  declare originalLowValue: ThemeValue;
+
+  declare graphic: PointGraphic | null | undefined;
 
   declare _label: PointLabel;
 
-  declare _errorBar: ThemeValue;
+  declare _topLabel: PointLabel;
 
-  declare _options: ThemeValue;
+  declare _bottomLabel: PointLabel;
 
-  declare _styles: ThemeValue;
+  declare _errorBar?: SvgElementInstance;
 
-  declare _currentStyle: string;
+  declare _options: PointOptions;
+
+  declare _styles: PointStyles;
+
+  declare _currentStyle: PointStyleName;
 
   declare _needDeletingOnDraw: boolean;
 
-  declare _needClearingOnDraw: boolean;
+  declare _needClearingOnDraw: boolean | undefined;
+
+  declare _isLabelDrawingWithoutPoints: boolean;
+
+  declare _isPositive: boolean;
+
+  declare _isReduction?: boolean;
+
+  declare _visible: boolean;
+
+  declare visibleTopMarker?: boolean;
+
+  declare visibleBottomMarker?: boolean;
 
   declare translated: boolean;
 
@@ -182,6 +420,64 @@ export let Point = class Point {
 
   declare defaultY: number;
 
+  declare vx: number;
+
+  declare vy: number;
+
+  declare width: number;
+
+  declare height: number;
+
+  declare xCorrection?: number | null;
+
+  declare yCorrection?: number | null;
+
+  declare centerX: number;
+
+  declare centerY: number;
+
+  declare radius: number | null;
+
+  declare radiusInner: number;
+
+  declare radiusOuter: number;
+
+  declare radiusLabels: number;
+
+  declare defaultRadius: number;
+
+  declare angle: number;
+
+  declare middleAngle: number;
+
+  declare middleAngleCorrection: number;
+
+  declare fromAngle: number;
+
+  declare toAngle: number;
+
+  declare shiftedAngle: number;
+
+  declare interval: number;
+
+  declare bubbleSize: number;
+
+  declare highY: number;
+
+  declare lowY: number;
+
+  declare openY: number | null;
+
+  declare closeY: number | null;
+
+  declare _errorBarPos?: number;
+
+  declare _baseErrorBarPos: number;
+
+  declare _lowErrorCoord: number;
+
+  declare _highErrorCoord: number;
+
   declare leftHole: number | null;
 
   declare minLeftHole: number | null;
@@ -190,7 +486,15 @@ export let Point = class Point {
 
   declare minRightHole: number | null;
 
-  declare _updateData: (dataItem: ThemeValue, argumentWasChanged: boolean) => void;
+  declare _skipSetLeftHole?: boolean | null;
+
+  declare _skipSetRightHole?: boolean | null;
+
+  declare __debug_navigator?: Navigator;
+
+  declare __debug_browserNavigator?: Navigator;
+
+  declare _updateData: (dataItem: PointData, argumentWasChanged?: boolean) => void;
 
   declare _fillStyle: () => void;
 
@@ -198,19 +502,34 @@ export let Point = class Point {
 
   declare _updateLabelOptions: () => void;
 
-  declare _hasGraphic: () => boolean;
+  declare _createLabel: () => void;
 
-  declare _drawMarker: (renderer: ThemeValue, group: ThemeValue, animationEnabled?: boolean, firstDrawing?: boolean) => void;
+  declare _hasGraphic: () => SvgElementInstance | null | undefined;
 
-  declare _updateMarker: (animationEnabled: boolean | undefined, style: ThemeValue, group?: ThemeValue, legendCallback?: ThemeValue) => void;
+  declare _drawMarker: (
+    renderer: RendererInstance | undefined,
+    group: MarkersGroup | undefined,
+    animationEnabled?: boolean,
+    firstDrawing?: boolean,
+    style?: SvgAttributes,
+  ) => void;
+
+  declare _updateMarker: (
+    animationEnabled: boolean | undefined,
+    style: SvgAttributes,
+    group?: MarkersGroup,
+    legendCallback?: () => void,
+  ) => void;
 
   declare _drawLabel: () => void;
 
   declare _translate: () => void;
 
-  declare _getGraphicBBox: (location?: string) => ThemeValue;
+  declare _getGraphicBBox: (location?: LabelPointPosition) => BBox;
 
-  declare _getFormatObject: (tooltip: ThemeValue) => ThemeValue;
+  declare _getFormatObject: (tooltip: TooltipInstance) => PointFormatObject;
+
+  declare _getLabelFormatObject: () => PointFormatObject;
 
   declare clearMarker: () => void;
 
@@ -218,27 +537,27 @@ export let Point = class Point {
 
   declare hasCoords: () => boolean;
 
-  declare correctPosition: (correction: ThemeValue) => void;
+  declare correctPosition: (correction: PieCorrection) => void;
 
-  declare correctRadius: (correction: ThemeValue) => void;
+  declare correctRadius: (correction: PieRadii) => void;
 
   declare correctLabelRadius: (radiusLabels: number) => void;
 
-  declare getCrosshairData: (x: number, y: number) => ThemeValue;
+  declare getCrosshairData: (x: number, y: number) => CrosshairData;
 
   declare getPointRadius: () => number;
 
-  declare _populatePointShape: (symbol: string, radius: number) => ThemeValue;
+  declare _populatePointShape: (symbol: string, radius: number) => number[] | undefined;
 
-  declare _checkSymbol: (oldOptions: ThemeValue, newOptions: ThemeValue) => boolean;
+  declare _checkSymbol: (oldOptions: PointOptions, newOptions: PointOptions) => boolean;
 
-  declare getMarkerCoords: () => ThemeValue;
+  declare getMarkerCoords: () => BBox | ArcCoords;
 
   declare hide: () => void;
 
   declare show: () => void;
 
-  declare hideMarker: (type?: string) => void;
+  declare hideMarker: (type: string) => void;
 
   declare setInvisibility: () => void;
 
@@ -252,15 +571,20 @@ export let Point = class Point {
 
   declare resetValue: () => void;
 
-  declare setPercentValue: (absTotal: number, total: number, leftHoleTotal?: number, rightHoleTotal?: number) => void;
+  declare setPercentValue: (
+    absTotal: number,
+    total: number,
+    leftHoleTotal?: number,
+    rightHoleTotal?: number,
+  ) => void;
 
-  declare correctCoordinates: (correctOptions: ThemeValue) => void;
+  declare correctCoordinates: (correctOptions: CorrectOptions | number) => void;
 
   declare coordsIn: (x: number, y: number) => boolean;
 
-  declare getTooltipParams: (location?: string) => ThemeValue;
+  declare getTooltipParams: (location?: string) => TooltipParams | undefined;
 
-  declare applyWordWrap: (moveLabelsFromCenter?: boolean) => void;
+  declare applyWordWrap: (moveLabelsFromCenter?: boolean) => boolean;
 
   declare setLabelTrackerData: () => void;
 
@@ -274,11 +598,173 @@ export let Point = class Point {
 
   declare getMaxValue: (noErrorBar?: boolean) => ThemeValue;
 
-  declare _drawErrorBar: (renderer: ThemeValue, group: ThemeValue) => void;
+  declare _drawErrorBar: (renderer: RendererInstance, group?: SvgElementInstance) => void;
 
   declare getMarkerVisibility: () => boolean;
 
-  constructor(series: PointSeries, dataItem: ThemeValue, options: ThemeValue) {
+  declare hideInsideLabel: (label: PointLabel, coords: Coords) => boolean;
+
+  declare _calculateVisibility: (x: number, y: number, width?: number, height?: number) => void;
+
+  declare _checkImage: (image: PointImage | undefined) => image is PointImage;
+
+  declare _getTranslates: (animationEnabled?: boolean) => Coords;
+
+  declare _createImageMarker: (
+    renderer: RendererInstance,
+    settings: SvgAttributes,
+    options: PointImage,
+  ) => SvgElementInstance;
+
+  declare _createSymbolMarker: (
+    renderer: RendererInstance,
+    pointSettings: SvgAttributes,
+  ) => SvgElementInstance | undefined;
+
+  declare _createMarker: (
+    renderer: RendererInstance,
+    group: SvgElementInstance | undefined,
+    image: PointImage | undefined,
+    settings: SvgAttributes,
+  ) => SvgElementInstance | undefined;
+
+  declare _getSymbolBBox: (x: number, y: number, r: number) => BBox;
+
+  declare _getImageBBox: (x: number, y: number) => BBox;
+
+  declare _getShiftLabelCoords: (label: PointLabel) => Coords;
+
+  declare _showForZeroValues: () => unknown;
+
+  declare _getLabelConnector: (pointPosition?: LabelPointPosition) => LabelConnector;
+
+  declare _getPositionFromLocation: (location?: LabelPointPosition) => Coords;
+
+  declare _isPointInVisibleArea: (visibleArea: VisibleArea, graphicBBox: BBox) => boolean;
+
+  declare _checkLabelPosition: {
+    (label: PointLabel, coord: Coords): Coords;
+    (coord: Coords, bBox: LabelRect, visibleArea: VisibleArea): Coords;
+  };
+
+  declare _addLabelAlignmentAndOffset: (label: PointLabel, coord: Coords) => Coords;
+
+  declare _getLabelCoords: (label: PointLabel) => Coords;
+
+  declare _getLabelCoordOfPosition: (label: PointLabel, position: string) => Coords;
+
+  declare _getLabelPosition: {
+    (pointPosition?: LabelPointPosition): string;
+    (options: LabelLayoutOptions): string;
+  };
+
+  declare _getErrorBarSettings: (
+    errorBarOptions?: ThemeValue,
+    animationEnabled?: boolean,
+  ) => SvgAttributes;
+
+  declare _getErrorBarBaseEdgeLength: () => number;
+
+  declare _storeTrackerR: () => number;
+
+  declare _translateErrorBars: (argVisibleArea?: number[]) => void;
+
+  declare _getImageSettings: {
+    (image: PointImage): SvgAttributes;
+    (settings: SvgAttributes, image: PointImage): SvgAttributes;
+  };
+
+  declare _getSettingsForTracker: (radius?: number) => SvgAttributes;
+
+  declare _cacheVisibility: (x: number, y: number, minY: number, rotated?: boolean) => void;
+
+  declare _truncateCoord: {
+    (coord: number, bounds: number[]): number;
+    (coord: number | null, bounds: number[]): number | null;
+  };
+
+  declare _drawMarkerInGroup: (
+    group: SvgElementInstance | undefined,
+    attributes: SvgAttributes,
+    renderer: RendererInstance,
+  ) => void;
+
+  declare _getMarkerGroup: (group: MarkersGroup) => SvgElementInstance | undefined;
+
+  declare _getLabelExtraCoord: (coord: Coords, shiftCoord: Coords, box: LabelRect) => Coords;
+
+  declare _checkVerticalLabelPosition: (
+    coord: Coords,
+    box: LabelRect,
+    visibleArea: VisibleArea,
+  ) => Coords;
+
+  declare _checkHorizontalLabelPosition: (
+    coord: Coords | LabelRect,
+    box: LabelRect,
+    visibleArea: VisibleArea,
+  ) => Coords;
+
+  declare _getElementCoords: (
+    position: string,
+    elementRadius: number,
+    radialOffset: number,
+    bBox?: LabelRect,
+  ) => Coords;
+
+  declare _correctLabelCoord: (coord: LabelRect, moveLabelsFromCenter?: boolean) => LabelRect;
+
+  declare _getLabelMinFormatObject: () => PointFormatObject;
+
+  declare _checkLabelsOverlay: (topLocation?: LabelPointPosition) => void;
+
+  declare _checkOverlay: (bottomCoord: number, topCoord: number, topValue: number) => boolean;
+
+  declare _getOverlayCorrections: (
+    topCoords: LabelRect,
+    bottomCoords: LabelRect,
+  ) => OverlayCorrections;
+
+  declare _getImage: (imageOption: SeriesPoint['image']) => RangeImages;
+
+  declare _getSettingsForTwoMarkers: (style: SvgAttributes) => TwoMarkersSettings;
+
+  declare _drawOneMarker: (
+    renderer: RendererInstance | undefined,
+    markerType: 'topMarker' | 'bottomMarker',
+    imageSettings: PointImage | undefined,
+    settings: SvgAttributes,
+  ) => void;
+
+  declare _updateOneMarker: (markerType: 'topMarker' | 'bottomMarker', settings: SvgAttributes) => void;
+
+  declare _getEdgeTooltipParams: () => TooltipParams;
+
+  declare _getContinuousPoints: (openCoord: number, closeCoord: number) => (number | null)[];
+
+  declare _getCrockPoints: (y: number | null) => (number | null)[];
+
+  declare _getPoints: () => (number | null)[];
+
+  declare _getMinTrackerWidth: () => number;
+
+  declare _getCoords: (argument: ThemeValue, value: ThemeValue) => PolarCoords;
+
+  declare _checkRadiusForVisibleArea: (radius: number | null, maxRadius?: number) => boolean;
+
+  declare _moveLabelOnCanvas: (
+    coord: Coords,
+    visibleArea: VisibleArea,
+    labelBBox: LabelRect,
+  ) => Coords;
+
+  declare getAnnotationCoords: (location?: string) => Coords;
+
+  declare getGraphicSettings: () => BBox;
+
+  declare getLegendStyles: () => PointStyles['legendStyles'];
+
+  constructor(series: SeriesInstance, dataItem: PointData, options: PointOptions) {
     this.fullState = NORMAL_STATE;
     this.series = series;
     this.update(dataItem, options);
@@ -304,18 +790,20 @@ export let Point = class Point {
     return fill || this.series.getColor();
   }
 
-  _getStyle(): ThemeValue {
+  _getStyle(): PointStyle {
     return this._styles[this._currentStyle || 'normal'];
   }
 
-  update(dataItem: ThemeValue, options: ThemeValue): void {
+  update(dataItem: PointData, options: PointOptions): void {
     this.updateOptions(options);
     this.updateData(dataItem);
   }
 
-  updateData(dataItem: ThemeValue): void {
+  updateData(dataItem: PointData): void {
     const argumentWasChanged = this.argument !== dataItem.argument;
-    this.argument = this.initialArgument = this.originalArgument = dataItem.argument;
+    this.originalArgument = dataItem.argument;
+    this.argument = this.originalArgument;
+    this.initialArgument = this.originalArgument;
     this.tag = dataItem.tag;
     this.index = dataItem.index;
 
@@ -330,7 +818,9 @@ export let Point = class Point {
 
     this._updateData(dataItem, argumentWasChanged);
 
-    !this.hasValue() && this.setInvisibility();
+    if (!this.hasValue()) {
+      this.setInvisibility();
+    }
 
     this._fillStyle();
     this._updateLabelData();
@@ -343,7 +833,12 @@ export let Point = class Point {
     this.graphic = null;
   }
 
-  draw(renderer: ThemeValue, groups: ThemeValue, animationEnabled?: boolean, firstDrawing?: boolean): this {
+  draw(
+    renderer: RendererInstance,
+    groups: PointGroups,
+    animationEnabled?: boolean,
+    firstDrawing?: boolean,
+  ): this {
     if (this._needDeletingOnDraw || (this.series.autoHidePointMarkers && !this.isSelected())) {
       this.deleteMarker();
       this._needDeletingOnDraw = false;
@@ -354,7 +849,10 @@ export let Point = class Point {
     }
 
     if (!this._hasGraphic()) {
-      this.getMarkerVisibility() && !this.series.autoHidePointMarkers && this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      if (this.getMarkerVisibility()
+        && !this.series.autoHidePointMarkers) {
+        this._drawMarker(renderer, groups.markers, animationEnabled, firstDrawing);
+      }
     } else {
       this._updateMarker(animationEnabled, this._getStyle(), groups.markers);
     }
@@ -365,36 +863,46 @@ export let Point = class Point {
     return this;
   }
 
-  _getViewStyle(): string {
+  _getViewStyle(): PointStyleName {
     let state = NORMAL_STATE;
-    let fullState = this.fullState;
+    let { fullState } = this;
     const styles = [NORMAL, HOVER, SELECTION, SELECTION];
 
     if (this._viewCounters.hover) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= HOVER_STATE;
     }
 
     if (this._viewCounters.selection) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       state |= SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().selectionMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~SELECTED_STATE;
     }
 
     if (isNoneMode(this.getOptions().hoverMode)) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       fullState &= ~HOVER_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= fullState;
 
     return styles[state];
   }
 
-  applyView(legendCallback?: ThemeValue): void {
+  applyView(legendCallback?: LegendCallback): void {
     const style = this._getViewStyle();
     this._currentStyle = style;
-    if (!this.graphic && this.getMarkerVisibility() && this.series.autoHidePointMarkers && (style === SELECTION || style === HOVER)) {
+    if (
+      !this.graphic
+      && this.getMarkerVisibility()
+      && this.series.autoHidePointMarkers
+      && (style === SELECTION || style === HOVER)
+    ) {
       this._drawMarker(this.series.getRenderer(), this.series.getMarkersGroup());
     }
     if (this.graphic) {
@@ -412,14 +920,14 @@ export let Point = class Point {
   }
 
   setView(style: string): void {
-    this._viewCounters[style]++;
+    this._viewCounters[style] += 1;
     this.applyView();
   }
 
   resetView(style: string): void {
     const viewCounters = this._viewCounters;
 
-    --viewCounters[style];
+    viewCounters[style] -= 1;
     if (viewCounters[style] < 0) { // T661080
       viewCounters[style] = 0;
     }
@@ -456,20 +964,20 @@ export let Point = class Point {
     this.series.hidePointTooltip(this);
   }
 
-  _checkLabelsChanging(oldType: string, newType: string): number | boolean {
-    const isNewRange = ~newType.indexOf('range');
-    const isOldRange = ~oldType.indexOf('range');
+  _checkLabelsChanging(oldType: string, newType: string): boolean {
+    const isNewRange = newType.includes('range');
+    const isOldRange = oldType.includes('range');
 
     return (isOldRange && !isNewRange) || (!isOldRange && isNewRange);
   }
 
-  updateOptions(newOptions: ThemeValue): void {
+  updateOptions(newOptions: PointOptions | null | undefined): void {
     if (!newOptions) {
       return;
     }
 
     const oldOptions = this._options;
-    const widgetType = newOptions.widgetType;
+    const { widgetType } = newOptions;
     const oldType = oldOptions && oldOptions.type;
     const newType = newOptions.type;
     const newPointTypeMixin = pointTypes[widgetType][newType];
@@ -479,12 +987,15 @@ export let Point = class Point {
       this._needClearingOnDraw = false;
 
       if (oldType) {
-        this._checkLabelsChanging(oldType, newType) && this.deleteLabel();
+        if (this._checkLabelsChanging(oldType, newType)) {
+          this.deleteLabel();
+        }
         this._resetType(mixins[pointTypes[widgetType][oldType]]);
       }
       this._setType(mixins[newPointTypeMixin]);
     } else {
-      this._needDeletingOnDraw = this._needDeletingOnDraw || this._checkSymbol(oldOptions, newOptions);
+      this._needDeletingOnDraw = this._needDeletingOnDraw
+        || this._checkSymbol(oldOptions, newOptions);
       this._needClearingOnDraw = this._checkCustomize(oldOptions, newOptions);
     }
 
@@ -501,7 +1012,7 @@ export let Point = class Point {
     }
   }
 
-  _checkCustomize(oldOptions: ThemeValue, newOptions: ThemeValue): boolean {
+  _checkCustomize(oldOptions: PointOptions, newOptions: PointOptions): boolean | undefined {
     return oldOptions.styles.usePointCustomOptions && !newOptions.styles.usePointCustomOptions;
   }
 
@@ -509,20 +1020,19 @@ export let Point = class Point {
     return this._styles.useLabelCustomOptions ? !!this._options.label.visible : null;
   }
 
-  getBoundingRect(): ThemeValue {
+  getBoundingRect(): BBox | undefined {
     return this._getGraphicBBox();
   }
 
   _resetType(methods: PointMixin | undefined): void {
-    for (const methodName in methods) {
+    for (const methodName of Object.keys(methods ?? {})) {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- drops the mixin methods
       delete this[methodName];
     }
   }
 
   _setType(methods: PointMixin): void {
-    for (const methodName in methods) {
-      this[methodName] = methods[methodName];
-    }
+    Object.assign(this, methods);
   }
 
   isInVisibleArea(): boolean {
@@ -530,20 +1040,28 @@ export let Point = class Point {
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & SELECTED_STATE);
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.fullState & HOVER_STATE);
   }
 
-  getOptions(): ThemeValue {
+  getOptions(): PointOptions {
     return this._options;
   }
 
-  animate(complete: (() => void) | undefined, settings: ThemeValue, partitionDuration?: number): void {
+  animate(
+    complete: (() => void) | undefined,
+    settings: SvgAttributes,
+    partitionDuration?: number,
+  ): void {
     if (!this.graphic) {
-      complete && complete();
+      if (complete) {
+        complete();
+      }
       return;
     }
     this.graphic.animate(settings, { partitionDuration }, complete);
@@ -562,7 +1080,9 @@ export let Point = class Point {
   }
 
   getDefaultCoords(): Coords {
-    return !this._options.rotated ? { x: this.x, y: this.defaultY } : { x: this.defaultX, y: this.y };
+    return !this._options.rotated
+      ? { x: this.x, y: this.defaultY }
+      : { x: this.defaultX, y: this.y };
   }
 
   setDefaultCoords(): void {
@@ -572,15 +1092,21 @@ export let Point = class Point {
     this.y = coords.y;
   }
 
-  _getVisibleArea(): ThemeValue {
+  _getVisibleArea(): VisibleArea {
     return this.series.getVisibleArea();
   }
 
-  _getArgTranslator(): ThemeValue {
+  _getArgTranslator(this: ChartPoint | PolarPoint): Translator2DInstance {
     return this.series.getArgumentAxis().getTranslator();
   }
 
-  _getValTranslator(): ThemeValue {
+  _getValTranslator(this: PiePoint): Translator1DInstance;
+
+  _getValTranslator(this: ChartPoint | PolarPoint): Translator2DInstance;
+
+  _getValTranslator(): Translator1DInstance | Translator2DInstance;
+
+  _getValTranslator(): Translator1DInstance | Translator2DInstance {
     return this.series.getValueAxis().getTranslator();
   }
 
@@ -594,21 +1120,37 @@ export let Point = class Point {
   }
 
   hasValue(): boolean {
-    return this.value !== null && this.minValue !== null && this.isArgumentCorrect() && this.isValueCorrect();
+    return (
+      this.value !== null
+      && this.minValue !== null
+      && this.isArgumentCorrect()
+      && this.isValueCorrect()
+    );
   }
 
   dispose(): void {
     this.deleteMarker();
     this.deleteLabel();
-    this._errorBar && this._errorBar.dispose();
+    if (this._errorBar) {
+      this._errorBar.dispose();
+    }
     // @ts-expect-error dispose() drops the references
-    this._options = this._styles = this.series = this._errorBar = null;
+    this._options = null;
+    // @ts-expect-error dispose() drops the references
+    this._styles = null;
+    // @ts-expect-error dispose() drops the references
+    this.series = null;
+    // @ts-expect-error dispose() drops the references
+    this._errorBar = null;
   }
 
-  getTooltipFormatObject(tooltip: ThemeValue, stackPoints?: PointInstance[]): ThemeValue {
+  getTooltipFormatObject(
+    tooltip: TooltipInstance,
+    stackPoints?: WidgetPoint[] | false,
+  ): PointFormatObject {
     const tooltipFormatObject = this._getFormatObject(tooltip);
     const sharedTooltipValuesArray: string[] = [];
-    const tooltipStackPointsFormatObject: ThemeValue[] = [];
+    const tooltipStackPointsFormatObject: PointFormatObject[] = [];
 
     if (stackPoints) {
       stackPoints.forEach((point) => {
@@ -618,17 +1160,17 @@ export let Point = class Point {
         sharedTooltipValuesArray.push(`${formatObject.seriesName}: ${formatObject.valueText}`);
       });
 
-      _extend(tooltipFormatObject, {
+      extend(tooltipFormatObject, {
         points: tooltipStackPointsFormatObject,
         valueText: sharedTooltipValuesArray.join('\n'),
         stackName: this.series.getStackName() || null,
       });
     }
 
-    const aggregationInfo = this.aggregationInfo;
+    const { aggregationInfo } = this;
     if (aggregationInfo) {
       const axis = this.series.getArgumentAxis();
-      const rangeText = axis.formatRange(
+      const rangeText = (axis as AxisInstance).formatRange(
         aggregationInfo.intervalStart,
         aggregationInfo.intervalEnd,
         aggregationInfo.aggregationInterval,
@@ -723,6 +1265,7 @@ Object.assign(Point.prototype, {
 });
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Point(value: typeof Point): void {
   Point = value;
 }

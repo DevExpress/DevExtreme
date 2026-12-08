@@ -8,6 +8,7 @@ import {
 } from '@ts/core/utils/type';
 import type { BaseThemeManagerOptions, Palette, ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { BaseThemeManager } from '@ts/viz/core/base_theme_manager';
+import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import { extractColor, normalizeEnum } from '@ts/viz/core/utils';
 
 export interface ChartThemeManagerOptions extends BaseThemeManagerOptions {
@@ -15,10 +16,20 @@ export interface ChartThemeManagerOptions extends BaseThemeManagerOptions {
   options?: ThemeValue;
 }
 
-interface ZoomAndPanMode {
+export interface ZoomAndPanMode {
   pan: boolean;
   zoom: boolean;
   none: boolean;
+}
+
+export interface ZoomAndPanOptions {
+  valueAxis: ZoomAndPanMode;
+  argumentAxis: ZoomAndPanMode;
+  dragToZoom: boolean;
+  dragBoxStyle: SvgAttributes;
+  panKey?: string;
+  allowMouseWheel: boolean;
+  allowTouchGestures: boolean;
 }
 
 function processTitleOptions(options: ThemeValue): ThemeValue {
@@ -64,7 +75,7 @@ function parseZoomAndPanOption(option: ThemeValue): ZoomAndPanMode {
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let ThemeManager = class ThemeManager extends BaseThemeManager {
   declare _themeSection: string;
 
@@ -187,7 +198,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
     );
 
     mergeOptions.workWeek = processedUserOptions.workWeek || theme[name].workWeek;
-    // eslint-disable-next-line no-bitwise
+    // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
     mergeOptions.forceUserTickInterval |= Number(
       isDefined(processedUserOptions.tickInterval)
       && !isDefined(processedUserOptions.axisDivisionFactor),
@@ -272,7 +283,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
     return value;
   }
 
-  _getZoomAndPanOptions(): ThemeValue {
+  _getZoomAndPanOptions(): ZoomAndPanOptions {
     const options = this._mergeOptions('zoomAndPan');
 
     return {
@@ -292,8 +303,7 @@ export let ThemeManager = class ThemeManager extends BaseThemeManager {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_ThemeManager(value: typeof ThemeManager): void {
   ThemeManager = value;
 }

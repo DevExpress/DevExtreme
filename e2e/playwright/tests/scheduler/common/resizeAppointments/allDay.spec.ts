@@ -1,4 +1,5 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -39,7 +40,7 @@ test.describe('Resize appointments in All Day Panel', () => {
       ],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointment1 = scheduler.getAppointment('1st');
     const appointment2 = scheduler.getAppointment('2nd');
     const appointment3 = scheduler.getAppointment('3rd');

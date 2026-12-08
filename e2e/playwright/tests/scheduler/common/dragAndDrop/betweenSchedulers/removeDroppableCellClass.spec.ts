@@ -1,4 +1,7 @@
+import type { Cancelable } from 'devextreme/common/core/events';
+import type { AppointmentDraggingAddEvent, AppointmentDraggingRemoveEvent } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../helpers/domUtils';
 import { dragToElement } from '../../../../../helpers/dragUtils';
@@ -43,13 +46,13 @@ const withAppointmentDragging = ({
   ...options,
   appointmentDragging: {
     group: 'testDragGroup',
-    onRemove(e) {
+    onRemove(e: AppointmentDraggingRemoveEvent) {
       e.component.deleteAppointment(e.itemData);
     },
-    onAdd(e) {
+    onAdd(e: AppointmentDraggingAddEvent) {
       e.component.addAppointment(e.itemData);
     },
-    [cancelMethodName]: (e) => {
+    [cancelMethodName]: (e: Cancelable) => {
       e.cancel = true;
     },
   },
@@ -58,9 +61,9 @@ const withAppointmentDragging = ({
 test.describe('Cancel drag-n-drop when dragging an appointment from one scheduler to another', () => {
   METHODS_TO_CANCEL.forEach((methodName) => {
     test(`Should remove drag-n-drop classes if event was canceled in method ${methodName}`, async ({ page }) => {
-      await setStyleAttribute(page, '#container', 'display: flex;');
-      await appendElementTo(page, '#container', 'div', FIRST_SCHEDULER_SELECTOR);
-      await appendElementTo(page, '#container', 'div', SECOND_SCHEDULER_SELECTOR);
+      await setStyleAttribute(page, DEFAULT_SELECTOR, 'display: flex;');
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', FIRST_SCHEDULER_SELECTOR);
+      await appendElementTo(page, DEFAULT_SELECTOR, 'div', SECOND_SCHEDULER_SELECTOR);
 
       await createWidget(
         page,

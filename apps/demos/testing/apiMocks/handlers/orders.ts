@@ -28,7 +28,16 @@ const orderDate = (index: number): string => {
   return `${base.getUTCFullYear()}-${pad(base.getUTCMonth() + 1)}-${pad(base.getUTCDate())}T00:00:00`;
 };
 
-const buildRow = (index: number) => ({
+type OrderRow = {
+  OrderNumber: number;
+  OrderDate: string;
+  StoreCity: string;
+  StoreState: string;
+  Employee: string;
+  SaleAmount: number;
+};
+
+const buildRow = (index: number): OrderRow => ({
   OrderNumber: 10248 + index,
   OrderDate: orderDate(index),
   StoreCity: cities[index % cities.length],

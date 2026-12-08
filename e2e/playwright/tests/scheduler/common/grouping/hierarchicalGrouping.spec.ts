@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
+import type { DxElement } from 'devextreme/core/element';
+import type { Orientation, ViewType } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
@@ -9,10 +12,16 @@ import {
   hierarchicalRooms,
 } from './hierarchicalGrouping.data';
 
+interface ResourceCellTemplateData {
+  text: string;
+  color?: string;
+  isLeaf: boolean;
+}
+
 const createScheduler = async (
   page: Page,
-  view: string,
-  groupOrientation: string,
+  view: ViewType,
+  groupOrientation: Orientation,
   rtlEnabled = false,
 ): Promise<void> => {
   await createWidget(page, 'dxScheduler', (arg) => ({
@@ -31,7 +40,7 @@ const createScheduler = async (
       label: 'Room',
       allowMultiple: true,
     }],
-    resourceCellTemplate(itemData, _index, element) {
+    resourceCellTemplate(itemData: ResourceCellTemplateData, _index: number, element: DxElement) {
       const { text, color, isLeaf } = itemData;
 
       $(element).append(
@@ -46,7 +55,7 @@ const createScheduler = async (
       groupOrientation: arg.groupOrientation,
     }],
     currentView: arg.view,
-  }), '#container', {
+  }), DEFAULT_SELECTOR, {
     arg: {
       appointments: hierarchicalAppointments,
       rooms: hierarchicalRooms,
@@ -63,15 +72,15 @@ const shouldScrollToMiddleGroup = (view: string, groupOrientation: string): bool
 );
 
 const runScreenshotTest = (
-  view: string,
-  groupOrientation: string,
+  view: ViewType,
+  groupOrientation: Orientation,
   rtlEnabled = false,
 ): void => {
   test(`Hierarchical grouping layout test (view='${view}', groupOrientation=${groupOrientation}${rtlEnabled ? ', rtl=true' : ''})`, async ({ page }) => {
     await createScheduler(page, view, groupOrientation, rtlEnabled);
 
     if (shouldScrollToMiddleGroup(view, groupOrientation)) {
-      const scheduler = new Scheduler(page, '#container');
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       await scrollToDate(page, new Date(2021, 3, 26, 12), { roomId: 201 });
       await expect.poll(async () => (await scheduler.getHeaderScroll()).left)
@@ -89,8 +98,8 @@ test.describe('Scheduler: Hierarchical grouping layout', () => {
   // visual: generic.light
   // visual: fluent.blue.light
   // visual: material.blue.light
-  ['vertical', 'horizontal'].forEach((groupOrientation) => {
-    ['day', 'week', 'workWeek', 'month'].forEach((view) => {
+  (['vertical', 'horizontal'] as const).forEach((groupOrientation) => {
+    (['day', 'week', 'workWeek', 'month'] as const).forEach((view) => {
       runScreenshotTest(view, groupOrientation);
     });
   });
@@ -98,8 +107,8 @@ test.describe('Scheduler: Hierarchical grouping layout', () => {
   // visual: generic.light
   // visual: fluent.blue.light
   // visual: material.blue.light
-  ['vertical', 'horizontal'].forEach((groupOrientation) => {
-    ['timelineDay', 'timelineWeek', 'timelineMonth']
+  (['vertical', 'horizontal'] as const).forEach((groupOrientation) => {
+    (['timelineDay', 'timelineWeek', 'timelineMonth'] as const)
       .filter((view) => groupOrientation !== 'horizontal' || view === 'timelineDay')
       .forEach((view) => {
         runScreenshotTest(view, groupOrientation);

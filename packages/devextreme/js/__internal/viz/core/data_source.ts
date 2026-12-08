@@ -1,57 +1,54 @@
-/* eslint-disable no-continue */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 import { noop } from '@ts/core/utils/common';
-import { DataHelperMixin } from '@ts/data/m_data_helper';
+import { DataHelperMixin } from '@ts/data/data_helper';
+import type { DataHelperMixinMembers } from '@ts/data/types';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 
 export interface DataSourcePluginMembers {
   _dataIsLoaded: () => boolean;
   _dataSourceItems: () => ThemeValue;
   _updateDataSource: () => void;
 }
+
+type DataSourceHost = BaseWidgetInstance & DataSourcePluginMembers & DataHelperMixinMembers & {
+  _dataSourceChangedHandler: () => void;
+};
+
 const { postCtor } = DataHelperMixin;
-let name;
 const members = {
-  _dataSourceLoadErrorHandler() {
+  _dataSourceLoadErrorHandler(this: DataSourceHost): void {
     this._dataSourceChangedHandler();
   },
 
-  _dataSourceOptions() {
+  _dataSourceOptions(): { paginate: boolean } {
     return { paginate: false };
   },
 
-  _updateDataSource() {
+  _updateDataSource(this: DataSourceHost): void {
     this._refreshDataSource();
     if (!this.option('dataSource')) {
       this._dataSourceChangedHandler();
     }
   },
 
-  _dataIsLoaded() {
+  _dataIsLoaded(this: DataSourceHost): boolean {
     return !this._dataSource || this._dataSource.isLoaded();
   },
 
-  _dataSourceItems() {
+  _dataSourceItems(this: DataSourceHost): ThemeValue {
     return this._dataSource?.items();
   },
 };
 
-for (name in DataHelperMixin) {
-  if (name === 'postCtor') {
-    continue;
+for (const name of Object.keys(DataHelperMixin)) {
+  if (name !== 'postCtor') {
+    members[name] = DataHelperMixin[name];
   }
-
-  members[name] = DataHelperMixin[name];
 }
 
 export const plugin = {
   name: 'data_source',
-  init() {
+  init(this: DataSourceHost): void {
     postCtor.call(this);
   },
   dispose: noop,

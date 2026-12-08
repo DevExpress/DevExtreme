@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Scheduler from '../../../../models/scheduler';
 
@@ -16,7 +17,7 @@ test.describe('Scheduler: Cells Selection in Virtual Scrolling', () => {
       }],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.getAppointment('Appointment').element.click();
     await scheduler.getDateTableCell(0, 0).click();

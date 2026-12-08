@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { domAdapter } from '@ts/core/dom_adapter';
 import { renderer as $ } from '@ts/core/renderer';
 import { noop } from '@ts/core/utils/common';
@@ -19,6 +18,7 @@ import type { TooltipPluginMembers } from '@ts/viz/core/tooltip';
 import { plugin as tooltipPlugin } from '@ts/viz/core/tooltip';
 import type { Coords } from '@ts/viz/core/types';
 import { pointInCanvas } from '@ts/viz/core/utils';
+import type { Translator2DInstance } from '@ts/viz/translators/translator2d';
 import { Translator2D } from '@ts/viz/translators/translator2d';
 
 const DEFAULT_LINE_SPACING = 2;
@@ -39,7 +39,8 @@ export interface SparklineSize {
 }
 
 export interface SparklineAxis {
-  getTranslator: () => ThemeValue;
+  name?: undefined;
+  getTranslator: () => Translator2DInstance;
   update: (range: ThemeValue, canvas: ThemeValue, options?: ThemeValue) => void;
   getVisibleArea: () => number[];
   visualRange: () => void;
@@ -59,8 +60,6 @@ function inCanvas({ width, height }: SparklineSize, x: number, y: number): boole
     top: 0,
     right: width,
     bottom: height,
-    width,
-    height,
   }, x, y);
 }
 
@@ -112,7 +111,7 @@ function createAxis(isHorizontal?: boolean): SparklineAxis {
   });
 
   return {
-    getTranslator(): ThemeValue {
+    getTranslator(): Translator2DInstance {
       return translator;
     },
     update(range: ThemeValue, canvas: ThemeValue, options?: ThemeValue): void {
@@ -133,9 +132,17 @@ function createAxis(isHorizontal?: boolean): SparklineAxis {
   };
 }
 
-interface BaseSparkline extends TooltipPluginMembers {}
-
 abstract class BaseSparkline extends BaseWidget {
+  declare _tooltip: TooltipPluginMembers['_tooltip'];
+
+  declare _disposeTooltip: TooltipPluginMembers['_disposeTooltip'];
+
+  declare _initTooltip: TooltipPluginMembers['_initTooltip'];
+
+  declare _setTooltipOptions: TooltipPluginMembers['_setTooltipOptions'];
+
+  declare _setTooltipRendererOptions: TooltipPluginMembers['_setTooltipRendererOptions'];
+
   _tooltipTracker;
 
   _argumentAxis!: SparklineAxis;

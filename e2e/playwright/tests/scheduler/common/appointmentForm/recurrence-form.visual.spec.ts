@@ -1,10 +1,9 @@
 import { test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { mockDate } from '../../../../helpers/mockDate';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-
-const SCHEDULER_SELECTOR = '#container';
 
 test.describe('Appointment Form: Recurrence Form', () => {
   // The recurrence editors default to today's date; a strict comparison fails on every new day.
@@ -30,7 +29,7 @@ test.describe('Appointment Form: Recurrence Form', () => {
         endDate: new Date('2024-01-01T11:00:00'),
       };
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
 
       await appointmentPopup.selectRepeatValue(frequency);
@@ -66,7 +65,7 @@ test.describe('Appointment Form: Recurrence Form', () => {
       recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=1',
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, true);
     await appointmentPopup.clickRecurrenceSettingsButton();
 
@@ -95,7 +94,7 @@ test.describe('Appointment Form: Recurrence Form', () => {
       recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=10',
     };
 
-    const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const appointmentPopup = await scheduler.openAppointmentPopup(appointment, false);
     await appointmentPopup.clickRecurrenceSettingsButton();
 
@@ -122,7 +121,7 @@ test.describe('Appointment Form: Recurrence Form', () => {
         },
       });
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
       const appointmentPopup = await scheduler.openAppointmentPopup(undefined, false);
       await appointmentPopup.selectRepeatValue('Weekly');
@@ -153,15 +152,19 @@ test.describe('Appointment Form: Recurrence Form', () => {
             iconsShowMode: 'both',
             labelMode: 'static',
             items: [
+              // @ts-expect-error item by name
               'mainGroup',
               {
                 name: 'recurrenceGroup',
                 items: [
+                  // @ts-expect-error item by name
                   'recurrenceStartDateGroup',
+                  // @ts-expect-error item by name
                   'recurrenceRuleGroup',
                   {
                     name: 'recurrenceEndGroup',
                     items: [
+                      // @ts-expect-error item by name
                       'recurrenceEndIcon',
                       {
                         name: 'recurrenceEndEditor',
@@ -186,7 +189,7 @@ test.describe('Appointment Form: Recurrence Form', () => {
         recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=10',
       };
 
-      const scheduler = new Scheduler(page, SCHEDULER_SELECTOR);
+      const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
       const appointmentPopup = await scheduler.openAppointmentPopup(appointment, true);
 
       await appointmentPopup.clickRecurrenceSettingsButton();

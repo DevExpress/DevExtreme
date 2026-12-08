@@ -1,4 +1,5 @@
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { insertStylesheetRulesToPage } from '../../../../../helpers/domUtils';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
@@ -39,7 +40,7 @@ test.describe('Scheduler: Current Time Indication: Shader with Virtual Scrolling
       scrolling: { mode: 'virtual' },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,
@@ -66,13 +67,14 @@ test.describe('Scheduler: Current Time Indication: Shader with Virtual Scrolling
       startDayHour: 8,
       endDayHour: 18,
       currentDate: new Date(2025, 9, 15),
+      // @ts-expect-error private option
       indicatorTime: new Date(2025, 9, 15, 17, 30),
       height: 400,
       shadeUntilCurrentTime: true,
       scrolling: { mode: 'virtual' },
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await testScreenshot(
       page,

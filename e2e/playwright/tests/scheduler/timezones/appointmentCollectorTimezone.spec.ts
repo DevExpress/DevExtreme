@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { getTimezoneTest, MACHINE_TIMEZONES } from '../../../helpers/timezones';
 import Scheduler from '../../../models/scheduler';
@@ -39,7 +40,7 @@ test.describe('Scheduler - Appointment Collector Timezone', () => {
           maxAppointmentsPerCell: 3,
         });
 
-        const scheduler = new Scheduler(page, '#container');
+        const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
         const schedulerCollector = scheduler.collectors.get(0);
         const expectedDate = 'March 5, 2021';
 

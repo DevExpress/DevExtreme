@@ -608,7 +608,6 @@ class FileManagerThumbnailListBox extends CollectionWidget<FileManagerThumbnailL
 
     const deferred = this._syncFocusedItemKeyDeferred;
 
-    // @ts-expect-error
     if (this._dataSource?.isLoading()) {
       return deferred?.promise();
     }

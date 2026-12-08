@@ -1,4 +1,5 @@
 import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo } from '../../../helpers/domUtils';
 
@@ -7,7 +8,7 @@ const WHEEL_STEP_PX = 100;
 const WHEEL_STEP_COUNT = 3;
 
 test('Scrolling a ScrollView by mouse wheel leaves the page in place (T1337899)', async ({ page }) => {
-  await appendElementTo(page, '#container', 'div', 'scrollView');
+  await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scrollView');
   await appendElementTo(page, '#scrollView', 'div', 'scrollViewContent', { height: '2000px' });
   await appendElementTo(page, '#otherContainer', 'div', 'pageContent', { height: '3000px' });
   await createWidget(page, 'dxScrollView', {

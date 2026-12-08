@@ -1,6 +1,3 @@
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
@@ -8,14 +5,35 @@ import { isDefined } from '@ts/core/utils/type';
 import { plugins } from '@ts/viz/core/annotations';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { convertPolarToXY, normalizeAngle } from '@ts/viz/core/utils';
 
+import type { PolarAxis } from './axes/polar_axes';
 import { AdvancedChart } from './chart_components/advanced_chart';
+import type { PolarSeries } from './series/base_series';
 
 const DEFAULT_PANE_NAME = 'default';
 const DOUBLE_PI_ANGLE = 360;
 
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+the polar chart narrows the axis types it inherits */
+interface PolarChart {
+  getArgumentAxis(): PolarAxis;
+  getValueAxis(name?: string): PolarAxis | undefined;
+}
+/* eslint-enable @typescript-eslint/method-signature-style */
+
+/* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
+the polar chart narrows the axis types it inherits */
 class PolarChart extends AdvancedChart {
+  declare _argumentAxes: PolarAxis[];
+
+  declare _valueAxes: PolarAxis[];
+
+  declare series: PolarSeries[];
+
   _createPanes(): ThemeValue {
     super._createPanes();
     return [{ name: DEFAULT_PANE_NAME }];
@@ -49,7 +67,9 @@ class PolarChart extends AdvancedChart {
     const themeManager = this._themeManager;
     const axisUserOptions = this.option('argumentAxis');
     const argumentAxisOptions = themeManager.getOptions('argumentAxis', axisUserOptions) || {};
-    const startAngle = isFinite(argumentAxisOptions.startAngle) ? normalizeAngle(argumentAxisOptions.startAngle) : 0;
+    const startAngle = isFinite(argumentAxisOptions.startAngle)
+      ? normalizeAngle(argumentAxisOptions.startAngle)
+      : 0;
 
     return {
       type: this.option('useSpiderWeb') && isArgumentAxis ? 'discrete' : axisOptions.type,
@@ -156,7 +176,12 @@ class PolarChart extends AdvancedChart {
     }
   }
 
-  _createClipCircle(clipArray: ThemeValue, left: ThemeValue, top: ThemeValue, radius: number): void {
+  _createClipCircle(
+    clipArray: ThemeValue,
+    left: ThemeValue,
+    top: ThemeValue,
+    radius: number,
+  ): void {
     let clipCircle = clipArray[0];
 
     if (!clipCircle) {
@@ -169,14 +194,24 @@ class PolarChart extends AdvancedChart {
 
   _applyExtraSettings(series: ThemeValue): void {
     const wideClipRect = this._panesClipRects.wide[0];
-    series.setClippingParams(this._panesClipRects.base[0].id, wideClipRect && wideClipRect.id, false, false);
+    series.setClippingParams(
+      (this._panesClipRects.base[0] as SvgElementInstance).id,
+      wideClipRect && wideClipRect.id,
+      false,
+      false,
+    );
   }
 
   getActualAngle(angle: number): ThemeValue {
     return this.getArgumentAxis().getOptions().inverted ? DOUBLE_PI_ANGLE - angle : angle;
   }
 
-  getXYFromPolar(angle: number, radius: number, argument: ThemeValue, value: ThemeValue): ThemeValue {
+  getXYFromPolar(
+    angle: number,
+    radius: number,
+    argument: ThemeValue,
+    value: ThemeValue,
+  ): ThemeValue {
     const layoutInfo = {
       angle: undefined,
       radius: undefined,
@@ -190,7 +225,9 @@ class PolarChart extends AdvancedChart {
 
     const argAxis = this.getArgumentAxis();
     const startAngle = argAxis.getAngles()[0];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let argAngle;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let translatedRadius;
 
     if (isDefined(argument)) {
@@ -202,7 +239,7 @@ class PolarChart extends AdvancedChart {
     }
 
     if (isDefined(value)) {
-      translatedRadius = this.getValueAxis().getTranslator().translate(value);
+      translatedRadius = (this.getValueAxis() as PolarAxis).getTranslator().translate(value);
     } else if (isFinite(radius)) {
       translatedRadius = radius;
     } else if (!isDefined(radius)) {
@@ -211,7 +248,10 @@ class PolarChart extends AdvancedChart {
 
     if (isDefined(argAngle) && isDefined(translatedRadius)) {
       const coords = convertPolarToXY(argAxis.getCenter(), startAngle, argAngle, translatedRadius);
-      extend(layoutInfo, coords, { angle: argAxis.getTranslatedAngle(argAngle), radius: translatedRadius });
+      extend(layoutInfo, coords, {
+        angle: argAxis.getTranslatedAngle(argAngle),
+        radius: translatedRadius,
+      });
     }
 
     return layoutInfo;

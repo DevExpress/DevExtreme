@@ -1,9 +1,10 @@
 import { expect, test } from '../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { dragToOffset } from '../../../../helpers/dragUtils';
 import Scheduler from '../../../../models/scheduler';
 import createScheduler from './init/widget.setup';
 
-test.describe('Resize appointments in the Scheduler with vertical groupping', () => {
+test.describe('Resize appointments in the Scheduler with vertical grouping', () => {
   test('Should correctly calculate group resizing area (T1025952)', async ({ page }) => {
     await createScheduler(page, {
       dataSource: [
@@ -48,7 +49,7 @@ test.describe('Resize appointments in the Scheduler with vertical groupping', ()
       ],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
     const firstAppointment = scheduler.getAppointment('first');
     const secondAppointment = scheduler.getAppointment('second');
 
@@ -96,7 +97,7 @@ test.describe('Resize appointments in the Scheduler with vertical groupping', ()
       ],
     });
 
-    const scheduler = new Scheduler(page, '#container');
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
 
     await scheduler.scrollTo(new Date(2021, 3, 21, 9, 30), { priorityId: 2 });
 

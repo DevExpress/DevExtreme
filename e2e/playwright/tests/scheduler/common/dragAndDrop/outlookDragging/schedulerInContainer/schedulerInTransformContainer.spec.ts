@@ -1,4 +1,5 @@
 import { test } from '../../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../../helpers/const';
 import { createWidget } from '../../../../../../helpers/createWidget';
 import { appendElementTo, setStyleAttribute } from '../../../../../../helpers/domUtils';
 import { dragToOffset } from '../../../../../../helpers/dragUtils';
@@ -7,8 +8,8 @@ import Scheduler from '../../../../../../models/scheduler';
 
 test.describe('Outlook dragging, for case scheduler in container with transform style', () => {
   test('Dragging should be work right in case dxScheduler placed in container with transform style', async ({ page }) => {
-    await setStyleAttribute(page, '#container', 'margin-top: 100px; margin-left: 100px; transform: translate(0px, 0px);');
-    await appendElementTo(page, '#container', 'div', 'scheduler');
+    await setStyleAttribute(page, DEFAULT_SELECTOR, 'margin-top: 100px; margin-left: 100px; transform: translate(0px, 0px);');
+    await appendElementTo(page, DEFAULT_SELECTOR, 'div', 'scheduler');
 
     await createWidget(page, 'dxScheduler', {
       dataSource: [{

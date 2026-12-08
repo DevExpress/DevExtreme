@@ -1,10 +1,13 @@
+import type { DxElement } from 'devextreme/core/element';
 import type {
   Appointment,
+  AppointmentTemplateData,
   Orientation,
   ScrollMode,
   ViewType,
 } from 'devextreme/ui/scheduler';
 import { test } from '../../../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 
 import { generateOptionMatrix } from '../../../../../helpers/generateOptionMatrix';
@@ -211,8 +214,8 @@ test.describe('Layout:Templates:appointmentTemplate:targetedData', () => {
 
       await createWidget(page, 'dxScheduler', (options: Record<string, unknown>) => ({
         ...options,
-        appointmentTemplate(model, _, element) {
-          const { groupId: targetedId } = model.targetedAppointmentData;
+        appointmentTemplate(model: AppointmentTemplateData, _: number, element: DxElement) {
+          const { groupId: targetedId } = model.targetedAppointmentData!;
           const { groupId } = model.appointmentData;
 
           if (groupId !== targetedId[0]) {
@@ -222,7 +225,7 @@ test.describe('Layout:Templates:appointmentTemplate:targetedData', () => {
           element.append(`tid[${targetedId}] gid[${groupId}]`);
           return element;
         },
-      }), '#container', {
+      }), DEFAULT_SELECTOR, {
         arg: {
           rtlEnabled,
           height: 600,

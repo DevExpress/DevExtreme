@@ -70,7 +70,7 @@ QUnit.module('Vertical Workspace with horizontal scrollbar', {
 
         dateTableScrollable.scrollTo({ left: 100 });
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             assert.equal(headerScrollable.scrollLeft(), 100, 'Scroll position is OK');
             done();
         });

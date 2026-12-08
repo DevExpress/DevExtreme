@@ -7,7 +7,9 @@ import {
     seriesMockData,
 } from '../../helpers/chartMocks.js';
 
-$('<div id="chartContainer">').appendTo('#qunit-fixture');
+QUnit.testStart(() => {
+    $('<div id="chartContainer">').appendTo('#qunit-fixture');
+});
 
 QUnit.module('dxChart Business Ranges', environment);
 

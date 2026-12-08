@@ -3,12 +3,15 @@
   "version": "26.2.2",
   "scripts": {
     "test": "node ./runner.mjs",
+    "apply-etalons": "node ../../tools/playwright/apply-etalons.mjs",
     "lint": "eslint",
     "type-check": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@types/jquery": "catalog:",
+    "axe-core": "catalog:",
     "devextreme": "workspace:*",
     "eslint": "catalog:",
     "@eslint/js": "catalog:",

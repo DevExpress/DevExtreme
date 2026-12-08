@@ -518,6 +518,23 @@ describe('DataGrid editing', () => {
     });
   });
 
+  describe('Keys that can\'t be serialized to JSON (T1338844)', () => {
+    it('should save a row', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: BigInt(1), name: 'Item 1' }, { id: BigInt(2), name: 'Item 2' }],
+        columns: ['name'],
+        editing: { mode: 'batch', allowUpdating: true },
+      });
+
+      instance.cellValue(0, 0, 'Changed item');
+      instance.saveEditData().catch(() => {});
+      await flushAsync();
+
+      expect(instance.hasEditData()).toBe(false);
+      expect(instance.cellValue(0, 0)).toBe('Changed item');
+    });
+  });
+
   describe('Pending operations when the editing controller re-inits', () => {
     it('should reject each pending operation with "cancel"', async () => {
       const { instance } = await createDataGrid({

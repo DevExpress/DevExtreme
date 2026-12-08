@@ -15,9 +15,6 @@ import ListEdit from '@ts/ui/list/list.edit';
 const LIST_CLASS_PREFIX = 'dx-list';
 
 class ListSearch extends ListEdit {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _dataSource!: any;
-
   _searchBoxController!: SearchBoxController;
 
   // eslint-disable-next-line @stylistic/max-len
@@ -157,6 +154,7 @@ class ListSearch extends ListEdit {
           return;
         }
         if (name === 'searchMode') {
+          // @ts-expect-error DataSource.searchOperation() treats undefined as the getter
           this._dataSource.searchOperation(getOperationBySearchMode(value));
         } else {
           this._dataSource[name](value);

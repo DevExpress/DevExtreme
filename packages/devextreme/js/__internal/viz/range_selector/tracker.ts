@@ -1,11 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { domAdapter } from '@ts/core/dom_adapter';
 import { each } from '@ts/core/utils/iterator';
 import { pointerEvents as msPointerEnabled } from '@ts/core/utils/support';
@@ -32,9 +24,30 @@ interface TrackerSlider {
   on: (events: DocumentEvents) => void;
 }
 
+interface TouchList {
+  length: number;
+}
+
+interface TrackerEvent {
+  which?: number;
+  type?: string;
+  touches?: TouchList;
+  originalEvent?: {
+    pointerType?: string;
+    touches?: TouchList;
+    buttons?: number;
+    MSPOINTER_TYPE_TOUCH?: string;
+    MSPOINTER_TYPE_MOUSE?: string;
+  };
+}
+
 interface TrackerController {
   getTrackerTargets: () => { area: ThemeValue; selectedArea: ThemeValue; sliders: TrackerSlider[] };
-  placeSliderAndBeginMoving: (firstPosition: number, secondPosition: number, e: ThemeValue) => MovingHandler;
+  placeSliderAndBeginMoving: (
+    firstPosition: number,
+    secondPosition: number,
+    e: ThemeValue,
+  ) => MovingHandler;
   moveSelectedArea: (screenPosition: number, e: ThemeValue) => void;
   beginSelectedAreaMoving: (initialPosition: number) => MovingHandler;
   beginSliderMoving: (initialIndex: number, initialPosition: number) => MovingHandler;
@@ -49,10 +62,9 @@ interface TrackerParams {
   controller: TrackerController;
 }
 
-function isLeftButtonPressed(event: ThemeValue): boolean {
-  const e = event || window.event;
-  const originalEvent = e.originalEvent;
-  const touches = e.touches;
+function isLeftButtonPressed(event: ThemeValue): boolean | undefined {
+  const e: TrackerEvent = event || window.event;
+  const { originalEvent, touches } = e;
   const pointerType = originalEvent ? originalEvent.pointerType : false;
   const eventTouches = originalEvent ? originalEvent.touches : false;
   const isMSPointerLeftClick = originalEvent && pointerType !== undefined && (pointerType === (originalEvent.MSPOINTER_TYPE_TOUCH || 'touch') || (pointerType === (originalEvent.MSPOINTER_TYPE_MOUSE || 'mouse') && originalEvent.buttons === 1));
@@ -62,8 +74,7 @@ function isLeftButtonPressed(event: ThemeValue): boolean {
 }
 
 function isMultiTouches(event: ThemeValue): boolean | null {
-  const originalEvent = event.originalEvent;
-  const touches = event.touches;
+  const { originalEvent, touches }: TrackerEvent = event;
   const eventTouches = originalEvent && originalEvent.touches;
 
   return (touches && touches.length > 1) || (eventTouches && eventTouches.length > 1) || null;
@@ -83,12 +94,12 @@ function stopPropagationAndPreventDefault(e: ThemeValue): void {
 }
 
 // Q375042
-function isTouchEventArgs(e: ThemeValue): boolean {
-  return e && e.type && e.type.indexOf('touch') === 0;
+function isTouchEventArgs(e: TrackerEvent | undefined): boolean | '' | undefined {
+  return e && e.type && e.type.startsWith('touch');
 }
 
 function getEventPageX(event: ThemeValue): number {
-  const originalEvent = event.originalEvent;
+  const { originalEvent } = event;
   let result = 0;
   if (event.pageX) {
     result = event.pageX;
@@ -105,41 +116,18 @@ function getEventPageX(event: ThemeValue): number {
   return result;
 }
 
-function initializeAreaEvents(controller: TrackerController, area: ThemeValue, state: TrackerState, getRootOffsetLeft: () => number): DocumentEvents {
+function initializeAreaEvents(
+  controller: TrackerController,
+  area: ThemeValue,
+  state: TrackerState,
+  getRootOffsetLeft: () => number,
+): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let initialPosition;
   let movingHandler: MovingHandler | null = null;
-  const docEvents = {
-    [pointerEvents.move](e: ThemeValue): void {
-      let position;
-      let offset;
-      if (isTouchEvent !== isTouchEventArgs(e)) return;
-
-      if (!isLeftButtonPressed(e)) {
-        cancel(e);
-      }
-      if (isActive) {
-        position = getEventPageX(e);
-        offset = getRootOffsetLeft();
-        if (movingHandler) {
-          movingHandler(position - offset, e);
-        } else if (state.manualRangeSelectionEnabled && Math.abs(initialPosition - position) >= MIN_MANUAL_SELECTING_WIDTH) {
-          movingHandler = controller.placeSliderAndBeginMoving(initialPosition - offset, position - offset, e);
-        }
-      }
-    },
-    [pointerEvents.up](e: ThemeValue): void {
-      let position;
-      if (isActive) {
-        position = getEventPageX(e);
-        if (!movingHandler && state.moveSelectedRangeByClick && Math.abs(initialPosition - position) < MIN_MANUAL_SELECTING_WIDTH) {
-          controller.moveSelectedArea(position - getRootOffsetLeft(), e);
-        }
-        cancel(e);
-      }
-    },
-  };
 
   function cancel(e: ThemeValue): void {
     if (isActive) {
@@ -150,8 +138,46 @@ function initializeAreaEvents(controller: TrackerController, area: ThemeValue, s
       }
     }
   }
+  const docEvents = {
+    [pointerEvents.move](e: ThemeValue): void {
+      if (isTouchEvent !== isTouchEventArgs(e)) return;
 
-  area.on(pointerEvents.down, (e) => {
+      if (!isLeftButtonPressed(e)) {
+        cancel(e);
+      }
+      if (isActive) {
+        const position = getEventPageX(e);
+        const offset = getRootOffsetLeft();
+        if (movingHandler) {
+          movingHandler(position - offset, e);
+        } else if (
+          state.manualRangeSelectionEnabled
+          && Math.abs(initialPosition - position) >= MIN_MANUAL_SELECTING_WIDTH
+        ) {
+          movingHandler = controller.placeSliderAndBeginMoving(
+            initialPosition - offset,
+            position - offset,
+            e,
+          );
+        }
+      }
+    },
+    [pointerEvents.up](e: ThemeValue): void {
+      if (isActive) {
+        const position = getEventPageX(e);
+        if (
+          !movingHandler
+          && state.moveSelectedRangeByClick
+          && Math.abs(initialPosition - position) < MIN_MANUAL_SELECTING_WIDTH
+        ) {
+          controller.moveSelectedArea(position - getRootOffsetLeft(), e);
+        }
+        cancel(e);
+      }
+    },
+  };
+
+  area.on(pointerEvents.down, (e: ThemeValue) => {
     if (!state.enabled || !isLeftButtonPressed(e) || isActive) return;
 
     isActive = true;
@@ -161,10 +187,25 @@ function initializeAreaEvents(controller: TrackerController, area: ThemeValue, s
   return docEvents;
 }
 
-function initializeSelectedAreaEvents(controller: TrackerController, area: ThemeValue, state: TrackerState, getRootOffsetLeft: () => number): DocumentEvents {
+function initializeSelectedAreaEvents(
+  controller: TrackerController,
+  area: ThemeValue,
+  state: TrackerState,
+  getRootOffsetLeft: () => number,
+): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
+
+  function cancel(e: ThemeValue): void {
+    if (isActive) {
+      isActive = false;
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
+      movingHandler = null;
+    }
+  }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
       if (isTouchEvent !== isTouchEventArgs(e)) return;
@@ -181,16 +222,7 @@ function initializeSelectedAreaEvents(controller: TrackerController, area: Theme
     [pointerEvents.up]: cancel,
   };
 
-  function cancel(e: ThemeValue): void {
-    if (isActive) {
-      isActive = false;
-      // @ts-expect-error movingHandler is set whenever isActive is true
-      movingHandler.complete(e);
-      movingHandler = null;
-    }
-  }
-
-  area.on(pointerEvents.down, (e) => {
+  area.on(pointerEvents.down, (e: ThemeValue) => {
     if (!state.enabled || !isLeftButtonPressed(e) || isActive) return;
 
     isActive = true;
@@ -201,10 +233,25 @@ function initializeSelectedAreaEvents(controller: TrackerController, area: Theme
   return docEvents;
 }
 
-function initializeSliderEvents(controller: TrackerController, sliders: TrackerSlider[], state: TrackerState, getRootOffsetLeft: () => number): DocumentEvents {
+function initializeSliderEvents(
+  controller: TrackerController,
+  sliders: TrackerSlider[],
+  state: TrackerState,
+  getRootOffsetLeft: () => number,
+): DocumentEvents {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let isTouchEvent;
   let isActive = false;
   let movingHandler: MovingHandler | null = null;
+
+  function cancel(e: ThemeValue): void {
+    if (isActive) {
+      isActive = false;
+      // @ts-expect-error movingHandler is set whenever isActive is true
+      movingHandler.complete(e);
+      movingHandler = null;
+    }
+  }
   const docEvents = {
     [pointerEvents.move](e: ThemeValue): void {
       if (isTouchEvent !== isTouchEventArgs(e)) return;
@@ -239,32 +286,33 @@ function initializeSliderEvents(controller: TrackerController, sliders: TrackerS
     });
   });
 
-  function cancel(e: ThemeValue): void {
-    if (isActive) {
-      isActive = false;
-      // @ts-expect-error movingHandler is set whenever isActive is true
-      movingHandler.complete(e);
-      movingHandler = null;
-    }
-  }
-
   return docEvents;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tracker = class Tracker {
   declare _state: TrackerState;
 
   declare _docEvents: DocumentEvents[];
 
   constructor(params: TrackerParams) {
-    const state = this._state = {};
+    this._state = {};
+    const state = this._state;
     const targets = params.controller.getTrackerTargets();
     if (msPointerEnabled) {
       params.renderer.root.css({ msTouchAction: 'pinch-zoom' });
     }
+
+    function getRootOffsetLeft(): number {
+      return params.renderer.getRootOffset().left;
+    }
     this._docEvents = [
-      initializeSelectedAreaEvents(params.controller, targets.selectedArea, state, getRootOffsetLeft),
+      initializeSelectedAreaEvents(
+        params.controller,
+        targets.selectedArea,
+        state,
+        getRootOffsetLeft,
+      ),
       initializeAreaEvents(params.controller, targets.area, state, getRootOffsetLeft),
       initializeSliderEvents(params.controller, targets.sliders, state, getRootOffsetLeft),
     ];
@@ -272,10 +320,6 @@ export let Tracker = class Tracker {
     each(this._docEvents, (_, events) => {
       eventsEngine.on(domAdapter.getDocument(), events);
     });
-
-    function getRootOffsetLeft(): number {
-      return params.renderer.getRootOffset().left;
-    }
   }
 
   dispose(): void {
@@ -293,8 +337,7 @@ export let Tracker = class Tracker {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Tracker(value: typeof Tracker): void {
   Tracker = value;
 }

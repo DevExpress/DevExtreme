@@ -14,7 +14,7 @@ on:
 
 env:
   NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 512MB
+  NX_MAX_CACHE_SIZE: 1GB
   RUN_TESTS: true
 
 jobs:
@@ -210,7 +210,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.determine-playwright-matrix.outputs.matrix) }}
     runs-on: devextreme-shr2
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
     - name: Get sources
@@ -229,7 +229,7 @@ jobs:
     - name: Setup Chrome
       uses: ./.github/actions/setup-chrome
       with:
-        chrome-version: '155.0.8059.39'
+        chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
       uses: actions/setup-node@v7
@@ -258,7 +258,7 @@ jobs:
 
     - name: Sanitize job name
       if: ${{ always() }}
-      run: echo "JOB_NAME=$(echo "${{ matrix.name }}" | tr -c 'A-Za-z0-9._-' '-')" >> $GITHUB_ENV
+      run: echo "JOB_NAME=$(printf '%s' "${{ matrix.name }}" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/-$//')" >> $GITHUB_ENV
 
     - name: Run Playwright tests
       working-directory: ./e2e/playwright
@@ -269,6 +269,10 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
+        # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
+        FLAKY_REPORT_JOB: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
+        FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
+        FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
       run: |
         THEME="--theme ${{ matrix.theme || 'fluent.blue.light' }}"
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
@@ -277,6 +281,18 @@ jobs:
         all_args="$COMPONENT_FOLDER $CONCURRENCY $INDICES $THEME"
         echo "$all_args"
         pnpm run test $all_args
+
+    # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
+    # and names the new files. It comes before the blob upload, which runs only after a failure.
+    - name: Fail on new etalons
+      if: ${{ always() }}
+      run: |
+        new_etalons=$(git ls-files --others --exclude-standard -- 'e2e/playwright/tests/**/etalons/*.png')
+        if [ -n "$new_etalons" ]; then
+          echo "::error::The tests wrote etalons that are not in the repository. They are in the playwright-etalons artifact:"
+          echo "$new_etalons"
+          exit 1
+        fi
 
     - name: Upload blob report
       if: ${{ failure() }}
@@ -287,26 +303,40 @@ jobs:
         if-no-files-found: ignore
 
     - name: Upload test traces and screenshot diffs
-      if: ${{ failure() }}
+      if: ${{ always() }}
       uses: actions/upload-artifact@v7
       with:
         name: playwright-traces-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/playwright/artifacts/test-results
         if-no-files-found: ignore
 
-    - name: Collect new etalons
-      if: ${{ failure() }}
-      run: |
-        mkdir -p "$RUNNER_TEMP/new-etalons"
-        git ls-files --others --exclude-standard -z -- 'e2e/playwright/tests/**/etalons/*.png' \
-          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/new-etalons"
+    - name: Upload flaky test report
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-flaky-report-${{ env.JOB_NAME }}
+        path: ${{ github.workspace }}/e2e/playwright/artifacts/flaky-report.json
+        retention-days: 1
+        if-no-files-found: ignore
 
-    - name: Upload new etalons
-      if: ${{ failure() }}
+    # One folder at repository paths: the new etalons the tests wrote, and the etalons of the failed
+    # shots that tools/playwright/etalonCollector.ts collected. Two paths would be rooted at their
+    # common ancestor.
+    - name: Collect etalons
+      if: ${{ always() }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/etalons"
+        git ls-files --others --exclude-standard -z -- 'e2e/playwright/tests/**/etalons/*.png' \
+          | xargs -0 -r cp --parents -t "$RUNNER_TEMP/etalons"
+        collected=e2e/playwright/artifacts/collected-etalons
+        if [ -d "$collected" ]; then cp -R "$collected/." "$RUNNER_TEMP/etalons"; fi
+
+    - name: Upload etalons
+      if: ${{ always() }}
       uses: actions/upload-artifact@v7
       with:
         name: playwright-etalons-${{ env.JOB_NAME }}
-        path: ${{ runner.temp }}/new-etalons
+        path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
 
   merge-artifacts:
@@ -332,6 +362,7 @@ jobs:
             blobs: /^playwright-blob-/,
             traces: /^playwright-traces-/,
             etalons: /^playwright-etalons-/,
+            flaky: /^playwright-flaky-report-/,
           };
 
           for (const [outputName, pattern] of Object.entries(artifactGroups)) {
@@ -385,8 +416,10 @@ jobs:
         path: ${{ github.workspace }}/playwright-report
         if-no-files-found: error
 
+    # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+    # without a status function such as !cancelled() gets an implicit success().
     - name: Merge test traces
-      if: steps.mergeable-artifacts.outputs.traces == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.traces == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -395,11 +428,51 @@ jobs:
         separate-directories: true
         delete-merged: true
 
-    - name: Merge new etalons
-      if: steps.mergeable-artifacts.outputs.etalons == 'true'
+    - name: Merge etalons
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.etalons == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
         name: playwright-etalons
         pattern: playwright-etalons-*
         delete-merged: true
+
+    - name: Download flaky test reports
+      id: download-flaky-reports
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.flaky == 'true' }}
+      uses: actions/download-artifact@v7
+      with:
+        pattern: playwright-flaky-report-*
+        path: ${{ github.workspace }}/flaky-reports
+
+    # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
+    - name: Build flaky candidates report
+      id: build-flaky-candidates
+      if: ${{ !cancelled() && steps.download-flaky-reports.outcome == 'success' }}
+      run: |
+        mkdir -p artifacts
+        report=artifacts/flaky-candidates.json
+        find flaky-reports -type f -name flaky-report.json -print0 \
+          | xargs -0 jq -s '{ schemaVersion: 1, candidates: (map(.candidates) | add) }' \
+          > "$report"
+
+        {
+          echo "## Flaky tests"
+          echo ""
+          if [ "$(jq '.candidates | length' "$report")" -eq 0 ]; then
+            echo "_none_"
+          else
+            echo "| Test | Job |"
+            echo "|---|---|"
+            jq -r '.candidates[] | "| \(.test | gsub("\\|"; "\\|")) | \(.sourceJob) |"' "$report"
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload flaky candidates report
+      if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: flaky-candidates
+        path: ${{ github.workspace }}/artifacts/flaky-candidates.json
+        retention-days: 7
+        if-no-files-found: ignore

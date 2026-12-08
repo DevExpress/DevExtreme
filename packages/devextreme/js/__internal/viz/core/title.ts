@@ -1,67 +1,71 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/no-this-alias */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-multi-assign */
-/* eslint-disable @stylistic/max-len */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-
 import { extend } from '@ts/core/utils/extend';
 import { isString as _isString } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import type BaseWidget from '@ts/viz/core/base_widget';
+import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
+import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
 import type { AlignedLayoutRect } from '@ts/viz/core/layout_element';
 import { LayoutElement } from '@ts/viz/core/layout_element';
+import type {
+  RendererInstance,
+  SvgElementInstance,
+  TextSvgElementInstance,
+} from '@ts/viz/core/renderers/renderer';
 import type { BBox, Bounds } from '@ts/viz/core/types';
 
 import { enumParser, patchFontOptions as _patchFontOptions } from './utils';
 
-const _Number = Number;
 const parseHorizontalAlignment = enumParser(['left', 'center', 'right']);
 const parseVerticalAlignment = enumParser(['top', 'bottom']);
 
 const DEFAULT_MARGIN = 10;
 
 interface TitleParams {
-  renderer: ThemeValue;
+  renderer: RendererInstance;
   cssClass?: string;
-  root?: ThemeValue;
-  incidentOccurred: (id: string) => void;
+  root?: SvgElementInstance;
+  incidentOccurred: IncidentOccurred;
 }
 
 function hasText(text: ThemeValue): boolean {
   return !!(text && String(text).length > 0);
 }
 
-function processTitleLength(elem: ThemeValue, text: ThemeValue, width: number, options: ThemeValue, placeholderSize: ThemeValue): void {
+function processTitleLength(
+  elem: TextSvgElementInstance,
+  text: string,
+  width: number,
+  options: ThemeValue,
+  placeholderSize: ThemeValue,
+): void {
   if (elem.attr({ text }).setMaxSize(width, placeholderSize, options).textChanged) {
     elem.setTitle(text);
   }
 }
 
 function pickMarginValue(value: ThemeValue): number {
-  return value >= 0 ? _Number(value) : DEFAULT_MARGIN;
+  return value >= 0 ? Number(value) : DEFAULT_MARGIN;
 }
 
 function validateMargin(margin: ThemeValue): Bounds {
+  let validMargin = margin;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: Bounds;
-  if (margin >= 0) {
+  if (validMargin >= 0) {
     result = {
-      left: _Number(margin), top: _Number(margin), right: _Number(margin), bottom: _Number(margin),
+      left: Number(validMargin),
+      top: Number(validMargin),
+      right: Number(validMargin),
+      bottom: Number(validMargin),
     };
   } else {
-    margin = margin || {};
+    validMargin = validMargin || {};
     result = {
-      left: pickMarginValue(margin.left),
-      top: pickMarginValue(margin.top),
-      right: pickMarginValue(margin.right),
-      bottom: pickMarginValue(margin.bottom),
+      left: pickMarginValue(validMargin.left),
+      top: pickMarginValue(validMargin.top),
+      right: pickMarginValue(validMargin.right),
+      bottom: pickMarginValue(validMargin.bottom),
     };
   }
   return result;
@@ -70,18 +74,28 @@ function validateMargin(margin: ThemeValue): Bounds {
 function checkRect(rect: number[], boundingRect: BBox): boolean {
   return rect[2] - rect[0] < boundingRect.width || rect[3] - rect[1] < boundingRect.height;
 }
+
+function processTitleOptions(options: ThemeValue): ThemeValue {
+  const newOptions = _isString(options) ? { text: options } : options || {};
+  newOptions.subtitle = _isString(newOptions.subtitle)
+    ? { text: newOptions.subtitle }
+    : newOptions.subtitle || {};
+  return newOptions;
+}
+
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Title = class Title extends LayoutElement {
   declare _params: TitleParams;
 
-  declare _group: ThemeValue;
+  declare _group: SvgElementInstance;
 
   declare _hasText: boolean;
 
-  declare _titleElement: ThemeValue;
+  declare _titleElement: TextSvgElementInstance;
 
-  declare _subtitleElement: ThemeValue;
+  declare _subtitleElement: TextSvgElementInstance;
 
-  declare _clipRect: ThemeValue;
+  declare _clipRect: ReturnType<RendererInstance['clipRect']>;
 
   declare _baseLineCorrection: number;
 
@@ -101,10 +115,18 @@ export let Title = class Title extends LayoutElement {
     this._group.linkOff();
     if (this._titleElement) {
       this._clipRect.dispose();
-      this._titleElement = this._subtitleElement = this._clipRect = null;
+      // @ts-expect-error dispose() drops the references
+      this._titleElement = null;
+      // @ts-expect-error dispose() drops the references
+      this._subtitleElement = null;
+      // @ts-expect-error dispose() drops the references
+      this._clipRect = null;
     }
     // @ts-expect-error dispose() drops the references
-    this._params = this._group = this._options = null;
+    this._params = null;
+    // @ts-expect-error dispose() drops the references
+    this._group = null;
+    this._options = null;
   }
 
   _updateOptions(options: ThemeValue): void {
@@ -115,7 +137,7 @@ export let Title = class Title extends LayoutElement {
   }
 
   _updateStructure(): void {
-    const renderer = this._params.renderer;
+    const { renderer } = this._params;
     const group = this._group;
     const options = this._options;
     const align = options.horizontalAlignment;
@@ -133,7 +155,11 @@ export let Title = class Title extends LayoutElement {
     this._subtitleElement.attr({ align, class: options.subtitle.cssClass });
 
     group.linkAppend();
-    hasText(options.subtitle.text) ? this._subtitleElement.append(group) : this._subtitleElement.remove();
+    if (hasText(options.subtitle.text)) {
+      this._subtitleElement.append(group);
+    } else {
+      this._subtitleElement.remove();
+    }
   }
 
   _updateTexts(): void {
@@ -142,10 +168,9 @@ export let Title = class Title extends LayoutElement {
     const titleElement = this._titleElement;
     const subtitleElement = this._subtitleElement;
     const testText = 'A';
-    let titleBox;
 
     titleElement.attr({ text: testText, y: 0 }).css(_patchFontOptions(options.font));
-    titleBox = titleElement.getBBox(); // for multiline text
+    let titleBox = titleElement.getBBox(); // for multiline text
     this._baseLineCorrection = titleBox.height + titleBox.y;
 
     titleElement.attr({ text: options.text });
@@ -155,14 +180,16 @@ export let Title = class Title extends LayoutElement {
     titleElement.attr({ y });
 
     if (hasText(subtitleOptions.text)) {
-      subtitleElement.attr({ text: subtitleOptions.text, y: 0 }).css(_patchFontOptions(subtitleOptions.font));
+      subtitleElement
+        .attr({ text: subtitleOptions.text, y: 0 })
+        .css(_patchFontOptions(subtitleOptions.font));
     }
   }
 
   _shiftSubtitle(): void {
     const titleBox = this._titleElement.getBBox();
     const element = this._subtitleElement;
-    const offset = this._options.subtitle.offset;
+    const { offset } = this._options.subtitle;
 
     element.move(0, titleBox.y + titleBox.height - element.getBBox().y - offset);
   }
@@ -187,14 +214,14 @@ export let Title = class Title extends LayoutElement {
 
   update(themeOptions: ThemeValue, userOptions?: ThemeValue): boolean {
     const options = extend(true, {}, themeOptions, processTitleOptions(userOptions));
-    const _hasText = hasText(options.text);
-    const isLayoutChanged = _hasText || _hasText !== this._hasText;
+    const titleHasText = hasText(options.text);
+    const isLayoutChanged = titleHasText || titleHasText !== this._hasText;
 
     this._baseLineCorrection = 0;
 
     this._updateOptions(options);
     this._boundingRect = {} as AlignedLayoutRect;
-    if (_hasText) {
+    if (titleHasText) {
       this._updateStructure();
       this._updateTexts();
     } else {
@@ -202,7 +229,7 @@ export let Title = class Title extends LayoutElement {
     }
     this._updateBoundingRect();
     this._updateBoundingRectAlignment();
-    this._hasText = _hasText;
+    this._hasText = titleHasText;
     return isLayoutChanged;
   }
 
@@ -227,17 +254,23 @@ export let Title = class Title extends LayoutElement {
 
   _correctTitleLength(width: number): void {
     const options = this._options;
-    const margin = options.margin;
+    const { margin } = options;
     const maxWidth = width - margin.left - margin.right;
 
-    let placeholderSize = options.placeholderSize;
+    let { placeholderSize } = options;
 
     processTitleLength(this._titleElement, options.text, maxWidth, options, placeholderSize);
     if (this._subtitleElement) {
-      if (_Number(placeholderSize) > 0) {
+      if (Number(placeholderSize) > 0) {
         placeholderSize -= this._titleElement.getBBox().height;
       }
-      processTitleLength(this._subtitleElement, options.subtitle.text, maxWidth, options.subtitle, placeholderSize);
+      processTitleLength(
+        this._subtitleElement,
+        options.subtitle.text,
+        maxWidth,
+        options.subtitle,
+        placeholderSize,
+      );
       this._shiftSubtitle();
     }
 
@@ -262,7 +295,7 @@ export let Title = class Title extends LayoutElement {
 
   _updateBoundingRect(): void {
     const options = this._options;
-    const margin = options.margin;
+    const { margin } = options;
     const boundingRect = this._boundingRect;
     const box = this._hasText ? this._group.getBBox() : {
       width: 0, height: 0, x: 0, y: 0, isEmpty: true,
@@ -324,50 +357,50 @@ export let Title = class Title extends LayoutElement {
   freeSpace(): void {
     this._params.incidentOccurred('W2103');
     this.erase();
-    this._boundingRect.width = this._boundingRect.height = 0;
+    this._boundingRect.width = 0;
+    this._boundingRect.height = 0;
   }
 
   getOptions(): ThemeValue {
     return this._options;
   }
 
-  changeLink(root: ThemeValue): void {
+  changeLink(root: SvgElementInstance): void {
     this._group.linkRemove();
     this._group.linkOn(root, 'title');
   }
   // BaseWidget_layout_implementation
 };
 
-/// #DEBUG
-Title.prototype.DEBUG_getOptions = function (): ThemeValue { return this._options; };
-/// #ENDDEBUG
+export type TitleInstance = InstanceType<typeof Title>;
 
-function processTitleOptions(options: ThemeValue): ThemeValue {
-  const newOptions = _isString(options) ? { text: options } : options || {};
-  newOptions.subtitle = _isString(newOptions.subtitle) ? { text: newOptions.subtitle } : newOptions.subtitle || {};
-  return newOptions;
-}
+type TitleHost = BaseWidgetInstance & { _title: TitleInstance };
+
+/// #DEBUG
+Title.prototype.DEBUG_getOptions = function (this: TitleInstance): ThemeValue {
+  return this._options;
+};
+/// #ENDDEBUG
 
 export const plugin = {
   name: 'title',
-  init(): void {
-    const that = this;
-
-    that._title = new Title({
-      renderer: that._renderer,
-      cssClass: `${that._rootClassPrefix}-title`,
-      incidentOccurred: that._incidentOccurred,
+  init(this: TitleHost): void {
+    this._title = new Title({
+      renderer: this._renderer,
+      cssClass: `${this._rootClassPrefix}-title`,
+      incidentOccurred: this._incidentOccurred,
     });
-    that._layout.add(that._title);
+    this._layout.add(this._title);
   },
-  dispose(): void {
+  dispose(this: TitleHost): void {
     this._title.dispose();
+    // @ts-expect-error dispose() drops the reference
     this._title = null;
   },
-  customize(constructor: ThemeValue): void {
+  customize(constructor: typeof BaseWidget): void {
     constructor.addChange({
       code: 'TITLE',
-      handler(): void {
+      handler(this: TitleHost): void {
         if (this._title.update(this._themeManager.theme('title'), this.option('title'))) {
           this._change(['LAYOUT']);
         }
@@ -381,7 +414,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_title = function (value): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_title(value: typeof Title): void {
   Title = value;
-};
+}
 /// #ENDDEBUG
