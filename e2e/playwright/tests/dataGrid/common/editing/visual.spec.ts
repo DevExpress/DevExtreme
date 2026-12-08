@@ -13,7 +13,9 @@ import { typeText } from '../../helpers/typeText';
 const encodedIcon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pg0KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4NCjxzdmcgIHdpZHRoPSIyMHB4IiBoZWlnaHQ9IjIwcHgiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0iIzAwMDAwMCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPg0KCTxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIC8+DQo8L3N2Zz4NCg==';
 
 test.describe('Editing.Visual', () => {
-  test('Custom SVG, Base64 and URL icons should match built-in icon buttons', async ({ page }) => {
+  test('Custom SVG, Base64 and URL icons should match built-in icon buttons', {
+    tag: ['@generic.light'],
+  }, async ({ page }) => {
     const iconUrl = '/test/icon.png';
     const iconBase64 = 'iVBORw0KGgoAAAANSUhEUgAAABIAAAAgCAYAAAAffCjxAAAAJElEQVR4nGNgSPn/nyp41KBRg0YNGjVo1KBRg0YNGjVoeBgEAHTdXMwcVz4LAAAAAElFTkSuQmCC';
     const iconSVG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="32" viewBox="0 0 18 32"><rect width="18" height="32" fill="#0064ff"/></svg>';
@@ -61,6 +63,7 @@ test.describe('Editing.Visual', () => {
 
     await testScreenshot(page, 'grid-custom-buttons-with-url-base64-svg-icons.png', {
       element: commandButtonCell.element,
+      shouldTestInCompact: true,
     });
   });
 
