@@ -4,7 +4,8 @@ import {
 } from '@angular/core';
 import { DxBarGaugeModule, DxCheckBoxModule } from 'devextreme-angular';
 
-import { type Product, Service } from './app.service';
+import { Service } from './app.service';
+import type { Product } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
