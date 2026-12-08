@@ -48,7 +48,6 @@ export type PolarAxis = AxisInstance & {
   _center: Coords;
   _radius: number;
   _spiderTicks: ThemeValue[];
-  renderer?: ThemeValue;
   _getGridPoints: () => SvgAttributes;
   _getGridPointsByRadius: (radius: number) => { points: Coords[] | null };
   _getSpiderCategoryOption: () => ThemeValue;
@@ -587,7 +586,7 @@ export const circularSpider = extend({}, circularAxes, {
 
     this._spiderTicks = ticks.map(createTick(
       this,
-      this.renderer,
+      this._renderer,
       {},
       {},
       this._getSkippedCategory(ticks),

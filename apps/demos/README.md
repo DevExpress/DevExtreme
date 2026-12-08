@@ -65,7 +65,7 @@ pnpm run convert-to-js "JSDemos/Demos/Diagram/**/React"
 The "Check generated JS demos" GitHub Action ensures that the React JavaScript and TypeScript sources remain in sync.
 ## Screenshot Tests
 
-Every demo page is compared with an etalon in `testing/etalons` (`testing/common.spec.ts`), and the widget tests in `testing/widgets` click through some demos and compare the steps with their own etalons. Both run on [Playwright](https://playwright.dev/) for jQuery, React, Vue and Angular, as do the jQuery accessibility checks (`testing/accessibility.spec.ts`).
+Every demo page is compared with an etalon in `testing/etalons` (`testing/common.spec.ts`), and the widget tests in `testing/widgets` click through some demos and compare the steps with their own etalons. Both run on [Playwright](https://playwright.dev/) for jQuery, React, Vue and Angular. The jQuery demo tests also check the page with axe (see [Accessibility Tests](#accessibility-tests)).
 
 One etalon serves all four frameworks of a demo, and it is recorded from the jQuery demo. A framework that draws a demo differently is not given an etalon of its own: find out why it differs and make the demo the same in every framework.
 
@@ -195,11 +195,11 @@ gh run download <run-id> -n playwright-traces -D ci-traces
 pnpm exec playwright show-report ci-report
 ```
 
-A failed comparison uploads its `-expected`, `-actual` and `-diff` images with the trace. On CI a failed test runs once more; a test that passes then is listed under "flaky" and does not fail the job.
+A failed comparison uploads its `-expected`, `-actual` and `-diff` images with the trace. On CI a failed test runs once more; a test that passes then is listed under "flaky" and does not fail the job. It is not forgotten either: the job marks it with a "Flaky test" warning, the run lists the flaky tests of every job in its summary and keeps them in its `flaky-candidates` artifact, and `repository-check.yml` adds those up over 72 hours in the repository monitor issue, in a section of its own ("Flaky tests" in `e2e/playwright/README.md` describes the same for the component tests).
 
 ## Accessibility Tests
 
-`testing/accessibility.spec.ts` checks the `.demo-container` of every jQuery demo with [axe](https://github.com/dequelabs/axe-core) on Playwright. Fluent-next themes run only the `color-contrast` rule. The rules switched off for a demo are listed in `getIgnoredRules` of the same file. CI runs the light and dark variants of fluent, material and fluent-next.
+The `.demo-container` of every jQuery demo is checked with [axe](https://github.com/dequelabs/axe-core). In the themes with screenshot tests (the light fluent, material and fluent-next), `testing/common.spec.ts` runs the check on the page of the screenshot test, after the comparison; a demo without a screenshot test gets a test with the check alone. The dark themes have no screenshot tests, so CI checks them with `testing/accessibility.spec.ts`, which runs only axe in any theme. Fluent-next themes run only the `color-contrast` rule. The rules switched off for a demo are listed in `getIgnoredRules` of `utils/visual-tests/playwright/accessibility.ts`.
 
 Build DevExtreme as for the screenshot tests, then:
 

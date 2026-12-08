@@ -59,9 +59,14 @@ export default defineConfig({
     ? [
       ['list'],
       ['blob', { outputDir: './testing/artifacts/playwright/blob-report' }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
       ['../../tools/playwright/etalonCollector.ts', {
         outputDir: './testing/artifacts/playwright/collected-etalons',
         repositoryRoot: '../..',
+      }],
+      ['../../tools/playwright/flakyReporter.ts', {
+        outputFile: './testing/artifacts/playwright/flaky-report.json',
+        defaultTheme: THEME,
       }],
     ]
     : [['list']],
