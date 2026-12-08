@@ -70,6 +70,21 @@ describe('Builder integration tests', () => {
     });
   }, buildTimeout);
 
+  test('Build bootstrap 6 theme', () => {
+    const config: ConfigSettings = {
+      command: commands.BUILD_THEME,
+      inputFile: 'bootstrap6.scss',
+      bootstrapVersion: 6,
+      data: ':root { --primary-base: #123456; }',
+      outputColorScheme: 'custom-scheme',
+    };
+
+    return buildTheme(config).then((result) => {
+      expect(result.compiledMetadata['$base-accent']).toBe('#123456');
+      expect(result.css).toContain('#123456');
+    });
+  }, buildTimeout);
+
   test('Build theme with changed color constants (generic)', () => {
     const allChangedVariables = metadata.generic.map((item) => ({
       key: item.Key,

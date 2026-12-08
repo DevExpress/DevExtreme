@@ -107,6 +107,52 @@ ${collectorServiceCode}`;
     expect(extractor.getCollectorServiceCode()).toBe(expectedStyleStringWithoutPostfix);
   });
 
+  test('constructor normalizes the version and color scheme', () => {
+    expect(new BootstrapExtractor('').version).toBe(undefined);
+    expect(new BootstrapExtractor('', 0).version).toBe(0);
+    expect(new BootstrapExtractor('', 4).version).toBe(5);
+    expect(new BootstrapExtractor('', 6).version).toBe(6);
+    expect(new BootstrapExtractor('', '6' as unknown as number).version).toBe(6);
+
+    expect(new BootstrapExtractor('', 6).dark).toBe(false);
+    expect(new BootstrapExtractor('', 6, 'light').dark).toBe(false);
+    expect(new BootstrapExtractor('', 6, 'blue-dark').dark).toBe(true);
+  });
+
+  test('resolvePackage', () => {
+    expect(BootstrapExtractor.resolvePackage(undefined)).toMatchObject({ name: 'bootstrap', version: '5.3.8' });
+    expect(BootstrapExtractor.resolvePackage(5)).toMatchObject({ name: 'bootstrap', version: '5.3.8' });
+    expect(BootstrapExtractor.resolvePackage(6)).toMatchObject({ name: 'bootstrap6', version: '6.0.0-alpha.2' });
+
+    expect(() => BootstrapExtractor.resolvePackage(7))
+      .toThrow('Bootstrap 7 is not installed (found: bootstrap@5.3.8). Install it as "bootstrap" or under the "bootstrap7" alias.');
+  });
+
+  test('resolvePackage (nothing installed)', () => {
+    const names = jest.spyOn(BootstrapExtractor, 'getPackageNames').mockReturnValue(['dx-missing-package']);
+    try {
+      expect(() => BootstrapExtractor.resolvePackage(undefined))
+        .toThrow('Bootstrap is not installed (found: none). Install it as "bootstrap".');
+    } finally {
+      names.mockRestore();
+    }
+  });
+
+  test('extract (unsupported Bootstrap)', async () => {
+    const resolver = jest.spyOn(BootstrapExtractor, 'resolvePackage')
+      .mockReturnValue({ name: 'bootstrap', root: '/bootstrap', version: '4.6.2' });
+    try {
+      await expect(new BootstrapExtractor('').extract()).rejects.toThrow('Bootstrap 4.6.2 is not supported');
+    } finally {
+      resolver.mockRestore();
+    }
+  });
+
+  test('extract (bootstrap 5 by default)', async () => {
+    const items = await new BootstrapExtractor('$primary: #123456;').extract();
+    expect(items).toContainEqual({ key: '$base-accent', value: '#123456' });
+  });
+
   test('extract (bootstrap 5)', async () => {
     const input = '$var1: test1;$var2: test2 !default;$custom-var: test3;$var4: var(--bs-blue);$var5: -.25rem;';
     const extractor = new BootstrapExtractor(input, 5);
