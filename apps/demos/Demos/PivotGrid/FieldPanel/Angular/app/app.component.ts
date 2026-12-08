@@ -4,17 +4,19 @@ import {
 } from '@angular/core';
 import { DxCheckBoxModule } from 'devextreme-angular';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
+import type { Field } from 'devextreme/ui/pivot_grid/data_source';
+import type { Item } from 'devextreme/ui/context_menu';
 import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
 import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import type { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
 import { Service } from './app.service';
 import type { Sale } from './app.service';
 
-type FieldWithIndex = NonNullable<DxPivotGridTypes.ContextMenuPreparingEvent['field']> & {
+type FieldWithIndex = Field & {
   index: number;
 };
 
-type ContextMenuItem = DxContextMenuTypes.Item & {
+type ContextMenuItem = Item & {
   value?: string;
   onItemClick?: (e: DxContextMenuTypes.ItemClickEvent) => void;
 };

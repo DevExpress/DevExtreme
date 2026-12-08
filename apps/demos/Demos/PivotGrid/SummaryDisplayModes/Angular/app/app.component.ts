@@ -2,10 +2,11 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPivotGridModule } from 'devextreme-angular';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
+import type { Field } from 'devextreme/ui/pivot_grid/data_source';
 import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
 
-type FieldWithIndex = NonNullable<DxPivotGridTypes.ContextMenuPreparingEvent['field']> & {
+type FieldWithIndex = Field & {
   index: number;
 };
 
