@@ -90,12 +90,12 @@ $(() => {
   }
 
   function getLocale() {
-    const storageLocale = sessionStorage.getItem('locale');
+    const storageLocale = sessionStorage.getItem('intlLocale');
     return storageLocale != null ? storageLocale : 'en';
   }
 
   function setLocale(savingLocale) {
-    sessionStorage.setItem('locale', savingLocale);
+    sessionStorage.setItem('intlLocale', savingLocale);
   }
 
   $('#gridContainer').dxDataGrid(dataGridOptions);

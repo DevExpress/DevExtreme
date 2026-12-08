@@ -52,12 +52,12 @@ export class AppComponent {
   }
 
   private getLocale() {
-    const locale = sessionStorage.getItem('locale');
+    const locale = sessionStorage.getItem('intlLocale');
     return locale != null ? locale : 'en';
   }
 
   private setLocale(locale) {
-    sessionStorage.setItem('locale', locale);
+    sessionStorage.setItem('intlLocale', locale);
   }
 }
 
