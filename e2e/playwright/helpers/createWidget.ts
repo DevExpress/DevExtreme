@@ -37,3 +37,24 @@ export const createWidget = async <TWidgetName extends WidgetName, TArg = undefi
     disableAnimation: disableFxAnimation,
   });
 };
+
+// Disposes the widget of the last createWidget call and puts an empty element with the same id in
+// place of its element, so the next createWidget on the same page starts from clean markup.
+export const disposeWidget = async (
+  page: Page,
+  selector: string = DEFAULT_SELECTOR,
+): Promise<void> => {
+  await page.evaluate((elementSelector) => {
+    (window as any).widget?.dispose();
+    (window as any).widget = undefined;
+
+    const element = document.querySelector(elementSelector);
+
+    if (element) {
+      const emptyElement = document.createElement(element.tagName);
+
+      emptyElement.id = element.id;
+      element.replaceWith(emptyElement);
+    }
+  }, selector);
+};
