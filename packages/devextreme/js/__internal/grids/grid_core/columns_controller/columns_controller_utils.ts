@@ -1,10 +1,9 @@
 import type { DataType, HorizontalAlignment, SortOrder } from '@js/common';
 import type { Format } from '@js/common/core/localization';
 import numberLocalization from '@js/common/core/localization/number';
-import type { ColumnBase, ColumnCustomizeTextArg, FixedPosition } from '@js/common/grids';
+import type { ColumnBase, ColumnCustomizeTextArg } from '@js/common/grids';
 import { normalizeIndexes } from '@js/core/utils/array';
 import dateSerialization from '@js/core/utils/date_serialization';
-import { extend } from '@js/core/utils/extend';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
   isDefined, isNumeric, isObject, isString, type,
@@ -14,8 +13,6 @@ import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_he
 
 import { AI_COLUMN_NAME } from '../ai_column/const';
 import type { RawItemData } from '../data_source_adapter/types';
-import { StickyPosition } from '../sticky_columns/const';
-import { getColumnFixedPosition } from '../sticky_columns/utils';
 import gridCoreUtils from '../utils';
 import type { ColumnsController } from './columns_controller';
 import {
@@ -554,19 +551,6 @@ export const getRowCount = (that: ColumnsController): number => {
   return rowCount;
 };
 
-export const getFixedPosition = (that: ColumnsController, column: Column): FixedPosition => {
-  const isDefaultCommandColumn = column.command
-    && !gridCoreUtils.isCustomCommandColumn(that._columns, column);
-
-  if (isDefaultCommandColumn || !column.fixedPosition) {
-    const rtlEnabled = that.option('rtlEnabled');
-
-    return rtlEnabled ? 'right' : 'left';
-  }
-
-  return column.fixedPosition;
-};
-
 export const processExpandColumns = (
   columns: Column[],
   expandColumns: Column[],
@@ -623,83 +607,6 @@ export const getCommandColumnIndex = (
     ),
     -1,
   );
-};
-
-export const mergeColumns = (
-  that: ColumnsController,
-  columns: Column[],
-  commandColumns: Column[],
-  needToExtend?: boolean,
-): Column[] => {
-  const isColumnFixing = that._isColumnFixing();
-  let defaultCommandColumns = commandColumns.map(
-    (commandColumn) => extend({ fixed: isColumnFixing }, commandColumn) as Column,
-  );
-
-  const mergedColumns = columns.map((column): Column => {
-    const isGroupExpandColumn = column.type === GROUP_COMMAND_COLUMN_NAME;
-    const commandColumnIndex = getCommandColumnIndex(
-      column,
-      commandColumns,
-      needToExtend && isGroupExpandColumn,
-    );
-
-    if (commandColumnIndex < 0) {
-      return extend({}, column);
-    }
-
-    const commandColumn = commandColumns[commandColumnIndex];
-
-    if (needToExtend) {
-      if (!isGroupExpandColumn) {
-        defaultCommandColumns = defaultCommandColumns.filter(
-          ({ command }) => command !== commandColumn.command,
-        );
-      }
-
-      return extend(
-        { fixed: isColumnFixing },
-        commandColumn,
-        column,
-        {
-          calculateCellValue: commandColumn.calculateCellValue,
-          cssClass: [commandColumn.cssClass ?? '', column.cssClass ?? ''].join(' ').trim(),
-        },
-      ) as Column;
-    }
-
-    const columnOptions = {
-      visibleIndex: column.visibleIndex,
-      index: column.index,
-      headerId: column.headerId,
-      allowFixing: column.groupIndex === 0,
-      allowReordering: column.groupIndex === 0,
-      groupIndex: column.groupIndex,
-    };
-
-    return extend(
-      {},
-      column,
-      commandColumn,
-      isGroupExpandColumn && columnOptions,
-    ) as Column;
-  });
-
-  if (columns.length && needToExtend && defaultCommandColumns.length) {
-    return mergedColumns.concat(defaultCommandColumns);
-  }
-
-  return mergedColumns;
-};
-
-export const isColumnFixed = (that: ColumnsController, column: Column): boolean => {
-  const isFixedCommandColumn = column.type && column.type !== AI_COLUMN_NAME;
-
-  if (isFixedCommandColumn) {
-    return !!that._isColumnFixing();
-  }
-
-  return !!column.fixed && column.fixedPosition !== StickyPosition.Sticky;
 };
 
 export const convertOwnerBandToColumnReference = (columns: Column[]): void => {
@@ -772,83 +679,6 @@ export const strictParseNumber = (text: string, format: Format): number | undefi
   }
 
   return undefined;
-};
-
-const isFirstOrLastColumnCore = (
-  that: ColumnsController,
-  column: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const getColumns = (index: number | null): Column[] => that.getVisibleColumns(index)
-    .filter((col) => {
-      if (that.isAdaptiveHiddenColumn(col)) {
-        return false;
-      }
-
-      if (onlyWithinBandColumn) {
-        return col.ownerBand === column.ownerBand;
-      }
-
-      if (fixedPosition) {
-        return !!col.fixed && getColumnFixedPosition(that, col) === fixedPosition;
-      }
-
-      return true;
-    });
-
-  const columnIndex = column.index;
-  const columns = getColumns(rowIndex);
-  const visibleColumnIndex = that.getVisibleIndex(columnIndex, rowIndex);
-
-  return isLast
-    ? visibleColumnIndex === that.getVisibleIndex(columns[columns.length - 1]?.index, rowIndex)
-    : visibleColumnIndex === that.getVisibleIndex(columns[0]?.index, rowIndex);
-};
-
-const isFirstOrLastBandColumn = (
-  that: ColumnsController,
-  bandColumns: Column[],
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => bandColumns.every((column, index) => (onlyWithinBandColumn && index === 0)
-  || isFirstOrLastColumnCore(that, column, index, onlyWithinBandColumn, isLast, fixedPosition));
-
-export const isFirstOrLastColumn = (
-  that: ColumnsController,
-  targetColumn: Column,
-  rowIndex: number | null,
-  onlyWithinBandColumn = false,
-  isLast = false,
-  fixedPosition?: StickyPosition,
-): boolean => {
-  const targetColumnIndex = targetColumn.index;
-  const bandColumnsCache = that.getBandColumnsCache();
-  const parentBandColumns = isDefined(targetColumn.type)
-    ? []
-    : getParentBandColumns(targetColumnIndex, bandColumnsCache.columnParentByIndex);
-
-  if (parentBandColumns.length) {
-    return isFirstOrLastBandColumn(
-      that,
-      parentBandColumns.concat([targetColumn]),
-      onlyWithinBandColumn,
-      isLast,
-      fixedPosition,
-    );
-  }
-
-  return onlyWithinBandColumn || isFirstOrLastColumnCore(
-    that,
-    targetColumn,
-    rowIndex,
-    onlyWithinBandColumn,
-    isLast,
-    fixedPosition,
-  );
 };
 
 export const isColumnNameRequired = (column: Column): boolean => (
