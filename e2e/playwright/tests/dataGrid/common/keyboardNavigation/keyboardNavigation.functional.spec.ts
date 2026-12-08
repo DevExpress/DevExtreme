@@ -4,7 +4,7 @@ import type { Column, GridsEditMode, Properties } from 'devextreme/ui/data_grid'
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
-import { addFocusableElementBefore } from '../../../../helpers/domUtils';
+import { addFocusableElementBefore, FOCUSABLE_START_SELECTOR } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import { expectClass } from '../../../../models/internal/classMatcher';
 import Button from '../../../../models/button';
@@ -21,7 +21,6 @@ import { getFirstDataRow } from '../../helpers/getFirstDataRow';
 import { typeText } from '../../helpers/typeText';
 import { waitForQueuedTimers } from '../../helpers/waitForQueuedTimers';
 
-const FOCUSABLE_START = '#focusable-start';
 const FOCUSED_STATE_CLASS = 'dx-state-focused';
 const SELECTION_CLASS = 'dx-selection';
 
@@ -834,7 +833,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getCommandCell(0).getSelectCheckBox()).toBeFocused();
     await headers.expectFocusedState();
@@ -1050,7 +1049,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(headerRow.getCommandCell(0).element).not.toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Select - The first command cell should be focused using Tab (T884646)', async ({ page }) => {
@@ -1075,7 +1074,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getCommandCell(0).getSelectCheckBox()).toBeFocused();
     await expect(headerRow.getCommandCell(0).element).not.toBeFocused();
@@ -1113,7 +1112,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(headerRow.getCommandCell(0).element).not.toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Edit - The first command cell should be focused using Tab (T884646)', async ({ page }) => {
@@ -1142,7 +1141,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
     await page.keyboard.press('Tab');
@@ -1176,7 +1175,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Detail - The first command cell should be focused using Tab (T884646)', async ({ page }) => {
@@ -1200,7 +1199,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(1).element).toBeFocused();
 
@@ -1220,7 +1219,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(headerRow.getHeaderCell(1).element).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Adaptive - Hidden cells should not be focused using Tab (T887014)', async ({ page }) => {
@@ -1253,7 +1252,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
     await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
@@ -1305,7 +1304,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
 
     await page.keyboard.press('Shift+Tab');
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Select views by Ctrl+Up, Ctrl+Down keys', async ({ page }) => {
@@ -1350,7 +1349,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
     await headers.expectFocusedState();
@@ -1519,7 +1518,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await headerCell.expectFocused();
 
@@ -1680,7 +1679,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
 
@@ -1719,7 +1718,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
 
     await expect(headerCell01.element).toBeFocused();
@@ -1774,7 +1773,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await page.keyboard.press('Shift+Tab');
 
-    await expect(page.locator(FOCUSABLE_START)).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   ['Batch', 'Cell'].forEach((editMode) => {
@@ -3009,7 +3008,7 @@ test.describe('Keyboard Navigation - common', () => {
 
       await expect(adaptiveDetailRow.element).toBeAttached();
 
-      await page.locator(FOCUSABLE_START).click();
+      await page.locator(FOCUSABLE_START_SELECTOR).click();
       await page.keyboard.press('Tab');
       await expect(headerRow.getHeaderCell(0).element).toBeFocused();
       await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
@@ -3087,7 +3086,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await expect(adaptiveDetailRow.element).toBeAttached();
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
     await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
@@ -3209,7 +3208,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
 
     for (let i = 0; i < 4; i += 1) {
       await page.keyboard.press('Tab');
@@ -3428,7 +3427,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(headerRow.getHeaderCell(0).element).toBeFocused();
 
@@ -4027,7 +4026,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
 
     for (let i = 0; i < 4; i += 1) {
       await page.keyboard.press('Tab');
@@ -4075,7 +4074,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
     await page.keyboard.press('Tab');
     await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(1).element).toBeFocused();
 
@@ -4135,7 +4134,7 @@ test.describe('Keyboard Navigation - common', () => {
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-    await page.locator(FOCUSABLE_START).click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
 
     for (let i = 0; i < 3; i += 1) {
       await page.keyboard.press('Tab');

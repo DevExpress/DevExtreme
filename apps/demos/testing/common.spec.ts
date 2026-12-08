@@ -4,7 +4,7 @@ import {
   shouldRunFramework,
   shouldSkipDemo,
 } from '../utils/visual-tests/matrix-test-core';
-import { DEFAULT_THEME_NAME, getScreenshotName } from '../utils/visual-tests/helpers/theme-utils';
+import { THEME as THEMES, getScreenshotName } from '../utils/visual-tests/helpers/theme-utils';
 import { checkAccessibility, hasAccessibilityCheck } from '../utils/visual-tests/playwright/accessibility';
 import { THEME } from '../utils/visual-tests/playwright/const';
 import { collectCspViolations, getConsoleMessages } from '../utils/visual-tests/playwright/demo-page';
@@ -74,8 +74,8 @@ Object.values(FRAMEWORKS).forEach((approach) => {
   });
 
   // The demos without a screenshot test are only loaded under the policy. Their check does not depend
-  // on the theme of the job, so it runs in the default theme only.
-  if (THEME !== DEFAULT_THEME_NAME) { return; }
+  // on the theme of the job, so it runs in fluent-next only: every framework is tested in that theme.
+  if (THEME !== THEMES['fluent-next']) { return; }
 
   test.describe(`${approach} CSP`, () => {
     // The test retries a failed load itself; a violation must fail, not pass on a retry as flaky.
