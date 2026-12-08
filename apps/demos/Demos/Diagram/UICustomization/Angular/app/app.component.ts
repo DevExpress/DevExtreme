@@ -5,6 +5,7 @@ import {
 import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
 
 import { DxDiagramModule, DxDiagramComponent } from 'devextreme-angular';
+import type { DxDiagramTypes } from 'devextreme-angular/ui/diagram';
 import { confirm } from 'devextreme/ui/dialog';
 
 if (!/localhost/.test(document.location.host)) {
@@ -30,7 +31,7 @@ export class AppComponent {
     });
   }
 
-  onCustomCommand(e) {
+  onCustomCommand(e: DxDiagramTypes.CustomCommandEvent) {
     if (e.name === 'clear') {
       const result = confirm('Are you sure you want to clear the diagram? This action cannot be undone.', 'Warning');
       result.then(
