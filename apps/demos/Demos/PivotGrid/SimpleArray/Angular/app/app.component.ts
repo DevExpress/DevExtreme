@@ -3,6 +3,7 @@ import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPivotGridModule } from 'devextreme-angular';
 import type { Options as DataSourceConfig } from 'devextreme/ui/pivot_grid/data_source';
 import { Service } from './app.service';
+import type { Sale } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -45,7 +46,7 @@ export class AppComponent {
     store: inject(Service).getSales(),
   };
 
-  private citySelector(data) {
+  private citySelector(data: Sale) {
     return `${data.city} (${data.country})`;
   }
 }
