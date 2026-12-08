@@ -4,6 +4,7 @@ import { DataSource } from '@js/common/data/data_source/data_source';
 import { normalizeDataSourceOptions } from '@js/common/data/data_source/utils';
 import type { FixedPosition } from '@js/common/grids';
 import $ from '@js/core/renderer';
+import { normalizeIndexes } from '@js/core/utils/array';
 import type { Callback } from '@js/core/utils/callbacks';
 import Callbacks from '@js/core/utils/callbacks';
 import { equalByValue } from '@js/core/utils/common';
@@ -50,6 +51,7 @@ import type {
   FilterField,
   GroupColumn,
   IndexedColumns,
+  MoveColumnParams,
   SavedColumnState,
   WithCellValueCalculator,
 } from '@ts/grids/grid_core/columns_controller/types';
@@ -84,15 +86,10 @@ import {
   numberToString,
   processBandColumns,
   processExpandColumns,
-  reserveGroupIndex,
-  resetBandColumnsCache,
   resolveChangeType,
   setFilterOperationsAsDefaultValues,
   sortColumnsByCaption,
   strictParseNumber,
-  updateColumnGroupIndexes,
-  updateColumnIndexes,
-  updateIndexes,
   updateSerializers,
 } from './columns_controller_utils';
 import {
@@ -138,7 +135,7 @@ export class ColumnsController extends modules.Controller {
 
   private _rowCount?: number;
 
-  public _bandColumnsCache?: BandColumnsCache;
+  private bandColumnsCache?: BandColumnsCache;
 
   private reinitAfterLookupChanges?: boolean;
 
@@ -202,7 +199,7 @@ export class ColumnsController extends modules.Controller {
     if (this.dataSourceAdapterApplied) {
       this.applyDataSourceAdapter(this.appliedDataSourceAdapter, true, isApplyingUserState);
     } else {
-      updateIndexes(this);
+      this.updateIndexes();
     }
 
     this.checkColumns();
@@ -431,7 +428,7 @@ export class ColumnsController extends modules.Controller {
     if (shouldApplyDataSourceAdapter) {
       if (!dataSourceAdapter || !isDataSourceAdapterLoaded) {
         this.dataSourceAdapterApplied = false;
-        updateIndexes(this);
+        this.updateIndexes();
         return undefined;
       }
 
@@ -474,7 +471,70 @@ export class ColumnsController extends modules.Controller {
     this._visibleColumns = undefined;
     this._fixedColumns = undefined;
     this._rowCount = undefined;
-    resetBandColumnsCache(this);
+    this.bandColumnsCache = undefined;
+  }
+
+  private updateIndexes(column?: Column): void {
+    this.updateColumnIndexes();
+    this.updateColumnGroupIndexes?.(column);
+    this.updateColumnSortIndexes(column);
+    this.updateColumnVisibleIndexes(column);
+  }
+
+  private updateColumnIndexes(): void {
+    this._columns.forEach((column, index) => {
+      column.index = index;
+    });
+
+    this._columns.forEach((column) => {
+      if (isObject(column.ownerBand)) {
+        // @ts-expect-error ownerBand holds the band column until updateColumnIndexes sets its index
+        column.ownerBand = column.ownerBand.index;
+      }
+    });
+
+    this._commandColumns.forEach((column, index) => {
+      column.index = -(index + 1);
+    });
+  }
+
+  protected updateColumnGroupIndexes?(currentColumn?: Column): void;
+
+  private updateColumnSortIndexes(currentColumn?: Column): void {
+    this._columns.forEach((column) => {
+      if (isDefined(column.sortIndex) && !isSortOrderValid(column.sortOrder)) {
+        delete column.sortIndex;
+      }
+    });
+
+    normalizeIndexes(
+      this._columns,
+      'sortIndex',
+      currentColumn,
+      (column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
+    );
+  }
+
+  private updateColumnVisibleIndexes(currentColumn?: Column): void {
+    this.bandColumnsCache = undefined;
+
+    const topLevelColumns: Column[] = [];
+    const { columnParentByIndex } = this.getBandColumnsCache();
+    const bandedColumns: Column[] = [];
+    const columns = this._columns.filter((column) => !column.command);
+
+    columns.forEach((column, i) => {
+      const parentBandColumns = getParentBandColumns(i, columnParentByIndex);
+
+      if (parentBandColumns.length) {
+        bandedColumns.push(column);
+      } else {
+        topLevelColumns.push(column);
+      }
+    });
+
+    normalizeIndexes(bandedColumns, 'visibleIndex', currentColumn);
+    normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
   }
 
   public reinit(ignoreColumnOptionNames?: string[] | false): void {
@@ -793,7 +853,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   public getBandColumnsCache(): BandColumnsCache {
-    if (!this._bandColumnsCache) {
+    if (!this.bandColumnsCache) {
       const columns = this._columns;
       const columnChildrenByIndex: Record<number, Column[]> = {};
       const columnParentByIndex: Record<number, Column> = {};
@@ -829,14 +889,14 @@ export class ColumnsController extends modules.Controller {
         columnChildrenByIndex[parentIndex].push(column);
       });
 
-      this._bandColumnsCache = {
+      this.bandColumnsCache = {
         isPlain,
         columnChildrenByIndex,
         columnParentByIndex,
       };
     }
 
-    return this._bandColumnsCache;
+    return this.bandColumnsCache;
   }
 
   /**
@@ -1169,9 +1229,6 @@ export class ColumnsController extends modules.Controller {
     sourceLocation: DropLocationNames,
     targetLocation: DropLocationNames,
   ): void {
-    const options: Partial<Column> = {};
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- absent groupIndex
-    let prevGroupIndex: number | undefined;
     const fromIndex = getColumnIndexByVisibleIndex(this, fromVisibleIndex, sourceLocation);
     const toIndex = getColumnIndexByVisibleIndex(this, toVisibleIndex, targetLocation);
 
@@ -1179,36 +1236,9 @@ export class ColumnsController extends modules.Controller {
       const column = this._columns[fromIndex];
       const toColumnIndex = isObject(toVisibleIndex)
         ? toVisibleIndex.columnIndex : toVisibleIndex;
-      let targetGroupIndex = toIndex >= 0 ? this._columns[toIndex].groupIndex : -1;
-
-      if (isDefined(column.groupIndex) && sourceLocation === GROUP_LOCATION) {
-        if (isDefined(targetGroupIndex) && targetGroupIndex > column.groupIndex) {
-          targetGroupIndex -= 1;
-        }
-        if (targetLocation !== GROUP_LOCATION) {
-          options.groupIndex = undefined;
-        } else {
-          prevGroupIndex = column.groupIndex;
-          delete column.groupIndex;
-          updateColumnGroupIndexes(this);
-        }
-      }
-
-      if (targetLocation === GROUP_LOCATION) {
-        options.groupIndex = reserveGroupIndex(this, targetGroupIndex);
-        column.groupIndex = prevGroupIndex;
-      } else if (toColumnIndex >= 0) {
-        const targetColumn = this._columns[toIndex];
-
-        if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
-          options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
-          options.visibleIndex = Number.MAX_SAFE_INTEGER;
-        } else {
-          options.visibleIndex = targetColumn.visibleIndex;
-        }
-      }
-
+      const options = this.getMoveColumnOptions({
+        column, toIndex, toColumnIndex, sourceLocation, targetLocation,
+      });
       const isVisible = targetLocation !== COLUMN_CHOOSER_LOCATION;
 
       if (column.visible !== isVisible) {
@@ -1217,6 +1247,26 @@ export class ColumnsController extends modules.Controller {
 
       this.columnOption(column.index, options);
     }
+  }
+
+  protected getMoveColumnOptions({
+    column, toIndex, toColumnIndex, targetLocation,
+  }: MoveColumnParams): Partial<Column> {
+    const options: Partial<Column> = {};
+
+    if (targetLocation !== GROUP_LOCATION && toColumnIndex >= 0) {
+      const targetColumn = this._columns[toIndex];
+
+      if (!targetColumn || column.ownerBand !== targetColumn.ownerBand) {
+        options.visibleIndex = Number.MAX_SAFE_INTEGER;
+      } else if (this.isColumnFixed(column) !== this.isColumnFixed(targetColumn)) {
+        options.visibleIndex = Number.MAX_SAFE_INTEGER;
+      } else {
+        options.visibleIndex = targetColumn.visibleIndex;
+      }
+    }
+
+    return options;
   }
 
   public allowColumnSorting(column?: Column): boolean | undefined {
@@ -1541,7 +1591,7 @@ export class ColumnsController extends modules.Controller {
       const hasOwnerBand = columns.some((column) => isObject(column.ownerBand));
 
       if (hasOwnerBand) {
-        updateIndexes(this);
+        this.updateIndexes();
       }
 
       customizeColumns(columns);
@@ -1571,7 +1621,7 @@ export class ColumnsController extends modules.Controller {
         this._customizeColumns(this._columns);
       }
 
-      updateIndexes(this);
+      this.updateIndexes();
 
       const columns = this._columns;
       return when(this.refresh(true)).always(() => {
@@ -1861,7 +1911,7 @@ export class ColumnsController extends modules.Controller {
     let newValue = value;
 
     if (COLUMN_INDEX_OPTIONS[optionName]) {
-      updateIndexes(this, column);
+      this.updateIndexes(column);
       newValue = optionGetter(column);
     }
 
@@ -2254,7 +2304,7 @@ export class ColumnsController extends modules.Controller {
     }
 
     column.added = options;
-    updateIndexes(this, column);
+    this.updateIndexes(column);
     this.updateColumns(this.appliedDataSourceAdapter);
     this.checkColumns();
   }
@@ -2274,7 +2324,7 @@ export class ColumnsController extends modules.Controller {
         ));
       }
 
-      updateIndexes(this);
+      this.updateIndexes();
       this.updateColumns(this.appliedDataSourceAdapter);
     }
   }
@@ -2314,7 +2364,7 @@ export class ColumnsController extends modules.Controller {
     }).apply();
 
     if (hasAddedBands) {
-      updateColumnIndexes(this);
+      this.updateColumnIndexes();
       this.assignColumns(this.createColumnsFromOptions(columns));
     } else {
       this.assignColumns(columns);
