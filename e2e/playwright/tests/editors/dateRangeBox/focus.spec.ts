@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
-import { addFocusableElementBefore } from '../../../helpers/domUtils';
+import { addFocusableElementBefore, FOCUSABLE_START_SELECTOR } from '../../../helpers/domUtils';
 import DateRangeBox from '../../../models/dateRangeBox';
 
 const createDateRangeBoxWithFocusCounters = async (page: Page, options: object): Promise<void> => {
@@ -168,7 +168,7 @@ test.describe('DateRangeBox focus state', () => {
     });
 
     const dateRangeBox = new DateRangeBox(page, DEFAULT_SELECTOR);
-    const focusableElementBeforeDateRangeBox = page.locator('#focusable-start');
+    const focusableElementBeforeDateRangeBox = page.locator(FOCUSABLE_START_SELECTOR);
 
     await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 

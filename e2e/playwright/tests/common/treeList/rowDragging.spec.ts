@@ -2,7 +2,6 @@ import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { dragToElement } from '../../../helpers/dragUtils';
-import DataGrid from '../../../models/dataGrid';
 import TreeList from '../../../models/treeList';
 import ExpandableCell from '../../../models/treeList/expandableCell';
 import { collectWarnings } from '../../dataGrid/helpers/consoleWarnings';
@@ -69,26 +68,29 @@ test.describe('Row dragging', () => {
     test(`TreeList - The W1025 warning occurs when dragging a row (height: ${height ?? 'not set'}). (T1280519)`, async ({ page }) => {
       const warnings = collectWarnings(page, 'W1025');
 
-      await createWidget(page, 'dxDataGrid', {
+      await createWidget(page, 'dxTreeList', {
         height,
         scrolling: {
           mode: 'virtual',
         },
         dataSource: tasksT1228650,
+        keyExpr: 'Task_ID',
+        parentIdExpr: 'Task_Parent_ID',
         rowDragging: {
           allowReordering: true,
         },
       });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const treeList = new TreeList(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+      await expect.poll(() => treeList.isReady()).toBe(true);
 
-      await dataGrid.moveRow(0, 10, 10, true);
+      await treeList.moveRow(0, 10, 10, true);
 
-      // The dragged row is shown by a grid of its own, the drag view. It sizes itself over the next
-      // frames and timers and would warn then, so the check waits for both.
-      await expect(page.locator('.dx-datagrid-dragview')).toBeAttached();
+      // The dragged row is shown by a tree list of its own, the drag view. It has no height and
+      // scrolls virtually by default, so it would warn as it sizes itself over the next frames
+      // and timers: the check waits for both.
+      await expect(page.locator(`.${treeList.addWidgetPrefix('dragview')}`)).toBeAttached();
       await waitForScrollHandled(page);
 
       expect(warnings.length > 0).toBe(height === undefined);
