@@ -2,7 +2,6 @@ import type { DataType, HorizontalAlignment, SortOrder } from '@js/common';
 import type { Format } from '@js/common/core/localization';
 import numberLocalization from '@js/common/core/localization/number';
 import type { ColumnBase, ColumnCustomizeTextArg } from '@js/common/grids';
-import { normalizeIndexes } from '@js/core/utils/array';
 import dateSerialization from '@js/core/utils/date_serialization';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
@@ -26,7 +25,7 @@ import {
 } from './const';
 import type {
   BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnIndex, ColumnUserState,
-  DropLocationNames, GroupColumn, ValueSerializers, WithCellValueCalculator,
+  DropLocationNames, ValueSerializers, WithCellValueCalculator,
 } from './types';
 
 export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown }>(
@@ -286,74 +285,9 @@ export const getCustomizeTextByDataType = (dataType: string | undefined): Column
   return undefined;
 };
 
-export const updateColumnIndexes = (that: ColumnsController): void => {
-  that._columns.forEach((column, index) => {
-    column.index = index;
-  });
-
-  that._columns.forEach((column) => {
-    if (isObject(column.ownerBand)) {
-      // @ts-expect-error ownerBand holds the band column until updateColumnIndexes sets its index
-      column.ownerBand = column.ownerBand.index;
-    }
-  });
-
-  that._commandColumns.forEach((column, index) => {
-    column.index = -(index + 1);
-  });
-};
-
-export const updateColumnGroupIndexes = (that: ColumnsController, currentColumn?: Column): void => {
-  normalizeIndexes(that._columns, 'groupIndex', currentColumn, (column: Column) => {
-    const { grouped } = column;
-
-    delete column.grouped;
-
-    return grouped;
-  });
-};
-
 export const isSortOrderValid = (
   sortOrder: string | null | undefined,
 ): sortOrder is SortOrder => sortOrder === 'asc' || sortOrder === 'desc';
-
-export const updateColumnSortIndexes = (that: ColumnsController, currentColumn?: Column): void => {
-  that._columns.forEach((column) => {
-    if (isDefined(column.sortIndex) && !isSortOrderValid(column.sortOrder)) {
-      delete column.sortIndex;
-    }
-  });
-
-  normalizeIndexes(
-    that._columns,
-    'sortIndex',
-    currentColumn,
-    (column: Column) => !isDefined(column.groupIndex) && isSortOrderValid(column.sortOrder),
-  );
-};
-
-export const updateColumnVisibleIndexes = (
-  that: ColumnsController,
-  currentColumn?: Column,
-): void => {
-  const topLevelColumns: Column[] = [];
-  const bandColumnsCache = that.getBandColumnsCache();
-  const bandedColumns: Column[] = [];
-  const columns = that._columns.filter((column) => !column.command);
-
-  columns.forEach((column, i) => {
-    const parentBandColumns = getParentBandColumns(i, bandColumnsCache.columnParentByIndex);
-
-    if (parentBandColumns.length) {
-      bandedColumns.push(column);
-    } else {
-      topLevelColumns.push(column);
-    }
-  });
-
-  normalizeIndexes(bandedColumns, 'visibleIndex', currentColumn);
-  normalizeIndexes(topLevelColumns, 'visibleIndex', currentColumn);
-};
 
 function getColumnsByLocation(
   that: ColumnsController,
@@ -403,28 +337,6 @@ export function getColumnIndexByVisibleIndex(
   return column?.index ?? -1;
 }
 
-export const reserveGroupIndex = (
-  that: ColumnsController,
-  groupIndex: number | undefined,
-): number => {
-  const groupColumns: GroupColumn[] = that.getGroupColumns();
-
-  if (groupIndex !== undefined && groupIndex >= 0) {
-    groupColumns.forEach((groupColumn) => {
-      if (groupColumn.groupIndex >= groupIndex) {
-        groupColumn.groupIndex += 1;
-      }
-    });
-
-    return groupIndex;
-  }
-
-  return groupColumns.reduce(
-    (nextGroupIndex, groupColumn) => Math.max(nextGroupIndex, groupColumn.groupIndex + 1),
-    0,
-  );
-};
-
 function copyColumnStateField<T extends keyof ColumnUserState>(
   column: Column,
   columnState: ColumnUserState,
@@ -462,19 +374,6 @@ export function applyColumnStateFields(
     }
   });
 }
-
-export const resetBandColumnsCache = (that: ColumnsController): void => {
-  that._bandColumnsCache = undefined;
-};
-
-export const updateIndexes = (that: ColumnsController, column?: Column): void => {
-  updateColumnIndexes(that);
-  updateColumnGroupIndexes(that, column);
-  updateColumnSortIndexes(that, column);
-
-  resetBandColumnsCache(that);
-  updateColumnVisibleIndexes(that, column);
-};
 
 export const resolveChangeType = (optionName: string): ColumnChangeType => {
   switch (optionName) {
