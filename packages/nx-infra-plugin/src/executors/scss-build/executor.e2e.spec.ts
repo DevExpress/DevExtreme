@@ -14,6 +14,13 @@ interface ChokidarMockState {
 
 const chokidarMockState = globalThis as unknown as ChokidarMockState;
 
+interface SassMockState {
+  __scssCompileHook?: (source: string) => Promise<void>;
+  __scssDisposeHook?: () => void;
+}
+
+const sassMockState = globalThis as unknown as SassMockState;
+
 async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -52,8 +59,11 @@ function createMockModules(projectRoot: string): void {
       '  SassString,',
       '  compile,',
       '  initAsyncCompiler: async () => ({',
-      '    compileAsync: async (source) => compile(source),',
-      '    dispose: async () => {},',
+      '    compileAsync: async (source) => {',
+      '      await globalThis.__scssCompileHook?.(source);',
+      '      return compile(source);',
+      '    },',
+      '    dispose: async () => { globalThis.__scssDisposeHook?.(); },',
       '  }),',
       '};',
       '',
@@ -325,6 +335,37 @@ describe('ScssBuildExecutor E2E', () => {
     const result = await executor(options, context);
 
     expect(result.success).toBe(false);
+  });
+
+  it('disposes the compiler only after the other bundles finish when one bundle fails', async () => {
+    await setupProjectStructure(tempDir);
+    const context = createMockContext({
+      root: tempDir,
+      projectName: 'devextreme-scss',
+      projectRoot: 'packages/devextreme-scss',
+    });
+    const events: string[] = [];
+    sassMockState.__scssCompileHook = async (source) => {
+      if (source.endsWith('dx.common.scss')) {
+        throw new Error('broken bundle');
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      events.push('compiled');
+    };
+    sassMockState.__scssDisposeHook = () => {
+      events.push('disposed');
+    };
+
+    try {
+      const result = await executor({ mode: 'all', cssOutputDir: './artifacts/css' }, context);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
+      expect(result.success).toBe(false);
+      expect(events[events.length - 1]).toBe('disposed');
+    } finally {
+      delete sassMockState.__scssCompileHook;
+      delete sassMockState.__scssDisposeHook;
+    }
   });
 
   it('watch mode watches the scss directory and rebuilds on source changes only', async () => {

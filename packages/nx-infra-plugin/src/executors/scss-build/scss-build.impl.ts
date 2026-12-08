@@ -247,13 +247,24 @@ async function compileFiles(
   const worker = async (): Promise<void> => {
     for (let source = queue.shift(); source; source = queue.shift()) {
       logger.verbose(`Compiling ${source}`);
-      await compileFile(source, outputDir, minifyProfile, deps, projectRoot, compiler);
+      try {
+        await compileFile(source, outputDir, minifyProfile, deps, projectRoot, compiler);
+      } catch (error) {
+        queue.length = 0;
+        throw error;
+      }
     }
   };
 
   try {
     const concurrency = Math.min(os.availableParallelism(), sources.length);
-    await Promise.all(Array.from({ length: concurrency }, worker));
+    const results = await Promise.allSettled(Array.from({ length: concurrency }, worker));
+    const failure = results.find(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failure) {
+      throw failure.reason;
+    }
   } finally {
     await compiler.dispose();
   }
