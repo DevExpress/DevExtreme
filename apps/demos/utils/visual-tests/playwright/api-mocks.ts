@@ -1,4 +1,3 @@
-import { join } from 'path';
 import type { Page, Route } from '@playwright/test';
 import { azureMapsStub, azureRouteDirections } from '../../../testing/apiMocks/azureMaps';
 import type { MockRequest } from '../../../testing/apiMocks/types';
@@ -8,7 +7,7 @@ import { xmlaRules } from '../../../testing/apiMocks/xmlaRules';
 const GOOGLE_FONTS = /^https:\/\/fonts\.googleapis\.com\//;
 const AZURE_MAPS = 'atlas.microsoft.com';
 const MARKER_ICON = 'https://js.devexpress.com/Demos/WidgetsGallery/JSDemos/images/maps/map-marker.png';
-const LOCAL_MARKER_ICON = join(__dirname, '..', '..', '..', 'images', 'maps', 'map-marker.png');
+const MARKER_ICON_IMAGE = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="8"/></svg>';
 
 // The handlers compare the method in lower case.
 const toMockRequest = (route: Route): MockRequest => {
@@ -51,7 +50,7 @@ export async function mockApi(page: Page): Promise<void> {
 }
 
 // The Map demos load the Azure Maps SDK, and the SDK asks its service for the map. The demo gets a
-// stand-in for the SDK and for the routing service, and the marker icon from the local copy, so the
+// stand-in for the SDK and for the routing service, and a drawn picture for the marker icon, so the
 // test does not depend on the live services.
 export async function mockMapServices(page: Page): Promise<void> {
   const headers = { 'access-control-allow-origin': '*' };
@@ -70,5 +69,5 @@ export async function mockMapServices(page: Page): Promise<void> {
     }
   });
 
-  await page.route(MARKER_ICON, (route) => route.fulfill({ path: LOCAL_MARKER_ICON }));
+  await page.route(MARKER_ICON, (route) => route.fulfill({ contentType: 'image/svg+xml', body: MARKER_ICON_IMAGE }));
 }
