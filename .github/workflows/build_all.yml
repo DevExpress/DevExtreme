@@ -98,6 +98,22 @@ jobs:
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
 
+      # Nx reads its cache index from a database named after the machine id, and each runner has its own
+      - name: Use the restored nx database on this runner
+        if: steps.restore-nx-cache.outputs.cache-matched-key
+        working-directory: .nx/workspace-data
+        run: |
+          machine_id=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
+          newest=
+          for db in *.db; do
+            if [[ -z $newest || $db -nt $newest ]]; then newest=$db; fi
+          done
+          target="$machine_id-${newest#*-}"
+          if [[ $newest != "$target" ]]; then
+            rm -f "$target" "$target-wal" "$target-shm"
+            for file in "$newest"*; do cp "$file" "$target${file#"$newest"}"; done
+          fi
+
       - name: Build npm packages
         run: pnpm run all:build
 
@@ -184,18 +200,6 @@ jobs:
           path: .nx
           run-id: ${{ steps.merge-queue-run.outputs.run-id }}
           github-token: ${{ github.token }}
-
-      # Nx names its cache database after the machine id, and the merge queue runs on other runners than pull requests
-      - name: Add the nx database for this runner kind
-        if: steps.merge-queue-run.outputs.run-id
-        working-directory: .nx/workspace-data
-        run: |
-          shopt -s nullglob
-          machine_id=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
-          for file in *.db *.db-wal *.db-shm; do
-            target="$machine_id-${file#*-}"
-            [ -e "$target" ] || cp "$file" "$target"
-          done
 
       - name: Save nx cache
         if: steps.merge-queue-run.outputs.run-id
