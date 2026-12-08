@@ -9,6 +9,9 @@ const [width, height] = DEFAULT_BROWSER_SIZE;
 
 const timezone = readEnv(process.env.TIMEZONE, 'GMT');
 
+// runner.mjs gives every run of a job with several themes or timezones a report folder of its own.
+const reportsDir = readEnv(process.env.DX_REPORTS_DIR, './artifacts');
+
 process.env.TZ = timezone;
 
 // The budget follows the renderer, not the job: the agent and the local container draw the same
@@ -36,8 +39,8 @@ export default defineConfig<TestOptions>({
   reporter: process.env.CI
     ? [
       ['list'],
-      ['blob', { outputDir: './artifacts/blob-report' }],
-      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['blob', { outputDir: `${reportsDir}/blob-report` }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: `${reportsDir}/collected-etalons`, repositoryRoot: '../..' }],
     ]
     : [['list']],
   timeout: 60000,
@@ -75,7 +78,7 @@ export default defineConfig<TestOptions>({
       // Playwright hides scrollbars in headless by default, which changes the page layout.
       ignoreDefaultArgs: ['--hide-scrollbars'],
     },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     screenshot: 'only-on-failure',
   },
   webServer: {

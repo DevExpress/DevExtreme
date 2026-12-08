@@ -93,7 +93,7 @@ cd apps/demos
 pnpm run test-playwright --ignore-snapshots                # every demo in each framework and the jQuery widget tests, fluent.blue.light
 pnpm run test-playwright --ignore-snapshots --grep DataGrid-   # demos of one component and their widget tests
 THEME=material.blue.light pnpm run test-playwright --ignore-snapshots
-CONSTEL="jquery(1/3)" CONCURRENCY=4 pnpm run test-playwright --ignore-snapshots   # one CI shard
+CONSTEL="jquery(1/2)" CONCURRENCY=4 pnpm run test-playwright --ignore-snapshots   # one CI shard
 CONSTEL=react pnpm run test-playwright --ignore-snapshots    # React demos; likewise vue, angular
 ```
 
