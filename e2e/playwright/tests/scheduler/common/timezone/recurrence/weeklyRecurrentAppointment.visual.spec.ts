@@ -1,6 +1,7 @@
 import { test } from '../../../../../fixtures';
 import { createWidget } from '../../../../../helpers/createWidget';
-import { getAppointmentTime, screenshotTestFunc } from '../timezoneTestingUtils';
+import { screenshotTestFunc } from '../timezoneScreenshots';
+import { getAppointmentTime } from '../timezoneTestingUtils';
 
 const SCREENSHOT_BASE_NAME = 'timezone-weekly-recurrent';
 

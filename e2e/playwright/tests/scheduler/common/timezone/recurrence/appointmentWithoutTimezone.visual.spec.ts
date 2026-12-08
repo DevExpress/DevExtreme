@@ -5,7 +5,8 @@ import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../../helpers/screenshots';
 import Scheduler from '../../../../../models/scheduler';
-import { getScreenshotName } from '../timezoneTestingUtils';
+
+import { getScreenshotName } from '../timezoneScreenshots';
 
 const SCHEDULER_SELECTOR = '#otherContainer';
 const SCREENSHOT_BASE_NAME = 'without-timezone-recurrent';

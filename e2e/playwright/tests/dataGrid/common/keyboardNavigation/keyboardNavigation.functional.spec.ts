@@ -5,7 +5,6 @@ import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { addFocusableElementBefore, FOCUSABLE_START_SELECTOR } from '../../../../helpers/domUtils';
-import { testScreenshot } from '../../../../helpers/screenshots';
 import { expectClass } from '../../../../models/internal/classMatcher';
 import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
@@ -75,23 +74,6 @@ const createAdaptiveGrid = (page: Page, batchEditing: boolean): Promise<void> =>
     'room',
   ],
 });
-
-const ADAPTIVE_ROW_GRID_OPTIONS: Properties = {
-  columnHidingEnabled: true,
-  dataSource: [
-    {
-      name: 'Alex', c0: 'c0_0', c1: 'c1_0', c2: 'c2_0',
-    }, {
-      name: 'Ben', c0: 'c0_1', c1: 'c1_2', c2: 'c2_2',
-    }, {
-      name: 'Dan', c0: 'c0_2', c1: 'c1_3', c2: 'c2_3',
-    }, {
-      name: 'John', c0: 'c0_3', c1: 'c1_4', c2: 'c2_4',
-    },
-  ],
-  width: 600,
-  columnWidth: 200,
-};
 
 const createDropDownButtonGridOptions = (): Properties => ({
   dataSource: [
@@ -609,46 +591,6 @@ test.describe('Keyboard Navigation - common', () => {
     await dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(1).element.click();
     await page.keyboard.press('Tab');
     await dataGrid.getDataCell(0, 0).expectFocusVisible();
-  });
-
-  test('Next cell should be focused immediately on a single Enter key press if showEditorAlways is enabled in cell mode (T1196539)', async ({ page }) => {
-    await createWidget(page, 'dxDataGrid', {
-      dataSource: [
-        { name: 'Alex', phone: '555555', room: 1 },
-        { name: 'Dan', phone: '553355', room: 2 },
-        { name: 'Joe', phone: '335533', room: 3 },
-      ],
-      columns: [{
-        dataField: 'name',
-        showEditorAlways: true,
-      }, 'phone', 'room'],
-      editing: {
-        mode: 'cell',
-        allowUpdating: true,
-        selectTextOnEditStart: true,
-      },
-      keyboardNavigation: {
-        enterKeyAction: 'startEdit',
-        enterKeyDirection: 'column',
-      },
-      repaintChangesOnly: true,
-    });
-
-    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-    await dataGrid.getDataCell(0, 0).element.click();
-    await typeText(dataGrid.getDataCell(0, 0).getEditor().element, 'test');
-    await page.keyboard.press('Enter');
-    await dataGrid.getDataCell(1, 0).expectFocusVisible();
-
-    await page.keyboard.press('Enter');
-
-    await testScreenshot(page, 'cell-focus-showEditorAlways-T1196539.png', { element: dataGrid.element });
-
-    await page.keyboard.press('Enter');
-    await dataGrid.getDataCell(2, 0).expectFocusVisible();
   });
 
   test('Cell should highlighted after editing another cell when startEditAction is "dblClick" and editing mode is "cell"', async ({ page }) => {
@@ -3376,46 +3318,6 @@ test.describe('Keyboard Navigation - common', () => {
     await dataGrid.getDataCell(0, 1).expectFocusVisible();
   });
 
-  test('Adaptive row should toggle when press enter key', async ({ page }) => {
-    await createWidget(page, 'dxDataGrid', ADAPTIVE_ROW_GRID_OPTIONS);
-
-    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-    await dataGrid.getDataCell(0, 1).element.click();
-    await page.keyboard.press('Tab');
-    await dataGrid.getDataRow(0).getCommandCell(4).expectFocusVisible();
-
-    await page.keyboard.press('Enter');
-
-    await testScreenshot(page, 'adaptive-row-opened-via-keyboard.png', { element: dataGrid.element });
-
-    await page.keyboard.press('Enter');
-
-    await testScreenshot(page, 'adaptive-row-closed-via-keyboard.png', { element: dataGrid.element });
-  });
-
-  test('Focus position should be correct when open second adaptive row', async ({ page }) => {
-    await createWidget(page, 'dxDataGrid', ADAPTIVE_ROW_GRID_OPTIONS);
-
-    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-    const focusAdaptiveButtonCell = async (rowIndex: number): Promise<void> => {
-      await dataGrid.getDataCell(rowIndex, 1).element.click();
-      await page.keyboard.press('Tab');
-      await dataGrid.getDataRow(rowIndex).getCommandCell(4).expectFocusVisible();
-    };
-
-    await focusAdaptiveButtonCell(0);
-    await page.keyboard.press('Enter');
-
-    await focusAdaptiveButtonCell(1);
-    await page.keyboard.press('Enter');
-
-    await testScreenshot(page, 'focus-position-when-second-adaptive-row-opened.png', { element: dataGrid.element });
-  });
-
   // T1185341
   test('Focus first cell with dropDownButton (via tab key) -> open dropDownButton list (via up key)-> close dropDownButton list (via esc key) -> navigation to the right when focusedRowEnabled is true', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', createDropDownButtonGridOptions);
@@ -3609,44 +3511,6 @@ test.describe('Keyboard Navigation - common', () => {
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
     await expect(dataGrid.getDataCell(0, 2).element).toHaveAttribute('tabindex', '0');
-  });
-
-  test('DataGrid input cell should not put tabindex to incorrect element while on edit mode (T1239462)', async ({ page }) => {
-    await createWidget(page, 'dxDataGrid', {
-      showBorders: true,
-      selection: {
-        mode: 'multiple',
-      },
-      editing: {
-        mode: 'form',
-        allowAdding: true,
-      },
-      columnFixing: {
-        // @ts-expect-error private option
-        legacyMode: true,
-      },
-      columns: [
-        'Calculation',
-        'CalculationType',
-        {
-          type: 'buttons',
-          fixed: true,
-        },
-      ],
-      dataSource: {
-        store: [],
-      },
-    });
-
-    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-    await dataGrid.getToolbar().getItem(0).click();
-    // The editor gets the focus a moment after the row starts editing: a key before it misses.
-    await expect(dataGrid.getFormItemEditor(0)).toBeFocused();
-    await page.keyboard.press('Tab');
-
-    await testScreenshot(page, 'data-grid_keyboard-navigation-input-text-focused.png', { element: dataGrid.element });
   });
 
   test('Cancel button in the last column cannot be focused via the Tab key (T1248987)', async ({ page }) => {
