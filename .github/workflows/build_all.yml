@@ -109,8 +109,17 @@ jobs:
             artifacts/npm/*.tgz
           retention-days: 1
 
+      - name: TEMP nx cache size
+        shell: bash
+        run: |
+          du -sm .nx/cache
+          ls .nx/cache | wc -l
+          du -sm .nx/cache/* | sort -n | tail -25 | while read size dir; do
+            h=$(basename "$dir")
+            echo "$size MB $h $(grep -a -m1 -o 'nx run [^ ]*' ".nx/cache/terminalOutputs/$h" 2>/dev/null)"
+          done
+
       - name: Save nx cache
-        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         uses: actions/cache/save@v5
         with:
           path: |
