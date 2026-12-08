@@ -5,6 +5,10 @@ on:
     paths-ignore:
       - 'apps/**/*.md'
   merge_group:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'apps/**/*.md'
   workflow_dispatch:
 
 concurrency:
@@ -17,6 +21,7 @@ env:
 
 jobs:
   build:
+    if: github.event_name != 'push'
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 20
 
@@ -59,7 +64,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
 
           lookup-only: true
 
@@ -93,7 +97,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
 
       - name: Build npm packages
         run: pnpm run all:build
@@ -106,6 +109,19 @@ jobs:
             artifacts/npm/*.tgz
           retention-days: 1
 
+      - name: Upload nx cache
+        if: github.event_name == 'merge_group'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nx-cache
+          path: |
+            .nx/cache
+            .nx/workspace-data/*.db
+            .nx/workspace-data/*.db-wal
+            .nx/workspace-data/*.db-shm
+          include-hidden-files: true
+          retention-days: 1
+
       - name: Save nx cache
         if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         uses: actions/cache/save@v5
@@ -116,6 +132,69 @@ jobs:
             .nx/workspace-data/*.db-wal
             .nx/workspace-data/*.db-shm
           key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
+
+  save_main_cache:
+    if: github.event_name == 'push'
+    runs-on: devextreme-shr2
+    timeout-minutes: 10
+    permissions:
+      actions: read
+
+    steps:
+      - name: Find the merge queue build of this commit
+        id: merge-queue-run
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build_all.yml',
+              event: 'merge_group',
+              head_sha: context.sha,
+              per_page: 100,
+            });
+
+            for (const run of runs) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                name: 'nx-cache',
+              });
+
+              if (data.artifacts.some((artifact) => !artifact.expired)) {
+                core.setOutput('run-id', run.id);
+                core.info(`Merge queue build: ${run.html_url}`);
+                return;
+              }
+            }
+
+            core.notice('The merge queue did not build this commit, the nx cache of main is not updated');
+
+      - name: Remove leftovers of previous jobs
+        if: steps.merge-queue-run.outputs.run-id
+        run: rm -rf .nx
+
+      - name: Download nx cache
+        if: steps.merge-queue-run.outputs.run-id
+        uses: actions/download-artifact@v8
+        with:
+          name: nx-cache
+          path: .nx
+          run-id: ${{ steps.merge-queue-run.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Save nx cache
+        if: steps.merge-queue-run.outputs.run-id
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .nx/cache
+            .nx/workspace-data/*.db
+            .nx/workspace-data/*.db-wal
+            .nx/workspace-data/*.db-shm
+          key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-build-${{ github.sha }}
 
   custom_bundles:
     runs-on: devextreme-shr2

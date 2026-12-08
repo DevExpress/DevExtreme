@@ -227,8 +227,9 @@
         }
       }
     },
-    "pack": {
+    "npm:dist": {
       "executor": "nx:run-commands",
+      "cache": true,
       "options": {
         "commands": [
           "pnpm --workspace-root nx run-many --targets=clean:dist,clean:npm --projects=devextreme-angular",
@@ -236,7 +237,26 @@
           "pnpm --workspace-root nx build:license-headers devextreme-angular",
           "pnpm --workspace-root nx build:ngc devextreme-angular",
           "pnpm --workspace-root nx npm:content devextreme-angular",
-          "pnpm --workspace-root nx npm:package-json devextreme-angular",
+          "pnpm --workspace-root nx npm:package-json devextreme-angular"
+        ],
+        "parallel": false
+      },
+      "outputs": [
+        "{projectRoot}/dist",
+        "{projectRoot}/npm"
+      ],
+      "inputs": [
+        "default",
+        "{projectRoot}/LICENSE",
+        "{projectRoot}/README.md",
+        "wrapper-pack-dependencies"
+      ]
+    },
+    "pack": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "pnpm --workspace-root nx npm:dist devextreme-angular",
           "pnpm --workspace-root nx npm:pack-npm-dist devextreme-angular",
           "pnpm --workspace-root nx update-node-modules-with-npm-dist devextreme-angular"
         ],
@@ -245,12 +265,7 @@
       "configurations": {
         "with-descriptions": {
           "commands": [
-            "pnpm --workspace-root nx run-many --targets=clean:dist,clean:npm --projects=devextreme-angular",
-            "pnpm --workspace-root nx copy:build-sources devextreme-angular",
-            "pnpm --workspace-root nx build:license-headers devextreme-angular",
-            "pnpm --workspace-root nx build:ngc devextreme-angular",
-            "pnpm --workspace-root nx npm:content devextreme-angular",
-            "pnpm --workspace-root nx npm:package-json devextreme-angular",
+            "pnpm --workspace-root nx npm:dist devextreme-angular",
             "pnpm --workspace-root run angular:inject-descriptions",
             "pnpm --workspace-root nx npm:pack-npm-dist devextreme-angular",
             "pnpm --workspace-root nx update-node-modules-with-npm-dist devextreme-angular"
