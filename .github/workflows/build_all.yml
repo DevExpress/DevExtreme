@@ -98,7 +98,7 @@ jobs:
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
 
-      # Nx reads its cache index from a database named after the machine id, and each runner has its own
+      # Nx reads its cache index from a database named after the machine id, and runners have different machine ids
       - name: Use the restored nx database on this runner
         if: steps.restore-nx-cache.outputs.cache-matched-key
         working-directory: .nx/workspace-data
