@@ -151,9 +151,9 @@ jobs:
             { "name": "generic + material", "theme": "generic.light,material.blue.light,material.blue.light.compact", "concurrency": 2 },
 
             { "componentFolder": "cardView", "name": "cardView" },
-            { "componentFolder": "dataGrid", "name": "dataGrid (1/3)", "indices": "1/3", "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (2/3)", "indices": "2/3", "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (3/3)", "indices": "3/3", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (1/3)", "indices": "1/3", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (2/3)", "indices": "2/3", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (3/3)", "indices": "3/3", "concurrency": 5 },
 
             { "componentFolder": "editors", "name": "editors" },
             { "componentFolder": "navigation", "name": "navigation", "concurrency": 6 },
