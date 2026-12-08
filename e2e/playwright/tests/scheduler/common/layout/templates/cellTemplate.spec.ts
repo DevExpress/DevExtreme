@@ -53,6 +53,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
         },
       ],
       dateCellTemplate: (_: DateCellTemplateData, __: number, itemElement: DxElement) => {
+        // eslint-disable-next-line no-restricted-syntax -- an asynchronous template is the scenario
         setTimeout(() => {
           itemElement.append('TEST');
         }, 0);
@@ -92,6 +93,7 @@ test.describe('Layout:Templates:CellTemplate', () => {
         },
       ],
       dateCellTemplate: (_: DateCellTemplateData, __: number, itemElement: DxElement) => {
+        // eslint-disable-next-line no-restricted-syntax -- an asynchronous template is the scenario
         setTimeout(() => {
           itemElement.append('TEST');
         }, 0);

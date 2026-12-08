@@ -158,6 +158,9 @@ test.describe('Scheduler API - deleteRecurrence', () => {
     await appointmentTooltip.deleteButton.click();
     await expect(deleteRecurrenceDialog.appointment).toBeVisible();
     await expect(scheduler.appointments).toHaveCount(3);
+    // Two recurrence dialogs open: deleteRecurrence() in the handler opens one, and the scheduler
+    // then opens its own despite e.cancel. The button of the first lies under the second.
+    // eslint-disable-next-line no-restricted-syntax
     await deleteRecurrenceDialog.appointment.click({ force: true });
     await expect(scheduler.appointments).toHaveCount(2);
   });

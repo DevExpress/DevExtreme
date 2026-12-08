@@ -1,7 +1,7 @@
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
-import { addFocusableElementBefore, appendElementTo } from '../../../helpers/domUtils';
+import { addFocusableElementBefore, appendElementTo, FOCUSABLE_START_SELECTOR } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 
 const TEXTEDITOR_INPUT_CLASS = 'dx-texteditor-input';
@@ -28,7 +28,7 @@ test.describe('ValidationMessage', () => {
     await page.locator(`.${TEXTEDITOR_INPUT_CLASS}`).click();
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Enter');
-    await page.locator('#focusable-start').click();
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
 
     await testScreenshot(page, 'Textbox validation message.png');
   });

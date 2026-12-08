@@ -4,7 +4,7 @@ import { createWidget } from '../../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import Scheduler from '../../../../models/scheduler';
-import { scrollToDate } from '../../helpers/utils';
+import { scrollToDate, waitForVirtualRender } from '../../helpers/utils';
 import { waitForViewportRender } from './utils';
 
 test.describe('Scheduler: Virtual Scrolling', () => {
@@ -35,9 +35,7 @@ test.describe('Scheduler: Virtual Scrolling', () => {
     const initialStyle = await element.getAttribute('style');
 
     await scrollToDate(page, new Date(2020, 8, 17, 4));
-    await waitForViewportRender(scheduler);
-    // A skipped repaint leaves nothing to wait for; let the delayed appointment render run.
-    await page.waitForTimeout(300);
+    await waitForVirtualRender(page);
 
     await expect(element).toHaveAttribute('style', initialStyle ?? '');
   });

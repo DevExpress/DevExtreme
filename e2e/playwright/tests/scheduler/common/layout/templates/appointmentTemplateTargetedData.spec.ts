@@ -11,7 +11,7 @@ import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
 import { createWidget } from '../../../../../helpers/createWidget';
 
 import { generateOptionMatrix } from '../../../../../helpers/generateOptionMatrix';
-import { scrollToDate } from '../../../helpers/utils';
+import { scrollToDate, waitForVirtualRender } from '../../../helpers/utils';
 
 const getResourceCount = (
   viewType: ViewType,
@@ -268,8 +268,7 @@ test.describe('Layout:Templates:appointmentTemplate:targetedData', () => {
 
       for (const { date, group } of scrollOptions) {
         await scrollToDate(page, date, group);
-        // Virtual scrolling renders the new cells asynchronously; nothing marks the end.
-        await page.waitForTimeout(50);
+        await waitForVirtualRender(page);
       }
     });
   });
