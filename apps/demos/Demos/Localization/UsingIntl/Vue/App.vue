@@ -87,11 +87,11 @@ onBeforeMount(() => {
 });
 
 function getLocale(): Locale {
-  const storageLocale = sessionStorage.getItem('locale');
+  const storageLocale = sessionStorage.getItem('intlLocale');
   return storageLocale != null ? storageLocale : 'en';
 }
 function setLocale(savingLocale: Locale) {
-  sessionStorage.setItem('locale', savingLocale);
+  sessionStorage.setItem('intlLocale', savingLocale);
 }
 function initMessages() {
   loadMessages(deMessages);

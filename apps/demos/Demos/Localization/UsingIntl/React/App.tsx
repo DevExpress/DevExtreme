@@ -20,19 +20,19 @@ const amountEditorOptions = {
 
 const selectBoxInputAttr = { id: 'selectInput' };
 
-locale(sessionStorage.getItem('locale') || 'en');
+locale(sessionStorage.getItem('intlLocale') || 'en');
 
 loadMessages(deMessages);
 loadMessages(frMessages);
 loadMessages(service.getDictionary());
 
 const App = () => {
-  const [localeState, setLocaleState] = useState(sessionStorage.getItem('locale') || 'en');
+  const [localeState, setLocaleState] = useState(sessionStorage.getItem('intlLocale') || 'en');
   const locales = service.getLocales();
   const payments = service.getPayments();
 
   const changeLocale = useCallback((e: SelectBoxTypes.ValueChangedEvent) => {
-    sessionStorage.setItem('locale', e.value);
+    sessionStorage.setItem('intlLocale', e.value);
     setLocaleState(e.value);
     document.location.reload();
   }, [setLocaleState]);
