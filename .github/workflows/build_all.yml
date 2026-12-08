@@ -104,6 +104,8 @@ jobs:
         working-directory: .nx/workspace-data
         run: |
           machine_id=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
+          rm -f "$machine_id-v6.db"
+          ls -l
           newest=
           for db in *.db; do
             if [[ -z $newest || $db -nt $newest ]]; then newest=$db; fi
