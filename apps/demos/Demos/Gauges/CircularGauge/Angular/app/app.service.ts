@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class Data {
+export interface Data {
   name: string;
 
   mean: number;

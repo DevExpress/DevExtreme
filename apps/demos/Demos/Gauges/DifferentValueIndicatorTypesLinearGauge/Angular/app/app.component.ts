@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode } from '@angular/core';
-import { DxLinearGaugeModule, DxLinearGaugeTypes } from 'devextreme-angular/ui/linear-gauge';
+import { DxLinearGaugeModule } from 'devextreme-angular/ui/linear-gauge';
+import type { DxLinearGaugeTypes } from 'devextreme-angular/ui/linear-gauge';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -15,7 +16,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  customizeText: DxLinearGaugeTypes.ScaleLabel['customizeText'] = ({ valueText }) => `${valueText} %`;
+  customizeText: NonNullable<DxLinearGaugeTypes.ScaleLabel['customizeText']> = ({ valueText }) => `${valueText} %`;
 }
 
 bootstrapApplication(AppComponent);

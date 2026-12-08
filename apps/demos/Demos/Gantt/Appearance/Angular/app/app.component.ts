@@ -3,8 +3,10 @@ import {
   Component, enableProdMode, inject, signal, ViewEncapsulation,
 } from '@angular/core';
 import { DxCheckBoxModule, DxSelectBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { DxGanttModule, type DxGanttTypes } from 'devextreme-angular/ui/gantt';
-import { Service, type Task } from './app.service';
+import { DxGanttModule } from 'devextreme-angular/ui/gantt';
+import type { DxGanttTypes } from 'devextreme-angular/ui/gantt';
+import { Service } from './app.service';
+import type { Task } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -35,9 +37,9 @@ export class AppComponent {
 
   readonly resourceAssignments = this.service.getResourceAssignments();
 
-  readonly scaleType = signal<DxGanttTypes.Properties['scaleType']>('months');
+  readonly scaleType = signal<NonNullable<DxGanttTypes.Properties['scaleType']>>('months');
 
-  readonly titlePosition = signal<DxGanttTypes.Properties['taskTitlePosition']>('outside');
+  readonly titlePosition = signal<NonNullable<DxGanttTypes.Properties['taskTitlePosition']>>('outside');
 
   readonly showResources = signal(true);
 
