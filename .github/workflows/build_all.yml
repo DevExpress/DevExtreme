@@ -185,6 +185,18 @@ jobs:
           run-id: ${{ steps.merge-queue-run.outputs.run-id }}
           github-token: ${{ github.token }}
 
+      # Nx names its cache database after the machine id, and the merge queue runs on other runners than pull requests
+      - name: Add the nx database for this runner kind
+        if: steps.merge-queue-run.outputs.run-id
+        working-directory: .nx/workspace-data
+        run: |
+          shopt -s nullglob
+          machine_id=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
+          for file in *.db *.db-wal *.db-shm; do
+            target="$machine_id-${file#*-}"
+            [ -e "$target" ] || cp "$file" "$target"
+          done
+
       - name: Save nx cache
         if: steps.merge-queue-run.outputs.run-id
         uses: actions/cache/save@v5
