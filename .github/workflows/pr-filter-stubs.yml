@@ -260,42 +260,28 @@ jobs:
       - run: exit 1
   # visual-tests-demos.yml
   demos_visual_tests1:
-    name: 'jquery(1/3)-screenshots-material.blue.light'
+    name: 'jquery(1/2)-screenshots-material.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests2:
-    name: 'jquery(2/3)-screenshots-material.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests3:
-    name: 'jquery(3/3)-screenshots-material.blue.light'
+    name: 'jquery(2/2)-screenshots-material.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests4:
-    name: 'jquery(1/3)-screenshots-fluent.blue.light'
+    name: 'jquery(1/2)-screenshots-fluent.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests5:
-    name: 'jquery(2/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests6:
-    name: 'jquery(3/3)-screenshots-fluent.blue.light'
+    name: 'jquery(2/2)-screenshots-fluent.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -315,162 +301,57 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  demos_visual_tests19:
-    name: 'react(1/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests20:
-    name: 'react(2/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests21:
-    name: 'react(3/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests23:
-    name: 'vue(1/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests24:
-    name: 'vue(2/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests25:
-    name: 'vue(3/3)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
   demos_visual_tests26:
-    name: 'vue(1/3)-screenshots-fluent-next.blue.light'
+    name: 'vue(1/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests27:
-    name: 'vue(2/3)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests28:
-    name: 'vue(3/3)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests29:
-    name: 'angular(1/4)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests30:
-    name: 'angular(3/4)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests31:
-    name: 'angular(4/4)-screenshots-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests32:
-    name: 'angular(2/4)-screenshots-fluent.blue.light'
+    name: 'vue(2/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests33:
-    name: 'angular(1/4)-screenshots-fluent-next.blue.light'
+    name: 'angular(1/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests34:
-    name: 'angular(2/4)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests35:
-    name: 'angular(3/4)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests36:
-    name: 'angular(4/4)-screenshots-fluent-next.blue.light'
+    name: 'angular(2/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests37:
-    name: 'react(1/3)-screenshots-fluent-next.blue.light'
+    name: 'react(1/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests38:
-    name: 'react(2/3)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests39:
-    name: 'react(3/3)-screenshots-fluent-next.blue.light'
+    name: 'react(2/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests40:
-    name: 'jquery(1/3)-screenshots-fluent-next.blue.light'
+    name: 'jquery(1/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   demos_visual_tests41:
-    name: 'jquery(2/3)-screenshots-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests42:
-    name: 'jquery(3/3)-screenshots-fluent-next.blue.light'
+    name: 'jquery(2/2)-screenshots-fluent-next.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -506,21 +387,7 @@ jobs:
     steps:
       - run: exit 1
   playwright_tests3:
-    name: 'generic'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests4:
-    name: 'material'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests5:
-    name: 'material - compact'
+    name: 'generic + material'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -534,28 +401,21 @@ jobs:
     steps:
       - run: exit 1
   playwright_tests7:
-    name: 'dataGrid (1/4) - fluent'
+    name: 'dataGrid (1/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests8:
-    name: 'dataGrid (2/4) - fluent'
+    name: 'dataGrid (2/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests9:
-    name: 'dataGrid (3/4) - fluent'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests10:
-    name: 'dataGrid (4/4) - fluent'
+    name: 'dataGrid (3/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -576,49 +436,28 @@ jobs:
     steps:
       - run: exit 1
   playwright_tests13:
-    name: 'scheduler / common (1/3) - fluent'
+    name: 'scheduler / common (1/2) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests14:
-    name: 'scheduler / common (2/3) - fluent'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests15:
-    name: 'scheduler / common (3/3) - fluent'
+    name: 'scheduler / common (2/2) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests16:
-    name: 'scheduler / viewOffset (1/2) - fluent'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests17:
-    name: 'scheduler / viewOffset (2/2) - fluent'
+    name: 'scheduler / viewOffset - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests18:
-    name: 'scheduler / timezones (Europe/Berlin) - fluent'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests19:
-    name: 'scheduler / timezones (America/Los_Angeles) - fluent'
+    name: 'scheduler / timezones - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -646,28 +485,21 @@ jobs:
     steps:
       - run: exit 1
   playwright_tests23:
-    name: 'dataGrid (1/4) - fluent-next'
+    name: 'dataGrid (1/3) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests24:
-    name: 'dataGrid (2/4) - fluent-next'
+    name: 'dataGrid (2/3) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
   playwright_tests25:
-    name: 'dataGrid (3/4) - fluent-next'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  playwright_tests26:
-    name: 'dataGrid (4/4) - fluent-next'
+    name: 'dataGrid (3/3) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
