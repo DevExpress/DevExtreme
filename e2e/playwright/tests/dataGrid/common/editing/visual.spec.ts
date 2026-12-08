@@ -14,7 +14,7 @@ const encodedIcon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZ
 
 test.describe('Editing.Visual', () => {
   test('Custom SVG, Base64 and URL icons should match built-in icon buttons', {
-    tag: ['@generic.light'],
+    tag: ['@generic.light', '@material.blue.light'],
   }, async ({ page }) => {
     const iconUrl = '/test/icon.png';
     const iconBase64 = 'iVBORw0KGgoAAAANSUhEUgAAABIAAAAgCAYAAAAffCjxAAAAJElEQVR4nGNgSPn/nyp41KBRg0YNGjVo1KBRg0YNGjVoeBgEAHTdXMwcVz4LAAAAAElFTkSuQmCC';
@@ -62,7 +62,7 @@ test.describe('Editing.Visual', () => {
     });
 
     await testScreenshot(page, 'grid-custom-buttons-with-url-base64-svg-icons.png', {
-      element: commandButtonCell.element,
+      element: dataGrid.element,
       shouldTestInCompact: true,
     });
   });
