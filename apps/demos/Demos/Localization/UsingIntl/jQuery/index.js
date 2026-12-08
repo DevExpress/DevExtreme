@@ -14,12 +14,12 @@ $(() => {
       Amount: 'Betrag',
       PaymentDate: 'Zahlungsdatum',
     },
-    ru: {
-      Number: 'Номер',
-      Contact: 'Имя',
-      Company: 'Организация',
-      Amount: 'Сумма',
-      PaymentDate: 'Дата оплаты',
+    fr: {
+      Number: 'Numéro',
+      Contact: 'Contact',
+      Company: 'Entreprise',
+      Amount: 'Montant',
+      PaymentDate: 'Date de paiement',
     },
   };
   DevExpress.localization.loadMessages(dictionary);
@@ -27,7 +27,7 @@ $(() => {
   const locales = [
     { name: 'English', value: 'en' },
     { name: 'Deutsch', value: 'de' },
-    { name: 'Русский', value: 'ru' },
+    { name: 'Français', value: 'fr' },
   ];
   const locale = getLocale();
   DevExpress.localization.locale(locale);

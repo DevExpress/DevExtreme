@@ -5,7 +5,7 @@ import { DxSelectBoxModule, DxDataGridModule } from 'devextreme-angular';
 import { locale, loadMessages, formatMessage } from 'devextreme-angular/common/core/localization';
 
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -42,7 +42,7 @@ export class AppComponent {
 
   private initMessages() {
     loadMessages(deMessages);
-    loadMessages(ruMessages);
+    loadMessages(frMessages);
     loadMessages(this.service.getDictionary());
   }
 
