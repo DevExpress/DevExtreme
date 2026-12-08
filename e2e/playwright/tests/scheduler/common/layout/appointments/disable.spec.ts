@@ -51,6 +51,10 @@ test.describe('Layout:Appointments:disable', () => {
 
     await testScreenshot(page, 'disabled-appointments-in-grid.png');
 
+    // A, C and D render disabled (aria-disabled), D too although its getter returns false. A
+    // disabled appointment still opens its tooltip, but aria-disabled fails the enabled check of a
+    // click.
+    // eslint-disable-next-line no-restricted-syntax
     await scheduler.getAppointment('A', 0).element.click({ force: true });
     await scheduler.appointmentTooltip.getListItem('A').element.click();
 
@@ -65,6 +69,7 @@ test.describe('Layout:Appointments:disable', () => {
 
     await appointmentPopup.cancelButton.element.click();
 
+    // eslint-disable-next-line no-restricted-syntax -- renders disabled, see A
     await scheduler.getAppointment('C').element.click({ force: true });
     await scheduler.appointmentTooltip.getListItem('C').element.click();
 
@@ -74,6 +79,7 @@ test.describe('Layout:Appointments:disable', () => {
 
     await appointmentPopup.cancelButton.element.click();
 
+    // eslint-disable-next-line no-restricted-syntax -- renders disabled, see A
     await scheduler.getAppointment('D').element.click({ force: true });
     await scheduler.appointmentTooltip.getListItem('D').element.click();
 
