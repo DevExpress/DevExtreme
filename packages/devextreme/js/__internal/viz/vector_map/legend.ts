@@ -3,7 +3,7 @@
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
-import type { LegendDataItem } from '@ts/viz/components/legend';
+import type { LegendDataInput } from '@ts/viz/components/legend';
 import { Legend as _BaseLegend } from '@ts/viz/components/legend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
@@ -38,24 +38,27 @@ interface LegendDataSource {
   name: string;
 }
 
-function buildData(partition: number[], values: ThemeValue[], field: string): LegendDataItem[] {
-  const ii = values.length;
-  const list = [];
-  // eslint-disable-next-line @typescript-eslint/init-declarations -- gets more fields below
-  let item;
-  for (let i = 0; i < ii; i += 1) {
-    item = {
-      start: partition[i],
-      end: partition[i + 1],
-      index: i,
+interface MapLegendDataItem extends LegendDataInput {
+  // the grouping field (`color` or `size`) of the data source
+  [field: string]: ThemeValue;
+  start: number;
+  end: number;
+  index: number;
+}
+
+function buildData(partition: number[], values: ThemeValue[], field: string): MapLegendDataItem[] {
+  return values.map((value, index) => {
+    const item: MapLegendDataItem = {
+      start: partition[index],
+      end: partition[index + 1],
+      index,
+      states: { normal: {} },
+      visible: true,
     };
-    // @ts-expect-error the item gets its value, states and visibility right below
-    list[i] = item;
-    item[field] = values[i];
-    item.states = { normal: { fill: item.color } };
-    item.visible = true;
-  }
-  return list;
+    item[field] = value;
+    item.states.normal.fill = item.color;
+    return item;
+  });
 }
 
 // eslint-disable-next-line import/no-mutable-exports -- seam for tests
