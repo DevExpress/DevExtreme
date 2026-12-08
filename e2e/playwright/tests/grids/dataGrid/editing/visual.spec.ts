@@ -3,7 +3,7 @@
 // API.
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import DataRow from '../../../../models/dataGrid/data/row';
@@ -238,7 +238,7 @@ test.describe('Editing.Visual', () => {
   });
 
   // T1130497
-  ([
+  const newRowCases = [
     ['first', 0, 'standard', 0],
     ['last', 20, 'standard', 0],
     ['pageBottom', 20, 'standard', 0],
@@ -253,9 +253,14 @@ test.describe('Editing.Visual', () => {
     ['viewportBottom', 8, 'virtual', 162],
     ['viewportTop', 0, 'virtual', 0],
     ['viewportTop', 3, 'virtual', 162],
-  ] as const)
-    .forEach(([newRowPosition, insertedRowNumber, scrollMode, scrollTop]) => {
-      test(`The first cell of the new row should be focused when newRowPosition = ${newRowPosition} and editing.mode = cell and ${scrollMode} scroll mode and scrollTop is ${scrollTop}`, async ({ page }) => {
+  ] as const;
+
+  test('The first cell of the new row should be focused when editing.mode = cell', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const [newRowPosition, insertedRowNumber, scrollMode, scrollTop] of newRowCases) {
+      await test.step(`newRowPosition = ${newRowPosition} and ${scrollMode} scroll mode and scrollTop is ${scrollTop}`, async () => {
+        await disposeWidget(page);
         await createWidget(page, 'dxDataGrid', {
           dataSource: getData(20, 3),
           height: 400,
@@ -270,7 +275,6 @@ test.describe('Editing.Visual', () => {
           },
         });
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
         // A new row takes the aria-rowindex of the row it goes before and precedes it in the DOM.
         const insertedRow = new DataRow(dataGrid.getDataRow(insertedRowNumber).element.first());
         const screenshotName = `grid-new-row_position-${newRowPosition}_scroll-mode-${scrollMode}_top-${scrollTop}.png`;
@@ -282,7 +286,8 @@ test.describe('Editing.Visual', () => {
         await insertedRow.expectInserted();
         await testScreenshot(page, screenshotName, { element: dataGrid.element });
       });
-    });
+    }
+  });
 
   test('Popup EditForm screenshot', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', {
