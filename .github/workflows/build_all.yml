@@ -113,6 +113,8 @@ jobs:
             rm -f "$target" "$target-wal" "$target-shm"
             for file in "$newest"*; do cp "$file" "$target${file#"$newest"}"; done
           fi
+          echo "machine id: $machine_id"
+          ls -l
 
       - name: Build npm packages
         run: pnpm run all:build
