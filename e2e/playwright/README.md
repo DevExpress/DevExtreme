@@ -206,8 +206,9 @@ happens before the page opens. Do not write the tag and a `test.skip` by `theme`
 not wrap `onlyTheme` in a method on `test`: Playwright takes the location of a test from the caller
 of `test()`, so every test would point at `fixtures.ts`.
 
-Do not set the theme with `test.use({ theme })`. It overrides the job's theme, so the test runs in
-the pinned theme in every job of its folder and never in the job of that theme. `test.use` is for the browser size and the optional libraries of the test page:
+The lint rejects `test.use({ theme })`: it overrides the job's theme, so the test runs in the
+pinned theme in both folder jobs, twice with the same result, and never in the job of that theme.
+`test.use` is for the browser size and the optional libraries of the test page:
 
 ```ts
 test.use({ browserSize: [900, 600] });               // this file runs in a 900x600 window
@@ -328,9 +329,8 @@ of the value.
 moment late.
 
 **Waiting.** A step waits for the state it needs, never for time. `eslint.config.mjs` enforces it in
-the tests, models and helpers outside `tests/scheduler/`: no `waitForTimeout`, `setTimeout`,
-`force: true`, `toPass`, `timeout` option or call that raises a timeout (`test.setTimeout`,
-`page.setDefaultTimeout`).
+the tests, models and helpers: no `waitForTimeout`, `setTimeout`, `force: true`, `toPass`, `timeout`
+option or call that raises a timeout (`test.setTimeout`, `page.setDefaultTimeout`).
 
 **Animations.** `show()` of an overlay returns a promise that resolves when the show animation ends,
 so `await popup.show()` needs nothing after it. A widget created visible with animations on returns
