@@ -3,7 +3,7 @@ import DataGrid, { Column, Editing, FilterRow } from 'devextreme-react/data-grid
 import SelectBox, { type SelectBoxTypes } from 'devextreme-react/select-box';
 
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { locale, loadMessages, formatMessage } from 'devextreme-react/common/core/localization';
 
 import service from './data.ts';
@@ -23,7 +23,7 @@ const selectBoxInputAttr = { id: 'selectInput' };
 locale(sessionStorage.getItem('locale') || 'en');
 
 loadMessages(deMessages);
-loadMessages(ruMessages);
+loadMessages(frMessages);
 loadMessages(service.getDictionary());
 
 const App = () => {

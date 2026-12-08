@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import DataGrid, { Column, Editing, FilterRow } from 'devextreme-react/data-grid';
 import SelectBox from 'devextreme-react/select-box';
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { locale, loadMessages, formatMessage } from 'devextreme-react/common/core/localization';
 import service from './data.js';
 
@@ -17,7 +17,7 @@ const amountEditorOptions = {
 const selectBoxInputAttr = { id: 'selectInput' };
 locale(sessionStorage.getItem('locale') || 'en');
 loadMessages(deMessages);
-loadMessages(ruMessages);
+loadMessages(frMessages);
 loadMessages(service.getDictionary());
 const App = () => {
   const [localeState, setLocaleState] = useState(sessionStorage.getItem('locale') || 'en');
