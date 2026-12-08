@@ -1,4 +1,4 @@
-DevExtreme components use [Intl](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) APIs to format dates, numbers, and currencies for the current locale. DevExtreme also ships with more than 30 [dictionaries](/Documentation/Guide/Common/Localization_and_Globalization/UI_Text_Localization/#DevExtreme_Dictionaries_Reference) that translate component UI text into different languages. Use the **Language** drop-down menu below the DataGrid to switch between English, German, and Russian.
+DevExtreme components use [Intl](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) APIs to format dates, numbers, and currencies for the current locale. DevExtreme also ships with more than 30 [dictionaries](/Documentation/Guide/Common/Localization_and_Globalization/UI_Text_Localization/#DevExtreme_Dictionaries_Reference) that translate component UI text into different languages. Use the **Language** drop-down menu below the DataGrid to switch between English, German, and French.
 
 <!--split-->
 
