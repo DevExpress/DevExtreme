@@ -1004,19 +1004,14 @@ export class ColumnsController extends modules.Controller {
     return visibleColumns;
   }
 
-  private getColumnByIndexes(
-    columnIndexes: number[],
-  ): Column | undefined {
-    const bandColumnsCache = this.getBandColumnsCache();
-
-    if (bandColumnsCache.isPlain) {
+  private getColumnByIndexes(columnIndexes: number[]): Column | undefined {
+    if (this.getBandColumnsCache().isPlain) {
       return this._columns[columnIndexes[0]];
     }
 
     // eslint-disable-next-line @typescript-eslint/init-declarations
     let targetColumn: Column | undefined;
-    let columns: Column[] = this._columns
-      .filter((column: Column) => column.ownerBand === undefined);
+    let columns = this._columns.filter((column) => column.ownerBand === undefined);
 
     columnIndexes.forEach((columnIndex) => {
       targetColumn = columns[columnIndex];
@@ -1024,16 +1019,14 @@ export class ColumnsController extends modules.Controller {
       if (targetColumn) {
         const ownerBand = targetColumn.index;
 
-        columns = this._columns.filter((column: Column) => column.ownerBand === ownerBand);
+        columns = this._columns.filter((column) => column.ownerBand === ownerBand);
       }
     });
 
     return targetColumn;
   }
 
-  private calculateColspan(
-    columnId: number | undefined,
-  ): number {
+  private calculateColspan(columnId: number | undefined): number {
     let colspan = 0;
     const columns = this.getChildrenByBandColumn(columnId, true);
 
@@ -1050,10 +1043,7 @@ export class ColumnsController extends modules.Controller {
     return colspan;
   }
 
-  private processBandColumns(
-    columns: Column[],
-    bandColumnsCache: BandColumnsCache,
-  ): void {
+  private processBandColumns(columns: Column[], bandColumnsCache: BandColumnsCache): void {
     columns.forEach((column) => {
       if (!column.visible && !column.command) {
         return;
@@ -1067,7 +1057,7 @@ export class ColumnsController extends modules.Controller {
         return;
       }
 
-      let rowspan: number = this.getRowCount();
+      let rowspan = this.getRowCount();
 
       if (!column.command && (!isDefined(column.groupIndex) || column.showWhenGrouped)) {
         rowspan -= getParentBandColumns(column.index, bandColumnsCache.columnParentByIndex).length;
@@ -1079,13 +1069,10 @@ export class ColumnsController extends modules.Controller {
     });
   }
 
-  private getColumnsByLocation(
-    location: DropLocationNames,
-    rowIndex: number | null,
-  ): Column[] {
+  private getColumnsByLocation(location: DropLocationNames, rowIndex: number | null): Column[] {
     switch (location) {
       case GROUP_LOCATION:
-        return this.getGroupColumns() as Column[];
+        return this.getGroupColumns();
       case COLUMN_CHOOSER_LOCATION:
         return this.getChooserColumns();
       default:
@@ -1096,14 +1083,13 @@ export class ColumnsController extends modules.Controller {
   private getColumnByVisibleIndex(
     visibleIndex: ColumnIndex,
     location: DropLocationNames,
-  ): Column {
+  ): Column | undefined {
     const rowIndex = isObject(visibleIndex) ? visibleIndex.rowIndex : null;
     const columnIndex = isObject(visibleIndex) ? visibleIndex.columnIndex : visibleIndex;
-    const columns = this.getColumnsByLocation(location, rowIndex);
-    const column = columns[columnIndex];
+    const column = this.getColumnsByLocation(location, rowIndex)[columnIndex];
 
     if (column?.type === GROUP_COMMAND_COLUMN_NAME) {
-      return this._columns.filter((col) => column.type === col.type)[0] || column;
+      return this._columns.find((col) => column.type === col.type) ?? column;
     }
 
     if (this.isVirtualMode() && (!column || column.command === VIRTUAL_COMMAND_COLUMN_NAME)) {
@@ -1119,15 +1105,12 @@ export class ColumnsController extends modules.Controller {
     visibleIndex: ColumnIndex,
     location: DropLocationNames,
   ): number {
-    const column = this.getColumnByVisibleIndex(visibleIndex, location);
-
-    return column?.index ?? -1;
+    return this.getColumnByVisibleIndex(visibleIndex, location)?.index ?? -1;
   }
 
   private calculateRowCount(): number {
     let rowCount = 1;
-    const bandColumnsCache = this.getBandColumnsCache();
-    const { columnParentByIndex } = bandColumnsCache;
+    const { columnParentByIndex } = this.getBandColumnsCache();
 
     this._columns.forEach((column) => {
       const parents = getParentBandColumns(column.index, columnParentByIndex);
