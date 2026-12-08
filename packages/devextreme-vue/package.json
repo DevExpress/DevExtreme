@@ -68,7 +68,7 @@
     "devextreme-metadata": "workspace:*",
     "eslint-config-devextreme": "catalog:",
     "eslint-plugin-spellcheck": "0.0.20",
-    "jest-environment-jsdom": "30.4.1",
+    "jest-environment-jsdom": "30.5.2",
     "ts-jest": "29.4.12",
     "typescript": "catalog:tools",
     "typescript-min": "npm:typescript@5.4.5",
