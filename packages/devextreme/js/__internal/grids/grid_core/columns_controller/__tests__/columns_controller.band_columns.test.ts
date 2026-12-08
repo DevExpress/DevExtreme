@@ -11,10 +11,8 @@ import {
   createDataGrid,
 } from '../../__tests__/__mock__/helpers/utils';
 
-const getColumnsController = async (
-  options: DataGridProperties = {},
-): Promise<ColumnsController> => {
-  const { instance } = await createDataGrid({ dataSource: [], columns: [], ...options });
+const getColumnsController = async (options: DataGridProperties): Promise<ColumnsController> => {
+  const { instance } = await createDataGrid({ dataSource: [], ...options });
 
   return instance.getController('columns');
 };
