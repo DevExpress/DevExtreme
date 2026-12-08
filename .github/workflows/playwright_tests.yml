@@ -393,8 +393,10 @@ jobs:
         path: ${{ github.workspace }}/playwright-report
         if-no-files-found: error
 
+    # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+    # without a status function such as !cancelled() gets an implicit success().
     - name: Merge test traces
-      if: steps.mergeable-artifacts.outputs.traces == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.traces == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -404,7 +406,7 @@ jobs:
         delete-merged: true
 
     - name: Merge etalons
-      if: steps.mergeable-artifacts.outputs.etalons == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.etalons == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
