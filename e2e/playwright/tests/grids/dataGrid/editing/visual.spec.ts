@@ -9,6 +9,7 @@ import DataGrid from '../../../../models/dataGrid';
 import DataRow from '../../../../models/dataGrid/data/row';
 import { getData } from '../../helpers/generateDataSourceData';
 import { typeText } from '../../../../helpers/typeText';
+import { waitForScrollHandled } from '../../helpers/waitForQueuedTimers';
 
 const encodedIcon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pg0KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4NCjxzdmcgIHdpZHRoPSIyMHB4IiBoZWlnaHQ9IjIwcHgiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0iIzAwMDAwMCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPg0KCTxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIC8+DQo8L3N2Zz4NCg==';
 
@@ -277,6 +278,8 @@ test.describe('Editing.Visual', () => {
 
         await dataGrid.scrollTo({ top: scrollTop });
         await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await waitForScrollHandled(page);
+        await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
         await dataGrid.getHeaderPanel().getAddRowButton().click();
 
         await insertedRow.expectInserted();
