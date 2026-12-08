@@ -164,8 +164,7 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
   let hasHiddenItems = false;
 
   // the each() callback returns false to break the loop
-  // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-  each(cell.items, (_, item): boolean | void => {
+  each(cell.items, (_, item): boolean | undefined => {
     if (item.width > cellWidth || item.height > cellHeight) {
       moves.push(null);
       hasHiddenItems = true;

@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
 import type { BaseWidgetAnnotationConfig } from '@js/viz/core/base_widget';
 import type { dxPieChartAnnotationConfig } from '@js/viz/pie_chart';
@@ -591,11 +588,12 @@ const pieChartPlugin = {
         const series = annotation.series
           ? this.getSeriesByName(annotation.series)
           : this.series[0];
-        // @ts-expect-error finding: getSeriesByName() gives null for an unknown series name
-        const argument = series.getPointsByArg(annotation.argument)[0];
-        const { x, y } = argument.getAnnotationCoords(annotation.location);
-        coords.x = x;
-        coords.y = y;
+        const point = series?.getPointsByArg(annotation.argument)[0];
+        if (point) {
+          const { x, y } = point.getAnnotationCoords(annotation.location);
+          coords.x = x;
+          coords.y = y;
+        }
       }
 
       return coords;

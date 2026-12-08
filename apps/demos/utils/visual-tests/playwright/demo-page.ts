@@ -1,7 +1,9 @@
 import { randomBytes } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
-import type { Page, Request } from '@playwright/test';
+import type {
+  APIResponse, Page, Request, Route,
+} from '@playwright/test';
 import { applyTheme } from '../matrix-test-core';
 import { buildCspHeader, parseDemoPath } from './csp-policy';
 
@@ -34,10 +36,15 @@ const TEST_STYLES = readFileSync(join(INJECT_DIR, 'test-styles.css'), 'utf8');
 
 // Adds a style to <head> as soon as it exists, before the parser adds the stylesheets of the demo.
 // The test styles go first, so the styles of a demo still override them; a style for one demo
-// comes before the stylesheets too, so it takes !important to override them.
-export const addStyles = (css: string, position: 'prepend' | 'append'): void => {
+// comes before the stylesheets too, so it takes !important to override them. Under the CSP of the
+// screenshot tests a style needs the nonce of the page.
+export const addStyles = (css: string, position: 'prepend' | 'append', nonce: string | null = null): void => {
   const add = (): void => {
     const style = document.createElement('style');
+
+    if (nonce) {
+      style.nonce = nonce;
+    }
 
     style.textContent = css;
     document.head[position](style);
@@ -224,18 +231,46 @@ const getInitScript = (
   clientScript: string | null,
   testGlobals: string | null,
   vendor: VendorVizWidgets | null,
+  nonce: string | null,
 ): string => [
   `(${makeRandomDeterministic.toString()})();`,
   `(function () { ${MOCKDATE_SOURCE} }).call(window);`,
   testGlobals ?? '',
   `(function () { ${TEST_UTILS_SOURCE} })();`,
-  `(${addStyles.toString()})(${JSON.stringify(TEST_STYLES)}, 'prepend');`,
+  `(${addStyles.toString()})(${JSON.stringify(TEST_STYLES)}, 'prepend', ${JSON.stringify(nonce)});`,
   `(${collectConsoleMessages.toString()})();`,
   `(${trackPageSettling.toString()})();`,
   `(${disableVizAnimation.toString()})(${JSON.stringify(vendor)}, ${JSON.stringify(Object.values(VIZ_WIDGETS))});`,
   clientScript ?? '',
 ].join('\n');
 
+// The demo server sends no policy: the test adds the one of csp-policy.js to the demo page. Angular
+// adds the <style> elements of its components at run time and stamps them with the nonce it reads
+// from the ngCspNonce attribute of its root element.
+async function fulfillWithCsp(
+  route: Route,
+  response: APIResponse,
+  html: string,
+  nonce: string | null,
+  theme: string | null,
+): Promise<void> {
+  const { demoKey, framework } = parseDemoPath(route.request().url());
+  const headers: Record<string, string> = {
+    ...response.headers(),
+    'content-security-policy': buildCspHeader(demoKey, { nonce, framework, theme }),
+  };
+
+  // The nonce makes the page longer than the server said.
+  delete headers['content-length'];
+
+  await route.fulfill({
+    response,
+    headers,
+    body: nonce && framework === 'Angular' ? html.replace(/<demo-app(?=[\s>])/, `<demo-app ngCspNonce="${nonce}"`) : html,
+  });
+}
+
+// With csp, the page gets the policy and the styles of the test get its nonce, which is returned.
 export async function prepareDemoPage(
   page: Page,
   url: string,
@@ -243,18 +278,29 @@ export async function prepareDemoPage(
   clientScript: string | null,
   testGlobals: string | null = null,
   vendor: VendorVizWidgets | null = null,
-): Promise<void> {
-  await page.addInitScript({ content: getInitScript(clientScript, testGlobals, vendor) });
+  csp = false,
+): Promise<string | null> {
+  const nonce = csp ? randomBytes(16).toString('base64') : null;
+
+  await page.addInitScript({ content: getInitScript(clientScript, testGlobals, vendor, nonce) });
 
   await page.route((requestUrl) => requestUrl.href === url, async (route) => {
     const response = await route.fetch();
+    const html = applyTheme(await response.text(), theme);
 
-    await route.fulfill({ response, body: applyTheme(await response.text(), theme) });
+    if (csp) {
+      await fulfillWithCsp(route, response, html, nonce, theme);
+    } else {
+      await route.fulfill({ response, body: html });
+    }
   });
+
+  return nonce;
 }
 
-// The CSP run adds the policy of csp-policy.js to the demo page: the demo server sends none. The test
-// styles are left out: under the base policy, a <style> added by a script is itself a CSP violation.
+// For a demo without a screenshot test (csp-load.ts): the page keeps its own theme and gets the policy
+// of csp-policy.js. The test styles are left out: the policy has no nonce for them here, so a <style>
+// added by a script is itself a CSP violation.
 export async function prepareCspPage(page: Page, path: string, clientScript: string | null): Promise<void> {
   await page.addInitScript({
     content: [
@@ -266,25 +312,42 @@ export async function prepareCspPage(page: Page, path: string, clientScript: str
 
   await page.route((requestUrl) => requestUrl.pathname === path, async (route) => {
     const response = await route.fetch();
-    const html = await response.text();
-    const { demoKey, framework } = parseDemoPath(path);
-    // Angular adds the <style> elements of its components at run time and stamps them with the nonce
-    // it reads from the ngCspNonce attribute of its root element.
-    const nonce = framework === 'Angular' ? randomBytes(16).toString('base64') : null;
-    const headers: Record<string, string> = {
-      ...response.headers(),
-      'content-security-policy': buildCspHeader(demoKey, nonce, framework),
-    };
+    const { framework } = parseDemoPath(path);
 
-    // The nonce makes the page longer than the server said.
-    delete headers['content-length'];
-
-    await route.fulfill({
-      response,
-      headers,
-      body: nonce ? html.replace(/<demo-app(?=[\s>])/, `<demo-app ngCspNonce="${nonce}"`) : html,
-    });
+    await fulfillWithCsp(route, response, await response.text(), framework === 'Angular' ? randomBytes(16).toString('base64') : null, null);
   });
+}
+
+interface CspReport {
+  'blocked-uri'?: string;
+  'effective-directive'?: string;
+  'violated-directive'?: string;
+  'source-file'?: string;
+  'line-number'?: number;
+}
+
+// The browser reports a violation of the policy, a blocked eval() that the page caught included, to
+// the report-uri of the policy. The API mock passes the report on to this route.
+export async function collectCspViolations(page: Page): Promise<Set<string>> {
+  const violations = new Set<string>();
+
+  await page.route('**/csp-report', async (route) => {
+    const body = route.request().postData() ?? '';
+
+    try {
+      const report = (JSON.parse(body) as { 'csp-report'?: CspReport })['csp-report'] ?? {};
+
+      violations.add(`${report['effective-directive'] ?? report['violated-directive']}: ${report['blocked-uri'] || 'N/A'}`
+        + ` (${report['source-file'] ?? 'N/A'}:${report['line-number'] ?? '?'})`);
+    } catch {
+      violations.add(`an unreadable report: ${body}`);
+    } finally {
+      // An unanswered report would keep the page from settling.
+      await route.fulfill({ status: 204 });
+    }
+  });
+
+  return violations;
 }
 
 // The "networkidle" load state cannot do this job: it is reported once per navigation, and a long

@@ -28,12 +28,18 @@ export default defineConfig<TestOptions>({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Playwright's default fails a test that writes a missing etalon and skips its retry, so the
+  // collector could not take the test's changed etalons in the same run. The job still fails on
+  // the new etalon.
+  updateSnapshots: process.env.CI ? 'missing' : undefined,
   workers: process.env.CI ? 8 : 4,
   reporter: process.env.CI
     ? [
       ['list'],
       ['blob', { outputDir: './artifacts/blob-report' }],
-      ['./reporters/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
@@ -43,16 +49,13 @@ export default defineConfig<TestOptions>({
   },
   use: {
     theme: readEnv(process.env.THEME, DEFAULT_THEME),
-    // The TestCafe run changes the machine timezone on the CI agent; the browser context
-    // takes it per run instead, so the same agent can serve any timezone job.
     timezoneId: timezone,
     baseURL,
     channel: 'chrome',
     headless: true,
     viewport: { width, height },
     launchOptions: {
-      // The same flags the TestCafe runner passes as the "chrome:devextreme-shr2" alias:
-      // they pin the rendering pipeline so screenshots stay comparable between runs.
+      // The rendering flags keep screenshots comparable between runs.
       args: [
         '--no-sandbox',
         '--disable-dev-shm-usage',

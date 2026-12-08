@@ -139,9 +139,10 @@ function getAxisTypes(
   return { valueAxisType, valueType };
 }
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export interface AdvancedChart {
   _axesReinitialized: boolean;
   _panesClipRects: PanesClipRects;
@@ -161,9 +162,10 @@ export interface AdvancedChart {
   _getSeriesForPane(paneName: string): ChartSeries[];
   _prepareAxisOptions(typeSelector: string, userOptions: ThemeValue, rotated?: boolean): ThemeValue;
 }
+/* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export class AdvancedChart extends BaseChart {
   _initCore(): void {
     this._panesClipRects = {};

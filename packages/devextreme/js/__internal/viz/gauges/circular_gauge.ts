@@ -403,15 +403,15 @@ const indicators: Record<string, ThemeValue> = {};
 CircularGauge.prototype._factory.indicators = indicators;
 CircularGauge.prototype._factory.createIndicator = createIndicatorCreator(indicators);
 indicators._default = circularIndicators._default;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.rectangleneedle = circularIndicators.rectangleneedle;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.triangleneedle = circularIndicators.triangleneedle;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.twocolorneedle = circularIndicators.twocolorneedle;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.trianglemarker = circularIndicators.trianglemarker;
-// eslint-disable-next-line spellcheck/spell-checker
+// eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
 indicators.textcloud = circularIndicators.textcloud;
 indicators.rangebar = circularIndicators.rangebar;
 

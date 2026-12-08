@@ -15,9 +15,10 @@ import type { PolarSeries } from './series/base_series';
 const DEFAULT_PANE_NAME = 'default';
 const DOUBLE_PI_ANGLE = 360;
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the polar chart narrows the axis types it inherits */
+the polar chart narrows the axis types it inherits */
 interface PolarChart {
   getArgumentAxis(): PolarAxis;
   getValueAxis(name?: string): PolarAxis | undefined;
@@ -25,7 +26,7 @@ interface PolarChart {
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the polar chart narrows the axis types it inherits */
+the polar chart narrows the axis types it inherits */
 class PolarChart extends AdvancedChart {
   declare _argumentAxes: PolarAxis[];
 

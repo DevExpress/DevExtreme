@@ -66,9 +66,40 @@ function renderTest(test: AggregatedTest): string[] {
   ];
 }
 
-export function renderMarkdown(report: FlakyTestsReport): string {
+export const DEFAULT_TITLE = 'Flaky Test Candidates';
+
+function leftOutNote(count: number): string {
+  return `**Note:** ${count} more test(s) left out to keep the issue within its size limit.`;
+}
+
+// The tests come most flaky first, so the ones that do not fit are dropped from the end.
+function countFitting(header: string[], entries: string[], maxChars: number): number {
+  const fits = (lines: string[]): boolean => lines.join('\n').length <= maxChars;
+
+  if (fits([...header, ...entries])) {
+    return entries.length;
+  }
+  if (!fits([...header, leftOutNote(entries.length)])) {
+    throw new Error(`--max-chars ${maxChars} leaves no room for the report's heading`);
+  }
+  let shown = entries.length - 1;
+  while (
+    shown > 0
+    && !fits([...header, leftOutNote(entries.length - shown), ...entries.slice(0, shown)])
+  ) {
+    shown -= 1;
+  }
+  return shown;
+}
+
+/** The report stays within maxChars, leaving out the tests that do not fit. */
+export function renderMarkdown(
+  report: FlakyTestsReport,
+  title = DEFAULT_TITLE,
+  maxChars = Number.POSITIVE_INFINITY,
+): string {
   const parts = [
-    `## Flaky Test Candidates`,
+    `## ${title}`,
     ``,
     `**Status:** ${buildStatus(report)}`,
     `**Window:** ${report.windowHours}h (${report.from} → ${report.to})`,
@@ -82,9 +113,11 @@ export function renderMarkdown(report: FlakyTestsReport): string {
     parts.push(`**Note:** the test list was capped — more tests flaked than listed.`);
   }
 
-  if (report.tests.length > 0) {
-    parts.push(...report.tests.flatMap(renderTest));
+  const entries = report.tests.map((test) => renderTest(test).join('\n'));
+  const shown = countFitting(parts, entries, maxChars);
+  if (shown < entries.length) {
+    parts.push(leftOutNote(entries.length - shown));
   }
 
-  return parts.join('\n');
+  return [...parts, ...entries.slice(0, shown)].join('\n');
 }

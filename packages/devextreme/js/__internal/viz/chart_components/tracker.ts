@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the trackers of the chart types */
 
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -122,9 +119,10 @@ function correctHoverMode(target: HoverModeTarget): string {
   return mode === NONE_MODE ? mode : ALL_ARGUMENT_POINTS_MODE;
 }
 
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart and pie trackers provide these members as methods or prototype values */
+the chart and pie trackers provide these members as methods or prototype values */
 interface BaseTracker {
   _argumentAxis?: AxisInstance;
   _isHolding?: boolean;
@@ -147,7 +145,7 @@ interface BaseTracker {
 /* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description the chart and pie trackers provide these members as methods or prototype values */
+the chart and pie trackers provide these members as methods or prototype values */
 abstract class BaseTracker {
   _argumentIndex?: number;
 

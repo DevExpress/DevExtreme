@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { Color } from '@ts/color';
 import { domAdapter } from '@ts/core/dom_adapter';
 import formatHelper from '@ts/core/format_helper';

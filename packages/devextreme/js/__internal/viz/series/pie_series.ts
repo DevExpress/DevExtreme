@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 /// #DEBUG
 import { debug } from '@ts/core/utils/console';
@@ -67,16 +64,15 @@ export const pie = extend({}, barSeries, {
     return point;
   },
 
-  adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean | undefined {
-    return (this._points || []).reduce<boolean | undefined>((r, p) => {
-      let wrapped = r;
-      if (p._label.isVisible()) {
-        p.setLabelTrackerData();
-        wrapped = p.applyWordWrap(moveLabelsFromCenter) || wrapped;
-        p.updateLabelCoord(moveLabelsFromCenter);
+  adjustLabels(this: PieSeries, moveLabelsFromCenter?: boolean): boolean {
+    return (this._points || []).reduce<boolean>((wrapped, p) => {
+      if (!p._label.isVisible()) {
         return wrapped;
       }
-      return undefined;
+      p.setLabelTrackerData();
+      const rowCountChanged = p.applyWordWrap(moveLabelsFromCenter);
+      p.updateLabelCoord(moveLabelsFromCenter);
+      return rowCountChanged || wrapped;
     }, false);
   },
 
@@ -220,17 +216,13 @@ export const pie = extend({}, barSeries, {
 
     each(isClockWise ? points : points.concat([]).reverse(), (_, point) => {
       const val = point.isVisible() ? zeroTotalCorrection || point.normalInitialValue : 0;
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let updatedZeroValue: number | undefined;
 
-      if (
-        minSegmentSize
+      const updatedZeroValue: number | undefined = minSegmentSize
         && point.isVisible()
         && minShownValue !== undefined
         && val < minShownValue
-      ) {
-        updatedZeroValue = minShownValue;
-      }
+        ? minShownValue
+        : undefined;
       percent = val / pointsCount;
       point.correctValue(correction, percent, zeroTotalCorrection + (updatedZeroValue || 0));
       point.shiftedAngle = shiftedAngle;
@@ -248,8 +240,6 @@ export const pie = extend({}, barSeries, {
   arrangePoints(this: PieSeries): void {
     const originalPoints = this._points || [];
     const { minSegmentSize } = this._options;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let minShownValue: number | undefined;
     let isAllPointsNegative = true;
     let i = 0;
     const len = originalPoints.length;
@@ -275,9 +265,9 @@ export const pie = extend({}, barSeries, {
       (sum, point) => sum + (point.isVisible() ? point.normalInitialValue : 0),
       0,
     );
-    if (minSegmentSize) {
-      minShownValue = this._getArrangeMinShownValue(points, total);
-    }
+    const minShownValue: number | undefined = minSegmentSize
+      ? this._getArrangeMinShownValue(points, total)
+      : undefined;
     this._applyArrangeCorrection(points, minShownValue, total);
   },
 
@@ -325,22 +315,18 @@ export const pie = extend({}, barSeries, {
     const completeFunc = (): void => {
       this._animateComplete();
     };
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let animatePoint: (p: PiePoint, i: number) => void;
 
-    if (firstDrawing) {
-      animatePoint = function (p, i): void {
+    const animatePoint: (p: PiePoint, i: number) => void = firstDrawing
+      ? function (p, i): void {
         p.animate(
           i === pointsCount - 1 ? completeFunc : undefined,
           ANIMATION_DURATION,
           ((1 - ANIMATION_DURATION) * i) / (pointsCount - 1),
         );
-      };
-    } else {
-      animatePoint = function (p, i): void {
+      }
+      : function (p, i): void {
         p.animate(i === pointsCount - 1 ? completeFunc : undefined);
       };
-    }
     points.forEach(animatePoint);
   },
 

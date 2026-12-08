@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import {
   dragToElement, dragToOffset, finishDrag, startDragToOffset,
@@ -73,14 +73,14 @@ test.describe('Row dragging.Functional', () => {
   // T903351
   test('The placeholder should appear when a cross-component dragging rows after scrolling the window', async ({ page }) => {
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
-    await page.evaluate((selector) => {
+    await page.evaluate(({ selector, otherSelector }) => {
       $('body').css('display', 'flex');
-      $(`${selector}, #otherContainer`).css({
+      $(`${selector}, ${otherSelector}`).css({
         display: 'inline-block',
         'margin-top': '800px',
         width: '50%',
       });
-    }, DEFAULT_SELECTOR);
+    }, { selector: DEFAULT_SELECTOR, otherSelector: OTHER_CONTAINER_SELECTOR });
 
     await createWidget(page, 'dxDataGrid', {
       width: 400,
@@ -148,7 +148,7 @@ test.describe('Row dragging.Functional', () => {
       rowDragging: {
         group: 'shared',
       },
-    }, '#otherContainer');
+    }, OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
@@ -162,13 +162,13 @@ test.describe('Row dragging.Functional', () => {
 
   test('The cross-component drag and drop rows should work when there are fixed columns', async ({ page }) => {
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
-    await page.evaluate((selector) => {
+    await page.evaluate(({ selector, otherSelector }) => {
       $('body').css('display', 'flex');
-      $(`${selector}, #otherContainer`).css({
+      $(`${selector}, ${otherSelector}`).css({
         display: 'inline-block',
         width: '50%',
       });
-    }, DEFAULT_SELECTOR);
+    }, { selector: DEFAULT_SELECTOR, otherSelector: OTHER_CONTAINER_SELECTOR });
 
     await createWidget(page, 'dxDataGrid', {
       width: 400,
@@ -243,7 +243,7 @@ test.describe('Row dragging.Functional', () => {
       rowDragging: {
         group: 'shared',
       },
-    }, '#otherContainer');
+    }, OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
@@ -253,7 +253,7 @@ test.describe('Row dragging.Functional', () => {
 
     await expect.poll(() => isPlaceholderVisible(page)).toBe(true);
 
-    const otherDataGrid = new DataGrid(page, '#otherContainer');
+    const otherDataGrid = new DataGrid(page, OTHER_CONTAINER_SELECTOR);
     const dataRow = otherDataGrid.getDataRow(0);
     const dataRowOffset = await dataRow.getOffset();
 
@@ -263,13 +263,13 @@ test.describe('Row dragging.Functional', () => {
 
   test('The cross-component drag and drop rows should not block rows', async ({ page }) => {
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
-    await page.evaluate((selector) => {
+    await page.evaluate(({ selector, otherSelector }) => {
       $('body').css('display', 'flex');
-      $(`${selector}, #otherContainer`).css({
+      $(`${selector}, ${otherSelector}`).css({
         display: 'inline-block',
         width: '50%',
       });
-    }, DEFAULT_SELECTOR);
+    }, { selector: DEFAULT_SELECTOR, otherSelector: OTHER_CONTAINER_SELECTOR });
 
     await createWidget(page, 'dxDataGrid', {
       width: 400,
@@ -344,10 +344,10 @@ test.describe('Row dragging.Functional', () => {
       rowDragging: {
         group: 'shared',
       },
-    }, '#otherContainer');
+    }, OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const otherDataGrid = new DataGrid(page, '#otherContainer');
+    const otherDataGrid = new DataGrid(page, OTHER_CONTAINER_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
     await expect.poll(() => otherDataGrid.isReady()).toBe(true);
 
@@ -396,8 +396,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the scrolling renders the last row.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the
+    // scrolling renders the last row.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 100);
 
     const lastRow = dataGrid.getDataRow(9);
@@ -456,8 +456,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the grid scrolls.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the grid
+    // scrolls.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 90);
     await expect.poll(() => dataGrid.getScrollTop()).toBeGreaterThan(0);
     await finishDrag(page);
@@ -524,8 +524,8 @@ test.describe('Row dragging.Functional', () => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    // TestCafe dragged slowly, and the grid scrolled while the pointer was at its edge. Here the
-    // pointer stays there until the grid scrolls.
+    // The grid scrolls while the pointer is at its edge, so the pointer stays there until the grid
+    // scrolls.
     await startDragToOffset(page, dataGrid.getDataRow(0).getDragCommand(), 0, 90);
     await expect.poll(() => dataGrid.getScrollTop()).toBeGreaterThan(0);
     await finishDrag(page);

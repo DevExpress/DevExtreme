@@ -1,7 +1,7 @@
 import type { RequestParams } from 'devextreme/common/ai-integration';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
@@ -342,10 +342,10 @@ test.describe('Ai Column.Common', () => {
         const grid = ($ as any)('#container').dxDataGrid('instance');
         grid.columnOption('aiColumn', 'ai.prompt', 'Updated prompt');
       },
-    }), '#otherContainer');
+    }), OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const changePromptButton = new Button(page, '#otherContainer');
+    const changePromptButton = new Button(page, OTHER_CONTAINER_SELECTOR);
     const scrollContainer = dataGrid.getHeadersScrollContainer();
     const getScrollLeft = (): Promise<number> => scrollContainer.evaluate((el) => el.scrollLeft);
     const scrollX = 200;

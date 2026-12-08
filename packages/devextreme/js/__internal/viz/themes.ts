@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { extend } from '@ts/core/utils/extend';
 import { isEmptyObject } from '@ts/core/utils/type';
 import { current as getCurrentTheme } from '@ts/ui/themes';

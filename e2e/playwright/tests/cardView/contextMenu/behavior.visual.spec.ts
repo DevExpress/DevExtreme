@@ -12,12 +12,6 @@ const triggerCustomContextMenu = (element: Locator): Promise<void> => element.ev
   const yPosition = rect.top + rect.height / 2;
 
   const event = new MouseEvent('contextmenu');
-  /*
-    Note: By default, TestCafe sets the pageX and pageY properties of MouseEvent to 0.
-    There is no supported way to define custom pageX and pageY values for the contextmenu event.
-    Additionally, TestCafe does not support system keys, so triggering combinations like Shift+F10
-    or the Context Menu key is not possible.
-  */
   Object.defineProperty(event, 'pageX', { value: xPosition });
   Object.defineProperty(event, 'pageY', { value: yPosition });
 

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
@@ -221,7 +219,7 @@ export const stock = _extend({}, scatterSeries, {
   _defaultAggregator: 'ohlc',
 
   _aggregators: {
-    // eslint-disable-next-line spellcheck/spell-checker
+    // eslint-disable-next-line spellcheck/spell-checker -- an aggregation method name
     ohlc: (
       { intervalStart, intervalEnd, data }: AggregationInfo,
       series: ChartSeries,

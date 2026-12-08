@@ -3,7 +3,8 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { DxRangeSelectorModule, type DxRangeSelectorTypes } from 'devextreme-angular/ui/range-selector';
+import { DxRangeSelectorModule } from 'devextreme-angular/ui/range-selector';
+import type { DxRangeSelectorTypes } from 'devextreme-angular/ui/range-selector';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,11 +26,11 @@ export class AppComponent {
 
   readonly totalResult = signal(12809000);
 
-  onValueChanged(e: DxRangeSelectorTypes.ValueChangedEvent) {
+  onValueChanged(e: DxRangeSelectorTypes.ValueChangedEvent): void {
     const data = this.dataSource;
     let total = 0;
-    let startIndex;
-    let endIndex;
+    let startIndex: number | undefined;
+    let endIndex: number | undefined;
 
     data.forEach((item, index) => {
       if (item.country === e.value[0]) {
@@ -45,7 +46,7 @@ export class AppComponent {
         .forEach((item) => {
           total += item.copper;
         });
-    } else {
+    } else if (startIndex !== undefined) {
       total = data[startIndex].copper;
     }
 

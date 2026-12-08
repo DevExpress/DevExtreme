@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend as _extend } from '@ts/core/utils/extend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -45,18 +43,15 @@ export default _extend({}, barPoint, {
       ? openCoord
       : closeCoord;
     const min = max === closeCoord ? openCoord : closeCoord;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let points: (number | null)[];
 
-    if (min === max) {
-      points = createPoint(x, this.highY)
+    const points: (number | null)[] = min === max
+      ? createPoint(x, this.highY)
         .concat(createPoint(x, this.lowY))
         .concat(createPoint(x, this.closeY))
         .concat(createPoint(x - width / 2, this.closeY))
         .concat(createPoint(x + width / 2, this.closeY))
-        .concat(createPoint(x, this.closeY));
-    } else {
-      points = createPoint(x, this.highY)
+        .concat(createPoint(x, this.closeY))
+      : createPoint(x, this.highY)
         .concat(createPoint(x, max))
         .concat(createPoint(x + width / 2, max))
         .concat(createPoint(x + width / 2, min))
@@ -66,7 +61,6 @@ export default _extend({}, barPoint, {
         .concat(createPoint(x - width / 2, min))
         .concat(createPoint(x - width / 2, max))
         .concat(createPoint(x, max));
-    }
 
     return points;
   },
@@ -336,8 +330,6 @@ export default _extend({}, barPoint, {
     // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let yValue: number | null;
     const { argument } = this;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let coords: CrosshairData;
     let coord = 'low';
 
     if (Math.abs(this.lowY - origY) < Math.abs(Number(this.closeY) - origY)) {
@@ -357,21 +349,19 @@ export default _extend({}, barPoint, {
       coord = 'high';
     }
 
-    if (rotated) {
-      coords = {
+    const coords: CrosshairData = rotated
+      ? {
         y: this.vy,
         x: yValue,
         xValue: this[`${coord}Value`],
         yValue: argument,
-      };
-    } else {
-      coords = {
+      }
+      : {
         x: this.vx,
         y: yValue,
         xValue: argument,
         yValue: this[`${coord}Value`],
       };
-    }
 
     coords.axis = this.series.axis;
 

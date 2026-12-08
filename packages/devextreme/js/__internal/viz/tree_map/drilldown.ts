@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import '@ts/viz/tree_map/api';
 
 import type { dxTreeMapNode } from '@js/viz/tree_map';

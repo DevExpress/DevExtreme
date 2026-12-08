@@ -1,0 +1,23 @@
+{
+  "name": "devextreme-playwright-tools",
+  "version": "27.1.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "lint": "eslint",
+    "type-check": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@playwright/test": "catalog:",
+    "@stylistic/eslint-plugin": "catalog:",
+    "@types/node": "catalog:tools",
+    "@typescript-eslint/eslint-plugin": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-devextreme": "catalog:",
+    "eslint-plugin-import": "catalog:",
+    "eslint-plugin-no-only-tests": "catalog:",
+    "typescript": "5.8.3"
+  }
+}

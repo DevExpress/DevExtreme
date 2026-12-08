@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { debug } from '@ts/core/utils/console';
 import { each } from '@ts/core/utils/iterator';
 import { adjust } from '@ts/core/utils/math';
@@ -219,15 +217,9 @@ function correctMinMaxValues(axesInfo: AxisInfo[]): void {
         axisInfo.maxValue = axisInfo.minValue + tickIntervalScale * mainAxisRange;
       }
 
-      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-      let mainAxisBaseValueOffset: number;
-
-      if (!!mainAxisInfo.inverted !== !!axisInfo.inverted) {
-        mainAxisBaseValueOffset = mainAxisInfo.maxValue
-          - Number(mainAxisInfo.invertedBaseTickValue);
-      } else {
-        mainAxisBaseValueOffset = Number(mainAxisInfo.baseTickValue) - mainAxisInfo.minValue;
-      }
+      const mainAxisBaseValueOffset: number = !!mainAxisInfo.inverted !== !!axisInfo.inverted
+        ? mainAxisInfo.maxValue - Number(mainAxisInfo.invertedBaseTickValue)
+        : Number(mainAxisInfo.baseTickValue) - mainAxisInfo.minValue;
 
       const axisBaseValueOffset = Number(axisInfo.baseTickValue) - axisInfo.minValue;
       const scaledMainAxisBaseValueOffset = (mainAxisBaseValueOffset * getAxisRange(axisInfo))

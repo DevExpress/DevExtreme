@@ -508,8 +508,8 @@ export {
   RangeBar as rangebar,
   Rectangle as rectangle,
   Rhombus as rhombus,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TextCloud as textcloud,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
   TriangleMarker as trianglemarker,
 };

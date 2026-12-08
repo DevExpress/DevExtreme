@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
@@ -60,10 +60,10 @@ test.describe('Band columns.Functional', () => {
         const grid = ($('#container') as any).dxDataGrid('instance');
         grid.columnOption('GDP_Total', 'dataField', 'GDP_Services');
       },
-    }), '#otherContainer');
+    }), OTHER_CONTAINER_SELECTOR);
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const changeFieldButton = new Button(page, '#otherContainer');
+    const changeFieldButton = new Button(page, OTHER_CONTAINER_SELECTOR);
 
     await expect(dataGrid.getDataCell(0, 4).element).toHaveText('2353025', { useInnerText: true });
     await changeFieldButton.element.click();

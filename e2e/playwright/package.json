@@ -3,6 +3,7 @@
   "version": "27.1.0",
   "scripts": {
     "test": "node ./runner.mjs",
+    "apply-etalons": "node ../../tools/playwright/apply-etalons.mjs",
     "lint": "eslint",
     "type-check": "tsc --noEmit -p tsconfig.json"
   },

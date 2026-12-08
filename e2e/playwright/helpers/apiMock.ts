@@ -7,9 +7,9 @@ export interface MockedRequest {
   headers?: Record<string, string>;
 }
 
-// Replaces the TestCafe RequestMock: the rules are matched in the order they are declared, so a
-// narrower rule has to come before the wider one, just as it did there. Registration runs backwards
-// because "page.route" gives the last registered handler priority.
+// The rules are matched in the order they are declared, so a narrower rule has to come before the
+// wider one. Registration runs backwards because "page.route" gives the last registered handler
+// priority.
 export async function mockApi(page: Page, requests: MockedRequest[]): Promise<void> {
   for (const {
     url, body, status = 200, headers,

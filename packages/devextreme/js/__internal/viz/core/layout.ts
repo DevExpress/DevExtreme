@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 import { normalizeEnum as _normalizeEnum } from './utils';

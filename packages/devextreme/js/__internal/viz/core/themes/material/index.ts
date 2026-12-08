@@ -294,15 +294,15 @@ const themes: ThemeRegistration[] = [{
         rangebar: {
           color: '#84788b',
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         twocolorneedle: {
           secondColor: '#ba544d',
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         trianglemarker: {
           color: '#b7918f',
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           color: '#ba544d',
         },

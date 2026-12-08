@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file -- the legends control and its legend */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
