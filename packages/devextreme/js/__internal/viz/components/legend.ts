@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { Position } from '@js/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { noop } from '@ts/core/utils/common';
@@ -916,12 +913,6 @@ export let Legend = class Legend extends LayoutElement {
     this._insideLegendGroup = null;
     // @ts-expect-error erase() drops the drawn state
     this._markersGroup = null;
-    // @ts-expect-error erase() drops the drawn state
-    this._x1 = null;
-    // @ts-expect-error erase() drops the drawn state
-    this._x2 = null;
-    // @ts-expect-error erase() drops the drawn state
-    this._y2 = null;
     return this;
   }
 
@@ -1371,6 +1362,9 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   coordsIn(x: number, y: number): boolean {
+    if (!this._insideLegendGroup) {
+      return false;
+    }
     return x >= this._x1 && x <= this._x2 && y >= this._y1 && y <= this._y2;
   }
 

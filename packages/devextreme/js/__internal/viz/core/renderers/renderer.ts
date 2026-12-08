@@ -1,6 +1,4 @@
 /* eslint-disable max-classes-per-file -- the SVG element classes and their renderer */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
 
 import type { Coordinates } from '@js/core/renderer';
 import { domAdapter } from '@ts/core/dom_adapter';
@@ -248,7 +246,7 @@ function restoreRoot(root: SvgElementInstance, container: Element): void {
 }
 
 function isObjectArgument(value: ThemeValue): value is SvgAttributes {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- description returned as is
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- returned as is
   return value && (typeof value !== 'string');
 }
 
@@ -273,22 +271,22 @@ function extend(target: Record<string, ThemeValue>, source: ThemeValue): ThemeVa
 
 const preserveAspectRatioMap = {
   full: NONE,
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   lefttop: 'xMinYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftcenter: 'xMinYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   leftbottom: 'xMinYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centertop: 'xMidYMin',
   center: 'xMidYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   centerbottom: 'xMidYMax',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   righttop: 'xMaxYMin',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightcenter: 'xMaxYMid',
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- an image location value
   rightbottom: 'xMaxYMax',
 };
 
@@ -564,8 +562,7 @@ function compensateSegments(
   const newLength = newSegments.length;
   // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let originalNewSegments: PathSegment[] | undefined;
-  // eslint-disable-next-line @typescript-eslint/prefer-includes
-  const makeEqualSegments = type.indexOf('area') !== -1 ? makeEqualAreaSegments : makeEqualLineSegments;
+  const makeEqualSegments = type.includes('area') ? makeEqualAreaSegments : makeEqualLineSegments;
 
   if (oldLength === 0) {
     for (let i = 0; i < newLength; i += 1) {
@@ -1699,10 +1696,6 @@ export let SvgElement = class SvgElement {
 
   _applyTransformation(): void {
     const tr = this._settings;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let rotateX;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let rotateY;
     const transformations: string[] = [];
     const sharpMode = tr.sharp;
     const trDirection = tr.sharpDirection || 1;
@@ -1712,17 +1705,8 @@ export let SvgElement = class SvgElement {
     transformations.push(`translate(${(tr.translateX || 0) + correctionX},${(tr.translateY || 0) + correctionY})`);
 
     if (tr.rotate) {
-      if ('rotateX' in tr) {
-        rotateX = tr.rotateX;
-      } else {
-        rotateX = tr.x;
-      }
-
-      if ('rotateY' in tr) {
-        rotateY = tr.rotateY;
-      } else {
-        rotateY = tr.y;
-      }
+      const rotateX = 'rotateX' in tr ? tr.rotateX : tr.x;
+      const rotateY = 'rotateY' in tr ? tr.rotateY : tr.y;
       transformations.push(`rotate(${tr.rotate},${rotateX || 0},${rotateY || 0})`);
     }
     const scaleXDefined = isDefined(tr.scaleX);

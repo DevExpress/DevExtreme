@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';

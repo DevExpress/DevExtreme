@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { TimeInterval, TimeIntervalConfig } from '@js/common/charts';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
@@ -989,8 +987,7 @@ function generator<TValue extends TickValue, TInterval>(
       options.numberMultipliers,
       options.allowDecimals,
       processedBreaks.length,
-      // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
-      gaps[0] && gaps[0].gapSize.days,
+      gaps[0]?.gapSize.days,
       options.minTickInterval,
     );
 

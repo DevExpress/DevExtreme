@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';

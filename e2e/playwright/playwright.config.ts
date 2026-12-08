@@ -38,8 +38,8 @@ export default defineConfig<TestOptions>({
       ['list'],
       ['blob', { outputDir: './artifacts/blob-report' }],
       // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
-      ['./tools/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
-      ['./tools/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
@@ -49,16 +49,13 @@ export default defineConfig<TestOptions>({
   },
   use: {
     theme: readEnv(process.env.THEME, DEFAULT_THEME),
-    // The TestCafe run changes the machine timezone on the CI agent; the browser context
-    // takes it per run instead, so the same agent can serve any timezone job.
     timezoneId: timezone,
     baseURL,
     channel: 'chrome',
     headless: true,
     viewport: { width, height },
     launchOptions: {
-      // The same flags the TestCafe runner passes as the "chrome:devextreme-shr2" alias:
-      // they pin the rendering pipeline so screenshots stay comparable between runs.
+      // The rendering flags keep screenshots comparable between runs.
       args: [
         '--no-sandbox',
         '--disable-dev-shm-usage',

@@ -1,25 +1,40 @@
 import sh from 'shelljs';
 import path from 'node:path';
-import { INTERNAL_TOOLS_ARTIFACTS, ROOT_DIR } from './common/paths';
+import { execFileSync } from 'node:child_process';
+import { ROOT_DIR } from './common/paths';
 
-const DEFAULT_BRANCH_NAME = 'main';
+const internal = process.argv.includes('--internal');
+
+const DEVEXTREME_ARTIFACTS = path.join(ROOT_DIR, 'packages', 'devextreme', 'artifacts');
+const PACKAGE_DIR = path.join(DEVEXTREME_ARTIFACTS, 'npm', internal ? 'devextreme-internal' : 'devextreme');
+const DIST_PACKAGE_DIR = path.join(DEVEXTREME_ARTIFACTS, 'npm', internal ? 'devextreme-dist-internal' : 'devextreme-dist');
+const ARTIFACTS_BUNDLE = path.join(DEVEXTREME_ARTIFACTS, 'ts', 'dx.all.d.ts');
+const PACKAGE_BUNDLE = path.join(PACKAGE_DIR, 'bundles', 'dx.all.d.ts');
+const DIST_PACKAGE_BUNDLE = path.join(DIST_PACKAGE_DIR, 'ts', 'dx.all.d.ts');
+const NOT_MODULES = '^(?!.*\\.d\\.ts$)|(^|[\\\\/])(bundles|dist)[\\\\/]';
+const METADATA_ARTIFACTS = path.join(ROOT_DIR, 'node_modules', 'devextreme-metadata', 'dist');
+const COMPILER_OPTIONS = {
+  typeRoots: [path.join(ROOT_DIR, 'packages', 'devextreme', 'node_modules', '@types')],
+  types: ['jquery'],
+};
+
+const dxTools = (args: string[]): void => {
+  execFileSync(
+    process.execPath,
+    [require.resolve('devextreme-internal-tools/cli.js'), 'inject-descriptions', ...args, '--artifacts', METADATA_ARTIFACTS],
+    { cwd: ROOT_DIR, stdio: 'inherit' },
+  );
+};
 
 sh.set('-e');
-sh.cd(ROOT_DIR);
 
-const DOCUMENTATION_TEMP_DIR = path.join(ROOT_DIR, '..', 'doc_tmp');
+dxTools([
+  '--collapse-tags',
+  '--sources', PACKAGE_DIR,
+  '--exclude', NOT_MODULES,
+  '--compiler-options', JSON.stringify(COMPILER_OPTIONS),
+]);
+dxTools(['--target-path', ARTIFACTS_BUNDLE]);
+dxTools(['--target-path', PACKAGE_BUNDLE]);
 
-sh.rm('-rf', DOCUMENTATION_TEMP_DIR);
-
-sh.exec(
-  `git clone -b ${DEFAULT_BRANCH_NAME} --depth 1 --config core.longpaths=true https://github.com/DevExpress/devextreme-documentation.git "${DOCUMENTATION_TEMP_DIR}"`,
-);
-
-sh.pushd(DOCUMENTATION_TEMP_DIR);
-sh.exec('pnpm i --frozen-lockfile');
-sh.exec(`pnpm run update-topics --artifacts ${INTERNAL_TOOLS_ARTIFACTS}`);
-sh.popd();
-
-sh.rm('-rf', DOCUMENTATION_TEMP_DIR);
-
-sh.exec('pnpm run devextreme:inject-descriptions');
+sh.cp(ARTIFACTS_BUNDLE, DIST_PACKAGE_BUNDLE);

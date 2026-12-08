@@ -443,7 +443,7 @@ export default {
         },
         opacity: 0.5,
       },
-      // eslint-disable-next-line spellcheck/spell-checker
+      // eslint-disable-next-line spellcheck/spell-checker -- a series type
       rangesplinearea: {
         point: {
           visible: false,

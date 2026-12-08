@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
 /* eslint-disable max-classes-per-file -- the data sources and the layer classes */
 // @ts-expect-error DataHelperMixin is absent from the common/data d.ts
 import { DataHelperMixin } from '@js/common/data';
@@ -156,16 +154,16 @@ class ArraySource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
-    // eslint-disable-next-line spellcheck/spell-checker
+    // eslint-disable-next-line spellcheck/spell-checker -- a GeoJSON field
     return arguments.length === 0 ? undefined : this.raw[index].bbox;
   }
 }
 
 class GeoJsonSource {
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a GeoJSON field
   declare raw: { features: ThemeValue[]; bbox?: number[] };
 
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a GeoJSON field
   constructor(raw: { features: ThemeValue[]; bbox?: number[] }) {
     this.raw = raw;
   }
@@ -187,7 +185,7 @@ class GeoJsonSource {
   }
 
   getBBox(index?: ThemeValue): ThemeValue {
-    // eslint-disable-next-line spellcheck/spell-checker
+    // eslint-disable-next-line spellcheck/spell-checker -- a GeoJSON field
     return arguments.length === 0 ? this.raw.bbox : this.raw.features[index].bbox;
   }
 }

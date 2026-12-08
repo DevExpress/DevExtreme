@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { Coordinates } from '@js/core/renderer';
 import type { EmitterEvent } from '@ts/events/core/emitter';
 import {

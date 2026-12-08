@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -487,12 +485,10 @@ let Translator2D = class Translator2D {
     const { minVisible } = range;
     const { maxVisible } = range;
     const canvasPositionCenterMiddle = startPoint + canvasOptions.canvasLength / 2;
-    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
-    let canvasPositionDefault;
 
-    if (minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible) {
-      canvasPositionDefault = this.translate(0, 1);
-    }
+    let canvasPositionDefault = minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible
+      ? this.translate(0, 1)
+      : undefined;
     if (!isDefined(canvasPositionDefault)) {
       // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);

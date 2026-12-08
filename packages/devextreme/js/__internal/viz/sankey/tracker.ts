@@ -1,5 +1,3 @@
-/* eslint-disable func-names */
-
 import type { TrackerParameters } from '@ts/viz/components/tracker';
 import { Tracker } from '@ts/viz/components/tracker';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
