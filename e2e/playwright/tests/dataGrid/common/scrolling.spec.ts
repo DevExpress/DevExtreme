@@ -2117,6 +2117,34 @@ test.describe('Remote Scrolling', () => {
     await testScreenshot(page, 'T1240079.png', { element: dataGrid.element });
   });
 
+  test('DataGrid - Gray rows stay visible when repaintChangesOnly is true and the data source changes to an empty array (T1338951)', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', {
+      dataSource: getData(1000, 2).map((item, index) => ({ ...item, id: index })),
+      keyExpr: 'id',
+      columns: ['field_0', 'field_1'],
+      repaintChangesOnly: true,
+      showBorders: true,
+      scrolling: {
+        mode: 'virtual',
+      },
+      height: 400,
+    });
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await dataGrid.scrollTo({ top: 3000 });
+    await waitForScrollRender(dataGrid);
+
+    await dataGrid.option('dataSource', []);
+    await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(0);
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+    await testScreenshot(page, 'T1338951.png', { element: dataGrid.element });
+  });
+
   // T1262288 - Left to Right
   test('DataGrid - Focused cell moves to the end of the table after horizontal scrolling', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', {

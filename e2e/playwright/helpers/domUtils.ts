@@ -119,11 +119,16 @@ export const getDocumentScrollTop = async (
   page: Page,
 ): Promise<number> => page.evaluate(() => document.documentElement.scrollTop);
 
+const FOCUSABLE_START_ID = 'focusable-start';
+const FOCUSABLE_END_ID = 'focusable-end';
+
+export const FOCUSABLE_START_SELECTOR = `#${FOCUSABLE_START_ID}`;
+export const FOCUSABLE_END_SELECTOR = `#${FOCUSABLE_END_ID}`;
+
 export const addFocusableElementBefore = async (
   page: Page,
   targetSelector: string,
-  elementId = 'focusable-start',
-): Promise<string> => page.evaluate(
+): Promise<void> => page.evaluate(
   ({ selector, id }) => {
     document.getElementById(id)?.remove();
 
@@ -144,17 +149,14 @@ export const addFocusableElementBefore = async (
       opacity: '0',
     });
     target?.parentElement?.insertBefore(button, target);
-
-    return button.id;
   },
-  { selector: targetSelector, id: elementId },
+  { selector: targetSelector, id: FOCUSABLE_START_ID },
 );
 
 export const addFocusableElementAfter = async (
   page: Page,
   targetSelector: string,
-  elementId = 'focusable-end',
-): Promise<string> => page.evaluate(
+): Promise<void> => page.evaluate(
   ({ selector, id }) => {
     document.getElementById(id)?.remove();
 
@@ -164,10 +166,8 @@ export const addFocusableElementAfter = async (
     button.id = id;
     button.textContent = 'End';
     target?.parentElement?.insertBefore(button, target.nextElementSibling);
-
-    return button.id;
   },
-  { selector: targetSelector, id: elementId },
+  { selector: targetSelector, id: FOCUSABLE_END_ID },
 );
 
 export const expectImagesLoaded = async (container: Locator, count: number): Promise<void> => {

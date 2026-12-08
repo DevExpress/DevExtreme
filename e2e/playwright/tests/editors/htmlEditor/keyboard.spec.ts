@@ -1,7 +1,12 @@
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
-import { addFocusableElementAfter, addFocusableElementBefore } from '../../../helpers/domUtils';
+import {
+  addFocusableElementAfter,
+  addFocusableElementBefore,
+  FOCUSABLE_END_SELECTOR,
+  FOCUSABLE_START_SELECTOR,
+} from '../../../helpers/domUtils';
 import HtmlEditor from '../../../models/htmlEditor';
 
 test.use({ libraries: ['quill'] });
@@ -17,7 +22,7 @@ test.describe('HtmlEditor - focus escape', () => {
     await htmlEditor.content.click();
     await page.keyboard.press('Control+Shift+ArrowDown');
 
-    await expect(page.locator('#focusable-end')).toBeFocused();
+    await expect(page.locator(FOCUSABLE_END_SELECTOR)).toBeFocused();
   });
 
   test('Ctrl+Shift+Up should move focus to the previous focusable element when there is no toolbar', async ({ page }) => {
@@ -30,7 +35,7 @@ test.describe('HtmlEditor - focus escape', () => {
     await htmlEditor.content.click();
     await page.keyboard.press('Control+Shift+ArrowUp');
 
-    await expect(page.locator('#focusable-start')).toBeFocused();
+    await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
   test('Ctrl+Shift+Up should move focus into the toolbar when it is present', async ({ page }) => {
