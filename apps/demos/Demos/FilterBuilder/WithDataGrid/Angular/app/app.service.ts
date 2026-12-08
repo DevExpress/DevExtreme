@@ -13,7 +13,7 @@ export interface Product {
   Product_Current_Inventory: number;
 }
 
-const filter: Condition = [
+const filter: Condition[] = [
   ['Product_Current_Inventory', '<>', 0],
   'or',
   [
@@ -249,7 +249,7 @@ export class Service {
     return fields;
   }
 
-  getFilter(): Condition {
+  getFilter(): Condition[] {
     return filter;
   }
 
