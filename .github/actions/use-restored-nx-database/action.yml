@@ -13,6 +13,9 @@ runs:
       run: |
         shopt -s nullglob
         cd "$GITHUB_WORKSPACE/.nx/workspace-data" 2> /dev/null || exit 0
+        own=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
+        echo "TEMP machine id: $own"; ls -l
+        rm -f "$own"-v6.db "$own"-v6.db-wal "$own"-v6.db-shm
         newest=
         for db in *.db; do
           if [[ -z $newest || $db -nt $newest ]]; then newest=$db; fi
@@ -24,3 +27,4 @@ runs:
           rm -f "$target" "$target-wal" "$target-shm"
           for file in "$newest"*; do cp "$file" "$target${file#"$newest"}"; done
         fi
+        echo "TEMP after the copy:"; ls -l
