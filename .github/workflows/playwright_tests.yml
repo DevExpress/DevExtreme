@@ -137,6 +137,16 @@ jobs:
       - name: Build matrix
         id: matrix
         run: |
+          # The screenshot jobs and accessibility run in every theme of the list. The first is the
+          # default theme, the only one a functional job runs in.
+          themes=$(cat <<'JSON'
+          [
+            { "theme": "fluent.blue.light", "suffix": "fluent" },
+            { "theme": "fluent-next.blue.light", "suffix": "fluent-next" }
+          ]
+          JSON
+          )
+
           base_matrix_start=$(cat <<'JSON'
           [
             { "componentFolder": "accessibility", "name": "accessibility", "concurrency": 6 }
@@ -176,25 +186,28 @@ jobs:
           JSON
           )
 
+          # An entry without a theme runs in every theme of $themes. The folders of $baseEnd also split
+          # by kind: their functional files run in a job of their own, in the default theme only.
           matrix=$(jq -c -n \
+            --argjson themes "$themes" \
             --argjson baseStart "$base_matrix_start" \
             --argjson baseEnd "$base_matrix_end" \
             --argjson styleDependent "$style_dependent_matrix" \
             --arg stylesChanged "${{ needs.check-should-run.outputs.styles-changed }}" \
-            '{ include: (
-              $baseStart
+            'def inThemes($ts): [$ts[] as $t | .[] | select(.theme == null)
+              | . + { name: "\(.name) - \($t.suffix)", theme: $t.theme }];
+            { include: (
+              ($baseStart | inThemes($themes))
               + (if $stylesChanged == "true" then $styleDependent else [] end)
-              + $baseEnd
-              + (($baseStart + $baseEnd) | map(
-                select(.theme == null)
-                | . + { name: (.name + " - fluent-next"), theme: "fluent-next.blue.light" }
-              ))
+              + ($baseEnd | map(select(.theme != null)))
+              + ($baseEnd | inThemes([$themes[0] | .suffix = "functional"]) | map(. + { kind: "functional" }))
+              + ($baseEnd | inThemes($themes) | map(. + { kind: "screenshot" }))
             ) }')
 
           echo "matrix=$matrix" >> $GITHUB_OUTPUT
 
   playwright:
-    name: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
+    name: ${{ matrix.name }}
     if: |
       needs.check-should-run.outputs.should-run == 'true' &&
       needs.determine-playwright-matrix.result == 'success' &&
@@ -262,17 +275,18 @@ jobs:
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
         # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
-        FLAKY_REPORT_JOB: ${{ matrix.name }}${{ !matrix.theme && ' - fluent' || '' }}
+        FLAKY_REPORT_JOB: ${{ matrix.name }}
         FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
         FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
       run: |
-        THEME="--theme ${{ matrix.theme || 'fluent.blue.light' }}"
+        THEME="--theme ${{ matrix.theme }}"
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
+        [ "${{ matrix.kind }}" != "" ] && KIND="--kind ${{ matrix.kind }}"
         [ "${{ matrix.indices }}" != "" ] && INDICES="--indices ${{ matrix.indices }}"
         [ "${{ matrix.concurrency }}" != "" ] && CONCURRENCY="--concurrency ${{ matrix.concurrency }}"
         # The browser context takes the timezone, so the agent clock is left alone.
         [ "${{ matrix.timezone }}" != "" ] && TIMEZONE="--timezone ${{ matrix.timezone }}"
-        all_args="$COMPONENT_FOLDER $CONCURRENCY $INDICES $THEME $TIMEZONE"
+        all_args="$COMPONENT_FOLDER $KIND $CONCURRENCY $INDICES $THEME $TIMEZONE"
         echo "$all_args"
         pnpm run test $all_args
 
