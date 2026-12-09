@@ -40,6 +40,7 @@ import {
   rangesAreEqual,
 } from '@ts/viz/core/utils';
 import { consts, formatValue, HEIGHT_COMPACT_MODE } from '@ts/viz/range_selector/common';
+import { RangeSelectorKeyboardNavigation } from '@ts/viz/range_selector/keyboard_navigation';
 import { RangeView } from '@ts/viz/range_selector/range_view';
 import { SeriesDataSource } from '@ts/viz/range_selector/series_data_source';
 import { SlidersController } from '@ts/viz/range_selector/sliders_controller';
@@ -1080,6 +1081,7 @@ class RangeSelector extends BaseWidget {
           previousValue: convertVisualRangeObject(lastSelectedRange),
           event: e,
         });
+        this._keyboardNavigation?.refresh();
       },
       axis: this._axis,
       translator: this._axis.getTranslator(),
@@ -1089,6 +1091,10 @@ class RangeSelector extends BaseWidget {
       renderer,
       controller: this._slidersController,
     });
+  }
+
+  _createKeyboardNavigation(): RangeSelectorKeyboardNavigation {
+    return new RangeSelectorKeyboardNavigation(this);
   }
 
   _disposeCore(): void {
@@ -1165,6 +1171,7 @@ class RangeSelector extends BaseWidget {
     const value = this._options.silent(VALUE);
 
     this._slidersController.setSelectedRange(value && parseValue(value));
+    this._keyboardNavigation?.refresh();
   }
 
   _change_VALUE(): void {
@@ -1498,6 +1505,12 @@ class RangeSelector extends BaseWidget {
         if (dateFormat !== undefined) {
           sliderMarkerOptions.format = dateFormat;
         }
+        sliderMarkerOptions.standaloneFormat = getSliderMarkerDateFormat(
+          false,
+          startValue,
+          endValue,
+          interval,
+        );
       }
       // T347293
       if (isValueTypeDatetime && isTypeDiscrete && tickIntervalsInfo.ticks.length) {
@@ -1509,6 +1522,12 @@ class RangeSelector extends BaseWidget {
       sliderMarkerOptions.format = isDefined(sliderMarkerOptions.format)
         ? withFormatLocale(sliderMarkerOptions.format, localeOnlyFormat.locale)
         : applyDataTypePreset(localeOnlyFormat, valueDataType);
+      if (isDefined(sliderMarkerOptions.standaloneFormat)) {
+        sliderMarkerOptions.standaloneFormat = withFormatLocale(
+          sliderMarkerOptions.standaloneFormat,
+          localeOnlyFormat.locale,
+        );
+      }
     }
 
     return sliderMarkerOptions;

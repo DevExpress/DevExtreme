@@ -548,6 +548,10 @@
         "vizBullet-value": "Value: {0}",
         "vizBullet-target": "Target: {0}",
         "vizBullet-scale": "Scale from {0} to {1}",
+        "vizRangeSelector-defaultLabel": "Range selector",
+        "vizRangeSelector-start": "Start",
+        "vizRangeSelector-end": "End",
+        "vizRangeSelector-selectedRange": "Selected range from {0} to {1}",
 
         "dxFilterBuilder-and": "Y",
         "dxFilterBuilder-or": "O",
