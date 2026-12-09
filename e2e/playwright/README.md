@@ -272,6 +272,44 @@ does not fail its test: on CI and in the container Playwright writes what it ren
 (`updateSnapshots: 'missing'`), and the job fails on the new etalon instead. The test keeps its
 retry, which compares against the etalon just written.
 
+## Functional and visual files
+
+A spec file outside `tests/accessibility` holds tests of one kind, and its name says which:
+
+- **Functional**, `functional.spec.ts` or `<name>.functional.spec.ts`: the tests check what a
+  widget does, not how it looks. They take no theme tag, so they run in `fluent.blue.light` only.
+  A size or a colour they read is the one of `fluent.blue.light`; when the default theme changes,
+  their constants change with it.
+- **Visual**, `visual.spec.ts` or `<name>.visual.spec.ts`: the tests take screenshots or depend on
+  the theme.
+
+The names are the ones of `main`, where the two kinds run in different jobs, so a test fix
+cherry-picks between the branches. Do not mix the kinds in one file. A functional test that gains
+a screenshot moves to the visual file of its folder; a file with tests of both kinds is split into
+`<name>.functional.spec.ts` and `<name>.visual.spec.ts`. A helper both halves need goes to a module
+of its own: Playwright does not let a spec file import another one.
+
+Nothing checks the `.visual` name: the lint treats every file that is not named functional as
+visual.
+
+The lint keeps a functional file to its kind. It rejects there:
+
+- `testScreenshot` (`helpers/screenshots`) and any `*Screenshots` module;
+- `helpers/themeUtils` and `onlyTheme`;
+- a `tag` in the details of `test` or `test.describe`, so no theme job takes the test;
+- the `theme` fixture;
+- an import from an `accessibility` folder.
+
+A helper or a model that takes screenshots is named `*Screenshots.ts`, like
+`tests/scheduler/common/timezone/timezoneScreenshots.ts`. Only such a module may import
+`helpers/screenshots` or another `*Screenshots` module, so no chain of helpers brings a screenshot
+into a functional file unseen.
+
+Accessibility checks (`a11yCheck` and the rest of `helpers/accessibility`) stay in
+`tests/accessibility`, and the lint rejects them anywhere else. The accessibility jobs run every
+theme of their list, including the ones added when styles change; a check in a component folder
+would run in that folder's job and miss those.
+
 ## Writing a test
 
 ```ts
