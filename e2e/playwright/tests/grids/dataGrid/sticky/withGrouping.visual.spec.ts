@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign -- customizeColumns changes the columns it gets */
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { startDragToOffset } from '../../../../helpers/dragUtils';
 import { loadThemeFonts } from '../../../../helpers/loadThemeFonts';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -13,73 +13,76 @@ test.describe('FixedColumns - Grouping', () => {
   test.describe(() => {
     test.use({ browserSize: [900, 800] });
 
-    [false, true].forEach((rtlEnabled) => {
-      test(`Sticky columns with grouping & summary (rtl=${rtlEnabled})`, async ({ page }) => {
-        await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
-          ...config,
-          rtlEnabled: rtl,
-          customizeColumns(columns) {
-            columns[2].groupIndex = 0;
-          },
-          summary: {
-            groupItems: [{
-              column: 'OrderNumber',
-              summaryType: 'count',
-              displayFormat: '{0} orders',
-            }, {
-              column: 'City',
-              summaryType: 'max',
-              valueFormat: 'currency',
-              showInGroupFooter: false,
-              alignByColumn: true,
-            }, {
-              column: 'TotalAmount',
-              summaryType: 'max',
-              valueFormat: 'currency',
-              showInGroupFooter: false,
-              alignByColumn: true,
-            }, {
-              column: 'TotalAmount',
-              summaryType: 'sum',
-              valueFormat: 'currency',
-              displayFormat: 'Total: {0}',
-              showInGroupFooter: true,
-            }],
-            totalItems: [{
-              column: 'OrderNumber',
-              summaryType: 'count',
-              displayFormat: '{0} orders',
-            }, {
-              column: 'SaleAmount',
-              summaryType: 'max',
-              valueFormat: 'currency',
-            }, {
-              column: 'TotalAmount',
-              summaryType: 'max',
-              valueFormat: 'currency',
-            }, {
-              column: 'TotalAmount',
-              summaryType: 'sum',
-              valueFormat: 'currency',
-              displayFormat: 'Total: {0}',
-            }],
-          },
-        }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
+    test('Sticky columns with grouping & summary', async ({ page }) => {
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      for (const rtlEnabled of [false, true]) {
+        await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
+            ...config,
+            rtlEnabled: rtl,
+            customizeColumns(columns) {
+              columns[2].groupIndex = 0;
+            },
+            summary: {
+              groupItems: [{
+                column: 'OrderNumber',
+                summaryType: 'count',
+                displayFormat: '{0} orders',
+              }, {
+                column: 'City',
+                summaryType: 'max',
+                valueFormat: 'currency',
+                showInGroupFooter: false,
+                alignByColumn: true,
+              }, {
+                column: 'TotalAmount',
+                summaryType: 'max',
+                valueFormat: 'currency',
+                showInGroupFooter: false,
+                alignByColumn: true,
+              }, {
+                column: 'TotalAmount',
+                summaryType: 'sum',
+                valueFormat: 'currency',
+                displayFormat: 'Total: {0}',
+                showInGroupFooter: true,
+              }],
+              totalItems: [{
+                column: 'OrderNumber',
+                summaryType: 'count',
+                displayFormat: '{0} orders',
+              }, {
+                column: 'SaleAmount',
+                summaryType: 'max',
+                valueFormat: 'currency',
+              }, {
+                column: 'TotalAmount',
+                summaryType: 'max',
+                valueFormat: 'currency',
+              }, {
+                column: 'TotalAmount',
+                summaryType: 'sum',
+                valueFormat: 'currency',
+                displayFormat: 'Total: {0}',
+              }],
+            },
+          }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
 
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await testScreenshot(page, `grouping-scroll-begin-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
+          await testScreenshot(page, `grouping-scroll-begin-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
 
-        await dataGrid.scrollTo({ left: rtlEnabled ? 500 : 100 });
+          await dataGrid.scrollTo({ left: rtlEnabled ? 500 : 100 });
 
-        await testScreenshot(page, `grouping-scroll-center=${rtlEnabled}.png`, { element: dataGrid.element });
+          await testScreenshot(page, `grouping-scroll-center=${rtlEnabled}.png`, { element: dataGrid.element });
 
-        await dataGrid.scrollTo({ left: rtlEnabled ? 0 : 10000 });
+          await dataGrid.scrollTo({ left: rtlEnabled ? 0 : 10000 });
 
-        await testScreenshot(page, `grouping-scroll-end=${rtlEnabled}.png`, { element: dataGrid.element });
-      });
+          await testScreenshot(page, `grouping-scroll-end=${rtlEnabled}.png`, { element: dataGrid.element });
+        });
+      }
     });
 
     test('Sticky columns with grouping & summary (multiple groups)', async ({ page }) => {
@@ -289,120 +292,126 @@ test.describe('FixedColumns - Grouping', () => {
     });
   });
 
-  [false, true].forEach((rtlEnabled) => {
-    // T1284612
-    test(`DataGrid - Group summaries are shown over sticky columns on a horizontal scroll - intersection (rtl=${rtlEnabled})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
-        ...config,
-        rtlEnabled: rtl,
-        customizeColumns(columns) {
-          columns[2].groupIndex = 0;
-          columns[1].visible = false;
-          columns[3].width = 200;
-        },
-        summary: {
-          groupItems: [{
-            column: 'OrderNumber',
-            summaryType: 'count',
-            displayFormat: '{0} orders',
-          }, {
-            column: 'City',
-            summaryType: 'max',
-            valueFormat: 'currency',
-            showInGroupFooter: false,
-            alignByColumn: true,
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'max',
-            valueFormat: 'currency',
-            showInGroupFooter: false,
-            alignByColumn: true,
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'sum',
-            valueFormat: 'currency',
-            displayFormat: 'Total: {0}',
-            showInGroupFooter: true,
-          }],
-          totalItems: [{
-            column: 'OrderNumber',
-            summaryType: 'count',
-            displayFormat: '{0} orders',
-          }, {
-            column: 'SaleAmount',
-            summaryType: 'max',
-            valueFormat: 'currency',
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'max',
-            valueFormat: 'currency',
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'sum',
-            valueFormat: 'currency',
-            displayFormat: 'Total: {0}',
-          }],
-        },
-      }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
+  // T1284612
+  test('DataGrid - Group summaries are shown over sticky columns on a horizontal scroll - intersection', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
+          ...config,
+          rtlEnabled: rtl,
+          customizeColumns(columns) {
+            columns[2].groupIndex = 0;
+            columns[1].visible = false;
+            columns[3].width = 200;
+          },
+          summary: {
+            groupItems: [{
+              column: 'OrderNumber',
+              summaryType: 'count',
+              displayFormat: '{0} orders',
+            }, {
+              column: 'City',
+              summaryType: 'max',
+              valueFormat: 'currency',
+              showInGroupFooter: false,
+              alignByColumn: true,
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'max',
+              valueFormat: 'currency',
+              showInGroupFooter: false,
+              alignByColumn: true,
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'sum',
+              valueFormat: 'currency',
+              displayFormat: 'Total: {0}',
+              showInGroupFooter: true,
+            }],
+            totalItems: [{
+              column: 'OrderNumber',
+              summaryType: 'count',
+              displayFormat: '{0} orders',
+            }, {
+              column: 'SaleAmount',
+              summaryType: 'max',
+              valueFormat: 'currency',
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'max',
+              valueFormat: 'currency',
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'sum',
+              valueFormat: 'currency',
+              displayFormat: 'Total: {0}',
+            }],
+          },
+        }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await testScreenshot(page, `grouping-scroll-total_summary_intersection-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
-    });
+        await testScreenshot(page, `grouping-scroll-total_summary_intersection-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
+      });
+    }
   });
 
-  [false, true].forEach((rtlEnabled) => {
-    // T1284612
-    test(`DataGrid - Group summaries are shown over sticky columns on a horizontal scroll (rtl=${rtlEnabled})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
-        ...config,
-        rtlEnabled: rtl,
-        customizeColumns(columns) {
-          columns[2].groupIndex = 0;
-          columns[1].visible = false;
-          columns[4].width = 150;
-        },
-        summary: {
-          groupItems: [{
-            column: 'OrderNumber',
-            summaryType: 'count',
-            displayFormat: '{0} orders',
-          }, {
-            column: 'City',
-            summaryType: 'max',
-            valueFormat: 'currency',
-            showInGroupFooter: false,
-            alignByColumn: true,
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'max',
-            valueFormat: 'currency',
-            showInGroupFooter: false,
-            alignByColumn: true,
-          }, {
-            column: 'TotalAmount',
-            summaryType: 'sum',
-            valueFormat: 'currency',
-            displayFormat: 'Total: {0}',
-            showInGroupFooter: true,
-          }],
-          totalItems: [{
-            column: 'SaleAmount',
-            summaryType: 'max',
-            valueFormat: 'currency',
-            displayFormat: 'MAXMAXMAXMAX: {0}',
-          }],
-        },
-      }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
+  // T1284612
+  test('DataGrid - Group summaries are shown over sticky columns on a horizontal scroll', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ config, rtl }) => ({
+          ...config,
+          rtlEnabled: rtl,
+          customizeColumns(columns) {
+            columns[2].groupIndex = 0;
+            columns[1].visible = false;
+            columns[4].width = 150;
+          },
+          summary: {
+            groupItems: [{
+              column: 'OrderNumber',
+              summaryType: 'count',
+              displayFormat: '{0} orders',
+            }, {
+              column: 'City',
+              summaryType: 'max',
+              valueFormat: 'currency',
+              showInGroupFooter: false,
+              alignByColumn: true,
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'max',
+              valueFormat: 'currency',
+              showInGroupFooter: false,
+              alignByColumn: true,
+            }, {
+              column: 'TotalAmount',
+              summaryType: 'sum',
+              valueFormat: 'currency',
+              displayFormat: 'Total: {0}',
+              showInGroupFooter: true,
+            }],
+            totalItems: [{
+              column: 'SaleAmount',
+              summaryType: 'max',
+              valueFormat: 'currency',
+              displayFormat: 'MAXMAXMAXMAX: {0}',
+            }],
+          },
+        }), DEFAULT_SELECTOR, { arg: { config: defaultConfig, rtl: rtlEnabled } });
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await testScreenshot(page, `grouping-scroll-total_summary-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
-    });
+        await testScreenshot(page, `grouping-scroll-total_summary-rtl=${rtlEnabled}.png`, { element: dataGrid.element });
+      });
+    }
   });
 
   test.describe(() => {
