@@ -2,14 +2,15 @@
 import browser from '@js/core/utils/browser';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { getHeight, getOuterWidth } from '@js/core/utils/size';
-import { isDefined } from '@js/core/utils/type';
+import { isDefined, isObject } from '@js/core/utils/type';
 import { hasWindow } from '@js/core/utils/window';
 import type { DxEvent } from '@js/events';
 import type { DataChange } from '@ts/grids/grid_core/data_controller/types';
 import type { ResizingController } from '@ts/grids/grid_core/grid_view/grid_view';
 
 import type { ColumnsController } from '../columns_controller/columns_controller';
-import type { Column } from '../columns_controller/types';
+import { VIRTUAL_COMMAND_COLUMN_NAME } from '../columns_controller/const';
+import type { Column, ColumnIndex, DropLocationNames } from '../columns_controller/types';
 import type { ModuleType } from '../types';
 import gridCoreUtils from '../utils';
 import type { ColumnsView } from '../views/columns_view';
@@ -321,6 +322,22 @@ const columns = (
       offset = beginPageIndex * this.getColumnPageSize() - leftFixedColumnCount - 1;
     }
     return offset > 0 ? offset : 0;
+  }
+
+  protected override getColumnByVisibleIndex(
+    visibleIndex: ColumnIndex,
+    location: DropLocationNames,
+  ): Column | undefined {
+    const column = super.getColumnByVisibleIndex(visibleIndex, location);
+
+    if (this.isVirtualMode() && (!column || column.command === VIRTUAL_COMMAND_COLUMN_NAME)) {
+      const rowIndex = isObject(visibleIndex) ? visibleIndex.rowIndex : null;
+      const columnIndex = isObject(visibleIndex) ? visibleIndex.columnIndex : visibleIndex;
+
+      return this.getVisibleColumns(rowIndex, true)[columnIndex + this.getColumnIndexOffset()];
+    }
+
+    return column;
   }
 
   public isVirtualMode(): boolean {

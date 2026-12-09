@@ -10,7 +10,7 @@ import {
   updateConfig,
 } from '../matrix-test-core';
 import { getTestGlobalsScriptPath } from '../test-globals-bundle';
-import { mockApi } from './api-mocks';
+import { mockApi, mockMapServices } from './api-mocks';
 import { BASE_URL, THEME } from './const';
 import {
   addStyles,
@@ -105,6 +105,7 @@ export async function loadDemo(page: Page, demo: Demo, csp = false): Promise<str
   const waitForIdle = trackPageActivity(page);
 
   await mockApi(page);
+  await mockMapServices(page);
   const nonce = await prepareDemoPage(
     page,
     demo.pageURL,

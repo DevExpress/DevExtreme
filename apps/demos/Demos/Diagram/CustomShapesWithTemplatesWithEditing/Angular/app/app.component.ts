@@ -6,7 +6,9 @@ import {
   DxPopupModule, DxDiagramModule, DxTextBoxModule, DxButtonModule,
 } from 'devextreme-angular';
 import { ArrayStore } from 'devextreme-angular/common/data';
-import { Service, Employee } from './app.service';
+import type { DxDiagramTypes } from 'devextreme-angular/ui/diagram';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -26,7 +28,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  readonly currentEmployee = signal<Employee>(new Employee());
+  readonly currentEmployee = signal<Employee>({} as Employee);
 
   readonly popupVisible = signal(false);
 
@@ -42,7 +44,7 @@ export class AppComponent {
     },
   });
 
-  itemTypeExpr(obj, value) {
+  itemTypeExpr(obj: Employee & { type?: string }, value?: string) {
     if (value === undefined) {
       return 'employee';
     }
@@ -50,7 +52,7 @@ export class AppComponent {
     return null;
   }
 
-  itemCustomDataExpr(obj, value) {
+  itemCustomDataExpr(obj: Employee, value?: Employee) {
     if (value === undefined) {
       return {
         Full_Name: obj.Full_Name,
@@ -74,7 +76,7 @@ export class AppComponent {
     return null;
   }
 
-  requestLayoutUpdateHandler(e) {
+  requestLayoutUpdateHandler(e: DxDiagramTypes.RequestLayoutUpdateEvent) {
     for (let i = 0; i < e.changes.length; i += 1) {
       if (e.changes[i].type === 'remove') { e.allowed = true; } else if (e.changes[i].data.Head_ID !== undefined && e.changes[i].data.Head_ID !== null) { e.allowed = true; }
     }
@@ -85,7 +87,7 @@ export class AppComponent {
     this.popupVisible.set(true);
   }
 
-  deleteEmployee(employee) {
+  deleteEmployee(employee: Employee) {
     this.dataSource.push([{ type: 'remove', key: employee.ID }]);
   }
 
@@ -108,7 +110,7 @@ export class AppComponent {
   }
 
   cancelEditEmployee() {
-    this.currentEmployee.set(new Employee());
+    this.currentEmployee.set({} as Employee);
     this.popupVisible.set(false);
   }
 }

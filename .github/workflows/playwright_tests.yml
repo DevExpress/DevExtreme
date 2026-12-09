@@ -93,6 +93,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
 
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
+
     - name: Build
       shell: bash
       env:
@@ -148,26 +151,20 @@ jobs:
           [
             { "componentFolder": "common", "name": "common", "concurrency": 3 },
 
-            { "name": "generic", "theme": "generic.light", "concurrency": 2 },
-            { "name": "material", "theme": "material.blue.light", "concurrency": 2 },
-            { "name": "material - compact", "theme": "material.blue.light.compact", "concurrency": 2 },
+            { "name": "generic + material", "theme": "generic.light,material.blue.light,material.blue.light.compact", "concurrency": 2 },
 
             { "componentFolder": "cardView", "name": "cardView" },
-            { "componentFolder": "dataGrid", "name": "dataGrid (1/4)", "indices": "1/4", "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (2/4)", "indices": "2/4", "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (3/4)", "indices": "3/4", "concurrency": 5 },
-            { "componentFolder": "dataGrid", "name": "dataGrid (4/4)", "indices": "4/4", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (1/3)", "indices": "1/3", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (2/3)", "indices": "2/3", "concurrency": 5 },
+            { "componentFolder": "grids", "name": "dataGrid (3/3)", "indices": "3/3", "concurrency": 5 },
 
             { "componentFolder": "editors", "name": "editors" },
             { "componentFolder": "navigation", "name": "navigation", "concurrency": 6 },
 
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (1/3)", "indices": "1/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (2/3)", "indices": "2/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/common", "name": "scheduler / common (3/3)", "indices": "3/3", "concurrency": 6 },
-            { "componentFolder": "scheduler/viewOffset", "name": "scheduler / viewOffset (1/2)", "indices": "1/2", "concurrency": 4 },
-            { "componentFolder": "scheduler/viewOffset", "name": "scheduler / viewOffset (2/2)", "indices": "2/2", "concurrency": 4 },
-            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones (Europe/Berlin)", "timezone": "Europe/Berlin" },
-            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones (America/Los_Angeles)", "timezone": "America/Los_Angeles" }
+            { "componentFolder": "scheduler/common", "name": "scheduler / common (1/2)", "indices": "1/2", "concurrency": 6 },
+            { "componentFolder": "scheduler/common", "name": "scheduler / common (2/2)", "indices": "2/2", "concurrency": 6 },
+            { "componentFolder": "scheduler/viewOffset", "name": "scheduler / viewOffset", "concurrency": 4 },
+            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones", "timezone": "Europe/Berlin,America/Los_Angeles" }
           ]
           JSON
           )
@@ -210,7 +207,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.determine-playwright-matrix.outputs.matrix) }}
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
     - name: Get sources
@@ -264,8 +261,6 @@ jobs:
       working-directory: ./e2e/playwright
       env:
         NODE_OPTIONS: --max-old-space-size=8192
-        # The browser context takes the timezone, so the agent clock is left alone.
-        TIMEZONE: ${{ matrix.timezone }}
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
@@ -278,7 +273,9 @@ jobs:
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
         [ "${{ matrix.indices }}" != "" ] && INDICES="--indices ${{ matrix.indices }}"
         [ "${{ matrix.concurrency }}" != "" ] && CONCURRENCY="--concurrency ${{ matrix.concurrency }}"
-        all_args="$COMPONENT_FOLDER $CONCURRENCY $INDICES $THEME"
+        # The browser context takes the timezone, so the agent clock is left alone.
+        [ "${{ matrix.timezone }}" != "" ] && TIMEZONE="--timezone ${{ matrix.timezone }}"
+        all_args="$COMPONENT_FOLDER $CONCURRENCY $INDICES $THEME $TIMEZONE"
         echo "$all_args"
         pnpm run test $all_args
 
@@ -338,6 +335,19 @@ jobs:
         name: playwright-etalons-${{ env.JOB_NAME }}
         path: ${{ runner.temp }}/etalons
         if-no-files-found: ignore
+
+  playwright-tests:
+    name: Playwright tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [check-should-run, build, determine-playwright-matrix, playwright]
+    # The one check the rulesets require. A skipped required check counts as passed, so it runs whatever the jobs did.
+    if: ${{ always() }}
+
+    steps:
+    - name: Fail if a job failed or was cancelled
+      if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      run: exit 1
 
   merge-artifacts:
     runs-on: ubuntu-latest
@@ -416,8 +426,10 @@ jobs:
         path: ${{ github.workspace }}/playwright-report
         if-no-files-found: error
 
+    # The steps below do not need the HTML report, so they also run after a step above fails: an `if`
+    # without a status function such as !cancelled() gets an implicit success().
     - name: Merge test traces
-      if: steps.mergeable-artifacts.outputs.traces == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.traces == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -427,7 +439,7 @@ jobs:
         delete-merged: true
 
     - name: Merge etalons
-      if: steps.mergeable-artifacts.outputs.etalons == 'true'
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.etalons == 'true' }}
       uses: actions/upload-artifact/merge@v7
       continue-on-error: true
       with:
@@ -436,7 +448,8 @@ jobs:
         delete-merged: true
 
     - name: Download flaky test reports
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      id: download-flaky-reports
+      if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.flaky == 'true' }}
       uses: actions/download-artifact@v7
       with:
         pattern: playwright-flaky-report-*
@@ -444,7 +457,8 @@ jobs:
 
     # The file tools/flaky-test-reporter collects from every run of this workflow (repository-check.yml).
     - name: Build flaky candidates report
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      id: build-flaky-candidates
+      if: ${{ !cancelled() && steps.download-flaky-reports.outcome == 'success' }}
       run: |
         mkdir -p artifacts
         report=artifacts/flaky-candidates.json
@@ -465,7 +479,7 @@ jobs:
         } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload flaky candidates report
-      if: steps.mergeable-artifacts.outputs.flaky == 'true'
+      if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
       uses: actions/upload-artifact@v7
       with:
         name: flaky-candidates

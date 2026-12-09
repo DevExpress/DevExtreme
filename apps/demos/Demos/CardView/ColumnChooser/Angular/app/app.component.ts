@@ -3,7 +3,9 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxCardViewModule, DxSelectBoxModule, DxCheckBoxModule } from 'devextreme-angular';
-import { type Employee, Service } from './app.service';
+import type { ColumnChooserMode } from 'devextreme-angular/common/grids';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -23,7 +25,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly employees = inject(Service).getEmployees();
 
-  readonly columnChooserMode = signal('select');
+  readonly columnChooserMode = signal<ColumnChooserMode>('select');
 
   readonly allowColumnReordering = signal(false);
 

@@ -1,4 +1,5 @@
 /* eslint-disable max-classes-per-file */
+import type { FixedPosition } from '@js/common/grids';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -22,6 +23,7 @@ import type { ElementOffset } from '@ts/ui/scroll_view/types';
 
 import { HIDDEN_COLUMNS_WIDTH } from '../adaptivity/const';
 import type { ColumnHeadersView } from '../column_headers/column_headers';
+import type { ColumnsController } from '../columns_controller/columns_controller';
 import type { Column } from '../columns_controller/types';
 import type {
   ColumnsResizerViewController,
@@ -671,6 +673,18 @@ const footerView = <T extends ModuleType<ColumnsView>>(
   Base: T,
 ): T => class FooterViewStickyColumnsExtender extends baseStickyColumns(Base) {};
 
+const columnsControllerExtender = (
+  Base: ModuleType<ColumnsController>,
+): ModuleType<ColumnsController> => class ColumnsControllerStickyColumnsExtender extends Base {
+  protected isColumnFixedToSide(column: Column): boolean {
+    return super.isColumnFixedToSide(column) && column.fixedPosition !== StickyPosition.Sticky;
+  }
+
+  protected isColumnFixedAt(column: Column, fixedPosition: FixedPosition): boolean {
+    return !!column.fixed && getColumnFixedPosition(this, column) === fixedPosition;
+  }
+};
+
 const columnsResizer = (
   Base: ModuleType<ColumnsResizerViewController>,
 ): ModuleType<ColumnsResizerViewController> => class ColumnResizerStickyColumnsExtender
@@ -1045,6 +1059,7 @@ export const stickyColumnsModule = {
       footerView,
     },
     controllers: {
+      columns: columnsControllerExtender,
       columnsResizer,
       draggingHeader,
       editorFactory,

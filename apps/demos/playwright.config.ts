@@ -59,9 +59,14 @@ export default defineConfig({
     ? [
       ['list'],
       ['blob', { outputDir: './testing/artifacts/playwright/blob-report' }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
       ['../../tools/playwright/etalonCollector.ts', {
         outputDir: './testing/artifacts/playwright/collected-etalons',
         repositoryRoot: '../..',
+      }],
+      ['../../tools/playwright/flakyReporter.ts', {
+        outputFile: './testing/artifacts/playwright/flaky-report.json',
+        defaultTheme: THEME,
       }],
     ]
     : [['list']],
@@ -81,7 +86,7 @@ export default defineConfig({
       // Playwright hides scrollbars in headless by default, which changes the page layout.
       ignoreDefaultArgs: ['--hide-scrollbars'],
     },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     screenshot: 'only-on-failure',
   },
   webServer: {
