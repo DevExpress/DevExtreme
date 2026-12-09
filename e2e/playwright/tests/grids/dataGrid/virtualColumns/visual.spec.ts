@@ -120,6 +120,9 @@ test.describe('Virtual Columns.Visual', () => {
 
       // act
       await dataGrid.scrollTo({ top: 5000 });
+      await waitForScrollHandled(page);
+      await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+      await expect.poll(() => dataGrid.hasResizeTimeout()).toBe(false);
 
       // assert
       await testScreenshot(page, `T1176160-master-detail-with-virtual-columns-and-useNative=${useNative}-1.png`, { element: dataGrid.element });
@@ -189,9 +192,10 @@ test.describe('Virtual Columns.Visual', () => {
     await dataGrid.scrollTo({ left: 2000 });
     await waitForScrollHandled(page);
     await dataGrid.scrollTo({ left: 4000 });
+    await waitForScrollHandled(page);
+    await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+    await expect.poll(() => dataGrid.hasResizeTimeout()).toBe(false);
 
-    // The cells of the new columns render a moment after the scroll. A verify run waits for that;
-    // --update-snapshots can record the frame before it.
     // assert
     await testScreenshot(page, 'T1176161-master-detail-with-virtual-columns-1.png', { element: dataGrid.element });
 
