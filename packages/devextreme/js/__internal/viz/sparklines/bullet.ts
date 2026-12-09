@@ -3,6 +3,7 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import type { Coords } from '@ts/viz/core/types';
 import BaseSparkline from '@ts/viz/sparklines/base_sparkline';
+import { BulletKeyboardNavigation } from '@ts/viz/sparklines/bullet_keyboard_navigation';
 
 const TARGET_MIN_Y = 0.02;
 const TARGET_MAX_Y = 0.98;
@@ -49,6 +50,10 @@ class Bullet extends BaseSparkline {
   _barValuePath;
 
   _tooltipEnabled!: boolean;
+
+  _createKeyboardNavigation(): BulletKeyboardNavigation {
+    return new BulletKeyboardNavigation(this);
+  }
 
   _disposeWidgetElements(): void {
     delete this._zeroLevelPath;

@@ -9,6 +9,7 @@ import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import { map, normalizeEnum } from '@ts/viz/core/utils';
 import { Series } from '@ts/viz/series/base_series';
 import BaseSparkline from '@ts/viz/sparklines/base_sparkline';
+import { SparklineKeyboardNavigation } from '@ts/viz/sparklines/keyboard_navigation';
 
 const MIN_BAR_WIDTH = 1;
 const MAX_BAR_WIDTH = 50;
@@ -206,6 +207,10 @@ class Sparkline extends BaseSparkline {
   _initCore(): void {
     super._initCore();
     this._createSeries();
+  }
+
+  _createKeyboardNavigation(): SparklineKeyboardNavigation {
+    return new SparklineKeyboardNavigation(this);
   }
 
   _dataSourceChangedHandler(): void {
