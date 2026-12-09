@@ -960,10 +960,12 @@ test.describe('Scrolling', () => {
       await expect.poll(getVisibleRowCount).toBe(10);
 
       // act
-      await dataGrid.getPager().getPageSize(1).click();
+      await dataGrid.waitForContentReady(() => dataGrid.getPager().getPageSize(1).click());
 
       // assert
       await expect.poll(getVisibleRowCount).toBeGreaterThan(0);
+      await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+      await expect.poll(() => dataGrid.hasResizeTimeout()).toBe(false);
 
       await dataGrid.scrollTo({ top: 2000 });
 
