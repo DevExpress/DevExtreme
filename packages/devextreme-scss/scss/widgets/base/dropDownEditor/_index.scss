@@ -53,7 +53,7 @@ $dropdowneditor-icon-idle-opacity: null !default;
 .dx-dropdowneditor-field-before-template-wrapper,
 .dx-dropdowneditor-field-after-template-wrapper {
   display: flex;
-  flex-grow: 1;
+  flex: 0 0 auto;
   align-items: center;
 }
 
