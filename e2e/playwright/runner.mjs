@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-const OPTIONS = ['componentFolder', 'indices', 'theme', 'timezone', 'concurrency', 'test'];
+const OPTIONS = ['componentFolder', 'indices', 'theme', 'timezone', 'kind', 'concurrency', 'test'];
+
+// playwright.config.ts reads the kind: a functional job takes the functional files, a screenshot job the others.
+const KINDS = ['functional', 'screenshot'];
 
 // playwright.config.ts writes there unless DX_REPORTS_DIR or --output says otherwise.
 const ARTIFACTS_DIR = 'artifacts';
@@ -54,11 +57,17 @@ function parseShard(indices) {
 
 const shard = values.indices && parseShard(values.indices);
 
+if(values.kind !== undefined && !KINDS.includes(values.kind)) {
+    console.error(`❌ Invalid --kind: ${values.kind}. Pass ${KINDS.join(' or ')}.`);
+    process.exit(1);
+}
+
 function getPlaywrightArgs(theme, outputDir) {
     const args = [];
 
     if(values.componentFolder) {
-        args.push(`tests/${values.componentFolder}/`);
+        // Playwright runs the files that match any of the paths.
+        args.push(...values.componentFolder.split(',').map((folder) => `tests/${folder}/`));
     }
 
     if(shard) {
@@ -99,6 +108,7 @@ function runPlaywright({ theme, timezone }, { outputDir, env = {} } = {}) {
                 ...process.env,
                 ...theme && { THEME: theme },
                 ...timezone && { TIMEZONE: timezone },
+                ...values.kind && { TEST_KIND: values.kind },
                 ...env,
             },
         },
