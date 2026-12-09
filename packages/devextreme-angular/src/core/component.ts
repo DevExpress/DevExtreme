@@ -97,35 +97,50 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private readonly pendingTasks = inject(PendingTasks);
 
-  private releaseServerLoadingTask?: () => void;
+  private serverLoadingTask?: { dataSource: unknown; release: () => void };
 
   private _holdServerRenderingWhileLoading() {
-    if (this.releaseServerLoadingTask || !isPlatformServer(this.platformId)) {
+    if (!isPlatformServer(this.platformId)) {
       return;
     }
 
-    const dataSource = this.instance?.getDataSource?.();
-    if (!dataSource?.isLoading()) {
+    const dataSource = this.instance?.getDataSource?.() ?? null;
+    const heldTask = this.serverLoadingTask;
+    if (heldTask?.dataSource === dataSource) {
       return;
     }
 
+    if (dataSource?.isLoading()) {
+      this._addServerLoadingTask(dataSource);
+    }
+
+    heldTask?.release();
+  }
+
+  private _addServerLoadingTask(dataSource: any) {
     const removeTask = this.pendingTasks.add();
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const onLoadingChanged = (isLoading: boolean) => {
       clearTimeout(timer);
       if (!isLoading) {
-        timer = setTimeout(() => this.releaseServerLoadingTask?.());
+        timer = setTimeout(() => task.release());
       }
     };
 
-    this.releaseServerLoadingTask = () => {
-      clearTimeout(timer);
-      dataSource.off('loadingChanged', onLoadingChanged);
-      this.releaseServerLoadingTask = undefined;
-      removeTask();
+    const task = {
+      dataSource,
+      release: () => {
+        clearTimeout(timer);
+        dataSource.off('loadingChanged', onLoadingChanged);
+        if (this.serverLoadingTask === task) {
+          this.serverLoadingTask = undefined;
+        }
+        removeTask();
+      },
     };
 
+    this.serverLoadingTask = task;
     dataSource.on('loadingChanged', onLoadingChanged);
   }
 
@@ -263,7 +278,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   protected _destroyWidget() {
     this.removedNestedComponents = [];
-    this.releaseServerLoadingTask?.();
+    this.serverLoadingTask?.release();
     if (this.instance) {
       const element = this.instance.element();
       triggerHandler(element, 'dxremove', { _angularIntegration: true });
