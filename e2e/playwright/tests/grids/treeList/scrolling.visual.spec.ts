@@ -5,7 +5,7 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TreeList from '../../../models/treeList';
-import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
+import { waitForScrollSettled } from '../helpers/waitForQueuedTimers';
 
 const scrollWindowTo = (page: Page, position: ScrollToOptions): Promise<void> => page.evaluate(
   (options) => {
@@ -75,11 +75,6 @@ test.describe('Virtual Scrolling', () => {
 
     // arrange, act
     const treeList = new TreeList(page, DEFAULT_SELECTOR);
-    const waitForScrollSettled = async (): Promise<void> => {
-      await waitForScrollHandled(page);
-      await expect.poll(() => treeList.isViewportRowsRenderPending()).toBe(false);
-      await expect.poll(() => treeList.hasResizeTimeout()).toBe(false);
-    };
 
     await expect.poll(() => treeList.isReady()).toBe(true);
     await testScreenshot(page, 'T1129106-treelist-virtual-scrolling-1');
@@ -87,13 +82,13 @@ test.describe('Virtual Scrolling', () => {
     // act
     await scrollWindowTo(page, { top: 10000000 });
 
-    await waitForScrollSettled();
+    await waitForScrollSettled(treeList);
     await testScreenshot(page, 'T1129106-treelist-virtual-scrolling-2');
 
     // act
     await scrollWindowTo(page, { top: 0 });
 
-    await waitForScrollSettled();
+    await waitForScrollSettled(treeList);
     await testScreenshot(page, 'T1129106-treelist-virtual-scrolling-3');
   });
 
