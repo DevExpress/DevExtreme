@@ -136,7 +136,7 @@ class DropDownBox<
   _renderInputValue({ renderOnly }: { renderOnly?: boolean } = {}): DeferredObj<unknown> {
     this._rejectValueLoading();
     const values: ItemWithKey[] = [];
-    if (!this._dataSource) {
+    if (!this._dataSource || this._getValueTemplate()) {
       super._renderInputValue({ renderOnly, value: values });
 
       return Deferred().resolve();
