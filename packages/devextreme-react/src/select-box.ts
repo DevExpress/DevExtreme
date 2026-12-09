@@ -57,6 +57,8 @@ type ISelectBoxOptions = React.PropsWithChildren<ReplaceFieldTypes<Properties, I
   groupComponent?: React.ComponentType<any>;
   itemRender?: (...params: any) => React.ReactNode;
   itemComponent?: React.ComponentType<any>;
+  valueRender?: (...params: any) => React.ReactNode;
+  valueComponent?: React.ComponentType<any>;
   defaultOpened?: boolean;
   defaultValue?: any;
   onOpenedChange?: (value: boolean) => void;
@@ -115,6 +117,11 @@ const SelectBox = memo(
           tmplOption: "itemTemplate",
           render: "itemRender",
           component: "itemComponent"
+        },
+        {
+          tmplOption: "valueTemplate",
+          render: "valueRender",
+          component: "valueComponent"
         },
       ]), []);
 

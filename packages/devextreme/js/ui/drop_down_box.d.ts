@@ -216,6 +216,14 @@ export interface dxDropDownBoxOptions extends DataExpressionMixinOptions<dxDropD
     fieldTemplate?: template | ((value: any, fieldElement: DxElement) => string | UserDefinedElement) | null;
     /**
      * @docid
+     * @default null
+     * @type_function_param1 value:object
+     * @type_function_return string|Element|jQuery
+     * @public
+     */
+    valueTemplate?: template | ((value: any, valueElement: DxElement) => string | UserDefinedElement) | null;
+    /**
+     * @docid
      * @public
      */
     items?: Array<any>;

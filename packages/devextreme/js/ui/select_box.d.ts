@@ -238,6 +238,14 @@ export interface dxSelectBoxOptions<TComponent> extends dxDropDownListOptions<TC
     /**
      * @docid
      * @default null
+     * @type_function_param1 selectedItem:object
+     * @type_function_return string|Element|jQuery
+     * @public
+     */
+    valueTemplate?: template | ((selectedItem: any, valueElement: DxElement) => string | UserDefinedElement) | null;
+    /**
+     * @docid
+     * @default null
      * @public
      */
     fieldAddons?: FieldAddons | null;

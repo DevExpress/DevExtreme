@@ -52,6 +52,8 @@ type IDropDownBoxOptions = React.PropsWithChildren<ReplaceFieldTypes<Properties,
   dropDownButtonComponent?: React.ComponentType<any>;
   fieldRender?: (...params: any) => React.ReactNode;
   fieldComponent?: React.ComponentType<any>;
+  valueRender?: (...params: any) => React.ReactNode;
+  valueComponent?: React.ComponentType<any>;
   defaultOpened?: boolean;
   onOpenedChange?: (value: boolean) => void;
 }>
@@ -101,6 +103,11 @@ const DropDownBox = memo(
           tmplOption: "fieldTemplate",
           render: "fieldRender",
           component: "fieldComponent"
+        },
+        {
+          tmplOption: "valueTemplate",
+          render: "valueRender",
+          component: "valueComponent"
         },
       ]), []);
 
