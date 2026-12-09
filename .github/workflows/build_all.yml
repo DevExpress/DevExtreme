@@ -55,7 +55,11 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const base = context.payload.pull_request?.base.sha ?? context.payload.merge_group?.base_sha ?? context.sha;
+            let base = context.payload.merge_group?.base_sha ?? context.sha;
+            if (context.payload.pull_request) {
+              const { data: mergeCommit } = await github.rest.repos.getCommit({ owner, repo, ref: context.sha });
+              base = mergeCommit.parents[0].sha;
+            }
             const { data: commits } = await github.rest.repos.listCommits({ owner, repo, sha: base, per_page: 20 });
 
             for (const { sha } of commits) {
