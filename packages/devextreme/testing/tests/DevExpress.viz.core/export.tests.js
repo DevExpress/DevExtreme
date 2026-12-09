@@ -189,6 +189,14 @@ QUnit.test('List creation', function(assert) {
     assert.deepEqual(this.renderer.rect.getCall(2).returnValue.data.getCall(0).args[0], {
         'export-element-type': 'printing'
     }, 'Printing rect events data');
+    assert.deepEqual(this.renderer.rect.getCall(3).args, [-82, 42, 114, 26], 'Printing focus ring rect');
+    assert.deepEqual(this.renderer.rect.getCall(3).returnValue.attr.getCall(0).args[0], {
+        class: 'dx-export-menu-focus-ring',
+        fill: 'none',
+        stroke: '#707070',
+        'stroke-width': 2,
+        'pointer-events': 'none'
+    }, 'Printing focus ring style');
 
     // JPEG group
     assert.deepEqual(this.renderer.text.getCall(1).args, ['JPEG file'], 'JPEG text params');
@@ -200,7 +208,7 @@ QUnit.test('List creation', function(assert) {
         'font-weight': 200,
         cursor: 'pointer'
     }, 'JPEG text style');
-    assert.deepEqual(this.renderer.rect.getCall(3).returnValue.data.getCall(0).args[0], {
+    assert.deepEqual(this.renderer.rect.getCall(4).returnValue.data.getCall(0).args[0], {
         'export-element-type': 'exporting',
         'export-element-format': 'JPEG'
     }, 'JPEG rect events data');
@@ -219,7 +227,7 @@ QUnit.test('List creation', function(assert) {
         'font-weight': 200,
         cursor: 'pointer'
     }, 'PNG text style');
-    assert.deepEqual(this.renderer.rect.getCall(4).returnValue.data.getCall(0).args[0], {
+    assert.deepEqual(this.renderer.rect.getCall(6).returnValue.data.getCall(0).args[0], {
         'export-element-type': 'exporting',
         'export-element-format': 'PNG'
     }, 'PNG rect events data');
@@ -1046,7 +1054,7 @@ QUnit.test('Set options', function(assert) {
     const listGroup = this.renderer.g.getCall(2).returnValue;
 
     assert.equal(listGroup.clear.callCount, 2, 'clearing');
-    assert.equal(this.renderer.rect.callCount, 1, 'rect');
+    assert.equal(this.renderer.rect.callCount, 2, 'item rect and its focus ring');
     assert.equal(this.renderer.path.callCount, 0, 'path');
     assert.equal(this.renderer.text.callCount, 1, 'text');
 
@@ -1153,8 +1161,14 @@ QUnit.test('\'On\' subscribe', function(assert) {
     assert.equal(this.renderer.rect.getCall(2).returnValue.on.getCall(1).args[0], 'dxhoverend.export', 'menu item subscribe hover end');
     assert.equal(this.renderer.g.getCall(1).returnValue.on.getCall(2).args[0], 'dxpointerdown.export', 'button subscribe mousedown end');
 
-    assert.equal(this.renderer.g.getCall(2).returnValue.on.callCount, 1, 'list subscribing');
-    assert.equal(this.renderer.g.getCall(1).returnValue.on.callCount, 3, 'button subscribing');
+    assert.equal(this.renderer.g.getCall(1).returnValue.on.getCall(3).args[0], 'keydown.export', 'button subscribe keydown');
+    assert.equal(this.renderer.g.getCall(2).returnValue.on.getCall(1).args[0], 'keydown.export', 'list subscribe keydown');
+    assert.equal(this.renderer.g.getCall(2).returnValue.on.getCall(2).args[0], 'focusin.export', 'list subscribe focusin');
+    assert.equal(this.renderer.g.getCall(1).returnValue.on.getCall(4).args[0], 'focusin.export', 'button subscribe focusin');
+    assert.equal(this.renderer.g.getCall(1).returnValue.on.getCall(5).args[0], 'focusout.export', 'button subscribe focusout');
+
+    assert.equal(this.renderer.g.getCall(2).returnValue.on.callCount, 3, 'list subscribing');
+    assert.equal(this.renderer.g.getCall(1).returnValue.on.callCount, 6, 'button subscribing');
 });
 
 QUnit.test('\'Off\' unsubscribe', function(assert) {

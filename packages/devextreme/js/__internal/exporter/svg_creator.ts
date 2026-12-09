@@ -13,6 +13,7 @@ import { Deferred, when } from '@js/core/utils/deferred';
 import { each } from '@js/core/utils/iterator';
 import { isFunction } from '@js/core/utils/type';
 import { getWindow } from '@js/core/utils/window';
+import domAdapter from '@ts/core/dom_adapter';
 import svgUtils from '@ts/core/utils/svg';
 
 const window = getWindow();
@@ -83,17 +84,32 @@ export const svgCreator = {
     return when.apply($, this._imageDeferreds);
   },
 
+  _detachHiddenElements(svgElem) {
+    const restoreActions = $(svgElem).find(`[${svgUtils.HIDDEN_FOR_EXPORT}]`).toArray().map((element) => {
+      const { parentNode, nextSibling } = element;
+      domAdapter.removeElement(element);
+      return () => {
+        domAdapter.insertElement(parentNode, element, nextSibling);
+      };
+    });
+
+    return () => {
+      restoreActions.reverse().forEach((restore) => { restore(); });
+    };
+  },
+
   getData(data, options) {
     let markup;
     const that = this;
     const xmlVersion = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>';
     const svgElem = svgUtils.getSvgElement(data);
-    const $svgObject = $(svgElem);
-    $svgObject.find(`[${svgUtils.HIDDEN_FOR_EXPORT}]`).remove();
+    const restoreHiddenElements = that._detachHiddenElements(svgElem);
 
-    markup = xmlVersion + svgUtils.getSvgMarkup($svgObject.get(0), options.backgroundColor);
+    markup = xmlVersion + svgUtils.getSvgMarkup(svgElem, options.backgroundColor);
+    const imagesReady = that._prepareImages(svgElem);
+    restoreHiddenElements();
 
-    return that._prepareImages(svgElem).then(() => {
+    return imagesReady.then(() => {
       each(that._imageArray, (href, dataURI) => {
         const regexpString = `href=['|"]${href}['|"]`;
         markup = markup.replace(new RegExp(regexpString, 'gi'), `href="${dataURI}"`);

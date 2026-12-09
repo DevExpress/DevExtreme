@@ -1,0 +1,603 @@
+import messageLocalization from '@ts/core/localization/message';
+import { renderer as $ } from '@ts/core/renderer';
+import { adjust } from '@ts/core/utils/math';
+import { isFunction } from '@ts/core/utils/type';
+import type { EngineEvent } from '@ts/events/core/events_engine';
+import { isCommandKeyPressed, normalizeKeyName } from '@ts/events/utils/index';
+import { isFocusLost } from '@ts/scheduler/utils/is_focus_lost';
+import axesConstants from '@ts/viz/axes/axes_constants';
+import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
+import { drawRectFocusRing, fitFocusRingBox } from '@ts/viz/core/focus_ring';
+import { ItemKeyboardNavigation } from '@ts/viz/core/item_keyboard_navigation';
+import type {
+  InteractiveLegend, LegendItemView, PointAnchor, PointGraphic,
+} from '@ts/viz/core/keyboard_navigation';
+import {
+  getTitleText,
+  isDefinedText,
+  joinPhrases,
+  joinSentences,
+  removeAttributes,
+  SERIES_TYPE_MESSAGE_KEYS,
+  toKeyboardEvent,
+} from '@ts/viz/core/keyboard_navigation';
+import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
+import { getPower } from '@ts/viz/core/utils';
+
+const PIE_TRACKER_TYPE = 'PieTracker';
+const POLAR_WIDGET_TYPE = 'polar';
+const ANTICLOCKWISE_DIRECTION = 'anticlockwise';
+const STACKED_TYPE_PREFIX = 'stacked';
+const FULL_STACKED_TYPE_PREFIX = 'fullstacked';
+const SCROLL_BAR_VALUE_MAX = 100;
+const RANGE_BOUND_STEP_SHARE = 0.1;
+const SCROLL_BAR_ATTRIBUTES = [
+  'tabindex',
+  'role',
+  'aria-orientation',
+  'aria-label',
+  'aria-valuemin',
+  'aria-valuemax',
+  'aria-valuenow',
+  'aria-valuetext',
+];
+
+type PlotDirection = 'previousPoint' | 'nextPoint' | 'previousSeries' | 'nextSeries' | 'firstPoint' | 'lastPoint';
+
+interface PointFormatObject {
+  argumentText?: string;
+  valueText?: string;
+  percentText?: string;
+  total?: number;
+  sizeText?: string;
+  openValueText?: string;
+  highValueText?: string;
+  lowValueText?: string;
+  closeValueText?: string;
+  rangeValue1Text?: string;
+  rangeValue2Text?: string;
+}
+
+interface KeyboardScrollBar {
+  getElement: () => Element;
+  isVertical: () => boolean;
+  getThumbPercent: () => number;
+  scrollByKey: (keyName: string, event: KeyboardEvent) => boolean;
+}
+
+interface PointPosition {
+  primary: number;
+  secondary: number;
+}
+
+interface NavigableSeries {
+  name?: string;
+  type?: string;
+  index?: number;
+  getColor: () => string;
+  isVisible: () => boolean;
+  getOptions: () => { widgetType?: string };
+  getVisiblePoints: () => NavigablePoint[];
+  getPointsByKeys: (argument: unknown, argumentIndex?: number) => NavigablePoint[];
+}
+
+interface NavigablePoint {
+  argument: unknown;
+  initialValue: unknown;
+  series: NavigableSeries;
+  graphic?: PointGraphic | null;
+  isVisible: () => boolean | undefined;
+  isSelected: () => boolean;
+  getMarkerVisibility: () => boolean | undefined;
+  getTooltipParams: () => PointAnchor;
+  getColor: () => string;
+  _getFormatObject: (tooltip: unknown) => PointFormatObject;
+}
+
+export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoint> {
+  private readonly isPie: boolean;
+
+  private focusedSeriesIndex = 0;
+
+  private focusedArgument: unknown = undefined;
+
+  private describedSeries: NavigableSeries | null = null;
+
+  private scrollBarElement: Element | null = null;
+
+  private shouldRestoreScrollBarFocus = false;
+
+  constructor(chart: ThemeValue) {
+    super(chart);
+    this.isPie = chart._trackerType === PIE_TRACKER_TYPE;
+  }
+
+  protected getDefaultLabel(): string {
+    return messageLocalization.format('vizChart-defaultLabel');
+  }
+
+  protected getRoleDescription(): string {
+    return messageLocalization.format('vizChart-roleDescription');
+  }
+
+  protected getInstructions(): string {
+    return messageLocalization.format('vizChart-instructions');
+  }
+
+  protected reset(): void {
+    super.reset();
+    this.focusedArgument = undefined;
+    this.focusedSeriesIndex = 0;
+    this.releaseScrollBar();
+  }
+
+  protected update(): void {
+    super.update();
+    this.prepareScrollBar();
+  }
+
+  protected handleKeyDown(event: EngineEvent): void {
+    if (this.scrollBarElement && event.target === this.scrollBarElement) {
+      this.handleScrollBarKeyDown(event);
+      return;
+    }
+    super.handleKeyDown(event);
+  }
+
+  protected handleFocusIn(event: EngineEvent): void {
+    super.handleFocusIn(event);
+    if (this.isScrollBarFocusVisible(event.target)) {
+      this.showScrollBarFocus();
+    }
+  }
+
+  protected handleFocusOut(event: EngineEvent): void {
+    if (this.scrollBarElement && event.target === this.scrollBarElement) {
+      this.removeFocusRing();
+      this.shouldRestoreScrollBarFocus = this.isRedrawing();
+    }
+    super.handleFocusOut(event);
+  }
+
+  private getScrollBar(): KeyboardScrollBar | null {
+    const scrollBar = this.widget._scrollBar as KeyboardScrollBar | null | undefined;
+    if (!scrollBar) {
+      return null;
+    }
+    return this.widget._themeManager.getOptions('zoomAndPan').argumentAxis.pan ? scrollBar : null;
+  }
+
+  private prepareScrollBar(): void {
+    const scrollBar = this.getScrollBar();
+    const element = scrollBar?.getElement() ?? null;
+    if (this.scrollBarElement !== element) {
+      this.releaseScrollBar();
+    }
+    if (!scrollBar || !element) {
+      return;
+    }
+    this.scrollBarElement = element;
+    const axis = this.widget.getArgumentAxis();
+    const range = this.getVisibleRangeTexts(axis);
+    const attributes: Record<string, string | number> = {
+      tabindex: 0,
+      role: 'scrollbar',
+      'aria-orientation': scrollBar.isVertical() ? 'vertical' : 'horizontal',
+      'aria-label': this.getAxisLabel(axis, messageLocalization.format('vizChart-argumentAxis')),
+      'aria-valuemin': 0,
+      'aria-valuemax': SCROLL_BAR_VALUE_MAX,
+      'aria-valuenow': scrollBar.getThumbPercent(),
+      'aria-valuetext': range ? messageLocalization.format('vizChart-rangeValues', ...range) : '',
+    };
+    Object.entries(attributes).forEach(([name, value]) => {
+      element.setAttribute(name, String(value));
+    });
+    $(element).css('outline', 'none');
+    if (this.shouldRestoreScrollBarFocus) {
+      this.shouldRestoreScrollBarFocus = false;
+      if (isFocusLost()) {
+        (element as SVGElement).focus();
+      }
+    }
+  }
+
+  private releaseScrollBar(): void {
+    if (!this.scrollBarElement) {
+      return;
+    }
+    removeAttributes(this.scrollBarElement, SCROLL_BAR_ATTRIBUTES);
+    $(this.scrollBarElement).css('outline', '');
+    this.scrollBarElement = null;
+  }
+
+  private handleScrollBarKeyDown(event: EngineEvent): void {
+    const scrollBar = this.getScrollBar();
+    const keyboardEvent = toKeyboardEvent(event);
+    if (scrollBar?.scrollByKey(normalizeKeyName(keyboardEvent), keyboardEvent)) {
+      event.preventDefault();
+    }
+  }
+
+  private isScrollBarFocusVisible(target: unknown): boolean {
+    return !!this.scrollBarElement && target === this.scrollBarElement
+      && this.scrollBarElement.matches(':focus-visible');
+  }
+
+  private showScrollBarFocus(): void {
+    if (!this.scrollBarElement) {
+      return;
+    }
+    drawRectFocusRing(
+      this.getRenderer(),
+      this.createFocusRingGroup(),
+      fitFocusRingBox(this.getRootRelativeRect(this.scrollBarElement), this.widget._canvas),
+      this.getFocusRingColors(),
+    );
+  }
+
+  protected hideItemIndicator(): void {
+    super.hideItemIndicator();
+    this.describedSeries = null;
+  }
+
+  protected getInteractiveLegend(): InteractiveLegend {
+    const tracker = this.widget._tracker;
+    return {
+      isItemVisible: (item: LegendItemView): boolean => this.isLegendItemVisible(item),
+      describeItem: (item: LegendItemView): string | undefined => this.describeLegendItem(item),
+      activateItem: (item: LegendItemView, event: EngineEvent): void => {
+        tracker._legendClick(item.tracker, event);
+      },
+      hoverItem: (_item: LegendItemView, rect): void => {
+        tracker._hoverLegendItem(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      },
+      clearHover: (): void => {
+        tracker.clearHover();
+      },
+    };
+  }
+
+  private getAllSeries(): NavigableSeries[] {
+    return (this.widget.series ?? []) as NavigableSeries[];
+  }
+
+  private getNavigableSeries(): NavigableSeries[] {
+    return this.getAllSeries().filter(
+      (series) => this.getNavigablePoints(series).length > 0,
+    );
+  }
+
+  private getNavigablePoints(series: NavigableSeries): NavigablePoint[] {
+    const points = series.getVisiblePoints().filter(
+      (point) => point.isVisible() !== false,
+    );
+    if (this.isPie) {
+      return points;
+    }
+    return points
+      .map((point) => ({ point, position: this.getPointPosition(point) }))
+      .sort((first, second) => first.position.primary - second.position.primary
+        || first.position.secondary - second.position.secondary)
+      .map(({ point }) => point);
+  }
+
+  private getPointPosition(point: NavigablePoint): PointPosition {
+    if (point.series.getOptions().widgetType === POLAR_WIDGET_TYPE) {
+      const angle = this.widget.getArgumentAxis().getTranslator().translate(point.argument);
+      return { primary: angle, secondary: 0 };
+    }
+    const anchor = point.getTooltipParams();
+    return this.widget._isRotated()
+      ? { primary: anchor.y, secondary: anchor.x }
+      : { primary: anchor.x, secondary: -anchor.y };
+  }
+
+  protected restoreFocusedItem(): NavigablePoint | null {
+    const seriesList = this.getNavigableSeries();
+    const series = seriesList[Math.min(this.focusedSeriesIndex, seriesList.length - 1)];
+    if (!series) {
+      return null;
+    }
+    const points = this.getNavigablePoints(series);
+    if (this.focusedItem && points.includes(this.focusedItem)) {
+      return this.focusedItem;
+    }
+    return points.find((point) => this.isSameArgument(point.argument, this.focusedArgument))
+      ?? points[0];
+  }
+
+  private isSameArgument(first: unknown, second: unknown): boolean {
+    return first !== undefined && second !== undefined
+      && (first as object).valueOf() === (second as object).valueOf();
+  }
+
+  private getPlotDirection(keyName: string): PlotDirection | null {
+    const isRotated = !this.isPie && !!this.widget._isRotated();
+    const isAnticlockwise = this.isPie
+      && this.widget.option('segmentsDirection') === ANTICLOCKWISE_DIRECTION;
+    switch (keyName) {
+      case 'rightArrow':
+        if (isRotated) {
+          return 'nextSeries';
+        }
+        return isAnticlockwise ? 'previousPoint' : 'nextPoint';
+      case 'leftArrow':
+        if (isRotated) {
+          return 'previousSeries';
+        }
+        return isAnticlockwise ? 'nextPoint' : 'previousPoint';
+      case 'downArrow':
+        return isRotated ? 'nextPoint' : 'nextSeries';
+      case 'upArrow':
+        return isRotated ? 'previousPoint' : 'previousSeries';
+      case 'home':
+        return 'firstPoint';
+      case 'end':
+        return 'lastPoint';
+      default:
+        return null;
+    }
+  }
+
+  protected isNavigationKey(keyName: string): boolean {
+    return this.getPlotDirection(keyName) !== null;
+  }
+
+  protected getFirstItem(): NavigablePoint | undefined {
+    const [series] = this.getNavigableSeries();
+    if (!series) {
+      return undefined;
+    }
+    this.focusedSeriesIndex = 0;
+    return this.getNavigablePoints(series)[0];
+  }
+
+  protected getNextItem(current: NavigablePoint, keyName: string): NavigablePoint | undefined {
+    const seriesList = this.getNavigableSeries();
+    const seriesIndex = Math.max(seriesList.indexOf(current.series), 0);
+    const points = this.getNavigablePoints(seriesList[seriesIndex]);
+    const pointIndex = Math.max(points.indexOf(current), 0);
+
+    switch (this.getPlotDirection(keyName)) {
+      case 'nextPoint':
+      case 'previousPoint': {
+        const step = this.getPlotDirection(keyName) === 'nextPoint' ? 1 : -1;
+        const nextIndex = this.isPie
+          ? (pointIndex + step + points.length) % points.length
+          : Math.min(Math.max(pointIndex + step, 0), points.length - 1);
+        return points[nextIndex];
+      }
+      case 'firstPoint':
+        return points[0];
+      case 'lastPoint':
+        return points[points.length - 1];
+      case 'nextSeries':
+      case 'previousSeries': {
+        const step = this.getPlotDirection(keyName) === 'nextSeries' ? 1 : -1;
+        const targetSeries = seriesList[seriesIndex + step];
+        if (!targetSeries) {
+          return undefined;
+        }
+        this.focusedSeriesIndex = seriesIndex + step;
+        return this.findCounterpart(current, targetSeries);
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  private findCounterpart(point: NavigablePoint, series: NavigableSeries): NavigablePoint {
+    const points = this.getNavigablePoints(series);
+    const sameArgument = points.find(
+      (candidate) => this.isSameArgument(candidate.argument, point.argument),
+    );
+    if (sameArgument || this.isPie) {
+      return sameArgument ?? points[0];
+    }
+    const { primary } = this.getPointPosition(point);
+    const distanceTo = (candidate: NavigablePoint): number => Math.abs(
+      this.getPointPosition(candidate).primary - primary,
+    );
+    return points.reduce((nearest, candidate) => (
+      distanceTo(candidate) < distanceTo(nearest) ? candidate : nearest
+    ), points[0]);
+  }
+
+  protected showItem(point: NavigablePoint): void {
+    const tracker = this.widget._tracker;
+    this.focusedArgument = point.argument;
+    this.focusedSeriesIndex = Math.max(this.getNavigableSeries().indexOf(point.series), 0);
+
+    tracker.clearHover();
+    tracker._setHoveredPoint(point);
+    if (this.widget._tooltip.isEnabled()) {
+      tracker._showTooltip(point);
+    }
+  }
+
+  protected hideItem(): void {
+    this.widget._tracker.clearHover();
+  }
+
+  protected activateItem(
+    point: NavigablePoint,
+    event: EngineEvent,
+    keyboardEvent: KeyboardEvent,
+  ): void {
+    const isEnter = normalizeKeyName(keyboardEvent) === 'enter';
+    if (!this.isPie && isEnter && keyboardEvent.shiftKey) {
+      this.widget._eventTrigger('argumentAxisClick', { argument: point.argument, event });
+    } else if (!this.isPie && isEnter && isCommandKeyPressed(keyboardEvent)) {
+      this.widget._eventTrigger('seriesClick', { target: point.series, event });
+    } else {
+      this.widget._tracker._pointClick(point, event);
+    }
+  }
+
+  private describePointContent(point: NavigablePoint, formatObject: PointFormatObject): string {
+    const customizeDescription = this.widget.option('accessibility.customizePointDescription');
+    if (isFunction(customizeDescription)) {
+      const text = customizeDescription.call(formatObject, formatObject);
+      if (isDefinedText(text)) {
+        return text;
+      }
+    }
+
+    if (this.isPie) {
+      return joinPhrases([
+        this.getNavigableSeries().length > 1 ? point.series.name : undefined,
+        `${formatObject.argumentText}: ${formatObject.valueText}`,
+        formatObject.percentText,
+      ]);
+    }
+
+    const parts: (string | undefined)[] = [point.series.name, formatObject.argumentText];
+    if (isDefinedText(formatObject.openValueText)) {
+      parts.push(messageLocalization.format(
+        'vizChart-financialValues',
+        formatObject.openValueText,
+        formatObject.highValueText,
+        formatObject.lowValueText,
+        formatObject.closeValueText,
+      ));
+    } else if (isDefinedText(formatObject.rangeValue1Text)) {
+      parts.push(messageLocalization.format(
+        'vizChart-rangeValues',
+        formatObject.rangeValue1Text,
+        formatObject.rangeValue2Text,
+      ));
+    } else {
+      parts.push(formatObject.valueText);
+    }
+    if (isDefinedText(formatObject.sizeText)) {
+      parts.push(messageLocalization.format('vizChart-size', formatObject.sizeText));
+    }
+    const seriesType = point.series.type ?? '';
+    if (seriesType.startsWith(FULL_STACKED_TYPE_PREFIX)) {
+      parts.push(formatObject.percentText);
+    } else if (seriesType.startsWith(STACKED_TYPE_PREFIX) && formatObject.total !== undefined) {
+      parts.push(messageLocalization.format('vizChart-total', this.formatValue(adjust(formatObject.total))));
+    }
+    return joinPhrases(parts);
+  }
+
+  private describeSeries(series: NavigableSeries): string | undefined {
+    const customizeDescription = this.widget.option('accessibility.customizeSeriesDescription');
+    if (!isFunction(customizeDescription)) {
+      return undefined;
+    }
+    const seriesInfo = {
+      seriesName: series.name,
+      seriesIndex: series.index,
+      seriesColor: series.getColor(),
+    };
+    const text = customizeDescription.call(seriesInfo, seriesInfo);
+    return isDefinedText(text) ? text : undefined;
+  }
+
+  private describeLegendItem(item: LegendItemView): string | undefined {
+    const series = this.isPie ? undefined : this.getAllSeries()[item.tracker.id ?? -1];
+    return series ? this.describeSeries(series) : undefined;
+  }
+
+  protected describeItem(point: NavigablePoint): string {
+    const formatObject = point._getFormatObject(this.widget._tooltip);
+    const points = this.getNavigablePoints(point.series);
+    const isEnteringSeries = point.series !== this.describedSeries;
+    this.describedSeries = point.series;
+    return joinSentences([
+      isEnteringSeries ? this.describeSeries(point.series) : undefined,
+      joinPhrases([
+        this.describePointContent(point, formatObject),
+        point.isSelected() ? messageLocalization.format('vizChart-selected') : undefined,
+        messageLocalization.format('vizChart-pointPosition', points.indexOf(point) + 1, points.length),
+      ]),
+    ]);
+  }
+
+  private getAxisLabel(axis: ThemeValue, caption: string): string {
+    const title = getTitleText(axis.getOptions().title);
+    return isDefinedText(title) ? `${caption} ${title}` : caption;
+  }
+
+  private getVisibleRangeTexts(axis: ThemeValue): [string, string] | undefined {
+    const range = axis.visualRange();
+    if (range?.startValue === undefined || range?.endValue === undefined) {
+      return undefined;
+    }
+    const labelOptions = axis.getOptions().label;
+    return [
+      axis.formatLabel(this.roundRangeBound(axis, range.startValue), labelOptions) as string,
+      axis.formatLabel(this.roundRangeBound(axis, range.endValue), labelOptions) as string,
+    ];
+  }
+
+  private roundRangeBound(axis: ThemeValue, value: ThemeValue): ThemeValue {
+    const tickInterval = axis.getTickInterval();
+    const isLinearNumber = typeof value === 'number' && axis.getOptions().type !== axesConstants.logarithmic;
+    if (!isLinearNumber || !(tickInterval > 0)) {
+      return value;
+    }
+    const step = 10 ** Number(getPower(tickInterval * RANGE_BOUND_STEP_SHARE));
+    return adjust(Math.round(value / step) * step, step);
+  }
+
+  private describeAxis(axis: ThemeValue, caption: string): string {
+    if (!axis) {
+      return '';
+    }
+    const label = this.getAxisLabel(axis, caption);
+    const range = this.getVisibleRangeTexts(axis);
+    return range ? messageLocalization.format('vizChart-axisRange', label, ...range) : label;
+  }
+
+  private getSeriesTypeName(series: NavigableSeries): string {
+    const type = series.type ?? '';
+    const messageKey = SERIES_TYPE_MESSAGE_KEYS[type];
+    return messageKey ? messageLocalization.format(messageKey) : type;
+  }
+
+  protected describeWidget(): string {
+    const seriesList = this.getAllSeries().filter((series) => series.isVisible());
+    const typeNames = [...new Set(seriesList.map((series) => this.getSeriesTypeName(series)))]
+      .filter(isDefinedText);
+    const parts = [this.getTitle()];
+
+    if (typeNames.length) {
+      parts.push(messageLocalization.format('vizChart-typeSummary', typeNames.join(', ')));
+    }
+    if (this.isPie && seriesList.length === 1) {
+      const points = this.getNavigablePoints(seriesList[0]);
+      const total = points.reduce(
+        (sum, point) => sum + (Number(point.initialValue) || 0),
+        0,
+      );
+      parts.push(messageLocalization.format('vizChart-sliceSummary', points.length, this.formatValue(adjust(total))));
+    } else {
+      const names = seriesList.map((series) => series.name).filter(isDefinedText).join(', ');
+      parts.push(messageLocalization.format('vizChart-seriesSummary', seriesList.length, names));
+    }
+    if (!this.isPie) {
+      const valueAxisCaption = messageLocalization.format('vizChart-valueAxis');
+      const valueAxes = (this.widget._valueAxes ?? []) as ThemeValue[];
+      parts.push(this.describeAxis(this.widget.getArgumentAxis(), messageLocalization.format('vizChart-argumentAxis')));
+      parts.push(...valueAxes.map((axis) => this.describeAxis(axis, valueAxisCaption)));
+    }
+
+    return joinSentences(parts);
+  }
+
+  protected drawItemFocusRing(point: NavigablePoint, group: SvgElementInstance): void {
+    this.drawPointFocusRing(point, group);
+  }
+
+  private isLegendItemVisible(item: LegendItemView): boolean {
+    const seriesList = this.getAllSeries();
+    if (this.isPie) {
+      return seriesList.some((series) => series
+        .getPointsByKeys(item.tracker.argument, item.tracker.argumentIndex)
+        .some((point) => point.isVisible()));
+    }
+    return seriesList[item.tracker.id ?? -1]?.isVisible() ?? true;
+  }
+}

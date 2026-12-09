@@ -921,6 +921,7 @@ export default {
       code: 'ZOOM_AND_PAN',
       handler(this: ZoomAndPanHost): void {
         this._setupZoomAndPan();
+        this._keyboardNavigation?.refresh();
       },
       isThemeDependent: true,
       isOptionChange: true,

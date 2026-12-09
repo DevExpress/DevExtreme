@@ -510,3 +510,21 @@ QUnit.test('Do not export elements with \'hidden-for-export\' attribute', functi
         }
     });
 });
+
+QUnit.test('Elements with \'hidden-for-export\' attribute are back in their places in the source element after export', function(assert) {
+    if(!checkForBlob.call(this, assert)) return;
+
+    const done = assert.async();
+    const hiddenMarkup = '<g id="first-hidden" hidden-for-export="true"></g><g id="second-hidden" hidden-for-export="true"></g>';
+    const sourceElement = createSvgElement(`<svg xmlns="http://www.w3.org/2000/svg"><rect id="before"></rect>${hiddenMarkup}<rect id="after"></rect></svg>`);
+    const getChildIds = (element) => Array.from(element.children).map((child) => child.id);
+
+    $.when(exporter.getData(sourceElement, {})).done(function(blob) {
+        try {
+            assert.deepEqual(getChildIds(createSvgElement(blob.arrayBuffer[0])), ['before', 'after'], 'exported elements');
+            assert.deepEqual(getChildIds(sourceElement), ['before', 'first-hidden', 'second-hidden', 'after'], 'source element');
+        } finally {
+            done();
+        }
+    });
+});

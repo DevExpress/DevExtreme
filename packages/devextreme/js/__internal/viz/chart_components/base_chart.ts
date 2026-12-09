@@ -7,6 +7,7 @@ import { isDefined as _isDefined, isFunction } from '@ts/core/utils/type';
 import eventsEngine from '@ts/events/core/events_engine';
 import { isPointerEvent, isTouchEvent } from '@ts/events/utils/index';
 import type { AxisInstance, ConstantLinesContainer } from '@ts/viz/axes/base_axis';
+import { ChartKeyboardNavigation } from '@ts/viz/chart_components/keyboard_navigation';
 import { LayoutManager } from '@ts/viz/chart_components/layout_manager';
 import type { ScrollBar } from '@ts/viz/chart_components/scroll_bar';
 import type { ChartTracker, PieTracker } from '@ts/viz/chart_components/tracker';
@@ -1237,6 +1238,10 @@ export class BaseChart extends BaseWidget {
 
   _change_REINIT(): void {
     this._processRefreshData(REINIT_REFRESH_ACTION);
+  }
+
+  _createKeyboardNavigation(): ChartKeyboardNavigation {
+    return new ChartKeyboardNavigation(this);
   }
 
   _change_FORCE_DRAWING(): void {

@@ -119,6 +119,7 @@ const environment = {
             sortingMethod: noop
         });
         that.themeManager.getOptions.withArgs('resolveLabelOverlapping').returns(false);
+        that.themeManager.getOptions.withArgs('zoomAndPan').returns({ argumentAxis: {}, valueAxis: {} });
         that.themeManager.getOptions.returns({});
 
         titleModule.DEBUG_set_title(sinon.spy(function(parameters) {
