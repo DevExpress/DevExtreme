@@ -245,7 +245,7 @@ describe('column data type inference', () => {
 
   it('should finish type inference before reading raw values for serialization', async () => {
     const { instance } = await createDataGrid({
-      dataSource: [{ value: 1 }, { value: '2' }],
+      dataSource: [{ id: 1, value: 1 }, { id: 2, value: '2' }],
       columns: ['value'],
     });
     const controller = instance.getController('columns');
