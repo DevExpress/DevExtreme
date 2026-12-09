@@ -5,6 +5,7 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TreeList from '../../../models/treeList';
+import { waitForScrollSettled } from '../helpers/waitForQueuedTimers';
 
 const scrollWindowTo = (page: Page, position: ScrollToOptions): Promise<void> => page.evaluate(
   (options) => {
@@ -81,13 +82,13 @@ test.describe('Virtual Scrolling', () => {
     // act
     await scrollWindowTo(page, { top: 10000000 });
 
-    await expect.poll(() => treeList.isReady()).toBe(true);
+    await waitForScrollSettled(treeList);
     await testScreenshot(page, 'T1129106-treelist-virtual-scrolling-2');
 
     // act
     await scrollWindowTo(page, { top: 0 });
 
-    await expect.poll(() => treeList.isReady()).toBe(true);
+    await waitForScrollSettled(treeList);
     await testScreenshot(page, 'T1129106-treelist-virtual-scrolling-3');
   });
 
