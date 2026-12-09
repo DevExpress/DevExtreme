@@ -39,7 +39,7 @@ interface LegacyClass extends ClassBase {
   subclassOf: (parentClass: ClassBase) => boolean;
 }
 
-const wrapOverridden = function wrapOverridden(
+const wrapOverridden = function (
   baseProto: Members,
   methodName: string,
   method: Method,
@@ -55,14 +55,14 @@ const wrapOverridden = function wrapOverridden(
   };
 };
 
-const clonePrototype = function clonePrototype(obj: ClassBase): Members {
-  const func = function func(): void { };
+const clonePrototype = function (obj: ClassBase): Members {
+  const func = function (): void { };
   func.prototype = obj.prototype;
   // eslint-disable-next-line new-cap, @typescript-eslint/no-unsafe-return -- `new func()` is any
   return new func();
 };
 
-const redefine = function redefine(this: LegacyClass, members?: Members): LegacyClass {
+const redefine = function (this: LegacyClass, members?: Members): LegacyClass {
   if (!members) {
     return this;
   }
@@ -80,7 +80,7 @@ const redefine = function redefine(this: LegacyClass, members?: Members): Legacy
   return this;
 };
 
-const include = function include(this: LegacyClass, ...args: Mixin[]): LegacyClass {
+const include = function (this: LegacyClass, ...args: Mixin[]): LegacyClass {
   // NOTE: For ES6 classes. They don't have _includedCtors/_includedPostCtors
   // properties and get them from the ancestor class.
   const hasClassObjOwnProperty = Object.prototype.hasOwnProperty.bind(this);
@@ -117,7 +117,7 @@ const include = function include(this: LegacyClass, ...args: Mixin[]): LegacyCla
   return this;
 };
 
-const subclassOf = function subclassOf(this: LegacyClass, parentClass: ClassBase): boolean {
+const subclassOf = function (this: LegacyClass, parentClass: ClassBase): boolean {
   const hasParentProperty = Object.prototype.hasOwnProperty.bind(this)('parent');
   const isES6Class = !hasParentProperty && this.parent;
 
@@ -137,14 +137,14 @@ const subclassOf = function subclassOf(this: LegacyClass, parentClass: ClassBase
   return this.parent.subclassOf(parentClass);
 };
 
-const abstract = function abstract(): never {
+const abstract = function (): never {
   throw errors.Error('E0001');
 };
 
-const classImpl = function classImpl(): void { };
+const classImpl = function (): void { };
 
 classImpl.inherit = function (this: ClassBase, members?: Members): LegacyClass {
-  const inheritor = function inheritor(this: Instance, ...args: unknown[]): void {
+  const inheritor = function (this: Instance, ...args: unknown[]): void {
     if (!this || isWindow(this) || typeof this.constructor !== 'function') {
       throw errors.Error('E0003');
     }
