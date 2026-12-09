@@ -1,0 +1,207 @@
+diff --git a/dist/commonjs/compat.js b/dist/commonjs/compat.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2224f9fa65dcf14df685c42d8899af31d2120448
+--- /dev/null
++++ b/dist/commonjs/compat.js
+@@ -0,0 +1,179 @@
++'use strict';
++// CommonJS entry that keeps the glob 7 API working on top of glob 14.
++// Older dependents (karma, rimraf 2/3, globby 5/6/10, @electron/asar 3, jest 29, shelljs 0.8,
++// glob-stream 6, traceur, systemjs-builder, ...) still call glob(pattern, options, cb), glob.sync(),
++// glob.hasMagic(), new Glob(pattern, { sync: true }).found, .statCache, and the event API of
++// new Glob(pattern, options): 'match' / 'end' / 'error', pause(), resume(), abort() and .minimatch.
++// The glob 14 API (promise glob(), globSync(), Glob#walk(), ...) is unchanged.
++const EventEmitter = require('events');
++const fs = require('fs');
++const path = require('path');
++const { Minimatch } = require('minimatch');
++const modern = require('./index.min.js');
++
++const isWindows = process.platform === 'win32';
++
++const toModernOptions = (options) => {
++  const result = Object.assign({}, options);
++  delete result.sync;
++  if (isWindows && result.windowsPathsNoEscape === undefined && result.allowWindowsEscape !== true) {
++    result.windowsPathsNoEscape = true;
++  }
++  return result;
++};
++
++const toLegacyPath = (item) => (isWindows && typeof item === 'string' ? item.replace(/\\/g, '/') : item);
++
++// glob 7 returned '/'-separated, sorted results, and the pattern itself for `nonull` without matches.
++const toLegacyResult = (results, pattern, options) => {
++  let list = results.map(toLegacyPath);
++  if (!options.nosort) {
++    list = list.sort((a, b) => String(a).localeCompare(String(b), 'en'));
++  }
++  if (options.nonull && list.length === 0) {
++    list = [].concat(pattern);
++  }
++  return list;
++};
++
++const callLater = (cb, ...args) => process.nextTick(() => cb(...args));
++
++const createStatCache = (options) => {
++  const cwd = options.cwd || process.cwd();
++  const cache = Object.create(null);
++  return new Proxy(cache, {
++    get(target, key) {
++      if (typeof key !== 'string') return undefined;
++      if (!(key in target)) {
++        try {
++          target[key] = fs.statSync(path.resolve(cwd, key));
++        } catch (e) {
++          target[key] = false;
++        }
++      }
++      return target[key];
++    },
++  });
++};
++
++function sync(pattern, options) {
++  const opts = options || {};
++  return toLegacyResult(modern.globSync(pattern, toModernOptions(opts)), pattern, opts);
++}
++
++function glob(pattern, options, cb) {
++  if (typeof options === 'function') {
++    cb = options;
++    options = {};
++  }
++  const opts = options || {};
++  if (typeof cb !== 'function') {
++    if (opts.sync) return sync(pattern, opts);
++    return modern.glob(pattern, toModernOptions(opts));
++  }
++  modern.glob(pattern, toModernOptions(opts)).then(
++    (results) => callLater(cb, null, toLegacyResult(results, pattern, opts)),
++    (error) => callLater(cb, error),
++  );
++  return undefined;
++}
++
++function hasMagic(pattern, options) {
++  // glob 7 treated brace expansion as magic.
++  return modern.hasMagic(pattern, Object.assign({ magicalBraces: true }, options));
++}
++
++const legacyEvents = ['match', 'end', 'error', 'abort'];
++
++class Glob extends modern.Glob {
++  constructor(pattern, options, cb) {
++    if (typeof options === 'function') {
++      cb = options;
++      options = {};
++    }
++    const opts = options || {};
++    const controller = new AbortController();
++    const modernOptions = toModernOptions(opts);
++    if (!modernOptions.signal) modernOptions.signal = controller.signal;
++    super(pattern, modernOptions);
++    EventEmitter.call(this);
++    this.statCache = createStatCache(opts);
++    // glob 7 kept the Minimatch of its (single, string) pattern; glob-stream reads .minimatch.set.
++    this.minimatch = typeof pattern === 'string' ? new Minimatch(pattern, opts) : undefined;
++    this.aborted = false;
++    this.paused = false;
++    this._legacyController = controller;
++    this._legacyStream = null;
++    if (opts.sync) {
++      this.found = toLegacyResult(this.walkSync(), pattern, opts);
++      return;
++    }
++    // glob 7 started walking right away and reported through events and the callback.
++    // Start on the next tick, so listeners can be attached first, and only if anyone listens:
++    // glob 14 code that uses walk() / stream() / iterate() itself doesn't get a second walk.
++    process.nextTick(() => {
++      const listened = legacyEvents.some((name) => this.listenerCount(name) > 0);
++      if (typeof cb !== 'function' && !listened) return;
++      this._legacyWalk(pattern, opts, cb);
++    });
++  }
++
++  _legacyWalk(pattern, opts, cb) {
++    if (this.aborted) return;
++    const matches = [];
++    const stream = this.stream();
++    this._legacyStream = stream;
++    stream.on('data', (match) => {
++      if (this.aborted) return;
++      matches.push(match);
++      this.emit('match', toLegacyPath(match));
++    });
++    stream.on('end', () => {
++      if (this.aborted) return;
++      this.found = toLegacyResult(matches, pattern, opts);
++      this.emit('end', this.found);
++      if (typeof cb === 'function') cb(null, this.found);
++    });
++    stream.on('error', (error) => {
++      if (this.aborted) return;
++      this.aborted = true;
++      if (this.listenerCount('error') > 0) this.emit('error', error);
++      if (typeof cb === 'function') cb(error);
++      else if (this.listenerCount('error') === 0) throw error;
++    });
++    if (this.paused) stream.pause();
++  }
++
++  pause() {
++    this.paused = true;
++    if (this._legacyStream) this._legacyStream.pause();
++  }
++
++  resume() {
++    this.paused = false;
++    if (this._legacyStream) this._legacyStream.resume();
++  }
++
++  abort() {
++    if (this.aborted) return;
++    this.aborted = true;
++    this._legacyController.abort();
++    this.emit('abort');
++  }
++}
++
++for (const key of Object.getOwnPropertyNames(EventEmitter.prototype)) {
++  if (key !== 'constructor' && !(key in Glob.prototype)) {
++    Object.defineProperty(Glob.prototype, key, Object.getOwnPropertyDescriptor(EventEmitter.prototype, key));
++  }
++}
++
++class GlobSync extends Glob {
++  constructor(pattern, options) {
++    super(pattern, Object.assign({}, options, { sync: true }));
++  }
++}
++
++module.exports = Object.assign(glob, modern, { glob, sync, hasMagic, Glob, GlobSync });
++module.exports.default = glob;
++Object.defineProperty(module.exports, '__esModule', { value: true });
+diff --git a/package.json b/package.json
+index da42ce6f0b45e5f131ba4ae2fe2933df51ea0048..d36fafbe80873e625e177cf5119c33e1ec3419e7 100644
+--- a/package.json
++++ b/package.json
+@@ -24,7 +24,7 @@
+       }
+     }
+   },
+-  "main": "./dist/commonjs/index.min.js",
++  "main": "./dist/commonjs/compat.js",
+   "module": "./dist/esm/index.min.js",
+   "types": "./dist/commonjs/index.d.ts",
+   "exports": {
+@@ -46,7 +46,7 @@
+       },
+       "require": {
+         "types": "./dist/commonjs/index.d.ts",
+-        "default": "./dist/commonjs/index.min.js"
++        "default": "./dist/commonjs/compat.js"
+       }
+     }
+   },
