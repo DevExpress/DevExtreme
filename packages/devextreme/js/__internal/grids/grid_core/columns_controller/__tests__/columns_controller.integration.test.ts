@@ -249,7 +249,7 @@ describe('column data type inference', () => {
       columns: ['value'],
     });
     const controller = instance.getController('columns');
-    const dataSourceAdapter = instance.getController('dataSource').getAdapter() ?? undefined;
+    const dataSourceAdapter = instance.getController('dataSource').getAdapter();
     const column = controller.getColumns()[0];
     const calls: unknown[] = [];
     column.dataType = undefined;

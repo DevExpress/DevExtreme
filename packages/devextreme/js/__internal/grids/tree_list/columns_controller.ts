@@ -6,7 +6,7 @@ import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types'
 import treeListCore from './core';
 
 export class TreeListColumnsController extends ColumnsController {
-  protected override getFirstItems(dataSourceAdapter?: DataSourceAdapter): RawItemData[] {
+  protected override getFirstItems(dataSourceAdapter?: DataSourceAdapter | null): RawItemData[] {
     // @ts-expect-error TreeList nodes have data that the base adapter does not type
     return super.getFirstItems(dataSourceAdapter).map((node) => node.data);
   }
