@@ -512,6 +512,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
+  playwright_tests28:
+    name: 'Playwright tests'
+    needs: [ stubChecksReady ]
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
   # playwright_tests.yml, visual-tests-demos.yml
   build_devextreme1:
     name: 'Build DevExtreme'
