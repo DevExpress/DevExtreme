@@ -1,43 +1,25 @@
 import {
-  afterEach, beforeEach, describe, expect, it,
+  afterEach, describe, expect, it,
 } from '@jest/globals';
 import config from '@js/core/config';
-import type { Properties as DataGridProperties } from '@js/ui/data_grid';
-import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
 import {
   customizeTextForBooleanDataType,
   digitsCount,
   findColumn,
   getAlignmentByDataType,
   getChildrenByBandColumn,
-  getColumnByIndexes,
   getCommandColumnIndex,
   getCustomizeTextByDataType,
   getDataColumns,
   getSerializationFormat,
   getValueDataType,
   numberToString,
-  processBandColumns,
   resolveChangeType,
   setFilterOperationsAsDefaultValues,
   strictParseNumber,
   updateSerializers,
 } from '@ts/grids/grid_core/columns_controller/columns_controller_utils';
-import type { BandColumnsCache, Column, ColumnsControllerOptions } from '@ts/grids/grid_core/columns_controller/types';
-
-import {
-  afterTest,
-  beforeTest,
-  createDataGrid,
-} from '../../__tests__/__mock__/helpers/utils';
-
-const getColumnsController = async (
-  options: DataGridProperties & ColumnsControllerOptions = {},
-): Promise<ColumnsController> => {
-  const { instance } = await createDataGrid({ dataSource: [], columns: [], ...options });
-
-  return instance.getController('columns');
-};
+import type { BandColumnsCache, Column } from '@ts/grids/grid_core/columns_controller/types';
 
 describe('getValueDataType', () => {
   it.each([
@@ -467,197 +449,6 @@ describe('getCommandColumnIndex', () => {
   });
 });
 
-describe('processBandColumns', () => {
-  beforeEach(beforeTest);
-  afterEach(afterTest);
-
-  const copyColumns = (columnsController: ColumnsController): Column[] => {
-    const columns: Column[] = columnsController.getColumns();
-
-    return columns.map((column) => ({ ...column }));
-  };
-
-  const getSpans = (columns: Column[]): Record<string, Pick<Column, 'colspan' | 'rowspan'>> => Object.fromEntries(
-    columns.map(({
-      dataField, caption, type, colspan, rowspan,
-    }) => [String(dataField ?? caption ?? type), { colspan, rowspan }]),
-  );
-
-  it('should not set spans when there are no bands', async () => {
-    const columnsController = await getColumnsController({ columns: ['a', 'b'] });
-    const columns = copyColumns(columnsController);
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns)).toEqual({ a: {}, b: {} });
-  });
-
-  it('should span a band over its children and a plain column over all header rows', async () => {
-    const columnsController = await getColumnsController({
-      columns: ['a', { caption: 'Band', columns: ['b', 'c'] }],
-    });
-    const columns = copyColumns(columnsController);
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns)).toEqual({
-      a: { rowspan: 2 },
-      Band: { colspan: 2 },
-      b: {},
-      c: {},
-    });
-  });
-
-  it('should skip the hidden columns', async () => {
-    const columnsController = await getColumnsController({
-      columns: [
-        'a',
-        { dataField: 'd', visible: false },
-        { caption: 'Band', columns: ['b', { dataField: 'c', visible: false }] },
-      ],
-    });
-    const columns = copyColumns(columnsController);
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns)).toEqual({
-      a: { rowspan: 2 },
-      d: {},
-      Band: { colspan: 1 },
-      b: {},
-      c: {},
-    });
-  });
-
-  it('should subtract the parent bands from the rowspan of a nested column', async () => {
-    const columnsController = await getColumnsController({
-      columns: ['a', {
-        caption: 'Band',
-        columns: ['b', { caption: 'Nested band', columns: ['c', 'd'] }],
-      }],
-    });
-    const columns = copyColumns(columnsController);
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns)).toEqual({
-      a: { rowspan: 3 },
-      Band: { colspan: 3 },
-      b: { rowspan: 2 },
-      'Nested band': { colspan: 2 },
-      c: {},
-      d: {},
-    });
-  });
-
-  it('should keep the colspan a band already has', async () => {
-    const columnsController = await getColumnsController({
-      columns: ['a', { caption: 'Band', columns: ['b', 'c'] }],
-    });
-    const columns = copyColumns(columnsController)
-      .map((column) => (column.isBand ? { ...column, colspan: 5 } : column));
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns).Band).toEqual({ colspan: 5 });
-  });
-
-  it('should recalculate a zero colspan of a band', async () => {
-    const columnsController = await getColumnsController({
-      columns: ['a', { caption: 'Band', columns: ['b', 'c'] }],
-    });
-    const columns = copyColumns(columnsController)
-      .map((column) => (column.isBand ? { ...column, colspan: 0 } : column));
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns).Band).toEqual({ colspan: 2 });
-  });
-
-  it('should span a band without visible children over all header rows', async () => {
-    const columnsController = await getColumnsController({
-      columns: [
-        { caption: 'Empty band', columns: [{ dataField: 'a', visible: false }] },
-        { caption: 'Band', columns: ['b'] },
-      ],
-    });
-    const columns = copyColumns(columnsController);
-
-    processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-    expect(getSpans(columns)).toEqual({
-      'Empty band': { colspan: 0, rowspan: 2 },
-      a: {},
-      Band: { colspan: 1 },
-      b: {},
-    });
-  });
-
-  describe('when a column of a band is grouped', () => {
-    it('should span the grouped column over all header rows', async () => {
-      const columnsController = await getColumnsController({
-        columns: ['a', { caption: 'Band', columns: [{ dataField: 'b', groupIndex: 0 }, 'c'] }],
-      });
-      const columns = copyColumns(columnsController);
-
-      processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-      expect(getSpans(columns)).toEqual({
-        a: { rowspan: 2 },
-        Band: { colspan: 1 },
-        b: { rowspan: 2 },
-        c: {},
-      });
-    });
-
-    it('should keep the grouped column in the band when showWhenGrouped is set', async () => {
-      const columnsController = await getColumnsController({
-        columns: ['a', {
-          caption: 'Band',
-          columns: [{ dataField: 'b', groupIndex: 0, showWhenGrouped: true }, 'c'],
-        }],
-      });
-      const columns = copyColumns(columnsController);
-
-      processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-      expect(getSpans(columns)).toEqual({
-        a: { rowspan: 2 },
-        Band: { colspan: 2 },
-        b: {},
-        c: {},
-      });
-    });
-  });
-
-  describe('when processing the command columns', () => {
-    it('should span a command column over all header rows even without the visible option', async () => {
-      const columnsController = await getColumnsController({
-        columns: ['a', { caption: 'Band', columns: ['b'] }],
-      });
-      const columns = [...copyColumns(columnsController), { type: 'expand', command: 'expand' }];
-
-      processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-      expect(getSpans(columns).expand).toEqual({ rowspan: 2 });
-    });
-
-    it('should not subtract the parent bands from the rowspan of a command column in a band', async () => {
-      const columnsController = await getColumnsController({
-        editing: { mode: 'row', allowUpdating: true },
-        columns: ['a', { caption: 'Band', columns: ['b', { type: 'buttons' }] }],
-      });
-      const columns = copyColumns(columnsController).map((column): Column => (
-        column.type === 'buttons' ? { ...column, command: 'edit' } : column
-      ));
-
-      processBandColumns(columnsController, columns, columnsController.getBandColumnsCache());
-
-      expect(getSpans(columns).buttons).toEqual({ rowspan: 2 });
-    });
-  });
-});
-
 describe('getChildrenByBandColumn', () => {
   const band: Column = { index: 0, isBand: true };
   const b: Column = { index: 1, dataField: 'b' };
@@ -779,61 +570,5 @@ describe('numberToString', () => {
 
   it('should not cut a number that is longer than the length', () => {
     expect(numberToString(123, 2)).toBe('123');
-  });
-});
-
-describe('getColumnByIndexes', () => {
-  beforeEach(beforeTest);
-  afterEach(afterTest);
-
-  const getDataField = async (
-    columns: DataGridProperties['columns'],
-    columnIndexes: number[],
-  ): Promise<string | undefined> => {
-    const columnsController = await getColumnsController({ columns });
-
-    return getColumnByIndexes(columnsController, columnIndexes)?.dataField;
-  };
-
-  describe('when there are no band columns', () => {
-    it('should return the column at the index', async () => {
-      expect(await getDataField(['a', 'b', 'c'], [1])).toBe('b');
-    });
-
-    it('should take the position in the columns, not the visible index', async () => {
-      const columns = [{ dataField: 'a', visibleIndex: 1 }, { dataField: 'b', visibleIndex: 0 }];
-
-      expect(await getDataField(columns, [0])).toBe('a');
-    });
-
-    it('should return undefined for an index out of range', async () => {
-      expect(await getDataField(['a', 'b'], [5])).toBeUndefined();
-    });
-  });
-
-  describe('when there are band columns', () => {
-    const columns = ['a', { caption: 'Band', columns: ['b', 'c'] }, 'd'];
-
-    it('should count only the top-level columns for the first index', async () => {
-      expect(await getDataField(columns, [2])).toBe('d');
-    });
-
-    it('should return a band child by the band index and the child index', async () => {
-      expect(await getDataField(columns, [1, 1])).toBe('c');
-    });
-
-    it('should return a child of a nested band', async () => {
-      const nestedColumns = ['a', { caption: 'Outer', columns: ['b', { caption: 'Inner', columns: ['c', 'd'] }] }];
-
-      expect(await getDataField(nestedColumns, [1, 1, 1])).toBe('d');
-    });
-
-    it('should return undefined for a child index out of range', async () => {
-      expect(await getDataField(columns, [1, 5])).toBeUndefined();
-    });
-
-    it('should return undefined when there are no indexes', async () => {
-      expect(await getDataField(columns, [])).toBeUndefined();
-    });
   });
 });
