@@ -20,6 +20,7 @@ import {
   normalizeEnum,
   patchFontOptions,
 } from '@ts/viz/core/utils';
+import { BarGaugeKeyboardNavigation } from '@ts/viz/gauges/bar_gauge_keyboard_navigation';
 import type { GaugeFormatOptions } from '@ts/viz/gauges/base_gauge';
 import {
   BaseGauge, compareArrays, formatValue, getSampleText,
@@ -439,6 +440,10 @@ class BarGauge extends BaseGauge {
       this._bars.forEach((bar) => bar.endAnimation());
       this._checkOverlap();
     };
+  }
+
+  _createKeyboardNavigation(): BarGaugeKeyboardNavigation {
+    return new BarGaugeKeyboardNavigation(this);
   }
 
   _disposeCore(): void {
