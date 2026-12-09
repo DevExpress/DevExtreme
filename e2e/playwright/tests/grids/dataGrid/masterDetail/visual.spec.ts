@@ -5,6 +5,7 @@ import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
+import { waitForScrollHandled } from '../../helpers/waitForQueuedTimers';
 
 test.describe('Master detail.Visual', () => {
   test('Checkbox align right in masterdetail (T1045321)', async ({ page }) => {
@@ -228,6 +229,11 @@ test.describe('Master detail.Visual', () => {
             await triggerScrollEvent();
           }
         };
+        const waitForGridSettled = async (): Promise<void> => {
+          await waitForScrollHandled(page);
+          await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+          await expect.poll(() => dataGrid.hasResizeTimeout()).toBe(false);
+        };
 
         // The rows of the fixed and the main table align a moment after the delayed templates
         // render. A verify run waits for that; --update-snapshots can record the misaligned frame.
@@ -236,12 +242,14 @@ test.describe('Master detail.Visual', () => {
 
         // act
         await dataGrid.scrollTo({ top: 1000 });
+        await waitForGridSettled();
 
         // assert
         await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-2.png`, { element: dataGrid.element });
 
         // act
         await scrollUp();
+        await waitForGridSettled();
 
         // assert
         await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-3.png`, { element: dataGrid.element });
