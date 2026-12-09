@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type GridBase from '../../../models/dataGrid/gridBase';
 
 // Some grid steps end on zero-delay timers, one queuing the next, and leave nothing on the page to
 // wait for: after a Tab into a command cell, the grid focuses the cell's first link again. Timers
@@ -21,4 +23,10 @@ export const waitForScrollHandled = async (page: Page): Promise<void> => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   }));
   await waitForQueuedTimers(page);
+};
+
+export const waitForScrollSettled = async (grid: GridBase): Promise<void> => {
+  await waitForScrollHandled(grid.page);
+  await expect.poll(() => grid.isViewportRowsRenderPending()).toBe(false);
+  await expect.poll(() => grid.hasResizeTimeout()).toBe(false);
 };
