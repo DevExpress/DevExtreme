@@ -5,7 +5,10 @@ import {
   NgModule,
   PLATFORM_ID,
   importProvidersFrom,
+  inject,
+  InjectionToken,
   signal,
+  WritableSignal,
 } from '@angular/core';
 import { ServerModule, renderModule } from '@angular/platform-server';
 import { DxServerModule } from 'devextreme-angular/server';
@@ -53,37 +56,26 @@ class AppBrowserModule {}
 class AppSSRModule {}
 
 const gridRows = [{ id: 1, text: 'first' }, { id: 2, text: 'second' }];
-let gridDataSource: unknown;
 
-@Component({
-  selector: 'app-root',
-  standalone: false,
-  template: '<dx-data-grid [dataSource]="dataSource" [columns]="[\'id\', \'text\']"></dx-data-grid>',
-})
-class GridAppComponent {
-  dataSource = gridDataSource;
-}
+const serverDocument = '<!DOCTYPE html><html><head></head><body><app-root></app-root></body></html>';
 
-@NgModule({
-  declarations: [GridAppComponent],
-  imports: [ServerModule, DevExtremeModule],
-  bootstrap: [GridAppComponent],
-  providers: [
-    provideChangeDetection(),
-    { provide: PLATFORM_ID, useValue: 'server' },
-    importProvidersFrom(DxServerModule),
-  ],
-})
-class GridSSRModule {}
+const serverProviders = [
+  provideChangeDetection(),
+  { provide: PLATFORM_ID, useValue: 'server' },
+  importProvidersFrom(DxServerModule),
+];
 
-const renderGrid = (dataSource: unknown): Promise<string> => {
-  gridDataSource = dataSource;
+const countText = (html: string, text: string): number => html.split(`>${text}<`).length - 1;
 
-  return renderModule(GridSSRModule, {
-    document: '<!DOCTYPE html><html><head></head><body><app-root></app-root></body></html>',
-    url: '/',
-  });
-};
+const delayedStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((resolve) => { setTimeout(() => resolve(gridRows), 50); }),
+});
+
+const rejectedStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((_, reject) => { setTimeout(() => reject(new Error('load failed')), 50); }),
+});
 
 const loadingStore = (onLoad: () => void) => new CustomStore({
   key: 'id',
@@ -93,47 +85,68 @@ const loadingStore = (onLoad: () => void) => new CustomStore({
   },
 });
 
-const delayedStore = () => new CustomStore({
-  key: 'id',
-  load: () => new Promise((resolve) => { setTimeout(() => resolve(gridRows), 50); }),
+const GRID_DATA_SOURCE = new InjectionToken<unknown>('GRID_DATA_SOURCE');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-data-grid [dataSource]="dataSource" [columns]="[\'id\', \'text\']"></dx-data-grid>',
+})
+class GridAppComponent {
+  dataSource = inject(GRID_DATA_SOURCE);
+}
+
+@NgModule({
+  declarations: [GridAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [GridAppComponent],
+  providers: serverProviders,
+})
+class GridSSRModule {}
+
+const renderGrid = (dataSource: unknown): Promise<string> => renderModule(GridSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{ provide: GRID_DATA_SOURCE, useValue: dataSource }],
 });
 
-let replaceLoadingDataSource: (component: { dataSource: ReturnType<typeof signal<unknown>> }) => void;
+type OnLoad = (app: LoadingAppComponent, dataSource: WritableSignal<unknown>) => void;
+
+const ON_LOAD = new InjectionToken<OnLoad>('ON_LOAD');
 
 @Component({
   selector: 'app-root',
   standalone: false,
   template: `
-    <dx-data-grid [dataSource]="dataSource()" [columns]="['id', 'text']"></dx-data-grid>
-    <dx-list [dataSource]="listDataSource()" displayExpr="text"></dx-list>
+    @if (visible()) {
+      <dx-data-grid [dataSource]="dataSource()" [columns]="['id', 'text']"></dx-data-grid>
+      <dx-list [dataSource]="listDataSource()" displayExpr="text"></dx-list>
+    }
   `,
 })
-class ReplacingAppComponent {
-  dataSource = signal<unknown>(loadingStore(() => replaceLoadingDataSource({ dataSource: this.dataSource })));
+class LoadingAppComponent {
+  private readonly onLoad = inject(ON_LOAD);
 
-  listDataSource = signal<unknown>(loadingStore(() => replaceLoadingDataSource({ dataSource: this.listDataSource })));
+  visible = signal(true);
+
+  dataSource = signal<unknown>(loadingStore(() => this.onLoad(this, this.dataSource)));
+
+  listDataSource = signal<unknown>(loadingStore(() => this.onLoad(this, this.listDataSource)));
 }
 
 @NgModule({
-  declarations: [ReplacingAppComponent],
+  declarations: [LoadingAppComponent],
   imports: [ServerModule, DevExtremeModule],
-  bootstrap: [ReplacingAppComponent],
-  providers: [
-    provideChangeDetection(),
-    { provide: PLATFORM_ID, useValue: 'server' },
-    importProvidersFrom(DxServerModule),
-  ],
+  bootstrap: [LoadingAppComponent],
+  providers: serverProviders,
 })
-class ReplacingSSRModule {}
+class LoadingSSRModule {}
 
-const renderReplacing = (replace: typeof replaceLoadingDataSource): Promise<string> => {
-  replaceLoadingDataSource = replace;
-
-  return renderModule(ReplacingSSRModule, {
-    document: '<!DOCTYPE html><html><head></head><body><app-root></app-root></body></html>',
-    url: '/',
-  });
-};
+const renderWhileLoading = (onLoad: OnLoad): Promise<string> => renderModule(LoadingSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{ provide: ON_LOAD, useValue: onLoad }],
+});
 
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
@@ -158,31 +171,44 @@ describe('DataGrid server rendering', () => {
     const html = await renderGrid(gridRows);
 
     expect(html).toContain('dx-header-row');
-    expect(html).toContain('dx-data-row');
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
   });
 
   it('should render headers and rows for an async CustomStore', async () => {
-    const html = await renderGrid(new CustomStore({
-      key: 'id',
-      load: () => new Promise((resolve) => { setTimeout(() => resolve(gridRows), 50); }),
-    }));
+    const html = await renderGrid(delayedStore());
 
     expect(html).toContain('dx-header-row');
-    expect(html).toContain('dx-data-row');
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should finish rendering when the load is rejected', async () => {
+    const html = await renderGrid(rejectedStore());
+
+    expect(html).toContain('dx-error-row');
+    expect(html).toContain('load failed');
   });
 
   it('should render rows of a data source that replaces a loading one', async () => {
-    const html = await renderReplacing(({ dataSource }) => dataSource.set(delayedStore()));
+    const html = await renderWhileLoading((_, dataSource) => dataSource.set(delayedStore()));
 
-    expect(html).toContain('dx-data-row');
-    expect(html).toContain('dx-list-item');
+    expect(countText(html, 'first')).toBe(2);
+    expect(countText(html, 'second')).toBe(2);
   });
 
   it('should finish rendering when a loading data source is cleared', async () => {
-    const html = await renderReplacing(({ dataSource }) => dataSource.set(null));
+    const html = await renderWhileLoading((_, dataSource) => dataSource.set(null));
 
     expect(html).toContain('dx-datagrid');
     expect(html).toContain('dx-list');
+  });
+
+  it('should finish rendering when a loading widget is destroyed', async () => {
+    const html = await renderWhileLoading((app) => app.visible.set(false));
+
+    expect(html).not.toContain('dx-datagrid');
+    expect(html).not.toContain('dx-list');
   });
 });
 
