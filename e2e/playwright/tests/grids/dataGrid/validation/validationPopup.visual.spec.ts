@@ -32,9 +32,13 @@ test.describe('Validation', () => {
 
     await page.setViewportSize(MAXIMIZED_WINDOW_SIZE);
     await dataGrid.getDataCell(0, 0).element.click();
+    await expect(dataGrid.getDataCell(0, 0).getEditor().element).toBeFocused();
     await page.keyboard.press('Control+a');
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Enter');
+
+    await expect(dataGrid.getRevertTooltip().first()).toBeAttached();
+    await expect(dataGrid.getInvalidMessageTooltip().first()).toBeAttached();
 
     // act
     await testScreenshot(page, 'validation-popup.png', { element: dataGrid.element });
@@ -123,6 +127,7 @@ test.describe('Validation', () => {
     await dataGrid.getFixedDataRow(5).getCommandCell(0).element.click();
     await scrollIntoView(dataGrid.getDataCell(5, 2).element);
     await dataGrid.getDataCell(5, 2).element.click();
+    await expect(dataGrid.getDataCell(5, 2).getEditor().element).toBeFocused();
     await page.keyboard.press('Control+a');
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Enter');
