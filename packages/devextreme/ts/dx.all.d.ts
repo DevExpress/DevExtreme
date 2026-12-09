@@ -30081,6 +30081,10 @@ declare module DevExpress.ui {
      */
     export type ContentReadyEvent =
       DevExpress.common.core.events.EventInfo<dxTagBox>;
+    export type ContentTemplateData = {
+      component: dxTagBox;
+      readonly value?: any;
+    };
     /**
      * [descr:_ui_tag_box_CustomItemCreatingEvent]
      */
@@ -30225,6 +30229,16 @@ declare module DevExpress.ui {
      * [descr:dxTagBoxOptions.applyValueMode]
      */
     applyValueMode?: DevExpress.common.ApplyValueMode;
+    /**
+     * [descr:dxTagBoxOptions.contentTemplate]
+     */
+    contentTemplate?:
+      | template
+      | ((
+          templateData: DevExpress.ui.dxTagBox.ContentTemplateData,
+          contentElement: DevExpress.core.DxElement
+        ) => string | DevExpress.core.UserDefinedElement)
+      | null;
     /**
      * [descr:dxTagBoxOptions.hideSelectedItems]
      */
