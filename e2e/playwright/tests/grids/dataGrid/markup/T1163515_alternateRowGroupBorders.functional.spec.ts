@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 
 interface MatrixOptions {
@@ -371,27 +371,6 @@ const verifyGridStyles = async (page: Page, {
   checkRowAlternationEnabledState(snapshot);
 };
 
-const functionalTest = (matrixOptions: MatrixOptions): void => {
-  test(`Should have correct applied styles with ${getTestParams(matrixOptions)}`, async ({ page }) => {
-    await createDataGrid(page, matrixOptions);
-
-    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-    await verifyGridStyles(page, matrixOptions);
-
-    const rowIdx = matrixOptions.hasMasterDetail ? 8 : 5;
-    const colIdx = matrixOptions.hasMasterDetail ? 5 : 4;
-    const deleteBtn = matrixOptions.hasFixedColumn
-      ? dataGrid.getFixedDataRow(rowIdx).getCommandCell(colIdx).element
-      : dataGrid.getDataRow(rowIdx).getCommandCell(colIdx).element;
-
-    await deleteBtn.click();
-
-    await verifyGridStyles(page, matrixOptions);
-  });
-};
-
 const cases: Partial<MatrixOptions>[] = [
   {},
   { hasFixedColumn: true },
@@ -407,16 +386,37 @@ const cases: Partial<MatrixOptions>[] = [
 ];
 
 test.describe('Grouping Panel - check borders and backgrounds with various options', () => {
-  cases.forEach((overrides) => {
-    const matrixOptions: MatrixOptions = {
-      showColumnLines: false,
-      showRowLines: false,
-      showBorders: false,
-      hasFixedColumn: false,
-      hasMasterDetail: false,
-      ...overrides,
-    };
+  test('Should have correct applied styles', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-    functionalTest(matrixOptions);
+    for (const overrides of cases) {
+      const matrixOptions: MatrixOptions = {
+        showColumnLines: false,
+        showRowLines: false,
+        showBorders: false,
+        hasFixedColumn: false,
+        hasMasterDetail: false,
+        ...overrides,
+      };
+
+      await test.step(getTestParams(matrixOptions), async () => {
+        await disposeWidget(page);
+        await createDataGrid(page, matrixOptions);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await verifyGridStyles(page, matrixOptions);
+
+        const rowIdx = matrixOptions.hasMasterDetail ? 8 : 5;
+        const colIdx = matrixOptions.hasMasterDetail ? 5 : 4;
+        const deleteBtn = matrixOptions.hasFixedColumn
+          ? dataGrid.getFixedDataRow(rowIdx).getCommandCell(colIdx).element
+          : dataGrid.getDataRow(rowIdx).getCommandCell(colIdx).element;
+
+        await deleteBtn.click();
+
+        await verifyGridStyles(page, matrixOptions);
+      });
+    }
   });
 });
