@@ -71,9 +71,13 @@ test.describe('Validation', () => {
     await dataGrid.getDataRow(5).getCommandCell(0).element.click();
     await scrollIntoView(dataGrid.getDataCell(5, 2).element);
     await dataGrid.getDataCell(5, 2).element.click();
+    await expect(dataGrid.getDataCell(5, 2).getEditor().element).toBeFocused();
     await page.keyboard.press('Control+a');
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Enter');
+
+    await expect(dataGrid.getRevertTooltip().first()).toBeAttached();
+    await expect(dataGrid.getInvalidMessageTooltip().first()).toBeAttached();
 
     // act
     await testScreenshot(page, 'validation-popup_master-detail.png', { element: dataGrid.element });
