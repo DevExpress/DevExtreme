@@ -1,92 +1,128 @@
 import errors from '@js/core/errors';
 import { isWindow } from '@js/core/utils/type';
 
-const wrapOverridden = function (baseProto, methodName, method) {
-  return function () {
+type Method = (...args: unknown[]) => unknown;
+
+type Members = Record<string, unknown>;
+
+interface Instance {
+  constructor: LegacyClass;
+  callBase?: unknown;
+  ctor?: Method;
+}
+
+type Hook = (this: Instance) => void;
+
+interface Mixin {
+  [name: string]: unknown;
+  ctor?: Hook;
+  postCtor?: Hook;
+}
+
+interface ClassBase {
+  (this: Instance, ...args: unknown[]): void;
+  prototype: Members;
+  parent?: ClassBase;
+  _includedCtors?: Hook[];
+  _includedPostCtors?: Hook[];
+  inherit: (this: ClassBase, members?: Members) => LegacyClass;
+  abstract: () => never;
+  subclassOf?: (parentClass: ClassBase) => boolean;
+}
+
+interface LegacyClass extends ClassBase {
+  parent: ClassBase;
+  _includedCtors: Hook[];
+  _includedPostCtors: Hook[];
+  redefine: (members?: Members) => LegacyClass;
+  include: (...args: Mixin[]) => LegacyClass;
+  subclassOf: (parentClass: ClassBase) => boolean;
+}
+
+const wrapOverridden = function wrapOverridden(
+  baseProto: Members,
+  methodName: string,
+  method: Method,
+): Method {
+  return function (this: Instance, ...args: unknown[]): unknown {
     const prevCallBase = this.callBase;
     this.callBase = baseProto[methodName];
     try {
-      return method.apply(this, arguments);
+      return method.apply(this, args);
     } finally {
       this.callBase = prevCallBase;
     }
   };
 };
 
-const clonePrototype = function (obj) {
-  const func = function () { };
+const clonePrototype = function clonePrototype(obj: ClassBase): Members {
+  const func = function func(): void { };
   func.prototype = obj.prototype;
-  // eslint-disable-next-line new-cap
+  // eslint-disable-next-line new-cap, @typescript-eslint/no-unsafe-return -- `new func()` is any
   return new func();
 };
 
-const redefine = function (members) {
-  const that = this;
-  let overridden;
-  let memberName;
-  let member;
-
+const redefine = function redefine(this: LegacyClass, members?: Members): LegacyClass {
   if (!members) {
-    return that;
+    return this;
   }
 
-  for (memberName in members) {
-    member = members[memberName];
-    overridden = typeof that.prototype[memberName] === 'function' && typeof member === 'function';
-    that.prototype[memberName] = overridden ? wrapOverridden(that.parent.prototype, memberName, member) : member;
+  // eslint-disable-next-line guard-for-in, no-restricted-syntax -- inherited members are copied too
+  for (const memberName in members) {
+    const member = members[memberName];
+    const overridden = typeof this.prototype[memberName] === 'function' && typeof member === 'function';
+    this.prototype[memberName] = overridden
+      // @ts-expect-error typeof narrows a member to Function, not to a call signature
+      ? wrapOverridden(this.parent.prototype, memberName, member)
+      : member;
   }
 
-  return that;
+  return this;
 };
 
-const include = function (...args) {
-  const classObj = this;
-  let argument;
-  let name;
-  let i;
-
+const include = function include(this: LegacyClass, ...args: Mixin[]): LegacyClass {
   // NOTE: For ES6 classes. They don't have _includedCtors/_includedPostCtors
   // properties and get them from the ancestor class.
-  const hasClassObjOwnProperty = Object.prototype.hasOwnProperty.bind(classObj);
+  const hasClassObjOwnProperty = Object.prototype.hasOwnProperty.bind(this);
   const isES6Class = !hasClassObjOwnProperty('_includedCtors') && !hasClassObjOwnProperty('_includedPostCtors');
 
   if (isES6Class) {
-    classObj._includedCtors = classObj._includedCtors.slice(0);
-    classObj._includedPostCtors = classObj._includedPostCtors.slice(0);
+    this._includedCtors = this._includedCtors.slice(0);
+    this._includedPostCtors = this._includedPostCtors.slice(0);
   }
 
-  for (i = 0; i < args.length; i++) {
-    argument = args[i];
+  for (const argument of args) {
     if (argument.ctor) {
-      classObj._includedCtors.push(argument.ctor);
+      this._includedCtors.push(argument.ctor);
     }
     if (argument.postCtor) {
-      classObj._includedPostCtors.push(argument.postCtor);
+      this._includedPostCtors.push(argument.postCtor);
     }
 
     // eslint-disable-next-line no-restricted-syntax
-    for (name in argument) {
+    for (const name in argument) {
       if (name === 'ctor' || name === 'postCtor' || name === 'default') {
+        // eslint-disable-next-line no-continue -- an inverted if exceeds max-depth
         continue;
       }
       /// #DEBUG
-      if (name in classObj.prototype) {
+      if (name in this.prototype) {
         throw errors.Error('E0002', name);
       }
       /// #ENDDEBUG
-      classObj.prototype[name] = argument[name];
+      this.prototype[name] = argument[name];
     }
   }
 
-  return classObj;
+  return this;
 };
 
-const subclassOf = function (parentClass) {
+const subclassOf = function subclassOf(this: LegacyClass, parentClass: ClassBase): boolean {
   const hasParentProperty = Object.prototype.hasOwnProperty.bind(this)('parent');
   const isES6Class = !hasParentProperty && this.parent;
 
   if (isES6Class) {
-    const baseClass = Object.getPrototypeOf(this);
+    const baseClass: LegacyClass = Object.getPrototypeOf(this);
 
     return baseClass === parentClass || baseClass.subclassOf(parentClass);
   }
@@ -94,41 +130,39 @@ const subclassOf = function (parentClass) {
     return true;
   }
 
-  if (!this.parent || !this.parent.subclassOf) {
+  if (!this.parent?.subclassOf) {
     return false;
   }
 
   return this.parent.subclassOf(parentClass);
 };
 
-const abstract = function () {
+const abstract = function abstract(): never {
   throw errors.Error('E0001');
 };
 
-const classImpl = function () { };
+const classImpl = function classImpl(): void { };
 
-classImpl.inherit = function (members) {
-  const inheritor = function (...args) {
+classImpl.inherit = function (this: ClassBase, members?: Members): LegacyClass {
+  const inheritor = function inheritor(this: Instance, ...args: unknown[]): void {
     if (!this || isWindow(this) || typeof this.constructor !== 'function') {
       throw errors.Error('E0003');
     }
 
-    const instance = this;
-    const { ctor } = instance;
-    const includedCtors = instance.constructor._includedCtors;
-    const includedPostCtors = instance.constructor._includedPostCtors;
-    let i;
+    const { ctor } = this;
+    const includedCtors = this.constructor._includedCtors;
+    const includedPostCtors = this.constructor._includedPostCtors;
 
-    for (i = 0; i < includedCtors.length; i++) {
-      includedCtors[i].call(instance);
+    for (const includedCtor of includedCtors) {
+      includedCtor.call(this);
     }
 
     if (ctor) {
-      ctor.apply(instance, args);
+      ctor.apply(this, args);
     }
 
-    for (i = 0; i < includedPostCtors.length; i++) {
-      includedPostCtors[i].call(instance);
+    for (const includedPostCtor of includedPostCtors) {
+      includedPostCtor.call(this);
     }
   };
 
