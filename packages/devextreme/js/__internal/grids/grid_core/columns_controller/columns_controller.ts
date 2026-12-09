@@ -69,13 +69,10 @@ import {
   findColumn,
   getAlignmentByDataType,
   getChildrenByBandColumn,
-  getColumnByIndexes,
-  getColumnIndexByVisibleIndex,
   getCommandColumnIndex,
   getCustomizeTextByDataType,
   getDataColumns,
   getParentBandColumns,
-  getRowCount,
   getSerializationFormat,
   getValueDataType,
   hasCellValueCalculator,
@@ -83,7 +80,6 @@ import {
   isSortOrderValid,
   isUserStateColumn,
   numberToString,
-  processBandColumns,
   processExpandColumns,
   resolveChangeType,
   setFilterOperationsAsDefaultValues,
@@ -290,7 +286,7 @@ export class ColumnsController extends modules.Controller {
           { columns },
         );
       } else {
-        column = getColumnByIndexes(this, columnIndexes);
+        column = this.getColumnByIndexes(columnIndexes);
       }
     }
 
@@ -991,7 +987,7 @@ export class ColumnsController extends modules.Controller {
     const bandColumnsCache = this.getBandColumnsCache();
     const columns: Column[] = this.mergeColumns(this._columns, this._commandColumns, true);
 
-    processBandColumns(this, columns, bandColumnsCache);
+    this.processBandColumns(columns, bandColumnsCache);
 
     const indexedColumns = this._getIndexedColumns(columns);
 
@@ -1004,6 +1000,120 @@ export class ColumnsController extends modules.Controller {
     }
 
     return visibleColumns;
+  }
+
+  private getColumnByIndexes(columnIndexes: number[]): Column | undefined {
+    if (this.getBandColumnsCache().isPlain) {
+      return this._columns[columnIndexes[0]];
+    }
+
+    // eslint-disable-next-line @typescript-eslint/init-declarations
+    let targetColumn: Column | undefined;
+    let columns = this._columns.filter((column) => column.ownerBand === undefined);
+
+    columnIndexes.forEach((columnIndex) => {
+      targetColumn = columns[columnIndex];
+
+      if (targetColumn) {
+        const ownerBand = targetColumn.index;
+
+        columns = this._columns.filter((column) => column.ownerBand === ownerBand);
+      }
+    });
+
+    return targetColumn;
+  }
+
+  private calculateColspan(columnId: number | undefined): number {
+    let colspan = 0;
+    const columns = this.getChildrenByBandColumn(columnId, true);
+
+    columns.forEach((column) => {
+      if (column.isBand) {
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+        column.colspan = column.colspan || this.calculateColspan(column.index);
+        colspan += column.colspan || 1;
+      } else {
+        colspan += 1;
+      }
+    });
+
+    return colspan;
+  }
+
+  private processBandColumns(columns: Column[], bandColumnsCache: BandColumnsCache): void {
+    columns.forEach((column) => {
+      if (!column.visible && !column.command) {
+        return;
+      }
+
+      if (column.isBand && !column.colspan) {
+        column.colspan = this.calculateColspan(column.index);
+      }
+
+      if (column.isBand && column.colspan) {
+        return;
+      }
+
+      let rowspan = this.getRowCount();
+
+      if (!column.command && (!isDefined(column.groupIndex) || column.showWhenGrouped)) {
+        rowspan -= getParentBandColumns(column.index, bandColumnsCache.columnParentByIndex).length;
+      }
+
+      if (rowspan > 1) {
+        column.rowspan = rowspan;
+      }
+    });
+  }
+
+  private getColumnsByLocation(location: DropLocationNames, rowIndex: number | null): Column[] {
+    switch (location) {
+      case GROUP_LOCATION:
+        return this.getGroupColumns();
+      case COLUMN_CHOOSER_LOCATION:
+        return this.getChooserColumns();
+      default:
+        return this.getVisibleColumns(rowIndex);
+    }
+  }
+
+  protected getColumnByVisibleIndex(
+    visibleIndex: ColumnIndex,
+    location: DropLocationNames,
+  ): Column | undefined {
+    const rowIndex = isObject(visibleIndex) ? visibleIndex.rowIndex : null;
+    const columnIndex = isObject(visibleIndex) ? visibleIndex.columnIndex : visibleIndex;
+    const column = this.getColumnsByLocation(location, rowIndex)[columnIndex];
+
+    if (column?.type === GROUP_COMMAND_COLUMN_NAME) {
+      return this._columns.find((col) => column.type === col.type) ?? column;
+    }
+
+    return column;
+  }
+
+  private getColumnIndexByVisibleIndex(
+    visibleIndex: ColumnIndex,
+    location: DropLocationNames,
+  ): number {
+    return this.getColumnByVisibleIndex(visibleIndex, location)?.index ?? -1;
+  }
+
+  private calculateRowCount(): number {
+    let rowCount = 1;
+    const { columnParentByIndex } = this.getBandColumnsCache();
+
+    this._columns.forEach((column) => {
+      const parents = getParentBandColumns(column.index, columnParentByIndex);
+      const invisibleParents = parents.filter((parent) => !parent.visible);
+
+      if (column.visible && !invisibleParents.length) {
+        rowCount = Math.max(rowCount, parents.length + 1);
+      }
+    });
+
+    return rowCount;
   }
 
   private _getIndexedColumns(columns: Column[]): IndexedColumns {
@@ -1192,7 +1302,7 @@ export class ColumnsController extends modules.Controller {
     sourceLocation: DropLocationNames,
     targetLocation: DropLocationNames,
   ): boolean | undefined {
-    const columnIndex = getColumnIndexByVisibleIndex(this, fromVisibleIndex, sourceLocation);
+    const columnIndex = this.getColumnIndexByVisibleIndex(fromVisibleIndex, sourceLocation);
     const sourceColumn = this._columns[columnIndex];
 
     const allowsMoving = sourceColumn
@@ -1228,8 +1338,8 @@ export class ColumnsController extends modules.Controller {
     sourceLocation: DropLocationNames,
     targetLocation: DropLocationNames,
   ): void {
-    const fromIndex = getColumnIndexByVisibleIndex(this, fromVisibleIndex, sourceLocation);
-    const toIndex = getColumnIndexByVisibleIndex(this, toVisibleIndex, targetLocation);
+    const fromIndex = this.getColumnIndexByVisibleIndex(fromVisibleIndex, sourceLocation);
+    const toIndex = this.getColumnIndexByVisibleIndex(toVisibleIndex, targetLocation);
 
     if (fromIndex >= 0) {
       const column = this._columns[fromIndex];
@@ -2679,7 +2789,7 @@ export class ColumnsController extends modules.Controller {
 
   public getRowCount(): number {
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- recompute zero
-    this._rowCount = this._rowCount || getRowCount(this);
+    this._rowCount = this._rowCount || this.calculateRowCount();
 
     return this._rowCount;
   }
