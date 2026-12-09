@@ -1082,3 +1082,31 @@ QUnit.module('emptiness', moduleConfig, () => {
         assert.ok($dropDownBox.hasClass(TEXTEDITOR_EMPTY_CLASS));
     });
 });
+
+QUnit.module('valueTemplate', moduleConfig, () => {
+    const VALUE_TEMPLATE_WRAPPER_CLASS = 'dx-dropdowneditor-value-template-wrapper';
+
+    QUnit.test('should render the template with the value', function(assert) {
+        const $dropDownBox = $('#dropDownBox').dxDropDownBox({
+            items: [{ id: 1 }, { id: 2 }],
+            valueExpr: 'id',
+            value: [1, 2],
+            valueTemplate: (value) => `${value.length} selected`,
+        });
+
+        assert.strictEqual($dropDownBox.find(`.${VALUE_TEMPLATE_WRAPPER_CLASS}`).text(), '2 selected');
+    });
+
+    QUnit.test('should not load the selected items (T925203)', function(assert) {
+        const byKey = sinon.spy((key) => ({ id: key }));
+
+        $('#dropDownBox').dxDropDownBox({
+            dataSource: new CustomStore({ load: () => [], byKey }),
+            valueExpr: 'id',
+            value: [1, 2],
+            valueTemplate: (value) => `${value.length} selected`,
+        });
+
+        assert.strictEqual(byKey.callCount, 0);
+    });
+});
