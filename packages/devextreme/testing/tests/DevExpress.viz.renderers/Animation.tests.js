@@ -157,7 +157,7 @@ import {
     });
 
     QUnit.test('Stop animations', function(assert) {
-        assert.expect(6);
+        assert.expect(5);
         const animationController = this.createAnimationController();
         const animation1 = new this.Animation();
         const animation2 = new this.Animation();
@@ -172,8 +172,26 @@ import {
         assert.equal(animationController._animationCount, 0);
         assert.ok(!animation1.stopped);
         assert.ok(!animation2.stopped);
-        assert.equal(cancelRequestAnimationFrameSpy.callCount, 1);
-        assert.strictEqual(cancelRequestAnimationFrameSpy.firstCall.args[0], animationController._timerId);
+        assert.equal(cancelRequestAnimationFrameSpy.callCount, 0, 'no frame is requested yet');
+    });
+
+    QUnit.test('Stop animations cancels the requested frame', function(assert) {
+        const done = assert.async();
+        const animationController = this.createAnimationController();
+        const cancelRequestAnimationFrameSpy = sinon.spy();
+
+        this.mockRequestAnimationFrame(() => 42);
+        this.mockCancelAnimationFrame(cancelRequestAnimationFrameSpy);
+        animationController.addAnimation(new this.Animation(10));
+
+        setTimeout(() => {
+            animationController.stop();
+
+            assert.strictEqual(cancelRequestAnimationFrameSpy.callCount, 1);
+            assert.strictEqual(cancelRequestAnimationFrameSpy.firstCall.args[0], 42);
+            assert.strictEqual(animationController._timerId, null);
+            done();
+        }, 10);
     });
 
     QUnit.test('Stop animations with lock', function(assert) {

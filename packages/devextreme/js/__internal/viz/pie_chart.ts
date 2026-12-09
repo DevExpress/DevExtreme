@@ -457,8 +457,8 @@ class PieChart extends BaseChart {
     }
   }
 
-  _adjustSeriesLabels(moveLabelsFromCenter?: boolean): boolean | undefined {
-    return this.series.reduce<boolean | undefined>(
+  _adjustSeriesLabels(moveLabelsFromCenter?: boolean): boolean {
+    return this.series.reduce<boolean>(
       (r, s) => s.adjustLabels(moveLabelsFromCenter) || r,
       false,
     );

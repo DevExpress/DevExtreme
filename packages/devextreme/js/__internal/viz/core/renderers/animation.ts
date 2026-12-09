@@ -296,9 +296,9 @@ export let AnimationController = class AnimationController {
   stop(): void {
     this._animations = {};
     this._animationCount = 0;
-    // @ts-expect-error the timer handle is null when no frame is requested,
-    // cancelAnimationFrame(null) is a no-op
-    cancelAnimationFrame(this._timerId);
+    if (this._timerId !== null) {
+      cancelAnimationFrame(this._timerId);
+    }
     clearTimeout(this._startDelay);
     clearTimeout(this._endAnimationTimer ?? undefined);
     this._timerId = null;
