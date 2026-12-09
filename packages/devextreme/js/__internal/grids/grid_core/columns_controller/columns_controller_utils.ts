@@ -5,7 +5,7 @@ import type { ColumnBase, ColumnCustomizeTextArg } from '@js/common/grids';
 import dateSerialization from '@js/core/utils/date_serialization';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import {
-  isDefined, isNumeric, isObject, isString, type,
+  isDefined, isNumeric, isString, type,
 } from '@js/core/utils/type';
 import type { DataGridCommandColumnType } from '@js/ui/data_grid';
 import { getNumberFormatLocale } from '@ts/core/global_format_config';
@@ -14,19 +14,15 @@ import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_he
 import { AI_COLUMN_NAME } from '../ai_column/const';
 import type { RawItemData } from '../data_source_adapter/types';
 import gridCoreUtils from '../utils';
-import type { ColumnsController } from './columns_controller';
 import {
-  COLUMN_CHOOSER_LOCATION,
   COMMAND_COLUMNS_WITH_REQUIRED_NAMES,
   GROUP_COMMAND_COLUMN_NAME,
-  GROUP_LOCATION,
   USER_STATE_FIELD_NAMES,
   USER_STATE_FIELD_NAMES_15_1,
-  VIRTUAL_COMMAND_COLUMN_NAME,
 } from './const';
 import type {
-  BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnIndex, ColumnUserState,
-  DropLocationNames, ValueSerializers, WithCellValueCalculator,
+  BandColumnsCache, Column, ColumnChangeType, ColumnIdentifier, ColumnUserState,
+  ValueSerializers, WithCellValueCalculator,
 } from './types';
 
 export const hasCellValueCalculator = <T extends { calculateCellValue?: unknown }>(
@@ -88,89 +84,6 @@ export const getChildrenByBandColumn = (
   });
 
   return children;
-};
-
-const hasOwnerBand = (
-  column: Column,
-  ownerBand: number | undefined,
-): boolean => column.ownerBand === ownerBand;
-
-export const getColumnByIndexes = (
-  that: ColumnsController,
-  columnIndexes: number[],
-): Column | undefined => {
-  const bandColumnsCache = that.getBandColumnsCache();
-
-  if (bandColumnsCache.isPlain) {
-    return that._columns[columnIndexes[0]];
-  }
-
-  // eslint-disable-next-line @typescript-eslint/init-declarations
-  let targetColumn: Column | undefined;
-  let columns: Column[] = that._columns
-    .filter((column: Column) => hasOwnerBand(column, undefined));
-
-  columnIndexes.forEach((columnIndex) => {
-    targetColumn = columns[columnIndex];
-
-    if (targetColumn) {
-      const ownerBand = targetColumn.index;
-
-      columns = that._columns.filter((column: Column) => hasOwnerBand(column, ownerBand));
-    }
-  });
-
-  return targetColumn;
-};
-
-export const calculateColspan = (
-  that: ColumnsController,
-  columnId: number | undefined,
-): number => {
-  let colspan = 0;
-  const columns = that.getChildrenByBandColumn(columnId, true);
-
-  columns.forEach((column) => {
-    if (column.isBand) {
-      // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-      column.colspan = column.colspan || calculateColspan(that, column.index);
-      colspan += column.colspan || 1;
-    } else {
-      colspan += 1;
-    }
-  });
-
-  return colspan;
-};
-
-export const processBandColumns = (
-  that: ColumnsController,
-  columns: Column[],
-  bandColumnsCache: BandColumnsCache,
-): void => {
-  columns.forEach((column) => {
-    if (!column.visible && !column.command) {
-      return;
-    }
-
-    if (column.isBand && !column.colspan) {
-      column.colspan = calculateColspan(that, column.index);
-    }
-
-    if (column.isBand && column.colspan) {
-      return;
-    }
-
-    let rowspan: number = that.getRowCount();
-
-    if (!column.command && (!isDefined(column.groupIndex) || column.showWhenGrouped)) {
-      rowspan -= getParentBandColumns(column.index, bandColumnsCache.columnParentByIndex).length;
-    }
-
-    if (rowspan > 1) {
-      column.rowspan = rowspan;
-    }
-  });
 };
 
 export const getValueDataType = (value: unknown): Exclude<DataType, 'datetime'> | undefined => {
@@ -290,54 +203,6 @@ export const isSortOrderValid = (
   sortOrder: string | null | undefined,
 ): sortOrder is SortOrder => sortOrder === 'asc' || sortOrder === 'desc';
 
-function getColumnsByLocation(
-  that: ColumnsController,
-  location: DropLocationNames,
-  rowIndex: number | null,
-): Column[] {
-  switch (location) {
-    case GROUP_LOCATION:
-      return that.getGroupColumns() as Column[];
-    case COLUMN_CHOOSER_LOCATION:
-      return that.getChooserColumns();
-    default:
-      return that.getVisibleColumns(rowIndex);
-  }
-}
-
-function getColumnByVisibleIndex(
-  that: ColumnsController,
-  visibleIndex: ColumnIndex,
-  location: DropLocationNames,
-): Column {
-  const rowIndex = isObject(visibleIndex) ? visibleIndex.rowIndex : null;
-  const columnIndex = isObject(visibleIndex) ? visibleIndex.columnIndex : visibleIndex;
-  const columns = getColumnsByLocation(that, location, rowIndex);
-  const column = columns[columnIndex];
-
-  if (column?.type === GROUP_COMMAND_COLUMN_NAME) {
-    return that._columns.filter((col) => column.type === col.type)[0] || column;
-  }
-
-  if (that.isVirtualMode() && (!column || column.command === VIRTUAL_COMMAND_COLUMN_NAME)) {
-    const columnIndexOffset = that.getColumnIndexOffset();
-
-    return that.getVisibleColumns(rowIndex, true)[columnIndex + columnIndexOffset];
-  }
-
-  return column;
-}
-
-export function getColumnIndexByVisibleIndex(
-  that: ColumnsController,
-  visibleIndex: ColumnIndex,
-  location: DropLocationNames,
-): number {
-  const column = getColumnByVisibleIndex(that, visibleIndex, location);
-
-  return column?.index ?? -1;
-}
-
 function copyColumnStateField<T extends keyof ColumnUserState>(
   column: Column,
   columnState: ColumnUserState,
@@ -432,23 +297,6 @@ export const getDataColumns = (
   });
 
   return dataColumns;
-};
-
-export const getRowCount = (that: ColumnsController): number => {
-  let rowCount = 1;
-  const bandColumnsCache = that.getBandColumnsCache();
-  const { columnParentByIndex } = bandColumnsCache;
-
-  that._columns.forEach((column) => {
-    const parents = getParentBandColumns(column.index, columnParentByIndex);
-    const invisibleParents = parents.filter((parent) => !parent.visible);
-
-    if (column.visible && !invisibleParents.length) {
-      rowCount = Math.max(rowCount, parents.length + 1);
-    }
-  });
-
-  return rowCount;
 };
 
 export const processExpandColumns = (
