@@ -148,7 +148,7 @@ describe('fixed column layout', () => {
     jest.spyOn(controller, '_isColumnFixing').mockReturnValue(true);
     jest.spyOn(controller, 'getRowCount').mockReturnValue(1);
     jest.spyOn(controller, 'getVisibleColumns').mockImplementation((rowIndex) => rows[rowIndex ?? 1]);
-    controller.resetColumnsCache();
+    controller.refresh();
 
     const fixedRows = [controller.getFixedColumns(0), controller.getFixedColumns(1)];
 
@@ -245,14 +245,14 @@ describe('column data type inference', () => {
 
   it('should finish type inference before reading raw values for serialization', async () => {
     const { instance } = await createDataGrid({
-      dataSource: [],
+      dataSource: [{ value: 1 }, { value: '2' }],
       columns: ['value'],
     });
     const controller = instance.getController('columns');
+    const dataSourceAdapter = instance.getController('dataSource').getAdapter() ?? undefined;
     const column = controller.getColumns()[0];
     const calls: unknown[] = [];
-    const items = [{ value: 1 }, { value: '2' }];
-    jest.spyOn(controller, '_getFirstItems').mockReturnValue(items);
+    column.dataType = undefined;
     column.calculateCellValue = function calculateCellValue(
       this: Column,
       item: RawItemData,
@@ -267,7 +267,7 @@ describe('column data type inference', () => {
       return item.value;
     };
 
-    const updated = controller.updateColumnDataTypes();
+    const updated = controller.updateColumnDataTypes(dataSourceAdapter);
 
     expect(updated).toBe(true);
     expect(column.dataType).toBe('string');
