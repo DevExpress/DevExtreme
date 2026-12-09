@@ -130,6 +130,25 @@ module('DropDownEditor markup', {
         assert.strictEqual($before.length, 1, 'before is  rendered ');
         assert.strictEqual($after.length, 1, 'after slot is  rendered ');
     });
+
+    [
+        ['on init', () => {}],
+        ['after the buttons are rerendered', (instance) => instance.option('buttons', ['clear', 'dropDown'])],
+    ].forEach(([caseName, act]) => {
+        test(`afterTemplate should be rendered between the input and the buttons ${caseName}`, function(assert) {
+            const $dropDownEditor = $('#dropDownEditorLazy').dxDropDownEditor({
+                showClearButton: true,
+                fieldAddons: { afterTemplate: 'after' },
+            });
+
+            act($dropDownEditor.dxDropDownEditor('instance'));
+
+            const $after = $dropDownEditor.find(`.${DROP_DOWN_EDITOR_AFTER_FIELD_ADDON}`);
+
+            assert.ok($after.prev().hasClass('dx-texteditor-input-container'), 'previous is the input container');
+            assert.ok($after.next().hasClass('dx-texteditor-buttons-container'), 'next is the buttons container');
+        });
+    });
 });
 
 module('option change', function() {
