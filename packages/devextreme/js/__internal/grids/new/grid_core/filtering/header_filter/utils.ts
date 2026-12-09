@@ -83,7 +83,7 @@ const getFilterExpression = (filterValues: FilterValue, column: Column): FilterV
   return [columnName, filterOperator, normalizedFilterValues];
 };
 
-// NOTE: Logic from util function grid_core/filter/m_filter_sync "getConditionFromHeaderFilter"
+// NOTE: Logic from util function grid_core/filter_sync/utils "getConditionFromHeaderFilter"
 export const getHeaderFilterValuesType = (
   column: Column,
 ): HeaderFilterValuesType => {
