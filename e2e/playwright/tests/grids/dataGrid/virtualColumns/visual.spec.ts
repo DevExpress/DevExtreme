@@ -130,6 +130,7 @@ test.describe('Virtual Columns.Visual', () => {
       // act
       await dataGrid.scrollTo({ left: 1000 });
       await dataGrid.scrollTo({ left: 2000 });
+      await waitForScrollHandled(page);
 
       // The rows settle a moment after two quick scrolls, with a delayed resize.
       await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
