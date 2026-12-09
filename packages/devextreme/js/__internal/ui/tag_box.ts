@@ -608,8 +608,7 @@ class TagBox<
   }
 
   _renderField(): void {
-    const { fieldTemplate } = this.option();
-    const isDefaultFieldTemplate = !isDefined(fieldTemplate);
+    const isDefaultFieldTemplate = !this._getFieldTemplate();
 
     this.$element()
       .toggleClass(TAGBOX_DEFAULT_FIELD_TEMPLATE_CLASS, isDefaultFieldTemplate)

@@ -400,17 +400,16 @@ class DropDownEditor<
 
   _cleanFocusState(): void {
     super._cleanFocusState();
-    const { fieldTemplate } = this.option();
 
-    if (fieldTemplate) {
+    if (this._getFieldTemplate()) {
       this._detachFocusEvents();
     }
   }
 
   _getFieldTemplate(): FieldTemplate | undefined {
-    const { fieldTemplate } = this.option();
+    const { fieldTemplate, fieldAddons } = this.option();
 
-    if (!fieldTemplate) {
+    if (!fieldTemplate || fieldAddons) {
       return;
     }
 
@@ -419,9 +418,7 @@ class DropDownEditor<
   }
 
   _renderMask(): void {
-    const { fieldTemplate } = this.option();
-
-    if (fieldTemplate) {
+    if (this._getFieldTemplate()) {
       return;
     }
 
