@@ -1057,3 +1057,28 @@ QUnit.module('valueChanged handler should receive correct event', {
         this.testProgramChange(assert);
     });
 });
+
+QUnit.module('emptiness', moduleConfig, () => {
+    const TEXTEDITOR_EMPTY_CLASS = 'dx-texteditor-empty';
+
+    const createDropDownBox = (value) => $('#dropDownBox').dxDropDownBox({
+        items: [{ id: 1 }, { id: 2 }],
+        valueExpr: 'id',
+        displayExpr: () => '',
+        value,
+    });
+
+    QUnit.test('should not be empty if the value is set and the display text is empty', function(assert) {
+        const $dropDownBox = createDropDownBox([1]);
+
+        assert.notOk($dropDownBox.hasClass(TEXTEDITOR_EMPTY_CLASS));
+    });
+
+    QUnit.test('should become empty after the value is cleared', function(assert) {
+        const $dropDownBox = createDropDownBox([1]);
+
+        $dropDownBox.dxDropDownBox('option', 'value', []);
+
+        assert.ok($dropDownBox.hasClass(TEXTEDITOR_EMPTY_CLASS));
+    });
+});
