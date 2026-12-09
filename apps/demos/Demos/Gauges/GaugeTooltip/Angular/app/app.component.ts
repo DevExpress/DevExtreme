@@ -15,7 +15,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  customizeTooltip = ({ valueText }) => ({
+  customizeTooltip = ({ valueText }: { valueText?: string }) => ({
     text: `${valueText} ohm`,
   });
 }

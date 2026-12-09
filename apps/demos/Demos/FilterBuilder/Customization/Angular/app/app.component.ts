@@ -3,7 +3,8 @@ import {
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DxListModule, DxButtonModule, DxTagBoxModule } from 'devextreme-angular';
-import { DxFilterBuilderModule, DxFilterBuilderComponent, DxFilterBuilderTypes } from 'devextreme-angular/ui/filter-builder';
+import { DxFilterBuilderModule, DxFilterBuilderComponent } from 'devextreme-angular/ui/filter-builder';
+import type { DxFilterBuilderTypes } from 'devextreme-angular/ui/filter-builder';
 import { Service } from './app.service';
 
 type FilterBuilderValue = ReturnType<DxFilterBuilderComponent['instance']['getFilterExpression']>;
@@ -17,7 +18,7 @@ const anyOfOperation = {
   caption: 'Is any of',
   icon: 'check',
   editorTemplate: 'tagBoxTemplate',
-  calculateFilterExpression: (filterValue: string[], field: Record<string, unknown>) => filterValue?.flatMap(
+  calculateFilterExpression: (filterValue: string[], field: DxFilterBuilderTypes.Field) => filterValue?.flatMap(
     (value) => [[field.dataField, '=', value], 'or'],
   ).slice(0, -1),
 } as const;
@@ -44,26 +45,26 @@ export class AppComponent {
 
   readonly dataSourceText = signal('');
 
-  readonly fields: string[] = this.service.getFields();
+  readonly fields: DxFilterBuilderTypes.Field[] = this.service.getFields();
 
   readonly filter = signal<(string[] | string)[]>(this.service.getFilter());
 
   readonly categories = this.service.getCategories();
 
-  readonly customOperations: typeof anyOfOperation[] = [anyOfOperation];
+  readonly customOperations: DxFilterBuilderTypes.CustomOperation[] = [anyOfOperation];
 
-  readonly groupOperations = ['and', 'or'];
+  readonly groupOperations: DxFilterBuilderTypes.GroupOperation[] = ['and', 'or'];
 
   updateTexts(e: DxFilterBuilderTypes.InitializedEvent) {
-    this.filterText.set(AppComponent.formatValue(e.component.option('value')));
-    this.dataSourceText.set(AppComponent.formatValue(e.component.getFilterExpression()));
+    this.filterText.set(AppComponent.formatValue(e.component?.option('value')));
+    this.dataSourceText.set(AppComponent.formatValue(e.component?.getFilterExpression()));
   }
 
-  private static formatValue(value: FilterBuilderValue, spaces = TAB_SIZE) {
-    if (value && Array.isArray(value[0])) {
+  private static formatValue(value: FilterBuilderValue | null | undefined, spaces = TAB_SIZE): string {
+    if (Array.isArray(value) && Array.isArray(value[0])) {
       return `[${AppComponent.getLineBreak(spaces)}${
-        (value as string[]).map(
-          (item: FilterBuilderValue) => (Array.isArray(item[0])
+        value.map(
+          (item: FilterBuilderValue) => (Array.isArray(item) && Array.isArray(item[0])
             ? AppComponent.formatValue(item, spaces + TAB_SIZE)
             : JSON.stringify(item)),
         ).join(`,${AppComponent.getLineBreak(spaces)}`)

@@ -3,7 +3,7 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import CardView from '../../../models/cardView';
 import TreeView from '../../../models/treeView';
-import { typeText } from '../../dataGrid/helpers/typeText';
+import { typeText } from '../../../helpers/typeText';
 import { getCardFieldCaptions } from '../helpers/cardUtils';
 import {
   arrayMoveToGap,

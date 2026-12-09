@@ -1,7 +1,8 @@
 import { isNumeric as _isNumber } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
-import { WrapperLayoutElement } from '@ts/viz/core/layout_element';
+import type { LayoutBox } from '@ts/viz/core/layout_element';
+import { StaticLayoutBox } from '@ts/viz/core/layout_element';
 import type { Canvas, Size } from '@ts/viz/core/types';
 
 const { floor, sqrt } = Math;
@@ -226,8 +227,8 @@ function correctAvailableRadius(
   return radius;
 }
 
-function toLayoutElementCoords(canvas: Canvas): ThemeValue {
-  return new WrapperLayoutElement(null, {
+function toLayoutElementCoords(canvas: Canvas): LayoutBox {
+  return new StaticLayoutBox({
     x: canvas.left,
     y: canvas.top,
     width: canvas.width - canvas.left - canvas.right,

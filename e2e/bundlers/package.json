@@ -3,7 +3,7 @@
   "version": "27.1.0",
   "devDependencies": {
     "@rollup/plugin-alias": "3.1.9",
-    "@rollup/plugin-commonjs": "19.0.2",
+    "@rollup/plugin-commonjs": "29.1.0",
     "@rollup/plugin-node-resolve": "13.3.0",
     "browserify": "17.0.1",
     "cross-env": "7.0.3",
@@ -13,7 +13,7 @@
     "jquery": "catalog:",
     "minimist": "1.2.8",
     "parcel": "2.16.4",
-    "rimraf": "3.0.2",
+    "rimraf": "6.1.4",
     "rollup": "4.59.0",
     "vite": "8.1.6",
     "webpack": "5.105.4",
