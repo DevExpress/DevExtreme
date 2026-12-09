@@ -3,7 +3,7 @@ import { mockApi } from '../../../helpers/apiMock';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import CardView from '../../../models/cardView';
-import { typeText } from '../../dataGrid/helpers/typeText';
+import { typeText } from '../../../helpers/typeText';
 import { remoteApiIdGroupMock, remoteApiMock, remoteData } from '../helpers/remoteApiMock';
 
 test.describe('HeaderFilter.RemoteDataSource.Functional', () => {
