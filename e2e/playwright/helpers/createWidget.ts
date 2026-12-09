@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { WidgetName, WidgetOptions } from '../models/types';
 import { DEFAULT_SELECTOR } from './const';
+import { resetPageState } from './testPageUtils';
 
 export interface CreateWidgetOptions<TArg = undefined> {
   disableFxAnimation?: boolean;
@@ -38,23 +39,25 @@ export const createWidget = async <TWidgetName extends WidgetName, TArg = undefi
   });
 };
 
-// Disposes the widget of the last createWidget call and puts an empty element with the same id in
-// place of its element, so the next createWidget on the same page starts from clean markup.
-export const disposeWidget = async (
-  page: Page,
-  selector: string = DEFAULT_SELECTOR,
-): Promise<void> => {
-  await page.evaluate((elementSelector) => {
-    (window as any).widget?.dispose();
-    (window as any).widget = undefined;
+// Brings the page back to what a test starts from, so one test can create a widget several times:
+// disposes the widget of the last createWidget call, puts an empty element with the same id in
+// place of its element, and resets the focus, the selection and the mouse.
+export const disposeWidget = async (page: Page): Promise<void> => {
+  await page.evaluate(() => {
+    const { widget } = window as any;
 
-    const element = document.querySelector(elementSelector);
-
-    if (element) {
-      const emptyElement = document.createElement(element.tagName);
-
-      emptyElement.id = element.id;
-      element.replaceWith(emptyElement);
+    if (!widget) {
+      return;
     }
-  }, selector);
+
+    const element: HTMLElement = widget.$element().get(0);
+    const emptyElement = document.createElement(element.tagName);
+
+    emptyElement.id = element.id;
+    widget.dispose();
+    (window as any).widget = undefined;
+    element.replaceWith(emptyElement);
+  });
+
+  await resetPageState(page);
 };

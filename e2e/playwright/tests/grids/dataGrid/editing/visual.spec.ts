@@ -12,6 +12,24 @@ import { typeText } from '../../../../helpers/typeText';
 
 const encodedIcon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iaXNvLTg4NTktMSI/Pg0KPCFET0NUWVBFIHN2ZyBQVUJMSUMgIi0vL1czQy8vRFREIFNWRyAxLjEvL0VOIiAiaHR0cDovL3d3dy53My5vcmcvR3JhcGhpY3MvU1ZHLzEuMS9EVEQvc3ZnMTEuZHRkIj4NCjxzdmcgIHdpZHRoPSIyMHB4IiBoZWlnaHQ9IjIwcHgiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0iIzAwMDAwMCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPg0KCTxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIC8+DQo8L3N2Zz4NCg==';
 
+// T1130497
+const NEW_ROW_CASES = [
+  ['first', 0, 'standard', 0],
+  ['last', 20, 'standard', 0],
+  ['pageBottom', 20, 'standard', 0],
+  ['pageTop', 0, 'standard', 0],
+  ['pageBottom', 5, 'virtual', 0],
+  ['pageTop', 0, 'virtual', 0],
+  ['viewportBottom', 5, 'standard', 0],
+  ['viewportBottom', 8, 'standard', 162],
+  ['viewportTop', 0, 'standard', 0],
+  ['viewportTop', 3, 'standard', 162],
+  ['viewportBottom', 5, 'virtual', 0],
+  ['viewportBottom', 8, 'virtual', 162],
+  ['viewportTop', 0, 'virtual', 0],
+  ['viewportTop', 3, 'virtual', 162],
+] as const;
+
 test.describe('Editing.Visual', () => {
   test('The E0110 should not occur when editing a column with setCellValue in form mode (T1193894)', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', () => ({
@@ -237,28 +255,10 @@ test.describe('Editing.Visual', () => {
     await testScreenshot(page, 'grid-checkbox-outline.png', { element: dataGrid.element });
   });
 
-  // T1130497
-  const newRowCases = [
-    ['first', 0, 'standard', 0],
-    ['last', 20, 'standard', 0],
-    ['pageBottom', 20, 'standard', 0],
-    ['pageTop', 0, 'standard', 0],
-    ['pageBottom', 5, 'virtual', 0],
-    ['pageTop', 0, 'virtual', 0],
-    ['viewportBottom', 5, 'standard', 0],
-    ['viewportBottom', 8, 'standard', 162],
-    ['viewportTop', 0, 'standard', 0],
-    ['viewportTop', 3, 'standard', 162],
-    ['viewportBottom', 5, 'virtual', 0],
-    ['viewportBottom', 8, 'virtual', 162],
-    ['viewportTop', 0, 'virtual', 0],
-    ['viewportTop', 3, 'virtual', 162],
-  ] as const;
-
   test('The first cell of the new row should be focused when editing.mode = cell', async ({ page }) => {
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-    for (const [newRowPosition, insertedRowNumber, scrollMode, scrollTop] of newRowCases) {
+    for (const [newRowPosition, insertedRowNumber, scrollMode, scrollTop] of NEW_ROW_CASES) {
       await test.step(`newRowPosition = ${newRowPosition} and ${scrollMode} scroll mode and scrollTop is ${scrollTop}`, async () => {
         await disposeWidget(page);
         await createWidget(page, 'dxDataGrid', {
