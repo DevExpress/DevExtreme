@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 
@@ -27,145 +27,167 @@ const expectFocusedAt = async (element: Locator, text: string): Promise<void> =>
 
 test.describe('Keyboard Navigation - Group Column Reordering', () => {
   // Move grouped columns
-  [true, false].forEach((rtlEnabled) => {
-    test(`reorder group column when ${rtlEnabled ? 'left' : 'right'} arrow is pressed when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
-        groupPanel: {
-          visible: true,
-        },
-        columns: [
-          {
-            dataField: 'field1',
-            groupIndex: 1,
+  test('reorder the first group column when an arrow key is pressed', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+          groupPanel: {
+            visible: true,
           },
-          'field2',
-          'field3',
-          {
-            dataField: 'field4',
-            groupIndex: 0,
-          },
-        ],
+          columns: [
+            {
+              dataField: 'field1',
+              groupIndex: 1,
+            },
+            'field2',
+            'field3',
+            {
+              dataField: 'field4',
+              groupIndex: 0,
+            },
+          ],
+        });
+
+        const groupPanel = dataGrid.getGroupPanel();
+        const firstGroupHeader = groupPanel.getHeader(0);
+
+        // A click on a group panel item sorts its column.
+        await dataGrid.waitForContentReady(() => firstGroupHeader.element.click());
+        await expect(firstGroupHeader.element).toBeFocused();
+        await page.keyboard.press(rtlEnabled ? 'Control+ArrowLeft' : 'Control+ArrowRight');
+
+        await expectFocusedAt(groupPanel.getHeader(1).element, 'Field 4');
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const groupPanel = dataGrid.getGroupPanel();
-      const firstGroupHeader = groupPanel.getHeader(0);
+  test('reorder the last group column when an arrow key is pressed', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      // A click on a group panel item sorts its column.
-      await dataGrid.waitForContentReady(() => firstGroupHeader.element.click());
-      await expect(firstGroupHeader.element).toBeFocused();
-      await page.keyboard.press(rtlEnabled ? 'Control+ArrowLeft' : 'Control+ArrowRight');
-
-      await expectFocusedAt(groupPanel.getHeader(1).element, 'Field 4');
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
-    });
-
-    test(`reorder group column when ${rtlEnabled ? 'right' : 'left'} arrow is pressed when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
-        groupPanel: {
-          visible: true,
-        },
-        columns: [
-          {
-            dataField: 'field1',
-            groupIndex: 1,
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+          groupPanel: {
+            visible: true,
           },
-          'field2',
-          'field3',
-          {
-            dataField: 'field4',
-            groupIndex: 0,
-          },
-        ],
+          columns: [
+            {
+              dataField: 'field1',
+              groupIndex: 1,
+            },
+            'field2',
+            'field3',
+            {
+              dataField: 'field4',
+              groupIndex: 0,
+            },
+          ],
+        });
+
+        const groupPanel = dataGrid.getGroupPanel();
+        const lastGroupHeader = groupPanel.getHeader(1);
+
+        await dataGrid.waitForContentReady(() => lastGroupHeader.element.click());
+        await expect(lastGroupHeader.element).toBeFocused();
+        await page.keyboard.press(rtlEnabled ? 'Control+ArrowRight' : 'Control+ArrowLeft');
+
+        await expectFocusedAt(groupPanel.getHeader(0).element, 'Field 1');
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const groupPanel = dataGrid.getGroupPanel();
-      const lastGroupHeader = groupPanel.getHeader(1);
+  test('reorder the first group column via context menu', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.waitForContentReady(() => lastGroupHeader.element.click());
-      await expect(lastGroupHeader.element).toBeFocused();
-      await page.keyboard.press(rtlEnabled ? 'Control+ArrowRight' : 'Control+ArrowLeft');
-
-      await expectFocusedAt(groupPanel.getHeader(0).element, 'Field 1');
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
-    });
-
-    test(`reorder group column to ${rtlEnabled ? 'left' : 'right'} via context menu when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
-        groupPanel: {
-          visible: true,
-        },
-        columns: [
-          {
-            dataField: 'field1',
-            groupIndex: 1,
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+          groupPanel: {
+            visible: true,
           },
-          'field2',
-          'field3',
-          {
-            dataField: 'field4',
-            groupIndex: 0,
-          },
-        ],
+          columns: [
+            {
+              dataField: 'field1',
+              groupIndex: 1,
+            },
+            'field2',
+            'field3',
+            {
+              dataField: 'field4',
+              groupIndex: 0,
+            },
+          ],
+        });
+
+        const groupPanel = dataGrid.getGroupPanel();
+        const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'left' : 'right'}`);
+
+        await groupPanel.getHeader(0).element.click({ button: 'right' });
+
+        await expect(contextMenuItem).toBeVisible();
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
+
+        await contextMenuItem.click();
+
+        await expectFocusedAt(groupPanel.getHeader(1).element, 'Field 4');
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const groupPanel = dataGrid.getGroupPanel();
-      const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'left' : 'right'}`);
+  test('reorder the last group column via context menu', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await groupPanel.getHeader(0).element.click({ button: 'right' });
-
-      await expect(contextMenuItem).toBeVisible();
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
-
-      await contextMenuItem.click();
-
-      await expectFocusedAt(groupPanel.getHeader(1).element, 'Field 4');
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'left' : 'right'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
-    });
-
-    test(`reorder group column to ${rtlEnabled ? 'right' : 'left'} via context menu when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
-        groupPanel: {
-          visible: true,
-        },
-        columns: [
-          {
-            dataField: 'field1',
-            groupIndex: 1,
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+          groupPanel: {
+            visible: true,
           },
-          'field2',
-          'field3',
-          {
-            dataField: 'field4',
-            groupIndex: 0,
-          },
-        ],
+          columns: [
+            {
+              dataField: 'field1',
+              groupIndex: 1,
+            },
+            'field2',
+            'field3',
+            {
+              dataField: 'field4',
+              groupIndex: 0,
+            },
+          ],
+        });
+
+        const groupPanel = dataGrid.getGroupPanel();
+        const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'right' : 'left'}`);
+
+        await groupPanel.getHeader(1).element.click({ button: 'right' });
+
+        await expect(contextMenuItem).toBeVisible();
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
+
+        await contextMenuItem.click();
+
+        await expectFocusedAt(groupPanel.getHeader(0).element, 'Field 1');
+        await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const groupPanel = dataGrid.getGroupPanel();
-      const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'right' : 'left'}`);
-
-      await groupPanel.getHeader(1).element.click({ button: 'right' });
-
-      await expect(contextMenuItem).toBeVisible();
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
-
-      await contextMenuItem.click();
-
-      await expectFocusedAt(groupPanel.getHeader(0).element, 'Field 1');
-      await testScreenshot(page, `reorder_group_column_to_${rtlEnabled ? 'right' : 'left'}_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
-    });
+    }
   });
 
   test('Reordering of grouping column should not work when onKeyDown.args.handled = true', async ({ page }) => {

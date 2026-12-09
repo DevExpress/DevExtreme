@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 import type { ColumnCellTemplateData, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
-import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
+import { insertStylesheetRulesToPage, removeStylesheetRulesFromPage } from '../../../helpers/domUtils';
 import { dragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DataGrid from '../../../models/dataGrid';
@@ -40,56 +40,60 @@ const getRightPadding = async (dataGrid: DataGrid): Promise<number> => {
 };
 
 test.describe('Scrolling', () => {
-  [false, true].forEach((rtlEnabled) => {
-    test(`Headers should have a border before the scrollbar gutter when the vertical scrollbar occupies space (rtlEnabled = ${rtlEnabled}) (T1306973)`, async ({ page }) => {
-      await insertStylesheetRulesToPage(page, `
-        ::-webkit-scrollbar { -webkit-appearance: none; width: 14px; height: 14px; }
-        ::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, .5); border-radius: 7px; }
-        ::-webkit-scrollbar-track { background-color: #fafafa; border-${rtlEnabled ? 'right' : 'left'}: 1px solid #e0e0e0; }
-      `);
+  test('Headers should have a border before the scrollbar gutter when the vertical scrollbar occupies space (T1306973)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        width: 700,
-        height: 300,
-        showBorders: true,
-        dataSource: getData(30, 5),
-        columns: ['field_0', 'field_1', 'field_2', 'field_3', 'field_4'],
-        filterRow: {
-          visible: true,
-        },
-        summary: {
-          totalItems: [{
-            column: 'field_0',
-            summaryType: 'count',
-          }],
-        },
-        scrolling: {
-          useNative: true,
-        },
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await removeStylesheetRulesFromPage(page);
+        await insertStylesheetRulesToPage(page, `
+          ::-webkit-scrollbar { -webkit-appearance: none; width: 14px; height: 14px; }
+          ::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, .5); border-radius: 7px; }
+          ::-webkit-scrollbar-track { background-color: #fafafa; border-${rtlEnabled ? 'right' : 'left'}: 1px solid #e0e0e0; }
+        `);
+
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          width: 700,
+          height: 300,
+          showBorders: true,
+          dataSource: getData(30, 5),
+          columns: ['field_0', 'field_1', 'field_2', 'field_3', 'field_4'],
+          filterRow: {
+            visible: true,
+          },
+          summary: {
+            totalItems: [{
+              column: 'field_0',
+              summaryType: 'count',
+            }],
+          },
+          scrolling: {
+            useNative: true,
+          },
+        });
+
+        // arrange, act
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        const headersElement = dataGrid.getHeaders().element;
+        const padding = parseFloat(await headersElement.evaluate(
+          (element, isRtl) => getComputedStyle(element)[isRtl ? 'paddingLeft' : 'paddingRight'],
+          rtlEnabled,
+        ));
+
+        // assert
+        await expectClass(headersElement, 'dx-datagrid-scroller-spacing');
+        expect(padding).toBe(14);
+
+        await testScreenshot(
+          page,
+          `grid-headers-scroller-spacing-border${rtlEnabled ? '-rtl' : ''}.png`,
+          { element: DEFAULT_SELECTOR },
+        );
       });
-
-      // arrange, act
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      const headersElement = dataGrid.getHeaders().element;
-      const padding = parseFloat(await headersElement.evaluate(
-        (element, isRtl) => getComputedStyle(element)[isRtl ? 'paddingLeft' : 'paddingRight'],
-        rtlEnabled,
-      ));
-
-      // assert
-      await expectClass(headersElement, 'dx-datagrid-scroller-spacing');
-      expect(padding).toBe(14);
-
-      await testScreenshot(
-        page,
-        `grid-headers-scroller-spacing-border${rtlEnabled ? '-rtl' : ''}.png`,
-        { element: DEFAULT_SELECTOR },
-      );
-    });
+    }
   });
 
   test('Header container should have padding-right after expanding the master row with a detail grid when using native scrolling (T1004507)', async ({ page }) => {
@@ -356,70 +360,74 @@ test.describe('Scrolling', () => {
 
 test.describe('Remote Scrolling', () => {
   // T1152498
-  (['infinite', 'virtual'] as const).forEach((scrollingMode) => {
-    test(`${scrollingMode} scrolling - the markup should be correct for continuous scrolling when there is a fixed column with cellTemplate (React)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (mode): Properties => ({
-        dataSource: [...new Array(500)].map((_, index) => ({ id: index, text: `item ${index}` })),
-        keyExpr: 'id',
-        height: 440,
-        width: 800,
-        renderAsync: false,
-        templatesRenderAsynchronously: true,
-        columnFixing: {
-          // @ts-expect-error private option
-          legacyMode: true,
-        },
-        customizeColumns(columns) {
-          /* eslint-disable no-param-reassign */
-          columns[0].width = 70;
-          columns[0].fixed = true;
-          columns[0].cellTemplate = '#test';
-          /* eslint-enable no-param-reassign */
-        },
-        scrolling: {
-          mode,
-        },
-      }), DEFAULT_SELECTOR, { arg: scrollingMode });
+  test('the markup should be correct for continuous scrolling when there is a fixed column with cellTemplate (React)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      // simulating async rendering in React
-      await page.evaluate((gridSelector) => {
-        const dataGridInstance = ($(gridSelector) as any).dxDataGrid('instance');
-
-        // eslint-disable-next-line no-underscore-dangle
-        dataGridInstance.getView('rowsView')._templatesCache = {};
-
-        // eslint-disable-next-line no-underscore-dangle
-        dataGridInstance._getTemplate = () => ({
-          render(options: ColumnViewTemplateOptions<ColumnCellTemplateData>) {
-            // The template renders after the grid, like an asynchronous template of a framework.
-            // eslint-disable-next-line no-restricted-syntax
-            setTimeout(() => {
-              ($(options.container) as any).append(($('<div/>') as any).text(options.model.value));
-              options.deferred?.resolve();
-            }, 1000);
+    for (const scrollingMode of ['infinite', 'virtual'] as const) {
+      await test.step(`scrollingMode = ${scrollingMode}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (mode): Properties => ({
+          dataSource: [...new Array(500)].map((_, index) => ({ id: index, text: `item ${index}` })),
+          keyExpr: 'id',
+          height: 440,
+          width: 800,
+          renderAsync: false,
+          templatesRenderAsynchronously: true,
+          columnFixing: {
+            // @ts-expect-error private option
+            legacyMode: true,
           },
-        });
+          customizeColumns(columns) {
+            /* eslint-disable no-param-reassign */
+            columns[0].width = 70;
+            columns[0].fixed = true;
+            columns[0].cellTemplate = '#test';
+            /* eslint-enable no-param-reassign */
+          },
+          scrolling: {
+            mode,
+          },
+        }), DEFAULT_SELECTOR, { arg: scrollingMode });
 
-        dataGridInstance.repaint();
-      }, DEFAULT_SELECTOR);
+        // arrange
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        // simulating async rendering in React
+        await page.evaluate((gridSelector) => {
+          const dataGridInstance = ($(gridSelector) as any).dxDataGrid('instance');
 
-      // act
-      await dataGrid.scrollTo({ top: 200 });
-      await dataGrid.scrollTo({ top: 600 });
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
-      await expect(dataGrid.getFixedDataCell(12, 0).element).toHaveText('12');
-      await expect(dataGrid.getFixedDataCell(19, 0).element).toHaveText('19');
+          // eslint-disable-next-line no-underscore-dangle
+          dataGridInstance.getView('rowsView')._templatesCache = {};
 
-      // assert
-      await testScreenshot(page, `grid-${scrollingMode}-scrolling-T1152498.png`, { element: DEFAULT_SELECTOR });
-    });
+          // eslint-disable-next-line no-underscore-dangle
+          dataGridInstance._getTemplate = () => ({
+            render(options: ColumnViewTemplateOptions<ColumnCellTemplateData>) {
+              // The template renders after the grid, like an asynchronous template of a framework.
+              // eslint-disable-next-line no-restricted-syntax
+              setTimeout(() => {
+                ($(options.container) as any).append(($('<div/>') as any).text(options.model.value));
+                options.deferred?.resolve();
+              }, 1000);
+            },
+          });
+
+          dataGridInstance.repaint();
+        }, DEFAULT_SELECTOR);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        // act
+        await dataGrid.scrollTo({ top: 200 });
+        await dataGrid.scrollTo({ top: 600 });
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+        await expect(dataGrid.getFixedDataCell(12, 0).element).toHaveText('12');
+        await expect(dataGrid.getFixedDataCell(19, 0).element).toHaveText('19');
+
+        // assert
+        await testScreenshot(page, `grid-${scrollingMode}-scrolling-T1152498.png`, { element: DEFAULT_SELECTOR });
+      });
+    }
   });
 
   test.describe(() => {
@@ -569,55 +577,55 @@ test.describe('Remote Scrolling', () => {
   });
 
   // T1270354
-  [
-    { useNative: true },
-    { useNative: false },
-  ].forEach(({ useNative }) => {
-    test(`Virtual ${useNative ? 'native' : 'simulated'} scrolling - Scrolling to the bottom should work correctly when there is a grouping and a summary`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [...new Array(50)]
-          .fill(null)
-          .map((_, index) => ({
-            id: index,
-            machine: index,
-            totalTime: 1,
-          })),
-        keyExpr: 'id',
-        showBorders: true,
-        height: 400,
-        width: '100%',
-        columns: [
-          {
-            dataField: 'machine',
-            groupIndex: 0,
-          }, {
-            dataField: 'totalTime',
-          },
-        ],
-        scrolling: {
-          mode: 'virtual',
-          useNative,
-        },
-        grouping: {
-          autoExpandAll: false,
-        },
-        summary: {
-          totalItems: [
+  test('Virtual scrolling - Scrolling to the bottom should work correctly when there is a grouping and a summary', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [...new Array(50)]
+            .fill(null)
+            .map((_, index) => ({
+              id: index,
+              machine: index,
+              totalTime: 1,
+            })),
+          keyExpr: 'id',
+          showBorders: true,
+          height: 400,
+          width: '100%',
+          columns: [
             {
-              column: 'totalTime',
-              summaryType: 'sum',
+              dataField: 'machine',
+              groupIndex: 0,
+            }, {
+              dataField: 'totalTime',
             },
           ],
-        },
+          scrolling: {
+            mode: 'virtual',
+            useNative,
+          },
+          grouping: {
+            autoExpandAll: false,
+          },
+          summary: {
+            totalItems: [
+              {
+                column: 'totalTime',
+                summaryType: 'sum',
+              },
+            ],
+          },
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await dataGrid.scrollBy({ top: 10000 });
+
+        await testScreenshot(page, `T1270354-virtual-${useNative ? 'native' : 'simulated'}-scrolling-with-grouping-and-summary.png`, { element: DEFAULT_SELECTOR });
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await dataGrid.scrollBy({ top: 10000 });
-
-      await testScreenshot(page, `T1270354-virtual-${useNative ? 'native' : 'simulated'}-scrolling-with-grouping-and-summary.png`, { element: DEFAULT_SELECTOR });
-    });
+    }
   });
 });
