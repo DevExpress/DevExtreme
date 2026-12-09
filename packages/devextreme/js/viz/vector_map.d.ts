@@ -92,7 +92,7 @@ export type CenterChangedEvent = EventInfo<dxVectorMap> & {
  * @type object
  * @inherits NativeEventInfo
  */
-export type ClickEvent = NativeEventInfo<dxVectorMap, MouseEvent | PointerEvent> & {
+export type ClickEvent = NativeEventInfo<dxVectorMap, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_vector_map_ClickEvent.target */
     readonly target: MapLayerElement;
 };

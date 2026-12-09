@@ -59,8 +59,10 @@ const Sankey = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         adaptiveLayout: { optionName: "adaptiveLayout", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         label: { optionName: "label", isCollectionItem: false },
         link: { optionName: "link", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
@@ -86,6 +88,24 @@ const Sankey = memo(
   ),
 ) as (props: React.PropsWithChildren<ISankeyOptions> & { ref?: Ref<SankeyRef> }) => ReactElement | null;
 
+
+// owners:
+// Sankey
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // Sankey
@@ -261,6 +281,24 @@ const _componentHoverStyle = (props: IHoverStyleProps) => {
 };
 
 const HoverStyle = Object.assign<typeof _componentHoverStyle, NestedComponentMeta>(_componentHoverStyle, {
+  componentType: "option",
+});
+
+// owners:
+// Sankey
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -674,6 +712,8 @@ export {
   Sankey,
   ISankeyOptions,
   SankeyRef,
+  Accessibility,
+  IAccessibilityProps,
   AdaptiveLayout,
   IAdaptiveLayoutProps,
   Border,
@@ -688,6 +728,8 @@ export {
   IHatchingProps,
   HoverStyle,
   IHoverStyleProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Link,

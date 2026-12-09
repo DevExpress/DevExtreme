@@ -75,6 +75,7 @@ const Chart = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         adaptiveLayout: { optionName: "adaptiveLayout", isCollectionItem: false },
         animation: { optionName: "animation", isCollectionItem: false },
         annotation: { optionName: "annotations", isCollectionItem: true },
@@ -87,6 +88,7 @@ const Chart = memo(
         crosshair: { optionName: "crosshair", isCollectionItem: false },
         dataPrepareSettings: { optionName: "dataPrepareSettings", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         legend: { optionName: "legend", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
         margin: { optionName: "margin", isCollectionItem: false },
@@ -117,6 +119,26 @@ const Chart = memo(
   ),
 ) as (props: React.PropsWithChildren<IChartOptions> & { ref?: Ref<ChartRef> }) => ReactElement | null;
 
+
+// owners:
+// Chart
+type IAccessibilityProps = React.PropsWithChildren<{
+  customizePointDescription?: ((pointInfo: any) => string) | undefined;
+  customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined;
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // Chart
@@ -2146,6 +2168,24 @@ const Image = Object.assign<typeof _componentImage, NestedComponentMeta>(_compon
 });
 
 // owners:
+// Chart
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
+  componentType: "option",
+});
+
+// owners:
 // AxisConstantLineStyle
 // ConstantLineStyle
 // ConstantLine
@@ -3939,6 +3979,8 @@ export {
   Chart,
   IChartOptions,
   ChartRef,
+  Accessibility,
+  IAccessibilityProps,
   AdaptiveLayout,
   IAdaptiveLayoutProps,
   Aggregation,
@@ -4035,6 +4077,8 @@ export {
   IHoverStyleProps,
   Image,
   IImageProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Legend,

@@ -59,10 +59,12 @@ const Funnel = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         adaptiveLayout: { optionName: "adaptiveLayout", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
         funnelTitle: { optionName: "title", isCollectionItem: false },
         item: { optionName: "item", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         label: { optionName: "label", isCollectionItem: false },
         legend: { optionName: "legend", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
@@ -87,6 +89,24 @@ const Funnel = memo(
   ),
 ) as (props: React.PropsWithChildren<IFunnelOptions> & { ref?: Ref<FunnelRef> }) => ReactElement | null;
 
+
+// owners:
+// Funnel
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // Funnel
@@ -431,6 +451,24 @@ const _componentItemBorder = (props: IItemBorderProps) => {
 };
 
 const ItemBorder = Object.assign<typeof _componentItemBorder, NestedComponentMeta>(_componentItemBorder, {
+  componentType: "option",
+});
+
+// owners:
+// Funnel
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -953,6 +991,8 @@ export {
   Funnel,
   IFunnelOptions,
   FunnelRef,
+  Accessibility,
+  IAccessibilityProps,
   AdaptiveLayout,
   IAdaptiveLayoutProps,
   Border,
@@ -977,6 +1017,8 @@ export {
   IItemProps,
   ItemBorder,
   IItemBorderProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   LabelBorder,

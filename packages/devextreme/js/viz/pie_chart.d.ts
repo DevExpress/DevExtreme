@@ -156,7 +156,7 @@ export type InitializedEvent = InitializedEventInfo<dxPieChart>;
  * @type object
  * @inherits NativeEventInfo
  */
-export type LegendClickEvent = NativeEventInfo<dxPieChart, MouseEvent | PointerEvent> & {
+export type LegendClickEvent = NativeEventInfo<dxPieChart, KeyboardEvent | MouseEvent | PointerEvent> & {
   /** @docid _viz_pie_chart_LegendClickEvent.target */
   readonly target: string | number;
   /**
@@ -180,7 +180,7 @@ export type OptionChangedEvent = EventInfo<dxPieChart> & ChangedOptionInfo;
  * @type object
  * @inherits NativeEventInfo,PointInteractionInfo
  */
-export type PointClickEvent = NativeEventInfo<dxPieChart, MouseEvent | PointerEvent> & PointInteractionInfo<piePointObject>;
+export type PointClickEvent = NativeEventInfo<dxPieChart, KeyboardEvent | MouseEvent | PointerEvent> & PointInteractionInfo<piePointObject>;
 
 /**
  * @docid _viz_pie_chart_PointHoverChangedEvent

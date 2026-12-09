@@ -51,6 +51,7 @@ import { DxoSizeModule } from 'devextreme-angular/ui/nested';
 import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 
+import { DxoBarGaugeAccessibilityModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeAnimationModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeBarGaugeTitleModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeBarGaugeTitleSubtitleModule } from 'devextreme-angular/ui/bar-gauge/nested';
@@ -60,6 +61,7 @@ import { DxoBarGaugeFontModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeFormatModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeGeometryModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeItemTextFormatModule } from 'devextreme-angular/ui/bar-gauge/nested';
+import { DxoBarGaugeKeyboardNavigationModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeLabelModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeLegendModule } from 'devextreme-angular/ui/bar-gauge/nested';
 import { DxoBarGaugeLegendBorderModule } from 'devextreme-angular/ui/bar-gauge/nested';
@@ -94,6 +96,17 @@ import { DxoBarGaugeTooltipBorderModule } from 'devextreme-angular/ui/bar-gauge/
 export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnChanges, DoCheck {
 
     instance: DxBarGauge = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxBarGaugeOptions.animation]
@@ -214,6 +227,17 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     }
     set geometry(value: { endAngle?: number, startAngle?: number }) {
         this._setOption('geometry', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -456,6 +480,11 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() animationChange: EventEmitter<any | { duration?: number, easing?: AnimationEaseMode, enabled?: boolean }>;
 
     /**
@@ -507,6 +536,11 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() geometryChange: EventEmitter<{ endAngle?: number, startAngle?: number }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -613,6 +647,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'animationChange' },
             { emit: 'backgroundColorChange' },
             { emit: 'barSpacingChange' },
@@ -624,6 +659,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
             { emit: 'endValueChange' },
             { emit: 'exportChange' },
             { emit: 'geometryChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'labelChange' },
             { emit: 'legendChange' },
             { emit: 'loadingIndicatorChange' },
@@ -706,6 +742,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     DxoSizeModule,
     DxoTooltipModule,
     DxoShadowModule,
+    DxoBarGaugeAccessibilityModule,
     DxoBarGaugeAnimationModule,
     DxoBarGaugeBarGaugeTitleModule,
     DxoBarGaugeBarGaugeTitleSubtitleModule,
@@ -715,6 +752,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     DxoBarGaugeFormatModule,
     DxoBarGaugeGeometryModule,
     DxoBarGaugeItemTextFormatModule,
+    DxoBarGaugeKeyboardNavigationModule,
     DxoBarGaugeLabelModule,
     DxoBarGaugeLegendModule,
     DxoBarGaugeLegendBorderModule,
@@ -749,6 +787,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     DxoSizeModule,
     DxoTooltipModule,
     DxoShadowModule,
+    DxoBarGaugeAccessibilityModule,
     DxoBarGaugeAnimationModule,
     DxoBarGaugeBarGaugeTitleModule,
     DxoBarGaugeBarGaugeTitleSubtitleModule,
@@ -758,6 +797,7 @@ export class DxBarGaugeComponent extends DxComponent implements OnDestroy, OnCha
     DxoBarGaugeFormatModule,
     DxoBarGaugeGeometryModule,
     DxoBarGaugeItemTextFormatModule,
+    DxoBarGaugeKeyboardNavigationModule,
     DxoBarGaugeLabelModule,
     DxoBarGaugeLegendModule,
     DxoBarGaugeLegendBorderModule,

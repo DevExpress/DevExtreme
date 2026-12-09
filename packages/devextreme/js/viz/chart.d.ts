@@ -145,7 +145,7 @@ export type FinancialChartReductionLevel = 'close' | 'high' | 'low' | 'open';
  * @type object
  * @inherits NativeEventInfo
  */
-export type ArgumentAxisClickEvent = NativeEventInfo<dxChart, MouseEvent | PointerEvent> & {
+export type ArgumentAxisClickEvent = NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_chart_ArgumentAxisClickEvent.argument */
     readonly argument: Date | number | string;
 };
@@ -220,7 +220,7 @@ export type InitializedEvent = InitializedEventInfo<dxChart>;
  * @type object
  * @inherits Cancelable,NativeEventInfo
  */
-export type LegendClickEvent = Cancelable & NativeEventInfo<dxChart, MouseEvent | PointerEvent> & {
+export type LegendClickEvent = Cancelable & NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_chart_LegendClickEvent.target */
     readonly target: chartSeriesObject;
 };
@@ -239,7 +239,7 @@ export type OptionChangedEvent = EventInfo<dxChart> & ChangedOptionInfo;
  * @type object
  * @inherits Cancelable,NativeEventInfo,PointInteractionInfo
  */
-export type PointClickEvent = Cancelable & NativeEventInfo<dxChart, MouseEvent | PointerEvent> & PointInteractionInfo<chartPointObject>;
+export type PointClickEvent = Cancelable & NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | PointerEvent> & PointInteractionInfo<chartPointObject>;
 
 /**
  * @docid _viz_chart_PointHoverChangedEvent
@@ -263,7 +263,7 @@ export type PointSelectionChangedEvent = EventInfo<dxChart> & PointInteractionIn
  * @type object
  * @inherits NativeEventInfo
  */
-export type SeriesClickEvent = NativeEventInfo<dxChart, MouseEvent | PointerEvent> & {
+export type SeriesClickEvent = NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_chart_SeriesClickEvent.target */
     readonly target: chartSeriesObject;
 };
@@ -306,7 +306,7 @@ export type TooltipShownEvent = EventInfo<dxChart> & TooltipInfo<chartPointObjec
  * @type object
  * @inherits Cancelable,NativeEventInfo
  */
-export type ZoomEndEvent = Cancelable & NativeEventInfo<dxChart, MouseEvent | TouchEvent> & {
+export type ZoomEndEvent = Cancelable & NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | TouchEvent> & {
     /** @docid _viz_chart_ZoomEndEvent.rangeStart */
     readonly rangeStart: Date | number;
     /** @docid _viz_chart_ZoomEndEvent.rangeEnd */
@@ -334,7 +334,7 @@ export type ZoomEndEvent = Cancelable & NativeEventInfo<dxChart, MouseEvent | To
  * @type object
  * @inherits Cancelable,NativeEventInfo
  */
-export type ZoomStartEvent = Cancelable & NativeEventInfo<dxChart, MouseEvent | TouchEvent> & {
+export type ZoomStartEvent = Cancelable & NativeEventInfo<dxChart, KeyboardEvent | MouseEvent | TouchEvent> & {
     /** @docid _viz_chart_ZoomStartEvent.axis */
     readonly axis: chartAxisObject;
     /** @docid _viz_chart_ZoomStartEvent.range */

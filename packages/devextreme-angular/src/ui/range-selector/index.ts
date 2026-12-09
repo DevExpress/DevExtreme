@@ -120,6 +120,7 @@ import { DxoSliderMarkerModule } from 'devextreme-angular/ui/nested';
 import { DxoTitleModule } from 'devextreme-angular/ui/nested';
 import { DxoSubtitleModule } from 'devextreme-angular/ui/nested';
 
+import { DxoRangeSelectorAccessibilityModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorAggregationModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorAggregationIntervalModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorArgumentFormatModule } from 'devextreme-angular/ui/range-selector/nested';
@@ -145,6 +146,7 @@ import { DxoRangeSelectorHeightModule } from 'devextreme-angular/ui/range-select
 import { DxoRangeSelectorHoverStyleModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorImageModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorIndentModule } from 'devextreme-angular/ui/range-selector/nested';
+import { DxoRangeSelectorKeyboardNavigationModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorLabelModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorLengthModule } from 'devextreme-angular/ui/range-selector/nested';
 import { DxoRangeSelectorLoadingIndicatorModule } from 'devextreme-angular/ui/range-selector/nested';
@@ -221,6 +223,17 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     }
 
     instance: DxRangeSelector = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxRangeSelectorOptions.background]
@@ -341,6 +354,17 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     }
     set indent(value: { left?: number | undefined, right?: number | undefined }) {
         this._setOption('indent', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -556,6 +580,11 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() backgroundChange: EventEmitter<{ color?: string, image?: { location?: BackgroundImageLocation, url?: string | undefined }, visible?: boolean }>;
 
     /**
@@ -607,6 +636,11 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() indentChange: EventEmitter<{ left?: number | undefined, right?: number | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -709,6 +743,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
             { subscribe: 'initialized', emit: 'onInitialized' },
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'valueChanged', emit: 'onValueChanged' },
+            { emit: 'accessibilityChange' },
             { emit: 'backgroundChange' },
             { emit: 'behaviorChange' },
             { emit: 'chartChange' },
@@ -720,6 +755,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
             { emit: 'indentChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
             { emit: 'pathModifiedChange' },
@@ -871,6 +907,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     DxoSliderMarkerModule,
     DxoTitleModule,
     DxoSubtitleModule,
+    DxoRangeSelectorAccessibilityModule,
     DxoRangeSelectorAggregationModule,
     DxoRangeSelectorAggregationIntervalModule,
     DxoRangeSelectorArgumentFormatModule,
@@ -896,6 +933,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     DxoRangeSelectorHoverStyleModule,
     DxoRangeSelectorImageModule,
     DxoRangeSelectorIndentModule,
+    DxoRangeSelectorKeyboardNavigationModule,
     DxoRangeSelectorLabelModule,
     DxoRangeSelectorLengthModule,
     DxoRangeSelectorLoadingIndicatorModule,
@@ -1006,6 +1044,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     DxoSliderMarkerModule,
     DxoTitleModule,
     DxoSubtitleModule,
+    DxoRangeSelectorAccessibilityModule,
     DxoRangeSelectorAggregationModule,
     DxoRangeSelectorAggregationIntervalModule,
     DxoRangeSelectorArgumentFormatModule,
@@ -1031,6 +1070,7 @@ export class DxRangeSelectorComponent extends DxComponent implements OnDestroy, 
     DxoRangeSelectorHoverStyleModule,
     DxoRangeSelectorImageModule,
     DxoRangeSelectorIndentModule,
+    DxoRangeSelectorKeyboardNavigationModule,
     DxoRangeSelectorLabelModule,
     DxoRangeSelectorLengthModule,
     DxoRangeSelectorLoadingIndicatorModule,

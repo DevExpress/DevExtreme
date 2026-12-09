@@ -56,6 +56,7 @@ import { DxoSizeModule } from 'devextreme-angular/ui/nested';
 import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 
+import { DxoFunnelAccessibilityModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelAdaptiveLayoutModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelBorderModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelConnectorModule } from 'devextreme-angular/ui/funnel/nested';
@@ -68,6 +69,7 @@ import { DxoFunnelHatchingModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelHoverStyleModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelItemModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelItemBorderModule } from 'devextreme-angular/ui/funnel/nested';
+import { DxoFunnelKeyboardNavigationModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelLabelModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelLabelBorderModule } from 'devextreme-angular/ui/funnel/nested';
 import { DxoFunnelLegendModule } from 'devextreme-angular/ui/funnel/nested';
@@ -104,6 +106,17 @@ import { DxoFunnelTooltipBorderModule } from 'devextreme-angular/ui/funnel/neste
 export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChanges, DoCheck {
 
     instance: DxFunnel = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxFunnelOptions.adaptiveLayout]
@@ -235,6 +248,17 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     }
     set item(value: { border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hoverStyle?: { border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hatching?: { direction?: HatchDirection, opacity?: number, step?: number, width?: number } }, selectionStyle?: { border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hatching?: { direction?: HatchDirection, opacity?: number, step?: number, width?: number } } }) {
         this._setOption('item', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -509,6 +533,11 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() adaptiveLayoutChange: EventEmitter<{ height?: number, keepLabels?: boolean, width?: number }>;
 
     /**
@@ -565,6 +594,11 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() itemChange: EventEmitter<{ border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hoverStyle?: { border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hatching?: { direction?: HatchDirection, opacity?: number, step?: number, width?: number } }, selectionStyle?: { border?: { color?: string | undefined, visible?: boolean | undefined, width?: number | undefined }, hatching?: { direction?: HatchDirection, opacity?: number, step?: number, width?: number } } }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -683,6 +717,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
             { subscribe: 'legendClick', emit: 'onLegendClick' },
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'selectionChanged', emit: 'onSelectionChanged' },
+            { emit: 'accessibilityChange' },
             { emit: 'adaptiveLayoutChange' },
             { emit: 'algorithmChange' },
             { emit: 'argumentFieldChange' },
@@ -695,6 +730,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
             { emit: 'hoverEnabledChange' },
             { emit: 'invertedChange' },
             { emit: 'itemChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'labelChange' },
             { emit: 'legendChange' },
             { emit: 'loadingIndicatorChange' },
@@ -782,6 +818,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     DxoSizeModule,
     DxoTooltipModule,
     DxoShadowModule,
+    DxoFunnelAccessibilityModule,
     DxoFunnelAdaptiveLayoutModule,
     DxoFunnelBorderModule,
     DxoFunnelConnectorModule,
@@ -794,6 +831,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     DxoFunnelHoverStyleModule,
     DxoFunnelItemModule,
     DxoFunnelItemBorderModule,
+    DxoFunnelKeyboardNavigationModule,
     DxoFunnelLabelModule,
     DxoFunnelLabelBorderModule,
     DxoFunnelLegendModule,
@@ -833,6 +871,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     DxoSizeModule,
     DxoTooltipModule,
     DxoShadowModule,
+    DxoFunnelAccessibilityModule,
     DxoFunnelAdaptiveLayoutModule,
     DxoFunnelBorderModule,
     DxoFunnelConnectorModule,
@@ -845,6 +884,7 @@ export class DxFunnelComponent extends DxComponent implements OnDestroy, OnChang
     DxoFunnelHoverStyleModule,
     DxoFunnelItemModule,
     DxoFunnelItemBorderModule,
+    DxoFunnelKeyboardNavigationModule,
     DxoFunnelLabelModule,
     DxoFunnelLabelBorderModule,
     DxoFunnelLegendModule,

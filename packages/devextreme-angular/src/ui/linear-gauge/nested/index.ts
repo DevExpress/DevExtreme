@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './animation';
 export * from './background-color';
 export * from './border';
@@ -6,6 +7,7 @@ export * from './export';
 export * from './font';
 export * from './format';
 export * from './geometry';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './loading-indicator';
 export * from './margin';

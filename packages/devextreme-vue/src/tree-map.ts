@@ -52,6 +52,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "childrenField" |
   "colorField" |
   "colorizer" |
@@ -64,6 +65,7 @@ type AccessibleOptions = Pick<Properties,
   "hoverEnabled" |
   "idField" |
   "interactWithGroup" |
+  "keyboardNavigation" |
   "labelField" |
   "layoutAlgorithm" |
   "layoutDirection" |
@@ -102,6 +104,7 @@ interface DxTreeMap extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     childrenField: String,
     colorField: String,
     colorizer: Object as PropType<Record<string, any>>,
@@ -114,6 +117,7 @@ const componentConfig = {
     hoverEnabled: Boolean,
     idField: String,
     interactWithGroup: Boolean,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     labelField: String,
     layoutAlgorithm: [Function, String] as PropType<(((e: { items: Array<any>, rect: Array<number>, sum: number }) => void)) | TreeMapLayoutAlgorithm>,
     layoutDirection: String as PropType<TreeMapLayoutDirection>,
@@ -148,6 +152,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:childrenField": null,
     "update:colorField": null,
     "update:colorizer": null,
@@ -160,6 +165,7 @@ const componentConfig = {
     "update:hoverEnabled": null,
     "update:idField": null,
     "update:interactWithGroup": null,
+    "update:keyboardNavigation": null,
     "update:labelField": null,
     "update:layoutAlgorithm": null,
     "update:layoutDirection": null,
@@ -200,9 +206,11 @@ const componentConfig = {
     (this as any).$_WidgetClass = TreeMap;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       colorizer: { isCollectionItem: false, optionName: "colorizer" },
       export: { isCollectionItem: false, optionName: "export" },
       group: { isCollectionItem: false, optionName: "group" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
       size: { isCollectionItem: false, optionName: "size" },
       tile: { isCollectionItem: false, optionName: "tile" },
@@ -216,6 +224,23 @@ prepareComponentConfig(componentConfig);
 
 const DxTreeMap = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxBorderConfig = {
   emits: {
@@ -437,6 +462,23 @@ const DxHoverStyle = defineComponent(DxHoverStyleConfig);
   border: { isCollectionItem: false, optionName: "border" },
   treeMapborder: { isCollectionItem: false, optionName: "border" }
 };
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -806,6 +848,7 @@ const DxTreeMapborder = defineComponent(DxTreeMapborderConfig);
 export default DxTreeMap;
 export {
   DxTreeMap,
+  DxAccessibility,
   DxBorder,
   DxColorizer,
   DxExport,
@@ -814,6 +857,7 @@ export {
   DxGroup,
   DxGroupLabel,
   DxHoverStyle,
+  DxKeyboardNavigation,
   DxLabel,
   DxLoadingIndicator,
   DxMargin,

@@ -64,10 +64,12 @@ const BarGauge = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         animation: { optionName: "animation", isCollectionItem: false },
         barGaugeTitle: { optionName: "title", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
         geometry: { optionName: "geometry", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         label: { optionName: "label", isCollectionItem: false },
         legend: { optionName: "legend", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
@@ -101,6 +103,24 @@ const BarGauge = memo(
   ),
 ) as (props: React.PropsWithChildren<IBarGaugeOptions> & { ref?: Ref<BarGaugeRef> }) => ReactElement | null;
 
+
+// owners:
+// BarGauge
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // BarGauge
@@ -332,6 +352,24 @@ const _componentItemTextFormat = (props: IItemTextFormatProps) => {
 };
 
 const ItemTextFormat = Object.assign<typeof _componentItemTextFormat, NestedComponentMeta>(_componentItemTextFormat, {
+  componentType: "option",
+});
+
+// owners:
+// BarGauge
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -783,6 +821,8 @@ export {
   BarGauge,
   IBarGaugeOptions,
   BarGaugeRef,
+  Accessibility,
+  IAccessibilityProps,
   Animation,
   IAnimationProps,
   BarGaugeTitle,
@@ -801,6 +841,8 @@ export {
   IGeometryProps,
   ItemTextFormat,
   IItemTextFormatProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Legend,

@@ -90,6 +90,7 @@ import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 import { DxoValueAxisModule } from 'devextreme-angular/ui/nested';
 import { DxoMinVisualRangeLengthModule } from 'devextreme-angular/ui/nested';
 
+import { DxoPolarChartAccessibilityModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartAdaptiveLayoutModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartAnimationModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxiPolarChartAnnotationModule } from 'devextreme-angular/ui/polar-chart/nested';
@@ -123,6 +124,7 @@ import { DxoPolarChartGridModule } from 'devextreme-angular/ui/polar-chart/neste
 import { DxoPolarChartHatchingModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartHoverStyleModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartImageModule } from 'devextreme-angular/ui/polar-chart/nested';
+import { DxoPolarChartKeyboardNavigationModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartLabelModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartLegendModule } from 'devextreme-angular/ui/polar-chart/nested';
 import { DxoPolarChartLegendTitleModule } from 'devextreme-angular/ui/polar-chart/nested';
@@ -207,6 +209,17 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     }
 
     instance: DxPolarChart = null;
+
+    /**
+     * [descr:BaseChartOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxPolarChartOptions.adaptiveLayout]
@@ -415,6 +428,17 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     }
     set export(value: { backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }) {
         this._setOption('export', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -745,6 +769,11 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() adaptiveLayoutChange: EventEmitter<{ height?: number, keepLabels?: boolean, width?: number }>;
 
     /**
@@ -836,6 +865,11 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() exportChange: EventEmitter<{ backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -968,6 +1002,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
             { subscribe: 'zoomEnd', emit: 'onZoomEnd' },
             { subscribe: 'zoomStart', emit: 'onZoomStart' },
+            { emit: 'accessibilityChange' },
             { emit: 'adaptiveLayoutChange' },
             { emit: 'animationChange' },
             { emit: 'annotationsChange' },
@@ -987,6 +1022,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
             { emit: 'elementAttrChange' },
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'legendChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
@@ -1109,6 +1145,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     DxoTooltipModule,
     DxoValueAxisModule,
     DxoMinVisualRangeLengthModule,
+    DxoPolarChartAccessibilityModule,
     DxoPolarChartAdaptiveLayoutModule,
     DxoPolarChartAnimationModule,
     DxiPolarChartAnnotationModule,
@@ -1142,6 +1179,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     DxoPolarChartHatchingModule,
     DxoPolarChartHoverStyleModule,
     DxoPolarChartImageModule,
+    DxoPolarChartKeyboardNavigationModule,
     DxoPolarChartLabelModule,
     DxoPolarChartLegendModule,
     DxoPolarChartLegendTitleModule,
@@ -1233,6 +1271,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     DxoTooltipModule,
     DxoValueAxisModule,
     DxoMinVisualRangeLengthModule,
+    DxoPolarChartAccessibilityModule,
     DxoPolarChartAdaptiveLayoutModule,
     DxoPolarChartAnimationModule,
     DxiPolarChartAnnotationModule,
@@ -1266,6 +1305,7 @@ export class DxPolarChartComponent extends DxComponent implements OnDestroy, OnC
     DxoPolarChartHatchingModule,
     DxoPolarChartHoverStyleModule,
     DxoPolarChartImageModule,
+    DxoPolarChartKeyboardNavigationModule,
     DxoPolarChartLabelModule,
     DxoPolarChartLegendModule,
     DxoPolarChartLegendTitleModule,

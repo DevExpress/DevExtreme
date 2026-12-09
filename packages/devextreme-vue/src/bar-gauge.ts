@@ -42,6 +42,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "animation" |
   "backgroundColor" |
   "barSpacing" |
@@ -53,6 +54,7 @@ type AccessibleOptions = Pick<Properties,
   "endValue" |
   "export" |
   "geometry" |
+  "keyboardNavigation" |
   "label" |
   "legend" |
   "loadingIndicator" |
@@ -88,6 +90,7 @@ interface DxBarGauge extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     animation: {},
     backgroundColor: String,
     barSpacing: Number,
@@ -99,6 +102,7 @@ const componentConfig = {
     endValue: Number,
     export: Object as PropType<Record<string, any>>,
     geometry: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     label: Object as PropType<Record<string, any>>,
     legend: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
@@ -130,6 +134,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:animation": null,
     "update:backgroundColor": null,
     "update:barSpacing": null,
@@ -141,6 +146,7 @@ const componentConfig = {
     "update:endValue": null,
     "update:export": null,
     "update:geometry": null,
+    "update:keyboardNavigation": null,
     "update:label": null,
     "update:legend": null,
     "update:loadingIndicator": null,
@@ -178,10 +184,12 @@ const componentConfig = {
     (this as any).$_WidgetClass = BarGauge;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       animation: { isCollectionItem: false, optionName: "animation" },
       barGaugeTitle: { isCollectionItem: false, optionName: "title" },
       export: { isCollectionItem: false, optionName: "export" },
       geometry: { isCollectionItem: false, optionName: "geometry" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       label: { isCollectionItem: false, optionName: "label" },
       legend: { isCollectionItem: false, optionName: "legend" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
@@ -197,6 +205,23 @@ prepareComponentConfig(componentConfig);
 
 const DxBarGauge = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAnimationConfig = {
   emits: {
@@ -443,6 +468,23 @@ prepareConfigurationComponentConfig(DxItemTextFormatConfig);
 const DxItemTextFormat = defineComponent(DxItemTextFormatConfig);
 
 (DxItemTextFormat as any).$_optionName = "itemTextFormat";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -875,6 +917,7 @@ const DxTooltipBorder = defineComponent(DxTooltipBorderConfig);
 export default DxBarGauge;
 export {
   DxBarGauge,
+  DxAccessibility,
   DxAnimation,
   DxBarGaugeTitle,
   DxBarGaugeTitleSubtitle,
@@ -884,6 +927,7 @@ export {
   DxFormat,
   DxGeometry,
   DxItemTextFormat,
+  DxKeyboardNavigation,
   DxLabel,
   DxLegend,
   DxLegendBorder,

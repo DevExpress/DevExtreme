@@ -126,6 +126,7 @@ import { DxiValueAxisModule } from 'devextreme-angular/ui/nested';
 import { DxoZoomAndPanModule } from 'devextreme-angular/ui/nested';
 import { DxoDragBoxStyleModule } from 'devextreme-angular/ui/nested';
 
+import { DxoChartAccessibilityModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartAdaptiveLayoutModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartAggregationModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartAggregationIntervalModule } from 'devextreme-angular/ui/chart/nested';
@@ -174,6 +175,7 @@ import { DxoChartHorizontalLineModule } from 'devextreme-angular/ui/chart/nested
 import { DxoChartHorizontalLineLabelModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartHoverStyleModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartImageModule } from 'devextreme-angular/ui/chart/nested';
+import { DxoChartKeyboardNavigationModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartLabelModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartLegendModule } from 'devextreme-angular/ui/chart/nested';
 import { DxoChartLegendTitleModule } from 'devextreme-angular/ui/chart/nested';
@@ -283,6 +285,17 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     }
 
     instance: DxChart = null;
+
+    /**
+     * [descr:BaseChartOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:BaseChartOptions.adaptiveLayout]
@@ -546,6 +559,17 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     }
     set export(value: { backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }) {
         this._setOption('export', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -964,6 +988,11 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() adaptiveLayoutChange: EventEmitter<{ height?: number, keepLabels?: boolean, width?: number }>;
 
     /**
@@ -1080,6 +1109,11 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() exportChange: EventEmitter<{ backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -1252,6 +1286,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
             { subscribe: 'zoomEnd', emit: 'onZoomEnd' },
             { subscribe: 'zoomStart', emit: 'onZoomStart' },
+            { emit: 'accessibilityChange' },
             { emit: 'adaptiveLayoutChange' },
             { emit: 'adjustOnZoomChange' },
             { emit: 'animationChange' },
@@ -1276,6 +1311,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
             { emit: 'elementAttrChange' },
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'legendChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
@@ -1445,6 +1481,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     DxiValueAxisModule,
     DxoZoomAndPanModule,
     DxoDragBoxStyleModule,
+    DxoChartAccessibilityModule,
     DxoChartAdaptiveLayoutModule,
     DxoChartAggregationModule,
     DxoChartAggregationIntervalModule,
@@ -1493,6 +1530,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     DxoChartHorizontalLineLabelModule,
     DxoChartHoverStyleModule,
     DxoChartImageModule,
+    DxoChartKeyboardNavigationModule,
     DxoChartLabelModule,
     DxoChartLegendModule,
     DxoChartLegendTitleModule,
@@ -1626,6 +1664,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     DxiValueAxisModule,
     DxoZoomAndPanModule,
     DxoDragBoxStyleModule,
+    DxoChartAccessibilityModule,
     DxoChartAdaptiveLayoutModule,
     DxoChartAggregationModule,
     DxoChartAggregationIntervalModule,
@@ -1674,6 +1713,7 @@ export class DxChartComponent extends DxComponent implements OnDestroy, OnChange
     DxoChartHorizontalLineLabelModule,
     DxoChartHoverStyleModule,
     DxoChartImageModule,
+    DxoChartKeyboardNavigationModule,
     DxoChartLabelModule,
     DxoChartLegendModule,
     DxoChartLegendTitleModule,

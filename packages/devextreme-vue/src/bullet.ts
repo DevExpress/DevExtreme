@@ -29,11 +29,13 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "color" |
   "disabled" |
   "elementAttr" |
   "encodeHtml" |
   "endScaleValue" |
+  "keyboardNavigation" |
   "margin" |
   "onDisposing" |
   "onDrawn" |
@@ -65,11 +67,13 @@ interface DxBullet extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     color: String,
     disabled: Boolean,
     elementAttr: Object as PropType<Record<string, any>>,
     encodeHtml: Boolean,
     endScaleValue: Number,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     margin: Object as PropType<Record<string, any>>,
     onDisposing: Function as PropType<((e: DisposingEvent) => void)>,
     onDrawn: Function as PropType<((e: DrawnEvent) => void)>,
@@ -97,11 +101,13 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:color": null,
     "update:disabled": null,
     "update:elementAttr": null,
     "update:encodeHtml": null,
     "update:endScaleValue": null,
+    "update:keyboardNavigation": null,
     "update:margin": null,
     "update:onDisposing": null,
     "update:onDrawn": null,
@@ -135,6 +141,8 @@ const componentConfig = {
     (this as any).$_WidgetClass = Bullet;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       margin: { isCollectionItem: false, optionName: "margin" },
       size: { isCollectionItem: false, optionName: "size" },
       tooltip: { isCollectionItem: false, optionName: "tooltip" }
@@ -146,6 +154,23 @@ prepareComponentConfig(componentConfig);
 
 const DxBullet = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxBorderConfig = {
   emits: {
@@ -225,6 +250,23 @@ prepareConfigurationComponentConfig(DxFormatConfig);
 const DxFormat = defineComponent(DxFormatConfig);
 
 (DxFormat as any).$_optionName = "format";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxMarginConfig = {
   emits: {
@@ -349,9 +391,11 @@ const DxTooltip = defineComponent(DxTooltipConfig);
 export default DxBullet;
 export {
   DxBullet,
+  DxAccessibility,
   DxBorder,
   DxFont,
   DxFormat,
+  DxKeyboardNavigation,
   DxMargin,
   DxShadow,
   DxSize,

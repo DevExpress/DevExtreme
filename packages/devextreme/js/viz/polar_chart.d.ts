@@ -106,7 +106,7 @@ export type PolarChartSeriesType = 'area' | 'bar' | 'line' | 'scatter' | 'stacke
  * @type object
  * @inherits NativeEventInfo
  */
-export type ArgumentAxisClickEvent = NativeEventInfo<dxPolarChart, MouseEvent | PointerEvent> & {
+export type ArgumentAxisClickEvent = NativeEventInfo<dxPolarChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_polar_chart_ArgumentAxisClickEvent.argument */
     readonly argument: Date | number | string;
 };
@@ -181,7 +181,7 @@ export type InitializedEvent = InitializedEventInfo<dxPolarChart>;
  * @type object
  * @inherits Cancelable,NativeEventInfo
  */
-export type LegendClickEvent = Cancelable & NativeEventInfo<dxPolarChart, MouseEvent | PointerEvent> & {
+export type LegendClickEvent = Cancelable & NativeEventInfo<dxPolarChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_polar_chart_LegendClickEvent.target */
     readonly target: polarChartSeriesObject;
 };
@@ -200,7 +200,7 @@ export type OptionChangedEvent = EventInfo<dxPolarChart> & ChangedOptionInfo;
  * @type object
  * @inherits Cancelable,NativeEventInfo,PointInteractionInfo
  */
-export type PointClickEvent = Cancelable & NativeEventInfo<dxPolarChart, MouseEvent | PointerEvent> & PointInteractionInfo<polarPointObject>;
+export type PointClickEvent = Cancelable & NativeEventInfo<dxPolarChart, KeyboardEvent | MouseEvent | PointerEvent> & PointInteractionInfo<polarPointObject>;
 
 /**
  * @docid _viz_polar_chart_PointHoverChangedEvent
@@ -224,7 +224,7 @@ export type PointSelectionChangedEvent = EventInfo<dxPolarChart> & PointInteract
  * @type object
  * @inherits NativeEventInfo
  */
-export type SeriesClickEvent = NativeEventInfo<dxPolarChart, MouseEvent | PointerEvent> & {
+export type SeriesClickEvent = NativeEventInfo<dxPolarChart, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_polar_chart_SeriesClickEvent.target */
     readonly target: polarChartSeriesObject;
 };

@@ -43,9 +43,11 @@ import { DxoFontModule } from 'devextreme-angular/ui/nested';
 import { DxoFormatModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 
+import { DxoSparklineAccessibilityModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineBorderModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineFontModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineFormatModule } from 'devextreme-angular/ui/sparkline/nested';
+import { DxoSparklineKeyboardNavigationModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineMarginModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineShadowModule } from 'devextreme-angular/ui/sparkline/nested';
 import { DxoSparklineSizeModule } from 'devextreme-angular/ui/sparkline/nested';
@@ -71,6 +73,17 @@ import { DxoSparklineTooltipModule } from 'devextreme-angular/ui/sparkline/neste
 export class DxSparklineComponent extends DxComponent implements OnDestroy, OnChanges, DoCheck {
 
     instance: DxSparkline = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxSparklineOptions.argumentField]
@@ -169,6 +182,17 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
     }
     set ignoreEmptyPoints(value: boolean) {
         this._setOption('ignoreEmptyPoints', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -466,6 +490,11 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() argumentFieldChange: EventEmitter<string>;
 
     /**
@@ -507,6 +536,11 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() ignoreEmptyPointsChange: EventEmitter<boolean>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -638,6 +672,7 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'argumentFieldChange' },
             { emit: 'barNegativeColorChange' },
             { emit: 'barPositiveColorChange' },
@@ -647,6 +682,7 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
             { emit: 'encodeHtmlChange' },
             { emit: 'firstLastColorChange' },
             { emit: 'ignoreEmptyPointsChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'lineColorChange' },
             { emit: 'lineWidthChange' },
             { emit: 'lossColorChange' },
@@ -723,9 +759,11 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
     DxoFontModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoSparklineAccessibilityModule,
     DxoSparklineBorderModule,
     DxoSparklineFontModule,
     DxoSparklineFormatModule,
+    DxoSparklineKeyboardNavigationModule,
     DxoSparklineMarginModule,
     DxoSparklineShadowModule,
     DxoSparklineSizeModule,
@@ -742,9 +780,11 @@ export class DxSparklineComponent extends DxComponent implements OnDestroy, OnCh
     DxoFontModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoSparklineAccessibilityModule,
     DxoSparklineBorderModule,
     DxoSparklineFontModule,
     DxoSparklineFormatModule,
+    DxoSparklineKeyboardNavigationModule,
     DxoSparklineMarginModule,
     DxoSparklineShadowModule,
     DxoSparklineSizeModule,

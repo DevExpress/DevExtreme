@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './animation';
 export * from './bar-gauge-title-subtitle';
 export * from './bar-gauge-title';
@@ -7,6 +8,7 @@ export * from './font';
 export * from './format';
 export * from './geometry';
 export * from './item-text-format';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './legend-border';
 export * from './legend-title-subtitle';

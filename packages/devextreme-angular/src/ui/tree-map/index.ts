@@ -54,6 +54,7 @@ import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 import { DxoFormatModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 
+import { DxoTreeMapAccessibilityModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapBorderModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapColorizerModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapExportModule } from 'devextreme-angular/ui/tree-map/nested';
@@ -62,6 +63,7 @@ import { DxoTreeMapFormatModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapGroupModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapGroupLabelModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapHoverStyleModule } from 'devextreme-angular/ui/tree-map/nested';
+import { DxoTreeMapKeyboardNavigationModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapLabelModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapLoadingIndicatorModule } from 'devextreme-angular/ui/tree-map/nested';
 import { DxoTreeMapMarginModule } from 'devextreme-angular/ui/tree-map/nested';
@@ -96,6 +98,17 @@ import { DxoTreeMapTreeMapborderModule } from 'devextreme-angular/ui/tree-map/ne
 export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChanges, DoCheck {
 
     instance: DxTreeMap = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxTreeMapOptions.childrenField]
@@ -227,6 +240,17 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     }
     set interactWithGroup(value: boolean) {
         this._setOption('interactWithGroup', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -478,6 +502,11 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() childrenFieldChange: EventEmitter<string>;
 
     /**
@@ -534,6 +563,11 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() interactWithGroupChange: EventEmitter<boolean>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -639,6 +673,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
             { subscribe: 'nodesRendering', emit: 'onNodesRendering' },
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'selectionChanged', emit: 'onSelectionChanged' },
+            { emit: 'accessibilityChange' },
             { emit: 'childrenFieldChange' },
             { emit: 'colorFieldChange' },
             { emit: 'colorizerChange' },
@@ -651,6 +686,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
             { emit: 'hoverEnabledChange' },
             { emit: 'idFieldChange' },
             { emit: 'interactWithGroupChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'labelFieldChange' },
             { emit: 'layoutAlgorithmChange' },
             { emit: 'layoutDirectionChange' },
@@ -731,6 +767,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     DxoTooltipModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoTreeMapAccessibilityModule,
     DxoTreeMapBorderModule,
     DxoTreeMapColorizerModule,
     DxoTreeMapExportModule,
@@ -739,6 +776,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     DxoTreeMapGroupModule,
     DxoTreeMapGroupLabelModule,
     DxoTreeMapHoverStyleModule,
+    DxoTreeMapKeyboardNavigationModule,
     DxoTreeMapLabelModule,
     DxoTreeMapLoadingIndicatorModule,
     DxoTreeMapMarginModule,
@@ -774,6 +812,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     DxoTooltipModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoTreeMapAccessibilityModule,
     DxoTreeMapBorderModule,
     DxoTreeMapColorizerModule,
     DxoTreeMapExportModule,
@@ -782,6 +821,7 @@ export class DxTreeMapComponent extends DxComponent implements OnDestroy, OnChan
     DxoTreeMapGroupModule,
     DxoTreeMapGroupLabelModule,
     DxoTreeMapHoverStyleModule,
+    DxoTreeMapKeyboardNavigationModule,
     DxoTreeMapLabelModule,
     DxoTreeMapLoadingIndicatorModule,
     DxoTreeMapMarginModule,

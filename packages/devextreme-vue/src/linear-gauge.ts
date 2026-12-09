@@ -45,6 +45,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "animation" |
   "containerBackgroundColor" |
   "disabled" |
@@ -52,6 +53,7 @@ type AccessibleOptions = Pick<Properties,
   "encodeHtml" |
   "export" |
   "geometry" |
+  "keyboardNavigation" |
   "loadingIndicator" |
   "margin" |
   "onDisposing" |
@@ -85,6 +87,7 @@ interface DxLinearGauge extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     animation: Object as PropType<Record<string, any>>,
     containerBackgroundColor: String,
     disabled: Boolean,
@@ -92,6 +95,7 @@ const componentConfig = {
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
     geometry: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
     margin: Object as PropType<Record<string, any>>,
     onDisposing: Function as PropType<((e: DisposingEvent) => void)>,
@@ -121,6 +125,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:animation": null,
     "update:containerBackgroundColor": null,
     "update:disabled": null,
@@ -128,6 +133,7 @@ const componentConfig = {
     "update:encodeHtml": null,
     "update:export": null,
     "update:geometry": null,
+    "update:keyboardNavigation": null,
     "update:loadingIndicator": null,
     "update:margin": null,
     "update:onDisposing": null,
@@ -163,9 +169,11 @@ const componentConfig = {
     (this as any).$_WidgetClass = LinearGauge;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       animation: { isCollectionItem: false, optionName: "animation" },
       export: { isCollectionItem: false, optionName: "export" },
       geometry: { isCollectionItem: false, optionName: "geometry" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
       margin: { isCollectionItem: false, optionName: "margin" },
       rangeContainer: { isCollectionItem: false, optionName: "rangeContainer" },
@@ -183,6 +191,23 @@ prepareComponentConfig(componentConfig);
 
 const DxLinearGauge = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAnimationConfig = {
   emits: {
@@ -367,6 +392,23 @@ prepareConfigurationComponentConfig(DxGeometryConfig);
 const DxGeometry = defineComponent(DxGeometryConfig);
 
 (DxGeometry as any).$_optionName = "geometry";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -933,6 +975,7 @@ const DxWidth = defineComponent(DxWidthConfig);
 export default DxLinearGauge;
 export {
   DxLinearGauge,
+  DxAccessibility,
   DxAnimation,
   DxBackgroundColor,
   DxBorder,
@@ -941,6 +984,7 @@ export {
   DxFont,
   DxFormat,
   DxGeometry,
+  DxKeyboardNavigation,
   DxLabel,
   DxLoadingIndicator,
   DxMargin,

@@ -64,6 +64,7 @@ import { DxoBorderModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 import { DxoValueIndicatorModule } from 'devextreme-angular/ui/nested';
 
+import { DxoLinearGaugeAccessibilityModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeAnimationModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeBackgroundColorModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeBorderModule } from 'devextreme-angular/ui/linear-gauge/nested';
@@ -72,6 +73,7 @@ import { DxoLinearGaugeExportModule } from 'devextreme-angular/ui/linear-gauge/n
 import { DxoLinearGaugeFontModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeFormatModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeGeometryModule } from 'devextreme-angular/ui/linear-gauge/nested';
+import { DxoLinearGaugeKeyboardNavigationModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeLabelModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeLoadingIndicatorModule } from 'devextreme-angular/ui/linear-gauge/nested';
 import { DxoLinearGaugeMarginModule } from 'devextreme-angular/ui/linear-gauge/nested';
@@ -118,6 +120,17 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     }
 
     instance: DxLinearGauge = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:BaseGaugeOptions.animation]
@@ -194,6 +207,17 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     }
     set geometry(value: { orientation?: Orientation }) {
         this._setOption('geometry', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -414,6 +438,11 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() animationChange: EventEmitter<{ duration?: number, easing?: AnimationEaseMode, enabled?: boolean }>;
 
     /**
@@ -445,6 +474,11 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() geometryChange: EventEmitter<{ orientation?: Orientation }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -541,6 +575,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'animationChange' },
             { emit: 'containerBackgroundColorChange' },
             { emit: 'disabledChange' },
@@ -548,6 +583,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
             { emit: 'geometryChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
             { emit: 'pathModifiedChange' },
@@ -635,6 +671,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     DxoBorderModule,
     DxoShadowModule,
     DxoValueIndicatorModule,
+    DxoLinearGaugeAccessibilityModule,
     DxoLinearGaugeAnimationModule,
     DxoLinearGaugeBackgroundColorModule,
     DxoLinearGaugeBorderModule,
@@ -643,6 +680,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     DxoLinearGaugeFontModule,
     DxoLinearGaugeFormatModule,
     DxoLinearGaugeGeometryModule,
+    DxoLinearGaugeKeyboardNavigationModule,
     DxoLinearGaugeLabelModule,
     DxoLinearGaugeLoadingIndicatorModule,
     DxoLinearGaugeMarginModule,
@@ -690,6 +728,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     DxoBorderModule,
     DxoShadowModule,
     DxoValueIndicatorModule,
+    DxoLinearGaugeAccessibilityModule,
     DxoLinearGaugeAnimationModule,
     DxoLinearGaugeBackgroundColorModule,
     DxoLinearGaugeBorderModule,
@@ -698,6 +737,7 @@ export class DxLinearGaugeComponent extends DxComponent implements OnDestroy, On
     DxoLinearGaugeFontModule,
     DxoLinearGaugeFormatModule,
     DxoLinearGaugeGeometryModule,
+    DxoLinearGaugeKeyboardNavigationModule,
     DxoLinearGaugeLabelModule,
     DxoLinearGaugeLoadingIndicatorModule,
     DxoLinearGaugeMarginModule,

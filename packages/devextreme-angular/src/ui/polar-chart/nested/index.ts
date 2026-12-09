@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './adaptive-layout';
 export * from './animation';
 export * from './annotation-border';
@@ -31,6 +32,7 @@ export * from './grid';
 export * from './hatching';
 export * from './hover-style';
 export * from './image';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './legend-title-subtitle';
 export * from './legend-title';

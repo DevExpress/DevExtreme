@@ -68,6 +68,7 @@ import { DxoSeriesTemplateModule } from 'devextreme-angular/ui/nested';
 import { DxoSizeModule } from 'devextreme-angular/ui/nested';
 import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 
+import { DxoPieChartAccessibilityModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartAdaptiveLayoutModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartAnimationModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxiPieChartAnnotationModule } from 'devextreme-angular/ui/pie-chart/nested';
@@ -84,6 +85,7 @@ import { DxoPieChartFormatModule } from 'devextreme-angular/ui/pie-chart/nested'
 import { DxoPieChartHatchingModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartHoverStyleModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartImageModule } from 'devextreme-angular/ui/pie-chart/nested';
+import { DxoPieChartKeyboardNavigationModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartLabelModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartLegendModule } from 'devextreme-angular/ui/pie-chart/nested';
 import { DxoPieChartLegendTitleModule } from 'devextreme-angular/ui/pie-chart/nested';
@@ -138,6 +140,17 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     }
 
     instance: DxPieChart = null;
+
+    /**
+     * [descr:BaseChartOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxPieChartOptions.adaptiveLayout]
@@ -313,6 +326,17 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     }
     set innerRadius(value: number) {
         this._setOption('innerRadius', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -624,6 +648,11 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ customizePointDescription?: ((pointInfo: any) => string) | undefined, customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined, description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() adaptiveLayoutChange: EventEmitter<{ height?: number, keepLabels?: boolean, width?: number }>;
 
     /**
@@ -700,6 +729,11 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() innerRadiusChange: EventEmitter<number>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -831,6 +865,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
             { subscribe: 'pointSelectionChanged', emit: 'onPointSelectionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'adaptiveLayoutChange' },
             { emit: 'animationChange' },
             { emit: 'annotationsChange' },
@@ -847,6 +882,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
             { emit: 'innerRadiusChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'legendChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
@@ -949,6 +985,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     DxoSeriesTemplateModule,
     DxoSizeModule,
     DxoTooltipModule,
+    DxoPieChartAccessibilityModule,
     DxoPieChartAdaptiveLayoutModule,
     DxoPieChartAnimationModule,
     DxiPieChartAnnotationModule,
@@ -965,6 +1002,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     DxoPieChartHatchingModule,
     DxoPieChartHoverStyleModule,
     DxoPieChartImageModule,
+    DxoPieChartKeyboardNavigationModule,
     DxoPieChartLabelModule,
     DxoPieChartLegendModule,
     DxoPieChartLegendTitleModule,
@@ -1017,6 +1055,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     DxoSeriesTemplateModule,
     DxoSizeModule,
     DxoTooltipModule,
+    DxoPieChartAccessibilityModule,
     DxoPieChartAdaptiveLayoutModule,
     DxoPieChartAnimationModule,
     DxiPieChartAnnotationModule,
@@ -1033,6 +1072,7 @@ export class DxPieChartComponent extends DxComponent implements OnDestroy, OnCha
     DxoPieChartHatchingModule,
     DxoPieChartHoverStyleModule,
     DxoPieChartImageModule,
+    DxoPieChartKeyboardNavigationModule,
     DxoPieChartLabelModule,
     DxoPieChartLegendModule,
     DxoPieChartLegendTitleModule,

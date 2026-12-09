@@ -60,6 +60,7 @@ import { DxoProjectionModule } from 'devextreme-angular/ui/nested';
 import { DxoSizeModule } from 'devextreme-angular/ui/nested';
 import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 
+import { DxoVectorMapAccessibilityModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxiVectorMapAnnotationModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxoVectorMapAnnotationBorderModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxoVectorMapBackgroundModule } from 'devextreme-angular/ui/vector-map/nested';
@@ -69,6 +70,7 @@ import { DxoVectorMapControlBarModule } from 'devextreme-angular/ui/vector-map/n
 import { DxoVectorMapExportModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxoVectorMapFontModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxoVectorMapImageModule } from 'devextreme-angular/ui/vector-map/nested';
+import { DxoVectorMapKeyboardNavigationModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxoVectorMapLabelModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxiVectorMapLayerModule } from 'devextreme-angular/ui/vector-map/nested';
 import { DxiVectorMapLegendModule } from 'devextreme-angular/ui/vector-map/nested';
@@ -127,6 +129,17 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     }
 
     instance: DxVectorMap = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxVectorMapOptions.annotations]
@@ -247,6 +260,17 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     }
     set export(value: { backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }) {
         this._setOption('export', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -509,6 +533,11 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() annotationsChange: EventEmitter<Array<any | dxVectorMapAnnotationConfig>>;
 
     /**
@@ -560,6 +589,11 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() exportChange: EventEmitter<{ backgroundColor?: string, enabled?: boolean, fileName?: string, formats?: Array<ExportFormat>, margin?: number, printingEnabled?: boolean, svgToCanvas?: ((svg: any, canvas: any) => any) | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -670,6 +704,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
             { subscribe: 'zoomFactorChanged', emit: 'onZoomFactorChanged' },
+            { emit: 'accessibilityChange' },
             { emit: 'annotationsChange' },
             { emit: 'backgroundChange' },
             { emit: 'boundsChange' },
@@ -681,6 +716,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
             { emit: 'elementAttrChange' },
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'layersChange' },
             { emit: 'legendsChange' },
             { emit: 'loadingIndicatorChange' },
@@ -773,6 +809,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     DxoProjectionModule,
     DxoSizeModule,
     DxoTooltipModule,
+    DxoVectorMapAccessibilityModule,
     DxiVectorMapAnnotationModule,
     DxoVectorMapAnnotationBorderModule,
     DxoVectorMapBackgroundModule,
@@ -782,6 +819,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     DxoVectorMapExportModule,
     DxoVectorMapFontModule,
     DxoVectorMapImageModule,
+    DxoVectorMapKeyboardNavigationModule,
     DxoVectorMapLabelModule,
     DxiVectorMapLayerModule,
     DxiVectorMapLegendModule,
@@ -824,6 +862,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     DxoProjectionModule,
     DxoSizeModule,
     DxoTooltipModule,
+    DxoVectorMapAccessibilityModule,
     DxiVectorMapAnnotationModule,
     DxoVectorMapAnnotationBorderModule,
     DxoVectorMapBackgroundModule,
@@ -833,6 +872,7 @@ export class DxVectorMapComponent extends DxComponent implements OnDestroy, OnCh
     DxoVectorMapExportModule,
     DxoVectorMapFontModule,
     DxoVectorMapImageModule,
+    DxoVectorMapKeyboardNavigationModule,
     DxoVectorMapLabelModule,
     DxiVectorMapLayerModule,
     DxiVectorMapLegendModule,

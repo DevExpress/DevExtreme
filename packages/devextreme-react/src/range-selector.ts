@@ -65,11 +65,13 @@ const RangeSelector = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         background: { optionName: "background", isCollectionItem: false },
         behavior: { optionName: "behavior", isCollectionItem: false },
         chart: { optionName: "chart", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
         indent: { optionName: "indent", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
         margin: { optionName: "margin", isCollectionItem: false },
         scale: { optionName: "scale", isCollectionItem: false },
@@ -96,6 +98,24 @@ const RangeSelector = memo(
   ),
 ) as (props: React.PropsWithChildren<IRangeSelectorOptions> & { ref?: Ref<RangeSelectorRef> }) => ReactElement | null;
 
+
+// owners:
+// RangeSelector
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // CommonSeriesSettings
@@ -980,6 +1000,24 @@ const _componentIndent = (props: IIndentProps) => {
 };
 
 const Indent = Object.assign<typeof _componentIndent, NestedComponentMeta>(_componentIndent, {
+  componentType: "option",
+});
+
+// owners:
+// RangeSelector
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -2258,6 +2296,8 @@ export {
   RangeSelector,
   IRangeSelectorOptions,
   RangeSelectorRef,
+  Accessibility,
+  IAccessibilityProps,
   Aggregation,
   IAggregationProps,
   AggregationInterval,
@@ -2308,6 +2348,8 @@ export {
   IImageProps,
   Indent,
   IIndentProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Length,
