@@ -109,7 +109,7 @@ let globalColumnId = 1;
 export class ColumnsController extends modules.Controller {
   private skipProcessingColumnsChange: string | false = false;
 
-  public _commandColumns!: Column[];
+  private commandColumns!: Column[];
 
   public _columns!: WithCellValueCalculator<Column>[];
 
@@ -121,7 +121,7 @@ export class ColumnsController extends modules.Controller {
 
   private appliedDataSourceAdapter?: DataSourceAdapter | null;
 
-  public _ignoreColumnOptionNames!: string[] | null;
+  private ignoreColumnOptionNames!: string[] | null;
 
   private generatedColumnsCount?: number | undefined;
 
@@ -137,7 +137,7 @@ export class ColumnsController extends modules.Controller {
 
   private previousColumns?: Column[];
 
-  public _hasUserState!: boolean;
+  private hasUserState!: boolean;
 
   private __groupingUpdated?: boolean;
 
@@ -175,7 +175,7 @@ export class ColumnsController extends modules.Controller {
   public init(isApplyingUserState?: boolean): void {
     const columns = this.option('columns');
 
-    this._commandColumns = this._commandColumns || [];
+    this.commandColumns = this.commandColumns || [];
     this._columns = this._columns || [];
     this._isColumnsFromOptions = !!columns;
 
@@ -216,7 +216,7 @@ export class ColumnsController extends modules.Controller {
     };
   }
 
-  public _getFirstItems(dataSourceAdapter?: DataSourceAdapter): RawItemData[] {
+  protected getFirstItems(dataSourceAdapter?: DataSourceAdapter | null): RawItemData[] {
     let items: RawItemData[] = [];
 
     const getFirstItemsCore = (
@@ -312,7 +312,7 @@ export class ColumnsController extends modules.Controller {
         if (!this.skipProcessingColumnsChange) {
           if (args.fullName === 'columns') {
             this.columnsUserState = null;
-            this._ignoreColumnOptionNames = null;
+            this.ignoreColumnOptionNames = null;
             this.init();
           } else {
             this._columnOptionChanged(args);
@@ -461,9 +461,8 @@ export class ColumnsController extends modules.Controller {
 
   /**
    * @extended: virtual_columns
-   * @private
    */
-  public resetColumnsCache(): void {
+  protected resetColumnsCache(): void {
     this._visibleColumns = undefined;
     this._fixedColumns = undefined;
     this._rowCount = undefined;
@@ -489,7 +488,7 @@ export class ColumnsController extends modules.Controller {
       }
     });
 
-    this._commandColumns.forEach((column, index) => {
+    this.commandColumns.forEach((column, index) => {
       column.index = -(index + 1);
     });
   }
@@ -536,11 +535,11 @@ export class ColumnsController extends modules.Controller {
   public reinit(ignoreColumnOptionNames?: string[] | false): void {
     this.columnsUserState = this.getUserState();
     // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- false clears list
-    this._ignoreColumnOptionNames = ignoreColumnOptionNames || null;
+    this.ignoreColumnOptionNames = ignoreColumnOptionNames || null;
     this.init();
 
     if (ignoreColumnOptionNames) {
-      this._ignoreColumnOptionNames = null;
+      this.ignoreColumnOptionNames = null;
     }
   }
 
@@ -848,7 +847,7 @@ export class ColumnsController extends modules.Controller {
     return expandColumns;
   }
 
-  public getBandColumnsCache(): BandColumnsCache {
+  private getBandColumnsCache(): BandColumnsCache {
     if (!this.bandColumnsCache) {
       const columns = this._columns;
       const columnChildrenByIndex: Record<number, Column[]> = {};
@@ -986,7 +985,7 @@ export class ColumnsController extends modules.Controller {
 
   private _compileVisibleColumnsCore(): Column[][] {
     const bandColumnsCache = this.getBandColumnsCache();
-    const columns: Column[] = this.mergeColumns(this._columns, this._commandColumns, true);
+    const columns: Column[] = this.mergeColumns(this._columns, this.commandColumns, true);
 
     this.processBandColumns(columns, bandColumnsCache);
 
@@ -1597,9 +1596,9 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  public updateColumnDataTypes(dataSourceAdapter?: DataSourceAdapter): boolean {
+  public updateColumnDataTypes(dataSourceAdapter?: DataSourceAdapter | null): boolean {
     const dateSerializationFormat = this.option('dateSerializationFormat');
-    const firstItems = this._getFirstItems(dataSourceAdapter);
+    const firstItems = this.getFirstItems(dataSourceAdapter);
     let isColumnDataTypesUpdated = false;
 
     each(this._columns, (index, column) => {
@@ -1875,7 +1874,7 @@ export class ColumnsController extends modules.Controller {
     }
 
     const shouldApplyGrouping = (Boolean(needToApplyGroupingFromDataSource)
-        || (!columnsGroupParameters && !this._hasUserState))
+        || (!columnsGroupParameters && !this.hasUserState))
         && (groupingChanged || groupExpandingChanged);
     if (shouldApplyGrouping) {
       /// #DEBUG
@@ -1894,7 +1893,7 @@ export class ColumnsController extends modules.Controller {
     }
 
     const shouldApplySorting = (Boolean(needToApplySortingFromDataSource)
-        || (!columnsSortParameters && !this._hasUserState)) && sortingChanged;
+        || (!columnsSortParameters && !this.hasUserState)) && sortingChanged;
     if (shouldApplySorting) {
       /// #DEBUG
       this.__sortingUpdated = true;
@@ -1940,7 +1939,7 @@ export class ColumnsController extends modules.Controller {
     notFireEvent?: boolean,
   ): unknown {
     const columnsWithoutCommands: Column[] = this._columns;
-    const columns = columnsWithoutCommands.concat(this._commandColumns);
+    const columns = columnsWithoutCommands.concat(this.commandColumns);
     const column = findColumn(columns, identifier);
 
     if (!column) {
@@ -2201,7 +2200,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  private clearSorting(): void {
+  public clearSorting(): void {
     const columnCount = this.columnCount();
 
     this.beginUpdate();
@@ -2375,7 +2374,7 @@ export class ColumnsController extends modules.Controller {
   ): WithCellValueCalculator<Column>[] {
     const fieldNames: Record<string, true> = {};
 
-    this._getFirstItems(dataSourceAdapter).forEach((item) => {
+    this.getFirstItems(dataSourceAdapter).forEach((item) => {
       if (!item) {
         return;
       }
@@ -2402,7 +2401,7 @@ export class ColumnsController extends modules.Controller {
     this.updateColumnDataTypes();
   }
 
-  private addColumn(options: Column | string): void {
+  public addColumn(options: Column | string): void {
     let column = this.createColumn(options) as WithCellValueCalculator<Column>;
     const index = this._columns.length;
 
@@ -2419,7 +2418,7 @@ export class ColumnsController extends modules.Controller {
     this.checkColumns();
   }
 
-  private deleteColumn(id: ColumnIdentifier): void {
+  public deleteColumn(id: ColumnIdentifier): void {
     const column = this.columnOption(id);
 
     if (column && isDefined(column.index) && column.index >= 0) {
@@ -2446,13 +2445,13 @@ export class ColumnsController extends modules.Controller {
   }
 
   public addCommandColumn(options: Column): void {
-    let commandColumn = this._commandColumns.find((column) => (
+    let commandColumn = this.commandColumns.find((column) => (
       column.command === options.command
     ));
 
     if (!commandColumn) {
       commandColumn = options;
-      this._commandColumns.push(commandColumn);
+      this.commandColumns.push(commandColumn);
     }
   }
 
@@ -2466,8 +2465,8 @@ export class ColumnsController extends modules.Controller {
     const { columns, hasAddedBands } = new UserStateApplier({
       columns: this._columns,
       columnsUserState,
-      ignoreColumnOptionNames: this._ignoreColumnOptionNames ?? [],
-      hasUserState: this._hasUserState,
+      ignoreColumnOptionNames: this.ignoreColumnOptionNames ?? [],
+      hasUserState: this.hasUserState,
       createColumn: (columnOptions): WithCellValueCalculator<Column> => this.createColumn(
         isString(columnOptions) ? { dataField: columnOptions } : columnOptions,
       ),
@@ -2481,7 +2480,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  private getUserState(): ColumnUserState[] {
+  public getUserState(): ColumnUserState[] {
     const columns = this._columns;
     const result: ColumnUserState[] = [];
     let i = 0;
@@ -2550,8 +2549,8 @@ export class ColumnsController extends modules.Controller {
     state?.forEach(this.setName);
 
     this.columnsUserState = state;
-    this._ignoreColumnOptionNames = this.getIgnoreColumnOptionNames();
-    this._hasUserState = !!state;
+    this.ignoreColumnOptionNames = this.getIgnoreColumnOptionNames();
+    this.hasUserState = !!state;
 
     this.updateColumnChanges('filtering');
     this.init(true);
@@ -3023,7 +3022,7 @@ export class ColumnsController extends modules.Controller {
     return false;
   }
 
-  public getColumnOptionNameByFullName(fullName: string): string {
+  private getColumnOptionNameByFullName(fullName: string): string {
     return fullName.replace(COLUMN_OPTION_REGEXP, '');
   }
 
