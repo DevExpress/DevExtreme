@@ -1,10 +1,8 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDate, isDefined, isNumeric } from '@ts/core/utils/type';
 import { ThemeManager as ChartThemeManager } from '@ts/viz/components/chart_theme_manager';
+import type { GroupsData } from '@ts/viz/components/data_validator';
 import { validateData } from '@ts/viz/components/data_validator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import { SeriesFamily } from '@ts/viz/core/series_family';
@@ -79,7 +77,7 @@ const processSeriesFamilies = function (
   return families;
 };
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let SeriesDataSource = class SeriesDataSource {
   declare _themeManager: ChartThemeManagerInstance;
 
@@ -116,20 +114,15 @@ export let SeriesDataSource = class SeriesDataSource {
 
   _calculateSeries(options: SeriesDataSourceOptions): ThemeValue[] {
     const series: ThemeValue[] = [];
-    let particularSeriesOptions;
-    let seriesTheme;
     const data = options.dataSource || [];
-    let parsedData;
     const chartThemeManager = this._themeManager;
     const seriesTemplate = chartThemeManager.getOptions('seriesTemplate');
     let allSeriesOptions = seriesTemplate
       ? processSeriesTemplate(seriesTemplate, data)
       : options.chart.series;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let dataSourceField;
     const valueAxis = this._valueAxis;
-    let i;
-    let newSeries;
-    let groupsData;
 
     if (options.dataSource && !allSeriesOptions) {
       dataSourceField = options.dataSourceField || 'arg';
@@ -144,19 +137,19 @@ export let SeriesDataSource = class SeriesDataSource {
       allSeriesOptions = allSeriesOptions ? [allSeriesOptions] : [];
     }
 
-    for (i = 0; i < allSeriesOptions.length; i += 1) {
-      particularSeriesOptions = extend(true, {}, allSeriesOptions[i]);
+    for (let i = 0; i < allSeriesOptions.length; i += 1) {
+      const particularSeriesOptions = extend(true, {}, allSeriesOptions[i]);
 
       particularSeriesOptions.rotated = false;
 
-      seriesTheme = chartThemeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
+      const seriesTheme = chartThemeManager.getOptions('series', particularSeriesOptions, allSeriesOptions.length);
       seriesTheme.argumentField = seriesTheme.argumentField || options.dataSourceField;// B253068
       if (!seriesTheme.name) {
         seriesTheme.name = `Series ${(i + 1).toString()}`;
       }
       if (data && data.length > 0) {
         // TODO
-        newSeries = new Series({
+        const newSeries = new Series({
           renderer: options.renderer,
           argumentAxis: options.argumentAxis,
           valueAxis: options.valueAxis,
@@ -167,7 +160,7 @@ export let SeriesDataSource = class SeriesDataSource {
     }
 
     if (series.length) {
-      groupsData = {
+      const groupsData: GroupsData = {
         groups: [{
           series,
           valueAxis: options.valueAxis,
@@ -182,10 +175,10 @@ export let SeriesDataSource = class SeriesDataSource {
           type: options.axisType,
         },
       };
-      parsedData = validateData(data, groupsData, options.incidentOccurred, chartThemeManager.getOptions('dataPrepareSettings'));
+      const parsedData = validateData(data, groupsData, options.incidentOccurred, chartThemeManager.getOptions('dataPrepareSettings'));
       this.argCategories = groupsData.categories;
-      for (i = 0; i < series.length; i += 1) {
-        series[i].updateData(parsedData[series[i].getArgumentField()]);
+      for (const singleSeries of series) {
+        singleSeries.updateData(parsedData[singleSeries.getArgumentField()]);
       }
     }
     return series;
@@ -230,6 +223,7 @@ export let SeriesDataSource = class SeriesDataSource {
   }
 
   getBoundRange(): BoundRange {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let rangeData;
     const valueAxis = this._valueAxis;
     const valRange = new Range({
@@ -241,10 +235,6 @@ export let SeriesDataSource = class SeriesDataSource {
       base: valueAxis.logarithmBase,
     });
     const argRange = new Range({});
-    let rangeYSize;
-    let rangeVisibleSizeY;
-    let minIndent;
-    let maxIndent;
 
     each(this._series, (_, series) => {
       rangeData = series.getRangeData();
@@ -253,11 +243,12 @@ export let SeriesDataSource = class SeriesDataSource {
     });
 
     if (!valRange.isEmpty() && !argRange.isEmpty()) {
-      minIndent = valueAxis.inverted ? this._indent.top : this._indent.bottom;
-      maxIndent = valueAxis.inverted ? this._indent.bottom : this._indent.top;
-      rangeYSize = valRange.max - valRange.min;
-      rangeVisibleSizeY = (isNumeric(valRange.maxVisible) ? valRange.maxVisible : valRange.max)
-        - (isNumeric(valRange.minVisible) ? valRange.minVisible : valRange.min);
+      const minIndent = valueAxis.inverted ? this._indent.top : this._indent.bottom;
+      const maxIndent = valueAxis.inverted ? this._indent.bottom : this._indent.top;
+      const rangeYSize = valRange.max - valRange.min;
+      const rangeVisibleSizeY = (
+        isNumeric(valRange.maxVisible) ? valRange.maxVisible : valRange.max
+      ) - (isNumeric(valRange.minVisible) ? valRange.minVisible : valRange.min);
       // B253717
       if (isDate(valRange.min)) {
         valRange.min = new Date(valRange.min.valueOf() - rangeYSize * minIndent);
@@ -320,8 +311,7 @@ export let SeriesDataSource = class SeriesDataSource {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_SeriesDataSource(value: typeof SeriesDataSource): void {
   SeriesDataSource = value;
 }

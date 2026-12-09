@@ -2,7 +2,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Column, GridsEditMode, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { addFocusableElementBefore } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -21,7 +21,6 @@ import { getFirstDataRow } from '../../helpers/getFirstDataRow';
 import { typeText } from '../../helpers/typeText';
 import { waitForQueuedTimers } from '../../helpers/waitForQueuedTimers';
 
-const OTHER_CONTAINER_SELECTOR = '#otherContainer';
 const FOCUSABLE_START = '#focusable-start';
 const FOCUSED_STATE_CLASS = 'dx-state-focused';
 const SELECTION_CLASS = 'dx-selection';
@@ -3263,7 +3262,7 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(dataGrid.getDataCell(0, 0).element).toBeFocused();
     await page.keyboard.press('Enter');
 
-    await expect(page.locator('#otherContainer')).toHaveText('0');
+    await expect(page.locator(OTHER_CONTAINER_SELECTOR)).toHaveText('0');
   });
 
   test('DataGrid - onFocusedCellChanged parameters should be correct when focusing the first cell (T1282664)', async ({ page }) => {
@@ -3589,7 +3588,7 @@ test.describe('Keyboard Navigation - common', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
 
-    await expect(page.locator('#otherContainer')).toHaveText('second button');
+    await expect(page.locator(OTHER_CONTAINER_SELECTOR)).toHaveText('second button');
   });
 
   test('DataGrid - Data rows are skipped during Tab navigation if the first column is hidden via hidingPriority (T1228477)', async ({ page }) => {

@@ -2,10 +2,10 @@
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
+import { loadThemeFonts } from '../../../../helpers/loadThemeFonts';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { getData } from '../../helpers/generateDataSourceData';
-import { loadThemeFonts } from '../../helpers/loadThemeFonts';
 
 test.describe('Sticky columns - Drag and Drop', () => {
   test('Fixed columns should work when drag and drop rows are enabled', async ({ page }) => {

@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable max-depth */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { reverseEach as _reverseEach } from '@ts/core/utils/iterator';
@@ -83,13 +79,30 @@ function estimateBubbleSize(
   return Math.min(width, height) * maxSize;
 }
 
+function wrapVisualRange(
+  fullName: string,
+  value: ThemeValue,
+): Record<string, ThemeValue> | undefined {
+  const pathElements = fullName.split('.');
+  const destElem = pathElements.at(-1);
+
+  if (destElem === 'endValue' || destElem === 'startValue') {
+    return {
+      [destElem]: value,
+    };
+  }
+  return undefined;
+}
+
 function setAxisVisualRangeByOption(
   arg: ThemeValue,
   axis: AxisInstance,
   isDirectOption: boolean,
   index?: number,
 ): void {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let options: { skipEventRising?: boolean; allowPartialUpdate?: boolean } | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let visualRange: ThemeValue;
 
   if (isDirectOption) {
@@ -126,24 +139,10 @@ function getAxisTypes(
   return { valueAxisType, valueType };
 }
 
-function wrapVisualRange(
-  fullName: string,
-  value: ThemeValue,
-): Record<string, ThemeValue> | undefined {
-  const pathElements = fullName.split('.');
-  const destElem = pathElements.at(-1);
-
-  if (destElem === 'endValue' || destElem === 'startValue') {
-    return {
-      [destElem]: value,
-    };
-  }
-  return undefined;
-}
-
-/* eslint-disable @typescript-eslint/method-signature-style */
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export interface AdvancedChart {
   _axesReinitialized: boolean;
   _panesClipRects: PanesClipRects;
@@ -163,9 +162,10 @@ export interface AdvancedChart {
   _getSeriesForPane(paneName: string): ChartSeries[];
   _prepareAxisOptions(typeSelector: string, userOptions: ThemeValue, rotated?: boolean): ThemeValue;
 }
+/* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description chart widgets override these prototype members as methods */
+chart widgets override these prototype members as methods */
 export class AdvancedChart extends BaseChart {
   _initCore(): void {
     this._panesClipRects = {};
@@ -253,6 +253,7 @@ export class AdvancedChart extends BaseChart {
     const valueAxesPopulatedOptions: ThemeValue[] = [];
     const axisNames: string[] = [];
     let valueAxesCounter = 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let paneWithNonVirtualAxis: string;
     const crosshairMargins = this._getCrosshairMargins();
 
@@ -443,6 +444,7 @@ export class AdvancedChart extends BaseChart {
   _processSeriesFamilies(): void {
     const types: string[] = [];
     const families: InstanceType<typeof SeriesFamily>[] = [];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let paneSeries: ChartSeries[];
     const themeManager = this._themeManager;
     const negativesAsZeroes = themeManager.getOptions('negativesAsZeroes');
@@ -891,6 +893,7 @@ export class AdvancedChart extends BaseChart {
     let axes: AxisInstance[] = [];
 
     if (isDirectOption) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let axisPath: string | undefined;
       if (arg.fullName) {
         axisPath = arg.fullName.slice(0, arg.fullName.indexOf('.'));
@@ -913,6 +916,7 @@ export class AdvancedChart extends BaseChart {
   _optionChanged(arg: ThemeValue): void {
     if (!this._optionChangedLocker) {
       const optionName = 'visualRange';
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let isDirectOption: boolean | undefined;
       if (arg.fullName.split('.').indexOf(optionName) > 0) {
         isDirectOption = true;
@@ -923,14 +927,12 @@ export class AdvancedChart extends BaseChart {
       if (_isDefined(isDirectOption)) {
         const axes = this._getAxesByOptionPath(arg, isDirectOption, optionName);
 
-        if (axes) {
-          if (axes.length > 1 || isArray(arg.value)) {
-            axes.forEach((a, index) => {
-              setAxisVisualRangeByOption(arg, a, isDirectOption, index);
-            });
-          } else if (axes.length === 1) {
-            setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
-          }
+        if (axes && (axes.length > 1 || isArray(arg.value))) {
+          axes.forEach((a, index) => {
+            setAxisVisualRangeByOption(arg, a, isDirectOption, index);
+          });
+        } else if (axes?.length === 1) {
+          setAxisVisualRangeByOption(arg, axes[0], isDirectOption);
         }
       }
     }

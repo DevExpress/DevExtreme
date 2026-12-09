@@ -23,7 +23,8 @@ const created = async (page: Page, { disabled }: Properties): Promise<void> => {
 
   await contextMenu.show();
 
-  // TestCafe clicks an item of a disabled menu as well; Playwright needs "force" for it.
+  // The items of a disabled menu are not enabled for Playwright; "force" clicks anyway, so both
+  // states take the same steps.
   await contextMenu.items.nth(0).click({ force: disabled });
 };
 

@@ -7,7 +7,8 @@ export function generateDataKey(): string {
 }
 
 /// #DEBUG
-exports._TESTS_resetDataKey = function (): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
+export function _TESTS_resetDataKey(): void {
   nextDataKey = 1;
-};
+}
 /// #ENDDEBUG

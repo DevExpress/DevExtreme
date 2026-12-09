@@ -5,7 +5,7 @@ import type { ColumnCellTemplateData, Properties } from 'devextreme/ui/data_grid
 import type { ScrollEventInfo } from 'devextreme/ui/scroll_view/ui.scrollable';
 import { expect, test } from '../../../fixtures';
 import { mockApi } from '../../../helpers/apiMock';
-import { DEFAULT_SELECTOR } from '../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { dragToOffset } from '../../../helpers/dragUtils';
@@ -1936,7 +1936,6 @@ test.describe('Remote Scrolling', () => {
     await expect.poll(() => dataGrid.isReady()).toBe(true);
     await dataGrid.getDataCell(0, 0).element.click();
     await page.keyboard.press('Control+a');
-    // TestCafe typed into the focused editor of the cell, over the text "Ctrl+A" selected.
     await page.keyboard.type('test');
     await dataGrid.getDataCell(1, 0).element.click();
     await page.keyboard.press('Control+a');
@@ -2199,7 +2198,7 @@ test.describe('Remote Scrolling', () => {
     }));
 
     const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-    const otherContainer = page.locator('#otherContainer');
+    const otherContainer = page.locator(OTHER_CONTAINER_SELECTOR);
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 

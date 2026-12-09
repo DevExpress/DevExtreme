@@ -50,9 +50,25 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Playwright's default fails a test that writes a missing etalon and skips its retry, so the
+  // collector could not take the test's changed etalons in the same run. The job still fails on
+  // the new etalon.
+  updateSnapshots: process.env.CI ? 'missing' : undefined,
   workers: process.env.CONCURRENCY ? Number(process.env.CONCURRENCY) : undefined,
   reporter: process.env.CI
-    ? [['list'], ['blob', { outputDir: './testing/artifacts/playwright/blob-report' }]]
+    ? [
+      ['list'],
+      ['blob', { outputDir: './testing/artifacts/playwright/blob-report' }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
+      ['../../tools/playwright/etalonCollector.ts', {
+        outputDir: './testing/artifacts/playwright/collected-etalons',
+        repositoryRoot: '../..',
+      }],
+      ['../../tools/playwright/flakyReporter.ts', {
+        outputFile: './testing/artifacts/playwright/flaky-report.json',
+        defaultTheme: THEME,
+      }],
+    ]
     : [['list']],
   timeout: 60000,
   expect: {

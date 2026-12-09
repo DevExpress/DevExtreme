@@ -1,9 +1,3 @@
-/* eslint-disable prefer-rest-params */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { isFunction } from '@ts/core/utils/type';
@@ -57,11 +51,10 @@ class Flags {
   }
 
   add(codes: string[]): void {
-    let i;
     const ii = codes.length;
     const flags = this._flags;
 
-    for (i = 0; i < ii; i += 1) {
+    for (let i = 0; i < ii; i += 1) {
       flags[codes[i]] = 1;
     }
   }
@@ -117,12 +110,12 @@ function addChange(this: WidgetConstructor, settings: ChangeSettings): void {
 }
 
 function createChainExecutor(): ChainExecutor {
-  const executeChain = function (this: unknown): unknown {
-    let i;
+  const executeChain = function (this: unknown, ...args: unknown[]): unknown {
     const ii = executeChain._chain.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let result;
-    for (i = 0; i < ii; i += 1) {
-      result = executeChain._chain[i].apply(this, arguments);
+    for (let i = 0; i < ii; i += 1) {
+      result = executeChain._chain[i].apply(this, args);
     }
 
     return result;
@@ -158,7 +151,7 @@ function addPlugin(this: ThemeValue, plugin: Plugin): void {
   const proto = this.prototype;
   proto._plugins.push(plugin);
   if (plugin.fontFields) {
-    proto._fontFields.push.apply(proto._fontFields, plugin.fontFields);
+    proto._fontFields.push(...plugin.fontFields);
   }
   if (plugin.members) {
     _extend(this.prototype, plugin.members);
@@ -177,9 +170,9 @@ function addPlugin(this: ThemeValue, plugin: Plugin): void {
 
 export const replaceInherit = isServerSide
   ? function (widget: ThemeValue): void {
-    const _inherit = widget.inherit;
-    widget.inherit = function (this: ThemeValue): typeof BaseWidget {
-      const result: typeof BaseWidget = _inherit.apply(this, arguments);
+    const baseInherit = widget.inherit;
+    widget.inherit = function (this: ThemeValue, ...args: unknown[]): typeof BaseWidget {
+      const result: typeof BaseWidget = baseInherit.apply(this, args);
       const proto: ThemeValue = result.prototype;
       [
         '_plugins',
@@ -203,8 +196,8 @@ export const replaceInherit = isServerSide
     widget.addPlugin = noop;
   }
   : function (widget: ThemeValue): void {
-    const _inherit = widget.inherit;
-    widget.inherit = function (this: ThemeValue): typeof BaseWidget {
+    const baseInherit = widget.inherit;
+    widget.inherit = function (this: ThemeValue, ...args: unknown[]): typeof BaseWidget {
       let proto = this.prototype;
       const plugins = proto._plugins;
       const fontFields = proto._fontFields;
@@ -217,7 +210,7 @@ export const replaceInherit = isServerSide
       const optionChangesOrder = proto._optionChangesOrder;
       const layoutChangesOrder = proto._layoutChangesOrder;
       const customChangesOrder = proto._customChangesOrder;
-      const result: typeof BaseWidget = _inherit.apply(this, arguments);
+      const result: typeof BaseWidget = baseInherit.apply(this, args);
 
       proto = result.prototype;
       proto._plugins = combineLists(plugins, proto._plugins);

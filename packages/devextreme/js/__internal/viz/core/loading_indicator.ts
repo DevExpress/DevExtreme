@@ -1,12 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { Size } from '@ts/viz/core/types';
 
 import type { ThemeValue } from './base_theme_manager';
@@ -37,6 +28,7 @@ interface LoadingIndicatorState {
   complete: () => void;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LoadingIndicator = class LoadingIndicator {
   declare _group: ThemeValue;
 
@@ -114,11 +106,10 @@ export let LoadingIndicator = class LoadingIndicator {
   }
 
   _transit(stateId: number): void {
-    let state: LoadingIndicatorState;
     if (this._state !== stateId) {
       this._state = stateId;
       this._isHiding = false;
-      state = this._states[stateId];
+      const state: LoadingIndicatorState = this._states[stateId];
       this._rect.stopAnimation().animate({ opacity: state.opacity }, {
         complete: state.complete,
         easing: ANIMATION_EASING,
@@ -162,26 +153,24 @@ type LoadingIndicatorHost = BaseWidgetInstance & {
 export const plugin = {
   name: 'loading_indicator',
   init(this: LoadingIndicatorHost): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-
-    that._loadingIndicator = new LoadingIndicator({
-      eventTrigger: that._eventTrigger,
-      renderer: that._renderer,
-      notify,
-    });
-    that._scheduleLoadingIndicatorHiding();
-    function notify(state: boolean): void {
+    const notify = (state: boolean): void => {
       // This flag is used to suppress redundant `_optionChanged` notifications caused by the
       // mechanism that synchronizes the `loadingIndicator.show` option and the loading indicator
       // visibility
-      that._skipLoadingIndicatorOptions = true;
-      that.option('loadingIndicator', { show: state });
-      that._skipLoadingIndicatorOptions = false;
+      this._skipLoadingIndicatorOptions = true;
+      this.option('loadingIndicator', { show: state });
+      this._skipLoadingIndicatorOptions = false;
       if (state) {
-        that._stopCurrentHandling();
+        this._stopCurrentHandling();
       }
-    }
+    };
+
+    this._loadingIndicator = new LoadingIndicator({
+      eventTrigger: this._eventTrigger,
+      renderer: this._renderer,
+      notify,
+    });
+    this._scheduleLoadingIndicatorHiding();
   },
   dispose(this: LoadingIndicatorHost): void {
     this._loadingIndicator.dispose();
@@ -229,10 +218,13 @@ export const plugin = {
     // Of course this looks dirty - but cleaning it is another task. For now it has been just
     // extracted from BaseWidget with minimal changes.
     if (proto._dataSourceChangedHandler) {
-      const { _dataSourceChangedHandler } = proto;
-      proto._dataSourceChangedHandler = function (this: LoadingIndicatorHost): void {
+      const { _dataSourceChangedHandler: baseDataSourceChangedHandler } = proto;
+      proto._dataSourceChangedHandler = function (
+        this: LoadingIndicatorHost,
+        ...args: unknown[]
+      ): void {
         this._scheduleLoadingIndicatorHiding();
-        _dataSourceChangedHandler.apply(this, arguments);
+        baseDataSourceChangedHandler.apply(this, args);
       };
     }
     constructor.addChange({
@@ -248,9 +240,9 @@ export const plugin = {
       isOptionChange: true,
     });
     proto._eventsMap.onLoadingIndicatorReady = { name: 'loadingIndicatorReady' };
-    const { _drawn } = proto;
-    proto._drawn = function (this: LoadingIndicatorHost): void {
-      _drawn.apply(this, arguments);
+    const { _drawn: baseDrawn } = proto;
+    proto._drawn = function (this: LoadingIndicatorHost, ...args: unknown[]): void {
+      baseDrawn.apply(this, args);
       if (this._dataIsReady()) {
         this._fulfillLoadingIndicatorHiding();
       }
@@ -260,7 +252,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_LoadingIndicator = function (value: typeof LoadingIndicator): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_LoadingIndicator(value: typeof LoadingIndicator): void {
   LoadingIndicator = value;
-};
+}
 /// #ENDDEBUG

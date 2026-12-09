@@ -1,10 +1,4 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable max-classes-per-file */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
+/* eslint-disable max-classes-per-file -- the legends control and its legend */
 
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { extend } from '@ts/core/utils/extend';
@@ -13,9 +7,6 @@ import type { LegendDataItem } from '@ts/viz/components/legend';
 import { Legend as _BaseLegend } from '@ts/viz/components/legend';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
-
-const _extend = extend;
-const _each = each;
 
 const unknownSource = { category: 'UNKNOWN', name: 'UNKNOWN' };
 
@@ -48,11 +39,11 @@ interface LegendDataSource {
 }
 
 function buildData(partition: number[], values: ThemeValue[], field: string): LegendDataItem[] {
-  let i;
   const ii = values.length;
   const list = [];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- gets more fields below
   let item;
-  for (i = 0; i < ii; i += 1) {
+  for (let i = 0; i < ii; i += 1) {
     item = {
       start: partition[i],
       end: partition[i + 1],
@@ -67,6 +58,7 @@ function buildData(partition: number[], values: ThemeValue[], field: string): Le
   return list;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 let Legend = class Legend extends _BaseLegend {
   declare _params: LegendParameters;
 
@@ -97,13 +89,11 @@ let Legend = class Legend extends _BaseLegend {
           : { ...data, color: paintedColor(data.color, parameters.renderer.root.element) };
       },
     });
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._params = parameters;
-    that._root = root;
-    parameters.layoutControl.addItem(that);
-    that._onDataChanged = function (data): void {
-      that._updateData(data);
+    this._params = parameters;
+    this._root = root;
+    parameters.layoutControl.addItem(this);
+    this._onDataChanged = (data): void => {
+      this._updateData(data);
     };
   }
 
@@ -162,10 +152,11 @@ let Legend = class Legend extends _BaseLegend {
   }
 };
 
-_extend(Legend.prototype, {
+extend(Legend.prototype, {
   locate: _BaseLegend.prototype.shift,
 });
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LegendsControl = class LegendsControl {
   declare _params: LegendParameters;
 
@@ -178,7 +169,7 @@ export let LegendsControl = class LegendsControl {
   }
 
   dispose(): void {
-    _each(this._items, (_, item) => {
+    each(this._items, (_, item) => {
       item.dispose();
     });
     // @ts-expect-error dispose() drops the references
@@ -190,21 +181,20 @@ export let LegendsControl = class LegendsControl {
   setOptions(options: ThemeValue[]): void {
     const optionList = options && options.length ? options : [];
     const items = this._items;
-    let i;
     const ii = optionList.length;
     const params = this._params;
     const theme = params.themeManager.theme('legend');
 
-    for (i = items.length; i < ii; i += 1) {
+    for (let i = items.length; i < ii; i += 1) {
       items[i] = new Legend(params);
     }
-    for (i = items.length - 1; i >= ii; i -= 1) {
+    for (let i = items.length - 1; i >= ii; i -= 1) {
       items[i].dispose();
       items.splice(i, 1);
     }
     params.layoutControl.suspend();
-    for (i = 0; i < ii; i += 1) {
-      items[i].setOptions(_extend(true, {}, theme, optionList[i]));
+    for (let i = 0; i < ii; i += 1) {
+      items[i].setOptions(extend(true, {}, theme, optionList[i]));
     }
     params.layoutControl.resume();
   }
@@ -214,16 +204,19 @@ export let LegendsControl = class LegendsControl {
 const originalLegend = Legend;
 export { Legend as _TESTS_Legend };
 
-exports._TESTS_stubLegendType = function (stub): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _TESTS_stubLegendType(stub: typeof Legend): void {
   Legend = stub;
-};
+}
 
-exports._TESTS_restoreLegendType = function (): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function _TESTS_restoreLegendType(): void {
   Legend = originalLegend;
-};
+}
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_LegendsControl(value: typeof LegendsControl): void {
   LegendsControl = value;
 }

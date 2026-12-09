@@ -301,76 +301,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  demos_visual_tests7:
-    name: 'jquery-accessibility-fluent.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests8:
-    name: 'CSP check (Angular 1/3)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests9:
-    name: 'CSP check (Angular 2/3)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests10:
-    name: 'CSP check (Angular 3/3)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests11:
-    name: 'CSP check (React 1/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests12:
-    name: 'CSP check (React 2/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests13:
-    name: 'CSP check (Vue 1/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests14:
-    name: 'CSP check (Vue 2/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests15:
-    name: 'CSP check (jQuery 1/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests22:
-    name: 'CSP check (jQuery 2/2)'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
   demos_visual_tests16:
     name: 'jquery-accessibility-fluent.blue.dark'
     needs: [ stubChecksReady ]
@@ -380,13 +310,6 @@ jobs:
       - run: exit 1
   demos_visual_tests17:
     name: 'jquery-accessibility-material.blue.dark'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  demos_visual_tests18:
-    name: 'jquery-accessibility-material.blue.light'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
@@ -553,13 +476,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  demos_visual_tests43:
-    name: 'jquery-accessibility-fluent-next.blue.light'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
   demos_visual_tests44:
     name: 'jquery-accessibility-fluent-next.blue.dark'
     needs: [ stubChecksReady ]
@@ -574,197 +490,197 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  # playwright_tests.yml, testcafe_tests.yml
-  testcafe_tests1:
+  # playwright_tests.yml
+  playwright_tests1:
     name: 'accessibility - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests2:
+  playwright_tests2:
     name: 'common - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests3:
+  playwright_tests3:
     name: 'generic'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests4:
+  playwright_tests4:
     name: 'material'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests5:
+  playwright_tests5:
     name: 'material - compact'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests6:
+  playwright_tests6:
     name: 'cardView - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests7:
+  playwright_tests7:
     name: 'dataGrid (1/4) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests8:
+  playwright_tests8:
     name: 'dataGrid (2/4) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests9:
+  playwright_tests9:
     name: 'dataGrid (3/4) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests10:
+  playwright_tests10:
     name: 'dataGrid (4/4) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_test11:
+  playwright_tests11:
     name: 'editors - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests12:
+  playwright_tests12:
     name: 'navigation - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests13:
+  playwright_tests13:
     name: 'scheduler / common (1/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests14:
+  playwright_tests14:
     name: 'scheduler / common (2/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests15:
+  playwright_tests15:
     name: 'scheduler / common (3/3) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests16:
+  playwright_tests16:
     name: 'scheduler / viewOffset (1/2) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests17:
+  playwright_tests17:
     name: 'scheduler / viewOffset (2/2) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests18:
+  playwright_tests18:
     name: 'scheduler / timezones (Europe/Berlin) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests19:
+  playwright_tests19:
     name: 'scheduler / timezones (America/Los_Angeles) - fluent'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests21:
+  playwright_tests20:
     name: 'accessibility - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests22:
+  playwright_tests21:
     name: 'cardView - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests23:
+  playwright_tests22:
     name: 'common - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests24:
+  playwright_tests23:
     name: 'dataGrid (1/4) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests25:
+  playwright_tests24:
     name: 'dataGrid (2/4) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests26:
+  playwright_tests25:
     name: 'dataGrid (3/4) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests27:
+  playwright_tests26:
     name: 'dataGrid (4/4) - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  testcafe_tests28:
+  playwright_tests27:
     name: 'editors - fluent-next'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest
     steps:
       - run: exit 1
-  # playwright_tests.yml, testcafe_tests.yml, visual-tests-demos.yml
+  # playwright_tests.yml, visual-tests-demos.yml
   build_devextreme1:
     name: 'Build DevExtreme'
     needs: [ stubChecksReady ]
@@ -849,14 +765,6 @@ jobs:
   # build_all.yml
   build_all1:
     name: 'custom_bundles'
-    needs: [ stubChecksReady ]
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: exit 1
-  # testcafe_tests.yml
-  testcafe_tests20:
-    name: 'quarantine'
     needs: [ stubChecksReady ]
     if: false
     runs-on: ubuntu-latest

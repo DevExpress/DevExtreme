@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the base indicator classes */
 
 import type { Font } from '@js/common/charts';
 import { extend } from '@ts/core/utils/extend';

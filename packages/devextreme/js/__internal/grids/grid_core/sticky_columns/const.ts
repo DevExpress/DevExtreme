@@ -15,6 +15,7 @@ export const CLASSES = {
   stickyColumns: 'sticky-columns',
   columnNoBorder: 'column-no-border',
   groupRowContainer: 'group-row-container',
+  transparentGroupCell: 'transparent-group-cell',
   focusedFixedElement: 'dx-focused-fixed-element',
   focused: 'dx-focused',
   hidden: 'dx-hidden',

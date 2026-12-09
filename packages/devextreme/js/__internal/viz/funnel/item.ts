@@ -1,5 +1,3 @@
-/* eslint-disable no-bitwise */
-
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -135,8 +133,10 @@ class Item {
 
   setState(code: number, state: boolean): void {
     if (state) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code |= code;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code &= ~code;
     }
     this.widget._applyTilesAppearance();
@@ -165,10 +165,12 @@ class Item {
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.code & 1);
   }
 
   isSelected(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.code & 2);
   }
 }

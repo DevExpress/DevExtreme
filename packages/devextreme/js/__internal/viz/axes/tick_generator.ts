@@ -1,10 +1,3 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import type { TimeInterval, TimeIntervalConfig } from '@js/common/charts';
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
@@ -246,7 +239,7 @@ function dummyGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
     return {
       ticks:
         interval > 0
-          ? Array.apply(null, new Array(count + 1)).map((_, i: number) => interval * i)
+          ? Array.from(new Array(count + 1), (_, i: number) => interval * i)
           : [],
       tickInterval: interval,
     };
@@ -415,6 +408,29 @@ function getMultiplierFactor(interval: number, factorDelta?: number): number {
   return 10 ** (mathFloor(getLog(interval, 10)) + (factorDelta || 0));
 }
 
+function adjustInterval(interval: number, multipliers?: number[], onlyIntegers?: boolean): number {
+  let normalizedInterval = interval;
+  const factor = getMultiplierFactor(normalizedInterval, -1);
+  let result = 1;
+
+  const intervalMultipliers = multipliers || NUMBER_MULTIPLIERS;
+
+  if (normalizedInterval > 0) {
+    normalizedInterval /= factor;
+    result = intervalMultipliers
+      .concat(intervalMultipliers[0] * 10)
+      .map((m) => 10 * m)
+      .reduce((r, m) => {
+        if (factor === 0.1 && onlyIntegers && m === 25) {
+          return r;
+        }
+        return r < normalizedInterval ? m : r;
+      }, 0);
+    result = adjust(result * factor, factor);
+  }
+  return result;
+}
+
 function calculateTickInterval(
   businessDelta: number,
   screenDelta: number,
@@ -458,29 +474,6 @@ function calculateTickInterval(
   return resultInterval;
 }
 
-function adjustInterval(interval: number, multipliers?: number[], onlyIntegers?: boolean): number {
-  let normalizedInterval = interval;
-  const factor = getMultiplierFactor(normalizedInterval, -1);
-  let result = 1;
-
-  const intervalMultipliers = multipliers || NUMBER_MULTIPLIERS;
-
-  if (normalizedInterval > 0) {
-    normalizedInterval /= factor;
-    result = intervalMultipliers
-      .concat(intervalMultipliers[0] * 10)
-      .map((m) => 10 * m)
-      .reduce((r, m) => {
-        if (factor === 0.1 && onlyIntegers && m === 25) {
-          return r;
-        }
-        return r < normalizedInterval ? m : r;
-      }, 0);
-    result = adjust(result * factor, factor);
-  }
-  return result;
-}
-
 function calculateMinorTickInterval(
   businessDelta: number,
   screenDelta: number,
@@ -493,6 +486,23 @@ function calculateMinorTickInterval(
     const cur = businessDelta / d;
     return cur >= interval ? cur : r;
   }, 0);
+}
+
+function getAdjustIntervalLog(
+  skipCalculationLimits?: boolean,
+): (interval: number, multipliers?: number[]) => number {
+  return function (interval, multipliers): number {
+    let factor = getMultiplierFactor(interval);
+
+    const intervalMultipliers = multipliers || LOGARITHMIC_MULTIPLIERS;
+
+    if (!skipCalculationLimits && factor < 1) {
+      factor = 1;
+    }
+    return intervalMultipliers
+      .concat(intervalMultipliers[0] * 10)
+      .reduce((r, m) => (r < interval ? m * factor : r), 0);
+  };
 }
 
 function getCalculateTickIntervalLog(
@@ -537,23 +547,6 @@ function getCalculateTickIntervalLog(
   };
 }
 
-function getAdjustIntervalLog(
-  skipCalculationLimits?: boolean,
-): (interval: number, multipliers?: number[]) => number {
-  return function (interval, multipliers): number {
-    let factor = getMultiplierFactor(interval);
-
-    const intervalMultipliers = multipliers || LOGARITHMIC_MULTIPLIERS;
-
-    if (!skipCalculationLimits && factor < 1) {
-      factor = 1;
-    }
-    return intervalMultipliers
-      .concat(intervalMultipliers[0] * 10)
-      .reduce((r, m) => (r < interval ? m * factor : r), 0);
-  };
-}
-
 function getDataTimeMultipliers(gapSize?: number): typeof DATETIME_MULTIPLIERS {
   if (gapSize && gapSize > 2) {
     return DATETIME_MULTIPLIERS_WITH_BIG_WEEKEND;
@@ -581,6 +574,34 @@ function yearsReducer(interval: number, factor: number): (r: ThemeValue, m: numb
     }
     return resultObject;
   };
+}
+
+function adjustIntervalDateTime(
+  interval: number,
+  multipliers?: ThemeValue,
+  _?: ThemeValue,
+  gapSize?: number,
+): ThemeValue {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
+  let result;
+
+  const intervalMultipliers = multipliers || getDataTimeMultipliers(gapSize);
+
+  for (const key of Object.keys(intervalMultipliers)) {
+    result = intervalMultipliers[key].reduce(numbersReducer(interval, key), result);
+    if (result) {
+      break;
+    }
+  }
+  if (!result) {
+    for (let factor = 1; ; factor *= 10) {
+      result = NUMBER_MULTIPLIERS.reduce(yearsReducer(interval, factor), result);
+      if (result) {
+        break;
+      }
+    }
+  }
+  return result;
 }
 
 function calculateTickIntervalDateTime(
@@ -621,33 +642,6 @@ function calculateTickIntervalDateTime(
   }
 
   return resultInterval;
-}
-
-function adjustIntervalDateTime(
-  interval: number,
-  multipliers?: ThemeValue,
-  _?: ThemeValue,
-  gapSize?: number,
-): ThemeValue {
-  let result;
-
-  const intervalMultipliers = multipliers || getDataTimeMultipliers(gapSize);
-
-  for (const key in intervalMultipliers) {
-    result = intervalMultipliers[key].reduce(numbersReducer(interval, key), result);
-    if (result) {
-      break;
-    }
-  }
-  if (!result) {
-    for (let factor = 1; ; factor *= 10) {
-      result = NUMBER_MULTIPLIERS.reduce(yearsReducer(interval, factor), result);
-      if (result) {
-        break;
-      }
-    }
-  }
-  return result;
 }
 
 function calculateMinorTickIntervalDateTime(
@@ -705,6 +699,7 @@ function addIntervalWithBreaks<TValue extends TickValue, TInterval>(
 
   return function (value, interval, isNegative): TValue {
     let nextValue = value;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
     let breakSize;
 
     nextValue = intervalAdder(nextValue, interval, isNegative);
@@ -721,6 +716,28 @@ function addIntervalWithBreaks<TValue extends TickValue, TInterval>(
     })) {
       nextValue = correctValue(intervalAdder(nextValue, breakSize), interval);
     }
+    return nextValue;
+  };
+}
+
+function correctTickValueOnGapSize<TValue, TInterval>(
+  intervalAdder: IntervalAdder<TValue, TInterval>,
+  breaks: TickBreak[],
+): Converter<TValue, TValue> {
+  return function (value): TValue {
+    let nextValue = value;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
+    let gapSize;
+
+    if (!breaks.every((item) => {
+      if (nextValue >= item.from && nextValue < item.to) {
+        gapSize = item.gapSize;
+      }
+      return !gapSize;
+    })) {
+      nextValue = intervalAdder(nextValue, gapSize);
+    }
+
     return nextValue;
   };
 }
@@ -769,6 +786,7 @@ function calculateTicks<TValue extends TickValue, TInterval>(
     }
     cur = correctTickValue(cur);
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let prev;
     while ((cur < max && cur !== prev) || (generateExtraTick && cur <= max)) {
       ticks.push(cur);
@@ -863,6 +881,7 @@ function calculateMinorTicks<TValue extends TickValue, TInterval>(
     const maxValue = ceil(max, tickInterval, min);
     currentMinorInterval = updateTickInterval(currentMinorInterval, maxValue, maxValue, factor);
     cur = correctTickValue(lastMajor, currentMinorInterval);
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
     let prev;
     while (cur < max && cur !== prev) {
       ticks.push(cur);
@@ -899,27 +918,6 @@ function filterTicks<TValue>(ticks: TValue[], breaks: TickBreak[]): TValue[] {
     return result[0].concat(ticks.slice(result[1]));
   }
   return ticks;
-}
-
-function correctTickValueOnGapSize<TValue, TInterval>(
-  intervalAdder: IntervalAdder<TValue, TInterval>,
-  breaks: TickBreak[],
-): Converter<TValue, TValue> {
-  return function (value): TValue {
-    let nextValue = value;
-    let gapSize;
-
-    if (!breaks.every((item) => {
-      if (nextValue >= item.from && nextValue < item.to) {
-        gapSize = item.gapSize;
-      }
-      return !gapSize;
-    })) {
-      nextValue = intervalAdder(nextValue, gapSize);
-    }
-
-    return nextValue;
-  };
 }
 
 function generator<TValue extends TickValue, TInterval>(
@@ -976,7 +974,6 @@ function generator<TValue extends TickValue, TInterval>(
     }
 
     const gaps = processedBreaks.filter((b) => b.gapSize);
-    let majorTicks: TValue[];
 
     majorTickInterval = options.skipCalculationLimits
       ? majorTickInterval
@@ -990,13 +987,12 @@ function generator<TValue extends TickValue, TInterval>(
       options.numberMultipliers,
       options.allowDecimals,
       processedBreaks.length,
-      // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
-      gaps[0] && gaps[0].gapSize.days,
+      gaps[0]?.gapSize.days,
       options.minTickInterval,
     );
 
     if (!options.skipTickGeneration) {
-      majorTicks = ticksCalculator(
+      let majorTicks: TValue[] = ticksCalculator(
         data,
         majorTickInterval,
         options.endOnTick,
@@ -1364,8 +1360,9 @@ function dateGenerator(options: TickGeneratorOptions): TicksGeneratorFunction {
   );
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let tickGenerator = function (options: TickGeneratorOptions): TicksGeneratorFunction {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let result: TicksGeneratorFunction;
 
   if (options.rangeIsEmpty) {
@@ -1384,8 +1381,7 @@ export let tickGenerator = function (options: TickGeneratorOptions): TicksGenera
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_tickGenerator(value: typeof tickGenerator): void {
   tickGenerator = value;
 }

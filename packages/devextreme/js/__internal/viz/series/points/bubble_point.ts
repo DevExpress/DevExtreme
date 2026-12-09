@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { extend } from '@ts/core/utils/extend';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance,
@@ -17,10 +14,9 @@ import type {
 } from '@ts/viz/series/points/base_point';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _extend = extend;
 const MIN_BUBBLE_HEIGHT = 20;
 
-export default _extend({}, symbolPoint, {
+export default extend({}, symbolPoint, {
   correctCoordinates(this: ChartPoint, diameter: number): void {
     this.bubbleSize = diameter / 2;
   },
@@ -31,7 +27,7 @@ export default _extend({}, symbolPoint, {
     group: SvgElementInstance | undefined,
     animationEnabled?: boolean,
   ): void {
-    const attr = _extend({ translateX: this.x, translateY: this.y }, this._getStyle());
+    const attr = extend({ translateX: this.x, translateY: this.y }, this._getStyle());
 
     this.graphic = renderer.circle(0, 0, animationEnabled ? 0 : this.bubbleSize)
       .smartAttr(attr)
@@ -78,7 +74,7 @@ export default _extend({}, symbolPoint, {
   ): void {
     let markerStyle = style;
     if (!animationEnabled) {
-      markerStyle = _extend(
+      markerStyle = extend(
         { r: this.bubbleSize, translateX: this.x, translateY: this.y },
         markerStyle,
       );
@@ -99,13 +95,9 @@ export default _extend({}, symbolPoint, {
   },
 
   _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
-    let coords: Coords;
-
-    if (label.getLayoutOptions().position === 'inside') {
-      coords = this._getLabelCoordOfPosition(label, 'inside');
-    } else {
-      coords = symbolPoint._getLabelCoords.call(this, label);
-    }
+    const coords: Coords = label.getLayoutOptions().position === 'inside'
+      ? this._getLabelCoordOfPosition(label, 'inside')
+      : symbolPoint._getLabelCoords.call(this, label);
 
     return coords;
   },
