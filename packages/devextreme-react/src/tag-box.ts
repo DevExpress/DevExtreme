@@ -48,6 +48,8 @@ type ITagBoxOptionsNarrowedEvents = {
 }
 
 type ITagBoxOptions = React.PropsWithChildren<ReplaceFieldTypes<Properties, ITagBoxOptionsNarrowedEvents> & IHtmlOptions & {
+  contentRender?: (...params: any) => React.ReactNode;
+  contentComponent?: React.ComponentType<any>;
   dropDownButtonRender?: (...params: any) => React.ReactNode;
   dropDownButtonComponent?: React.ComponentType<any>;
   fieldRender?: (...params: any) => React.ReactNode;
@@ -97,6 +99,11 @@ const TagBox = memo(
       }), []);
 
       const templateProps = useMemo(() => ([
+        {
+          tmplOption: "contentTemplate",
+          render: "contentRender",
+          component: "contentComponent"
+        },
         {
           tmplOption: "dropDownButtonTemplate",
           render: "dropDownButtonRender",
