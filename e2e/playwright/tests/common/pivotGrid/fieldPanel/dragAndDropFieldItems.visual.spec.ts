@@ -58,6 +58,7 @@ test.describe('pivotGrid_fieldPanel_drag-n-drop', () => {
     await testScreenshot(page, 'field-panel_row-action_dnd.png', { element: pivotGrid.element });
     await finishDrag(page);
 
+    await expect(rowFirstAction).toContainText('Count B');
     await expect(dataFirstAction).toBeVisible();
     await startDragToOffset(page, dataFirstAction, 30, 30);
     await testScreenshot(page, 'field-panel_data-action_dnd.png', { element: pivotGrid.element });
