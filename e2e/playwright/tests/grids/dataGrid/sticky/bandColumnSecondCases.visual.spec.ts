@@ -1,27 +1,12 @@
 /* eslint-disable no-param-reassign -- customizeColumns changes the columns it gets */
-import type { Properties } from 'devextreme/ui/data_grid';
-import { expect, test } from '../../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
-import { testScreenshot } from '../../../../helpers/screenshots';
-import DataGrid from '../../../../models/dataGrid';
-import { getData } from '../../helpers/generateDataSourceData';
-import { borderConfigs } from './helpers/testMatrixConfig';
-
-interface MatrixOptions {
-  dataSource: Record<string, string>[];
-  width: number;
-  showColumnLines: boolean;
-  showBorders: boolean;
-  rtlEnabled: boolean;
-  columnAutoWidth: boolean;
-}
+import { test } from '../../../../fixtures';
+import { testMatrixScreenshots } from './helpers/matrixScreenshots';
+import type { CreateMatrixOptions } from './helpers/testMatrixConfig';
 
 interface BandColumnsCase {
   title: string;
   screenshots: [string, string];
-  // Runs in the page: customizeColumns cannot pass through the "page.evaluate" arguments.
-  createOptions: (options: MatrixOptions) => Properties;
+  createOptions: CreateMatrixOptions;
 }
 
 const CASES: BandColumnsCase[] = [{
@@ -241,34 +226,9 @@ const CASES: BandColumnsCase[] = [{
 test.describe('FixedColumns', () => {
   test.use({ browserSize: [1000, 800] });
 
-  borderConfigs.forEach(({ showColumnLines, showBorders }) => {
-    [true, false].forEach((rtlEnabled) => {
-      CASES.forEach(({ title, screenshots, createOptions }) => {
-        test(`${title} (showColumnLines = ${showColumnLines}, showBorders = ${showBorders}, rtlEnabled = ${rtlEnabled})`, async ({ page }) => {
-          const configName = `(cLines_=_${showColumnLines}_borders_=_${showBorders}_rtl_=_${rtlEnabled})`;
-
-          await createWidget(page, 'dxDataGrid', createOptions, DEFAULT_SELECTOR, {
-            arg: {
-              dataSource: getData(5, 25),
-              width: 984,
-              showColumnLines,
-              showBorders,
-              rtlEnabled,
-              columnAutoWidth: true,
-            },
-          });
-
-          const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-          await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-          await testScreenshot(page, `${screenshots[0]}${configName}.png`, { element: dataGrid.element });
-
-          await dataGrid.scrollTo({ left: rtlEnabled ? 0 : 10000 });
-
-          await testScreenshot(page, `${screenshots[1]}${configName}.png`, { element: dataGrid.element });
-        });
-      });
+  CASES.forEach(({ title, screenshots, createOptions }) => {
+    test(title, async ({ page }) => {
+      await testMatrixScreenshots(page, { width: 984, screenshots, createOptions });
     });
   });
 });
