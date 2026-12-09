@@ -116,7 +116,7 @@ const columns = (
     super.dispose();
   }
 
-  public resetColumnsCache(): void {
+  protected override resetColumnsCache(): void {
     super.resetColumnsCache();
     this._virtualVisibleColumns = {};
   }
