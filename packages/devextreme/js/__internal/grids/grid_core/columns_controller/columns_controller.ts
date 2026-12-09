@@ -216,7 +216,7 @@ export class ColumnsController extends modules.Controller {
     };
   }
 
-  protected getFirstItems(dataSourceAdapter?: DataSourceAdapter): RawItemData[] {
+  protected getFirstItems(dataSourceAdapter?: DataSourceAdapter | null): RawItemData[] {
     let items: RawItemData[] = [];
 
     const getFirstItemsCore = (
@@ -461,7 +461,6 @@ export class ColumnsController extends modules.Controller {
 
   /**
    * @extended: virtual_columns
-   * @private
    */
   protected resetColumnsCache(): void {
     this._visibleColumns = undefined;
@@ -1597,7 +1596,7 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
-  public updateColumnDataTypes(dataSourceAdapter?: DataSourceAdapter): boolean {
+  public updateColumnDataTypes(dataSourceAdapter?: DataSourceAdapter | null): boolean {
     const dateSerializationFormat = this.option('dateSerializationFormat');
     const firstItems = this.getFirstItems(dataSourceAdapter);
     let isColumnDataTypesUpdated = false;
