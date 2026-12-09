@@ -5,6 +5,7 @@ import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
+import { waitForScrollSettled } from '../../helpers/waitForQueuedTimers';
 
 test.describe('Master detail.Visual', () => {
   test('Checkbox align right in masterdetail (T1045321)', async ({ page }) => {
@@ -236,12 +237,14 @@ test.describe('Master detail.Visual', () => {
 
         // act
         await dataGrid.scrollTo({ top: 1000 });
+        await waitForScrollSettled(dataGrid);
 
         // assert
         await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-2.png`, { element: dataGrid.element });
 
         // act
         await scrollUp();
+        await waitForScrollSettled(dataGrid);
 
         // assert
         await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-3.png`, { element: dataGrid.element });

@@ -1,4 +1,4 @@
-import { test } from '../../../../fixtures';
+import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
@@ -26,8 +26,10 @@ test.describe('Validation', () => {
     const dataCellEditLink = dataGrid.getDataCell(0, 1).getLinkEdit();
 
     await dataCellEditLink.click();
+    await expect(dataGrid.getFormItemEditor(0)).toBeFocused();
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Enter');
+    await expect(dataGrid.getOverlay().getInvalidMessage()).toBeVisible();
 
     await testScreenshot(page, 'Invalid-message-word-wrapping.png', { element: dataGrid.element });
   });

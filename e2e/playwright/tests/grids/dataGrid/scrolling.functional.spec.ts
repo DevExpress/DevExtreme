@@ -10,6 +10,7 @@ import { createWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { dragToOffset } from '../../../helpers/dragUtils';
 import DataGrid from '../../../models/dataGrid';
+import DataRow from '../../../models/dataGrid/data/row';
 import { expectClass } from '../../../models/internal/classMatcher';
 import { collectWarnings } from '../helpers/consoleWarnings';
 import { getFirstDataRow } from '../helpers/getFirstDataRow';
@@ -959,10 +960,12 @@ test.describe('Scrolling', () => {
       await expect.poll(getVisibleRowCount).toBe(10);
 
       // act
-      await dataGrid.getPager().getPageSize(1).click();
+      await dataGrid.waitForContentReady(() => dataGrid.getPager().getPageSize(1).click());
 
       // assert
       await expect.poll(getVisibleRowCount).toBeGreaterThan(0);
+      await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+      await expect.poll(() => dataGrid.hasResizeTimeout()).toBe(false);
 
       await dataGrid.scrollTo({ top: 2000 });
 
@@ -1359,8 +1362,13 @@ test.describe('Remote Scrolling', () => {
     await expect(getFirstDataRow(dataGrid).getDataCell(0).getEditor().element).toBeFocused();
 
     await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    await new DataRow(dataGrid.getDataRow(0).element.last()).getDataCell(0).expectFocusVisible();
+
+    for (let i = 1; i < 3; i += 1) {
+      await page.keyboard.press('Tab');
+      await dataGrid.getDataCell(i, 0).expectFocusVisible();
+    }
+
     await page.keyboard.press('Tab');
 
     const lastCell = dataGrid.getDataCell(3, 0);
