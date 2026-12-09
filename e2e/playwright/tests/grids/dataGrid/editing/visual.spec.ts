@@ -228,6 +228,10 @@ test.describe('Editing.Visual', () => {
     await cell.element.click();
     await cell.expectFocusVisible();
     await page.keyboard.press('Enter');
+    // Enter closes the editor a timer tick later and focuses the cell a tick after that:
+    // a Tab before then is undone.
+    await cell.expectEditCell(false);
+    await expect(cell.element).toBeFocused();
     await page.keyboard.press('Tab');
 
     await testScreenshot(page, 'grid-checkbox-outline.png', { element: dataGrid.element });
