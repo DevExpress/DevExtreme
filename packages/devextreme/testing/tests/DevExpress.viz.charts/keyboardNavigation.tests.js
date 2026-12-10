@@ -251,7 +251,7 @@ QUnit.test('label is the title until the chart is focused, then the generated su
 
     assert.strictEqual(
         element.getAttribute('aria-label'),
-        'Sales report. Type: line. Series (1): Sales. Argument axis, from Jan to Mar. Value axis, from 0 to 10',
+        'Sales report. Type: line. Series (1): Sales. Argument axis, from Jan to Mar. Categories: 3. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3',
         'label after focus'
     );
 });
@@ -269,7 +269,7 @@ QUnit.test('summary names every value axis with its title and range', function(a
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100'
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3. Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6'
     );
 });
 
@@ -283,7 +283,7 @@ QUnit.test('summary keeps the point values that bound a value range fitted to th
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from Feb to Apr. Value axis, from 3.9 to 12.2'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Feb to Apr. Categories: 6. Value axis, from 3.9 to 12.2. Sales: starts at 1.1, lowest 1.1 at Jan, highest 12.2 at Apr, ends at 9.4'
     );
 });
 
@@ -294,7 +294,7 @@ QUnit.test('summary of a numeric chart with a single point reads its argument an
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from 5 to 5. Value axis, from 3 to 3'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 5 to 5. Value axis, from 3 to 3. Sales: starts at 3, lowest 3 at 5, highest 3 at 5, ends at 3'
     );
 });
 
@@ -320,7 +320,7 @@ QUnit.test('summary of a logarithmic value axis reads the range bounds unrounded
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to Apr. Value axis, from 0.002 to 500'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to Apr. Categories: 4. Value axis, from 0.002 to 500. Sales: starts at 0.001, lowest 0.001 at Jan, highest 1000 at Apr, ends at 1000'
     );
 });
 
@@ -338,7 +338,239 @@ QUnit.test('summary of a chart with two panes names the value axis of each pane'
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100'
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3. Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6'
+    );
+});
+
+QUnit.test('summary of a line series gives its first and last value, its lowest and highest value with the argument and the arguments without a value', function(assert) {
+    this.createChart({
+        dataSource: [
+            { month: 'Jan', sales: 990 },
+            { month: 'Feb', sales: 652 },
+            { month: 'Mar', sales: null },
+            { month: 'Apr', sales: 10089 },
+            { month: 'May', sales: 1299 }
+        ],
+        valueAxis: { visualRange: [0, 12000] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to May. Categories: 5. Value axis, from 0 to 12K. Sales: starts at 990, lowest 652 at Feb, highest 10089 at Apr, ends at 1299, no value at Mar'
+    );
+});
+
+QUnit.test('summary lists up to three arguments without a value and counts them when there are more', function(assert) {
+    const createSeriesWithGaps = (sales) => this.createChart({
+        dataSource: sales.map((value, index) => ({ month: index, sales: value })),
+        valueAxis: { visualRange: [0, 10] }
+    });
+
+    createSeriesWithGaps([1, null, null, 4, null, 7]);
+    this.focusChart();
+    const threeGaps = this.getChartElement().getAttribute('aria-label');
+
+    createSeriesWithGaps([1, null, null, 4, null, null, 7]);
+    this.focusChart();
+    const fourGaps = this.getChartElement().getAttribute('aria-label');
+
+    assert.strictEqual(
+        threeGaps,
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 5. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 5, ends at 7, no value at 1, 2, 4',
+        'three gaps are listed'
+    );
+    assert.strictEqual(
+        fourGaps,
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 6. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 6, ends at 7, 4 points without a value',
+        'four gaps are counted'
+    );
+});
+
+QUnit.test('summary starts and ends a series on its smallest and largest argument when the data is left unsorted', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 3, sales: 30 }, { month: 1, sales: 10 }, { month: 2, sales: 20 }],
+        dataPrepareSettings: { sortingMethod: false },
+        argumentAxis: { visualRange: [0, 4] },
+        valueAxis: { visualRange: [0, 40] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 4. Value axis, from 0 to 40. Sales: starts at 10, lowest 10 at 1, highest 30 at 3, ends at 30'
+    );
+});
+
+QUnit.test('summary follows the order of categories on the axis when a series lists its arguments in another order', function(assert) {
+    this.createChart({
+        dataSource: [{ year: 2025, sales: 25, quarter: 2024, costs: 24 }, { year: 2024, sales: 24, quarter: 2025, costs: 25 }],
+        dataPrepareSettings: { sortingMethod: false },
+        argumentAxis: { type: 'discrete' },
+        series: [
+            { argumentField: 'year', valueField: 'sales', name: 'Sales' },
+            { argumentField: 'quarter', valueField: 'costs', name: 'Costs' }
+        ],
+        valueAxis: { visualRange: [0, 30] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from 2025 to 2024. Categories: 2. Value axis, from 0 to 30. Sales: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24. Costs: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24'
+    );
+});
+
+QUnit.test('summary of a bar chart counts the categories and gives the lowest and highest bar of each series, without the first and last', function(assert) {
+    this.createChart({
+        dataSource: [
+            { month: 'North', sales: 10, costs: 0 },
+            { month: 'South', sales: 30, costs: 20 },
+            { month: 'East', sales: null, costs: 5 }
+        ],
+        commonSeriesSettings: { argumentField: 'month', type: 'bar' },
+        series: [SALES_SERIES, COSTS_SERIES],
+        valueAxis: { visualRange: [0, 40] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from North to East. Categories: 3. Value axis, from 0 to 40. Sales: lowest 10 at North, highest 30 at South, no value at East. Costs: lowest 0 at North, highest 20 at South'
+    );
+});
+
+QUnit.test('summary of a stacked bar chart gives the share of each series, the lowest and highest stack total and the largest segment', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'North', sales: 10, costs: 5 }, { month: 'South', sales: 30, costs: 20 }],
+        commonSeriesSettings: { argumentField: 'month', type: 'stackedbar' },
+        series: [SALES_SERIES, COSTS_SERIES],
+        valueAxis: { visualRange: [0, 60] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 60. Sales: lowest 10 at North, highest 30 at South, 62% of the total. Costs: lowest 5 at North, highest 20 at South, 38% of the total. Stack totals: lowest 15 at North, highest 50 at South. Largest segment: Sales at South, 30'
+    );
+});
+
+QUnit.test('summary of a chart with two stacks gives the totals of each stack under the names of its series', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'North', a1: 10, a2: 5, b1: 7, b2: 3 }, { month: 'South', a1: 30, a2: 20, b1: 1, b2: 2 }],
+        commonSeriesSettings: { argumentField: 'month', type: 'stackedbar' },
+        series: [
+            { valueField: 'a1', name: 'A1', stack: 'first' },
+            { valueField: 'a2', name: 'A2', stack: 'first' },
+            { valueField: 'b1', name: 'B1', stack: 'second' },
+            { valueField: 'b2', name: 'B2', stack: 'second' }
+        ]
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bar. Series (4): A1, A2, B1, B2. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 50. A1: lowest 10 at North, highest 30 at South, 51% of the total. A2: lowest 5 at North, highest 20 at South, 32% of the total. B1: lowest 1 at South, highest 7 at North, 10% of the total. B2: lowest 2 at South, highest 3 at North, 6% of the total. Stack totals of A1, A2: lowest 15 at North, highest 50 at South. Stack totals of B1, B2: lowest 3 at South, highest 10 at North. Largest segment: A1 at South, 30'
+    );
+});
+
+QUnit.test('share of a stacked series with negative values is taken from the absolute values, the stack totals keep their sign', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'Jan', sales: 30, costs: -10 }, { month: 'Feb', sales: 10, costs: -30 }],
+        commonSeriesSettings: { argumentField: 'month', type: 'stackedbar' },
+        series: [SALES_SERIES, COSTS_SERIES],
+        valueAxis: { visualRange: [-40, 40] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from -40 to 40. Sales: lowest 10 at Feb, highest 30 at Jan, 50% of the total. Costs: lowest -30 at Feb, highest -10 at Jan, 50% of the total. Stack totals: lowest -20 at Feb, highest 20 at Jan. Largest segment: Sales at Jan, 30'
+    );
+});
+
+QUnit.test('summary of a full-stacked chart gives the share of each series and no stack totals', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'North', sales: 10, costs: 30 }, { month: 'South', sales: 30, costs: 10 }],
+        commonSeriesSettings: { argumentField: 'month', type: 'fullstackedbar' },
+        series: [SALES_SERIES, COSTS_SERIES]
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from North to South. Categories: 2. Value axis, from 0% to 100%. Sales: lowest 10 at North, highest 30 at South, 50% of the total. Costs: lowest 10 at South, highest 30 at North, 50% of the total'
+    );
+});
+
+QUnit.test('summary of a stacked area chart gives the share of each layer and the stack totals', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'Jan', sales: 3, costs: 2 }, { month: 'Feb', sales: 5, costs: 1 }],
+        commonSeriesSettings: { argumentField: 'month', type: 'stackedarea' },
+        series: [SALES_SERIES, COSTS_SERIES],
+        valueAxis: { visualRange: [0, 10] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: area. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from 0 to 10. Sales: starts at 3, lowest 3 at Jan, highest 5 at Feb, ends at 5, 73% of the total. Costs: starts at 2, lowest 1 at Feb, highest 2 at Jan, ends at 1, 27% of the total. Stack totals: lowest 5 at Jan, highest 6 at Feb. Largest segment: Sales at Feb, 5'
+    );
+});
+
+QUnit.test('summary of a bubble series names the size field and the smallest and largest bubble with their position', function(assert) {
+    this.createChart({
+        dataSource: [{ gdp: 5, life: 10, population: 3 }, { gdp: 1, life: 2, population: 1 }, { gdp: 3, life: 7, population: 5 }],
+        series: { type: 'bubble', argumentField: 'gdp', valueField: 'life', sizeField: 'population', name: 'Countries' },
+        argumentAxis: { title: 'GDP', visualRange: [0, 6] },
+        valueAxis: { title: 'Life expectancy', visualRange: [0, 12] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: bubble. Series (1): Countries. Argument axis GDP, from 0 to 6. Value axis Life expectancy, from 0 to 12. Countries: size by population, smallest 1 at (1, 2), largest 5 at (3, 7)'
+    );
+});
+
+QUnit.test('summary of a financial series keeps to the series list and the axes', function(assert) {
+    this.createChart({
+        dataSource: [{ day: 1, open: 1, high: 3, low: 0, close: 2 }, { day: 2, open: 2, high: 4, low: 1, close: 3 }],
+        series: { type: 'stock', argumentField: 'day', openValueField: 'open', highValueField: 'high', lowValueField: 'low', closeValueField: 'close', name: 'Shares' },
+        argumentAxis: { visualRange: [0, 3] },
+        valueAxis: { visualRange: [0, 5] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: stock. Series (1): Shares. Argument axis, from 0 to 3.0. Value axis, from 0 to 5'
+    );
+});
+
+QUnit.test('summary names a break of the value axis with its bounds rounded like the axis range', function(assert) {
+    this.createChart({
+        size: { width: 600, height: 320 },
+        dataSource: [{ month: 1, sales: 10 }, { month: 2, sales: 20 }, { month: 3, sales: 1000 }],
+        valueAxis: { breaks: [{ startValue: 30, endValue: 900 }] }
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 1.0 to 3.0. Value axis, from 10 to 1,000, break from 38 to 888. Sales: starts at 10, lowest 10 at 1, highest 1000 at 3, ends at 1000'
     );
 });
 
@@ -685,7 +917,27 @@ QUnit.test('pie: summary on focus names the slices and their total', function(as
 
     this.focusChart();
 
-    assert.strictEqual(this.getChartElement().getAttribute('aria-label'), 'Chart. Type: pie. Slices: 3, total 6');
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: pie. Slices: 3, total 6, largest Mar 50%, smallest Jan 17%'
+    );
+});
+
+QUnit.test('doughnut with two series: summary gives the total, the largest and the smallest share of each ring', function(assert) {
+    this.createPieChart({
+        type: 'doughnut',
+        series: [
+            { argumentField: 'month', valueField: 'sales', name: 'Sales' },
+            { argumentField: 'month', valueField: 'costs', name: 'Costs' }
+        ]
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: doughnut. Series (2): Sales, Costs. Sales: total 6, largest Mar 50%, smallest Jan 17%. Costs: total 15, largest Mar 40%, smallest Jan 27%'
+    );
 });
 
 QUnit.test('polar chart visits the points by angle starting at the top', function(assert) {
