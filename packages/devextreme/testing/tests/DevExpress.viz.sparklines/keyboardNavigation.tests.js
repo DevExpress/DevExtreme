@@ -293,10 +293,10 @@ QUnit.test('bullet label follows the value and the tooltip format', function(ass
     assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Value: 60.0. Target: 80.0. Scale from 0.0 to 100.0');
 });
 
-QUnit.test('accessibility.description replaces the bullet label', function(assert) {
+QUnit.test('accessibility.description follows the bullet label', function(assert) {
     this.createBullet({ accessibility: { description: 'Sales against the plan' } });
 
-    assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Sales against the plan');
+    assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Value: 75. Target: 80. Scale from 0 to 100. Sales against the plan');
 });
 
 QUnit.test('disabled bullet is removed from the tab order', function(assert) {
