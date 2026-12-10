@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Sale {
+export interface Sale {
   id: number;
 
   region: string;

@@ -1722,21 +1722,6 @@
       "options": {
         "command": "nx run devextreme:build -c production"
       },
-      "inputs": [
-        "internalPackageEnv",
-        "default",
-        "test",
-        "{workspaceRoot}/packages/devextreme-dist/package.json",
-        "{workspaceRoot}/packages/devextreme-scss/scss/**/*",
-        "{workspaceRoot}/packages/devextreme-scss/fonts/**/*",
-        "{workspaceRoot}/packages/devextreme-scss/icons/**/*",
-        "{workspaceRoot}/README.md",
-        "{workspaceRoot}/pnpm-lock.yaml"
-      ],
-      "outputs": [
-        "{projectRoot}/artifacts"
-      ],
-      "cache": true,
       "configurations": {
         "internal": {
           "command": "nx run devextreme:build -c production-internal"

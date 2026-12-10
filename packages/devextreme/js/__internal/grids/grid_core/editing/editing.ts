@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import { removeEvent } from '@js/common/core/events/remove';
-import { addNamespace } from '@js/common/core/events/utils';
+import { addNamespace, normalizeKeyName } from '@js/common/core/events/utils';
 import messageLocalization from '@js/common/core/localization/message';
 import { createObjectWithChanges } from '@js/common/data/array_utils';
 import type { GridsEditMode, NewRowInfo, NewRowPosition } from '@js/common/grids';
@@ -13,7 +13,6 @@ import $ from '@js/core/renderer';
 import { equalByValue, getKeyHash } from '@js/core/utils/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { extend } from '@js/core/utils/extend';
-import * as iconUtils from '@js/core/utils/icon';
 import { each } from '@js/core/utils/iterator';
 import { deepExtendArraySafe } from '@js/core/utils/object';
 import {
@@ -30,6 +29,7 @@ import type { HidingEvent as PopupHidingEvent } from '@js/ui/popup';
 import { current, isFluent } from '@js/ui/themes';
 import { Deferred, fromPromise, when } from '@ts/core/utils/deferred';
 import domUtils from '@ts/core/utils/dom';
+import { getImageAriaLabel, getImageContainer, getImageSourceType } from '@ts/core/utils/icon';
 import type Store from '@ts/data/abstract_store';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { AdaptiveColumnsViewController } from '@ts/grids/grid_core/adaptivity/adaptivity';
@@ -2574,6 +2574,7 @@ export class EditingController extends modules.ViewController {
     const useLegacyColumnButtonTemplate = this.option('useLegacyColumnButtonTemplate');
     let $button = $('<a>')
       .attr('href', '#')
+      .attr('role', 'button')
       .addClass(CLASSES.link)
       .addClass(button.cssClass ?? '');
 
@@ -2585,11 +2586,13 @@ export class EditingController extends modules.ViewController {
       } else if ((useIcons && icon) || button.icon) {
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- '' falls back
         icon = button.icon || icon;
-        const iconType = iconUtils.getImageSourceType(icon);
+        const iconType = getImageSourceType(icon);
 
         if (iconType === 'image' || iconType === 'svg') {
-          // @ts-expect-error an image/svg has a container; addClass() is typed without undefined
-          $button = iconUtils.getImageContainer(icon).addClass(button.cssClass);
+          const $icon = getImageContainer(icon);
+          $icon?.attr('aria-hidden', 'true');
+          $icon?.filter('img').attr('alt', '');
+          $icon?.appendTo($button);
         } else {
           // @ts-expect-error attr() is typed without undefined
           $button.addClass(`dx-icon${iconType === 'dxIcon' ? '-' : ' '}${icon}`).attr('title', button.text);
@@ -2598,13 +2601,11 @@ export class EditingController extends modules.ViewController {
         $button.addClass(CLASSES.linkIcon);
         $container.addClass(CLASSES.commandEditWithIcons);
 
-        const localizationName = isDefined(buttonName)
-          ? this.getButtonLocalizationNames()[buttonName]
-          : undefined;
+        const iconLabel = icon ? getImageAriaLabel(icon) : undefined;
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- '' falls back
+        const ariaLabel = button.hint || button.text || iconLabel;
 
-        if (localizationName) {
-          this.setAria('label', messageLocalization.format(localizationName), $button);
-        }
+        this.setAria('label', ariaLabel, $button);
       } else {
         // @ts-expect-error text() is typed without undefined
         $button.text(button.text);
@@ -2614,15 +2615,49 @@ export class EditingController extends modules.ViewController {
         $button.attr('title', button.hint);
       }
 
-      if (this._isButtonDisabled(button, options)) {
+      const isDisabled = this._isButtonDisabled(button, options);
+
+      if (isDisabled) {
         $button.addClass('dx-state-disabled');
         this.setAria('disabled', 'true', $button);
+        eventsEngine.on($button, addNamespace('click', EDITING_NAMESPACE), (event): void => {
+          event.preventDefault();
+          event.stopPropagation();
+        });
       } else if (!button.template || button.onClick) {
         eventsEngine.on($button, addNamespace('click', EDITING_NAMESPACE), this.createAction((e): void => {
           button.onClick?.call(button, extend({}, e, { row: options.row, column: options.column }));
           e.event.preventDefault();
           e.event.stopPropagation();
         }));
+      }
+
+      if ($button.is('a')) {
+        let spacePressed = false;
+
+        eventsEngine.on($button, addNamespace('keydown keyup', EDITING_NAMESPACE), (event): void => {
+          if (normalizeKeyName(event) !== 'space') {
+            return;
+          }
+
+          event.preventDefault();
+
+          if (isDisabled) {
+            return;
+          }
+
+          if (event.type === 'keydown') {
+            spacePressed = true;
+          } else if (spacePressed) {
+            spacePressed = false;
+            this._keyboardNavigationController.prepareCommandCellFocus(event.target);
+            eventsEngine.trigger($button, 'click');
+          }
+        });
+
+        eventsEngine.on($button, addNamespace('blur', EDITING_NAMESPACE), (): void => {
+          spacePressed = false;
+        });
       }
 
       $container.append($button);
@@ -2632,19 +2667,6 @@ export class EditingController extends modules.ViewController {
         this._rowsView.renderTemplate($button, button.template, options, true, change);
       }
     }
-  }
-
-  /**
-   * @extended: TreeList's editing
-   */
-  protected getButtonLocalizationNames(): Partial<Record<string, string>> {
-    return {
-      edit: 'dxDataGrid-editingEditRow',
-      save: 'dxDataGrid-editingSaveRowChanges',
-      delete: 'dxDataGrid-editingDeleteRow',
-      undelete: 'dxDataGrid-editingUndeleteRow',
-      cancel: 'dxDataGrid-editingCancelRowChanges',
-    };
   }
 
   protected prepareButtonItem(
