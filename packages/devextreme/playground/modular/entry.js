@@ -10,62 +10,62 @@ const newElement = (name) => {
     return el;
 };
 
-import 'devextreme/__internal/ui/list/modules/m_selection';
+import 'devextreme/__internal/ui/list/modules/selection';
 new ListBase(newElement('selection'), {
     dataSource: [ 1, 2, 3 ],
     showSelectionControls: true,
     selectionMode: 'single'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting';
+import 'devextreme/__internal/ui/list/modules/deleting';
 new ListBase(newElement('deleting'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.context';
+import 'devextreme/__internal/ui/list/modules/deleting.context';
 new ListBase(newElement('itemDeleteMode context'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'context'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.swipe';
+import 'devextreme/__internal/ui/list/modules/deleting.swipe';
 new ListBase(newElement('itemDeleteMode swipe'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'swipe'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.slideItem';
+import 'devextreme/__internal/ui/list/modules/deleting.slideItem';
 new ListBase(newElement('itemDeleteMode slideItem'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'slideItem'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.toggle';
+import 'devextreme/__internal/ui/list/modules/deleting.toggle';
 new ListBase(newElement('itemDeleteMode toggle'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'toggle'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.slideButton';
+import 'devextreme/__internal/ui/list/modules/deleting.slideButton';
 new ListBase(newElement('itemDeleteModeslideButton'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'slideButton'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_deleting.static';
+import 'devextreme/__internal/ui/list/modules/deleting.static';
 new ListBase(newElement('itemDeleteModestatic'), {
     dataSource: [ 1, 2, 3 ],
     allowItemDeleting: true,
     itemDeleteMode: 'static'
 });
 
-import 'devextreme/__internal/ui/list/modules/m_dragging';
+import 'devextreme/__internal/ui/list/modules/dragging';
 new ListBase(newElement('itemDragging allowReordering'), {
     dataSource: [ 1, 2, 3 ],
     itemDragging: {
@@ -87,7 +87,7 @@ new ListBase(newElement('itemDragging group'), {
     }
 });
 
-import 'devextreme/__internal/ui/list/modules/m_context';
+import 'devextreme/__internal/ui/list/modules/context';
 new ListBase(newElement('context'), {
     dataSource: [ 1, 2, 3 ],
     menuItems: [
@@ -95,7 +95,7 @@ new ListBase(newElement('context'), {
     ]
 });
 
-import 'devextreme/__internal/ui/list/modules/m_search';
+import 'devextreme/__internal/ui/list/modules/search';
 new ListBase(newElement('search'), {
     dataSource: [ 1, 2, 3 ],
     searchEnabled: true
