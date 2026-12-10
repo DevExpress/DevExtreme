@@ -309,7 +309,7 @@ export abstract class VizKeyboardNavigation {
     return `${this.widget._rootClassPrefix}-${suffix}`;
   }
 
-  protected announce(text: string): void {
+  announce(text: string): void {
     if (!this.liveRegion) {
       return;
     }

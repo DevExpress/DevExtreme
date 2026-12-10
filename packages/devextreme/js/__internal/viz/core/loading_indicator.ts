@@ -162,6 +162,7 @@ export const plugin = {
       this._skipLoadingIndicatorOptions = false;
       if (state) {
         this._stopCurrentHandling();
+        this._keyboardNavigation?.announce(this._getOption('loadingIndicator').text);
       }
     };
 

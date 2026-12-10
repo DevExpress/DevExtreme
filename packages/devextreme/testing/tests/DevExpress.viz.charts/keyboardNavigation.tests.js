@@ -634,6 +634,14 @@ QUnit.test('accessibility.description changed at runtime updates the label', fun
     assert.strictEqual(element.getAttribute('aria-label'), 'Sales report. Type: line. Monthly sales, growing', 'label after the change');
 });
 
+QUnit.test('shown loading indicator puts its text into the live region', function(assert) {
+    const chart = this.createChart({ loadingIndicator: { text: 'Fetching monthly sales' } });
+
+    chart.showLoadingIndicator();
+
+    assert.strictEqual(this.getAnnouncement(), 'Fetching monthly sales');
+});
+
 QUnit.module('Point navigation', moduleSetup);
 
 QUnit.test('ArrowRight announces the first point, then the next ones; the last point stays put', function(assert) {
