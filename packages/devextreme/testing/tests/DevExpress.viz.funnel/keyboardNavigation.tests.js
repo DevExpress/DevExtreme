@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import dxFunnel from 'viz/funnel';
 
 const LIVE_REGION_SELECTOR = '.dxf-live-region';
@@ -46,7 +47,7 @@ const moduleSetup = {
         this.getElement().focus();
     },
     pressKey: function(key) {
-        keyboardMock(document.activeElement).keyDown(key);
+        keyboardMock(getActiveElement()).keyDown(key);
     },
     pressKeys: function(keys) {
         return keys.map((key) => {
@@ -56,7 +57,7 @@ const moduleSetup = {
     },
     dispatchKeyDown: function(key) {
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-        document.activeElement.dispatchEvent(event);
+        getActiveElement().dispatchEvent(event);
         return event;
     },
     getAnnouncement: function() {
@@ -76,7 +77,7 @@ const moduleSetup = {
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
             const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
@@ -348,7 +349,7 @@ QUnit.test('focused legend item hovers its funnel item, leaving the legend clear
     this.pressKey('down');
     assert.deepEqual(funnel.getAllItems().map((item) => item.isHovered()), [false, true, false, false], 'the funnel item is hovered');
 
-    document.activeElement.blur();
+    getActiveElement().blur();
 
     assert.deepEqual(funnel.getAllItems().map((item) => item.isHovered()), [false, false, false, false], 'no item is hovered');
 });
