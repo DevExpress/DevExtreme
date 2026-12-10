@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class MonthPeriod {
+export interface MonthPeriod {
   date: string;
 
   dayT: number;

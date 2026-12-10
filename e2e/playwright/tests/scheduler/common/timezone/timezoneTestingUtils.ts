@@ -1,8 +1,3 @@
-import type { Page } from '@playwright/test';
-import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { testScreenshot } from '../../../../helpers/screenshots';
-import Scheduler from '../../../../models/scheduler';
-
 const generateTimezoneOffsets = (): Record<string, number> => {
   const result: Record<string, number> = {};
 
@@ -25,28 +20,9 @@ export const TIMEZONE_OFFSETS: Record<string, number> = generateTimezoneOffsets(
 const MINUTES_TO_MILLISECONDS = 60000;
 const HOURS_TO_MILLISECONDS = MINUTES_TO_MILLISECONDS * 60;
 
-const getAppointmentTime = (desiredDate: Date, timezone: string): Date => {
+export const getAppointmentTime = (desiredDate: Date, timezone: string): Date => {
   const localOffset = desiredDate.getTimezoneOffset() * MINUTES_TO_MILLISECONDS;
   const timezoneOffset = TIMEZONE_OFFSETS[timezone] * HOURS_TO_MILLISECONDS;
 
   return new Date(desiredDate.getTime() - localOffset - timezoneOffset);
 };
-
-const getScreenshotName = (testModuleName: string, screenshotName: string): string => `${testModuleName}__${screenshotName}.png`;
-
-const screenshotTestFunc = async (
-  page: Page,
-  testModuleName: string,
-  screenshotName: string,
-  schedulerSelector = DEFAULT_SELECTOR,
-): Promise<void> => {
-  const scheduler = new Scheduler(page, schedulerSelector);
-
-  await testScreenshot(
-    page,
-    getScreenshotName(testModuleName, screenshotName),
-    { element: scheduler.workSpace },
-  );
-};
-
-export { getAppointmentTime, screenshotTestFunc, getScreenshotName };

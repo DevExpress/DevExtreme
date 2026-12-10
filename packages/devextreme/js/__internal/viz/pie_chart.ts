@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-bitwise */
-/* eslint-disable no-plusplus */
-/* eslint-disable prefer-spread */
 import { registerComponent } from '@ts/core/component_registrator';
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
@@ -112,12 +108,15 @@ function getLegendItemAction(points: PiePoint[]): string {
     let pointState = point.fullState;
 
     if (seriesOptions?.hoverMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~HOVER_STATE;
     }
     if (seriesOptions?.selectionMode === 'none') {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       pointState &= ~SELECTED_STATE;
     }
 
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     state |= pointState;
   });
 
@@ -171,6 +170,7 @@ const pieSizeEqualizer = (function (): {
       pies = addToList(pies, pie);
 
       clearTimeout(timers[group]);
+      // eslint-disable-next-line no-restricted-globals -- waits for all pies of the size group
       timers[group] = setTimeout(() => {
         equalize(group, pies);
       });
@@ -325,11 +325,10 @@ class PieChart extends BaseChart {
   }
 
   _getLayoutSeries(series: PieSeries[], drawOptions: PieDrawOptions): PieLayout {
-    let layout: PieLayout;
     const canvas = this._canvas;
     let drawnLabels = false;
 
-    layout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
+    let layout: PieLayout = this.layoutManager.applyPieChartSeriesLayout(canvas, series, true);
     series.forEach((singleSeries) => {
       singleSeries.correctPosition(layout, canvas);
       drawnLabels = singleSeries.drawLabelsWOPoints() || drawnLabels;
@@ -374,13 +373,14 @@ class PieChart extends BaseChart {
   _updateSeriesDimensions(drawOptions: PieDrawOptions): void {
     const visibleSeries = this._getVisibleSeries() as PieSeries[];
     const lengthVisibleSeries = visibleSeries.length;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let innerRad: number;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let delta: number;
-    let layout: PieLayout;
     const { sizeGroupLayout } = drawOptions;
 
     if (lengthVisibleSeries) {
-      layout = sizeGroupLayout
+      const layout: PieLayout = sizeGroupLayout
         ? this._getLayoutSeriesForEqualPies(visibleSeries, sizeGroupLayout)
         : this._getLayoutSeries(visibleSeries, drawOptions);
 
@@ -431,7 +431,7 @@ class PieChart extends BaseChart {
 
         this.series.forEach((series) => {
           const seriesPoints = series.getPointsByKeys(data.argument, data.argumentIndex);
-          points.push.apply(points, seriesPoints);
+          points.push(...seriesPoints);
         });
 
         if (
@@ -448,20 +448,17 @@ class PieChart extends BaseChart {
   }
 
   _locateLabels(resolveLabelOverlapping: string): void {
-    let iterationCount = 0;
-    let labelsWereOverlapped: unknown;
-    let wordWrapApplied: boolean | undefined;
-    do {
-      wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');
-      labelsWereOverlapped = this._resolveLabelOverlapping(resolveLabelOverlapping);
-    } while (
-      (labelsWereOverlapped || wordWrapApplied)
-      && ++iterationCount < MAX_RESOLVE_ITERATION_COUNT
-    );
+    for (let iteration = 0; iteration < MAX_RESOLVE_ITERATION_COUNT; iteration += 1) {
+      const wordWrapApplied = this._adjustSeriesLabels(resolveLabelOverlapping === 'shift');
+      const labelsWereOverlapped = this._resolveLabelOverlapping(resolveLabelOverlapping);
+      if (!labelsWereOverlapped && !wordWrapApplied) {
+        break;
+      }
+    }
   }
 
-  _adjustSeriesLabels(moveLabelsFromCenter?: boolean): boolean | undefined {
-    return this.series.reduce<boolean | undefined>(
+  _adjustSeriesLabels(moveLabelsFromCenter?: boolean): boolean {
+    return this.series.reduce<boolean>(
       (r, s) => s.adjustLabels(moveLabelsFromCenter) || r,
       false,
     );

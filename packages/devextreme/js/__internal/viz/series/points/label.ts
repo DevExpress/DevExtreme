@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import formatHelper from '@ts/core/format_helper';
 import { getNumberFormatLocale, withFormatLocale } from '@ts/core/global_format_config';
 import { extend } from '@ts/core/utils/extend';
@@ -71,18 +67,13 @@ interface LabelRenderSettings {
   strategy?: LabelStrategy;
 }
 
-const _format = formatHelper.format;
-const _math = Math;
-const _round = _math.round;
-const _floor = _math.floor;
-const _abs = _math.abs;
-
 const CONNECTOR_LENGTH = 12;
 const LABEL_BACKGROUND_PADDING_X = 8;
 const LABEL_BACKGROUND_PADDING_Y = 4;
 
 function getClosestCoord(point: number[], coords: number[][]): number[] {
   let closestDistance = Infinity;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let closestCoord;
   each(coords, (_, coord) => {
     const x = point[0] - coord[0];
@@ -94,7 +85,7 @@ function getClosestCoord(point: number[], coords: number[][]): number[] {
     }
   });
 
-  return [_floor(closestCoord[0]), _floor(closestCoord[1])];
+  return [Math.floor(closestCoord[0]), Math.floor(closestCoord[1])];
 }
 
 function getCrossCoord(rect: number[], coord: number, indexOffset: number): number {
@@ -131,13 +122,17 @@ const barPointStrategy: LabelStrategy = {
     const y1 = rotatedBBox.y;
     const yc = y1 + rotatedBBox.height / 2;
     const y2 = y1 + rotatedBBox.height - 1;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let labelPoints: number[][];
-    const isRectangular = (_abs(angle) % 90) === 0;
+    const isRectangular = (Math.abs(angle) % 90) === 0;
 
     if (figureCenter[0] > x1 && figureCenter[0] < x2) {
       if (isRectangular) {
         labelPoints = [
-          [figureCenter[0], _abs(figureCenter[1] - y1) < _abs(figureCenter[1] - y2) ? y1 : y2],
+          [
+            figureCenter[0],
+            Math.abs(figureCenter[1] - y1) < Math.abs(figureCenter[1] - y2) ? y1 : y2,
+          ],
         ];
       } else {
         labelPoints = [[figureCenter[0], getCrossCoord([x1, y1, x2, y2], figureCenter[0], 0)]];
@@ -145,7 +140,10 @@ const barPointStrategy: LabelStrategy = {
     } else if (figureCenter[1] > y1 && figureCenter[1] < y2) {
       if (isRectangular) {
         labelPoints = [
-          [_abs(figureCenter[0] - x1) < _abs(figureCenter[0] - x2) ? x1 : x2, figureCenter[1]],
+          [
+            Math.abs(figureCenter[0] - x1) < Math.abs(figureCenter[0] - x2) ? x1 : x2,
+            figureCenter[1],
+          ],
         ];
       } else {
         labelPoints = [[getCrossCoord([x1, y1, x2, y2], figureCenter[1], 1), figureCenter[1]]];
@@ -172,7 +170,7 @@ const barPointStrategy: LabelStrategy = {
   },
 
   getFigureCenter(figure: BBox): number[] {
-    return [_floor(figure.x + figure.width / 2), _floor(figure.y + figure.height / 2)];
+    return [Math.floor(figure.x + figure.width / 2), Math.floor(figure.y + figure.height / 2)];
   },
 
   findFigurePoint(figure: BBox, labelPoint: number[]): number[] {
@@ -188,8 +186,8 @@ const barPointStrategy: LabelStrategy = {
 
   adjustPoints(points: number[]): number[] {
     const [x1, y1, x2, y2] = points;
-    const lineIsVertical = _abs(y1 - y2) <= 1;
-    const lineIsHorizontal = _abs(x1 - x2) <= 1;
+    const lineIsVertical = Math.abs(y1 - y2) <= 1;
+    const lineIsHorizontal = Math.abs(x1 - x2) <= 1;
 
     if (lineIsHorizontal) {
       points[0] = x2;
@@ -219,8 +217,8 @@ const symbolPointStrategy: LabelStrategy = {
   findFigurePoint(figure: SymbolFigure, labelPoint: number[]): number[] {
     const angle = Math.atan2(figure.y - labelPoint[1], labelPoint[0] - figure.x);
     return [
-      _round(figure.x + figure.r * Math.cos(angle)),
-      _round(figure.y - figure.r * Math.sin(angle)),
+      Math.round(figure.x + figure.r * Math.cos(angle)),
+      Math.round(figure.y - figure.r * Math.sin(angle)),
     ];
   },
 
@@ -240,16 +238,17 @@ const piePointStrategy: LabelStrategy = {
   ): number[][] {
     const xl = bBox.x;
     const xr = xl + bBox.width;
-    const xc = xl + _round(bBox.width / 2);
+    const xc = xl + Math.round(bBox.width / 2);
     const yt = bBox.y;
     const yb = yt + bBox.height;
-    const yc = yt + _round(bBox.height / 2);
+    const yc = yt + Math.round(bBox.height / 2);
     const sides = [
       [[xl, yt], [xr, yt]],
       [[xr, yt], [xr, yb]],
       [[xr, yb], [xl, yb]],
       [[xl, yb], [xl, yt]],
     ];
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let points: number[][];
     const cosSin = _getCosAndSin(angle);
 
@@ -263,8 +262,8 @@ const piePointStrategy: LabelStrategy = {
       ];
     } else {
       points = sides.map((pair) => pair.map((point) => [
-        _round(((point[0] - xc) * cosSin.cos + (point[1] - yc) * cosSin.sin) + xc),
-        _round((-(point[0] - xc) * cosSin.sin + (point[1] - yc) * cosSin.cos) + yc),
+        Math.round(((point[0] - xc) * cosSin.cos + (point[1] - yc) * cosSin.sin) + xc),
+        Math.round((-(point[0] - xc) * cosSin.sin + (point[1] - yc) * cosSin.cos) + yc),
       ])).reduce<number[][]>((r, pair) => {
         const point1x = pair[0][0];
         const point1y = pair[0][1];
@@ -295,13 +294,13 @@ const piePointStrategy: LabelStrategy = {
       return [figure.x, figure.y];
     }
     const labelX = labelPoint[0];
-    const x = _round(
+    const x = Math.round(
       figure.x + (figure.y - labelPoint[1]) / Math.tan(_degreesToRadians(figure.angle)),
     );
     let points = [figure.x, figure.y, x, labelPoint[1]];
 
     if (!(figure.x <= x && x <= labelX) && !(labelX <= x && x <= figure.x)) {
-      if (_abs(figure.x - labelX) < CONNECTOR_LENGTH) {
+      if (Math.abs(figure.x - labelX) < CONNECTOR_LENGTH) {
         points = [figure.x, figure.y];
       } else if (figure.x <= labelX) {
         points[2] = figure.x + CONNECTOR_LENGTH;
@@ -343,31 +342,31 @@ function checkConnector(connector: SvgAttributes | undefined): unknown {
 function formatText(data: PointFormatObject, options: LabelTextOptions): string | undefined {
   const { format } = options;
 
-  data.valueText = _format(data.value, format);
-  data.argumentText = _format(data.argument, options.argumentFormat);
+  data.valueText = formatHelper.format(data.value, format);
+  data.argumentText = formatHelper.format(data.argument, options.argumentFormat);
   if (data.percent !== undefined) {
-    data.percentText = _format(data.percent, withFormatLocale(
+    data.percentText = formatHelper.format(data.percent, withFormatLocale(
       { type: 'percent', precision: format && format.percentPrecision },
       getNumberFormatLocale(format),
     ));
   }
   if (data.total !== undefined) {
-    data.totalText = _format(data.total, format);
+    data.totalText = formatHelper.format(data.total, format);
   }
   if (data.openValue !== undefined) {
-    data.openValueText = _format(data.openValue, format);
+    data.openValueText = formatHelper.format(data.openValue, format);
   }
   if (data.closeValue !== undefined) {
-    data.closeValueText = _format(data.closeValue, format);
+    data.closeValueText = formatHelper.format(data.closeValue, format);
   }
   if (data.lowValue !== undefined) {
-    data.lowValueText = _format(data.lowValue, format);
+    data.lowValueText = formatHelper.format(data.lowValue, format);
   }
   if (data.highValue !== undefined) {
-    data.highValueText = _format(data.highValue, format);
+    data.highValueText = formatHelper.format(data.highValue, format);
   }
   if (data.reductionValue !== undefined) {
-    data.reductionValueText = _format(data.reductionValue, format);
+    data.reductionValueText = formatHelper.format(data.reductionValue, format);
   }
 
   if (options.customizeText) {
@@ -378,7 +377,7 @@ function formatText(data: PointFormatObject, options: LabelTextOptions): string 
     : data.valueText;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Label = class Label {
   declare static _DEBUG_formatText: typeof formatText;
 
@@ -610,12 +609,10 @@ export let Label = class Label {
     const strategy = this._strategy || selectStrategy(figure);
     const bBox = this._shiftBBox(this._bBoxWithoutRotation);
     const rotatedBBox = this.getBoundingRect();
-    let labelPoint;
     let points: ThemeValue = [];
-    let isHorizontal;
 
     if (!strategy.isLabelInside(bBox, figure, options.position !== 'inside')) {
-      isHorizontal = strategy.isHorizontal(bBox, figure);
+      const isHorizontal = strategy.isHorizontal(bBox, figure);
       const figureCenter = this.getFigureCenter();
       points = strategy.prepareLabelPoints(
         bBox,
@@ -624,7 +621,7 @@ export let Label = class Label {
         -options.rotationAngle || 0,
         figureCenter,
       );
-      labelPoint = getClosestCoord(figureCenter, points);
+      const labelPoint = getClosestCoord(figureCenter, points);
       points = strategy.findFigurePoint(figure, labelPoint, isHorizontal);
       points = points.concat(labelPoint);
     }
@@ -679,8 +676,8 @@ export let Label = class Label {
   shift(x: number, y: number): this {
     if (this._textContent) {
       this._insideGroup.attr({
-        translateX: this._x = _round(x - this._bBox.x),
-        translateY: this._y = _round(y - this._bBox.y),
+        translateX: this._x = Math.round(x - this._bBox.x),
+        translateY: this._y = Math.round(y - this._bBox.y),
       });
       if (this._connector) {
         this._connector.attr({ points: this._getConnectorPoints() });
@@ -724,6 +721,7 @@ Label._DEBUG_formatText = formatText;
 /// #ENDDEBUG
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_Label(value: typeof Label): void {
   Label = value;
 }

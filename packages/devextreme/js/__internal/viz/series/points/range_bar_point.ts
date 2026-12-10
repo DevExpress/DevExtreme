@@ -1,16 +1,10 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import barPoint from '@ts/viz/series/points/bar_point';
 import type { ChartPoint, TooltipParams } from '@ts/viz/series/points/base_point';
 import rangeSymbolPointMethods from '@ts/viz/series/points/range_symbol_point';
 
-const _extend = extend;
-
-export default _extend({}, barPoint, {
+export default extend({}, barPoint, {
   deleteLabel: rangeSymbolPointMethods.deleteLabel,
 
   _getFormatObject: rangeSymbolPointMethods._getFormatObject,
@@ -35,7 +29,9 @@ export default _extend({}, barPoint, {
 
   getTooltipParams(this: ChartPoint, location?: string): TooltipParams {
     const edgeLocation = location === 'edge';
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let x;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let y;
 
     if (this._options.rotated) {

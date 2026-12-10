@@ -1,9 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { pointWithin } from './dragUtils';
 
-// TestCafe's "t.click(target, { offsetX, offsetY })" clicked the point even when it lay outside the
-// target ("body" with offsetY: 400 on a shorter page), so this clicks the page point with the mouse
-// instead of asking the target to receive the click.
+// The point may lie outside the target ("body" with offsetY: 400 on a shorter page), so this clicks
+// the page point with the mouse instead of asking the target to receive the click.
 export const clickWithOffset = async (
   page: Page,
   target: Locator,

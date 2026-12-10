@@ -2112,4 +2112,40 @@ const checkTwoGroups = function(assert, series) {
 
         assert.strictEqual(labelsWithEllipsis, false);
     });
+
+    QUnit.test('Ellipsis of a label is kept when a later label is invisible', function(assert) {
+        mockPoints.forEach((p, i) => {
+            p.applyWordWrap = sinon.spy(() => i === 0);
+        });
+        const series = createSeries();
+
+        series.canvas = { width: 400, height: 400, left: 0, right: 0, top: 0, bottom: 0 },
+        series.updateData(this.data);
+        series.createPoints();
+        const points = series.getPoints();
+        points[points.length - 1]._label.isVisible.returns(false);
+        series.correctPosition({ centerX: 200, centerY: 300, radiusOuter: 25, radiusInner: 0 }, {});
+
+        series.draw();
+        const labelsWithEllipsis = series.adjustLabels(true);
+
+        assert.strictEqual(labelsWithEllipsis, true);
+    });
+
+    QUnit.test('No ellipsis when all labels are invisible', function(assert) {
+        const series = createSeries();
+
+        series.canvas = { width: 400, height: 400, left: 0, right: 0, top: 0, bottom: 0 },
+        series.updateData(this.data);
+        series.createPoints();
+        series.getPoints().forEach((point) => {
+            point._label.isVisible.returns(false);
+        });
+        series.correctPosition({ centerX: 200, centerY: 300, radiusOuter: 25, radiusInner: 0 }, {});
+
+        series.draw();
+        const labelsWithEllipsis = series.adjustLabels(true);
+
+        assert.strictEqual(labelsWithEllipsis, false);
+    });
 })();

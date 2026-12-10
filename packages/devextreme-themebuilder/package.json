@@ -48,7 +48,7 @@
     "eslint-plugin-import": "catalog:",
     "eslint-plugin-no-only-tests": "catalog:",
     "express": "4.22.1",
-    "filing-cabinet": "4.1.6",
+    "filing-cabinet": "5.5.1",
     "fs-extra": "11.2.0",
     "immutable": "5.1.9",
     "precinct": "11.0.5",

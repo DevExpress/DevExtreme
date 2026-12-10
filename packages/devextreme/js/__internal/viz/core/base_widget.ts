@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/method-signature-style */
-/* eslint-disable max-classes-per-file */
-/* eslint-disable max-depth */
+/* eslint-disable max-classes-per-file -- the stub component is used only by the widget */
 
 import type { IncidentInfo } from '@js/viz/core/base_widget';
 import graphicObject from '@ts/common/charts';
@@ -140,8 +138,10 @@ function sizeIsValid(value: number | null | undefined): boolean {
   return isDefined(value) && value > 0;
 }
 
+/* eslint-disable @typescript-eslint/method-signature-style --
+subclasses define these as methods, which property signatures reject (TS2425) */
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description widgets override these prototype members as methods */
+widgets override these prototype members as methods */
 interface BaseWidget {
   _customChangesOrder: string[];
   _eventsMap: EventsMap;
@@ -174,9 +174,10 @@ interface BaseWidget {
   _stopCurrentHandling(): void;
   isReady(): boolean;
 }
+/* eslint-enable @typescript-eslint/method-signature-style */
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging --
-description widgets override these prototype members as methods */
+widgets override these prototype members as methods */
 class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
   static addChange: (settings: ChangeSettings) => void;
 
@@ -732,27 +733,25 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     const options = this._partialOptionChangesPath[name];
     const partialChangeOptionsName: string[] = [];
 
-    if (options) {
-      if (options === true) {
-        partialChangeOptionsName.push(name);
-      } else {
-        options.forEach((op: string) => {
-          if (fullName.indexOf(op) >= 0) {
-            partialChangeOptionsName.push(op);
-          }
-        });
-        if (sections.length === 1) {
-          if (getType(value) === 'object') {
-            this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
-          } else if (getType(value) === 'array') {
-            if (value.length > 0
-              && value.every((item: object) => this._checkOptionsForPartialUpdate(item, options))
-            ) {
-              value.forEach((item: object) => {
-                this._addOptionsNameForPartialUpdate(item, options, partialChangeOptionsName);
-              });
-            }
-          }
+    if (options === true) {
+      partialChangeOptionsName.push(name);
+    } else if (options) {
+      options.forEach((op: string) => {
+        if (fullName.indexOf(op) >= 0) {
+          partialChangeOptionsName.push(op);
+        }
+      });
+      if (sections.length === 1) {
+        if (getType(value) === 'object') {
+          this._addOptionsNameForPartialUpdate(value, options, partialChangeOptionsName);
+        } else if (
+          getType(value) === 'array'
+          && value.length > 0
+          && value.every((item: object) => this._checkOptionsForPartialUpdate(item, options))
+        ) {
+          value.forEach((item: object) => {
+            this._addOptionsNameForPartialUpdate(item, options, partialChangeOptionsName);
+          });
         }
       }
     }

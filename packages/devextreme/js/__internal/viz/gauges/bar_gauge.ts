@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the bar wrapper is used only by the gauge */
 
 import { registerComponent } from '@ts/core/component_registrator';
 import { paintedColor } from '@ts/core/utils/css_variables';

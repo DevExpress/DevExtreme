@@ -1,10 +1,3 @@
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import type { ChartsColor, Font, VisualRange } from '@js/common/charts';
 import type { Properties as ChartProperties } from '@js/viz/chart';
 import { noop } from '@ts/core/utils/common';
@@ -32,19 +25,10 @@ const {
   sqrt,
   atan2,
 } = Math;
-const _min = Math.min;
-const _max = Math.max;
-const _cos = Math.cos;
-const _sin = Math.sin;
-const _round = Math.round;
 const { dateToMilliseconds } = dateUtils;
 
 const MAX_PIXEL_COUNT = 1E10;
 const PI_DIV_180 = PI / 180;
-
-const _isNaN = isNaN;
-const _Number = Number;
-const _NaN = NaN;
 
 let numDefsSvgElements = 1;
 
@@ -52,7 +36,7 @@ export const PANE_PADDING = 10;
 
 export const getLog = function (value: number, base: number): number {
   if (!value) {
-    return _NaN;
+    return NaN;
   }
   return log(value) / log(base);
 };
@@ -85,10 +69,10 @@ export const degreesToRadians = function (value: number): number {
 
 //  Calculates sin and cos for <angle> in degrees
 //  Expects number, no validation
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getCosAndSin = function (angle: number): { cos: number; sin: number } {
   const angleInRadians = degreesToRadians(angle);
-  return { cos: _cos(angleInRadians), sin: _sin(angleInRadians) };
+  return { cos: Math.cos(angleInRadians), sin: Math.sin(angleInRadians) };
 };
 
 //  Because Math.log(1000) / Math.LN10 < 3 though it is exactly 3
@@ -105,16 +89,15 @@ export const getDistance = function (x1: number, y1: number, x2: number, y2: num
 
 export const getDecimalOrder = function (number: number): number {
   let n = abs(number);
-  let cn: number;
-  if (!_isNaN(n)) {
+  if (!isNaN(n)) {
     if (n > 0) {
       n = log(n) / LN10;
-      cn = ceil(n);
+      const cn: number = ceil(n);
       return cn - n < DECIMAL_ORDER_THRESHOLD ? cn : floor(n);
     }
     return 0;
   }
-  return _NaN;
+  return NaN;
 };
 
 export const getAppropriateFormat = function (
@@ -122,11 +105,12 @@ export const getAppropriateFormat = function (
   end: number,
   count: number,
 ): { type: string; precision: number } | null {
-  const order = _max(getDecimalOrder(start), getDecimalOrder(end));
+  const order = Math.max(getDecimalOrder(start), getDecimalOrder(end));
   let precision = -getDecimalOrder(abs(end - start) / count);
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let format: string;
 
-  if (!_isNaN(order) && !_isNaN(precision)) {
+  if (!isNaN(order) && !isNaN(precision)) {
     if (abs(order) <= 4) {
       format = 'fixedPoint';
       if (precision < 0) {
@@ -153,9 +137,9 @@ export const roundValue = function (value: number, precision: number): number | 
   }
   if (isNumeric(value)) {
     if (isExponential(value)) {
-      return _Number(value.toExponential(roundPrecision));
+      return Number(value.toExponential(roundPrecision));
     }
-    return _Number(value.toFixed(roundPrecision));
+    return Number(value.toFixed(roundPrecision));
   }
 
   return undefined;
@@ -197,8 +181,8 @@ export interface MarginOptions {
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
 
-// an untyped array gives untyped items
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any --
+   an untyped array gives untyped items */
 type Item<TArray> = IsAny<TArray> extends true ? any
   : TArray extends ArrayLike<infer TItem> ? TItem : never;
 
@@ -280,25 +264,25 @@ export function normalizeBBox(bBox: BBox): BBox {
 // Angle is expected to be from right-handed cartesian (not svg) space - positive is
 // counterclockwise
 export function rotateBBox(bBox: BBox, center: number[], angle: number): BBox {
-  const cos = _Number(_cos(angle * PI_DIV_180).toFixed(3));
-  const sin = _Number(_sin(angle * PI_DIV_180).toFixed(3));
+  const cos = Number(Math.cos(angle * PI_DIV_180).toFixed(3));
+  const sin = Number(Math.sin(angle * PI_DIV_180).toFixed(3));
   const w2 = bBox.width / 2;
   const h2 = bBox.height / 2;
   const centerX = bBox.x + w2;
   const centerY = bBox.y + h2;
-  const w2_ = abs(w2 * cos) + abs(h2 * sin);
-  const h2_ = abs(w2 * sin) + abs(h2 * cos);
+  const rotatedW2 = abs(w2 * cos) + abs(h2 * sin);
+  const rotatedH2 = abs(w2 * sin) + abs(h2 * cos);
   // Note that the following slightly differs from theoretical formula:
   // x' = x * cos - y * sin, y' = x * sin + y * cos
   // That is because in svg y goes down (not up) - so sign of sin is reverted
   // x' = x * cos + y * sin, y' = -x * sin + y * cos
-  const centerX_ = center[0] + (centerX - center[0]) * cos + (centerY - center[1]) * sin;
-  const centerY_ = center[1] - (centerX - center[0]) * sin + (centerY - center[1]) * cos;
+  const rotatedCenterX = center[0] + (centerX - center[0]) * cos + (centerY - center[1]) * sin;
+  const rotatedCenterY = center[1] - (centerX - center[0]) * sin + (centerY - center[1]) * cos;
   return normalizeBBox({
-    x: centerX_ - w2_,
-    y: centerY_ - h2_,
-    width: 2 * w2_,
-    height: 2 * h2_,
+    x: rotatedCenterX - rotatedW2,
+    y: rotatedCenterY - rotatedH2,
+    width: 2 * rotatedW2,
+    height: 2 * rotatedH2,
   });
 }
 
@@ -308,6 +292,7 @@ export const decreaseGaps = function (
   decrease: number,
 ): number {
   let remainingDecrease = decrease;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
   let arrayGaps: number[];
   do {
     arrayGaps = selectByKeys(object, keys);
@@ -315,7 +300,7 @@ export const decreaseGaps = function (
     remainingDecrease = decreaseFields(
       object,
       keys,
-      _min.apply(null, arrayGaps),
+      Math.min(...arrayGaps),
       remainingDecrease,
     );
   } while (remainingDecrease > 0 && arrayGaps.length > 1);
@@ -330,18 +315,16 @@ export const enumParser = function <T extends string>(
   values: T[],
 ): <D = undefined>(value: unknown, defaultValue?: D) => T | D {
   const stored: Partial<Record<string, number>> = {};
-  let i: number;
-  let ii: number;
-  for (i = 0, ii = values.length; i < ii; i += 1) {
+  for (let i = 0, ii = values.length; i < ii; i += 1) {
     stored[normalizeEnum(values[i])] = 1;
   }
   return function <D = undefined>(value: unknown, defaultValue?: D): T | D {
-    const _value = normalizeEnum(value);
-    return stored[_value] ? _value as T : defaultValue as D;
+    const normalizedValue = normalizeEnum(value);
+    return stored[normalizedValue] ? normalizedValue as T : defaultValue as D;
   };
 };
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let patchFontOptions = function (options?: Font | null): SvgAttributes {
   const fontOptions: SvgAttributes = {};
   each(options || {}, (key: string, value) => {
@@ -373,8 +356,8 @@ export function convertPolarToXY(
   const cosSin = getCosAndSin(pointAngle);
 
   return {
-    x: _round(centerCoords.x + normalizedRadius * cosSin.cos),
-    y: _round(centerCoords.y + normalizedRadius * cosSin.sin),
+    x: Math.round(centerCoords.x + normalizedRadius * cosSin.cos),
+    y: Math.round(centerCoords.y + normalizedRadius * cosSin.sin),
   };
 }
 
@@ -386,7 +369,7 @@ export const convertXYToPolar = function (
   const radius = getDistance(centerCoords.x, centerCoords.y, x, y);
   const angle = atan2(y - centerCoords.y, x - centerCoords.x);
 
-  return { phi: _round(normalizeAngle((angle * 180) / PI)), r: _round(radius) };
+  return { phi: Math.round(normalizeAngle((angle * 180) / PI)), r: Math.round(radius) };
 };
 
 export const processSeriesTemplate = function (
@@ -399,16 +382,13 @@ export const processSeriesTemplate = function (
   const { nameField } = seriesTemplate;
   const generatedSeries: Record<PropertyKey, TemplateSeries> = {};
   const seriesOrder: PropertyKey[] = [];
-  let series: TemplateSeries | undefined;
   let i = 0;
-  let length: number;
-  let data: Record<string, ThemeValue>;
 
   const templateItems = items || [];
-  for (length = templateItems.length; i < length; i += 1) {
-    data = templateItems[i];
+  for (let { length } = templateItems; i < length; i += 1) {
+    const data: Record<string, ThemeValue> = templateItems[i];
     if (nameField in data) {
-      series = generatedSeries[data[nameField]];
+      let series: TemplateSeries | undefined = generatedSeries[data[nameField]];
       if (!series) {
         series = {
           name: data[nameField],
@@ -439,7 +419,6 @@ export const getCategoriesInfo = function (
   const categoriesValue = map(categories, (category): string | number => category?.valueOf());
   let indexStartValue = categoriesValue.indexOf(start.valueOf());
   let indexEndValue = categoriesValue.indexOf(end.valueOf());
-  let swapBuf: number;
   let inverted = false;
 
   if (indexStartValue < 0) {
@@ -449,7 +428,7 @@ export const getCategoriesInfo = function (
     indexEndValue = categories.length - 1;
   }
   if (indexEndValue < indexStartValue) {
-    swapBuf = indexEndValue;
+    const swapBuf: number = indexEndValue;
     indexEndValue = indexStartValue;
     indexStartValue = swapBuf;
     inverted = true;
@@ -475,7 +454,7 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
 
     if ((isString(height) && height.includes('px'))
     || (isNumeric(height) && height > 1)) {
-      parsedHeight = _round(Number(parsedHeight));
+      parsedHeight = Math.round(Number(parsedHeight));
       unit = 1;
     }
 
@@ -524,7 +503,7 @@ export function normalizePanesHeight(panes: ThemeValue[]): void {
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let updatePanesCanvases = function (panes: Pane[], canvas: Canvas, rotated: boolean): void {
   let distributedSpace = 0;
   const padding = PANE_PADDING;
@@ -542,7 +521,7 @@ export let updatePanesCanvases = function (panes: Pane[], canvas: Canvas, rotate
   panes.forEach((pane) => {
     const calcLength = !isRelativeHeightPane(pane)
       ? pane.height
-      : _round(pane.height * usefulSpace);
+      : Math.round(pane.height * usefulSpace);
     pane.canvas = pane.canvas || {} as Canvas;
     extend(pane.canvas, canvas);
     pane.canvas[startName] = canvas[startName] + distributedSpace;
@@ -576,7 +555,7 @@ export const getVerticallyShiftedAngularCoords = function (
   const horizontalOffset1 = (isPositive ? bBox.x : bBox.x + bBox.width) - center.x;
   const verticalOffset1 = bBox.y - center.y;
   const verticalOffset2 = verticalOffset1 + dy;
-  const horizontalOffset2 = _round(
+  const horizontalOffset2 = Math.round(
     sqrt(
       horizontalOffset1 * horizontalOffset1
         + verticalOffset1 * verticalOffset1
@@ -590,9 +569,9 @@ export const getVerticallyShiftedAngularCoords = function (
 export function mergeMarginOptions(opt1: MarginOptions, opt2: MarginOptions): MarginOptions {
   return {
     checkInterval: opt1.checkInterval || opt2.checkInterval,
-    size: _max(opt1.size || 0, opt2.size || 0),
+    size: Math.max(opt1.size || 0, opt2.size || 0),
     percentStick: opt1.percentStick || opt2.percentStick,
-    sizePointNormalState: _max(opt1.sizePointNormalState || 0, opt2.sizePointNormalState || 0),
+    sizePointNormalState: Math.max(opt1.sizePointNormalState || 0, opt2.sizePointNormalState || 0),
   };
 }
 
@@ -615,6 +594,7 @@ export function normalizeArcParams(
 ): ArcParams {
   let start = startAngle;
   let end = endAngle;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let isCircle: boolean | undefined;
   let noArc = true;
   const angleDiff = Number(roundValue(end, 3)) - Number(roundValue(start, 3));
@@ -690,6 +670,54 @@ export function convertVisualRangeObject(
     return visualRange;
   }
   return [visualRange.startValue, visualRange.endValue];
+}
+
+export function getLogExt(
+  value: number,
+  base: number,
+  allowNegatives = false,
+  linearThreshold?: number,
+): number {
+  if (!allowNegatives) {
+    return getLog(value, base);
+  }
+  if (value === 0) {
+    return 0;
+  }
+  const transformValue = getLog(abs(value), base) - ((linearThreshold as number) - 1);
+  if (transformValue < 0) {
+    return 0;
+  }
+  return adjust(
+    mathSign(value) * transformValue,
+    Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
+  );
+}
+
+export function raiseToExt(
+  value: number,
+  base: number,
+  allowNegatives = false,
+  linearThreshold?: number,
+): number {
+  if (!allowNegatives) {
+    return raiseTo(value, base);
+  }
+
+  if (value === 0) {
+    return 0;
+  }
+
+  const transformValue = raiseTo(abs(value) + ((linearThreshold as number) - 1), base);
+
+  if (transformValue < 0) {
+    return 0;
+  }
+
+  return adjust(
+    mathSign(value) * transformValue,
+    Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
+  );
 }
 
 export function getAddFunction(
@@ -790,52 +818,8 @@ export function adjustVisualRange(
   };
 }
 
-export function getLogExt(
-  value: number,
-  base: number,
-  allowNegatives = false,
-  linearThreshold?: number,
-): number {
-  if (!allowNegatives) {
-    return getLog(value, base);
-  }
-  if (value === 0) {
-    return 0;
-  }
-  const transformValue = getLog(abs(value), base) - ((linearThreshold as number) - 1);
-  if (transformValue < 0) {
-    return 0;
-  }
-  return adjust(
-    mathSign(value) * transformValue,
-    Number((base ** ((linearThreshold as number) - 1)).toFixed(abs(linearThreshold as number))),
-  );
-}
-
-export function raiseToExt(
-  value: number,
-  base: number,
-  allowNegatives = false,
-  linearThreshold?: number,
-): number {
-  if (!allowNegatives) {
-    return raiseTo(value, base);
-  }
-
-  if (value === 0) {
-    return 0;
-  }
-
-  const transformValue = raiseTo(abs(value) + ((linearThreshold as number) - 1), base);
-
-  if (transformValue < 0) {
-    return 0;
-  }
-
-  return adjust(
-    mathSign(value) * transformValue,
-    Number((base ** (linearThreshold as number)).toFixed(abs(linearThreshold as number))),
-  );
+export function valueOf(value: ThemeValue): ThemeValue {
+  return value && value.valueOf();
 }
 
 export function rangesAreEqual(
@@ -853,15 +837,11 @@ export function rangesAreEqual(
     && valueOf(range.endValue) === valueOf(rangeFromOptions.endValue);
 }
 
-export function valueOf(value: ThemeValue): ThemeValue {
-  return value && value.valueOf();
-}
-
 export function pointInCanvas(canvas: Bounds, x: number, y: number): boolean {
   return x >= canvas.left && x <= canvas.right && y >= canvas.top && y <= canvas.bottom;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let getNextDefsSvgId = (): string => {
   const id = `DevExpress_${numDefsSvgElements}`;
   numDefsSvgElements += 1;
@@ -881,18 +861,22 @@ export function extractColor(
 }
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getCosAndSin(value: typeof getCosAndSin): void {
   getCosAndSin = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_patchFontOptions(value: typeof patchFontOptions): void {
   patchFontOptions = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_updatePanesCanvases(value: typeof updatePanesCanvases): void {
   updatePanesCanvases = value;
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_getNextDefsSvgId(value: typeof getNextDefsSvgId): void {
   getNextDefsSvgId = value;
 }

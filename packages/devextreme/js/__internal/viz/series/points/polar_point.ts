@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import consts from '@ts/viz/components/consts';
@@ -26,11 +24,6 @@ import type { LabelRect } from '@ts/viz/series/points/label';
 import piePoint from '@ts/viz/series/points/pie_point';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
 
-const _extend = extend;
-
-const _math = Math;
-const _max = _math.max;
-
 const RADIAL_LABEL_INDENT = consts.radialLabelIndent;
 
 const ERROR_BARS_ANGLE_OFFSET = 90;
@@ -38,7 +31,7 @@ const CANVAS_POSITION_START = 'canvas_position_start';
 const CANVAS_POSITION_END = 'canvas_position_end';
 const CANVAS_POSITION_DEFAULT = 'canvas_position_default';
 
-export const polarSymbolPoint = _extend({}, symbolPoint, {
+export const polarSymbolPoint = extend({}, symbolPoint, {
 
   _getLabelCoords: piePoint._getLabelCoords,
   _getElementCoords: piePoint._getElementCoords,
@@ -171,7 +164,7 @@ export const polarSymbolPoint = _extend({}, symbolPoint, {
   },
 });
 
-export const polarBarPoint = _extend({}, barPoint, {
+export const polarBarPoint = extend({}, barPoint, {
 
   _translateErrorBars: polarSymbolPoint._translateErrorBars,
 
@@ -210,10 +203,10 @@ export const polarBarPoint = _extend({}, barPoint, {
       this.radius = maxRadius;
     }
 
-    this.radiusLabels = _max(this.radiusInner, this.radius);
+    this.radiusLabels = Math.max(this.radiusInner, this.radius);
     this.radiusOuter = this.radiusLabels;
     this.radiusLabels += RADIAL_LABEL_INDENT;
-    this.defaultRadius = _math.min(this.radiusInner, this.radius);
+    this.defaultRadius = Math.min(this.radiusInner, this.radius);
     this.radiusInner = this.defaultRadius;
 
     this.angle = -normalizeAngle(this.middleAngleCorrection - this.angle);
@@ -226,7 +219,7 @@ export const polarBarPoint = _extend({}, barPoint, {
 
   _getErrorBarBaseEdgeLength(this: PolarBarPoint): number {
     const coord = this.getMarkerCoords();
-    return (_math.PI * coord.outerRadius * _math.abs(coord.startAngle - coord.endAngle)) / 180;
+    return (Math.PI * coord.outerRadius * Math.abs(coord.startAngle - coord.endAngle)) / 180;
   },
 
   getMarkerCoords(this: PolarBarPoint): ArcCoords {

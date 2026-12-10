@@ -1,4 +1,5 @@
 /* eslint-disable max-classes-per-file */
+import type { FixedPosition } from '@js/common/grids';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -22,6 +23,7 @@ import type { ElementOffset } from '@ts/ui/scroll_view/types';
 
 import { HIDDEN_COLUMNS_WIDTH } from '../adaptivity/const';
 import type { ColumnHeadersView } from '../column_headers/column_headers';
+import type { ColumnsController } from '../columns_controller/columns_controller';
 import type { Column } from '../columns_controller/types';
 import type {
   ColumnsResizerViewController,
@@ -459,8 +461,10 @@ const rowsView = (
 
   private setStickyOffsetsForGroupCells(): void {
     const groupColumns = this._columnsController.getGroupColumns();
-    let columns = this.getColumns();
-    let widths = this.getColumnWidths();
+    const visibleColumns = this.getColumns();
+    const visibleWidths = this.getColumnWidths();
+    let columns = visibleColumns;
+    let widths = visibleWidths;
     const columnsCountBeforeGroups = this._getColumnsCountBeforeGroups(columns);
 
     const rtlEnabled = this.option('rtlEnabled');
@@ -487,12 +491,51 @@ const rowsView = (
         .find(`.${VIEW_CLASSES.groupCell}[aria-colindex='${columnIndex + 1}']`);
 
       for (let i = 0; i < $cells.length; i += 1) {
-        const cell = $cells.get<HTMLElement>(i);
+        const cell = $cells.get<HTMLTableCellElement>(i);
         const container = $(cell).find('.dx-datagrid-group-row-container').get<HTMLElement>(0);
+        const isTransparentGroupCell = $(cell)
+          .hasClass(this.addWidgetPrefix(CLASSES.transparentGroupCell));
+        const fixedStartWidth = isTransparentGroupCell
+          ? this.getFixedStartWidth(visibleColumns, visibleWidths, columnIndex, cell.colSpan)
+          : 0;
         Object.assign(cell.style, styleProps);
         Object.assign(container.style, styleProps);
+        container.style.minWidth = fixedStartWidth ? `${fixedStartWidth}px` : '';
       }
     });
+  }
+
+  private getFixedStartWidth(
+    columns: Column[],
+    widths: number[],
+    startIndex: number,
+    colSpan: number,
+  ): number {
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      startIndex,
+      startIndex + colSpan,
+    );
+
+    return columns
+      .slice(startIndex, startIndex + fixedStartColumnCount)
+      .reduce((sum, column, index) => {
+        const width = widths[startIndex + index] ?? column.visibleWidth;
+
+        return sum + (typeof width === 'number' ? width : 0);
+      }, 0);
+  }
+
+  private getFixedStartColumnCount(
+    columns: Column[],
+    startIndex: number,
+    endIndex: number,
+  ): number {
+    const notFixedColumnIndex = columns
+      .slice(startIndex, endIndex)
+      .findIndex((column) => !column.fixed || column.fixedPosition === StickyPosition.Sticky);
+
+    return notFixedColumnIndex < 0 ? endIndex - startIndex : notFixedColumnIndex;
   }
 
   protected _resizeCore(): void {
@@ -548,6 +591,41 @@ const rowsView = (
       GridCoreStickyColumnsDom
         .addStickyColumnBorderRightClass($groupCell, this.addWidgetPrefix.bind(this));
     }
+
+    $groupCell.toggleClass(
+      this.addWidgetPrefix(CLASSES.transparentGroupCell),
+      this.needTransparentGroupCell(options, groupCellColSpan, alignByColumnCellCount),
+    );
+  }
+
+  private needTransparentGroupCell(
+    options: RowRenderOptions,
+    groupCellColSpan: number,
+    alignByColumnCellCount: number,
+  ): boolean {
+    if (!this.hasStickyColumns() || alignByColumnCellCount === 0) {
+      return false;
+    }
+
+    const { columns } = options;
+    const groupCellStartIndex = columns.length - groupCellColSpan;
+    const hasAlignedSummaryItems = columns.some(
+      (column, columnIndex) => columnIndex > groupCellStartIndex
+        && column.command !== 'virtual'
+        && this.hasAlignByColumnSummaryItems(columnIndex, options),
+    );
+    const groupCellEndIndex = columns.length - alignByColumnCellCount;
+    const fixedStartColumnCount = this.getFixedStartColumnCount(
+      columns,
+      groupCellStartIndex,
+      groupCellEndIndex,
+    );
+    const hasFixedColumnAfterFixedStart = columns
+      .slice(groupCellStartIndex + fixedStartColumnCount, groupCellEndIndex)
+      .some((column) => Boolean(column.fixed)
+        && !needToDisableStickyColumn(this._columnsController, column));
+
+    return hasAlignedSummaryItems && !hasFixedColumnAfterFixedStart;
   }
 
   protected _handleScroll(e: RowsViewScrollEvent): void {
@@ -594,6 +672,18 @@ const rowsView = (
 const footerView = <T extends ModuleType<ColumnsView>>(
   Base: T,
 ): T => class FooterViewStickyColumnsExtender extends baseStickyColumns(Base) {};
+
+const columnsControllerExtender = (
+  Base: ModuleType<ColumnsController>,
+): ModuleType<ColumnsController> => class ColumnsControllerStickyColumnsExtender extends Base {
+  protected isColumnFixedToSide(column: Column): boolean {
+    return super.isColumnFixedToSide(column) && column.fixedPosition !== StickyPosition.Sticky;
+  }
+
+  protected isColumnFixedAt(column: Column, fixedPosition: FixedPosition): boolean {
+    return !!column.fixed && getColumnFixedPosition(this, column) === fixedPosition;
+  }
+};
 
 const columnsResizer = (
   Base: ModuleType<ColumnsResizerViewController>,
@@ -969,6 +1059,7 @@ export const stickyColumnsModule = {
       footerView,
     },
     controllers: {
+      columns: columnsControllerExtender,
       columnsResizer,
       draggingHeader,
       editorFactory,

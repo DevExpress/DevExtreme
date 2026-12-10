@@ -1,13 +1,19 @@
 import { defineConfig } from '@playwright/test';
 import type { TestOptions } from './fixtures';
 import {
-  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL,
+  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, FUNCTIONAL_FILE, readEnv, SERVER_PORT, TEST_PAGE_URL,
 } from './helpers/const';
 
 const baseURL = `http://localhost:${SERVER_PORT}`;
 const [width, height] = DEFAULT_BROWSER_SIZE;
 
+const theme = readEnv(process.env.THEME, DEFAULT_THEME);
 const timezone = readEnv(process.env.TIMEZONE, 'GMT');
+// runner.mjs --kind: 'functional' or 'screenshot'; empty runs both.
+const testKind = readEnv(process.env.TEST_KIND, '');
+
+// runner.mjs gives every run of a job with several themes or timezones a report folder of its own.
+const reportsDir = readEnv(process.env.DX_REPORTS_DIR, './artifacts');
 
 process.env.TZ = timezone;
 
@@ -23,17 +29,27 @@ const screenshotBudget = rendersLikeCI
 
 export default defineConfig<TestOptions>({
   testDir: './tests',
+  // A functional file checks behaviour only, so it runs in the default theme only. Dropped files
+  // never reach the shards, and a run left with no file fails with "No tests found".
+  testMatch: testKind === 'functional' ? FUNCTIONAL_FILE : undefined,
+  testIgnore: theme !== DEFAULT_THEME || testKind === 'screenshot' ? FUNCTIONAL_FILE : undefined,
   snapshotPathTemplate: '{testDir}/{testFileDir}/etalons/{arg}{ext}',
   outputDir: './artifacts/test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Playwright's default fails a test that writes a missing etalon and skips its retry, so the
+  // collector could not take the test's changed etalons in the same run. The job still fails on
+  // the new etalon.
+  updateSnapshots: process.env.CI ? 'missing' : undefined,
   workers: process.env.CI ? 8 : 4,
   reporter: process.env.CI
     ? [
       ['list'],
-      ['blob', { outputDir: './artifacts/blob-report' }],
-      ['./reporters/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json' }],
+      ['blob', { outputDir: `${reportsDir}/blob-report` }],
+      // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: `${reportsDir}/collected-etalons`, repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: `${reportsDir}/flaky-report.json`, defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
@@ -42,17 +58,14 @@ export default defineConfig<TestOptions>({
     toHaveScreenshot: screenshotBudget,
   },
   use: {
-    theme: readEnv(process.env.THEME, DEFAULT_THEME),
-    // The TestCafe run changes the machine timezone on the CI agent; the browser context
-    // takes it per run instead, so the same agent can serve any timezone job.
+    theme,
     timezoneId: timezone,
     baseURL,
     channel: 'chrome',
     headless: true,
     viewport: { width, height },
     launchOptions: {
-      // The same flags the TestCafe runner passes as the "chrome:devextreme-shr2" alias:
-      // they pin the rendering pipeline so screenshots stay comparable between runs.
+      // The rendering flags keep screenshots comparable between runs.
       args: [
         '--no-sandbox',
         '--disable-dev-shm-usage',
@@ -74,7 +87,7 @@ export default defineConfig<TestOptions>({
       // Playwright hides scrollbars in headless by default, which changes the page layout.
       ignoreDefaultArgs: ['--hide-scrollbars'],
     },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     screenshot: 'only-on-failure',
   },
   webServer: {

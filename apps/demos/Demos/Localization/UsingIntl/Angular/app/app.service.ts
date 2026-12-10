@@ -13,8 +13,8 @@ const locales: Locale[] = [{
   Name: 'Deutsch',
   Value: 'de',
 }, {
-  Name: 'Русский',
-  Value: 'ru',
+  Name: 'Français',
+  Value: 'fr',
 }];
 
 export interface Payment {
@@ -131,12 +131,12 @@ const dictionary: Dictionary = {
     Amount: 'Betrag',
     PaymentDate: 'Zahlungsdatum',
   },
-  ru: {
-    Number: 'Номер',
-    Contact: 'Имя',
-    Company: 'Организация',
-    Amount: 'Сумма',
-    PaymentDate: 'Дата оплаты',
+  fr: {
+    Number: 'Numéro',
+    Contact: 'Contact',
+    Company: 'Entreprise',
+    Amount: 'Montant',
+    PaymentDate: 'Date de paiement',
   },
 };
 

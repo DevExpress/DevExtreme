@@ -1,7 +1,3 @@
-/* eslint-disable no-self-compare */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { isDefined as _isDefined } from '@ts/core/utils/type';
@@ -23,8 +19,6 @@ import type {
 import type { PointData, PointInstance as SeriesPoint } from './points/base_point';
 import { chart as scatterSeries } from './scatter_series';
 
-const _extend = extend;
-
 type RangeAreaSegment = AreaSegment & { bottomLine: Coords[] };
 const barSeries = barChart.bar;
 const areaSeries = areaChart.area;
@@ -43,7 +37,7 @@ const baseRangeSeries = {
     return scatterSeries._checkData.call(this, data, skippedFields, {
       minValue: valueFields[0],
       value: valueFields[1],
-    }) && data.minValue === data.minValue;
+    }) && !Number.isNaN(data.minValue);
   },
   getValueRangeInitialValue: scatterSeries.getValueRangeInitialValue,
 
@@ -125,6 +119,7 @@ const baseRangeSeries = {
     const points = this.getPoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {
@@ -146,8 +141,8 @@ const baseRangeSeries = {
     return oppositeCoord;
   },
 };
-const rangeBarSeries = _extend({}, barSeries, baseRangeSeries);
-const rangeAreaSeries = _extend({}, areaSeries, {
+const rangeBarSeries = extend({}, barSeries, baseRangeSeries);
+const rangeAreaSeries = extend({}, areaSeries, {
   _drawPoint(this: ChartSeries, options: DrawPointOptions): void {
     const { point } = options;
 

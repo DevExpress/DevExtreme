@@ -1634,6 +1634,7 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
   private deferFocusRestore(): void {
     this.needToRestoreFocus = true;
     this.focusRestoreScrollTop = this._rowsView.getScrollable()?.scrollTop() ?? 0;
+    this._resizeController.resetLastResizeTime();
   }
 
   public cancelFocusRestoreOnScrollAway(scrollTop: number): void {
@@ -1941,6 +1942,10 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
 
   public updateFocus(isRenderView: boolean, skipFocusEvent = false): void {
     this._updateFocusTimeout = setTimeout(() => {
+      if (isRenderView && this.needToRestoreFocus) {
+        return;
+      }
+
       if (this._needFocusEditingCell()) {
         this._editingController._focusEditingCell();
         return;
@@ -3066,6 +3071,18 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
 
   public getRowIndex(): number | undefined {
     return this._focusedCellPosition ? this._focusedCellPosition.rowIndex : -1;
+  }
+
+  public prepareCommandCellFocus(target: EventTarget | null): void {
+    const $cell = this.getCellElementFromTarget(target);
+    if (!this.isKeyboardEnabled() || !$cell.hasClass(EDITING_CLASSES.commandEdit)) {
+      return;
+    }
+
+    this.setupFocusedView();
+    this._updateFocusedCellPosition($cell);
+    this._isNeedFocus = true;
+    this._isNeedScroll = true;
   }
 }
 

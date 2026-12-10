@@ -220,7 +220,7 @@ class NumberBoxBase<
 
     this.setAria({
       // eslint-disable-next-line spellcheck/spell-checker
-      valuenow: value ?? '',
+      valuenow: value,
       // eslint-disable-next-line spellcheck/spell-checker
       valuetext: valueText,
     });
@@ -265,9 +265,9 @@ class NumberBoxBase<
 
     this.setAria({
       // eslint-disable-next-line spellcheck/spell-checker
-      valuemin: min ?? '',
+      valuemin: min,
       // eslint-disable-next-line spellcheck/spell-checker
-      valuemax: max ?? '',
+      valuemax: max,
     });
   }
 

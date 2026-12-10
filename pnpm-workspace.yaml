@@ -25,11 +25,14 @@ minimumReleaseAgeExclude:
   - "devextreme-exceljs-fork@6.0.0"
 
 overrides:
-  "websocket-driver@<0.8.1": ^0.8.1
+  "flat-cache@3>rimraf": ^6.1.4
+  karma: "-"
+  "browserify>glob": ^14.0.6
+  "websocket-driver@<0.8.3": ^0.8.3
   "js-yaml@<4.3.2": "^4.3.2"
   "rollup@<4.59.0": "^4.59.0"
   qs: ">=6.16.1"
-  "minimatch@>=7.0.0 <11.0.1": ^11.0.8
+  "minimatch@>=7.0.0 <11.0.10": ^11.0.10
   "micromatch@<4.0.8": ^4.0.8
   "esbuild@<0.28.1": ^0.28.1
   "tmp@<0.2.7": "^0.2.7"
@@ -65,8 +68,8 @@ catalog:
   inferno: ^8.2.3
   inferno-create-element: ^8.2.3
   inferno-server: ^8.2.3
-  devexpress-diagram: 2.2.32
-  devexpress-gantt: 4.1.72
+  devexpress-diagram: 2.2.33
+  devexpress-gantt: 4.1.73
   devextreme-exceljs-fork: 6.0.0
   devextreme-quill: 1.8.0
   "@eslint/js": 10.0.1
@@ -84,7 +87,6 @@ catalog:
   jquery: 4.0.0
   playwright: 1.65.1
   stylelint: 16.22.0
-  testcafe: 3.7.5
   zod: 4.6.7
   "@playwright/test": 1.65.1
   "@stylistic/eslint-plugin": 5.10.0
@@ -130,7 +132,3 @@ allowBuilds:
   nx: true
   puppeteer: true
   unrs-resolver: true
-
-patchedDependencies:
-  testcafe-hammerhead@31.7.8: patches/testcafe-hammerhead@31.7.8.patch
-  testcafe@3.7.5: patches/testcafe@3.7.5.patch

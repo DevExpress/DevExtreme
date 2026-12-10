@@ -1,12 +1,10 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
-import { DEFAULT_SELECTOR } from '../../../helpers/const';
+import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import Button from '../../../models/button';
 import CardView from '../../../models/cardView';
 import { baseConfig } from './helpers/baseConfig';
-
-const OTHER_CONTAINER_SELECTOR = '#otherContainer';
 
 const pressShiftTab = async (page: Page, times: number): Promise<void> => {
   for (let i = 0; i < times; i += 1) {
