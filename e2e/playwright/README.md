@@ -13,15 +13,27 @@ pnpm exec nx build devextreme -c testing
 cd e2e/playwright
 pnpm run test                                            # everything, fluent.blue.light
 pnpm run test --componentFolder common/pivotGrid         # one component folder
-pnpm run test --theme material.blue.light                # the material job: tests tagged with it
+pnpm run test --componentFolder editors,navigation       # several folders
+pnpm run test --componentFolder grids --kind functional  # the functional files of a folder
+pnpm run test --theme material.blue.light                # tests tagged with the theme
 pnpm run test --indices 1/4 --concurrency 5              # one shard, five workers
 pnpm run test --test "PivotGrid markup"                  # one test by name
+pnpm run test --componentFolder scheduler/timezones --timezone Europe/Berlin,America/Los_Angeles
 ```
 
-The runner takes its own flags (`--componentFolder`, `--indices`, `--theme`, `--concurrency`,
-`--test`) and passes everything else straight to `playwright test`, so
+The runner takes its own flags (`--componentFolder`, `--indices`, `--theme`, `--timezone`, `--kind`,
+`--concurrency`, `--test`) and passes everything else straight to `playwright test`, so
 `pnpm run test --headed --repeat-each 3` works too. `--test` matches the name as a whole word, not
 as a regular expression. The static server for the test page starts on its own.
+
+`--theme` and `--timezone` take a comma-separated list: the tests run once per value, one run after
+another. The results of each run go to `artifacts/test-results/<run>`, and the reports of all runs
+come together in `artifacts`, as after one run.
+
+A functional file runs in the default theme only ([Functional and visual
+files](#functional-and-visual-files)): in any other theme Playwright does not load it.
+`--kind functional` runs the functional files alone, `--kind screenshot` every other file; with no
+`--kind`, both run.
 
 ## Screenshots
 
@@ -176,10 +188,12 @@ macOS or Windows render must not end up among them.
 ## Themes
 
 The job defines the theme, and an etalon is named after it. Every folder runs in `fluent.blue.light`
-and in `fluent-next.blue.light` (the `- fluent-next` jobs), so a screenshot test needs a
+(its functional files in the `- functional` jobs), and its other files also run in
+`fluent-next.blue.light` (the `- fluent-next` jobs), so a screenshot test needs a
 `(fluent-next.blue.light)` etalon next to its `(fluent.blue.light)` one; `accessibility` also runs
-in the dark and Material themes. The jobs that run the whole suite in another theme (`generic`,
-`material`, `material - compact`) take only the tests tagged with that theme:
+in the dark and Material themes. The `generic + material` job runs the whole suite in
+`generic.light`, `material.blue.light` and `material.blue.light.compact`, and each of these runs
+takes only the tests tagged with its theme:
 
 ```ts
 test('PivotGrid renders its areas', { tag: ['@generic.light'] }, async ({ page }) => {
@@ -198,16 +212,16 @@ test.describe('generic.light', onlyTheme('generic.light'), () => {
 test('Chat suggestions in light and dark modes', onlyTheme('fluent-next.blue.light'), async ({ page }) => {
 ```
 
-It tags the test with the theme, which brings it into the job of that theme, and the
+It tags the test with the theme, which brings it into the run of that theme, and the
 `skipOtherThemes` fixture skips it wherever the theme of the job is from another family: in the
 folder jobs for a generic or Material test, in the fluent one for a fluent-next test. The skip
 happens before the page opens. Do not write the tag and a `test.skip` by `theme` by hand, and do
 not wrap `onlyTheme` in a method on `test`: Playwright takes the location of a test from the caller
 of `test()`, so every test would point at `fixtures.ts`.
 
-Do not set the theme with `test.use({ theme })`. It overrides the job's theme, so the test runs in
-the pinned theme in both folder jobs, twice with the same result, and never in the job of that
-theme. `test.use` is for the browser size and the optional libraries of the test page:
+The lint rejects `test.use({ theme })`: it overrides the job's theme, so the test runs in the
+pinned theme in both folder jobs, twice with the same result, and never in the job of that theme.
+`test.use` is for the browser size and the optional libraries of the test page:
 
 ```ts
 test.use({ browserSize: [900, 600] });               // this file runs in a 900x600 window
@@ -256,13 +270,14 @@ pnpm exec playwright show-trace "$OUT/traces/playwright-traces-<job>/<test folde
 
 Download outside the repository: a folder inside the checkout shows up in `git status`, and the
 files of a PR run are not to be trusted. `playwright-report` is one report for the failed jobs of
-the run. `playwright-traces` holds a folder per job, named after its matrix entry, so a fluent job
-has no `-fluent` suffix: `playwright-traces-dataGrid-1-4` for the `dataGrid (1/4) - fluent` job,
-`playwright-traces-common-fluent-next` for `common - fluent-next`.
+the run. `playwright-traces` holds a folder per job, named after the job:
+`playwright-traces-grids-1-2-fluent` for the `grids (1/2) - fluent` job,
+`playwright-traces-grids-1-3-functional` for `grids (1/3) - functional`.
 
-The trace holds every action with the DOM before and after it, the network and the console, and a
+The trace holds every action with a screencast of the page, the network and the console, and a
 failed screenshot comparison uploads its `-expected`, `-actual` and `-diff` images alongside. So a
-failure that only happens on CI can be diagnosed without reproducing it.
+failure that only happens on CI can be diagnosed without reproducing it. The trace has no DOM
+snapshots: taking them before and after every action made the tests about a third slower.
 
 On CI a failed test runs once more, in a new browser, and the traces artifact keeps its failed run.
 A missing etalon does not fail its test: on CI and in the container Playwright writes what it
@@ -286,6 +301,44 @@ two of them in one job are mostly chance. Look through the annotations of your P
 that flaked in the area you changed may be flaky because of the change.
 
 Every test gets the same single retry; none is marked as unstable or quarantined.
+
+## Functional and visual files
+
+A spec file outside `tests/accessibility` holds tests of one kind, and its name says which:
+
+- **Functional**, `functional.spec.ts` or `<name>.functional.spec.ts`: the tests check what a
+  widget does, not how it looks. They run in the default theme only, in the `- functional` jobs.
+  A size or a colour they read is the one of `fluent.blue.light`; when the default theme changes,
+  their constants change with it.
+- **Visual**, `visual.spec.ts` or `<name>.visual.spec.ts`: the tests take screenshots or depend on
+  the theme. They run in every theme of the screenshot jobs (`- fluent`, `- fluent-next`).
+
+Do not mix the kinds in one file. A functional test that gains a screenshot moves to the visual
+file of its folder; a file with tests of both kinds is split into `<name>.functional.spec.ts` and
+`<name>.visual.spec.ts`. A helper both halves need goes to a module of its own: Playwright does not
+let a spec file import another one.
+
+Nothing checks the `.visual` name. Every file that is not functional runs as visual, so a file
+with another name still runs in every theme; a functional test there costs a run per theme and
+checks nothing more.
+
+The lint keeps a functional file to its kind. It rejects there:
+
+- `testScreenshot` (`helpers/screenshots`) and any `*Screenshots` module;
+- `helpers/themeUtils` and `onlyTheme`;
+- a `tag` in the details of `test` or `test.describe`, so no theme job takes the test;
+- the `theme` fixture;
+- an import from an `accessibility` folder.
+
+A helper or a model that takes screenshots is named `*Screenshots.ts`, like
+`tests/scheduler/common/timezone/timezoneScreenshots.ts`. Only such a module may import
+`helpers/screenshots` or another `*Screenshots` module, so no chain of helpers brings a screenshot
+into a functional file unseen.
+
+Accessibility checks (`a11yCheck` and the rest of `helpers/accessibility`) stay in
+`tests/accessibility`, and the lint rejects them anywhere else. The accessibility jobs run every
+theme of their list, including the four added when styles change; a check in a component folder
+would run in that folder's jobs and miss those.
 
 ## Writing a test
 
@@ -321,6 +374,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | press a shortcut                    | `page.keyboard.press('Control+a')`            |
 | check an editor's value             | `expect(locator).toHaveValue`                 |
 | check a widget option               | `expect.poll(() => widget.option('x'))`       |
+| create the widget again             | `disposeWidget`, then `createWidget`          |
 | set the window size                 | `test.use({ browserSize })`                   |
 | load Quill, Gantt or AI integration | `test.use({ libraries: ['quill'] })`          |
 | run in one theme only               | `onlyTheme('generic.light')`                  |
@@ -328,6 +382,13 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 
 **Titles.** Playwright rejects a title that repeats in a file, so a test generated in a loop puts
 the loop parameters into its title.
+
+**Option matrices.** Opening the page takes most of the time of a short test. A scenario that is
+only shot under several sets of options therefore runs them all in one test: a `test.step` per set,
+with `disposeWidget` before each `createWidget`. `disposeWidget` leaves the page as a test finds
+it: no widget, an empty container, the mouse in the corner. Screenshot checks are soft, so one run
+still reports every set that changed; a failed hard check ends the test and hides the sets after
+it.
 
 **Typing.** `fill` sets the value at once and sends no key events, so masked, numeric and date
 editors do not react to it. Type with `pressSequentially`, and press keys under their Playwright
@@ -344,9 +405,8 @@ of the value.
 moment late.
 
 **Waiting.** A step waits for the state it needs, never for time. `eslint.config.mjs` enforces it in
-the tests, models and helpers outside `tests/scheduler/`: no `waitForTimeout`, `setTimeout`,
-`force: true`, `toPass`, `timeout` option or call that raises a timeout (`test.setTimeout`,
-`page.setDefaultTimeout`).
+the tests, models and helpers: no `waitForTimeout`, `setTimeout`, `force: true`, `toPass`, `timeout`
+option or call that raises a timeout (`test.setTimeout`, `page.setDefaultTimeout`).
 
 **Animations.** `show()` of an overlay returns a promise that resolves when the show animation ends,
 so `await popup.show()` needs nothing after it. A widget created visible with animations on returns

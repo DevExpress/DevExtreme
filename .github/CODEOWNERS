@@ -34,6 +34,7 @@
 /packages/devextreme/testing/tests/DevExpress.viz.*/**                  @DevExpress/devextreme-components
 
 # Grids
+/e2e/playwright/tests/grids/**                                  @DevExpress/devextreme-grids
 
 ## grid_core
 /packages/devextreme/js/common/grids.d.ts                       @DevExpress/devextreme-grids
@@ -57,7 +58,6 @@
 /packages/devextreme/testing/tests/DevExpress.ui.widgets.dataGrid/** @DevExpress/devextreme-grids
 /packages/devextreme/testing/tests/*/dataGrid.*                      @DevExpress/devextreme-grids
 /e2e/playwright/tests/accessibility/dataGrid/**                      @DevExpress/devextreme-grids
-/e2e/playwright/tests/dataGrid/**                                    @DevExpress/devextreme-grids
 /e2e/playwright/models/dataGrid/**                                   @DevExpress/devextreme-grids
 
 /apps/demos/Demos/DataGrid/**           @DevExpress/devextreme-grids
@@ -76,7 +76,6 @@
 /packages/devextreme/testing/tests/DevExpress.ui.widgets.treeList/** @DevExpress/devextreme-grids
 /packages/devextreme/testing/tests/*/treeList.*                      @DevExpress/devextreme-grids
 /e2e/playwright/tests/accessibility/treeList/**                      @DevExpress/devextreme-grids
-/e2e/playwright/tests/common/treeList/**                             @DevExpress/devextreme-grids
 /e2e/playwright/models/treeList/**                                   @DevExpress/devextreme-grids
 
 /apps/demos/Demos/TreeList/**                                        @DevExpress/devextreme-grids
@@ -122,7 +121,7 @@
 /packages/devextreme-scss/scss/widgets/base/_draggable.scss @DevExpress/devextreme-grids
 
 /packages/devextreme/testing/tests/*/draggable.*                            @DevExpress/devextreme-grids
-/e2e/playwright/tests/common/draggable.spec.ts                              @DevExpress/devextreme-grids
+/e2e/playwright/tests/common/draggable.functional.spec.ts                   @DevExpress/devextreme-grids
 
 ## card_view
 /packages/devextreme/js/ui/card_view.d.ts                   @DevExpress/devextreme-grids

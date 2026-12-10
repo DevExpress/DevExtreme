@@ -1,13 +1,19 @@
 import { defineConfig } from '@playwright/test';
 import type { TestOptions } from './fixtures';
 import {
-  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, readEnv, SERVER_PORT, TEST_PAGE_URL,
+  DEFAULT_BROWSER_SIZE, DEFAULT_THEME, FUNCTIONAL_FILE, readEnv, SERVER_PORT, TEST_PAGE_URL,
 } from './helpers/const';
 
 const baseURL = `http://localhost:${SERVER_PORT}`;
 const [width, height] = DEFAULT_BROWSER_SIZE;
 
+const theme = readEnv(process.env.THEME, DEFAULT_THEME);
 const timezone = readEnv(process.env.TIMEZONE, 'GMT');
+// runner.mjs --kind: 'functional' or 'screenshot'; empty runs both.
+const testKind = readEnv(process.env.TEST_KIND, '');
+
+// runner.mjs gives every run of a job with several themes or timezones a report folder of its own.
+const reportsDir = readEnv(process.env.DX_REPORTS_DIR, './artifacts');
 
 process.env.TZ = timezone;
 
@@ -23,6 +29,10 @@ const screenshotBudget = rendersLikeCI
 
 export default defineConfig<TestOptions>({
   testDir: './tests',
+  // A functional file checks behaviour only, so it runs in the default theme only. Dropped files
+  // never reach the shards, and a run left with no file fails with "No tests found".
+  testMatch: testKind === 'functional' ? FUNCTIONAL_FILE : undefined,
+  testIgnore: theme !== DEFAULT_THEME || testKind === 'screenshot' ? FUNCTIONAL_FILE : undefined,
   snapshotPathTemplate: '{testDir}/{testFileDir}/etalons/{arg}{ext}',
   outputDir: './artifacts/test-results',
   fullyParallel: true,
@@ -36,10 +46,10 @@ export default defineConfig<TestOptions>({
   reporter: process.env.CI
     ? [
       ['list'],
-      ['blob', { outputDir: './artifacts/blob-report' }],
+      ['blob', { outputDir: `${reportsDir}/blob-report` }],
       // Before the flaky reporter: its annotations share the step's limit of 10 warnings.
-      ['../../tools/playwright/etalonCollector.ts', { outputDir: './artifacts/collected-etalons', repositoryRoot: '../..' }],
-      ['../../tools/playwright/flakyReporter.ts', { outputFile: './artifacts/flaky-report.json', defaultTheme: DEFAULT_THEME }],
+      ['../../tools/playwright/etalonCollector.ts', { outputDir: `${reportsDir}/collected-etalons`, repositoryRoot: '../..' }],
+      ['../../tools/playwright/flakyReporter.ts', { outputFile: `${reportsDir}/flaky-report.json`, defaultTheme: DEFAULT_THEME }],
     ]
     : [['list']],
   timeout: 60000,
@@ -48,7 +58,7 @@ export default defineConfig<TestOptions>({
     toHaveScreenshot: screenshotBudget,
   },
   use: {
-    theme: readEnv(process.env.THEME, DEFAULT_THEME),
+    theme,
     timezoneId: timezone,
     baseURL,
     channel: 'chrome',
@@ -77,7 +87,7 @@ export default defineConfig<TestOptions>({
       // Playwright hides scrollbars in headless by default, which changes the page layout.
       ignoreDefaultArgs: ['--hide-scrollbars'],
     },
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     screenshot: 'only-on-failure',
   },
   webServer: {

@@ -10,6 +10,39 @@ import typescriptConfig from 'eslint-config-devextreme/typescript';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const restrictedSyntax = [{
+  selector: "CallExpression[callee.property.name='waitForTimeout'], CallExpression[callee.name='setTimeout'], CallExpression[callee.object.name=/^(window|globalThis)$/][callee.property.name='setTimeout']",
+  message: 'Wait for the state the next step needs, not for time.',
+}, {
+  selector: "Property[key.name='force'][value.value=true]",
+  message: 'A forced action skips the checks a user action would pass. Make the target reachable.',
+}, {
+  selector: "CallExpression[callee.property.name='toPass']",
+  message: 'Use a retrying assertion on the value itself (expect(locator), expect.poll).',
+}, {
+  selector: "CallExpression[callee.object.name!=/^(window|globalThis)$/][callee.property.name=/^(setTimeout|setDefaultTimeout|setDefaultNavigationTimeout)$/], CallExpression[callee.object.name='test'][callee.property.name='slow']",
+  message: 'Do not raise a timeout. Find what the test is waiting for.',
+}, {
+  selector: "Property[key.name='timeout']",
+  message: 'Do not raise a timeout. If this is a widget option, disable the rule on this line and say so.',
+}, {
+  selector: "CallExpression[callee.object.name='test'][callee.property.name='use'] > ObjectExpression > Property[key.name='theme']",
+  message: 'Do not pin the theme: the CI job defines it. A test of one theme takes onlyTheme(theme) from fixtures.ts.',
+}];
+
+const FUNCTIONAL = 'Functional files run in the default theme only: put a test that takes screenshots or depends on the theme in a visual file.';
+const A11Y = 'Accessibility checks run in the accessibility jobs, in every theme of their list: put the test in tests/accessibility.';
+const HELPER = 'Only *Screenshots.ts helpers are kept out of functional files: move the screenshot code to a *Screenshots.ts helper.';
+
+const FUNCTIONAL_TESTS = ['tests/**/functional.spec.ts', 'tests/**/*.functional.spec.ts'];
+const ACCESSIBILITY_FILES = ['tests/accessibility/**', 'helpers/accessibility/**'];
+const SCREENSHOT_HELPERS = ['helpers/screenshots.ts', '**/*Screenshots.ts'];
+
+const accessibilityImport = { regex: '(^|/)accessibility/', message: A11Y };
+
+// A later block's options replace an earlier block's for the same rule: each block lists all its patterns.
+const restrictImports = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] });
+
 export default [
   {
     ignores: [
@@ -72,24 +105,36 @@ export default [
     files: ['**/*.ts'],
     ignores: [
       'playwright.config.ts',
-      'tests/scheduler/**/*.ts',
     ],
     rules: {
-      'no-restricted-syntax': ['error', {
-        selector: "CallExpression[callee.property.name='waitForTimeout'], CallExpression[callee.name='setTimeout'], CallExpression[callee.object.name=/^(window|globalThis)$/][callee.property.name='setTimeout']",
-        message: 'Wait for the state the next step needs, not for time.',
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    ignores: ACCESSIBILITY_FILES,
+    rules: restrictImports(accessibilityImport),
+  },
+  // Helpers and models: one that takes screenshots is a *Screenshots.ts helper, which functional files cannot import.
+  {
+    files: ['**/*.ts'],
+    ignores: ['**/*.spec.ts', ...SCREENSHOT_HELPERS, ...ACCESSIBILITY_FILES],
+    rules: restrictImports(accessibilityImport, { regex: '(^|/)\\w*screenshots$', message: HELPER }),
+  },
+  {
+    files: FUNCTIONAL_TESTS,
+    rules: {
+      ...restrictImports(
+        accessibilityImport,
+        { regex: '(^|/)(\\w*screenshots|helpers/themeUtils)$', message: FUNCTIONAL },
+        { regex: '(^|/)fixtures$', importNames: ['onlyTheme'], message: FUNCTIONAL },
+      ),
+      'no-restricted-syntax': ['error', ...restrictedSyntax, {
+        selector: "CallExpression:matches([callee.name='test'], [callee.object.name='test']) > ObjectExpression > Property[key.name='tag']",
+        message: FUNCTIONAL,
       }, {
-        selector: "Property[key.name='force'][value.value=true]",
-        message: 'A forced action skips the checks a user action would pass. Make the target reachable.',
-      }, {
-        selector: "CallExpression[callee.property.name='toPass']",
-        message: 'Use a retrying assertion on the value itself (expect(locator), expect.poll).',
-      }, {
-        selector: "CallExpression[callee.object.name!=/^(window|globalThis)$/][callee.property.name=/^(setTimeout|setDefaultTimeout|setDefaultNavigationTimeout)$/], CallExpression[callee.object.name='test'][callee.property.name='slow']",
-        message: 'Do not raise a timeout. Find what the test is waiting for.',
-      }, {
-        selector: "Property[key.name='timeout']",
-        message: 'Do not raise a timeout. If this is a widget option, disable the rule on this line and say so.',
+        selector: ":function > ObjectPattern > Property[key.name='theme']",
+        message: FUNCTIONAL,
       }],
     },
   },

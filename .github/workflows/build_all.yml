@@ -19,6 +19,9 @@ jobs:
   build:
     runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
 
     steps:
       - name: Get sources
@@ -46,54 +49,60 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-cache
 
-      - name: Lookup nx cache
-        id: lookup-nx-cache
-        uses: actions/cache/restore@v5
+      - name: Find the merge queue build of the base commit
+        id: merge-queue-run
+        uses: actions/github-script@v9
         with:
-          path: |
-            .nx/cache
-            .nx/workspace-data/*.db
-            .nx/workspace-data/*.db-wal
-            .nx/workspace-data/*.db-shm
-          key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
-            ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
+          script: |
+            const { owner, repo } = context.repo;
+            let base = context.payload.merge_group?.base_sha ?? context.sha;
+            if (context.payload.pull_request) {
+              const { data: mergeCommit } = await github.rest.repos.getCommit({ owner, repo, ref: context.sha });
+              base = mergeCommit.parents[0].sha;
+            }
+            const { data: commits } = await github.rest.repos.listCommits({ owner, repo, sha: base, per_page: 20 });
 
-          lookup-only: true
+            for (const { sha } of commits) {
+              const { data: { workflow_runs: runs } } = await github.rest.actions.listWorkflowRuns({
+                owner,
+                repo,
+                workflow_id: 'build_all.yml',
+                event: 'merge_group',
+                head_sha: sha,
+              });
 
-      - name: Show nx cache status
-        shell: bash
-        run: |
-          echo "Nx cache lookup exact hit: ${{ steps.lookup-nx-cache.outputs.cache-hit }}"
-          echo "Nx cache primary key: ${{ steps.lookup-nx-cache.outputs.cache-primary-key }}"
-          echo "Nx cache matched key: ${{ steps.lookup-nx-cache.outputs.cache-matched-key }}"
-          if [ -z "${{ steps.lookup-nx-cache.outputs.cache-matched-key }}" ]; then
-            echo "Nx cache lookup: miss"
-          elif [ "${{ steps.lookup-nx-cache.outputs.cache-hit }}" = "true" ]; then
-            echo "Nx cache lookup: exact hit"
-          else
-            echo "Nx cache lookup: partial hit via restore-keys"
-          fi
+              for (const run of runs) {
+                const { data: { artifacts } } = await github.rest.actions.listWorkflowRunArtifacts({
+                  owner,
+                  repo,
+                  run_id: run.id,
+                  name: 'nx-cache',
+                });
+
+                if (artifacts.some((artifact) => !artifact.expired)) {
+                  core.setOutput('run-id', run.id);
+                  core.info(`Nx cache of ${sha}: ${run.html_url}`);
+                  return;
+                }
+              }
+            }
+
+            core.notice('No merge queue build of the last 20 commits has an nx cache, the build starts from scratch');
 
       - name: Install dependencies
         run:  pnpm install --frozen-lockfile
 
-      - name: Restore nx cache
-        id: restore-nx-cache
-        uses: actions/cache/restore@v5
+      - name: Download nx cache
+        if: steps.merge-queue-run.outputs.run-id
+        uses: actions/download-artifact@v8
         with:
-          path: |
-            .nx/cache
-            .nx/workspace-data/*.db
-            .nx/workspace-data/*.db-wal
-            .nx/workspace-data/*.db-shm
-          key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
-            ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-            ${{ runner.os }}-nx-v2-
+          name: nx-cache
+          path: .nx
+          run-id: ${{ steps.merge-queue-run.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Use the restored nx database on this runner
+        uses: ./.github/actions/use-restored-nx-database
 
       - name: Build npm packages
         run: pnpm run all:build
@@ -106,16 +115,18 @@ jobs:
             artifacts/npm/*.tgz
           retention-days: 1
 
-      - name: Save nx cache
-        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-        uses: actions/cache/save@v5
+      - name: Upload nx cache
+        if: github.event_name == 'merge_group'
+        uses: actions/upload-artifact@v7
         with:
+          name: nx-cache
           path: |
             .nx/cache
             .nx/workspace-data/*.db
             .nx/workspace-data/*.db-wal
             .nx/workspace-data/*.db-shm
-          key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
+          include-hidden-files: true
+          retention-days: 3
 
   custom_bundles:
     runs-on: devextreme-shr2

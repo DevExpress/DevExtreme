@@ -842,8 +842,12 @@ export const rowsView = (
     this._dataController.viewportItemSize(rowHeight);
 
     if (isVirtualMode(this.option('scrolling')) || isVirtualRowRendering(this.option('scrolling'))) {
+      const $tables = this.getTableElements();
+      const $virtualRows = $tables.children('tbody').children(`.${CLASSES.virtualRow}`);
       const isEmptyRows = this._dataController.isEmpty();
+
       if (isEmptyRows) {
+        removeEmptyRows($virtualRows, CLASSES.virtualRow);
         return;
       }
 
@@ -854,8 +858,6 @@ export const rowsView = (
       const top = this._dataController.getContentOffset('begin');
 
       const bottom = this._dataController.getContentOffset('end');
-      const $tables = this.getTableElements();
-      const $virtualRows = $tables.children('tbody').children(`.${CLASSES.virtualRow}`);
 
       removeEmptyRows($virtualRows, CLASSES.virtualRow);
 
