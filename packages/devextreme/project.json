@@ -1673,6 +1673,7 @@
         "{projectRoot}/license/**/*",
         "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme-dist/package.json",
+        "devextremeDistMeta",
         "{workspaceRoot}/packages/devextreme-scss/project.json",
         "{workspaceRoot}/packages/devextreme-scss/.browserslistrc",
         "{workspaceRoot}/packages/devextreme-scss/build/**/*",
