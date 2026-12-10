@@ -1104,6 +1104,17 @@
         "{projectRoot}/artifacts/npm/devextreme-internal/bundles/dx.all.d.ts"
       ]
     },
+    "clean:npm:dist": {
+      "executor": "devextreme-nx-infra-plugin:clean",
+      "options": {
+        "targetDirectory": "./artifacts/npm/devextreme-dist"
+      },
+      "configurations": {
+        "internal": {
+          "targetDirectory": "./artifacts/npm/devextreme-dist-internal"
+        }
+      }
+    },
     "build:npm:dist:package-json": {
       "executor": "devextreme-nx-infra-plugin:prepare-package-json",
       "options": {
@@ -1544,6 +1555,7 @@
         "commands": [
           "pnpm nx run devextreme:build:npm:dts-modules",
           "pnpm nx run devextreme:build:npm:dts-bundle",
+          "pnpm nx run devextreme:clean:npm:dist",
           "pnpm nx run devextreme:build:npm:dist:package-json",
           "pnpm nx run devextreme:build:npm:assemble",
           "pnpm nx run devextreme:build:npm:root-package-json",
@@ -1585,6 +1597,7 @@
           "commands": [
             "pnpm nx run devextreme:build:npm:dts-modules",
             "pnpm nx run devextreme:build:npm:dts-bundle",
+            "pnpm nx run devextreme:clean:npm:dist",
             "pnpm nx run devextreme:build:npm:dist:package-json",
             "pnpm nx run devextreme:build:npm:assemble",
             "pnpm nx run devextreme:build:npm:root-package-json",
@@ -1597,6 +1610,7 @@
           "commands": [
             "pnpm nx run devextreme:build:npm:dts-modules -c internal",
             "pnpm nx run devextreme:build:npm:dts-bundle -c internal",
+            "pnpm nx run devextreme:clean:npm:dist -c internal",
             "pnpm nx run devextreme:build:npm:dist:package-json -c internal",
             "pnpm nx run devextreme:build:npm:assemble -c internal",
             "pnpm nx run devextreme:build:npm:root-package-json -c internal",
@@ -1609,6 +1623,7 @@
           "commands": [
             "pnpm nx run devextreme:build:npm:dts-modules -c internal",
             "pnpm nx run devextreme:build:npm:dts-bundle -c internal",
+            "pnpm nx run devextreme:clean:npm:dist -c internal",
             "pnpm nx run devextreme:build:npm:dist:package-json -c internal",
             "pnpm nx run devextreme:build:npm:assemble -c internal",
             "pnpm nx run devextreme:build:npm:root-package-json -c internal",
@@ -1621,6 +1636,7 @@
           "commands": [
             "pnpm nx run devextreme:build:npm:dts-modules",
             "pnpm nx run devextreme:build:npm:dts-bundle",
+            "pnpm nx run devextreme:clean:npm:dist",
             "pnpm nx run devextreme:build:npm:dist:package-json",
             "pnpm nx run devextreme:build:npm:assemble -c test-internal",
             "pnpm nx run devextreme:build:npm:root-package-json",
@@ -1633,6 +1649,7 @@
           "commands": [
             "pnpm nx run devextreme:build:npm:dts-modules",
             "pnpm nx run devextreme:build:npm:dts-bundle",
+            "pnpm nx run devextreme:clean:npm:dist",
             "pnpm nx run devextreme:build:npm:dist:package-json",
             "pnpm nx run devextreme:build:npm:assemble -c test-internal",
             "pnpm nx run devextreme:build:npm:root-package-json",
