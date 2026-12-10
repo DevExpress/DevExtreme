@@ -47,6 +47,7 @@ $datagrid-column-chooser-item-opacity: 0.5 !default;
 
 $datagrid-header-filter-outline: 2px solid !default;
 $datagrid-header-filter-outline-offset: 2px !default;
+$datagrid-command-button-outline-offset: -2px !default;
 $datagrid-filter-panel-clear-filter-outline-offset: 3px !default;
 $datagrid-button-margin-left: 10px !default;
 $datagrid-button-margin-top: 10px !default;
@@ -194,12 +195,11 @@ $datagrid-button-margin-right: 10px !default;
     & > td.dx-command-edit > a.dx-link:focus {
       outline: $datagrid-header-filter-outline;
       outline-color: $datagrid-focused-border-color;
-      outline-offset: $datagrid-header-filter-outline-offset;
+      outline-offset: $datagrid-command-button-outline-offset;
     }
 
     &.dx-row-focused > td.dx-command-edit > a.dx-link:focus {
       outline-color: $base-focus-color;
-      outline-offset: 0;
     }
   }
 
