@@ -229,12 +229,13 @@ QUnit.test('bar gauge summary names the scale and the number of bars', function(
     assert.strictEqual(this.getGaugeElement().getAttribute('aria-label'), 'Sales. Scale from 0 to 100. Bars: 3');
 });
 
-QUnit.test('accessibility.description replaces the generated label', function(assert) {
+QUnit.test('accessibility.description follows the title before focus and the generated label after it', function(assert) {
     this.createBarGauge({ accessibility: { description: 'Sales by region' } });
+    assert.strictEqual(this.getGaugeElement().getAttribute('aria-label'), 'Sales. Sales by region', 'label before focus');
 
     this.focusGauge();
 
-    assert.strictEqual(this.getGaugeElement().getAttribute('aria-label'), 'Sales by region');
+    assert.strictEqual(this.getGaugeElement().getAttribute('aria-label'), 'Sales. Scale from 0 to 100. Bars: 3. Sales by region', 'label after focus');
 });
 
 QUnit.module('Indicator navigation', moduleSetup);
