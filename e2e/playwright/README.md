@@ -374,6 +374,7 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 | press a shortcut                    | `page.keyboard.press('Control+a')`            |
 | check an editor's value             | `expect(locator).toHaveValue`                 |
 | check a widget option               | `expect.poll(() => widget.option('x'))`       |
+| create the widget again             | `disposeWidget`, then `createWidget`          |
 | set the window size                 | `test.use({ browserSize })`                   |
 | load Quill, Gantt or AI integration | `test.use({ libraries: ['quill'] })`          |
 | run in one theme only               | `onlyTheme('generic.light')`                  |
@@ -381,6 +382,13 @@ viewport is 1200×800 and the widgets of the previous test are disposed.
 
 **Titles.** Playwright rejects a title that repeats in a file, so a test generated in a loop puts
 the loop parameters into its title.
+
+**Option matrices.** Opening the page takes most of the time of a short test. A scenario that is
+only shot under several sets of options therefore runs them all in one test: a `test.step` per set,
+with `disposeWidget` before each `createWidget`. `disposeWidget` leaves the page as a test finds
+it: no widget, an empty container, the mouse in the corner. Screenshot checks are soft, so one run
+still reports every set that changed; a failed hard check ends the test and hides the sets after
+it.
 
 **Typing.** `fill` sets the value at once and sends no key events, so masked, numeric and date
 editors do not react to it. Type with `pressSequentially`, and press keys under their Playwright
