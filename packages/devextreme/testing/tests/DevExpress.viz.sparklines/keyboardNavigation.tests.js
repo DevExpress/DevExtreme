@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import dxSparkline from 'viz/sparkline';
 import dxBullet from 'viz/bullet';
 
@@ -53,11 +54,11 @@ const moduleSetup = {
         this.getElement().focus();
     },
     pressKey: function(key, options) {
-        keyboardMock(document.activeElement).keyDown(key, options);
+        keyboardMock(getActiveElement()).keyDown(key, options);
     },
     dispatchKeyDown: function(key) {
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-        document.activeElement.dispatchEvent(event);
+        getActiveElement().dispatchEvent(event);
         return event;
     },
     pressKeys: function(keys) {
@@ -77,7 +78,7 @@ const moduleSetup = {
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
             const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
