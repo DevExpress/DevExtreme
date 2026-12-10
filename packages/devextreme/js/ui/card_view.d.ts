@@ -170,7 +170,7 @@ export type dxCardViewFieldInfo = FieldInfo;
  * @public
  * @namespace DevExpress.ui.dxCardView
  */
-export type FieldInfo = {
+export type FieldInfo<TCardData = unknown, TKey = unknown> = {
     /**
      * @public
      * @docid dxCardViewFieldInfo.value
@@ -202,7 +202,7 @@ export type FieldInfo = {
      * @public
      * @docid dxCardViewFieldInfo.card
      */
-    card: CardInfo;
+    card: CardInfo<TCardData, TKey>;
 };
 
 /**
@@ -226,7 +226,7 @@ export type CardInfo<TCardData = unknown, TKey = unknown> = {
      * @docid
      * @type Array<dxCardViewFieldInfo>
      */
-    fields: FieldInfo[];
+    fields: FieldInfo<TCardData, TKey>[];
     /**
      * @public
      * @docid
@@ -458,17 +458,17 @@ export type ColumnProperties<TCardData = unknown, TKey = unknown> = {
      * @public
      * @docid
      */
-    fieldTemplate?: template | ((data: FieldTemplateData, container: DxElement) => string | UserDefinedElement);
+    fieldTemplate?: template | ((data: FieldTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @public
      * @docid
      */
-    fieldCaptionTemplate?: template | ((data: FieldTemplateData, container: DxElement) => string | UserDefinedElement);
+    fieldCaptionTemplate?: template | ((data: FieldTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @public
      * @docid
      */
-    fieldValueTemplate?: template | ((data: FieldTemplateData, container: DxElement) => string | UserDefinedElement);
+    fieldValueTemplate?: template | ((data: FieldTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @public
      * @docid
@@ -592,9 +592,9 @@ export type HeaderPanel<TCardData = unknown, TKey = unknown> = {
  * @docid
  * @hidden
  */
-type WithCardInfo = {
+type WithCardInfo<TCardData = unknown, TKey = unknown> = {
     /** @docid */
-    readonly card: CardInfo;
+    readonly card: CardInfo<TCardData, TKey>;
     /** @docid */
     readonly cardElement: DxElement;
 };
@@ -603,12 +603,12 @@ type WithCardInfo = {
  * @docid
  * @hidden
  */
-type WithFieldCaptionInfo = {
+type WithFieldCaptionInfo<TCardData = unknown, TKey = unknown> = {
     /**
      * @docid
      * @type dxCardViewFieldInfo
      */
-    readonly field: FieldInfo;
+    readonly field: FieldInfo<TCardData, TKey>;
     /** @docid */
     readonly fieldCaptionElement: DxElement;
 };
@@ -617,12 +617,12 @@ type WithFieldCaptionInfo = {
  * @docid
  * @hidden
  */
-type WithFieldValueInfo = {
+type WithFieldValueInfo<TCardData = unknown, TKey = unknown> = {
     /**
      * @docid
      * @type dxCardViewFieldInfo
      */
-    readonly field: FieldInfo;
+    readonly field: FieldInfo<TCardData, TKey>;
     /** @docid */
     readonly fieldValueElement: DxElement;
 };
@@ -633,7 +633,7 @@ type WithFieldValueInfo = {
  * @type object
  * @inherits NativeEventInfo,WithCardInfo
  */
-export type CardClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithCardInfo;
+export type CardClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithCardInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_CardDblClickEvent
@@ -641,7 +641,7 @@ export type CardClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent
  * @type object
  * @inherits NativeEventInfo,WithCardInfo
  */
-export type CardDblClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithCardInfo;
+export type CardDblClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithCardInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_CardPreparedEvent
@@ -649,7 +649,7 @@ export type CardDblClickEvent = NativeEventInfo<dxCardView, PointerInteractionEv
  * @type object
  * @inherits EventInfo,WithCardInfo
 */
-export type CardPreparedEvent = EventInfo<dxCardView> & WithCardInfo;
+export type CardPreparedEvent<TCardData = unknown, TKey = unknown> = EventInfo<dxCardView> & WithCardInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldCaptionClickEvent
@@ -657,7 +657,7 @@ export type CardPreparedEvent = EventInfo<dxCardView> & WithCardInfo;
  * @type object
  * @inherits NativeEventInfo,WithFieldCaptionInfo
  */
-export type FieldCaptionClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldCaptionInfo;
+export type FieldCaptionClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldCaptionInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldCaptionDblClickEvent
@@ -665,7 +665,7 @@ export type FieldCaptionClickEvent = NativeEventInfo<dxCardView, PointerInteract
  * @type object
  * @inherits NativeEventInfo,WithFieldCaptionInfo
  */
-export type FieldCaptionDblClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldCaptionInfo;
+export type FieldCaptionDblClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldCaptionInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldValuePreparedEvent
@@ -673,7 +673,7 @@ export type FieldCaptionDblClickEvent = NativeEventInfo<dxCardView, PointerInter
  * @type object
  * @inherits EventInfo,WithFieldValueInfo
  */
-export type FieldValuePreparedEvent = EventInfo<dxCardView> & WithFieldValueInfo;
+export type FieldValuePreparedEvent<TCardData = unknown, TKey = unknown> = EventInfo<dxCardView> & WithFieldValueInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldValueClickEvent
@@ -681,7 +681,7 @@ export type FieldValuePreparedEvent = EventInfo<dxCardView> & WithFieldValueInfo
  * @type object
  * @inherits NativeEventInfo,WithFieldValueInfo
  */
-export type FieldValueClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldValueInfo;
+export type FieldValueClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldValueInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldValueDblClickEvent
@@ -689,7 +689,7 @@ export type FieldValueClickEvent = NativeEventInfo<dxCardView, PointerInteractio
  * @type object
  * @inherits NativeEventInfo,WithFieldValueInfo
  */
-export type FieldValueDblClickEvent = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldValueInfo;
+export type FieldValueDblClickEvent<TCardData = unknown, TKey = unknown> = NativeEventInfo<dxCardView, PointerInteractionEvent> & WithFieldValueInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_FieldCaptionPreparedEvent
@@ -697,7 +697,7 @@ export type FieldValueDblClickEvent = NativeEventInfo<dxCardView, PointerInterac
  * @type object
  * @inherits EventInfo,WithFieldCaptionInfo
  */
-export type FieldCaptionPreparedEvent = EventInfo<dxCardView> & WithFieldCaptionInfo;
+export type FieldCaptionPreparedEvent<TCardData = unknown, TKey = unknown> = EventInfo<dxCardView> & WithFieldCaptionInfo<TCardData, TKey>;
 
 /**
  * @docid _ui_card_view_CardHoverChangedEvent
@@ -705,7 +705,7 @@ export type FieldCaptionPreparedEvent = EventInfo<dxCardView> & WithFieldCaption
  * @type object
  * @inherits EventInfo,WithCardInfo
  */
-export type CardHoverChangedEvent = EventInfo<dxCardView> & WithCardInfo & {
+export type CardHoverChangedEvent<TCardData = unknown, TKey = unknown> = EventInfo<dxCardView> & WithCardInfo<TCardData, TKey> & {
     /** @docid _ui_card_view_CardHoverChangedEvent.eventType */
     eventType: string;
 };
@@ -714,12 +714,12 @@ export type CardHoverChangedEvent = EventInfo<dxCardView> & WithCardInfo & {
  * @docid
  * @public
  */
-export type FieldTemplateData = {
+export type FieldTemplateData<TCardData = unknown, TKey = unknown> = {
     /**
      * @docid
      * @type dxCardViewFieldInfo
      */
-    field: FieldInfo;
+    field: FieldInfo<TCardData, TKey>;
 };
 
 /**
@@ -822,7 +822,7 @@ export type CardHeader<TCardData = unknown, TKey = unknown> = {
      * @docid
      * @public
      */
-    template?: template | ((data: CardTemplateData<TCardData, TKey>) => string | UserDefinedElement);
+    template?: template | ((data: CardTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
 };
 
 // #endregion
@@ -1291,7 +1291,7 @@ export type ContextMenuPreparingEvent<TCardData = unknown> = EventInfo<dxCardVie
  * @type object
  * @inherits EventInfo,WithCardInfo
  */
-export type FocusedCardChanged = EventInfo<dxCardView> & WithCardInfo;
+export type FocusedCardChanged<TCardData = unknown, TKey = unknown> = EventInfo<dxCardView> & WithCardInfo<TCardData, TKey>;
 
 // #endregion
 
@@ -1478,70 +1478,70 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @type_function_param1 e:{ui/card_view:CardClickEvent}
      * @action
      */
-    onCardClick?: (e: CardClickEvent) => void;
+    onCardClick?: (e: CardClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardDblClickEvent}
      * @action
      */
-    onCardDblClick?: (e: CardDblClickEvent) => void;
+    onCardDblClick?: (e: CardDblClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardPreparedEvent}
      * @action
      */
-    onCardPrepared?: (e: CardPreparedEvent) => void;
+    onCardPrepared?: (e: CardPreparedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldCaptionClickEvent}
      * @action
      */
-    onFieldCaptionClick?: (e: FieldCaptionClickEvent) => void;
+    onFieldCaptionClick?: (e: FieldCaptionClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldCaptionDblClickEvent}
      * @action
      */
-    onFieldCaptionDblClick?: (e: FieldCaptionDblClickEvent) => void;
+    onFieldCaptionDblClick?: (e: FieldCaptionDblClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldCaptionPreparedEvent}
      * @action
      */
-    onFieldCaptionPrepared?: (e: FieldCaptionPreparedEvent) => void;
+    onFieldCaptionPrepared?: (e: FieldCaptionPreparedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldValueClickEvent}
      * @action
      */
-    onFieldValueClick?: (e: FieldValueClickEvent) => void;
+    onFieldValueClick?: (e: FieldValueClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldValueDblClickEvent}
      * @action
      */
-    onFieldValueDblClick?: (e: FieldValueDblClickEvent) => void;
+    onFieldValueDblClick?: (e: FieldValueDblClickEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:FieldValuePreparedEvent}
      * @action
      */
-    onFieldValuePrepared?: (e: FieldValuePreparedEvent) => void;
+    onFieldValuePrepared?: (e: FieldValuePreparedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardHoverChangedEvent}
      * @action
      */
-    onCardHoverChanged?: (e: CardHoverChangedEvent) => void;
+    onCardHoverChanged?: (e: CardHoverChangedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
@@ -1646,7 +1646,7 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @type_function_param1 e:{ui/card_view:EditingStartEvent}
      * @action
      */
-    onEditingStart?: (e: EditingStartEvent) => void;
+    onEditingStart?: (e: EditingStartEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
@@ -1660,49 +1660,49 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @type_function_param1 e:{ui/card_view:CardInsertedEvent}
      * @action
      */
-    onCardInserted?: (e: CardInsertedEvent) => void;
+    onCardInserted?: (e: CardInsertedEvent<TCardData>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardInsertingEvent}
      * @action
      */
-    onCardInserting?: (e: CardInsertingEvent) => void;
+    onCardInserting?: (e: CardInsertingEvent<TCardData>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardRemovedEvent}
      * @action
      */
-    onCardRemoved?: (e: CardRemovedEvent) => void;
+    onCardRemoved?: (e: CardRemovedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardRemovingEvent}
      * @action
      */
-    onCardRemoving?: (e: CardRemovingEvent) => void;
+    onCardRemoving?: (e: CardRemovingEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardUpdatedEvent}
      * @action
      */
-    onCardUpdated?: (e: CardUpdatedEvent) => void;
+    onCardUpdated?: (e: CardUpdatedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:CardUpdatingEvent}
      * @action
      */
-    onCardUpdating?: (e: CardUpdatingEvent) => void;
+    onCardUpdating?: (e: CardUpdatingEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
      * @type_function_param1 e:{ui/card_view:OptionChangedEvent}
      * @action
      */
-    onOptionChanged?: (e: OptionChangedEvent) => void;
+    onOptionChanged?: (e: OptionChangedEvent<TCardData, TKey>) => void;
     /**
      * @docid
      * @public
@@ -1739,7 +1739,7 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @action
      * @public
      */
-    onSelectionChanged?: (e: SelectionChangedEvent) => void;
+    onSelectionChanged?: (e: SelectionChangedEvent<TCardData, TKey>) => void;
 
     // #endregion
 
@@ -1751,7 +1751,7 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @action
      * @public
      */
-    onFocusedCardChanged?: (e: FocusedCardChanged) => void;
+    onFocusedCardChanged?: (e: FocusedCardChanged<TCardData, TKey>) => void;
 
     // #endregion
 
@@ -1782,7 +1782,7 @@ export default class dxCardView<TCardData = unknown, TKey = unknown> extends Wid
      * @publicName getVisibleCards()
      * @public
      */
-    getVisibleCards(): CardInfo[];
+    getVisibleCards(): CardInfo<TCardData, TKey>[];
     /**
      * @docid
      * @publicName getCardIndexByKey(key)
@@ -2023,7 +2023,40 @@ export {
 
 /** @public */
 export type ExplicitTypes<TCardData = unknown, TKey = unknown> = {
+    CardClickEvent: CardClickEvent<TCardData, TKey>;
+    CardCover: CardCover<TCardData, TKey>;
+    CardDblClickEvent: CardDblClickEvent<TCardData, TKey>;
+    CardHeader: CardHeader<TCardData, TKey>;
+    CardHoverChangedEvent: CardHoverChangedEvent<TCardData, TKey>;
+    CardInfo: CardInfo<TCardData, TKey>;
+    CardInsertedEvent: CardInsertedEvent<TCardData>;
+    CardInsertingEvent: CardInsertingEvent<TCardData>;
+    CardPreparedEvent: CardPreparedEvent<TCardData, TKey>;
+    CardRemovedEvent: CardRemovedEvent<TCardData, TKey>;
+    CardRemovingEvent: CardRemovingEvent<TCardData, TKey>;
+    CardTemplateData: CardTemplateData<TCardData, TKey>;
+    CardUpdatedEvent: CardUpdatedEvent<TCardData, TKey>;
+    CardUpdatingEvent: CardUpdatingEvent<TCardData, TKey>;
+    Column: Column<TCardData, TKey>;
+    ColumnProperties: ColumnProperties<TCardData, TKey>;
+    ColumnTemplateData: ColumnTemplateData<TCardData, TKey>;
+    ContextMenuPreparingEvent: ContextMenuPreparingEvent<TCardData>;
+    Editing: Editing<TCardData, TKey>;
+    EditingStartEvent: EditingStartEvent<TCardData, TKey>;
+    FieldCaptionClickEvent: FieldCaptionClickEvent<TCardData, TKey>;
+    FieldCaptionDblClickEvent: FieldCaptionDblClickEvent<TCardData, TKey>;
+    FieldCaptionPreparedEvent: FieldCaptionPreparedEvent<TCardData, TKey>;
+    FieldInfo: FieldInfo<TCardData, TKey>;
+    FieldTemplateData: FieldTemplateData<TCardData, TKey>;
+    FieldValueClickEvent: FieldValueClickEvent<TCardData, TKey>;
+    FieldValueDblClickEvent: FieldValueDblClickEvent<TCardData, TKey>;
+    FieldValuePreparedEvent: FieldValuePreparedEvent<TCardData, TKey>;
+    FocusedCardChanged: FocusedCardChanged<TCardData, TKey>;
+    HeaderPanel: HeaderPanel<TCardData, TKey>;
+    InitNewCardEvent: InitNewCardEvent<TCardData>;
+    OptionChangedEvent: OptionChangedEvent<TCardData, TKey>;
     Properties: Properties<TCardData, TKey>;
+    SelectionChangedEvent: SelectionChangedEvent<TCardData, TKey>;
 };
 
 /** @public */
