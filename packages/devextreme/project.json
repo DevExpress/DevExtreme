@@ -1171,7 +1171,8 @@
           "js/dx.web*",
           "js/dx-diagram*",
           "js/dx-gantt*",
-          "js/dx-quill*"
+          "js/dx-quill*",
+          "js/dx.aspnet.data*"
         ],
         "nestedPackageJsonExcludes": [
           "viz/vector_map.utils/**",
