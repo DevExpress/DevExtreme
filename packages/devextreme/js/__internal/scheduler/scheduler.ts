@@ -371,19 +371,19 @@ class Scheduler extends SchedulerOptionsBaseWidget {
 
   private a11yStatus!: dxElementWrapper;
 
-  // TODO: used externally in m_appointment_drag_behavior.ts,
-  // m_subscribes.ts, workspaces/work_space.ts
+  // TODO: used externally in appointment_drag_behavior.ts,
+  // subscribes.ts, workspaces/work_space.ts
   _workSpace!: SchedulerWorkSpaceLike;
 
   private header?: SchedulerHeader;
 
-  // TODO: used externally in m_appointment_drag_behavior.ts,
-  // m_subscribes.ts, workspaces/work_space.ts
+  // TODO: used externally in appointment_drag_behavior.ts,
+  // subscribes.ts, workspaces/work_space.ts
   _appointments!: AppointmentCollection;
 
   appointmentDataSource!: AppointmentDataSource;
 
-  // TODO: used externally in m_subscribes.ts,
+  // TODO: used externally in subscribes.ts,
   // view_model/preparation/prepare_appointments.ts,
   // view_model/filtration/utils/get_filter_options/get_filter_options.ts
   _dataAccessors!: AppointmentDataAccessor;
@@ -408,7 +408,7 @@ class Scheduler extends SchedulerOptionsBaseWidget {
 
   private appointmentPopup!: AppointmentPopup;
 
-  // TODO: used externally in m_subscribes.ts
+  // TODO: used externally in subscribes.ts
   _compactAppointmentsHelper!: CompactAppointmentsHelper;
 
   private asyncTemplatesTimers: ReturnType<typeof setTimeout>[] = [];
@@ -423,7 +423,7 @@ class Scheduler extends SchedulerOptionsBaseWidget {
 
   private recurrenceDialog?: RecurrenceDialog;
 
-  // TODO: used externally in m_subscribes.ts
+  // TODO: used externally in subscribes.ts
   _layoutManager!: AppointmentLayoutManager;
 
   private appointmentForm!: AppointmentForm;
@@ -2665,12 +2665,12 @@ class Scheduler extends SchedulerOptionsBaseWidget {
     }
   }
 
-  // TODO: used externally in m_appointment_drag_behavior.ts
+  // TODO: used externally in appointment_drag_behavior.ts
   _getDragBehavior(): AppointmentDragBehavior | null {
     return this._workSpace.dragBehavior;
   }
 
-  // TODO: used externally in m_appointment_drag_behavior.ts
+  // TODO: used externally in appointment_drag_behavior.ts
   _isAppointmentBeingUpdated(appointmentData: Appointment): boolean {
     return this.updatingAppointments.has(appointmentData);
   }

@@ -3,12 +3,14 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxCheckBoxModule } from 'devextreme-angular';
-import { Workbook, type WorksheetViewFrozen } from 'devextreme-exceljs-fork';
+import { Workbook } from 'devextreme-exceljs-fork';
+import type { WorksheetViewFrozen } from 'devextreme-exceljs-fork';
 import { saveAs } from 'file-saver-es';
 // Our demo infrastructure requires us to use 'file-saver-es'. We recommend that you use the official 'file-saver' package in your applications.
 import { exportPivotGrid } from 'devextreme/excel_exporter';
 import type { Options as DataSourceConfig } from 'devextreme/ui/pivot_grid/data_source';
-import { DxPivotGridModule, DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -91,7 +93,7 @@ export class AppComponent {
       const headerRow = worksheet.getRow(2);
       headerRow.height = 30;
 
-      const columnFromIndex = (worksheet.views[0] as WorksheetViewFrozen).xSplit + 1;
+      const columnFromIndex = ((worksheet.views[0] as WorksheetViewFrozen).xSplit ?? 0) + 1;
       const columnToIndex = columnFromIndex + 3;
       worksheet.mergeCells(2, columnFromIndex, 2, columnToIndex);
       const headerCell = headerRow.getCell(columnFromIndex);
@@ -100,8 +102,8 @@ export class AppComponent {
       headerCell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
 
       // Footer
-      const footerRowIndex = cellRange.to.row + 2;
-      const footerCell = worksheet.getRow(footerRowIndex).getCell(cellRange.to.column);
+      const footerRowIndex = (cellRange.to?.row ?? 0) + 2;
+      const footerCell = worksheet.getRow(footerRowIndex).getCell(cellRange.to?.column ?? 0);
       footerCell.value = 'www.wikipedia.org';
       footerCell.font = { color: { argb: 'BFBFBF' }, italic: true };
       footerCell.alignment = { horizontal: 'right' };

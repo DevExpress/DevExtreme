@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file -- the wrapper extends the base element */
+/* eslint-disable max-classes-per-file -- the wrapper and the static box are layout targets */
 
 import { noop } from '@ts/core/utils/common';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -29,7 +29,7 @@ export interface AlignedLayoutRect extends BBox {
   position?: LayoutAlignment;
 }
 
-interface LayoutBox {
+export interface LayoutBox {
   getLayoutOptions: () => BBox;
 }
 
@@ -84,10 +84,8 @@ class WrapperLayoutElement extends LayoutElement {
 
   declare _cacheBBox?: BBox;
 
-  constructor(renderElement: LayoutRenderElement | null, bBox?: BBox) {
+  constructor(renderElement: LayoutRenderElement, bBox?: BBox) {
     super();
-    // @ts-expect-error `null` comes only together with a cached bBox: such a wrapper is a static
-    // layout target that is never shifted
     this._renderElement = renderElement;
     this._cacheBBox = bBox;
   }
@@ -102,7 +100,20 @@ class WrapperLayoutElement extends LayoutElement {
   }
 }
 
+class StaticLayoutBox implements LayoutBox {
+  declare _bBox: BBox;
+
+  constructor(bBox: BBox) {
+    this._bBox = bBox;
+  }
+
+  getLayoutOptions(): BBox {
+    return this._bBox;
+  }
+}
+
 export {
   LayoutElement,
+  StaticLayoutBox,
   WrapperLayoutElement,
 };

@@ -1,4 +1,4 @@
-// NOTE: This code moved from old grid_core/filter/m_filter_custom_operations
+// NOTE: This code moved from old grid_core/filter_sync/filter_custom_operations
 import type { DataType } from '@js/common';
 import messageLocalization from '@js/common/core/localization/message';
 import { DataSource } from '@js/common/data/data_source/data_source';

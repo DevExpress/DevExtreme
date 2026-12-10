@@ -12,8 +12,8 @@ import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
 import type { LayoutTargetOptions } from '@ts/viz/core/layout';
-import type { AlignedLayoutRect, LayoutAlignment } from '@ts/viz/core/layout_element';
-import { LayoutElement, WrapperLayoutElement } from '@ts/viz/core/layout_element';
+import type { AlignedLayoutRect, LayoutAlignment, LayoutBox } from '@ts/viz/core/layout_element';
+import { LayoutElement, StaticLayoutBox, WrapperLayoutElement } from '@ts/viz/core/layout_element';
 import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { getFuncIri, processHatchingAttrs } from '@ts/viz/core/renderers/renderer';
 import type { TitleInstance } from '@ts/viz/core/title';
@@ -67,6 +67,9 @@ export interface LegendDataItem {
   points?: ThemeValue[];
 }
 
+// The legend fills `size` and `marker` of the items itself
+export type LegendDataInput = Omit<LegendDataItem, 'size' | 'marker'> & { size?: number };
+
 interface LegendTrackerData {
   id?: number;
   argument?: ThemeValue;
@@ -84,7 +87,7 @@ interface CreatedLegendItem {
   states: LegendItemStates;
   itemTextPosition: Position;
   markerOffset: number;
-  bBoxes: WrapperLayoutElement[];
+  bBoxes: LayoutBox[];
   renderMarker: (state: ThemeValue) => void;
 }
 
@@ -632,7 +635,7 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   update(
-    data: LegendDataItem[] | undefined,
+    data: LegendDataInput[] | undefined,
     options: ThemeValue,
     themeManagerTitleOptions: ThemeValue = {},
   ): this {
@@ -647,36 +650,39 @@ export let Legend = class Legend extends LayoutElement {
     const initMarkerSize = legendOptions.markerSize;
     this._updated = true;
     this._data = legendData.map((dataItem) => {
-      dataItem.size = Number(dataItem.size > 0 ? dataItem.size : initMarkerSize);
-      dataItem.marker = getAttributes(dataItem, dataItem.states.normal);
-      Object.defineProperty(dataItem.marker, 'size', {
+      const { size } = dataItem;
+      const item = Object.assign(dataItem, {
+        size: Number(size !== undefined && size > 0 ? size : initMarkerSize),
+        marker: getAttributes(dataItem, dataItem.states.normal),
+      });
+      Object.defineProperty(item.marker, 'size', {
         get(): number {
-          return dataItem.size;
+          return item.size;
         },
         set(value) {
-          dataItem.size = value;
+          item.size = value;
         },
       });
-      Object.defineProperty(dataItem.marker, 'opacity', {
+      Object.defineProperty(item.marker, 'opacity', {
         get(): ThemeValue {
-          return dataItem.states.normal.opacity;
+          return item.states.normal.opacity;
         },
         set(value) {
-          dataItem.states.normal.opacity = value;
-          dataItem.states.hover.opacity = value;
-          dataItem.states.selection.opacity = value;
+          item.states.normal.opacity = value;
+          item.states.hover.opacity = value;
+          item.states.selection.opacity = value;
         },
       });
-      Object.defineProperty(dataItem.marker, 'fill', {
+      Object.defineProperty(item.marker, 'fill', {
         get(): ThemeValue {
-          return dataItem.states.normal.fill;
+          return item.states.normal.fill;
         },
         set(value) {
-          dataItem.states.normal.fill = value;
+          item.states.normal.fill = value;
         },
       });
 
-      return dataItem;
+      return item;
     });
 
     if (legendOptions.customizeItems) {
@@ -1095,7 +1101,7 @@ export let Legend = class Legend extends LayoutElement {
           width: item.width,
           height: item.height,
         };
-        const itemBBox = new WrapperLayoutElement(null, itemBBoxOptions);
+        const itemBBox = new StaticLayoutBox(itemBBoxOptions);
         const itemLegend = this._items[item.itemIndex];
 
         wrap.position({
@@ -1280,8 +1286,6 @@ export let Legend = class Legend extends LayoutElement {
   }
 
   shift(x: number, y: number): this {
-    let box = {} as BBox;
-
     if (this._insideLegendGroup) {
       this._insideLegendGroup.attr({
         translateX: x - this._boundingRect.x,
@@ -1296,11 +1300,13 @@ export let Legend = class Legend extends LayoutElement {
       this._shiftMarkers();
     }
 
-    if (this._insideLegendGroup) box = this._legendGroup.getBBox();
-    this._x1 = box.x;
-    this._y1 = box.y;
-    this._x2 = box.x + box.width;
-    this._y2 = box.y + box.height;
+    if (this._insideLegendGroup) {
+      const box = this._legendGroup.getBBox();
+      this._x1 = box.x;
+      this._y1 = box.y;
+      this._x2 = box.x + box.width;
+      this._y2 = box.y + box.height;
+    }
     return this;
   }
 

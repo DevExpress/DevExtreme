@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxCardViewModule } from 'devextreme-angular';
-import { type House, Service } from './app.service';
+import { Service } from './app.service';
+import type { House } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();

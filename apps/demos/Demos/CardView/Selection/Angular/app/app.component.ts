@@ -3,7 +3,10 @@ import {
   Component, enableProdMode, inject, signal, viewChild,
 } from '@angular/core';
 import { DxCardViewComponent, DxCardViewModule, DxSelectBoxModule, DxCheckBoxModule } from 'devextreme-angular';
-import { type Employee, Service } from './app.service';
+import type { SelectAllMode, SingleMultipleOrNone } from 'devextreme-angular/common';
+import type { SelectionColumnDisplayMode } from 'devextreme-angular/common/grids';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -25,13 +28,13 @@ export class AppComponent {
 
   readonly employees = inject(Service).getEmployees();
 
-  readonly selectionMode = signal('multiple');
+  readonly selectionMode = signal<SingleMultipleOrNone>('multiple');
 
   readonly allowSelectAll = signal(true);
 
-  readonly showCheckBoxesMode = signal('always');
+  readonly showCheckBoxesMode = signal<SelectionColumnDisplayMode>('always');
 
-  readonly selectAllMode = signal('allPages');
+  readonly selectAllMode = signal<SelectAllMode>('allPages');
 
   altExpr({ FullName }: Employee): string {
     return `Photo of ${FullName}`;
