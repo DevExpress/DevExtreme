@@ -11,7 +11,7 @@ export class ConfirmationComponent {
 
   readonly isConfirmed = input.required<boolean>();
 
-  readonly checkInDate = computed(() => new Date(this.formData().dates[0]).toLocaleDateString());
+  readonly checkInDate = computed(() => new Date(this.formData().dates[0] ?? '').toLocaleDateString());
 
-  readonly checkOutDate = computed(() => new Date(this.formData().dates[1]).toLocaleDateString());
+  readonly checkOutDate = computed(() => new Date(this.formData().dates[1] ?? '').toLocaleDateString());
 }
