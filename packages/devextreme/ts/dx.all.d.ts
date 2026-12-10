@@ -10624,10 +10624,9 @@ declare module DevExpress.ui {
   /**
    * [descr:dxCardView]
    */
-  export class dxCardView<
-    TCardData = unknown,
-    TKey = unknown
-  > extends Widget<DevExpress.ui.dxCardView.Properties> {
+  export class dxCardView<TCardData = unknown, TKey = unknown> extends Widget<
+    DevExpress.ui.dxCardView.Properties<TCardData, TKey>
+  > {
     /**
      * [descr:dxCardView.getCardElement(cardIndex)]
      */
@@ -10871,11 +10870,11 @@ declare module DevExpress.ui {
     /**
      * [descr:CardTemplateData]
      */
-    export type CardTemplateData = {
+    export type CardTemplateData<TCardData = unknown, TKey = unknown> = {
       /**
        * [descr:CardTemplateData.card]
        */
-      card: CardInfo;
+      card: CardInfo<TCardData, TKey>;
     };
     /**
      * [descr:_ui_card_view_CardUpdatedEvent]
@@ -11388,14 +11387,14 @@ declare module DevExpress.ui {
     /**
      * [descr:dxCardViewOptions.cardCover]
      */
-    cardCover?: DevExpress.ui.dxCardView.CardCover<TCardData>;
+    cardCover?: DevExpress.ui.dxCardView.CardCover<TCardData, TKey>;
     /**
      * [descr:dxCardViewOptions.cardTemplate]
      */
     cardTemplate?:
       | template
       | ((
-          data: DevExpress.ui.dxCardView.CardTemplateData,
+          data: DevExpress.ui.dxCardView.CardTemplateData<TCardData, TKey>,
           container: DevExpress.core.DxElement
         ) => string | DevExpress.core.UserDefinedElement);
     /**
@@ -11404,7 +11403,7 @@ declare module DevExpress.ui {
     cardContentTemplate?:
       | template
       | ((
-          data: DevExpress.ui.dxCardView.CardTemplateData,
+          data: DevExpress.ui.dxCardView.CardTemplateData<TCardData, TKey>,
           container: DevExpress.core.DxElement
         ) => string | DevExpress.core.UserDefinedElement);
     /**
@@ -11471,13 +11470,13 @@ declare module DevExpress.ui {
     cardFooterTemplate?:
       | template
       | ((
-          data: DevExpress.ui.dxCardView.CardTemplateData,
+          data: DevExpress.ui.dxCardView.CardTemplateData<TCardData, TKey>,
           container: DevExpress.core.DxElement
         ) => string | DevExpress.core.UserDefinedElement);
     /**
      * [descr:dxCardViewOptions.cardHeader]
      */
-    cardHeader?: DevExpress.ui.dxCardView.CardHeader;
+    cardHeader?: DevExpress.ui.dxCardView.CardHeader<TCardData, TKey>;
 
     /**
      * [descr:dxCardViewOptions.hoverStateEnabled]
@@ -34533,7 +34532,7 @@ declare module DevExpress.ui.dxCardView {
   /**
    * [descr:CardCover]
    */
-  export type CardCover<TCardData = unknown> = {
+  export type CardCover<TCardData = unknown, TKey = unknown> = {
     /**
      * [descr:CardCover.imageExpr]
      */
@@ -34556,14 +34555,14 @@ declare module DevExpress.ui.dxCardView {
     template?:
       | template
       | ((
-          data: CardTemplateData,
+          data: CardTemplateData<TCardData, TKey>,
           container: DevExpress.core.DxElement
         ) => string | DevExpress.core.UserDefinedElement);
   };
   /**
    * [descr:CardHeader]
    */
-  export type CardHeader = {
+  export type CardHeader<TCardData = unknown, TKey = unknown> = {
     /**
      * [descr:CardHeader.visible]
      */
@@ -34578,7 +34577,7 @@ declare module DevExpress.ui.dxCardView {
     template?:
       | template
       | ((
-          data: CardTemplateData
+          data: CardTemplateData<TCardData, TKey>
         ) => string | DevExpress.core.UserDefinedElement);
   };
   /**

@@ -727,12 +727,12 @@ export type FieldTemplateData = {
  * @docid
  * @public
  */
-export type CardTemplateData = {
+export type CardTemplateData<TCardData = unknown, TKey = unknown> = {
   /**
    * @docid
    * @public
    */
-    card: CardInfo;
+    card: CardInfo<TCardData, TKey>;
 };
 
 /**
@@ -752,7 +752,7 @@ export type ColumnTemplateData<TCardData = unknown, TKey = unknown> = {
  * @public
  * @namespace DevExpress.ui.dxCardView
  */
-export type CardCover<TCardData = unknown> = {
+export type CardCover<TCardData = unknown, TKey = unknown> = {
     /**
      * @docid
      * @public
@@ -777,7 +777,7 @@ export type CardCover<TCardData = unknown> = {
      * @docid
      * @public
      */
-    template?: template | ((data: CardTemplateData, container: DxElement) => string | UserDefinedElement);
+    template?: template | ((data: CardTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
 };
 
 /** @public */
@@ -808,7 +808,7 @@ export type CardHeaderItem = dxToolbarItem & {
  * @public
  * @namespace DevExpress.ui.dxCardView
  */
-export type CardHeader = {
+export type CardHeader<TCardData = unknown, TKey = unknown> = {
     /**
      * @docid
      * @public
@@ -823,7 +823,7 @@ export type CardHeader = {
      * @docid
      * @public
      */
-    template?: template | ((data: CardTemplateData) => string | UserDefinedElement);
+    template?: template | ((data: CardTemplateData<TCardData, TKey>) => string | UserDefinedElement);
 };
 
 // #endregion
@@ -1457,17 +1457,17 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @docid
      * @public
      */
-    cardCover?: CardCover<TCardData>;
+    cardCover?: CardCover<TCardData, TKey>;
     /**
      * @docid
      * @public
      */
-    cardTemplate?: template | ((data: CardTemplateData, container: DxElement) => string | UserDefinedElement);
+    cardTemplate?: template | ((data: CardTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @docid
      * @public
      */
-    cardContentTemplate?: template | ((data: CardTemplateData, container: DxElement) => string | UserDefinedElement);
+    cardContentTemplate?: template | ((data: CardTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @docid
      * @public
@@ -1547,12 +1547,12 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
      * @docid
      * @public
      */
-    cardFooterTemplate?: template | ((data: CardTemplateData, container: DxElement) => string | UserDefinedElement);
+    cardFooterTemplate?: template | ((data: CardTemplateData<TCardData, TKey>, container: DxElement) => string | UserDefinedElement);
     /**
      * @docid
      * @public
      */
-    cardHeader?: CardHeader;
+    cardHeader?: CardHeader<TCardData, TKey>;
 
     /**
      * @docid
@@ -1771,7 +1771,7 @@ export interface dxCardViewOptions<TCardData = unknown, TKey = unknown> extends 
 * @namespace DevExpress.ui
 * @public
 */
-export default class dxCardView<TCardData = unknown, TKey = unknown> extends Widget<Properties> {
+export default class dxCardView<TCardData = unknown, TKey = unknown> extends Widget<Properties<TCardData, TKey>> {
     /**
      * @docid
      * @publicName getCardElement(cardIndex)
