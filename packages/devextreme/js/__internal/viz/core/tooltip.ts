@@ -6,6 +6,7 @@ import {
   getNumberFormatLocale,
   withFormatLocale,
 } from '@ts/core/global_format_config';
+import { shallowEquals } from '@ts/core/r1/utils/index';
 import { renderer as $ } from '@ts/core/renderer';
 import type { Renderer as CoreRenderer } from '@ts/core/renderer_base';
 import { isCssVariableReference } from '@ts/core/utils/css_variables';
@@ -17,11 +18,16 @@ import { normalizeStyleProp } from '@ts/core/utils/style';
 import swatchContainer from '@ts/core/utils/swatch_container';
 import { isDefined, isFunction, isPlainObject } from '@ts/core/utils/type';
 import { getWindow } from '@ts/core/utils/window';
+import type { EngineEvent } from '@ts/events/core/events_engine';
+import eventsEngine from '@ts/events/core/events_engine';
+import pointer from '@ts/events/pointer';
+import { addNamespace, normalizeKeyName } from '@ts/events/utils/index';
 
 import type { ThemeValue } from './base_theme_manager';
 import type BaseWidget from './base_widget';
 import type { BaseWidgetInstance } from './base_widget';
 import type { EventTrigger } from './base_widget.utils';
+import { toKeyboardEvent } from './keyboard_navigation';
 import type { PlaqueInstance } from './plaque';
 import { Plaque } from './plaque';
 import type {
@@ -41,6 +47,8 @@ const mathMin = Math.min;
 const window: Window = getWindow();
 const DEFAULT_HTML_GROUP_WIDTH = 3000;
 const PERCENT = 100;
+const DISMISS_KEYDOWN_EVENT = addNamespace('keydown', 'dxVizTooltip');
+const DISMISS_END_EVENT = addNamespace(pointer.leave, 'dxVizTooltip');
 
 function foldOpacityIntoFill(styles: Record<string, ThemeValue>): void {
   const { fill, 'fill-opacity': opacity } = styles;
@@ -169,6 +177,12 @@ export let Tooltip = class Tooltip {
 
   declare plaque: PlaqueInstance;
 
+  declare _dismissKeyHandler: ((event: EngineEvent) => void) | null;
+
+  declare _dismissedState: TooltipState | null;
+
+  declare _shownEventData: ThemeValue;
+
   constructor(params: TooltipParams) {
     this._eventTrigger = params.eventTrigger;
     this._widgetRoot = params.widgetRoot;
@@ -198,6 +212,8 @@ export let Tooltip = class Tooltip {
   }
 
   dispose(): void {
+    this._stopListeningForDismissKey();
+    this._forgetDismissal();
     this._wrapper.remove();
     this._renderer.dispose();
     this._options = null;
@@ -445,9 +461,16 @@ export let Tooltip = class Tooltip {
       return false;
     }
 
+    if (this._isDismissed(state)) {
+      return true;
+    }
+    this._forgetDismissal();
+
     this._state = state;
+    this._shownEventData = { ...eventData };
 
     this._wrapper.appendTo(this._getContainer());
+    this._listenForDismissKey();
 
     this._clear();
 
@@ -470,6 +493,7 @@ export let Tooltip = class Tooltip {
   }
 
   hide(isPointerOut?: boolean): void {
+    this._stopListeningForDismissKey();
     hideElement(this._wrapper);
     // trigger event
     if (this._eventData) {
@@ -477,6 +501,51 @@ export let Tooltip = class Tooltip {
       this._clear();
       this._eventData = null;
     }
+  }
+
+  _listenForDismissKey(): void {
+    if (this._dismissKeyHandler) {
+      return;
+    }
+    this._dismissKeyHandler = (event: EngineEvent): void => {
+      if (normalizeKeyName(toKeyboardEvent(event)) === 'escape') {
+        const dismissedState = { ...this._state, eventData: this._shownEventData };
+        this.hide();
+        this._rememberDismissal(dismissedState);
+      }
+    };
+    eventsEngine.on(domAdapter.getDocument(), DISMISS_KEYDOWN_EVENT, this._dismissKeyHandler);
+  }
+
+  _stopListeningForDismissKey(): void {
+    if (this._dismissKeyHandler) {
+      eventsEngine.off(domAdapter.getDocument(), DISMISS_KEYDOWN_EVENT, this._dismissKeyHandler);
+      this._dismissKeyHandler = null;
+    }
+  }
+
+  _rememberDismissal(state: TooltipState): void {
+    this._dismissedState = state;
+    if (this._widgetRoot) {
+      eventsEngine.on(this._widgetRoot, DISMISS_END_EVENT, () => this._forgetDismissal());
+    }
+  }
+
+  _forgetDismissal(): void {
+    if (this._dismissedState) {
+      this._dismissedState = null;
+      if (this._widgetRoot) {
+        eventsEngine.off(this._widgetRoot, DISMISS_END_EVENT);
+      }
+    }
+  }
+
+  _isDismissed(state: TooltipState): boolean {
+    const dismissed = this._dismissedState;
+    return !!dismissed
+      && dismissed.text === state.text
+      && dismissed.html === state.html
+      && shallowEquals(dismissed.eventData, state.eventData ?? {});
   }
 
   _clear(): void {
