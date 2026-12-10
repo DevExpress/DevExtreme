@@ -24,7 +24,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly employee = inject(Service).getEmployee();
 
-  readonly colCountByScreen = signal<{ md: number; sm: number } | null>({
+  readonly colCountByScreen = signal<{ md: number; sm: number } | undefined>({
     md: 4,
     sm: 2,
   });
@@ -33,7 +33,7 @@ export class AppComponent {
 
   valueChanged(e: DxCheckBoxTypes.ValueChangedEvent) {
     if (e.value) {
-      this.colCountByScreen.set(null);
+      this.colCountByScreen.set(undefined);
     } else {
       this.colCountByScreen.set({
         md: 4,

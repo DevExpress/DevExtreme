@@ -26,17 +26,17 @@ export class GuestsFormComponent {
     });
   }
 
-  readonly adultsLabelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly adultsLabelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     text: 'Adults',
     location: 'top',
   };
 
-  readonly childrenLabelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly childrenLabelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     text: 'Children',
     location: 'top',
   };
 
-  readonly petsLabelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly petsLabelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     text: 'Pets',
     location: 'top',
   };
