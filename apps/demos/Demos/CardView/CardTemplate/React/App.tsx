@@ -27,8 +27,8 @@ const App = () => {
     setPopupVisible(false);
   }, []);
 
-  const cardRender = useCallback((model: CardViewTypes.CardTemplateData) => {
-    const vehicle = model.card.data as Vehicle;
+  const cardRender = useCallback((model: CardViewTypes.CardTemplateData<Vehicle>) => {
+    const vehicle = model.card.data;
     return <VehicleCard
       vehicle={vehicle}
       id={vehicle.ID}
