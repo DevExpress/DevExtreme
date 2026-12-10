@@ -3,7 +3,7 @@ import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
-import { startDragToOffset } from '../../../helpers/dragUtils';
+import { finishDrag, startDragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CardView from '../../../models/cardView';
 
@@ -75,7 +75,7 @@ test.describe('CardView - HeaderPanel', () => {
           { element: PARENT_CONTAINER },
         );
 
-        await page.mouse.up();
+        await finishDrag(page);
       });
     }
   });
@@ -107,7 +107,7 @@ test.describe('CardView - HeaderPanel', () => {
           { element: PARENT_CONTAINER },
         );
 
-        await page.mouse.up();
+        await finishDrag(page);
       });
     }
   });
@@ -139,7 +139,7 @@ test.describe('CardView - HeaderPanel', () => {
           { element: PARENT_CONTAINER },
         );
 
-        await page.mouse.up();
+        await finishDrag(page);
       });
     }
   });
