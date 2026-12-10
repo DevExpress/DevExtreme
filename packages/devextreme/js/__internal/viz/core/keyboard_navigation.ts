@@ -328,11 +328,14 @@ export abstract class VizKeyboardNavigation {
   }
 
   protected getLabel(isFocused: boolean): string {
-    const description = this.widget.option('accessibility.description');
-    if (isDefinedText(description)) {
-      return description;
-    }
-    return isFocused ? this.describeWidget() : this.getTitle();
+    return joinSentences([
+      isFocused ? this.describeWidget() : this.getShortName(),
+      this.widget.option('accessibility.description'),
+    ]);
+  }
+
+  protected getShortName(): string {
+    return this.getTitle();
   }
 
   protected getTitle(): string {

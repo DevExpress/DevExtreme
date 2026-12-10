@@ -1,7 +1,7 @@
 import messageLocalization from '@ts/core/localization/message';
 import { renderer as $ } from '@ts/core/renderer';
 import { adjust } from '@ts/core/utils/math';
-import { isFunction } from '@ts/core/utils/type';
+import { isDefined, isFunction } from '@ts/core/utils/type';
 import type { EngineEvent } from '@ts/events/core/events_engine';
 import { isCommandKeyPressed, normalizeKeyName } from '@ts/events/utils/index';
 import { isFocusLost } from '@ts/scheduler/utils/is_focus_lost';
@@ -96,6 +96,9 @@ interface NavigableSeries {
   isFullStackedSeries: () => boolean;
   getStackName: () => string | null;
   getOptions: () => { widgetType?: string; sizeField?: string };
+  getArgumentField: () => string;
+  getValueFields: () => string[];
+  _data?: { value?: unknown; size?: unknown }[];
   getAllPoints: () => NavigablePoint[];
   getVisiblePoints: () => NavigablePoint[];
   getPointsByKeys: (argument: unknown, argumentIndex?: number) => NavigablePoint[];
@@ -601,7 +604,7 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
   }
 
   private describeAxisBreaks(axis: ThemeValue): string[] {
-    const breaks = (axis._seriesData?.breaks ?? []) as AxisBreak[];
+    const breaks = (axis._initialBreaks ?? []) as AxisBreak[];
     const labelOptions = axis.getOptions().label;
     return breaks.map(({ from, to }) => messageLocalization.format(
       'vizChart-axisBreak',
@@ -653,7 +656,7 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
     return messageLocalization.format(messageKey, valueText, argumentText);
   }
 
-  private describeValues(points: NavigablePoint[], withEnds: boolean): string[] {
+  private describeValues(points: NavigablePoint[], withEnds: boolean): (string | undefined)[] {
     const byValue = [...points].sort(compareByValue);
     const extremes = [
       this.describePointFact('vizChart-seriesLowest', byValue[0]),
@@ -662,14 +665,33 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
     if (!withEnds) {
       return extremes;
     }
+    const first = points[0];
+    const last = points[points.length - 1];
     return [
-      messageLocalization.format('vizChart-seriesStart', this.getFormatObject(points[0]).valueText),
+      messageLocalization.format('vizChart-seriesStart', this.getFormatObject(first).valueText),
       ...extremes,
-      messageLocalization.format(
-        'vizChart-seriesEnd',
-        this.getFormatObject(points[points.length - 1]).valueText,
-      ),
+      messageLocalization.format('vizChart-seriesEnd', this.getFormatObject(last).valueText),
+      points.length > 1 ? this.describeChange(first, last) : undefined,
     ];
+  }
+
+  private formatSigned(value: number, text: string): string {
+    return value > 0 ? `+${text}` : text;
+  }
+
+  private describeChange(first: NavigablePoint, last: NavigablePoint): string {
+    const firstValue = getPointValue(first);
+    const change = getPointValue(last) - firstValue;
+    const changeText = this.formatSigned(change, this.formatValue(adjust(change)));
+    if (!firstValue) {
+      return messageLocalization.format('vizChart-seriesChange', changeText);
+    }
+    const share = change / Math.abs(firstValue);
+    return messageLocalization.format(
+      'vizChart-seriesChangePercent',
+      changeText,
+      this.formatSigned(share, this.formatPercent(share)),
+    );
   }
 
   private describeBubbles(
@@ -682,12 +704,17 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
       return messageLocalization.format(messageKey, sizeText, argumentText, valueText);
     };
     const { sizeField } = series.getOptions();
+    const bubblesWithoutSizeCount = (series._data ?? [])
+      .filter((item) => !isDefined(item.size)).length;
     return [
+      messageLocalization.format('vizChart-bubbleArgumentField', series.getArgumentField()),
+      messageLocalization.format('vizChart-bubbleValueField', series.getValueFields()[0]),
       isDefinedText(sizeField)
         ? messageLocalization.format('vizChart-bubbleSizeField', sizeField)
         : undefined,
       describeBubble('vizChart-smallestBubble', bySize[0]),
       describeBubble('vizChart-largestBubble', bySize[bySize.length - 1]),
+      bubblesWithoutSizeCount ? messageLocalization.format('vizChart-bubbleWithoutSizeCount', bubblesWithoutSizeCount) : undefined,
     ];
   }
 
@@ -749,6 +776,7 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
       )
     );
     const facts = joinPhrases([
+      messageLocalization.format('vizChart-total', this.formatValue(adjust(sumPointValues(seriesOfStack.flatMap(getValuedPoints))))),
       describeTotal('vizChart-seriesLowest', byTotal[0]),
       describeTotal('vizChart-seriesHighest', byTotal[byTotal.length - 1]),
     ]);
@@ -787,6 +815,17 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
     ];
   }
 
+  private describeSlices(points: NavigablePoint[]): (string | undefined)[] {
+    const zeroSlices = points.filter((point) => getPointValue(point) === 0);
+    const zeroSliceNames = zeroSlices.map((point) => this.getFormatObject(point).argumentText);
+    return [
+      ...this.describeShareExtremes(points.filter((point) => getPointValue(point) !== 0)),
+      zeroSlices.length
+        ? messageLocalization.format('vizChart-zeroSlices', zeroSliceNames.join(', '))
+        : undefined,
+    ];
+  }
+
   private describeShareExtremes(points: NavigablePoint[]): string[] {
     if (points.length < 2) {
       return [];
@@ -812,7 +851,7 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
       const points = this.getNavigablePoints(seriesList[0]);
       return [joinPhrases([
         messageLocalization.format('vizChart-sliceSummary', points.length, this.formatValue(adjust(sumPointValues(points)))),
-        ...this.describeShareExtremes(points),
+        ...this.describeSlices(points),
       ])];
     }
     return [
@@ -821,7 +860,7 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
         const points = this.getNavigablePoints(series);
         return messageLocalization.format('vizChart-seriesFacts', series.name, joinPhrases([
           messageLocalization.format('vizChart-total', this.formatValue(adjust(sumPointValues(points)))),
-          ...this.describeShareExtremes(points),
+          ...this.describeSlices(points),
         ]));
       }),
     ];
@@ -833,15 +872,23 @@ export class ChartKeyboardNavigation extends ItemKeyboardNavigation<NavigablePoi
     return messageKey ? messageLocalization.format(messageKey) : type;
   }
 
-  protected describeWidget(): string {
-    const seriesList = this.getAllSeries().filter((series) => series.isVisible());
+  private describeTypes(seriesList: NavigableSeries[]): string | undefined {
     const typeNames = [...new Set(seriesList.map((series) => this.getSeriesTypeName(series)))]
       .filter(isDefinedText);
-    const parts: (string | undefined)[] = [this.getTitle()];
+    return typeNames.length
+      ? messageLocalization.format('vizChart-typeSummary', typeNames.join(', '))
+      : undefined;
+  }
 
-    if (typeNames.length) {
-      parts.push(messageLocalization.format('vizChart-typeSummary', typeNames.join(', ')));
-    }
+  protected getShortName(): string {
+    const seriesList = this.getAllSeries().filter((series) => series.isVisible());
+    return joinSentences([this.getTitle(), this.describeTypes(seriesList)]);
+  }
+
+  protected describeWidget(): string {
+    const seriesList = this.getAllSeries().filter((series) => series.isVisible());
+    const parts: (string | undefined)[] = [this.getTitle(), this.describeTypes(seriesList)];
+
     if (this.isPie) {
       parts.push(...this.describePie(seriesList));
       return joinSentences(parts);

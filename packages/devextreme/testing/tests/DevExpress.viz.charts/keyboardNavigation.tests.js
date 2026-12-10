@@ -248,19 +248,19 @@ QUnit.test('disabled chart is removed from the tab order and comes back when ena
     assert.strictEqual(element.getAttribute('tabindex'), '0', 'focusable after enabling');
 });
 
-QUnit.test('label is the title until the chart is focused, then the generated summary', function(assert) {
+QUnit.test('label is the title and the chart type until the chart is focused, then the generated summary', function(assert) {
     this.createChart({
         title: 'Sales report',
         valueAxis: { visualRange: [0, 10] }
     });
     const element = this.getChartElement();
-    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report', 'label before focus');
+    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report. Type: line', 'label before focus');
 
     this.focusChart();
 
     assert.strictEqual(
         element.getAttribute('aria-label'),
-        'Sales report. Type: line. Series (1): Sales. Argument axis, from Jan to Mar. Categories: 3. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3',
+        'Sales report. Type: line. Series (1): Sales. Argument axis, from Jan to Mar. Categories: 3. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3, change +2 (+200%)',
         'label after focus'
     );
 });
@@ -278,7 +278,7 @@ QUnit.test('summary names every value axis with its title and range', function(a
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3. Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6'
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3, change +2 (+200%). Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6, change +2 (+50%)'
     );
 });
 
@@ -292,7 +292,7 @@ QUnit.test('summary keeps the point values that bound a value range fitted to th
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from Feb to Apr. Categories: 6. Value axis, from 3.9 to 12.2. Sales: starts at 1.1, lowest 1.1 at Jan, highest 12.2 at Apr, ends at 9.4'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Feb to Apr. Categories: 6. Value axis, from 3.9 to 12.2. Sales: starts at 1.1, lowest 1.1 at Jan, highest 12.2 at Apr, ends at 9.4, change +8.3 (+755%)'
     );
 });
 
@@ -329,7 +329,7 @@ QUnit.test('summary of a logarithmic value axis reads the range bounds unrounded
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to Apr. Categories: 4. Value axis, from 0.002 to 500. Sales: starts at 0.001, lowest 0.001 at Jan, highest 1000 at Apr, ends at 1000'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to Apr. Categories: 4. Value axis, from 0.002 to 500. Sales: starts at 0.001, lowest 0.001 at Jan, highest 1000 at Apr, ends at 1000, change +999.999 (+99,999,900%)'
     );
 });
 
@@ -347,7 +347,7 @@ QUnit.test('summary of a chart with two panes names the value axis of each pane'
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3. Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6'
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from Jan to Mar. Categories: 3. Value axis Units, from 0 to 10. Value axis Dollars, from 0 to 100. Sales: starts at 1, lowest 1 at Jan, highest 3 at Mar, ends at 3, change +2 (+200%). Costs: starts at 4, lowest 4 at Jan, highest 6 at Mar, ends at 6, change +2 (+50%)'
     );
 });
 
@@ -367,7 +367,7 @@ QUnit.test('summary of a line series gives its first and last value, its lowest 
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to May. Categories: 5. Value axis, from 0 to 12K. Sales: starts at 990, lowest 652 at Feb, highest 10089 at Apr, ends at 1299, no value at Mar'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from Jan to May. Categories: 5. Value axis, from 0 to 12K. Sales: starts at 990, lowest 652 at Feb, highest 10089 at Apr, ends at 1299, change +309 (+31%), no value at Mar'
     );
 });
 
@@ -387,12 +387,12 @@ QUnit.test('summary lists up to three arguments without a value and counts them 
 
     assert.strictEqual(
         threeGaps,
-        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 5. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 5, ends at 7, no value at 1, 2, 4',
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 5. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 5, ends at 7, change +6 (+600%), no value at 1, 2, 4',
         'three gaps are listed'
     );
     assert.strictEqual(
         fourGaps,
-        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 6. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 6, ends at 7, 4 points without a value',
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 6. Value axis, from 0 to 10. Sales: starts at 1, lowest 1 at 0, highest 7 at 6, ends at 7, change +6 (+600%), 4 points without a value',
         'four gaps are counted'
     );
 });
@@ -409,7 +409,7 @@ QUnit.test('summary starts and ends a series on its smallest and largest argumen
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 4. Value axis, from 0 to 40. Sales: starts at 10, lowest 10 at 1, highest 30 at 3, ends at 30'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 0 to 4. Value axis, from 0 to 40. Sales: starts at 10, lowest 10 at 1, highest 30 at 3, ends at 30, change +20 (+200%)'
     );
 });
 
@@ -429,8 +429,21 @@ QUnit.test('summary follows the order of categories on the axis when a series li
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from 2025 to 2024. Categories: 2. Value axis, from 0 to 30. Sales: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24. Costs: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24'
+        'Chart. Type: line. Series (2): Sales, Costs. Argument axis, from 2025 to 2024. Categories: 2. Value axis, from 0 to 30. Sales: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24, change -1 (-4%). Costs: starts at 25, lowest 24 at 2024, highest 25 at 2025, ends at 24, change -1 (-4%)'
     );
+});
+
+QUnit.test('summary gives the change of a series from its first to its last value, with no percent when the first value is zero', function(assert) {
+    this.createChart({
+        dataSource: [{ month: 'Jan', sales: 0, costs: 8 }, { month: 'Feb', sales: 5, costs: 4 }, { month: 'Mar', sales: 3, costs: 2 }],
+        series: [SALES_SERIES, COSTS_SERIES]
+    });
+
+    this.focusChart();
+
+    const summary = this.getChartElement().getAttribute('aria-label');
+    assert.ok(summary.includes('. Sales: starts at 0, lowest 0 at Jan, highest 5 at Feb, ends at 3, change +3. '), summary);
+    assert.ok(summary.endsWith('. Costs: starts at 8, lowest 2 at Mar, highest 8 at Jan, ends at 2, change -6 (-75%)'), summary);
 });
 
 QUnit.test('summary of a bar chart counts the categories and gives the lowest and highest bar of each series, without the first and last', function(assert) {
@@ -453,7 +466,7 @@ QUnit.test('summary of a bar chart counts the categories and gives the lowest an
     );
 });
 
-QUnit.test('summary of a stacked bar chart gives the share of each series, the lowest and highest stack total and the largest segment', function(assert) {
+QUnit.test('summary of a stacked bar chart gives the share of each series, the sum of the stacks, the lowest and highest stack total and the largest segment', function(assert) {
     this.createChart({
         dataSource: [{ month: 'North', sales: 10, costs: 5 }, { month: 'South', sales: 30, costs: 20 }],
         commonSeriesSettings: { argumentField: 'month', type: 'stackedbar' },
@@ -465,7 +478,7 @@ QUnit.test('summary of a stacked bar chart gives the share of each series, the l
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 60. Sales: lowest 10 at North, highest 30 at South, 62% of the total. Costs: lowest 5 at North, highest 20 at South, 38% of the total. Stack totals: lowest 15 at North, highest 50 at South. Largest segment: Sales at South, 30'
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 60. Sales: lowest 10 at North, highest 30 at South, 62% of the total. Costs: lowest 5 at North, highest 20 at South, 38% of the total. Stack totals: total 65, lowest 15 at North, highest 50 at South. Largest segment: Sales at South, 30'
     );
 });
 
@@ -485,7 +498,7 @@ QUnit.test('summary of a chart with two stacks gives the totals of each stack un
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: bar. Series (4): A1, A2, B1, B2. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 50. A1: lowest 10 at North, highest 30 at South, 51% of the total. A2: lowest 5 at North, highest 20 at South, 32% of the total. B1: lowest 1 at South, highest 7 at North, 10% of the total. B2: lowest 2 at South, highest 3 at North, 6% of the total. Stack totals of A1, A2: lowest 15 at North, highest 50 at South. Stack totals of B1, B2: lowest 3 at South, highest 10 at North. Largest segment: A1 at South, 30'
+        'Chart. Type: bar. Series (4): A1, A2, B1, B2. Argument axis, from North to South. Categories: 2. Value axis, from 0 to 50. A1: lowest 10 at North, highest 30 at South, 51% of the total. A2: lowest 5 at North, highest 20 at South, 32% of the total. B1: lowest 1 at South, highest 7 at North, 10% of the total. B2: lowest 2 at South, highest 3 at North, 6% of the total. Stack totals of A1, A2: total 65, lowest 15 at North, highest 50 at South. Stack totals of B1, B2: total 13, lowest 3 at South, highest 10 at North. Largest segment: A1 at South, 30'
     );
 });
 
@@ -501,7 +514,7 @@ QUnit.test('share of a stacked series with negative values is taken from the abs
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from -40 to 40. Sales: lowest 10 at Feb, highest 30 at Jan, 50% of the total. Costs: lowest -30 at Feb, highest -10 at Jan, 50% of the total. Stack totals: lowest -20 at Feb, highest 20 at Jan. Largest segment: Sales at Jan, 30'
+        'Chart. Type: bar. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from -40 to 40. Sales: lowest 10 at Feb, highest 30 at Jan, 50% of the total. Costs: lowest -30 at Feb, highest -10 at Jan, 50% of the total. Stack totals: total 0, lowest -20 at Feb, highest 20 at Jan. Largest segment: Sales at Jan, 30'
     );
 });
 
@@ -532,11 +545,11 @@ QUnit.test('summary of a stacked area chart gives the share of each layer and th
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: area. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from 0 to 10. Sales: starts at 3, lowest 3 at Jan, highest 5 at Feb, ends at 5, 73% of the total. Costs: starts at 2, lowest 1 at Feb, highest 2 at Jan, ends at 1, 27% of the total. Stack totals: lowest 5 at Jan, highest 6 at Feb. Largest segment: Sales at Feb, 5'
+        'Chart. Type: area. Series (2): Sales, Costs. Argument axis, from Jan to Feb. Categories: 2. Value axis, from 0 to 10. Sales: starts at 3, lowest 3 at Jan, highest 5 at Feb, ends at 5, change +2 (+67%), 73% of the total. Costs: starts at 2, lowest 1 at Feb, highest 2 at Jan, ends at 1, change -1 (-50%), 27% of the total. Stack totals: total 11, lowest 5 at Jan, highest 6 at Feb. Largest segment: Sales at Feb, 5'
     );
 });
 
-QUnit.test('summary of a bubble series names the size field and the smallest and largest bubble with their position', function(assert) {
+QUnit.test('summary of a bubble series names the fields of X, Y and the size and the smallest and largest bubble with their position', function(assert) {
     this.createChart({
         dataSource: [{ gdp: 5, life: 10, population: 3 }, { gdp: 1, life: 2, population: 1 }, { gdp: 3, life: 7, population: 5 }],
         series: { type: 'bubble', argumentField: 'gdp', valueField: 'life', sizeField: 'population', name: 'Countries' },
@@ -548,8 +561,20 @@ QUnit.test('summary of a bubble series names the size field and the smallest and
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: bubble. Series (1): Countries. Argument axis GDP, from 0 to 6. Value axis Life expectancy, from 0 to 12. Countries: size by population, smallest 1 at (1, 2), largest 5 at (3, 7)'
+        'Chart. Type: bubble. Series (1): Countries. Argument axis GDP, from 0 to 6. Value axis Life expectancy, from 0 to 12. Countries: X by gdp, Y by life, size by population, smallest 1 at (1, 2), largest 5 at (3, 7)'
     );
+});
+
+QUnit.test('summary of a bubble series counts the bubbles without a size', function(assert) {
+    this.createChart({
+        dataSource: [{ gdp: 5, life: 10, population: 3 }, { gdp: 1, life: 2 }, { gdp: 3, life: 7, population: 5 }, { gdp: 4, life: 9, population: null }],
+        series: { type: 'bubble', argumentField: 'gdp', valueField: 'life', sizeField: 'population', name: 'Countries' }
+    });
+
+    this.focusChart();
+
+    const summary = this.getChartElement().getAttribute('aria-label');
+    assert.ok(summary.endsWith('. Countries: X by gdp, Y by life, size by population, smallest 3 at (5, 10), largest 5 at (3, 7), bubbles without a size: 2'), summary);
 });
 
 QUnit.test('summary of a financial series keeps to the series list and the axes', function(assert) {
@@ -568,7 +593,7 @@ QUnit.test('summary of a financial series keeps to the series list and the axes'
     );
 });
 
-QUnit.test('summary names a break of the value axis with its bounds rounded like the axis range', function(assert) {
+QUnit.test('summary names a break of the value axis with the bounds set in its options, not the ones moved to the axis ticks', function(assert) {
     this.createChart({
         size: { width: 600, height: 320 },
         dataSource: [{ month: 1, sales: 10 }, { month: 2, sales: 20 }, { month: 3, sales: 1000 }],
@@ -579,33 +604,34 @@ QUnit.test('summary names a break of the value axis with its bounds rounded like
 
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
-        'Chart. Type: line. Series (1): Sales. Argument axis, from 1.0 to 3.0. Value axis, from 10 to 1,000, break from 38 to 888. Sales: starts at 10, lowest 10 at 1, highest 1000 at 3, ends at 1000'
+        'Chart. Type: line. Series (1): Sales. Argument axis, from 1.0 to 3.0. Value axis, from 10 to 1,000, break from 30 to 900. Sales: starts at 10, lowest 10 at 1, highest 1000 at 3, ends at 1000, change +990 (+9,900%)'
     );
 });
 
-QUnit.test('label of a chart without a title is the default chart name', function(assert) {
+QUnit.test('label of a chart without a title is the default chart name and the chart type', function(assert) {
     this.createChart();
 
-    assert.strictEqual(this.getChartElement().getAttribute('aria-label'), 'Chart');
+    assert.strictEqual(this.getChartElement().getAttribute('aria-label'), 'Chart. Type: line');
 });
 
-QUnit.test('accessibility.description replaces the generated label', function(assert) {
+QUnit.test('accessibility.description follows the title and the type before focus and the generated summary after it', function(assert) {
     this.createChart({ title: 'Sales report', accessibility: { description: 'Monthly sales, growing' } });
     const element = this.getChartElement();
+    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report. Type: line. Monthly sales, growing', 'label before focus');
 
     this.focusChart();
 
-    assert.strictEqual(element.getAttribute('aria-label'), 'Monthly sales, growing');
+    assert.ok(element.getAttribute('aria-label').endsWith(', change +2 (+200%). Monthly sales, growing'), element.getAttribute('aria-label'));
 });
 
 QUnit.test('accessibility.description changed at runtime updates the label', function(assert) {
     const chart = this.createChart({ title: 'Sales report' });
     const element = this.getChartElement();
-    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report', 'label before the change');
+    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report. Type: line', 'label before the change');
 
     chart.option('accessibility.description', 'Monthly sales, growing');
 
-    assert.strictEqual(element.getAttribute('aria-label'), 'Monthly sales, growing', 'label after the change');
+    assert.strictEqual(element.getAttribute('aria-label'), 'Sales report. Type: line. Monthly sales, growing', 'label after the change');
 });
 
 QUnit.module('Point navigation', moduleSetup);
@@ -929,6 +955,37 @@ QUnit.test('pie: summary on focus names the slices and their total', function(as
     assert.strictEqual(
         this.getChartElement().getAttribute('aria-label'),
         'Chart. Type: pie. Slices: 3, total 6, largest Mar 50%, smallest Jan 17%'
+    );
+});
+
+QUnit.test('pie: slices of zero are named together and left out of the largest and the smallest share', function(assert) {
+    this.createPieChart({
+        dataSource: [{ month: 'Jan', sales: 1 }, { month: 'Feb', sales: 0 }, { month: 'Mar', sales: 3 }, { month: 'Apr', sales: 0 }]
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: pie. Slices: 4, total 4, largest Mar 75%, smallest Jan 25%, zero: Feb, Apr'
+    );
+});
+
+QUnit.test('doughnut: slices of zero are named in each ring', function(assert) {
+    this.createPieChart({
+        type: 'doughnut',
+        dataSource: [{ month: 'Jan', sales: 1, costs: 0 }, { month: 'Feb', sales: 0, costs: 2 }, { month: 'Mar', sales: 3, costs: 6 }],
+        series: [
+            { argumentField: 'month', valueField: 'sales', name: 'Sales' },
+            { argumentField: 'month', valueField: 'costs', name: 'Costs' }
+        ]
+    });
+
+    this.focusChart();
+
+    assert.strictEqual(
+        this.getChartElement().getAttribute('aria-label'),
+        'Chart. Type: doughnut. Series (2): Sales, Costs. Sales: total 4, largest Mar 75%, smallest Jan 25%, zero: Feb. Costs: total 8, largest Mar 75%, smallest Feb 25%, zero: Jan'
     );
 });
 
