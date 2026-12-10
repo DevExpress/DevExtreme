@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import DataGrid, { Column, Editing, FilterRow } from 'devextreme-react/data-grid';
 import SelectBox from 'devextreme-react/select-box';
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { locale, loadMessages, formatMessage } from 'devextreme-react/common/core/localization';
 import service from './data.js';
 
@@ -15,17 +15,17 @@ const amountEditorOptions = {
   showClearButton: true,
 };
 const selectBoxInputAttr = { id: 'selectInput' };
-locale(sessionStorage.getItem('locale') || 'en');
+locale(sessionStorage.getItem('intlLocale') || 'en');
 loadMessages(deMessages);
-loadMessages(ruMessages);
+loadMessages(frMessages);
 loadMessages(service.getDictionary());
 const App = () => {
-  const [localeState, setLocaleState] = useState(sessionStorage.getItem('locale') || 'en');
+  const [localeState, setLocaleState] = useState(sessionStorage.getItem('intlLocale') || 'en');
   const locales = service.getLocales();
   const payments = service.getPayments();
   const changeLocale = useCallback(
     (e) => {
-      sessionStorage.setItem('locale', e.value);
+      sessionStorage.setItem('intlLocale', e.value);
       setLocaleState(e.value);
       document.location.reload();
     },

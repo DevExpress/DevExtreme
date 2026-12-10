@@ -255,7 +255,7 @@ const OVERRIDES: Overrides = {
     pagination: ['.dx-pagination', '.dx-pager'],
     /*
      * The header item travels: dragging it puts a COPY inside .dx-sortable-dragging in the viewport
-     * (m_draggable/_createDragElement), and `.dx-sortable-dragging > .dx-cardview-header-item`
+     * (draggable/_createDragElement), and `.dx-sortable-dragging > .dx-cardview-header-item`
      * paints that copy. The item is the only element reading the tier there, so it carries its own
      * scope.
      */

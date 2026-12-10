@@ -2,7 +2,7 @@
   "name": "devextreme-monorepo-tools",
   "version": "26.2.2",
   "dependencies": {
-    "shelljs": "0.8.5"
+    "shelljs": "0.10.0"
   },
   "devDependencies": {
     "@types/jest": "30.0.0",

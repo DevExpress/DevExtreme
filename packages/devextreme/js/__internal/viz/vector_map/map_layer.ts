@@ -1,11 +1,14 @@
 /* eslint-disable max-classes-per-file -- the data sources and the layer classes */
-// @ts-expect-error DataHelperMixin is absent from the common/data d.ts
-import { DataHelperMixin } from '@js/common/data';
+// the layer data source can be given as a local or odata store by its type name
+import '@ts/data/local_store';
+import '@ts/data/odata/store';
+
 import { noop } from '@ts/core/utils/common';
 import { Deferred, when } from '@ts/core/utils/deferred';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
 import { isDefined as _isDefined, isFunction as _isFunction } from '@ts/core/utils/type';
+import { DataHelperMixin } from '@ts/data/data_helper';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { SvgAttributes } from '@ts/viz/core/renderers/renderer';
 import {
