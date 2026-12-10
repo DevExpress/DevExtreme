@@ -1161,7 +1161,7 @@
           "js/globalize/*.*",
           "js/globalize*",
           "js/dx-exceljs-fork*",
-          "js/file-saver*",
+          "js/FileSaver*",
           "js/jquery*",
           "js/jspdf*",
           "js/jspdf-autotable*",
