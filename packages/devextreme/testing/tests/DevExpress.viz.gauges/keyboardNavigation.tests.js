@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import localization from 'localization';
 import dxCircularGauge from 'viz/circular_gauge';
 import dxLinearGauge from 'viz/linear_gauge';
@@ -60,7 +61,7 @@ const moduleSetup = {
         this.getGaugeElement().focus();
     },
     pressKey: function(key, options) {
-        keyboardMock(document.activeElement).keyDown(key, options);
+        keyboardMock(getActiveElement()).keyDown(key, options);
     },
     pressKeys: function(keys) {
         return keys.map((key) => {
@@ -84,9 +85,9 @@ const moduleSetup = {
     checkRingAroundArc: function(assert, arcElement) {
         const { center, radius } = this.getArcThroughLeftAndTop(arcElement);
         const top = { x: center.x, y: center.y - radius + 1 };
-        assert.ok(document.elementsFromPoint(top.x, top.y).includes(arcElement), 'the arc passes the top of the gauge');
+        assert.ok(getRootNode().elementsFromPoint(top.x, top.y).includes(arcElement), 'the arc passes the top of the gauge');
         const pointInsideArc = this.shiftPoint(center, UP_LEFT, radius - 1);
-        assert.ok(document.elementsFromPoint(pointInsideArc.x, pointInsideArc.y).includes(arcElement), 'the arc passes the upper left diagonal');
+        assert.ok(getRootNode().elementsFromPoint(pointInsideArc.x, pointInsideArc.y).includes(arcElement), 'the arc passes the upper left diagonal');
 
         this.checkRingAroundEdge(assert, FOCUS_RING_SELECTOR, this.findVisibleEdge(arcElement, pointInsideArc, UP_LEFT), UP_LEFT);
     },
@@ -94,7 +95,7 @@ const moduleSetup = {
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
             const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
