@@ -403,6 +403,25 @@ QUnit.test('focused element is hovered and shows its tooltip, Escape clears both
     assert.strictEqual(this.$container.find(FOCUS_RING_SELECTOR).length, 0, 'the ring is removed');
 });
 
+QUnit.test('Escape hides the tooltip of the area under the pointer, moving the pointer over the same area keeps it hidden', function(assert) {
+    let shownCount = 0;
+    const vectorMap = this.createVectorMap({
+        tooltip: { enabled: true, customizeTooltip: (element) => ({ text: element.attribute('name') }) },
+        onTooltipShown: () => { shownCount += 1; }
+    });
+    const point = this.getPageCoordinates(vectorMap, [30, 25]);
+    const south = this.getShapeAt(point, 'path');
+    const moveMouse = ({ x, y }) => south.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, composed: true, clientX: x, clientY: y }));
+    moveMouse(point);
+    assert.strictEqual(this.getVisibleTooltipText(), 'South', 'the tooltip of the area under the pointer is shown');
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    moveMouse({ x: point.x + 2, y: point.y });
+
+    assert.strictEqual(this.getVisibleTooltipText(), '', 'the tooltip stays hidden');
+    assert.strictEqual(shownCount, 1, 'shown once, before Escape');
+});
+
 QUnit.test('data source change while an area is focused leaves no hovered area behind', function(assert) {
     const vectorMap = this.createVectorMap();
     this.focusElement();
