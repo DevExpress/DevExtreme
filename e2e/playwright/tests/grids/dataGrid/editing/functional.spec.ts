@@ -7,7 +7,9 @@ import type { DataChange, Properties } from 'devextreme/ui/data_grid';
 import type { ValueChangedEvent } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
+import { clickWithOffset } from '../../../../helpers/clickUtils';
 import { createWidget } from '../../../../helpers/createWidget';
+import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
 import SelectBox from '../../../../models/selectBox';
 import { getData } from '../../helpers/generateDataSourceData';
@@ -57,7 +59,146 @@ const trackSaveAttempts = async (
   };
 };
 
+const commandButtonImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAIAAADZF8uwAAAAK0lEQVQYGYXBAQEAAAABoPwfzQQV6gn1hHpCPaGeUE+oJ9QT6gn1hHpCPQMkhQwB9vVtJAAAAABJRU5ErkJggg==';
+
 test.describe('Editing.Functional', () => {
+  [
+    {
+      name: 'URL',
+      icon: '/test/icon.png',
+    },
+    {
+      name: 'Base64',
+      icon: `data:image/png;base64,${commandButtonImageBase64}`,
+    },
+    {
+      name: 'SVG',
+      icon: '<svg xmlns="http://www.w3.org/2000/svg" role="img" width="12" height="12" viewBox="0 0 12 12"><title>Decorative square</title><rect width="12" height="12"/></svg>',
+    },
+  ].forEach(({ name, icon }) => {
+    test(`should render a custom ${name} icon button with correct attributes`, async ({ page }) => {
+      if (name === 'URL') {
+        await page.route(icon, (route) => route.fulfill({
+          contentType: 'image/png',
+          body: Buffer.from(commandButtonImageBase64, 'base64'),
+        }));
+      }
+
+      await createWidget(page, 'dxDataGrid', {
+        dataSource: [{ id: 1 }],
+        columns: ['id', {
+          type: 'buttons',
+          buttons: [{
+            icon,
+            hint: 'Custom action',
+            cssClass: 'custom-command-icon',
+          }],
+        }],
+      });
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const commandButtonCell = dataGrid.getDataCell(0, 1);
+      const customButton = commandButtonCell.element.getByRole('button', { name: 'Custom action', exact: true });
+      const iconElement = customButton.locator('.dx-icon');
+
+      await expect(customButton).toContainClass('custom-command-icon');
+      await expect(iconElement).not.toContainClass('custom-command-icon');
+      await expect(iconElement).toHaveAttribute('aria-hidden', 'true');
+
+      if (name !== 'SVG') {
+        await expect(iconElement).toHaveAttribute('alt', '');
+        await expect(iconElement).toHaveAttribute('src', icon);
+      }
+    });
+  });
+
+  [true, false].forEach((useIcons) => {
+    test(`Command buttons should match editor target area (useIcons: ${useIcons})`, async ({ page }) => {
+      await page.evaluate(() => {
+        (window as any).commandButtonClickCount = 0;
+      });
+
+      await createWidget(page, 'dxDataGrid', (icons: boolean) => ({
+        dataSource: [{ id: 1, name: 'test' }],
+        keyExpr: 'id',
+        editing: {
+          useIcons: icons,
+        },
+        columns: ['name', {
+          type: 'buttons',
+          buttons: [{
+            hint: 'custom',
+            icon: icons ? 'copy' : undefined,
+            text: icons ? undefined : 'custom',
+            onClick: (): void => {
+              (window as any).commandButtonClickCount += 1;
+            },
+          }],
+        }],
+      }), DEFAULT_SELECTOR, { arg: useIcons });
+
+      await createWidget(page, 'dxButton', (icons: boolean) => ({
+        icon: icons ? 'copy' : undefined,
+        text: icons ? undefined : 'custom',
+      }), '#otherContainer', { arg: useIcons });
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const commandButton = dataGrid.getDataRow(0).getCommandCell(1).getButton(0);
+      const button = new Button(page, '#otherContainer');
+      const buttonContent = button.element.locator('.dx-button-content');
+      const getClickCount = (): Promise<number> => page.evaluate(
+        () => (window as any).commandButtonClickCount,
+      );
+
+      await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+      const commandButtonSize = await commandButton.evaluate((element) => {
+        const { width, height } = element.getBoundingClientRect();
+
+        return { width, height };
+      });
+      const buttonSize = await button.element.evaluate((element) => {
+        const { width, height } = element.getBoundingClientRect();
+
+        return { width, height };
+      });
+
+      if (useIcons) {
+        expect(commandButtonSize.width).toBe(buttonSize.width);
+      } else {
+        const commandButtonPadding = await commandButton.evaluate((element) => {
+          const style = getComputedStyle(element);
+
+          return [style.paddingLeft, style.paddingRight];
+        });
+        const buttonContentPadding = await buttonContent.evaluate((element) => {
+          const style = getComputedStyle(element);
+
+          return [style.paddingLeft, style.paddingRight];
+        });
+
+        expect(commandButtonPadding).toEqual(buttonContentPadding);
+      }
+
+      expect(commandButtonSize.height).toBe(buttonSize.height);
+      await expect.poll(getClickCount).toBe(0);
+
+      await clickWithOffset(page, commandButton, {
+        offsetX: Math.round(commandButtonSize.width),
+        offsetY: Math.round(commandButtonSize.height),
+      });
+
+      await expect.poll(getClickCount).toBe(0);
+
+      await clickWithOffset(page, commandButton, {
+        offsetX: Math.round(commandButtonSize.width) - 1,
+        offsetY: Math.round(commandButtonSize.height) - 1,
+      });
+
+      await expect.poll(getClickCount).toBe(1);
+    });
+  });
+
   test('Focused cell should be switched to the editing mode after onSaving\'s promise is resolved (T1190566)', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', () => {
       (window as any).deferred = $.Deferred();
