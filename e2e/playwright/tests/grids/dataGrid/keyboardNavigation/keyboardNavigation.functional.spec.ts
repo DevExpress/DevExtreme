@@ -4025,11 +4025,20 @@ test.describe('Keyboard Navigation - common', () => {
     await dataGrid.getDataCell(0, 1).expectFocusVisible();
   });
 
-  [true, false].forEach((useNativeScrolling) => {
-    FOCUS_EVENTS_CASES.forEach(({
-      title, key, rowCount, columnCount, options, lastCell, events,
-      scrolledToBottom, scrolledToRight,
-    }) => {
+  // useNative changes only how a scroll event arrives. It matters when the grid scrolls and renders
+  // the target cell before focusing it; otherwise the events fire within the key press.
+  const isFocusAfterScroll = ({ scrolling }: Properties): boolean => scrolling?.columnRenderingMode === 'virtual'
+    || scrolling?.rowRenderingMode === 'virtual'
+    || scrolling?.mode === 'virtual'
+    || scrolling?.mode === 'infinite';
+
+  FOCUS_EVENTS_CASES.forEach(({
+    title, key, rowCount, columnCount, options, lastCell, events,
+    scrolledToBottom, scrolledToRight,
+  }) => {
+    const useNativeValues = isFocusAfterScroll(options) ? [true, false] : [false];
+
+    useNativeValues.forEach((useNativeScrolling) => {
       test(`${title} (scrolling.useNative = ${useNativeScrolling})`, async ({ page }) => {
         await resetFocusedEvents(page);
         await createFocusEventsGrid(page, {
