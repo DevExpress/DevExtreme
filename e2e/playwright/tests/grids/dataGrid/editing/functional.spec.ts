@@ -8,7 +8,7 @@ import type { ValueChangedEvent } from 'devextreme/ui/text_box';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
 import { clickWithOffset } from '../../../../helpers/clickUtils';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import Button from '../../../../models/button';
 import DataGrid from '../../../../models/dataGrid';
 import SelectBox from '../../../../models/selectBox';
@@ -1423,68 +1423,72 @@ test.describe('Editing.Functional', () => {
     await cell0.expectEditCell(false);
   });
 
-  [false, true].forEach((reevaluate) => {
-    test(`Validation(Batch) - Unmodified data cell should be marked as invalid when a neighboring cell is modified (reevaluate=${reevaluate}) (T880238)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ defaults, reevaluateRule }) => ({
-        ...defaults,
-        editing: {
-          mode: 'batch',
-          allowUpdating: true,
-        },
-        columns: ['age', {
-          dataField: 'name',
-          validationRules: [{
-            type: 'custom',
-            reevaluate: reevaluateRule,
-            validationCallback(params): boolean {
-              return params.data.age >= 10;
-            },
+  test('Validation(Batch) - Unmodified data cell should be marked as invalid when a neighboring cell is modified (T880238)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const reevaluate of [false, true]) {
+      await test.step(`reevaluate=${reevaluate}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ defaults, reevaluateRule }) => ({
+          ...defaults,
+          editing: {
+            mode: 'batch',
+            allowUpdating: true,
+          },
+          columns: ['age', {
+            dataField: 'name',
+            validationRules: [{
+              type: 'custom',
+              reevaluate: reevaluateRule,
+              validationCallback(params): boolean {
+                return params.data.age >= 10;
+              },
+            }],
           }],
-        }],
-      }), DEFAULT_SELECTOR, { arg: { defaults: DEFAULT_CONFIG, reevaluateRule: reevaluate } });
+        }), DEFAULT_SELECTOR, { arg: { defaults: DEFAULT_CONFIG, reevaluateRule: reevaluate } });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const saveButton = dataGrid.getHeaderPanel().getSaveButton();
-      const dataRow = dataGrid.getDataRow(0);
-      const cell0 = dataRow.getDataCell(0);
-      const editor0 = cell0.getEditor();
-      const cell1 = dataRow.getDataCell(1);
+        const saveButton = dataGrid.getHeaderPanel().getSaveButton();
+        const dataRow = dataGrid.getDataRow(0);
+        const cell0 = dataRow.getDataCell(0);
+        const editor0 = cell0.getEditor();
+        const cell1 = dataRow.getDataCell(1);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await cell0.element.click();
+        await cell0.element.click();
 
-      await expect(editor0.element).toBeAttached();
-      await cell1.expectInvalid(false);
+        await expect(editor0.element).toBeAttached();
+        await cell1.expectInvalid(false);
 
-      await editor0.element.click();
-      await typeText(editor0.element, '3', { replace: true });
-      await page.keyboard.press('Enter');
+        await editor0.element.click();
+        await typeText(editor0.element, '3', { replace: true });
+        await page.keyboard.press('Enter');
 
-      await cell0.expectModified();
-      await cell1.expectInvalid(false);
+        await cell0.expectModified();
+        await cell1.expectInvalid(false);
 
-      await saveButton.click();
+        await saveButton.click();
 
-      await cell1.expectInvalid();
-      await cell0.expectModified();
+        await cell1.expectInvalid();
+        await cell0.expectModified();
 
-      await cell0.element.click();
+        await cell0.element.click();
 
-      await expect(editor0.element).toBeAttached();
+        await expect(editor0.element).toBeAttached();
 
-      await typeText(editor0.element, '10', { replace: true });
-      await page.keyboard.press('Enter');
+        await typeText(editor0.element, '10', { replace: true });
+        await page.keyboard.press('Enter');
 
-      await cell1.expectInvalid(false);
-      await cell0.expectModified();
+        await cell1.expectInvalid(false);
+        await cell0.expectModified();
 
-      await saveButton.click();
+        await saveButton.click();
 
-      await cell0.expectModified(false);
-      await cell1.expectInvalid(false);
-      await cell0.expectEditCell(false);
-    });
+        await cell0.expectModified(false);
+        await cell1.expectInvalid(false);
+        await cell0.expectEditCell(false);
+      });
+    }
   });
 
   test('Validation(Batch) - Unmodified data cell with enabled showEditorAlways should be marked as invalid when a neighboring cell is modified (T878218)', async ({ page }) => {
@@ -1910,88 +1914,95 @@ test.describe('Editing.Functional', () => {
     await lastName0.element.click();
   });
 
-  (['Cell', 'Batch'] as const).forEach((editMode) => {
-    test(`${editMode} - Edit cell should be focused correclty when showEditorAlways is enabled (T976141)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (mode) => ({
-        dataSource: [
-          { id: 1, field: 'field' },
-          { id: 2, field: 'field' },
-          { id: 3, field: 'field' },
-        ],
-        keyExpr: 'id',
-        editing: {
-          mode,
-          allowUpdating: true,
-        },
-        loadingTimeout: null,
-        customizeColumns(columns) {
-          columns.forEach((col) => {
-            col.showEditorAlways = true;
-          });
-        },
-      }), DEFAULT_SELECTOR, { arg: editMode.toLowerCase() as Lowercase<typeof editMode> });
+  test('Edit cell should be focused correclty when showEditorAlways is enabled (T976141)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const editMode of ['Cell', 'Batch'] as const) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (mode) => ({
+          dataSource: [
+            { id: 1, field: 'field' },
+            { id: 2, field: 'field' },
+            { id: 3, field: 'field' },
+          ],
+          keyExpr: 'id',
+          editing: {
+            mode,
+            allowUpdating: true,
+          },
+          loadingTimeout: null,
+          customizeColumns(columns) {
+            columns.forEach((col) => {
+              col.showEditorAlways = true;
+            });
+          },
+        }), DEFAULT_SELECTOR, { arg: editMode.toLowerCase() as Lowercase<typeof editMode> });
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      // direct order
-      for (let rowIndex = 0; rowIndex < 3; rowIndex += 1) {
-        for (let colIndex = 0; colIndex < 2; colIndex += 1) {
-          const currentCell = dataGrid.getDataCell(rowIndex, colIndex);
+        // direct order
+        for (let rowIndex = 0; rowIndex < 3; rowIndex += 1) {
+          for (let colIndex = 0; colIndex < 2; colIndex += 1) {
+            const currentCell = dataGrid.getDataCell(rowIndex, colIndex);
 
-          await currentCell.getEditor().element.click();
+            await currentCell.getEditor().element.click();
 
-          await currentCell.expectFocusVisible();
-          await expect(currentCell.getEditor().element).toBeFocused();
+            await currentCell.expectFocusVisible();
+            await expect(currentCell.getEditor().element).toBeFocused();
+          }
         }
-      }
 
-      // reverse order
-      for (let rowIndex = 2; rowIndex >= 0; rowIndex -= 1) {
-        for (let colIndex = 1; colIndex >= 0; colIndex -= 1) {
-          const currentCell = dataGrid.getDataCell(rowIndex, colIndex);
+        // reverse order
+        for (let rowIndex = 2; rowIndex >= 0; rowIndex -= 1) {
+          for (let colIndex = 1; colIndex >= 0; colIndex -= 1) {
+            const currentCell = dataGrid.getDataCell(rowIndex, colIndex);
 
-          await currentCell.getEditor().element.click();
+            await currentCell.getEditor().element.click();
 
-          await currentCell.expectFocusVisible();
-          await expect(currentCell.getEditor().element).toBeFocused();
+            await currentCell.expectFocusVisible();
+            await expect(currentCell.getEditor().element).toBeFocused();
+          }
         }
-      }
-    });
+      });
+    }
   });
 
-  (['Batch', 'Cell'] as const).forEach((editMode) => {
-    test(`${editMode} - Cell value should not be reset when a checkbox in a neigboring cell is clicked (T1023809)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [
-          { id: 1, field1: 'test', field2: true },
-        ],
-        keyExpr: 'id',
-        columns: ['field1', 'field2'],
-        editing: {
-          mode: editMode.toLowerCase() as Lowercase<typeof editMode>,
-          allowUpdating: true,
-        },
+  test('Cell value should not be reset when a checkbox in a neigboring cell is clicked (T1023809)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const editMode of ['Batch', 'Cell'] as const) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [
+            { id: 1, field1: 'test', field2: true },
+          ],
+          keyExpr: 'id',
+          columns: ['field1', 'field2'],
+          editing: {
+            mode: editMode.toLowerCase() as Lowercase<typeof editMode>,
+            allowUpdating: true,
+          },
+        });
+
+        const firstCell = dataGrid.getDataCell(0, 0);
+        const secondCell = dataGrid.getDataCell(0, 1);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await firstCell.element.click();
+
+        await firstCell.expectEditCell();
+        await firstCell.expectFocusVisible();
+        await expect(firstCell.getEditor().element).toBeFocused();
+
+        await typeText(firstCell.getEditor().element, '123', { replace: true });
+        await secondCell.getEditor().element.click();
+
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('123');
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const firstCell = dataGrid.getDataCell(0, 0);
-      const secondCell = dataGrid.getDataCell(0, 1);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await firstCell.element.click();
-
-      await firstCell.expectEditCell();
-      await firstCell.expectFocusVisible();
-      await expect(firstCell.getEditor().element).toBeFocused();
-
-      await typeText(firstCell.getEditor().element, '123', { replace: true });
-      await secondCell.getEditor().element.click();
-
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('123');
-    });
+    }
   });
 
   test('Component sends unexpected filtering request after inserting a new row if focusedRowEnabled is true and key set in data source (T1181477)', async ({ page }) => {
@@ -2486,71 +2497,71 @@ test.describe('Editing - ShowEditorAlways', () => {
   });
 
   // T1165529
-  [
-    false,
-    true,
-  ].forEach((remoteOperations) => {
-    test(`Empty rows should not appear after rows are updated in batch editing mode when paging and validation are enabled and remoteOperations=${remoteOperations}`, async ({ page }) => {
-      const data = getData(10, 4);
+  test('Empty rows should not appear after rows are updated in batch editing mode when paging and validation are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await createWidget(page, 'dxDataGrid', ({ items, remote }) => ({
-        dataSource: items,
-        keyExpr: 'field_0',
-        paging: {
-          pageSize: 5,
-        },
-        remoteOperations: remote,
-        editing: {
-          allowUpdating: true,
-          mode: 'batch',
-        },
-        columns: [
-          {
-            dataField: 'field_0',
-            validationRules: [
-              {
-                type: 'custom',
-                validationCallback: (options) => options.value !== 'val_5_0',
-              },
-            ],
+    for (const remoteOperations of [false, true]) {
+      await test.step(`remoteOperations=${remoteOperations}`, async () => {
+        await disposeWidget(page);
+        const data = getData(10, 4);
+
+        await createWidget(page, 'dxDataGrid', ({ items, remote }) => ({
+          dataSource: items,
+          keyExpr: 'field_0',
+          paging: {
+            pageSize: 5,
           },
-          'field_1',
-          'field_2',
-          'field_3',
-        ],
-      }), DEFAULT_SELECTOR, { arg: { items: data, remote: remoteOperations } });
+          remoteOperations: remote,
+          editing: {
+            allowUpdating: true,
+            mode: 'batch',
+          },
+          columns: [
+            {
+              dataField: 'field_0',
+              validationRules: [
+                {
+                  type: 'custom',
+                  validationCallback: (options) => options.value !== 'val_5_0',
+                },
+              ],
+            },
+            'field_1',
+            'field_2',
+            'field_3',
+          ],
+        }), DEFAULT_SELECTOR, { arg: { items: data, remote: remoteOperations } });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        // Inject the changes only after the grid has finished its initial load. Setting
+        // editing.changes for off-page rows before the store data is cached leaves their oldData
+        // unresolved, so their validators are never created (T1165529) and the invalid row is
+        // skipped: the grid then renders one row fewer.
+        const columnToModify = 'field_1';
+        const changes = await dataGrid.option('editing.changes');
 
-      // Inject the changes only after the grid has finished its initial load. Setting
-      // editing.changes for off-page rows before the store data is cached leaves their oldData
-      // unresolved, so their validators are never created (T1165529) and the invalid row is
-      // skipped: the grid then renders one row fewer.
-      const columnToModify = 'field_1';
-      const changes = await dataGrid.option('editing.changes');
+        data.map((e) => e.field_0).forEach((key) => {
+          const editData = changes.find(
+            (change: DataChange) => change.type === 'update' && change.key === key,
+          );
+          if (editData) {
+            editData.data[columnToModify] = 'EEEEEE';
+          } else {
+            changes.push({
+              type: 'update',
+              key,
+              data: { [columnToModify]: 'EEEEEE' },
+            });
+          }
+        });
+        await dataGrid.option('editing.changes', changes);
 
-      data.map((e) => e.field_0).forEach((key) => {
-        const editData = changes.find(
-          (change: DataChange) => change.type === 'update' && change.key === key,
-        );
-        if (editData) {
-          editData.data[columnToModify] = 'EEEEEE';
-        } else {
-          changes.push({
-            type: 'update',
-            key,
-            data: { [columnToModify]: 'EEEEEE' },
-          });
-        }
+        await dataGrid.getHeaderPanel().getSaveButton().click();
+
+        await expect(dataGrid.getDataRows()).toHaveCount(remoteOperations ? 5 : 6);
+        await expect(dataGrid.getDataCell(0, 0).element).toHaveText(remoteOperations ? 'val_0_0' : 'val_5_0');
       });
-      await dataGrid.option('editing.changes', changes);
-
-      await dataGrid.getHeaderPanel().getSaveButton().click();
-
-      await expect(dataGrid.getDataRows()).toHaveCount(remoteOperations ? 5 : 6);
-      await expect(dataGrid.getDataCell(0, 0).element).toHaveText(remoteOperations ? 'val_0_0' : 'val_5_0');
-    });
+    }
   });
 });
