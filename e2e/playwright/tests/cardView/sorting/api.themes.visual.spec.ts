@@ -1,6 +1,6 @@
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CardView from '../../../models/cardView';
 import { data } from '../helpers/simpleArrayData';
@@ -105,40 +105,43 @@ test.describe('CardView - Sorting Behavior', () => {
     await testScreenshot(page, 'cardview_allow_sorting_api.png', { element: cardView.element });
   });
 
-  (['function', 'field'] as const).forEach((calculateSortValueType) => {
-    test(`CalculateSortValue API: ${calculateSortValueType}`, async ({ page }) => {
-      await createWidget(page, 'dxCardView', ({ config, type }) => ({
-        ...config,
-        sorting: {
-          showSortIndexes: false,
-        },
-        columns: [
-          {
-            dataField: 'id',
-          },
-          {
-            dataField: 'title',
-            sortOrder: 'asc',
-            calculateSortValue: type === 'field'
-              ? 'name'
-              // eslint-disable-next-line func-names
-              : function (rowData: { id: number }) {
-                return rowData.id % 3;
-              },
-          },
-          {
-            dataField: 'name',
-          },
-          {
-            dataField: 'lastName',
-          },
-        ],
-      }), DEFAULT_SELECTOR, { arg: { config: baseConfig, type: calculateSortValueType } });
+  test('CalculateSortValue API', async ({ page }) => {
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
+    for (const calculateSortValueType of ['function', 'field'] as const) {
+      await test.step(calculateSortValueType, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxCardView', ({ config, type }) => ({
+          ...config,
+          sorting: {
+            showSortIndexes: false,
+          },
+          columns: [
+            {
+              dataField: 'id',
+            },
+            {
+              dataField: 'title',
+              sortOrder: 'asc',
+              calculateSortValue: type === 'field'
+                ? 'name'
+                // eslint-disable-next-line func-names
+                : function (rowData: { id: number }) {
+                  return rowData.id % 3;
+                },
+            },
+            {
+              dataField: 'name',
+            },
+            {
+              dataField: 'lastName',
+            },
+          ],
+        }), DEFAULT_SELECTOR, { arg: { config: baseConfig, type: calculateSortValueType } });
 
-      await testScreenshot(page, `cardview_calculate_sort_value_is_${calculateSortValueType === 'field' ? 'filed' : 'function'}_api.png`, { element: cardView.element });
-    });
+        await testScreenshot(page, `cardview_calculate_sort_value_is_${calculateSortValueType === 'field' ? 'filed' : 'function'}_api.png`, { element: cardView.element });
+      });
+    }
   });
 
   test('SortingMethod API', async ({ page }) => {
