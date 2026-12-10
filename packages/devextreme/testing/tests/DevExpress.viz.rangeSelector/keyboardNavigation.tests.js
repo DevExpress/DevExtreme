@@ -124,10 +124,10 @@ QUnit.test('title names the group', function(assert) {
     assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Price. Selected range from 20 to 60');
 });
 
-QUnit.test('accessibility.description replaces the group label', function(assert) {
-    this.createRangeSelector({ accessibility: { description: 'Price filter' } });
+QUnit.test('accessibility.description follows the group label', function(assert) {
+    this.createRangeSelector({ value: [20, 60], accessibility: { description: 'Price filter' } });
 
-    assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Price filter');
+    assert.strictEqual(this.getElement().getAttribute('aria-label'), 'Range selector. Selected range from 20 to 60. Price filter');
 });
 
 QUnit.test('group label follows the value set through the API', function(assert) {
