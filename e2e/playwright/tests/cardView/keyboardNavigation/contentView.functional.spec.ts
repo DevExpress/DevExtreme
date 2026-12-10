@@ -1,6 +1,7 @@
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
+import { addFocusableElementAfter, FOCUSABLE_END_SELECTOR } from '../../../helpers/domUtils';
 import CardView from '../../../models/cardView';
 
 const getResultMatrix = (rowIdx: number, colIdx: number): boolean[] => new Array(9)
@@ -149,5 +150,45 @@ test.describe('KeyboardNavigation.ContentView', () => {
 
     await expectFocusState(cardView, [false, false, true]);
     await expect(cardView.getCard(0).getFieldValueCell('Id')).toHaveText('6');
+  });
+
+  test('Should move focus to the first header item by Shift+Tab', async ({ page }) => {
+    await createWidget(page, 'dxCardView', {
+      dataSource: new Array(9).fill(undefined).map((_, idx) => ({ id: idx, A: `A_${idx}` })),
+      columns: ['id', 'A'],
+      keyExpr: 'id',
+      paging: {
+        pageSize: 9,
+      },
+      height: 700,
+    });
+
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
+
+    await cardView.getCard(4).element.click();
+    await page.keyboard.press('Shift+Tab');
+
+    await expect(cardView.getHeaderPanel().getHeaderItem(0).element).toBeFocused();
+  });
+
+  test('Should move focus out of the cards by Tab', async ({ page }) => {
+    await createWidget(page, 'dxCardView', {
+      dataSource: new Array(9).fill(undefined).map((_, idx) => ({ id: idx })),
+      columns: ['id'],
+      keyExpr: 'id',
+      paging: {
+        pageSize: 9,
+      },
+      height: 700,
+    });
+
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
+
+    await addFocusableElementAfter(page, DEFAULT_SELECTOR);
+
+    await cardView.getCard(4).element.click();
+    await page.keyboard.press('Tab');
+
+    await expect(page.locator(FOCUSABLE_END_SELECTOR)).toBeFocused();
   });
 });

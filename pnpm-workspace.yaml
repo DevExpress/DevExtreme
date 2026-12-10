@@ -39,6 +39,7 @@ overrides:
   follow-redirects@>=1.16.0 <1.16.2: ^1.16.2
   glob@>=9.0.0 <14.0.6: ^14.0.6
   postcss-selector-parser@<7.1.6: ^7.1.6
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   smol-toml@<=1.8.0: ^1.8.1
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   engine.io@<6.6.12: ^6.6.12
@@ -68,7 +69,6 @@ catalog:
   globals: 15.14.0
   jquery: 4.0.0
   stylelint: 16.22.0
-  testcafe: 3.7.5
   zod: 4.6.7
   "@playwright/test": 1.65.1
   "@stylistic/eslint-plugin": 5.10.0
@@ -114,10 +114,6 @@ allowBuilds:
   nx: true
   puppeteer: true
   unrs-resolver: true
-
-patchedDependencies:
-  testcafe-hammerhead@31.7.8: patches/testcafe-hammerhead@31.7.8.patch
-  testcafe@3.7.5: patches/testcafe@3.7.5.patch
 
 minimumReleaseAgeExclude:
   - "eslint-config-devextreme"
