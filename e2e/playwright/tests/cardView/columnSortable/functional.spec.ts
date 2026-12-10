@@ -1,6 +1,6 @@
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import CardView from '../../../models/cardView';
 import TreeView from '../../../models/treeView';
 import { typeText } from '../../../helpers/typeText';
@@ -17,208 +17,235 @@ import {
 } from './utils';
 
 test.describe('CardView - ColumnSortable.Functional', () => {
-  [
-    { allowColumnReordering: false, allowReordering: false, result: false },
-    { allowColumnReordering: false, allowReordering: true, result: false },
-    { allowColumnReordering: true, allowReordering: false, result: false },
-    { allowColumnReordering: true, allowReordering: true, result: true },
-  ].forEach(({ allowColumnReordering, allowReordering, result }) => {
-    test(`header column is draggable: ${result}, when allowColumnReordering: ${allowColumnReordering}, allowReordering: ${allowReordering}`, async ({ page }) => {
-      await createWidget(page, 'dxCardView', {
-        allowColumnReordering,
-        columns: [{
-          dataField: 'test',
-          allowReordering,
-        }],
-      });
+  test('header column is draggable', async ({ page }) => {
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
+    const columnElement = cardView.getHeaderPanel().getHeaderItem(0).element;
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
-      const columnElement = cardView.getHeaderPanel().getHeaderItem(0).element;
+    for (const { allowColumnReordering, allowReordering, result } of [
+      { allowColumnReordering: false, allowReordering: false, result: false },
+      { allowColumnReordering: false, allowReordering: true, result: false },
+      { allowColumnReordering: true, allowReordering: false, result: false },
+      { allowColumnReordering: true, allowReordering: true, result: true },
+    ]) {
+      await test.step(`${result}, when allowColumnReordering: ${allowColumnReordering}, allowReordering: ${allowReordering}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxCardView', {
+          allowColumnReordering,
+          columns: [{
+            dataField: 'test',
+            allowReordering,
+          }],
+        });
 
-      await triggerDragStart(columnElement);
+        await triggerDragStart(columnElement);
 
-      try {
-        const draggingElement = page.locator(SELECTORS.dragging);
+        try {
+          const draggingElement = page.locator(SELECTORS.dragging);
 
-        if (result) {
-          await expect(draggingElement).toBeAttached();
-        } else {
-          await expect(draggingElement).not.toBeAttached();
+          if (result) {
+            await expect(draggingElement).toBeAttached();
+          } else {
+            await expect(draggingElement).not.toBeAttached();
+          }
+        } finally {
+          await triggerDragEnd(columnElement);
         }
-      } finally {
-        await triggerDragEnd(columnElement);
-      }
-    });
+      });
+    }
   });
 
-  [
-    { columnChooserMode: 'dragAndDrop', allowHiding: false, result: false },
-    { columnChooserMode: 'dragAndDrop', allowHiding: true, result: true },
-    { columnChooserMode: 'select', allowHiding: false, result: false },
-    { columnChooserMode: 'select', allowHiding: true, result: false },
-  ].forEach(({ columnChooserMode, allowHiding, result }) => {
-    test(`headerPanel column is draggable: ${result}, when allowReodering: false, allowHiding: ${allowHiding}, columnChooserMode: ${columnChooserMode}`, async ({ page }) => {
-      await createWidget(page, 'dxCardView', {
-        allowColumnReordering: true,
-        columns: [{
-          dataField: 'test',
-          allowReordering: false,
-          allowHiding,
-        }],
-        columnChooser: {
-          enabled: true,
-          mode: columnChooserMode as 'dragAndDrop' | 'select',
-        },
-      });
+  test('headerPanel column is draggable when allowReodering: false', async ({ page }) => {
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
+    const columnElement = cardView.getHeaderPanel().getHeaderItem(0).element;
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
-      const columnElement = cardView.getHeaderPanel().getHeaderItem(0).element;
+    for (const { columnChooserMode, allowHiding, result } of [
+      { columnChooserMode: 'dragAndDrop', allowHiding: false, result: false },
+      { columnChooserMode: 'dragAndDrop', allowHiding: true, result: true },
+      { columnChooserMode: 'select', allowHiding: false, result: false },
+      { columnChooserMode: 'select', allowHiding: true, result: false },
+    ]) {
+      await test.step(`${result}, when allowHiding: ${allowHiding}, columnChooserMode: ${columnChooserMode}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxCardView', {
+          allowColumnReordering: true,
+          columns: [{
+            dataField: 'test',
+            allowReordering: false,
+            allowHiding,
+          }],
+          columnChooser: {
+            enabled: true,
+            mode: columnChooserMode as 'dragAndDrop' | 'select',
+          },
+        });
 
-      await cardView.apiShowColumnChooser();
+        await cardView.apiShowColumnChooser();
 
-      await triggerDragStart(columnElement);
+        await triggerDragStart(columnElement);
 
-      try {
-        const draggingElement = page.locator(SELECTORS.dragging);
+        try {
+          const draggingElement = page.locator(SELECTORS.dragging);
 
-        if (result) {
-          await expect(draggingElement).toBeAttached();
-        } else {
-          await expect(draggingElement).not.toBeAttached();
+          if (result) {
+            await expect(draggingElement).toBeAttached();
+          } else {
+            await expect(draggingElement).not.toBeAttached();
+          }
+        } finally {
+          await triggerDragEnd(columnElement);
         }
-      } finally {
-        await triggerDragEnd(columnElement);
-      }
-    });
+      });
+    }
   });
 
   [0, 1, 2, 3].forEach((columnIndex) => {
-    [0, 1, 2, 3, 4].forEach((gapIndex) => {
-      test(`drag from headerPanel to headerPanel: from index ${columnIndex} to index ${gapIndex}`, async ({ page }) => {
-        await createWidget(page, 'dxCardView', {
-          allowColumnReordering: true,
-          columns: ['Column 0', 'Column 1', 'Column 2', 'Column 3'],
+    test(`drag from headerPanel to headerPanel: from index ${columnIndex}`, async ({ page }) => {
+      const cardView = new CardView(page, DEFAULT_SELECTOR);
+      const columnElement = getColumnItem(cardView, columnIndex);
+
+      for (const gapIndex of [0, 1, 2, 3, 4]) {
+        await test.step(`to index ${gapIndex}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxCardView', {
+            allowColumnReordering: true,
+            columns: ['Column 0', 'Column 1', 'Column 2', 'Column 3'],
+          });
+
+          const columnIndices = [0, 1, 2, 3];
+          const expectedColumns = arrayMoveToGap(columnIndices, columnIndex, gapIndex);
+
+          // dropping next to the dragged column is a no-op, so no placeholder appears
+          const isNoOp = gapIndex === columnIndex || gapIndex === columnIndex + 1;
+
+          await dragToHeaderPanel(page, cardView, columnElement, gapIndex, isNoOp);
+
+          await expectColumns(cardView, expectedColumns);
         });
-
-        const cardView = new CardView(page, DEFAULT_SELECTOR);
-
-        const columnIndices = [0, 1, 2, 3];
-        const expectedColumns = arrayMoveToGap(columnIndices, columnIndex, gapIndex);
-
-        const columnElement = getColumnItem(cardView, columnIndex);
-
-        // dropping next to the dragged column is a no-op, so no placeholder appears
-        const isNoOp = gapIndex === columnIndex || gapIndex === columnIndex + 1;
-
-        await dragToHeaderPanel(page, cardView, columnElement, gapIndex, isNoOp);
-
-        await expectColumns(cardView, expectedColumns);
-      });
+      }
     });
   });
 
   [0, 1].forEach((columnIndex) => {
-    [0, 1, 2].forEach((gapIndex) => {
-      test(`drag from columnChooser to headerPanel: from index ${columnIndex} to index ${gapIndex}`, async ({ page }) => {
+    test(`drag from columnChooser to headerPanel: from index ${columnIndex}`, async ({ page }) => {
+      const cardView = new CardView(page, DEFAULT_SELECTOR);
+      const columnElement = getColumnItem(cardView, columnIndex, 'columnChooser');
+
+      for (const gapIndex of [0, 1, 2]) {
+        await test.step(`to index ${gapIndex}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxCardView', {
+            allowColumnReordering: true,
+            columns: [
+              { dataField: 'Column 0', visible: false },
+              { dataField: 'Column 1', visible: false },
+              { dataField: 'Column 2' },
+              { dataField: 'Column 3' },
+            ],
+          });
+
+          await cardView.apiShowColumnChooser();
+
+          await dragToHeaderPanel(page, cardView, columnElement, gapIndex);
+
+          const headerPanelColumns = [2, 3];
+          headerPanelColumns.splice(gapIndex, 0, columnIndex);
+
+          const chooserColumns = [0, 1].filter((c) => c !== columnIndex);
+
+          await expectColumns(cardView, headerPanelColumns);
+          await expectColumns(cardView, chooserColumns, 'columnChooser');
+        });
+      }
+    });
+  });
+
+  test('drag from headerPanel to columnChooser', async ({ page }) => {
+    const cardView = new CardView(page, DEFAULT_SELECTOR);
+
+    for (const columnIndex of [0, 1, 2, 3]) {
+      await test.step(`from index ${columnIndex}`, async () => {
+        await disposeWidget(page);
         await createWidget(page, 'dxCardView', {
           allowColumnReordering: true,
           columns: [
-            { dataField: 'Column 0', visible: false },
-            { dataField: 'Column 1', visible: false },
+            { dataField: 'Column 0' },
+            { dataField: 'Column 1' },
             { dataField: 'Column 2' },
             { dataField: 'Column 3' },
+            { dataField: 'Column 4', visible: false },
           ],
         });
 
-        const cardView = new CardView(page, DEFAULT_SELECTOR);
         await cardView.apiShowColumnChooser();
 
-        const columnElement = getColumnItem(cardView, columnIndex, 'columnChooser');
+        const columnElement = getColumnItem(cardView, columnIndex);
 
-        await dragToHeaderPanel(page, cardView, columnElement, gapIndex);
+        await dragToColumnChooser(page, columnElement);
 
-        const headerPanelColumns = [2, 3];
-        headerPanelColumns.splice(gapIndex, 0, columnIndex);
-
-        const chooserColumns = [0, 1].filter((c) => c !== columnIndex);
+        const chooserColumns = [columnIndex, 4];
+        const headerPanelColumns = [0, 1, 2, 3, 4].filter((c) => !chooserColumns.includes(c));
 
         await expectColumns(cardView, headerPanelColumns);
         await expectColumns(cardView, chooserColumns, 'columnChooser');
       });
-    });
-  });
-
-  [0, 1, 2, 3].forEach((columnIndex) => {
-    test(`drag from headerPanel to columnChooser: from index ${columnIndex}`, async ({ page }) => {
-      await createWidget(page, 'dxCardView', {
-        allowColumnReordering: true,
-        columns: [
-          { dataField: 'Column 0' },
-          { dataField: 'Column 1' },
-          { dataField: 'Column 2' },
-          { dataField: 'Column 3' },
-          { dataField: 'Column 4', visible: false },
-        ],
-      });
-
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
-      await cardView.apiShowColumnChooser();
-
-      const columnElement = getColumnItem(cardView, columnIndex);
-
-      await dragToColumnChooser(page, columnElement);
-
-      const chooserColumns = [columnIndex, 4];
-      const headerPanelColumns = [0, 1, 2, 3, 4].filter((c) => !chooserColumns.includes(c));
-
-      await expectColumns(cardView, headerPanelColumns);
-      await expectColumns(cardView, chooserColumns, 'columnChooser');
-    });
+    }
   });
 
   [
-    { gapIndex: 0, result: false },
-    { gapIndex: 1, result: true },
-    { gapIndex: 2, result: true },
-    { gapIndex: 3, result: true },
-    { gapIndex: 4, result: true },
-    { gapIndex: 5, result: false },
-    { gapIndex: 6, result: true },
-    { gapIndex: 7, result: true },
-    { gapIndex: 8, result: true },
-    { gapIndex: 9, result: false },
-  ].forEach(({ gapIndex, result }) => {
-    test(`drag from headerPanel to headerPanel: with unreordarable columns when dragging to index: ${gapIndex}`, async ({ page }) => {
-      await createWidget(page, 'dxCardView', {
-        allowColumnReordering: true,
-        columns: [
-          { dataField: 'Column 0', allowReordering: false },
-          { dataField: 'Column 1' },
-          { dataField: 'Column 2' },
-          { dataField: 'Column 3' },
-          { dataField: 'Column 4', allowReordering: false },
-          { dataField: 'Column 5', allowReordering: false },
-          { dataField: 'Column 6' },
-          { dataField: 'Column 7' },
-          { dataField: 'Column 8', allowReordering: false },
-        ],
-      });
+    [
+      { gapIndex: 0, result: false },
+      { gapIndex: 1, result: true },
+      { gapIndex: 2, result: true },
+      { gapIndex: 3, result: true },
+      { gapIndex: 4, result: true },
+    ],
+    [
+      { gapIndex: 5, result: false },
+      { gapIndex: 6, result: true },
+      { gapIndex: 7, result: true },
+      { gapIndex: 8, result: true },
+      { gapIndex: 9, result: false },
+    ],
+  ].forEach((cases) => {
+    const firstGapIndex = cases[0].gapIndex;
+    const lastGapIndex = cases[cases.length - 1].gapIndex;
 
+    test(`drag from headerPanel to headerPanel: with unreordarable columns when dragging to indexes ${firstGapIndex}-${lastGapIndex}`, async ({ page }) => {
       const draggingColumnIndex = 2;
-      const columnIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-      const expectedColumns = result
-        ? arrayMoveToGap(columnIndices, draggingColumnIndex, gapIndex)
-        : columnIndices;
-
       const cardView = new CardView(page, DEFAULT_SELECTOR);
       const columnElement = getColumnItem(cardView, draggingColumnIndex);
 
-      // dropping next to the dragged column is a no-op, so no placeholder appears
-      const isNoOp = gapIndex === draggingColumnIndex || gapIndex === draggingColumnIndex + 1;
+      for (const { gapIndex, result } of cases) {
+        await test.step(`to index: ${gapIndex}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxCardView', {
+            allowColumnReordering: true,
+            columns: [
+              { dataField: 'Column 0', allowReordering: false },
+              { dataField: 'Column 1' },
+              { dataField: 'Column 2' },
+              { dataField: 'Column 3' },
+              { dataField: 'Column 4', allowReordering: false },
+              { dataField: 'Column 5', allowReordering: false },
+              { dataField: 'Column 6' },
+              { dataField: 'Column 7' },
+              { dataField: 'Column 8', allowReordering: false },
+            ],
+          });
 
-      await dragToHeaderPanel(page, cardView, columnElement, gapIndex, isNoOp);
+          const columnIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+          const expectedColumns = result
+            ? arrayMoveToGap(columnIndices, draggingColumnIndex, gapIndex)
+            : columnIndices;
 
-      await expectColumns(cardView, expectedColumns);
+          // dropping next to the dragged column is a no-op, so no placeholder appears
+          const isNoOp = gapIndex === draggingColumnIndex || gapIndex === draggingColumnIndex + 1;
+
+          await dragToHeaderPanel(page, cardView, columnElement, gapIndex, isNoOp);
+
+          await expectColumns(cardView, expectedColumns);
+        });
+      }
     });
   });
 
