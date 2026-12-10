@@ -67,7 +67,7 @@ export abstract class ItemKeyboardNavigation<TItem> extends VizKeyboardNavigatio
   ): boolean;
 
   protected redrawFocusRing(): void {
-    if (!this.isItemIndicatorShown || document.activeElement !== this.element) {
+    if (!this.isItemIndicatorShown || this.getActiveElement() !== this.element) {
       return;
     }
     const item = this.restoreFocusedItem();
@@ -95,7 +95,7 @@ export abstract class ItemKeyboardNavigation<TItem> extends VizKeyboardNavigatio
       }
     }
 
-    const { activeElement } = document;
+    const activeElement = this.getActiveElement();
     if (activeElement === this.element && this.focusedItem && this.isItemIndicatorShown) {
       const item = this.restoreFocusedItem();
       if (item) {

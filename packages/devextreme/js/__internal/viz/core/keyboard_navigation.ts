@@ -1,3 +1,4 @@
+import { domAdapter } from '@ts/core/dom_adapter';
 import messageLocalization from '@ts/core/localization/message';
 import { renderer as $ } from '@ts/core/renderer';
 import { HIDDEN_FOR_EXPORT } from '@ts/core/utils/svg';
@@ -318,8 +319,12 @@ export abstract class VizKeyboardNavigation {
   }
 
   protected updateLabel(): void {
-    const isFocused = document.activeElement === this.element;
+    const isFocused = this.getActiveElement() === this.element;
     $(this.element).attr({ [LABEL_ATTRIBUTE]: this.getLabel(isFocused) });
+  }
+
+  protected getActiveElement(): Element | null {
+    return domAdapter.getActiveElement(this.element);
   }
 
   protected getLabel(isFocused: boolean): string {

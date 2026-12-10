@@ -71,7 +71,7 @@ const GET_COLOR_REGEX = /data-backgroundcolor="([^"]*)"/;
 
 type ExportDataCreator = (data: ThemeValue, options: ThemeValue) => ThemeValue;
 
-type PrintOptions = Pick<ExportOptions, 'width' | '__test'>;
+type PrintOptions = Pick<ExportOptions, 'width' | '__test'> & { focusScope?: HTMLElement };
 
 type ExportFromMarkupParams = Parameters<typeof publicExportFromMarkup>;
 
@@ -292,7 +292,8 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
     };
 
     img.addEventListener('load', () => {
-      focusedBeforePrint = domAdapter.getActiveElement(this);
+      focusedBeforePrint = domAdapter.getActiveElement(options.focusScope)
+        ?? domAdapter.getActiveElement(this);
       window.focus();
       window.print();
     });
@@ -1213,7 +1214,11 @@ export const plugin = {
       options.format = 'PNG';
       options.useBase64 = true;
       options.fileSavingAction = (eventArgs: { data: string; cancel: boolean }): void => {
-        print(`data:image/png;base64,${eventArgs.data}`, { width: options.width, __test: options.__test });
+        print(`data:image/png;base64,${eventArgs.data}`, {
+          width: options.width,
+          __test: options.__test,
+          focusScope: this.element(),
+        });
         eventArgs.cancel = true;
       };
 

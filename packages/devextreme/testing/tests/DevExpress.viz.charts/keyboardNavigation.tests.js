@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import executeAsyncMock from '../../helpers/executeAsyncMock.js';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import localization from 'localization';
 import * as clientExporter from 'exporter';
 import { Deferred } from 'core/utils/deferred';
@@ -112,7 +113,7 @@ const moduleSetup = {
         this.getChartElement().focus();
     },
     pressKey: function(key, options) {
-        keyboardMock(document.activeElement).keyDown(key, options);
+        keyboardMock(getActiveElement()).keyDown(key, options);
     },
     pressKeys: function(keys) {
         return keys.map((key) => {
@@ -122,7 +123,7 @@ const moduleSetup = {
     },
     dispatchKeyDown: function(key, modifiers) {
         const event = new KeyboardEvent('keydown', $.extend({ key, bubbles: true, cancelable: true }, modifiers));
-        document.activeElement.dispatchEvent(event);
+        getActiveElement().dispatchEvent(event);
         return event;
     },
     getRaisingKeyNames: function(spy, keyEvents) {
@@ -138,11 +139,19 @@ const moduleSetup = {
         const rect = element.getBoundingClientRect();
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     },
+    centerInViewport: function(point) {
+        const offset = { x: window.innerWidth / 2 - point.x, y: window.innerHeight / 2 - point.y };
+        const shift = this.viewportShift ?? { x: 0, y: 0 };
+        this.viewportShift = { x: shift.x + offset.x, y: shift.y + offset.y };
+        this.$container.css('transform', `translate(${this.viewportShift.x}px, ${this.viewportShift.y}px)`);
+        return { x: point.x + offset.x, y: point.y + offset.y };
+    },
     findVisibleEdge: function(element, from, direction) {
+        const start = this.centerInViewport(from);
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
-            const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            const point = { x: start.x + direction.x * distance, y: start.y + direction.y * distance };
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
@@ -213,7 +222,7 @@ QUnit.test('chart created with keyboardNavigation.enabled false ignores arrow ke
     const element = this.getChartElement();
     element.setAttribute('tabindex', '-1');
     element.focus();
-    assert.strictEqual(document.activeElement, element, 'key events reach the chart element');
+    assert.strictEqual(getActiveElement(), element, 'key events reach the chart element');
 
     this.pressKey('right');
 
@@ -989,7 +998,7 @@ QUnit.test('ArrowRight on a legend item moves focus to the next item', function(
 
     this.pressKey('right');
 
-    assert.strictEqual(document.activeElement, items[1], 'focused item');
+    assert.strictEqual(getActiveElement(), items[1], 'focused item');
     assert.deepEqual(items.map((item) => item.getAttribute('tabindex')), ['-1', '0'], 'item tab order');
     assert.strictEqual(this.$container.find(FOCUS_RING_SELECTOR).length, 1, 'focus ring');
 });
@@ -1030,7 +1039,7 @@ QUnit.test('focused legend item keeps the focus when new data redraws the chart'
 
     chart.option('dataSource', RAISED_HALF_YEAR_DATA);
 
-    assert.strictEqual(document.activeElement, this.getLegendItems()[1]);
+    assert.strictEqual(getActiveElement(), this.getLegendItems()[1]);
 });
 
 QUnit.test('legend item the user left is not focused again by a later redraw', function(assert) {
@@ -1051,7 +1060,7 @@ QUnit.test('legend redraw does not take back the focus that onDrawn moved elsewh
     chart.option('onDrawn', () => button.focus());
 
     chart.option('dataSource', RAISED_HALF_YEAR_DATA);
-    assert.strictEqual(document.activeElement, button, 'focus moved by onDrawn');
+    assert.strictEqual(getActiveElement(), button, 'focus moved by onDrawn');
 
     button.blur();
     chart.option('onDrawn', null);
@@ -1082,7 +1091,7 @@ QUnit.test('focus stays on the legend item when its click hides the series and r
     this.pressKey('enter');
 
     const items = this.getLegendItems();
-    assert.strictEqual(document.activeElement, items[1], 'focused item');
+    assert.strictEqual(getActiveElement(), items[1], 'focused item');
     assert.strictEqual(items[1].getAttribute('aria-description'), 'hidden', 'item state');
 });
 
@@ -1093,7 +1102,7 @@ QUnit.test('legend click handler that moves the focus elsewhere keeps it there',
 
     this.pressKey('enter');
 
-    assert.strictEqual(document.activeElement, button);
+    assert.strictEqual(getActiveElement(), button);
 });
 
 QUnit.module('Click events from the keyboard', moduleSetup);
@@ -1210,7 +1219,7 @@ QUnit.test('ArrowRight and ArrowLeft move the visible range by one category, the
     assert.deepEqual(this.getArgumentRange(chart), { startValue: 'Feb', endValue: 'Mar' }, 'range after ArrowRight');
     assert.strictEqual(scrollBar.getAttribute('aria-valuetext'), 'Feb to Mar', 'value text after ArrowRight');
     assert.ok(scrollBar.getBoundingClientRect().left > startLeft, 'the thumb moved right');
-    assert.strictEqual(document.activeElement, scrollBar, 'the scroll bar keeps the focus');
+    assert.strictEqual(getActiveElement(), scrollBar, 'the scroll bar keeps the focus');
 
     this.pressKey('down');
     assert.deepEqual(this.getArgumentRange(chart), { startValue: 'Feb', endValue: 'Mar' }, 'ArrowDown across a horizontal scroll bar changes nothing');
@@ -1277,7 +1286,9 @@ QUnit.test('on a numeric axis with points farther apart than the visible range, 
 QUnit.test('on a numeric axis the value text and the summary read the range bounds one digit finer than the label step', function(assert) {
     const chart = this.createScrollableChart({
         dataSource: [0, 50, 100].map((month) => ({ month, sales: month })),
-        argumentAxis: { visualRange: [0, 20] }
+        legend: { visible: false },
+        valueAxis: { label: { visible: false } },
+        argumentAxis: { visualRange: [0.3, 20.3] }
     });
     const scrollBar = this.getScrollBar();
     scrollBar.focus();
@@ -1285,14 +1296,14 @@ QUnit.test('on a numeric axis the value text and the summary read the range boun
     this.pressKey('right');
 
     const { startValue, endValue } = this.getArgumentRange(chart);
-    assert.ok(startValue > 2 && startValue < 2.05, `the range starts just past 2: ${startValue}`);
-    assert.ok(endValue > 22 && endValue < 22.05, `the range ends just past 22: ${endValue}`);
-    assert.strictEqual(scrollBar.getAttribute('aria-valuetext'), '2 to 22', 'value text');
+    assert.ok(startValue > 2.3 && startValue < 2.35, `the range starts just past 2.3: ${startValue}`);
+    assert.ok(endValue > 22.35 && endValue < 22.4, `the range ends just before 22.4: ${endValue}`);
+    assert.strictEqual(scrollBar.getAttribute('aria-valuetext'), '2.3 to 22.4', 'value text');
 
     this.focusChart();
 
     const summary = this.getChartElement().getAttribute('aria-label');
-    assert.ok(summary.includes('. Argument axis, from 2 to 22.'), summary);
+    assert.ok(summary.includes('. Argument axis, from 2.3 to 22.4.'), summary);
 });
 
 QUnit.test('rotated chart has a vertical scroll bar: ArrowDown moves the thumb down, ArrowRight changes nothing', function(assert) {
@@ -1334,10 +1345,10 @@ QUnit.test('focused scroll bar keeps the focus when new data or a visual range s
     scrollBar.focus();
 
     chart.option('dataSource', RAISED_HALF_YEAR_DATA);
-    assert.strictEqual(document.activeElement, scrollBar, 'focus after new data');
+    assert.strictEqual(getActiveElement(), scrollBar, 'focus after new data');
 
     chart.getArgumentAxis().visualRange(['Mar', 'Apr']);
-    assert.strictEqual(document.activeElement, scrollBar, 'focus after the visual range change');
+    assert.strictEqual(getActiveElement(), scrollBar, 'focus after the visual range change');
     assert.strictEqual(scrollBar.getAttribute('aria-valuetext'), 'Mar to Apr', 'value text');
 });
 
@@ -1359,7 +1370,7 @@ QUnit.test('redraw does not take back the focus that onDrawn moved elsewhere, ne
     chart.option('onDrawn', () => button.focus());
 
     chart.option('dataSource', RAISED_HALF_YEAR_DATA);
-    assert.strictEqual(document.activeElement, button, 'focus moved by onDrawn');
+    assert.strictEqual(getActiveElement(), button, 'focus moved by onDrawn');
 
     button.blur();
     chart.option('onDrawn', null);
@@ -1418,6 +1429,18 @@ QUnit.test('after new data the tooltip moves to the new point at the focused arg
     assert.strictEqual($(TOOLTIP_SELECTOR).length, 0, 'no tooltip after Escape');
 });
 
+QUnit.test('when new data drops the focused argument, the first point takes the focus with its hover style and tooltip', function(assert) {
+    const chart = this.createChart({ tooltip: { enabled: true } });
+    this.focusChart();
+    this.pressKeys(['right', 'right', 'right']);
+
+    chart.option('dataSource', RAISED_HALF_YEAR_DATA.slice(0, 1));
+
+    const firstPoint = chart.getAllSeries()[0].getAllPoints()[0];
+    assert.ok(firstPoint.isHovered(), 'the first point is hovered');
+    assert.strictEqual($(TOOLTIP_SELECTOR).text().trim(), '10', 'its tooltip is shown');
+});
+
 QUnit.test('ring of a point marker is a circle 3px outside the hovered marker, in the title color over the chart background', function(assert) {
     const chart = this.createChart({ title: 'Sales', theme: 'generic.dark', containerBackgroundColor: '#123456' });
     this.focusChart();
@@ -1458,6 +1481,7 @@ QUnit.test('ring of a point without a marker is a dot in the series color inside
         circles.map(() => [dot.getAttribute('cx'), dot.getAttribute('cy')]),
         'the ring is centered on the dot'
     );
+    this.$container.find(FOCUS_RING_SELECTOR).attr('pointer-events', 'visiblePainted');
     this.checkRingAroundEdge(
         assert,
         FOCUS_RING_SELECTOR,
@@ -1563,7 +1587,7 @@ QUnit.test('export button focused from the keyboard gets a ring 3px outside the 
     const buttonShape = button.querySelector('rect');
     button.focus();
     this.pressKey('enter');
-    const menuTextColor = getComputedStyle(document.activeElement.querySelector('text')).fill;
+    const menuTextColor = getComputedStyle(getActiveElement().querySelector('text')).fill;
     this.pressKey('esc');
 
     this.checkRingAroundEdge(
@@ -1585,7 +1609,7 @@ QUnit.test('focused menu item gets a ring 3px inside the item in its text color,
     this.createChart({ export: { enabled: true, formats: ['PNG', 'PDF'] } });
     this.$container.find(EXPORT_BUTTON_SELECTOR).get(0).focus();
     this.pressKeys(['enter', 'down']);
-    const item = document.activeElement;
+    const item = getActiveElement();
     const itemShape = item.querySelector('rect');
     const edge = this.findVisibleEdge(itemShape, this.getCenter(itemShape), RIGHT);
     const rings = this.$container.find(EXPORT_FOCUS_RING_SELECTOR).toArray();
@@ -1652,10 +1676,10 @@ QUnit.test('Enter on the export button opens the menu and focuses its first item
     this.pressKey('enter');
 
     assert.strictEqual(button.getAttribute('aria-expanded'), 'true', 'expanded');
-    const focusedNames = [document.activeElement.getAttribute('aria-label')];
+    const focusedNames = [getActiveElement().getAttribute('aria-label')];
     ['down', 'down', 'down', 'up'].forEach((key) => {
         this.pressKey(key);
-        focusedNames.push(document.activeElement.getAttribute('aria-label'));
+        focusedNames.push(getActiveElement().getAttribute('aria-label'));
     });
     assert.deepEqual(focusedNames, ['Print', 'PNG file', 'PDF file', 'Print', 'PDF file'], 'focused items');
     assert.deepEqual(
@@ -1676,7 +1700,7 @@ QUnit.test('Enter on a format item exports in that format and returns focus to t
     assert.strictEqual(exportTo.callCount, 1, 'exported once');
     assert.deepEqual(exportTo.lastCall.args, [undefined, 'PDF'], 'format');
     assert.strictEqual(this.exporter.callCount, 1, 'exporter reached');
-    assert.strictEqual(document.activeElement, button, 'focus returned');
+    assert.strictEqual(getActiveElement(), button, 'focus returned');
     assert.strictEqual(button.getAttribute('aria-expanded'), 'false', 'collapsed');
 });
 
@@ -1692,7 +1716,7 @@ QUnit.test('Enter on the print item prints and returns focus to the export butto
     assert.strictEqual(print.callCount, 1, 'printed');
     assert.strictEqual(exportTo.callCount, 0, 'not exported');
     assert.strictEqual(this.exporter.callCount, 1, 'exporter reached');
-    assert.strictEqual(document.activeElement, button, 'focus returned');
+    assert.strictEqual(getActiveElement(), button, 'focus returned');
 });
 
 QUnit.test('focus taken by the print frame returns to the export button when the frame is removed', function(assert) {
@@ -1728,7 +1752,7 @@ QUnit.test('focus taken by the print frame returns to the export button when the
     this.exporter.lastCall.args[1].fileSavingAction({ data: 'imageData' });
 
     printed.done(() => {
-        assert.strictEqual(document.activeElement, button, 'focus is back on the export button');
+        assert.strictEqual(getActiveElement(), button, 'focus is back on the export button');
         done();
     });
 });
@@ -1738,10 +1762,10 @@ QUnit.test('Escape closes the export menu and returns focus to the export button
     const button = this.$container.find(EXPORT_BUTTON_SELECTOR).get(0);
     button.focus();
     this.pressKey('enter');
-    assert.notStrictEqual(document.activeElement, button, 'focus is in the menu');
+    assert.notStrictEqual(getActiveElement(), button, 'focus is in the menu');
 
     this.pressKey('esc');
 
-    assert.strictEqual(document.activeElement, button, 'focus returned');
+    assert.strictEqual(getActiveElement(), button, 'focus returned');
     assert.strictEqual(button.getAttribute('aria-expanded'), 'false', 'collapsed');
 });
