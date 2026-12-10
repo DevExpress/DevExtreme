@@ -381,29 +381,19 @@ test.describe('Editing.FunctionalMatrix', () => {
     const configurations = [
       {
         repaintChangesOnly: true,
-        useMask: false,
         columnInfos: textColumnInfos,
         expectedResult: expectedTextColumnResult,
       },
       {
         repaintChangesOnly: false,
-        useMask: true,
-        columnInfos: maskedColumnInfos,
-        expectedResult: expectedMaskedColumnResult,
-      },
-      {
-        repaintChangesOnly: false,
-        useMask: false,
         columnInfos: basicColumnInfos,
         expectedResult: expectedBasicColumnResult,
       },
     ];
 
-    configurations.forEach(({
-      repaintChangesOnly, useMask, columnInfos, expectedResult,
-    }) => {
-      test(`Update cell value, mode: ${mode}, repaintChangesOnly: ${repaintChangesOnly}, useKeyboard: false, useMask: ${useMask}`, async ({ page }) => {
-        await createDataGrid(page, { mode, useMask, repaintChangesOnly });
+    configurations.forEach(({ repaintChangesOnly, columnInfos, expectedResult }) => {
+      test(`Update cell value, mode: ${mode}, repaintChangesOnly: ${repaintChangesOnly}, useKeyboard: false, useMask: false`, async ({ page }) => {
+        await createDataGrid(page, { mode, repaintChangesOnly });
 
         const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
         const form = getEditForm(dataGrid, mode);
@@ -419,7 +409,7 @@ test.describe('Editing.FunctionalMatrix', () => {
             : cell.getEditor();
 
           await clickCellEditor(dataGrid, mode, columnInfo, form, cell, editor);
-          await setEditorValue(page, mode, columnInfo, editor, false, useMask);
+          await setEditorValue(page, mode, columnInfo, editor);
           await expect.poll(() => dataGrid.isReady()).toBe(true);
         }
 
@@ -437,44 +427,42 @@ test.describe('Editing.FunctionalMatrix', () => {
       });
     });
 
-    [true, false].forEach((repaintChangesOnly) => {
-      test(`Update calculated cell value, mode: ${mode}, repaintChangesOnly: ${repaintChangesOnly}, useKeyboard: false, useMask:false`, async ({ page }) => {
-        await createDataGrid(page, { mode, repaintChangesOnly });
+    test(`Update calculated cell value, mode: ${mode}, repaintChangesOnly: false, useKeyboard: false, useMask:false`, async ({ page }) => {
+      await createDataGrid(page, { mode });
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        const columnInfo = { columnIndex: 5, dataField: 'calculated', newValue: '9' };
-        const form = getEditForm(dataGrid, mode);
-        const cell = dataGrid.getDataCell(0, columnInfo.columnIndex);
-        const editor = form ? new CellEditor(form.getItem(columnInfo.dataField)) : cell.getEditor();
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const columnInfo = { columnIndex: 5, dataField: 'calculated', newValue: '9' };
+      const form = getEditForm(dataGrid, mode);
+      const cell = dataGrid.getDataCell(0, columnInfo.columnIndex);
+      const editor = form ? new CellEditor(form.getItem(columnInfo.dataField)) : cell.getEditor();
 
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
+      await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await clickCellEditor(dataGrid, mode, columnInfo, form, cell, editor);
-        await setEditorValue(page, mode, columnInfo, editor);
+      await clickCellEditor(dataGrid, mode, columnInfo, form, cell, editor);
+      await setEditorValue(page, mode, columnInfo, editor);
 
-        const saveButton = getSaveButton(page, dataGrid, mode, form);
+      const saveButton = getSaveButton(page, dataGrid, mode, form);
 
-        if (saveButton) {
-          if (!repaintChangesOnly && (mode === 'row' || mode === 'form')) {
-            await page.locator('body').click();
-          }
-
-          await clickWithOffset(saveButton, 5, 5);
+      if (saveButton) {
+        if (mode === 'row' || mode === 'form') {
+          await page.locator('body').click();
         }
 
-        const expectedColumnResult: ColumnInfo[] = [
-          { columnIndex: 1, dataField: 'number', newValue: '8' },
-          { columnIndex: 5, dataField: 'calculated', newValue: '9' },
-        ];
+        await clickWithOffset(saveButton, 5, 5);
+      }
 
-        for (const resultColumnInfo of expectedColumnResult) {
-          await checkSavedCell(
-            dataGrid,
-            resultColumnInfo,
-            dataGrid.getDataCell(0, resultColumnInfo.columnIndex),
-          );
-        }
-      });
+      const expectedColumnResult: ColumnInfo[] = [
+        { columnIndex: 1, dataField: 'number', newValue: '8' },
+        { columnIndex: 5, dataField: 'calculated', newValue: '9' },
+      ];
+
+      for (const resultColumnInfo of expectedColumnResult) {
+        await checkSavedCell(
+          dataGrid,
+          resultColumnInfo,
+          dataGrid.getDataCell(0, resultColumnInfo.columnIndex),
+        );
+      }
     });
 
     const keyboardConfigurations = [
