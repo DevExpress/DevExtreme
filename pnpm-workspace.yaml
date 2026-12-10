@@ -44,6 +44,7 @@ overrides:
   glob: 14.0.7
   nx@>=14.0.0 <22.7.10: ^22.7.10
   postcss-selector-parser@<7.1.6: ^7.1.6
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   smol-toml@<=1.8.0: ^1.8.1
   cross-spawn@<6.0.7: ^6.0.7
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
