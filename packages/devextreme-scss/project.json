@@ -26,9 +26,9 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean:artifacts devextreme-scss",
-          "pnpm nx clean:bundles devextreme-scss",
-          "pnpm nx clean:tokens devextreme-scss"
+          "nx clean:artifacts devextreme-scss",
+          "nx clean:bundles devextreme-scss",
+          "nx clean:tokens devextreme-scss"
         ],
         "parallel": false
       }
@@ -124,8 +124,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean devextreme-scss",
-          "pnpm nx run-many --targets=build:themes,copy:assets --projects=devextreme-scss --parallel"
+          "nx clean devextreme-scss",
+          "nx run-many --targets=build:themes,copy:assets --projects=devextreme-scss --parallel"
         ],
         "parallel": false
       },
@@ -152,8 +152,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean devextreme-scss",
-          "pnpm nx run-many --targets=build:themes-dev,copy:assets --projects=devextreme-scss --parallel"
+          "nx clean devextreme-scss",
+          "nx run-many --targets=build:themes-dev,copy:assets --projects=devextreme-scss --parallel"
         ],
         "parallel": false
       },

@@ -1,5 +1,6 @@
 import { logger } from '@nx/devkit';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { createRequire } from 'module';
 import { glob } from 'glob';
@@ -205,9 +206,10 @@ async function compileFile(
   minifyProfile: MinifyProfile,
   deps: BuildDependencies,
   projectRoot: string,
+  compiler: any,
 ): Promise<void> {
   const dataUriFunction = createDataUriFunction(projectRoot, deps.sass);
-  const compiled = deps.sass.compile(sourceFile, {
+  const compiled = await compiler.compileAsync(sourceFile, {
     functions: {
       'data-uri($args...)': dataUriFunction,
     },
@@ -231,6 +233,41 @@ async function compileFile(
   );
   const withHeader = prependLicenseAndMoveCharsetFirst(minified, license);
   await writeFileText(path.join(outputDir, outFileName), withHeader);
+}
+
+async function compileFiles(
+  sources: string[],
+  outputDir: string,
+  minifyProfile: MinifyProfile,
+  deps: BuildDependencies,
+  projectRoot: string,
+): Promise<void> {
+  const compiler = await deps.sass.initAsyncCompiler();
+  const queue = [...sources];
+  const worker = async (): Promise<void> => {
+    for (let source = queue.shift(); source; source = queue.shift()) {
+      logger.verbose(`Compiling ${source}`);
+      try {
+        await compileFile(source, outputDir, minifyProfile, deps, projectRoot, compiler);
+      } catch (error) {
+        queue.length = 0;
+        throw error;
+      }
+    }
+  };
+
+  try {
+    const concurrency = Math.min(os.availableParallelism(), sources.length);
+    const results = await Promise.allSettled(Array.from({ length: concurrency }, worker));
+    const failure = results.find(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failure) {
+      throw failure.reason;
+    }
+  } finally {
+    await compiler.dispose();
+  }
 }
 
 async function compileAccentOverrides(
@@ -335,10 +372,7 @@ async function runSingleBuild(
       : sources.filter((source) => fs.existsSync(source));
   const minifyProfile: MinifyProfile = options.mode === 'ci' ? 'ci' : 'all';
 
-  for (const source of sourcesToCompile) {
-    logger.verbose(`Compiling ${source}`);
-    await compileFile(source, cssOutputDir, minifyProfile, deps, projectRoot);
-  }
+  await compileFiles(sourcesToCompile, cssOutputDir, minifyProfile, deps, projectRoot);
 
   await compileAccentOverrides(projectRoot, cssOutputDir, deps);
 }
@@ -366,9 +400,7 @@ async function runWatchBuild(
       options.mode === 'ci'
         ? assertCiSourcesAvailable(resolvedSources)
         : resolvedSources.filter((source) => fs.existsSync(source));
-    for (const source of sources) {
-      await compileFile(source, cssOutputDir, minifyProfile, deps, projectRoot);
-    }
+    await compileFiles(sources, cssOutputDir, minifyProfile, deps, projectRoot);
 
     await compileAccentOverrides(projectRoot, cssOutputDir, deps);
     await copyThemeAssets(projectRoot, cssOutputDir);
