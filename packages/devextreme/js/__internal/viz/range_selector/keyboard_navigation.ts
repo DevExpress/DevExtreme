@@ -81,7 +81,7 @@ export class RangeSelectorKeyboardNavigation extends VizKeyboardNavigation {
   }
 
   protected redrawFocusRing(): void {
-    const index = this.findThumbIndex(document.activeElement);
+    const index = this.findThumbIndex(this.getActiveElement());
     if (index >= 0 && this.isThumbFocusShown) {
       this.drawThumbFocusRing(index);
     }

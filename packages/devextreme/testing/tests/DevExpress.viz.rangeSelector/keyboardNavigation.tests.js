@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import dxRangeSelector from 'viz/range_selector';
 
 const FOCUS_RING_SELECTOR = '.dxrs-focus-ring';
@@ -9,6 +10,7 @@ const EDGE_SEARCH_STEP = 0.25;
 const EDGE_SEARCH_LIMIT = 200;
 const UP = { x: 0, y: -1 };
 const LEFT = { x: -1, y: 0 };
+const RIGHT = { x: 1, y: 0 };
 const SLIDER_ANIMATION_WAIT = 600;
 
 QUnit.testStart(function() {
@@ -47,7 +49,7 @@ const moduleSetup = {
         this.getThumbs()[index].focus();
     },
     pressKey: function(key) {
-        keyboardMock(document.activeElement).keyDown(key);
+        keyboardMock(getActiveElement()).keyDown(key);
     },
     pressKeys: function(rangeSelector, keys) {
         return keys.map((key) => {
@@ -57,7 +59,7 @@ const moduleSetup = {
     },
     dispatchKeyDown: function(key) {
         const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-        document.activeElement.dispatchEvent(event);
+        getActiveElement().dispatchEvent(event);
         return event;
     },
     getCenter: function(element) {
@@ -68,7 +70,7 @@ const moduleSetup = {
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
             const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
@@ -392,6 +394,18 @@ QUnit.test('ring follows the thumb moved by a key after the move animation', fun
             done();
         }, SLIDER_ANIMATION_WAIT);
     }, SLIDER_ANIMATION_WAIT);
+});
+
+QUnit.test('ring grows with the marker of the focused thumb when a value set through the API has more digits', function(assert) {
+    const rangeSelector = this.createRangeSelector({ scale: { startValue: 0, endValue: 1000 }, value: [20, 60] });
+    this.focusThumb(1);
+    const marker = this.getMarkerArea(rangeSelector, 1);
+    const markerWidthBefore = marker.getBoundingClientRect().width;
+
+    rangeSelector.setValue([20, 600]);
+
+    assert.ok(marker.getBoundingClientRect().width > markerWidthBefore, 'the marker is wider');
+    this.checkRingAroundEdge(assert, this.findVisibleEdge(marker, this.getCenter(marker), RIGHT), RIGHT);
 });
 
 QUnit.test('leaving the thumb removes the ring', function(assert) {
