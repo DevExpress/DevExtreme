@@ -85,15 +85,24 @@ const loadingStore = (onLoad: () => void) => new CustomStore({
   },
 });
 
+const delayedLookupStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((resolve) => { setTimeout(() => resolve([{ id: 1, name: 'Books' }]), 50); }),
+});
+
 const GRID_DATA_SOURCE = new InjectionToken<unknown>('GRID_DATA_SOURCE');
+
+const GRID_COLUMNS = new InjectionToken<unknown[]>('GRID_COLUMNS');
 
 @Component({
   selector: 'app-root',
   standalone: false,
-  template: '<dx-data-grid [dataSource]="dataSource" [columns]="[\'id\', \'text\']"></dx-data-grid>',
+  template: '<dx-data-grid [dataSource]="dataSource" [columns]="columns"></dx-data-grid>',
 })
 class GridAppComponent {
   dataSource = inject(GRID_DATA_SOURCE);
+
+  columns = inject(GRID_COLUMNS);
 }
 
 @NgModule({
@@ -104,10 +113,13 @@ class GridAppComponent {
 })
 class GridSSRModule {}
 
-const renderGrid = (dataSource: unknown): Promise<string> => renderModule(GridSSRModule, {
+const renderGrid = (dataSource: unknown, columns: unknown[] = ['id', 'text']): Promise<string> => renderModule(GridSSRModule, {
   document: serverDocument,
   url: '/',
-  extraProviders: [{ provide: GRID_DATA_SOURCE, useValue: dataSource }],
+  extraProviders: [
+    { provide: GRID_DATA_SOURCE, useValue: dataSource },
+    { provide: GRID_COLUMNS, useValue: columns },
+  ],
 });
 
 type OnLoad = (app: LoadingAppComponent, dataSource: WritableSignal<unknown>) => void;
@@ -181,6 +193,18 @@ describe('DataGrid server rendering', () => {
     expect(html).toContain('dx-header-row');
     expect(countText(html, 'first')).toBe(1);
     expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should render rows after an async column lookup is loaded', async () => {
+    const html = await renderGrid(gridRows.map((row) => ({ ...row, category: 1 })), [
+      'id',
+      'text',
+      { dataField: 'category', lookup: { dataSource: delayedLookupStore(), valueExpr: 'id', displayExpr: 'name' } },
+    ]);
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
   });
 
   it('should finish rendering when the load is rejected', async () => {
