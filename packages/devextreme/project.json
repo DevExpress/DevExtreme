@@ -1161,7 +1161,7 @@
           "js/globalize/*.*",
           "js/globalize*",
           "js/dx-exceljs-fork*",
-          "js/file-saver*",
+          "js/FileSaver*",
           "js/jquery*",
           "js/jspdf*",
           "js/jspdf-autotable*",
@@ -1171,7 +1171,8 @@
           "js/dx.web*",
           "js/dx-diagram*",
           "js/dx-gantt*",
-          "js/dx-quill*"
+          "js/dx-quill*",
+          "js/dx.aspnet.data*"
         ],
         "nestedPackageJsonExcludes": [
           "viz/vector_map.utils/**",
