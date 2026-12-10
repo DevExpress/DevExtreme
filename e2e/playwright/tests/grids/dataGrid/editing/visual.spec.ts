@@ -32,6 +32,60 @@ const NEW_ROW_CASES = [
 ] as const;
 
 test.describe('Editing.Visual', () => {
+  test('Custom SVG, Base64 and URL icons should match built-in icon buttons', {
+    tag: ['@generic.light', '@material.blue.light'],
+  }, async ({ page }) => {
+    const iconUrl = '/test/icon.png';
+    const iconBase64 = 'iVBORw0KGgoAAAANSUhEUgAAABIAAAAgCAYAAAAffCjxAAAAJElEQVR4nGNgSPn/nyp41KBRg0YNGjVo1KBRg0YNGjVoeBgEAHTdXMwcVz4LAAAAAElFTkSuQmCC';
+    const iconSVG = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="32" viewBox="0 0 18 32"><rect width="18" height="32" fill="#0064ff"/></svg>';
+
+    await page.route(iconUrl, (route) => route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(iconBase64, 'base64'),
+    }));
+
+    await createWidget(page, 'dxDataGrid', {
+      width: 400,
+      dataSource: [{ id: 1 }],
+      columns: ['id', {
+        type: 'buttons',
+        width: 200,
+        buttons: [{
+          icon: iconUrl,
+          hint: 'URL image',
+        }, {
+          icon: `data:image/png;base64,${iconBase64}`,
+          hint: 'Base64 image',
+        }, {
+          icon: iconSVG,
+          hint: 'Inline SVG',
+        }, 'edit'],
+      }],
+      editing: {
+        allowUpdating: true,
+        useIcons: true,
+      },
+    });
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    const commandButtonCell = dataGrid.getDataCell(0, 1);
+    const images = commandButtonCell.element.locator('img');
+
+    await expect(images).toHaveCount(2);
+    await images.evaluateAll((elements: HTMLImageElement[]) => (
+      Promise.all(elements.map((image) => image.decode()))
+    ));
+
+    await page.addStyleTag({
+      content: '#container .dx-command-edit > .dx-link { outline: 1px solid #808080; }',
+    });
+
+    await testScreenshot(page, 'grid-custom-buttons-with-url-base64-svg-icons.png', {
+      element: dataGrid.element,
+      shouldTestInCompact: true,
+    });
+  });
+
   test('The E0110 should not occur when editing a column with setCellValue in form mode (T1193894)', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', () => ({
       dataSource: [{
@@ -349,7 +403,7 @@ test.describe('Editing.Visual', () => {
         },
         columns: ['Id', 'name', {
           type: 'buttons',
-          width: 200,
+          width: 235,
           buttons: [
             {
               name: 'delete',
@@ -376,8 +430,8 @@ test.describe('Editing.Visual', () => {
       const firstCustomIcon = commandCell.getButton(2);
       const secondCustomIcon = commandCell.getButton(3);
 
-      await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(20);
-      await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(20);
+      await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
+      await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
 
       await testScreenshot(page, `T1179114-grid-edit-custom-button when-useicons-is-${useIcons}.png`, { element: dataGrid.element });
     });
