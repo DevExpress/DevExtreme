@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import keyboardMock from '../../helpers/keyboardMock.js';
+import { getActiveElement, getRootNode } from '../../helpers/shadowDom.js';
 import dxVectorMap from 'viz/vector_map';
 
 const LIVE_REGION_SELECTOR = '.dxm-live-region';
@@ -70,7 +71,7 @@ const moduleSetup = {
         this.getElement().focus();
     },
     pressKey: function(key, options) {
-        keyboardMock(document.activeElement).keyDown(key, options);
+        keyboardMock(getActiveElement()).keyDown(key, options);
     },
     pressKeys: function(keys) {
         return keys.map((key) => {
@@ -80,7 +81,7 @@ const moduleSetup = {
     },
     dispatchKeyDown: function(key, options) {
         const event = new KeyboardEvent('keydown', $.extend({ key, bubbles: true, cancelable: true }, options));
-        document.activeElement.dispatchEvent(event);
+        getActiveElement().dispatchEvent(event);
         return event;
     },
     getAnnouncement: function() {
@@ -92,11 +93,11 @@ const moduleSetup = {
         return { x: svgRect.left + x, y: svgRect.top + y };
     },
     getShapeAt: function(point, tagName) {
-        return document.elementsFromPoint(point.x, point.y)
+        return getRootNode().elementsFromPoint(point.x, point.y)
             .find((element) => element.tagName === tagName && element.closest(FOCUS_RING_SELECTOR) === null);
     },
     getOuterMarkerCircle: function(point) {
-        const circles = document.elementsFromPoint(point.x, point.y).filter((element) => element.tagName === 'circle');
+        const circles = getRootNode().elementsFromPoint(point.x, point.y).filter((element) => element.tagName === 'circle');
         return circles.reduce((outer, circle) => (circle.getBoundingClientRect().width > outer.getBoundingClientRect().width ? circle : outer));
     },
     getHoveredAreas: function() {
@@ -104,13 +105,13 @@ const moduleSetup = {
             .filter((path) => path.closest(FOCUS_RING_SELECTOR) === null && getComputedStyle(path).fill === HOVERED_COLOR);
     },
     getVisibleTooltipText: function() {
-        return $('.dxm-tooltip:visible').text();
+        return $('.dxm-tooltip').filter(':visible').text();
     },
     findVisibleEdge: function(element, from, direction) {
         let edge = null;
         for(let distance = 0; distance < EDGE_SEARCH_LIMIT; distance += EDGE_SEARCH_STEP) {
             const point = { x: from.x + direction.x * distance, y: from.y + direction.y * distance };
-            if(!document.elementsFromPoint(point.x, point.y).includes(element)) {
+            if(!getRootNode().elementsFromPoint(point.x, point.y).includes(element)) {
                 break;
             }
             edge = point;
@@ -130,11 +131,11 @@ const moduleSetup = {
     getPaintedRingShapeAt: function(point) {
         this.$container.find(FOCUS_RING_SELECTOR).attr('pointer-events', 'visibleStroke');
         const ringShapes = this.getRingShapes();
-        return document.elementsFromPoint(point.x, point.y).find((element) => ringShapes.includes(element)) ?? null;
+        return getRootNode().elementsFromPoint(point.x, point.y).find((element) => ringShapes.includes(element)) ?? null;
     },
     getTopShapeAt: function(point) {
         this.$container.find(FOCUS_RING_SELECTOR).attr('pointer-events', 'visibleStroke');
-        return document.elementFromPoint(point.x, point.y);
+        return getRootNode().elementsFromPoint(point.x, point.y).find((element) => this.getElement().contains(element)) ?? null;
     },
     checkRingAroundEdge: function(assert, element, from, direction) {
         const edge = this.findVisibleEdge(element, from, direction);
