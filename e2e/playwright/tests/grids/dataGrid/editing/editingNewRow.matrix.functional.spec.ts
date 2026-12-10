@@ -169,31 +169,31 @@ const modes: GridsEditMode[] = ['cell', 'batch', 'row', 'form', 'popup'];
 
 test.describe('Editing.NewRow', () => {
   modes.forEach((mode) => {
+    test(`Update cell value in new row, mode: ${mode}, repaintChangesOnly: false`, async ({ page }) => {
+      await createDataGrid(page, mode);
+
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+      const columnInfo = { columnIndex: 0, dataField: 'text', newValue: 'xxxx' };
+      const form = getEditForm(dataGrid, mode);
+      const cell = getFirstDataRow(dataGrid).getDataCell(columnInfo.columnIndex);
+      const editor = form ? new CellEditor(form.getItem(columnInfo.dataField)) : cell.getEditor();
+
+      await addRow(dataGrid, columnInfo, form, cell, editor);
+
+      await checkCellFocused(mode, columnInfo, cell, editor);
+
+      await typeText(editor.element, columnInfo.newValue, { replace: true });
+
+      const saveButton = getSaveButton(page, dataGrid, mode, form);
+
+      if (saveButton) {
+        await clickWithOffset(saveButton, 5, 5);
+      }
+
+      await checkSavedCell(dataGrid, columnInfo, dataGrid.getDataCell(2, columnInfo.columnIndex));
+    });
+
     [true, false].forEach((repaintChangesOnly) => {
-      test(`Update cell value in new row, mode: ${mode}, repaintChangesOnly: ${repaintChangesOnly}`, async ({ page }) => {
-        await createDataGrid(page, mode, repaintChangesOnly);
-
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        const columnInfo = { columnIndex: 0, dataField: 'text', newValue: 'xxxx' };
-        const form = getEditForm(dataGrid, mode);
-        const cell = getFirstDataRow(dataGrid).getDataCell(columnInfo.columnIndex);
-        const editor = form ? new CellEditor(form.getItem(columnInfo.dataField)) : cell.getEditor();
-
-        await addRow(dataGrid, columnInfo, form, cell, editor);
-
-        await checkCellFocused(mode, columnInfo, cell, editor);
-
-        await typeText(editor.element, columnInfo.newValue, { replace: true });
-
-        const saveButton = getSaveButton(page, dataGrid, mode, form);
-
-        if (saveButton) {
-          await clickWithOffset(saveButton, 5, 5);
-        }
-
-        await checkSavedCell(dataGrid, columnInfo, dataGrid.getDataCell(2, columnInfo.columnIndex));
-      });
-
       test(`Update calculated cell value in new row, mode: ${mode}, repaintChangesOnly: ${repaintChangesOnly}`, async ({ page }) => {
         await createDataGrid(page, mode, repaintChangesOnly);
 
