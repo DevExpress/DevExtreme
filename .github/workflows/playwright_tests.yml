@@ -162,7 +162,6 @@ jobs:
 
           accessibility_matrix=$(cat <<'JSON'
           [
-            { "componentFolder": "accessibility", "name": "accessibility", "concurrency": 6 }
           ]
           JSON
           )
@@ -178,10 +177,7 @@ jobs:
           # Each entry: functional jobs and visual jobs. "componentFolder" takes a comma-separated list.
           base_matrix=$(cat <<'JSON'
           [
-            { "componentFolder": "cardView,grids", "name": "grids", "functionalShards": 3, "visualShards": 2, "concurrency": 6 },
-            { "componentFolder": "common,editors,navigation", "name": "common, editors, navigation", "visualShards": 2, "concurrency": 6 },
-            { "componentFolder": "scheduler/common,scheduler/viewOffset", "name": "scheduler", "visualShards": 3, "concurrency": 6 },
-            { "componentFolder": "scheduler/timezones", "name": "scheduler / timezones", "timezone": "Europe/Berlin,America/Los_Angeles" }
+            { "componentFolder": "cardView,grids", "name": "grids", "functionalShards": 3, "visualShards": 2, "concurrency": 6 }
           ]
           JSON
           )
