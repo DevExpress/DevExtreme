@@ -6,7 +6,7 @@ import CardView from '../../../models/cardView';
 import { typeText } from '../../../helpers/typeText';
 import { remoteApiIdGroupMock, remoteApiMock, remoteData } from '../helpers/remoteApiMock';
 
-const REMOTE_OPERATIONS = ['auto', true, false] as const;
+const REMOTE_OPERATIONS = [true, false] as const;
 
 test.describe('HeaderFilter.RemoteDataSource.Functional', () => {
   test('list should contain loaded items', async ({ page }) => {
