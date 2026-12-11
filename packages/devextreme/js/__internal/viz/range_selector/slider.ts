@@ -43,6 +43,8 @@ class Slider {
 
   declare _formatOptions: { format: ThemeValue; customizeText: ThemeValue };
 
+  declare _standaloneFormatOptions: { format: ThemeValue; customizeText: ThemeValue };
+
   constructor(params: SliderParams, index: number) {
     this._translator = params.translator;
     this._sliderGroup = params.renderer.g().attr({ class: 'slider' }).append(params.root);
@@ -101,6 +103,10 @@ class Slider {
   ): void {
     this._formatOptions = {
       format: sliderMarkerOptions.format,
+      customizeText: sliderMarkerOptions.customizeText,
+    };
+    this._standaloneFormatOptions = {
+      format: sliderMarkerOptions.standaloneFormat ?? sliderMarkerOptions.format,
       customizeText: sliderMarkerOptions.customizeText,
     };
     this._marker.applyOptions(sliderMarkerOptions, this._translator.getScreenRange());
