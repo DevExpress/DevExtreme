@@ -1628,7 +1628,6 @@ class TagBox<
     const { searchEnabled } = this.option();
     if (searchEnabled && !!e && !this._isTagRemoved) {
       super._searchHandler(e);
-      this._setListDataSourceFilter();
     }
 
     this._updateWidgetHeight();
