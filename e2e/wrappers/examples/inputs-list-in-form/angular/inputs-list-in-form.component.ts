@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxFormModule } from 'devextreme-angular';
 import { EmployeeService } from './employee.service';
@@ -10,11 +10,12 @@ import { Employee } from './employee.model';
 @Component({
   selector: 'app-root',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, DxFormModule],
   templateUrl: './inputs-list-in-form.component.html',
 })
 export class InputsListInFormComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
+
   employee: Employee;
   isHomeAddressVisible = true;
   phoneOptions: DxTextBoxTypes.Properties[] = [];
@@ -24,6 +25,7 @@ export class InputsListInFormComponent {
     value: true,
     onValueChanged: (e: DxCheckBoxTypes.ValueChangedEvent) => {
       this.isHomeAddressVisible = e.component.option('value') as boolean;
+      this.cdr.markForCheck();
     },
   };
 
@@ -33,6 +35,7 @@ export class InputsListInFormComponent {
     onClick: () => {
       this.employee.Phones.push('');
       this.phoneOptions = this.getPhonesOptions(this.employee.Phones);
+      this.cdr.markForCheck();
     },
   };
 
@@ -58,6 +61,7 @@ export class InputsListInFormComponent {
             onClick: () => {
               this.employee.Phones.splice(index, 1);
               this.phoneOptions = this.getPhonesOptions(this.employee.Phones);
+              this.cdr.markForCheck();
             },
           },
         },
