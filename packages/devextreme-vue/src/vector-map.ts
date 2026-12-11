@@ -56,6 +56,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "annotations" |
   "background" |
   "bounds" |
@@ -67,6 +68,7 @@ type AccessibleOptions = Pick<Properties,
   "elementAttr" |
   "encodeHtml" |
   "export" |
+  "keyboardNavigation" |
   "layers" |
   "legends" |
   "loadingIndicator" |
@@ -106,6 +108,7 @@ interface DxVectorMap extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     annotations: Array as PropType<Array<any | dxVectorMapAnnotationConfig>>,
     background: Object as PropType<Record<string, any>>,
     bounds: Array as PropType<Array<number>>,
@@ -117,6 +120,7 @@ const componentConfig = {
     elementAttr: Object as PropType<Record<string, any>>,
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     layers: [Array, Object] as PropType<Array<Record<string, any>> | Record<string, any>>,
     legends: Array as PropType<Array<Record<string, any>>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
@@ -152,6 +156,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:annotations": null,
     "update:background": null,
     "update:bounds": null,
@@ -163,6 +168,7 @@ const componentConfig = {
     "update:elementAttr": null,
     "update:encodeHtml": null,
     "update:export": null,
+    "update:keyboardNavigation": null,
     "update:layers": null,
     "update:legends": null,
     "update:loadingIndicator": null,
@@ -204,11 +210,13 @@ const componentConfig = {
     (this as any).$_WidgetClass = VectorMap;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       annotation: { isCollectionItem: true, optionName: "annotations" },
       background: { isCollectionItem: false, optionName: "background" },
       commonAnnotationSettings: { isCollectionItem: false, optionName: "commonAnnotationSettings" },
       controlBar: { isCollectionItem: false, optionName: "controlBar" },
       export: { isCollectionItem: false, optionName: "export" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       layer: { isCollectionItem: true, optionName: "layers" },
       legend: { isCollectionItem: true, optionName: "legends" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
@@ -225,6 +233,23 @@ prepareComponentConfig(componentConfig);
 
 const DxVectorMap = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAnnotationConfig = {
   emits: {
@@ -565,6 +590,23 @@ prepareConfigurationComponentConfig(DxImageConfig);
 const DxImage = defineComponent(DxImageConfig);
 
 (DxImage as any).$_optionName = "image";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -1147,6 +1189,7 @@ const DxVectorMapTitleSubtitle = defineComponent(DxVectorMapTitleSubtitleConfig)
 export default DxVectorMap;
 export {
   DxVectorMap,
+  DxAccessibility,
   DxAnnotation,
   DxAnnotationBorder,
   DxBackground,
@@ -1156,6 +1199,7 @@ export {
   DxExport,
   DxFont,
   DxImage,
+  DxKeyboardNavigation,
   DxLabel,
   DxLayer,
   DxLegend,

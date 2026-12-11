@@ -54,6 +54,7 @@ import { DxoSubtitleModule } from 'devextreme-angular/ui/nested';
 import { DxoTooltipModule } from 'devextreme-angular/ui/nested';
 import { DxoFormatModule } from 'devextreme-angular/ui/nested';
 
+import { DxoSankeyAccessibilityModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyAdaptiveLayoutModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyBorderModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyExportModule } from 'devextreme-angular/ui/sankey/nested';
@@ -61,6 +62,7 @@ import { DxoSankeyFontModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyFormatModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyHatchingModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyHoverStyleModule } from 'devextreme-angular/ui/sankey/nested';
+import { DxoSankeyKeyboardNavigationModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyLabelModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyLinkModule } from 'devextreme-angular/ui/sankey/nested';
 import { DxoSankeyLoadingIndicatorModule } from 'devextreme-angular/ui/sankey/nested';
@@ -94,6 +96,17 @@ import { DxoSankeyTooltipBorderModule } from 'devextreme-angular/ui/sankey/neste
 export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChanges, DoCheck {
 
     instance: DxSankey = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxSankeyOptions.adaptiveLayout]
@@ -181,6 +194,17 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     }
     set hoverEnabled(value: boolean) {
         this._setOption('hoverEnabled', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -444,6 +468,11 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() adaptiveLayoutChange: EventEmitter<{ height?: number, keepLabels?: boolean, width?: number }>;
 
     /**
@@ -480,6 +509,11 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() hoverEnabledChange: EventEmitter<boolean>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -593,6 +627,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
             { subscribe: 'nodeClick', emit: 'onNodeClick' },
             { subscribe: 'nodeHoverChanged', emit: 'onNodeHoverChanged' },
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
+            { emit: 'accessibilityChange' },
             { emit: 'adaptiveLayoutChange' },
             { emit: 'alignmentChange' },
             { emit: 'dataSourceChange' },
@@ -601,6 +636,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
             { emit: 'hoverEnabledChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'labelChange' },
             { emit: 'linkChange' },
             { emit: 'loadingIndicatorChange' },
@@ -687,6 +723,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     DxoSubtitleModule,
     DxoTooltipModule,
     DxoFormatModule,
+    DxoSankeyAccessibilityModule,
     DxoSankeyAdaptiveLayoutModule,
     DxoSankeyBorderModule,
     DxoSankeyExportModule,
@@ -694,6 +731,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     DxoSankeyFormatModule,
     DxoSankeyHatchingModule,
     DxoSankeyHoverStyleModule,
+    DxoSankeyKeyboardNavigationModule,
     DxoSankeyLabelModule,
     DxoSankeyLinkModule,
     DxoSankeyLoadingIndicatorModule,
@@ -728,6 +766,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     DxoSubtitleModule,
     DxoTooltipModule,
     DxoFormatModule,
+    DxoSankeyAccessibilityModule,
     DxoSankeyAdaptiveLayoutModule,
     DxoSankeyBorderModule,
     DxoSankeyExportModule,
@@ -735,6 +774,7 @@ export class DxSankeyComponent extends DxComponent implements OnDestroy, OnChang
     DxoSankeyFormatModule,
     DxoSankeyHatchingModule,
     DxoSankeyHoverStyleModule,
+    DxoSankeyKeyboardNavigationModule,
     DxoSankeyLabelModule,
     DxoSankeyLinkModule,
     DxoSankeyLoadingIndicatorModule,

@@ -37,9 +37,11 @@ import { DxoFontModule } from 'devextreme-angular/ui/nested';
 import { DxoFormatModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 
+import { DxoBulletAccessibilityModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletBorderModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletFontModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletFormatModule } from 'devextreme-angular/ui/bullet/nested';
+import { DxoBulletKeyboardNavigationModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletMarginModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletShadowModule } from 'devextreme-angular/ui/bullet/nested';
 import { DxoBulletSizeModule } from 'devextreme-angular/ui/bullet/nested';
@@ -64,6 +66,17 @@ import { DxoBulletTooltipModule } from 'devextreme-angular/ui/bullet/nested';
 export class DxBulletComponent extends DxComponent implements OnDestroy {
 
     instance: DxBullet = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:dxBulletOptions.color]
@@ -118,6 +131,17 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
     }
     set endScaleValue(value: number | undefined) {
         this._setOption('endScaleValue', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -316,6 +340,11 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() colorChange: EventEmitter<string>;
 
     /**
@@ -337,6 +366,11 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() endScaleValueChange: EventEmitter<number | undefined>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -422,11 +456,13 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'colorChange' },
             { emit: 'disabledChange' },
             { emit: 'elementAttrChange' },
             { emit: 'encodeHtmlChange' },
             { emit: 'endScaleValueChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'marginChange' },
             { emit: 'pathModifiedChange' },
             { emit: 'rtlEnabledChange' },
@@ -466,9 +502,11 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
     DxoFontModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoBulletAccessibilityModule,
     DxoBulletBorderModule,
     DxoBulletFontModule,
     DxoBulletFormatModule,
+    DxoBulletKeyboardNavigationModule,
     DxoBulletMarginModule,
     DxoBulletShadowModule,
     DxoBulletSizeModule,
@@ -485,9 +523,11 @@ export class DxBulletComponent extends DxComponent implements OnDestroy {
     DxoFontModule,
     DxoFormatModule,
     DxoShadowModule,
+    DxoBulletAccessibilityModule,
     DxoBulletBorderModule,
     DxoBulletFontModule,
     DxoBulletFormatModule,
+    DxoBulletKeyboardNavigationModule,
     DxoBulletMarginModule,
     DxoBulletShadowModule,
     DxoBulletSizeModule,

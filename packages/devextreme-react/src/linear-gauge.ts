@@ -65,9 +65,11 @@ const LinearGauge = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         animation: { optionName: "animation", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
         geometry: { optionName: "geometry", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
         margin: { optionName: "margin", isCollectionItem: false },
         rangeContainer: { optionName: "rangeContainer", isCollectionItem: false },
@@ -94,6 +96,24 @@ const LinearGauge = memo(
   ),
 ) as (props: React.PropsWithChildren<ILinearGaugeOptions> & { ref?: Ref<LinearGaugeRef> }) => ReactElement | null;
 
+
+// owners:
+// LinearGauge
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // LinearGauge
@@ -269,6 +289,24 @@ const _componentGeometry = (props: IGeometryProps) => {
 };
 
 const Geometry = Object.assign<typeof _componentGeometry, NestedComponentMeta>(_componentGeometry, {
+  componentType: "option",
+});
+
+// owners:
+// LinearGauge
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -817,6 +855,8 @@ export {
   LinearGauge,
   ILinearGaugeOptions,
   LinearGaugeRef,
+  Accessibility,
+  IAccessibilityProps,
   Animation,
   IAnimationProps,
   BackgroundColor,
@@ -833,6 +873,8 @@ export {
   IFormatProps,
   Geometry,
   IGeometryProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   LoadingIndicator,

@@ -170,7 +170,7 @@ export type InitializedEvent = InitializedEventInfo<dxFunnel>;
  * @type object
  * @inherits NativeEventInfo,FunnelItemInfo
  */
-export type ItemClickEvent = NativeEventInfo<dxFunnel, MouseEvent | PointerEvent> & FunnelItemInfo;
+export type ItemClickEvent = NativeEventInfo<dxFunnel, KeyboardEvent | MouseEvent | PointerEvent> & FunnelItemInfo;
 
 /**
  * @docid _viz_funnel_LegendClickEvent
@@ -178,7 +178,7 @@ export type ItemClickEvent = NativeEventInfo<dxFunnel, MouseEvent | PointerEvent
  * @type object
  * @inherits NativeEventInfo,FunnelItemInfo
  */
-export type LegendClickEvent = NativeEventInfo<dxFunnel, MouseEvent | PointerEvent> & FunnelItemInfo;
+export type LegendClickEvent = NativeEventInfo<dxFunnel, KeyboardEvent | MouseEvent | PointerEvent> & FunnelItemInfo;
 
 /**
  * @docid _viz_funnel_OptionChangedEvent

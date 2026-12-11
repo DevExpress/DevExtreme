@@ -61,9 +61,11 @@ const TreeMap = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         colorizer: { optionName: "colorizer", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
         group: { optionName: "group", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
         size: { optionName: "size", isCollectionItem: false },
         tile: { optionName: "tile", isCollectionItem: false },
@@ -86,6 +88,24 @@ const TreeMap = memo(
   ),
 ) as (props: React.PropsWithChildren<ITreeMapOptions> & { ref?: Ref<TreeMapRef> }) => ReactElement | null;
 
+
+// owners:
+// TreeMap
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // Group
@@ -310,6 +330,24 @@ const _componentHoverStyle = (props: IHoverStyleProps) => {
 };
 
 const HoverStyle = Object.assign<typeof _componentHoverStyle, NestedComponentMeta>(_componentHoverStyle, {
+  componentType: "option",
+});
+
+// owners:
+// TreeMap
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -705,6 +743,8 @@ export {
   TreeMap,
   ITreeMapOptions,
   TreeMapRef,
+  Accessibility,
+  IAccessibilityProps,
   Border,
   IBorderProps,
   Colorizer,
@@ -721,6 +761,8 @@ export {
   IGroupLabelProps,
   HoverStyle,
   IHoverStyleProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   LoadingIndicator,

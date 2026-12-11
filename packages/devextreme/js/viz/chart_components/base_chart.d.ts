@@ -144,6 +144,32 @@ export interface BaseChartOptions<
 > extends BaseWidgetOptions<TComponent> {
     /**
      * @docid
+     * @public
+     */
+    accessibility?: {
+      /**
+       * @docid
+       * @type_function_param1 pointInfo:object
+       * @type_function_return string
+       * @default undefined
+       * @notUsedInTheme
+       */
+      customizePointDescription?: ((pointInfo: any) => string) | undefined;
+      /**
+       * @docid
+       * @default undefined
+       * @notUsedInTheme
+       */
+      customizeSeriesDescription?: ((seriesInfo: { seriesName?: any; seriesIndex?: number; seriesColor?: string }) => string) | undefined;
+      /**
+       * @docid
+       * @default undefined
+       * @notUsedInTheme
+       */
+      description?: string | undefined;
+    };
+    /**
+     * @docid
      * @type object
      * @public
      */

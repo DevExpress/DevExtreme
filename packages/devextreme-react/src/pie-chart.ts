@@ -64,12 +64,14 @@ const PieChart = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         adaptiveLayout: { optionName: "adaptiveLayout", isCollectionItem: false },
         animation: { optionName: "animation", isCollectionItem: false },
         annotation: { optionName: "annotations", isCollectionItem: true },
         commonAnnotationSettings: { optionName: "commonAnnotationSettings", isCollectionItem: false },
         commonSeriesSettings: { optionName: "commonSeriesSettings", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         legend: { optionName: "legend", isCollectionItem: false },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
         margin: { optionName: "margin", isCollectionItem: false },
@@ -105,6 +107,26 @@ const PieChart = memo(
   ),
 ) as (props: React.PropsWithChildren<IPieChartOptions> & { ref?: Ref<PieChartRef> }) => ReactElement | null;
 
+
+// owners:
+// PieChart
+type IAccessibilityProps = React.PropsWithChildren<{
+  customizePointDescription?: ((pointInfo: any) => string) | undefined;
+  customizeSeriesDescription?: ((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string) | undefined;
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // PieChart
@@ -702,6 +724,24 @@ const _componentImage = (props: IImageProps) => {
 };
 
 const Image = Object.assign<typeof _componentImage, NestedComponentMeta>(_componentImage, {
+  componentType: "option",
+});
+
+// owners:
+// PieChart
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -1435,6 +1475,8 @@ export {
   PieChart,
   IPieChartOptions,
   PieChartRef,
+  Accessibility,
+  IAccessibilityProps,
   AdaptiveLayout,
   IAdaptiveLayoutProps,
   Animation,
@@ -1467,6 +1509,8 @@ export {
   IHoverStyleProps,
   Image,
   IImageProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Legend,

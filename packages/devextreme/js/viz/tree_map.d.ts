@@ -65,7 +65,7 @@ export interface InteractionInfo {
  * @type object
  * @inherits NativeEventInfo
  */
-export type ClickEvent = NativeEventInfo<dxTreeMap, MouseEvent | PointerEvent> & {
+export type ClickEvent = NativeEventInfo<dxTreeMap, KeyboardEvent | MouseEvent | PointerEvent> & {
   /** @docid _viz_tree_map_ClickEvent.node */
   readonly node: dxTreeMapNode;
 };

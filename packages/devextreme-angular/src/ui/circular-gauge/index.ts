@@ -63,6 +63,7 @@ import { DxoBorderModule } from 'devextreme-angular/ui/nested';
 import { DxoShadowModule } from 'devextreme-angular/ui/nested';
 import { DxoValueIndicatorModule } from 'devextreme-angular/ui/nested';
 
+import { DxoCircularGaugeAccessibilityModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeAnimationModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeBackgroundColorModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeBorderModule } from 'devextreme-angular/ui/circular-gauge/nested';
@@ -71,6 +72,7 @@ import { DxoCircularGaugeExportModule } from 'devextreme-angular/ui/circular-gau
 import { DxoCircularGaugeFontModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeFormatModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeGeometryModule } from 'devextreme-angular/ui/circular-gauge/nested';
+import { DxoCircularGaugeKeyboardNavigationModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeLabelModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeLoadingIndicatorModule } from 'devextreme-angular/ui/circular-gauge/nested';
 import { DxoCircularGaugeMarginModule } from 'devextreme-angular/ui/circular-gauge/nested';
@@ -116,6 +118,17 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     }
 
     instance: DxCircularGauge = null;
+
+    /**
+     * [descr:BaseWidgetOptions.accessibility]
+     */
+    @Input()
+    get accessibility(): { description?: string | undefined } {
+        return this._getOption('accessibility');
+    }
+    set accessibility(value: { description?: string | undefined }) {
+        this._setOption('accessibility', value);
+    }
 
     /**
      * [descr:BaseGaugeOptions.animation]
@@ -203,6 +216,17 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     }
     set geometry(value: { endAngle?: number, startAngle?: number }) {
         this._setOption('geometry', value);
+    }
+
+    /**
+     * [descr:BaseWidgetOptions.keyboardNavigation]
+     */
+    @Input()
+    get keyboardNavigation(): { enabled?: boolean } {
+        return this._getOption('keyboardNavigation');
+    }
+    set keyboardNavigation(value: { enabled?: boolean }) {
+        this._setOption('keyboardNavigation', value);
     }
 
     /**
@@ -423,6 +447,11 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() accessibilityChange: EventEmitter<{ description?: string | undefined }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() animationChange: EventEmitter<{ duration?: number, easing?: AnimationEaseMode, enabled?: boolean }>;
 
     /**
@@ -459,6 +488,11 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
     @Output() geometryChange: EventEmitter<{ endAngle?: number, startAngle?: number }>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
+    @Output() keyboardNavigationChange: EventEmitter<{ enabled?: boolean }>;
 
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
@@ -555,6 +589,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
             { subscribe: 'optionChanged', emit: 'onOptionChanged' },
             { subscribe: 'tooltipHidden', emit: 'onTooltipHidden' },
             { subscribe: 'tooltipShown', emit: 'onTooltipShown' },
+            { emit: 'accessibilityChange' },
             { emit: 'animationChange' },
             { emit: 'centerTemplateChange' },
             { emit: 'containerBackgroundColorChange' },
@@ -563,6 +598,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
             { emit: 'encodeHtmlChange' },
             { emit: 'exportChange' },
             { emit: 'geometryChange' },
+            { emit: 'keyboardNavigationChange' },
             { emit: 'loadingIndicatorChange' },
             { emit: 'marginChange' },
             { emit: 'pathModifiedChange' },
@@ -649,6 +685,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     DxoBorderModule,
     DxoShadowModule,
     DxoValueIndicatorModule,
+    DxoCircularGaugeAccessibilityModule,
     DxoCircularGaugeAnimationModule,
     DxoCircularGaugeBackgroundColorModule,
     DxoCircularGaugeBorderModule,
@@ -657,6 +694,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     DxoCircularGaugeFontModule,
     DxoCircularGaugeFormatModule,
     DxoCircularGaugeGeometryModule,
+    DxoCircularGaugeKeyboardNavigationModule,
     DxoCircularGaugeLabelModule,
     DxoCircularGaugeLoadingIndicatorModule,
     DxoCircularGaugeMarginModule,
@@ -702,6 +740,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     DxoBorderModule,
     DxoShadowModule,
     DxoValueIndicatorModule,
+    DxoCircularGaugeAccessibilityModule,
     DxoCircularGaugeAnimationModule,
     DxoCircularGaugeBackgroundColorModule,
     DxoCircularGaugeBorderModule,
@@ -710,6 +749,7 @@ export class DxCircularGaugeComponent extends DxComponent implements OnDestroy, 
     DxoCircularGaugeFontModule,
     DxoCircularGaugeFormatModule,
     DxoCircularGaugeGeometryModule,
+    DxoCircularGaugeKeyboardNavigationModule,
     DxoCircularGaugeLabelModule,
     DxoCircularGaugeLoadingIndicatorModule,
     DxoCircularGaugeMarginModule,

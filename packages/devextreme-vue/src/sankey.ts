@@ -49,6 +49,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "adaptiveLayout" |
   "alignment" |
   "dataSource" |
@@ -57,6 +58,7 @@ type AccessibleOptions = Pick<Properties,
   "encodeHtml" |
   "export" |
   "hoverEnabled" |
+  "keyboardNavigation" |
   "label" |
   "link" |
   "loadingIndicator" |
@@ -95,6 +97,7 @@ interface DxSankey extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     adaptiveLayout: Object as PropType<Record<string, any>>,
     alignment: [Array, String] as PropType<Array<VerticalAlignment> | VerticalAlignment>,
     dataSource: [Array, Object, String] as PropType<Array<any> | DataSource | DataSourceOptions | null | Store | string | Record<string, any>>,
@@ -103,6 +106,7 @@ const componentConfig = {
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
     hoverEnabled: Boolean,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     label: Object as PropType<Record<string, any>>,
     link: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
@@ -137,6 +141,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:adaptiveLayout": null,
     "update:alignment": null,
     "update:dataSource": null,
@@ -145,6 +150,7 @@ const componentConfig = {
     "update:encodeHtml": null,
     "update:export": null,
     "update:hoverEnabled": null,
+    "update:keyboardNavigation": null,
     "update:label": null,
     "update:link": null,
     "update:loadingIndicator": null,
@@ -185,8 +191,10 @@ const componentConfig = {
     (this as any).$_WidgetClass = Sankey;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       adaptiveLayout: { isCollectionItem: false, optionName: "adaptiveLayout" },
       export: { isCollectionItem: false, optionName: "export" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       label: { isCollectionItem: false, optionName: "label" },
       link: { isCollectionItem: false, optionName: "link" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
@@ -203,6 +211,23 @@ prepareComponentConfig(componentConfig);
 
 const DxSankey = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAdaptiveLayoutConfig = {
   emits: {
@@ -383,6 +408,23 @@ const DxHoverStyle = defineComponent(DxHoverStyleConfig);
   hatching: { isCollectionItem: false, optionName: "hatching" },
   sankeyborder: { isCollectionItem: false, optionName: "border" }
 };
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -751,6 +793,7 @@ const DxTooltipBorder = defineComponent(DxTooltipBorderConfig);
 export default DxSankey;
 export {
   DxSankey,
+  DxAccessibility,
   DxAdaptiveLayout,
   DxBorder,
   DxExport,
@@ -758,6 +801,7 @@ export {
   DxFormat,
   DxHatching,
   DxHoverStyle,
+  DxKeyboardNavigation,
   DxLabel,
   DxLink,
   DxLoadingIndicator,

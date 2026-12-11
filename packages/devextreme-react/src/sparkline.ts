@@ -51,6 +51,8 @@ const Sparkline = memo(
       const independentEvents = useMemo(() => (["onDisposing","onDrawn","onExported","onExporting","onFileSaving","onIncidentOccurred","onInitialized","onTooltipHidden","onTooltipShown"]), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         margin: { optionName: "margin", isCollectionItem: false },
         size: { optionName: "size", isCollectionItem: false },
         tooltip: { optionName: "tooltip", isCollectionItem: false }
@@ -69,6 +71,24 @@ const Sparkline = memo(
   ),
 ) as (props: React.PropsWithChildren<ISparklineOptions> & { ref?: Ref<SparklineRef> }) => ReactElement | null;
 
+
+// owners:
+// Sparkline
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // Tooltip
@@ -135,6 +155,24 @@ const _componentFormat = (props: IFormatProps) => {
 };
 
 const Format = Object.assign<typeof _componentFormat, NestedComponentMeta>(_componentFormat, {
+  componentType: "option",
+});
+
+// owners:
+// Sparkline
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -263,12 +301,16 @@ export {
   Sparkline,
   ISparklineOptions,
   SparklineRef,
+  Accessibility,
+  IAccessibilityProps,
   Border,
   IBorderProps,
   Font,
   IFontProps,
   Format,
   IFormatProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Margin,
   IMarginProps,
   Shadow,

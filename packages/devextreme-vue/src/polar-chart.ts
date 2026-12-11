@@ -85,6 +85,7 @@ import  * as CommonChartTypes from "devextreme/common/charts";
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "adaptiveLayout" |
   "animation" |
   "annotations" |
@@ -104,6 +105,7 @@ type AccessibleOptions = Pick<Properties,
   "elementAttr" |
   "encodeHtml" |
   "export" |
+  "keyboardNavigation" |
   "legend" |
   "loadingIndicator" |
   "margin" |
@@ -153,6 +155,7 @@ interface DxPolarChart extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     adaptiveLayout: Object as PropType<Record<string, any>>,
     animation: [Boolean, Object] as PropType<boolean | Record<string, any>>,
     annotations: Array as PropType<Array<any | dxPolarChartAnnotationConfig>>,
@@ -172,6 +175,7 @@ const componentConfig = {
     elementAttr: Object as PropType<Record<string, any>>,
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     legend: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
     margin: Object as PropType<Record<string, any>>,
@@ -217,6 +221,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:adaptiveLayout": null,
     "update:animation": null,
     "update:annotations": null,
@@ -236,6 +241,7 @@ const componentConfig = {
     "update:elementAttr": null,
     "update:encodeHtml": null,
     "update:export": null,
+    "update:keyboardNavigation": null,
     "update:legend": null,
     "update:loadingIndicator": null,
     "update:margin": null,
@@ -287,6 +293,7 @@ const componentConfig = {
     (this as any).$_WidgetClass = PolarChart;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       adaptiveLayout: { isCollectionItem: false, optionName: "adaptiveLayout" },
       animation: { isCollectionItem: false, optionName: "animation" },
       annotation: { isCollectionItem: true, optionName: "annotations" },
@@ -296,6 +303,7 @@ const componentConfig = {
       commonSeriesSettings: { isCollectionItem: false, optionName: "commonSeriesSettings" },
       dataPrepareSettings: { isCollectionItem: false, optionName: "dataPrepareSettings" },
       export: { isCollectionItem: false, optionName: "export" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       legend: { isCollectionItem: false, optionName: "legend" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
       margin: { isCollectionItem: false, optionName: "margin" },
@@ -314,6 +322,27 @@ prepareComponentConfig(componentConfig);
 
 const DxPolarChart = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:customizePointDescription": null,
+    "update:customizeSeriesDescription": null,
+    "update:description": null,
+  },
+  props: {
+    customizePointDescription: Function as PropType<((pointInfo: any) => string)>,
+    customizeSeriesDescription: Function as PropType<((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string)>,
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAdaptiveLayoutConfig = {
   emits: {
@@ -1482,6 +1511,23 @@ prepareConfigurationComponentConfig(DxImageConfig);
 const DxImage = defineComponent(DxImageConfig);
 
 (DxImage as any).$_optionName = "image";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -2739,6 +2785,7 @@ const DxWholeRange = defineComponent(DxWholeRangeConfig);
 export default DxPolarChart;
 export {
   DxPolarChart,
+  DxAccessibility,
   DxAdaptiveLayout,
   DxAnimation,
   DxAnnotation,
@@ -2772,6 +2819,7 @@ export {
   DxHatching,
   DxHoverStyle,
   DxImage,
+  DxKeyboardNavigation,
   DxLabel,
   DxLegend,
   DxLegendTitle,

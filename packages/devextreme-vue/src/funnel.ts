@@ -55,6 +55,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "adaptiveLayout" |
   "algorithm" |
   "argumentField" |
@@ -67,6 +68,7 @@ type AccessibleOptions = Pick<Properties,
   "hoverEnabled" |
   "inverted" |
   "item" |
+  "keyboardNavigation" |
   "label" |
   "legend" |
   "loadingIndicator" |
@@ -106,6 +108,7 @@ interface DxFunnel extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     adaptiveLayout: Object as PropType<Record<string, any>>,
     algorithm: String as PropType<FunnelAlgorithm>,
     argumentField: String,
@@ -118,6 +121,7 @@ const componentConfig = {
     hoverEnabled: Boolean,
     inverted: Boolean,
     item: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     label: Object as PropType<Record<string, any>>,
     legend: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
@@ -153,6 +157,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:adaptiveLayout": null,
     "update:algorithm": null,
     "update:argumentField": null,
@@ -165,6 +170,7 @@ const componentConfig = {
     "update:hoverEnabled": null,
     "update:inverted": null,
     "update:item": null,
+    "update:keyboardNavigation": null,
     "update:label": null,
     "update:legend": null,
     "update:loadingIndicator": null,
@@ -206,10 +212,12 @@ const componentConfig = {
     (this as any).$_WidgetClass = Funnel;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       adaptiveLayout: { isCollectionItem: false, optionName: "adaptiveLayout" },
       export: { isCollectionItem: false, optionName: "export" },
       funnelTitle: { isCollectionItem: false, optionName: "title" },
       item: { isCollectionItem: false, optionName: "item" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       label: { isCollectionItem: false, optionName: "label" },
       legend: { isCollectionItem: false, optionName: "legend" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
@@ -225,6 +233,23 @@ prepareComponentConfig(componentConfig);
 
 const DxFunnel = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAdaptiveLayoutConfig = {
   emits: {
@@ -541,6 +566,23 @@ prepareConfigurationComponentConfig(DxItemBorderConfig);
 const DxItemBorder = defineComponent(DxItemBorderConfig);
 
 (DxItemBorder as any).$_optionName = "border";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -1032,6 +1074,7 @@ const DxTooltipBorder = defineComponent(DxTooltipBorderConfig);
 export default DxFunnel;
 export {
   DxFunnel,
+  DxAccessibility,
   DxAdaptiveLayout,
   DxBorder,
   DxConnector,
@@ -1044,6 +1087,7 @@ export {
   DxHoverStyle,
   DxItem,
   DxItemBorder,
+  DxKeyboardNavigation,
   DxLabel,
   DxLabelBorder,
   DxLegend,

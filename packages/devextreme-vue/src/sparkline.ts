@@ -38,6 +38,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "argumentField" |
   "barNegativeColor" |
   "barPositiveColor" |
@@ -47,6 +48,7 @@ type AccessibleOptions = Pick<Properties,
   "encodeHtml" |
   "firstLastColor" |
   "ignoreEmptyPoints" |
+  "keyboardNavigation" |
   "lineColor" |
   "lineWidth" |
   "lossColor" |
@@ -87,6 +89,7 @@ interface DxSparkline extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     argumentField: String,
     barNegativeColor: String,
     barPositiveColor: String,
@@ -96,6 +99,7 @@ const componentConfig = {
     encodeHtml: Boolean,
     firstLastColor: String,
     ignoreEmptyPoints: Boolean,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     lineColor: String,
     lineWidth: Number,
     lossColor: String,
@@ -132,6 +136,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:argumentField": null,
     "update:barNegativeColor": null,
     "update:barPositiveColor": null,
@@ -141,6 +146,7 @@ const componentConfig = {
     "update:encodeHtml": null,
     "update:firstLastColor": null,
     "update:ignoreEmptyPoints": null,
+    "update:keyboardNavigation": null,
     "update:lineColor": null,
     "update:lineWidth": null,
     "update:lossColor": null,
@@ -183,6 +189,8 @@ const componentConfig = {
     (this as any).$_WidgetClass = Sparkline;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       margin: { isCollectionItem: false, optionName: "margin" },
       size: { isCollectionItem: false, optionName: "size" },
       tooltip: { isCollectionItem: false, optionName: "tooltip" }
@@ -194,6 +202,23 @@ prepareComponentConfig(componentConfig);
 
 const DxSparkline = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxBorderConfig = {
   emits: {
@@ -273,6 +298,23 @@ prepareConfigurationComponentConfig(DxFormatConfig);
 const DxFormat = defineComponent(DxFormatConfig);
 
 (DxFormat as any).$_optionName = "format";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxMarginConfig = {
   emits: {
@@ -397,9 +439,11 @@ const DxTooltip = defineComponent(DxTooltipConfig);
 export default DxSparkline;
 export {
   DxSparkline,
+  DxAccessibility,
   DxBorder,
   DxFont,
   DxFormat,
+  DxKeyboardNavigation,
   DxMargin,
   DxShadow,
   DxSize,

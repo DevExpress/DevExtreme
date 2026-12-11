@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './aggregation-interval';
 export * from './aggregation';
 export * from './argument-format';
@@ -23,6 +24,7 @@ export * from './height';
 export * from './hover-style';
 export * from './image';
 export * from './indent';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './length';
 export * from './loading-indicator';

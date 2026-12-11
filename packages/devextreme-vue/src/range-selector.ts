@@ -74,6 +74,7 @@ import  * as CommonChartTypes from "devextreme/common/charts";
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "background" |
   "behavior" |
   "chart" |
@@ -85,6 +86,7 @@ type AccessibleOptions = Pick<Properties,
   "encodeHtml" |
   "export" |
   "indent" |
+  "keyboardNavigation" |
   "loadingIndicator" |
   "margin" |
   "onDisposing" |
@@ -117,6 +119,7 @@ interface DxRangeSelector extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     background: Object as PropType<Record<string, any>>,
     behavior: Object as PropType<Record<string, any>>,
     chart: Object as PropType<Record<string, any>>,
@@ -128,6 +131,7 @@ const componentConfig = {
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
     indent: Object as PropType<Record<string, any>>,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
     margin: Object as PropType<Record<string, any>>,
     onDisposing: Function as PropType<((e: DisposingEvent) => void)>,
@@ -156,6 +160,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:background": null,
     "update:behavior": null,
     "update:chart": null,
@@ -167,6 +172,7 @@ const componentConfig = {
     "update:encodeHtml": null,
     "update:export": null,
     "update:indent": null,
+    "update:keyboardNavigation": null,
     "update:loadingIndicator": null,
     "update:margin": null,
     "update:onDisposing": null,
@@ -201,11 +207,13 @@ const componentConfig = {
     (this as any).$_WidgetClass = RangeSelector;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       background: { isCollectionItem: false, optionName: "background" },
       behavior: { isCollectionItem: false, optionName: "behavior" },
       chart: { isCollectionItem: false, optionName: "chart" },
       export: { isCollectionItem: false, optionName: "export" },
       indent: { isCollectionItem: false, optionName: "indent" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
       margin: { isCollectionItem: false, optionName: "margin" },
       scale: { isCollectionItem: false, optionName: "scale" },
@@ -223,6 +231,23 @@ prepareComponentConfig(componentConfig);
 
 const DxRangeSelector = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:description": null,
+  },
+  props: {
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAggregationConfig = {
   emits: {
@@ -1031,6 +1056,23 @@ prepareConfigurationComponentConfig(DxIndentConfig);
 const DxIndent = defineComponent(DxIndentConfig);
 
 (DxIndent as any).$_optionName = "indent";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -2156,6 +2198,7 @@ const DxWidth = defineComponent(DxWidthConfig);
 export default DxRangeSelector;
 export {
   DxRangeSelector,
+  DxAccessibility,
   DxAggregation,
   DxAggregationInterval,
   DxArgumentFormat,
@@ -2181,6 +2224,7 @@ export {
   DxHoverStyle,
   DxImage,
   DxIndent,
+  DxKeyboardNavigation,
   DxLabel,
   DxLength,
   DxLoadingIndicator,

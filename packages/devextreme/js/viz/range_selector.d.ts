@@ -131,7 +131,7 @@ export type OptionChangedEvent = EventInfo<dxRangeSelector> & ChangedOptionInfo;
  * @type object
  * @inherits NativeEventInfo
  */
-export type ValueChangedEvent = NativeEventInfo<dxRangeSelector, MouseEvent | TouchEvent> & {
+export type ValueChangedEvent = NativeEventInfo<dxRangeSelector, KeyboardEvent | MouseEvent | TouchEvent> & {
   /** @docid _viz_range_selector_ValueChangedEvent.value */
   readonly value: Array<number | string | Date>;
   /** @docid _viz_range_selector_ValueChangedEvent.previousValue */

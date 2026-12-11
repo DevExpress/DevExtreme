@@ -63,11 +63,13 @@ const VectorMap = memo(
       }), []);
 
       const expectedChildren = useMemo(() => ({
+        accessibility: { optionName: "accessibility", isCollectionItem: false },
         annotation: { optionName: "annotations", isCollectionItem: true },
         background: { optionName: "background", isCollectionItem: false },
         commonAnnotationSettings: { optionName: "commonAnnotationSettings", isCollectionItem: false },
         controlBar: { optionName: "controlBar", isCollectionItem: false },
         export: { optionName: "export", isCollectionItem: false },
+        keyboardNavigation: { optionName: "keyboardNavigation", isCollectionItem: false },
         layer: { optionName: "layers", isCollectionItem: true },
         legend: { optionName: "legends", isCollectionItem: true },
         loadingIndicator: { optionName: "loadingIndicator", isCollectionItem: false },
@@ -93,6 +95,24 @@ const VectorMap = memo(
   ),
 ) as (props: React.PropsWithChildren<IVectorMapOptions> & { ref?: Ref<VectorMapRef> }) => ReactElement | null;
 
+
+// owners:
+// VectorMap
+type IAccessibilityProps = React.PropsWithChildren<{
+  description?: string | undefined;
+}>
+const _componentAccessibility = (props: IAccessibilityProps) => {
+  return React.createElement(NestedOption<IAccessibilityProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "accessibility",
+    },
+  });
+};
+
+const Accessibility = Object.assign<typeof _componentAccessibility, NestedComponentMeta>(_componentAccessibility, {
+  componentType: "option",
+});
 
 // owners:
 // VectorMap
@@ -429,6 +449,24 @@ const _componentImage = (props: IImageProps) => {
 };
 
 const Image = Object.assign<typeof _componentImage, NestedComponentMeta>(_componentImage, {
+  componentType: "option",
+});
+
+// owners:
+// VectorMap
+type IKeyboardNavigationProps = React.PropsWithChildren<{
+  enabled?: boolean;
+}>
+const _componentKeyboardNavigation = (props: IKeyboardNavigationProps) => {
+  return React.createElement(NestedOption<IKeyboardNavigationProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "keyboardNavigation",
+    },
+  });
+};
+
+const KeyboardNavigation = Object.assign<typeof _componentKeyboardNavigation, NestedComponentMeta>(_componentKeyboardNavigation, {
   componentType: "option",
 });
 
@@ -1018,6 +1056,8 @@ export {
   VectorMap,
   IVectorMapOptions,
   VectorMapRef,
+  Accessibility,
+  IAccessibilityProps,
   Annotation,
   IAnnotationProps,
   AnnotationBorder,
@@ -1036,6 +1076,8 @@ export {
   IFontProps,
   Image,
   IImageProps,
+  KeyboardNavigation,
+  IKeyboardNavigationProps,
   Label,
   ILabelProps,
   Layer,

@@ -71,6 +71,7 @@ import {
 import { prepareConfigurationComponentConfig } from "./core/index";
 
 type AccessibleOptions = Pick<Properties,
+  "accessibility" |
   "adaptiveLayout" |
   "animation" |
   "annotations" |
@@ -87,6 +88,7 @@ type AccessibleOptions = Pick<Properties,
   "encodeHtml" |
   "export" |
   "innerRadius" |
+  "keyboardNavigation" |
   "legend" |
   "loadingIndicator" |
   "margin" |
@@ -131,6 +133,7 @@ interface DxPieChart extends AccessibleOptions {
 
 const componentConfig = {
   props: {
+    accessibility: Object as PropType<Record<string, any>>,
     adaptiveLayout: Object as PropType<Record<string, any>>,
     animation: [Boolean, Object] as PropType<boolean | Record<string, any>>,
     annotations: Array as PropType<Array<any | dxPieChartAnnotationConfig>>,
@@ -147,6 +150,7 @@ const componentConfig = {
     encodeHtml: Boolean,
     export: Object as PropType<Record<string, any>>,
     innerRadius: Number,
+    keyboardNavigation: Object as PropType<Record<string, any>>,
     legend: Object as PropType<Record<string, any>>,
     loadingIndicator: Object as PropType<Record<string, any>>,
     margin: Object as PropType<Record<string, any>>,
@@ -187,6 +191,7 @@ const componentConfig = {
   emits: {
     "update:isActive": null,
     "update:hoveredElement": null,
+    "update:accessibility": null,
     "update:adaptiveLayout": null,
     "update:animation": null,
     "update:annotations": null,
@@ -203,6 +208,7 @@ const componentConfig = {
     "update:encodeHtml": null,
     "update:export": null,
     "update:innerRadius": null,
+    "update:keyboardNavigation": null,
     "update:legend": null,
     "update:loadingIndicator": null,
     "update:margin": null,
@@ -249,12 +255,14 @@ const componentConfig = {
     (this as any).$_WidgetClass = PieChart;
     (this as any).$_hasAsyncTemplate = true;
     (this as any).$_expectedChildren = {
+      accessibility: { isCollectionItem: false, optionName: "accessibility" },
       adaptiveLayout: { isCollectionItem: false, optionName: "adaptiveLayout" },
       animation: { isCollectionItem: false, optionName: "animation" },
       annotation: { isCollectionItem: true, optionName: "annotations" },
       commonAnnotationSettings: { isCollectionItem: false, optionName: "commonAnnotationSettings" },
       commonSeriesSettings: { isCollectionItem: false, optionName: "commonSeriesSettings" },
       export: { isCollectionItem: false, optionName: "export" },
+      keyboardNavigation: { isCollectionItem: false, optionName: "keyboardNavigation" },
       legend: { isCollectionItem: false, optionName: "legend" },
       loadingIndicator: { isCollectionItem: false, optionName: "loadingIndicator" },
       margin: { isCollectionItem: false, optionName: "margin" },
@@ -272,6 +280,27 @@ prepareComponentConfig(componentConfig);
 
 const DxPieChart = defineComponent(componentConfig);
 
+
+const DxAccessibilityConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:customizePointDescription": null,
+    "update:customizeSeriesDescription": null,
+    "update:description": null,
+  },
+  props: {
+    customizePointDescription: Function as PropType<((pointInfo: any) => string)>,
+    customizeSeriesDescription: Function as PropType<((seriesInfo: { seriesColor: string, seriesIndex: number, seriesName: any }) => string)>,
+    description: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxAccessibilityConfig);
+
+const DxAccessibility = defineComponent(DxAccessibilityConfig);
+
+(DxAccessibility as any).$_optionName = "accessibility";
 
 const DxAdaptiveLayoutConfig = {
   emits: {
@@ -814,6 +843,23 @@ prepareConfigurationComponentConfig(DxImageConfig);
 const DxImage = defineComponent(DxImageConfig);
 
 (DxImage as any).$_optionName = "image";
+
+const DxKeyboardNavigationConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:enabled": null,
+  },
+  props: {
+    enabled: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxKeyboardNavigationConfig);
+
+const DxKeyboardNavigation = defineComponent(DxKeyboardNavigationConfig);
+
+(DxKeyboardNavigation as any).$_optionName = "keyboardNavigation";
 
 const DxLabelConfig = {
   emits: {
@@ -1461,6 +1507,7 @@ const DxTooltipBorder = defineComponent(DxTooltipBorderConfig);
 export default DxPieChart;
 export {
   DxPieChart,
+  DxAccessibility,
   DxAdaptiveLayout,
   DxAnimation,
   DxAnnotation,
@@ -1477,6 +1524,7 @@ export {
   DxHatching,
   DxHoverStyle,
   DxImage,
+  DxKeyboardNavigation,
   DxLabel,
   DxLegend,
   DxLegendTitle,

@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './adaptive-layout';
 export * from './aggregation-interval';
 export * from './aggregation';
@@ -46,6 +47,7 @@ export * from './horizontal-line-label';
 export * from './horizontal-line';
 export * from './hover-style';
 export * from './image';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './legend-title-subtitle';
 export * from './legend-title';

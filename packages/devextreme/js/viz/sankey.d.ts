@@ -107,7 +107,7 @@ export type InitializedEvent = InitializedEventInfo<dxSankey>;
  * @type object
  * @inherits NativeEventInfo
  */
-export type LinkClickEvent = NativeEventInfo<dxSankey, MouseEvent | PointerEvent> & {
+export type LinkClickEvent = NativeEventInfo<dxSankey, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_sankey_LinkClickEvent.target */
     readonly target: dxSankeyLink;
 };
@@ -127,7 +127,7 @@ export type LinkHoverEvent = EventInfo<dxSankey> & {
  * @type object
  * @inherits NativeEventInfo
  */
-export type NodeClickEvent = NativeEventInfo<dxSankey, MouseEvent | PointerEvent> & {
+export type NodeClickEvent = NativeEventInfo<dxSankey, KeyboardEvent | MouseEvent | PointerEvent> & {
     /** @docid _viz_sankey_NodeClickEvent.target */
     readonly target: dxSankeyNode;
 };

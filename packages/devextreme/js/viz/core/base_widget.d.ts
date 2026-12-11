@@ -84,6 +84,18 @@ export type FileSavingEventInfo<T> = Cancelable & {
 export interface BaseWidgetOptions<TComponent> extends DOMComponentOptions<TComponent> {
     /**
      * @docid
+     * @public
+     */
+    accessibility?: {
+      /**
+       * @docid
+       * @default undefined
+       * @notUsedInTheme
+       */
+      description?: string | undefined;
+    };
+    /**
+     * @docid
      * @default false
      * @notUsedInTheme
      * @public
@@ -107,6 +119,18 @@ export interface BaseWidgetOptions<TComponent> extends DOMComponentOptions<TComp
      * @hidden
      */
     height?: number | string;
+    /**
+     * @docid
+     * @public
+     */
+    keyboardNavigation?: {
+      /**
+       * @docid
+       * @default true
+       * @notUsedInTheme
+       */
+      enabled?: boolean;
+    };
     /**
      * @docid
      * @type object

@@ -1,3 +1,4 @@
+export * from './accessibility';
 export * from './annotation-border';
 export * from './annotation-dxi';
 export * from './background';
@@ -7,6 +8,7 @@ export * from './control-bar';
 export * from './export';
 export * from './font';
 export * from './image';
+export * from './keyboard-navigation';
 export * from './label';
 export * from './layer-dxi';
 export * from './legend-dxi';
