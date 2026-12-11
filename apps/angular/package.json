@@ -21,13 +21,15 @@
     "zone.js": "catalog:angular"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "catalog:angular",
+    "@angular/build": "catalog:angular",
     "@angular/cli": "catalog:angular",
-    "@types/jasmine": "5.1.4",
     "@types/node": "20.11.17",
+    "@vitest/browser": "3.2.7",
     "cross-env": "7.0.3",
+    "playwright": "catalog:",
     "ts-node": "10.9.2",
-    "typescript": "catalog:angular"
+    "typescript": "catalog:angular",
+    "vitest": "3.2.7"
   },
   "scripts": {
     "ng": "ng",

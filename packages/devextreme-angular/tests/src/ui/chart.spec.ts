@@ -12,8 +12,6 @@ import {
   DxChartModule, DxChartComponent, DxScrollViewModule,
 } from 'devextreme-angular';
 
-import dxChart from 'devextreme/viz/chart';
-
 @Component({
   standalone: false,
   selector: 'test-container-component',
@@ -87,7 +85,8 @@ describe('DxChart', () => {
 
     const testComponent = fixture.componentInstance;
     const { chart } = testComponent;
-    const spy = spyOn<dxChart & { _applyChanges?: any }>(chart.instance, '_applyChanges');
+    const { instance }: { instance: any } = chart;
+    const spy = vi.spyOn(instance, '_applyChanges').mockImplementation(() => {});
 
     testComponent.dataSource = [{
       name: 1,
@@ -99,7 +98,7 @@ describe('DxChart', () => {
 
     fixture.detectChanges();
 
-    expect(spy.calls.count()).toBe(1);
+    expect(spy.mock.calls.length).toBe(1);
   });
 
   it('should not repainting twice in change detection cycle after detect changes in arrays', () => {
@@ -117,7 +116,8 @@ describe('DxChart', () => {
 
     const testComponent = fixture.componentInstance;
     const { chart } = testComponent;
-    const spy = spyOn<dxChart & { _applyChanges?: any }>(chart.instance, '_applyChanges');
+    const { instance }: { instance: any } = chart;
+    const spy = vi.spyOn(instance, '_applyChanges').mockImplementation(() => {});
 
     testComponent.dataSource.push({
       name: 1,
@@ -129,7 +129,7 @@ describe('DxChart', () => {
 
     fixture.detectChanges();
 
-    expect(spy.calls.count()).toBe(1);
+    expect(spy.mock.calls.length).toBe(1);
   });
 
   it('should change strip', () => {
@@ -171,8 +171,8 @@ describe('DxChart', () => {
       },
     });
 
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    vi.useRealTimers();
+    vi.useFakeTimers();
     const fixture = TestBed.createComponent(TestContainerComponent);
     fixture.detectChanges();
 
@@ -182,6 +182,6 @@ describe('DxChart', () => {
     fixture.detectChanges();
     fixture.destroy();
     expect(testComponent.disposed);
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
   });
 });
