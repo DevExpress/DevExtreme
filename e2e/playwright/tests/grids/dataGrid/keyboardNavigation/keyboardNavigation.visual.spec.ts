@@ -2,7 +2,7 @@
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { getData } from '../../helpers/generateDataSourceData';
@@ -528,80 +528,90 @@ test.describe('Keyboard Navigation.Visual', () => {
     await testScreenshot(page, 'navigate_to_first_cell_in_first_row_when_virtual_scrolling_and_columns_are_enabled_2.png', { element: dataGrid.element });
   });
 
-  [true, false].forEach((useNative) => {
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Focus should be on the first focusable cell when pressing the Ctrl + Home key when row dragging, virtual scrolling and columns are enabled`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: getData(200, 35),
-        columnWidth: 100,
-        height: 500,
-        width: 800,
-        scrolling: {
-          mode: 'virtual',
-          columnRenderingMode: 'virtual',
-          useNative,
-        },
-        rowDragging: {
-          allowReordering: true,
-          showDragIcons: true,
-        },
+  test('Focus should be on the first focusable cell when pressing the Ctrl + Home key when row dragging, virtual scrolling and columns are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: getData(200, 35),
+          columnWidth: 100,
+          height: 500,
+          width: 800,
+          scrolling: {
+            mode: 'virtual',
+            columnRenderingMode: 'virtual',
+            useNative,
+          },
+          rowDragging: {
+            allowReordering: true,
+            showDragIcons: true,
+          },
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await dataGrid.getDataCell(0, 1).element.click();
+        await page.keyboard.press('Control+End');
+
+        await expect.poll(() => dataGrid.isScrolledToBottom()).toBe(true);
+        await expect.poll(() => dataGrid.isScrolledToRight()).toBe(true);
+        await expect(dataGrid.getDataCell(199, 35).element).toBeFocused();
+
+        await dataGrid.getDataCell(199, 35).element.click();
+        await page.keyboard.press('Control+Home');
+
+        await expect.poll(() => dataGrid.getScrollLeft()).toBeCloseTo(0);
+        await expect.poll(() => dataGrid.getScrollTop()).toBeCloseTo(0);
+        await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
+
+        await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_navigate_to_first_cell_row_dragging__virtual_scrolling__virtual_columns.png`, { element: dataGrid.element });
+
+        await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+  test('Focus should be on the last focusable cell when pressing the Ctrl + End key when row dragging, virtual scrolling and columns are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.getDataCell(0, 1).element.click();
-      await page.keyboard.press('Control+End');
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ data, isNative }) => ({
+          dataSource: data,
+          columnWidth: 100,
+          height: 500,
+          width: 800,
+          scrolling: {
+            mode: 'virtual',
+            columnRenderingMode: 'virtual',
+            useNative: isNative,
+          },
+          customizeColumns(columns) {
+            columns.push({ type: 'drag' });
+          },
+          rowDragging: {
+            allowReordering: true,
+            showDragIcons: true,
+          },
+        }), DEFAULT_SELECTOR, { arg: { data: getData(200, 35), isNative: useNative } });
 
-      await expect.poll(() => dataGrid.isScrolledToBottom()).toBe(true);
-      await expect.poll(() => dataGrid.isScrolledToRight()).toBe(true);
-      await expect(dataGrid.getDataCell(199, 35).element).toBeFocused();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await dataGrid.getDataCell(199, 35).element.click();
-      await page.keyboard.press('Control+Home');
+        await dataGrid.getDataCell(0, 0).element.click();
+        await page.keyboard.press('Control+End');
 
-      await expect.poll(() => dataGrid.getScrollLeft()).toBeCloseTo(0);
-      await expect.poll(() => dataGrid.getScrollTop()).toBeCloseTo(0);
-      await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
+        await expect.poll(() => dataGrid.isScrolledToBottom()).toBe(true);
+        await expect.poll(() => dataGrid.isScrolledToRight()).toBe(true);
+        await expect(dataGrid.getDataCell(199, 34).element).toBeFocused();
 
-      await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_navigate_to_first_cell_row_dragging__virtual_scrolling__virtual_columns.png`, { element: dataGrid.element });
-
-      await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
-    });
-
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Focus should be on the last focusable cell when pressing the Ctrl + End key when row dragging, virtual scrolling and columns are enabled`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ data, isNative }) => ({
-        dataSource: data,
-        columnWidth: 100,
-        height: 500,
-        width: 800,
-        scrolling: {
-          mode: 'virtual',
-          columnRenderingMode: 'virtual',
-          useNative: isNative,
-        },
-        customizeColumns(columns) {
-          columns.push({ type: 'drag' });
-        },
-        rowDragging: {
-          allowReordering: true,
-          showDragIcons: true,
-        },
-      }), DEFAULT_SELECTOR, { arg: { data: getData(200, 35), isNative: useNative } });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await dataGrid.getDataCell(0, 0).element.click();
-      await page.keyboard.press('Control+End');
-
-      await expect.poll(() => dataGrid.isScrolledToBottom()).toBe(true);
-      await expect.poll(() => dataGrid.isScrolledToRight()).toBe(true);
-      await expect(dataGrid.getDataCell(199, 34).element).toBeFocused();
-
-      await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_navigate_to_last_cell_row_dragging__virtual_scrolling__virtual_columns.png`, { element: dataGrid.element });
-    });
+        await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_navigate_to_last_cell_row_dragging__virtual_scrolling__virtual_columns.png`, { element: dataGrid.element });
+      });
+    }
   });
 });
 
