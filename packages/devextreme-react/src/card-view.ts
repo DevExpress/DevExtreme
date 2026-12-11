@@ -37,11 +37,11 @@ type ReplaceFieldTypes<TSource, TReplacement> = {
 }
 
 type ICardViewOptionsNarrowedEvents<TCardData = any, TKey = any> = {
-  onCardClick?: ((e: CardClickEvent) => void);
-  onCardDblClick?: ((e: CardDblClickEvent) => void);
+  onCardClick?: ((e: CardClickEvent<TCardData, TKey>) => void);
+  onCardDblClick?: ((e: CardDblClickEvent<TCardData, TKey>) => void);
   onCardInserted?: ((e: CardInsertedEvent<TCardData>) => void);
   onCardInserting?: ((e: CardInsertingEvent<TCardData>) => void);
-  onCardPrepared?: ((e: CardPreparedEvent) => void);
+  onCardPrepared?: ((e: CardPreparedEvent<TCardData, TKey>) => void);
   onCardRemoved?: ((e: CardRemovedEvent<TCardData, TKey>) => void);
   onCardRemoving?: ((e: CardRemovingEvent<TCardData, TKey>) => void);
   onCardUpdated?: ((e: CardUpdatedEvent<TCardData, TKey>) => void);
@@ -50,12 +50,12 @@ type ICardViewOptionsNarrowedEvents<TCardData = any, TKey = any> = {
   onEditCanceled?: ((e: EditCanceledEvent) => void);
   onEditCanceling?: ((e: EditCancelingEvent) => void);
   onEditingStart?: ((e: EditingStartEvent<TCardData, TKey>) => void);
-  onFieldCaptionClick?: ((e: FieldCaptionClickEvent) => void);
-  onFieldCaptionDblClick?: ((e: FieldCaptionDblClickEvent) => void);
-  onFieldCaptionPrepared?: ((e: FieldCaptionPreparedEvent) => void);
-  onFieldValueClick?: ((e: FieldValueClickEvent) => void);
-  onFieldValueDblClick?: ((e: FieldValueDblClickEvent) => void);
-  onFieldValuePrepared?: ((e: FieldValuePreparedEvent) => void);
+  onFieldCaptionClick?: ((e: FieldCaptionClickEvent<TCardData, TKey>) => void);
+  onFieldCaptionDblClick?: ((e: FieldCaptionDblClickEvent<TCardData, TKey>) => void);
+  onFieldCaptionPrepared?: ((e: FieldCaptionPreparedEvent<TCardData, TKey>) => void);
+  onFieldValueClick?: ((e: FieldValueClickEvent<TCardData, TKey>) => void);
+  onFieldValueDblClick?: ((e: FieldValueDblClickEvent<TCardData, TKey>) => void);
+  onFieldValuePrepared?: ((e: FieldValuePreparedEvent<TCardData, TKey>) => void);
   onInitNewCard?: ((e: InitNewCardEvent<TCardData>) => void);
   onSaved?: ((e: SavedEvent) => void);
   onSaving?: ((e: SavingEvent) => void);
@@ -388,7 +388,7 @@ const CardCover = Object.assign<typeof _componentCardCover, NestedComponentMeta>
 // CardView
 type ICardHeaderProps = React.PropsWithChildren<{
   items?: Array<CardViewCardHeaderItem | CardHeaderPredefinedItem>;
-  template?: ((data: CardTemplateData) => string | any) | template;
+  template?: ((data: CardTemplateData, container: any) => string | any) | template;
   visible?: boolean;
   render?: (...params: any) => React.ReactNode;
   component?: React.ComponentType<any>;
