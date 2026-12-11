@@ -256,6 +256,14 @@
       "cache": false,
       "options": {
         "srcPattern": "./js/__internal/**/*.{ts,tsx}",
+        "excludePatterns": [
+          "./js/__internal/**/__tests__/**/*",
+          "./js/__internal/**/__docs__/**/*",
+          "./js/__internal/**/test_utils/**/*",
+          "./js/__internal/**/*.test_utils.ts",
+          "./js/__internal/**/*.test.ts",
+          "./js/__internal/**/*.test.tsx"
+        ],
         "tsconfig": "./js/__internal/tsconfig.json",
         "outDir": "./artifacts/dist_ts",
         "resolvePaths": true,
