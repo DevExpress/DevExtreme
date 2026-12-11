@@ -68,6 +68,7 @@ catalog:
   vue-eslint-parser: 10.4.1
   globals: 15.14.0
   jquery: 4.0.0
+  playwright: 1.62.1
   stylelint: 16.22.0
   zod: 4.6.7
   "@playwright/test": 1.65.1
@@ -81,6 +82,7 @@ catalogs:
     "@angular-devkit/build-angular": ~20.3.40
     "@angular-devkit/architect": ~0.2003.40
     "@angular-devkit/schematics": ~20.3.40
+    "@angular/build": ~20.3.40
     "@angular/cli": ~20.3.40
     "@angular/common": ~20.3.34
     "@angular/compiler": ~20.3.34

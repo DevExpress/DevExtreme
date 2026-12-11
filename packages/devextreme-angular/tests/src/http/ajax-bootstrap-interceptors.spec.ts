@@ -81,8 +81,8 @@ describe('Using DxHttpModule in application with interceptors provided in bootst
     httpTestingControllerMock?.verify();
   });
 
-  it('should call interceptors while calling httpClient directly ', (done) => {
-    const interceptorFnSpy = spyOn(interceptors, 'interceptorFn');
+  it('should call interceptors while calling httpClient directly ', () => new Promise<void>((done) => {
+    const interceptorFnSpy = vi.spyOn(interceptors, 'interceptorFn').mockImplementation(() => {});
 
     component
       .fetchData()
@@ -90,10 +90,10 @@ describe('Using DxHttpModule in application with interceptors provided in bootst
         expect(interceptorFnSpy).toHaveBeenCalledTimes(1);
         done();
       }).finally(() => {});
-  });
+  }));
 
-  it('dataSource load() should be intercepted', (done) => {
-    const interceptorFnSpy = spyOn(interceptors, 'interceptorFn');
+  it('dataSource load() should be intercepted', () => new Promise<void>((done) => {
+    const interceptorFnSpy = vi.spyOn(interceptors, 'interceptorFn').mockImplementation(() => {});
 
     // eslint-disable-next-line no-void
     void component.loadDataSource()
@@ -101,5 +101,5 @@ describe('Using DxHttpModule in application with interceptors provided in bootst
         expect(interceptorFnSpy).toHaveBeenCalledTimes(1);
         done();
       });
-  });
+  }));
 });

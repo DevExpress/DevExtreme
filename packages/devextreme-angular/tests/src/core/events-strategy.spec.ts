@@ -4,9 +4,9 @@ describe('Events strategy API', () => {
   it('should allow to pass object with event handlers in the "on" method', () => {
     const eventsStrategy = new NgEventsStrategy({}, null);
     const handlers = [
-      jasmine.createSpy('first'),
-      jasmine.createSpy('second'),
-      jasmine.createSpy('third'),
+      vi.fn(),
+      vi.fn(),
+      vi.fn(),
     ];
 
     eventsStrategy.on({
