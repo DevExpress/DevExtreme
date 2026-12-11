@@ -7,6 +7,7 @@ import type { DataSourcePluginMembers } from '@ts/viz/core/data_source';
 import { plugin } from '@ts/viz/core/data_source';
 import { setupWidgetPrototype } from '@ts/viz/core/helpers';
 import type { Size } from '@ts/viz/core/types';
+import { FunnelKeyboardNavigation } from '@ts/viz/funnel/keyboard_navigation';
 import type { FunnelLabel } from '@ts/viz/funnel/label';
 
 import Item from './item';
@@ -72,6 +73,10 @@ class Funnel extends BaseWidget {
   _initCore(): void {
     this._group = this._renderer.g().append(this._renderer.root);
     this._items = [];
+  }
+
+  _createKeyboardNavigation(): FunnelKeyboardNavigation {
+    return new FunnelKeyboardNavigation(this);
   }
 
   _applySize(rect: number[]): number[] {

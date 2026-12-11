@@ -11,6 +11,7 @@ import type { SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import type { TooltipPluginMembers } from '@ts/viz/core/tooltip';
 import type { Size } from '@ts/viz/core/types';
 import { COLOR_MODE_GRADIENT, COLOR_MODE_SOURCE, COLOR_MODE_TARGET } from '@ts/viz/sankey/constants';
+import { SankeyKeyboardNavigation } from '@ts/viz/sankey/keyboard_navigation';
 import { layout as defaultLayoutBuilder } from '@ts/viz/sankey/layout';
 import Link from '@ts/viz/sankey/link_item';
 import Node from '@ts/viz/sankey/node_item';
@@ -129,6 +130,10 @@ class Sankey extends BaseWidget {
     this._nodes = [];
     this._links = [];
     this._gradients = [];
+  }
+
+  _createKeyboardNavigation(): SankeyKeyboardNavigation {
+    return new SankeyKeyboardNavigation(this);
   }
 
   _applySize(rect: number[]): number[] {
