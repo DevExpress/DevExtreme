@@ -10,6 +10,7 @@ import { map, normalizeEnum } from '@ts/viz/core/utils';
 import { BaseGauge, compareArrays } from '@ts/viz/gauges/base_gauge';
 import type { BaseIndicator } from '@ts/viz/gauges/base_indicators';
 import type BaseRangeContainer from '@ts/viz/gauges/base_range_container';
+import { GaugeKeyboardNavigation } from '@ts/viz/gauges/keyboard_navigation';
 
 const SHIFT_ANGLE = 90;
 
@@ -391,6 +392,10 @@ abstract class Gauge extends BaseGauge {
       widgetClass: 'dxg',
       getTemplate(): void {},
     });
+  }
+
+  _createKeyboardNavigation(): GaugeKeyboardNavigation {
+    return new GaugeKeyboardNavigation(this);
   }
 
   _disposeCore(): void {
