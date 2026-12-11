@@ -1,19 +1,10 @@
 <dx-stepper
+  [items]="steps()"
   [focusStateEnabled]="!isStepperReadonly()"
   [class.readonly]="isStepperReadonly()"
   [(selectedIndex)]="selectedIndex"
   (onSelectionChanging)="onSelectionChanging($event)"
->
-  @for (step of steps(); track step) {
-    <dxi-stepper-item
-      [label]="step.label"
-      [icon]="step.icon"
-      [isValid]="step.isValid"
-      [hint]="step.hint"
-      [optional]="step.optional"
-    ></dxi-stepper-item>
-  }
-</dx-stepper>
+></dx-stepper>
 <div class="content">
   <dx-multi-view
     [(selectedIndex)]="selectedIndex"
