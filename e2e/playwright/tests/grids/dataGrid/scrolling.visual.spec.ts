@@ -9,28 +9,11 @@ import { testScreenshot } from '../../../helpers/screenshots';
 import DataGrid from '../../../models/dataGrid';
 import { expectClass } from '../../../models/internal/classMatcher';
 import type { ColumnViewTemplateOptions } from '../helpers/asyncTemplates';
-
-function getData(rowCount: number, colCount: number): Record<string, string>[] {
-  const items: Record<string, string>[] = [];
-  for (let i = 0; i < rowCount; i += 1) {
-    const item: Record<string, string> = {};
-    for (let j = 0; j < colCount; j += 1) {
-      item[`field_${j}`] = `val_${i}_${j}`;
-    }
-    items.push(item);
-  }
-
-  return items;
-}
+import { getData } from '../helpers/generateDataSourceData';
+import { waitForScrollRender } from '../helpers/waitForScrollRender';
 
 async function getTestLoadCount(page: Page): Promise<number> {
   return page.evaluate(() => (window as any).testLoadCount as number);
-}
-
-// A virtual grid loads and renders the rows of a new scroll position a moment after the scroll.
-async function waitForScrollRender(dataGrid: DataGrid): Promise<void> {
-  await expect.poll(() => dataGrid.isReady()).toBe(true);
-  await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
 }
 
 const getRightPadding = async (dataGrid: DataGrid): Promise<number> => {

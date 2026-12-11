@@ -13,9 +13,11 @@ import DataGrid from '../../../models/dataGrid';
 import DataRow from '../../../models/dataGrid/data/row';
 import { expectClass } from '../../../models/internal/classMatcher';
 import { collectWarnings } from '../helpers/consoleWarnings';
+import { getData } from '../helpers/generateDataSourceData';
 import { getFirstDataRow } from '../helpers/getFirstDataRow';
 import { typeText } from '../../../helpers/typeText';
 import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
+import { waitForScrollRender } from '../helpers/waitForScrollRender';
 import { salesApiMock } from './apiMocks/salesApiMock';
 
 const VIRTUAL_ROW_CLASS = 'dx-virtual-row';
@@ -30,19 +32,6 @@ async function getRightScrollOffset(dataGrid: DataGrid): Promise<number> {
   const maxHorizontalOffset = await getMaxRightOffset(dataGrid);
   const scrollLeft = await dataGrid.getScrollLeft();
   return maxHorizontalOffset - scrollLeft;
-}
-
-function getData(rowCount: number, colCount: number): Record<string, string>[] {
-  const items: Record<string, string>[] = [];
-  for (let i = 0; i < rowCount; i += 1) {
-    const item: Record<string, string> = {};
-    for (let j = 0; j < colCount; j += 1) {
-      item[`field_${j}`] = `val_${i}_${j}`;
-    }
-    items.push(item);
-  }
-
-  return items;
 }
 
 function getRefreshedData(
@@ -60,12 +49,6 @@ async function getTestLoadOptions(page: Page): Promise<{ skip: number; take: num
   return page.evaluate(
     () => (window as any).testLoadOptions as { skip: number; take: number }[],
   );
-}
-
-// A virtual grid loads and renders the rows of a new scroll position a moment after the scroll.
-async function waitForScrollRender(dataGrid: DataGrid): Promise<void> {
-  await expect.poll(() => dataGrid.isReady()).toBe(true);
-  await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
 }
 
 const getScrollLeftOf = (element: ReturnType<DataGrid['getScrollContainer']>): Promise<number> => element
@@ -265,7 +248,6 @@ test.describe('Scrolling', () => {
     expect(Math.abs(scrollTop - newScrollTop) < 2, `ScrollTop ${scrollTop} changes after editing to ${newScrollTop}`).toBe(true);
   });
 
-  // Theme dependent test
   test('Ungrouping after grouping should work correctly if row rendering mode is virtual', async ({ page }) => {
     const getItems = (): Record<string, unknown>[] => {
       const items: Record<string, unknown>[] = [];
@@ -740,7 +722,6 @@ test.describe('Scrolling', () => {
     await expect.poll(getLastRows).toEqual([['data', ROWS_AMOUNT], ['detailAdaptive', ROWS_AMOUNT]]);
   });
 
-  // Theme dependent test
   test('New virtual mode. Virtual rows should not be in view port', async ({ page }) => {
     await page.evaluate(() => {
       const getItems = (): Record<string, unknown>[] => {
@@ -989,7 +970,6 @@ test.describe('Scrolling', () => {
   test.describe(() => {
     test.use({ browserSize: [800, 800] });
 
-    // Theme dependent test
     test('Rows are rendered properly when window content is scrolled (T1070388)', async ({ page }) => {
       const getItems = (): any[] => {
         const items: any[] = [];
