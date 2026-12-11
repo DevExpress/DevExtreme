@@ -11,6 +11,8 @@ import type { Bounds, Canvas, Coords } from '@ts/viz/core/types';
 import { Translator2D } from '../translators/translator2d';
 
 const MIN_SCROLL_BAR_SIZE = 10;
+const KEYBOARD_STEP_SHARE = 0.1;
+const MAX_THUMB_PERCENT = 100;
 
 type ScrollBarPosition = 'left' | 'right' | 'top' | 'bottom';
 
@@ -302,6 +304,80 @@ export let ScrollBar = class ScrollBar {
 
   customPositionIsAvailable(): boolean {
     return false;
+  }
+
+  getElement(): Element {
+    return this._scroll.element as Element;
+  }
+
+  isVertical(): boolean {
+    return this._layoutOptions.vertical;
+  }
+
+  getThumbPercent(): number {
+    const { min, max } = this._translator.getCanvasVisibleArea();
+    const track = max - min - this._thumbLength;
+    if (!(track > 0)) {
+      return 0;
+    }
+    const percent = Math.round(((this._offset - min) / track) * MAX_THUMB_PERCENT);
+    return Math.min(Math.max(percent, 0), MAX_THUMB_PERCENT);
+  }
+
+  scrollByKey(keyName: string, keyboardEvent: KeyboardEvent): boolean {
+    const position = this._getKeyPosition(keyName);
+    if (position === undefined) {
+      return false;
+    }
+    if (position !== this._offset) {
+      this._scrollTo(position, keyboardEvent);
+    }
+    return true;
+  }
+
+  _getKeyPosition(keyName: string): number | undefined {
+    const { min, max } = this._translator.getCanvasVisibleArea();
+    const lastPosition = Math.max(max - this._thumbLength, min);
+    const [backwardKey, forwardKey] = this._layoutOptions.vertical
+      ? ['upArrow', 'downArrow']
+      : ['leftArrow', 'rightArrow'];
+    const positions: Record<string, number> = {
+      [backwardKey]: this._offset - this._getKeyboardStep(),
+      [forwardKey]: this._offset + this._getKeyboardStep(),
+      pageUp: this._offset - this._thumbLength,
+      pageDown: this._offset + this._thumbLength,
+      home: min,
+      end: lastPosition,
+    };
+    const position = positions[keyName];
+    return position === undefined ? undefined : Math.min(Math.max(position, min), lastPosition);
+  }
+
+  _getKeyboardStep(): number {
+    const interval = this._translator.getInterval() as number;
+    return interval > 0 && interval <= this._thumbLength
+      ? interval
+      : this._thumbLength * KEYBOARD_STEP_SHARE;
+  }
+
+  _scrollTo(position: number, keyboardEvent: KeyboardEvent): void {
+    const scrollElement = this._scroll.element;
+    const startEvent = fireEvent({
+      type: 'dxc-scroll-start',
+      originalEvent: eventsEngine.Event(keyboardEvent),
+      target: scrollElement,
+    });
+    if (startEvent.cancel) {
+      return;
+    }
+    const shift = (position - this._offset) * this._scale;
+    fireEvent({
+      type: 'dxc-scroll-end',
+      originalEvent: eventsEngine.Event(keyboardEvent),
+      target: scrollElement,
+      offset: { x: -shift, y: -shift },
+      scrollRange: this._getRangeAtPosition(position),
+    });
   }
 
   dispose(): void {

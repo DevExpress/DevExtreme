@@ -8,6 +8,7 @@ import tooltipModule from 'viz/core/tooltip';
 import vizUtils from 'viz/core/utils_default';
 import rendererModule from 'viz/core/renderers/renderer_default';
 import domAdapter from '__internal/core/dom_adapter';
+import eventsEngine from 'common/core/events/core/events_engine';
 import { implementationsMap } from 'core/utils/size';
 import { value as viewPort, originalViewPort } from 'core/utils/view_port';
 import { initializeSizeMocks, destroySizeMocks } from '../../helpers/sizeMocks.js';
@@ -1781,6 +1782,66 @@ QUnit.test('Hide.', function(assert) {
     assert.equal(this.eventTrigger.callCount, 1);
     assert.deepEqual(this.eventTrigger.firstCall.args, ['tooltipHidden', eventObject]);
     assert.ok(this.tooltip._textHtml.empty.calledOnce, 'textHtml empty');
+});
+
+QUnit.test('Escape pressed anywhere on the page hides the shown tooltip', function(assert) {
+    const eventData = { tag: 'hovered-point' };
+    this.tooltip.update(this.options).show({ valueText: 'some-text' }, { x: 10, y: 20 }, eventData);
+    this.eventTrigger.resetHistory();
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    assert.deepEqual(this.eventTrigger.args, [['tooltipHidden', eventData]], 'hidden once');
+    assert.strictEqual(this.tooltip._wrapper.get(0).isConnected, false, 'wrapper removed from the page');
+});
+
+QUnit.test('A tooltip dismissed with Escape stays hidden when the same content is shown again', function(assert) {
+    this.tooltip.update(this.options).show({ valueText: 'some-text' }, { x: 10, y: 20 }, { target: 'hovered-point' });
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    this.eventTrigger.resetHistory();
+
+    this.tooltip.show({ valueText: 'some-text' }, { x: 12, y: 20 }, { target: 'hovered-point' });
+
+    assert.strictEqual(this.eventTrigger.callCount, 0, 'no event');
+    assert.strictEqual(this.tooltip._wrapper.get(0).isConnected, false, 'wrapper stays off the page');
+});
+
+QUnit.test('A tooltip with other content is shown after Escape dismissed the previous one', function(assert) {
+    const otherEventData = { target: 'other-point' };
+    this.tooltip.update(this.options).show({ valueText: 'some-text' }, { x: 10, y: 20 }, { target: 'hovered-point' });
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    this.eventTrigger.resetHistory();
+
+    this.tooltip.show({ valueText: 'other-text' }, { x: 40, y: 20 }, otherEventData);
+
+    assert.deepEqual(this.eventTrigger.args, [['tooltipShown', otherEventData]], 'shown');
+    assert.strictEqual(this.tooltip._wrapper.get(0).isConnected, true, 'wrapper on the page');
+});
+
+QUnit.test('The pointer leaving the widget lets a tooltip dismissed with Escape show again', function(assert) {
+    const widgetRoot = $('<div>').appendTo('#qunit-fixture').get(0);
+    const eventData = { target: 'hovered-point' };
+    const tooltip = new Tooltip({ eventTrigger: this.eventTrigger, widgetRoot, widget: {} });
+    tooltip.update(this.options).show({ valueText: 'some-text' }, { x: 10, y: 20 }, eventData);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    eventsEngine.trigger(widgetRoot, 'dxpointerleave');
+    this.eventTrigger.resetHistory();
+
+    tooltip.show({ valueText: 'some-text' }, { x: 10, y: 20 }, eventData);
+
+    assert.deepEqual(this.eventTrigger.args, [['tooltipShown', eventData]], 'shown');
+    assert.strictEqual(tooltip._wrapper.get(0).isConnected, true, 'wrapper on the page');
+    tooltip.dispose();
+});
+
+QUnit.test('A disposed tooltip no longer answers Escape', function(assert) {
+    this.tooltip.update(this.options).show({ valueText: 'some-text' }, { x: 10, y: 20 }, {});
+    this.tooltip.dispose();
+    this.eventTrigger.resetHistory();
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    assert.strictEqual(this.eventTrigger.callCount, 0);
 });
 
 // T244003

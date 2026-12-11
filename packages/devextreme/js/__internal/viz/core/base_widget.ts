@@ -28,6 +28,7 @@ import {
 import warnings from '@ts/viz/core/errors_warnings';
 import type { ChangeSettings, Plugin } from '@ts/viz/core/helpers';
 import { changes as createChanges, isDisabledOnServer, replaceInherit } from '@ts/viz/core/helpers';
+import type { VizKeyboardNavigation } from '@ts/viz/core/keyboard_navigation';
 import _Layout from '@ts/viz/core/layout';
 import type { RendererInstance, SvgElementInstance } from '@ts/viz/core/renderers/renderer';
 import { Renderer } from '@ts/viz/core/renderers/renderer';
@@ -197,6 +198,8 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
 
   _changesLocker!: number;
 
+  _keyboardNavigation?: VizKeyboardNavigation | null;
+
   _disposeResizeHandler?: (() => void) | null;
 
   _eventTrigger!: EventTrigger;
@@ -269,6 +272,7 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     }
     this._initPlugins();
     this._initCore();
+    this._keyboardNavigation = this._createKeyboardNavigation();
     if (useLinks) {
       this._renderer.root.linkAfter();
     }
@@ -457,7 +461,16 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     this._setContentSize();
   }
 
+  _createKeyboardNavigation(): VizKeyboardNavigation | null {
+    return null;
+  }
+
+  _change_ACCESSIBILITY(): void {
+    this._keyboardNavigation?.refresh();
+  }
+
   _change_DISABLED(): void {
+    this._change(['ACCESSIBILITY']);
     const renderer = this._renderer;
     const { root } = renderer;
 
@@ -540,6 +553,8 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     this._removeResizeHandler();
     this._layout.dispose();
     this._eventTrigger.dispose();
+    this._keyboardNavigation?.dispose();
+    this._keyboardNavigation = null;
     this._disposeCore();
     this._disposePlugins();
     this._disposeGraphicObjects();
@@ -847,9 +862,11 @@ class BaseWidget extends DOMComponent<ThemeValue, ThemeValue> {
     if (this._dataIsReady()) {
       this._renderer.onEndAnimation(() => {
         this.isReady = getTrue;
+        this._keyboardNavigation?.handleAnimationEnd();
       });
     }
     this._eventTrigger('drawn', {});
+    this._keyboardNavigation?.refresh();
   }
 }
 
@@ -867,7 +884,7 @@ Object.assign(BaseWidget.prototype, {
 
   _layoutChangesOrder: ['ELEMENT_ATTR', 'CONTAINER_SIZE', 'LAYOUT'],
 
-  _customChangesOrder: ['DISABLED'],
+  _customChangesOrder: ['DISABLED', 'ACCESSIBILITY'],
 
   _themeDependentChanges: ['RENDERER'],
 
@@ -880,6 +897,8 @@ Object.assign(BaseWidget.prototype, {
     encodeHtml: 'THEME',
     elementAttr: 'ELEMENT_ATTR',
     disabled: 'DISABLED',
+    accessibility: 'ACCESSIBILITY',
+    keyboardNavigation: 'ACCESSIBILITY',
   },
 
   _partialOptionChangesMap: { },

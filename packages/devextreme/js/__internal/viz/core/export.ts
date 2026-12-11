@@ -17,12 +17,15 @@ import { getWidth } from '@ts/core/utils/size';
 import { HIDDEN_FOR_EXPORT } from '@ts/core/utils/svg';
 import { isDefined, isString } from '@ts/core/utils/type';
 import { getWindow } from '@ts/core/utils/window';
+import type { EngineEvent } from '@ts/events/core/events_engine';
 import { end as hoverEventEnd, start as hoverEventStart } from '@ts/events/hover';
 import pointerEvents from '@ts/events/pointer';
+import { normalizeKeyName } from '@ts/events/utils/index';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type BaseWidget from '@ts/viz/core/base_widget';
 import type { BaseWidgetInstance } from '@ts/viz/core/base_widget';
 import type { IncidentOccurred } from '@ts/viz/core/base_widget.utils';
+import { drawRectFocusRing, FOCUS_RING_GAP, FOCUS_RING_WIDTH } from '@ts/viz/core/focus_ring';
 import type {
   RendererInstance,
   SvgDomElement,
@@ -36,6 +39,7 @@ import { getTheme } from '@ts/viz/themes';
 const pointerActions = [pointerEvents.down, pointerEvents.move].join(' ');
 
 const BUTTON_SIZE = 35;
+const BUTTON_CORNER_RADIUS = 4;
 const ICON_COORDS = [
   [9, 12, 26, 12, 26, 14, 9, 14],
   [9, 17, 26, 17, 26, 19, 9, 19],
@@ -56,6 +60,7 @@ const DEFAULT_EXPORT_FORMAT = 'PNG';
 const ALLOWED_IMAGE_FORMATS = [DEFAULT_EXPORT_FORMAT, 'JPEG', 'GIF'];
 const ALLOWED_EXTRA_FORMATS = ['PDF', 'SVG'];
 const EXPORT_CSS_CLASS = 'dx-export-menu';
+const FOCUS_RING_CSS_CLASS = `${EXPORT_CSS_CLASS}-focus-ring`;
 
 const A4WidthCm = '21cm';
 
@@ -66,7 +71,7 @@ const GET_COLOR_REGEX = /data-backgroundcolor="([^"]*)"/;
 
 type ExportDataCreator = (data: ThemeValue, options: ThemeValue) => ThemeValue;
 
-type PrintOptions = Pick<ExportOptions, 'width' | '__test'>;
+type PrintOptions = Pick<ExportOptions, 'width' | '__test'> & { focusScope?: HTMLElement };
 
 type ExportFromMarkupParams = Parameters<typeof publicExportFromMarkup>;
 
@@ -94,7 +99,9 @@ interface MenuItemAttributes {
 interface MenuItem {
   g: SvgElementInstance;
   rect: SvgElementInstance;
+  format?: string;
   resetState: () => void;
+  highlight: (showFocusRing: boolean) => void;
   fixPosition: () => void;
 }
 
@@ -254,6 +261,7 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
   let printImageSrc = imageSrc;
   return function (this: ThemeValue): void {
     let window = this.contentWindow;
+    let focusedBeforePrint: HTMLElement | null = null;
     const img = window.document.createElement('img');
     window.document.body.appendChild(img);
 
@@ -277,12 +285,15 @@ function setPrint(imageSrc: string, options: PrintOptions): (this: ThemeValue) =
       options.__test?.checkAssertions();
       /// #ENDDEBUG
       this.parentElement.removeChild(this);
+      focusedBeforePrint?.focus();
       /// #DEBUG
       options.__test?.deferred.resolve(origImageSrc, window?.document?.body?.style);
       /// #ENDDEBUG
     };
 
     img.addEventListener('load', () => {
+      focusedBeforePrint = domAdapter.getActiveElement(options.focusScope)
+        ?? domAdapter.getActiveElement(this);
       window.focus();
       window.print();
     });
@@ -358,6 +369,7 @@ function createMenuItem(
   fontStyle['pointer-events'] = 'none';
 
   const menuItem: SvgElementInstance = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list-item` });
+  menuItem.attr({ role: 'menuitem', tabindex: -1, 'aria-label': settings.text }).css({ outline: 'none' });
 
   itemData[EXPORT_DATA_KEY] = type;
   if (format) {
@@ -387,10 +399,33 @@ function createMenuItem(
       .append(menuItem);
   }
 
+  const focusRing = renderer.rect(
+    attr.rect.x + FOCUS_RING_GAP,
+    attr.rect.y + FOCUS_RING_GAP,
+    attr.rect.width - FOCUS_RING_GAP * 2,
+    attr.rect.height - FOCUS_RING_GAP * 2,
+  ).attr({
+    class: FOCUS_RING_CSS_CLASS,
+    fill: 'none',
+    stroke: options.font.color,
+    'stroke-width': FOCUS_RING_WIDTH,
+    'pointer-events': 'none',
+  });
+
   return {
     g: menuItem,
     rect,
-    resetState: () => rect.attr({ fill: null }),
+    format,
+    resetState: (): void => {
+      rect.attr({ fill: null });
+      focusRing.remove();
+    },
+    highlight: (showFocusRing: boolean): void => {
+      rect.attr({ fill: options.button.hover.backgroundColor });
+      if (showFocusRing) {
+        focusRing.append(menuItem);
+      }
+    },
     fixPosition: (): void => {
       const textBBox = text.getBBox();
       text.move(attr.text.x - textBBox.x - (options.rtl ? textBBox.width : 0));
@@ -663,6 +698,8 @@ export let ExportMenu = class ExportMenu {
 
   declare _icon: SvgElementInstance;
 
+  declare _buttonFocusRing: SvgElementInstance | null;
+
   constructor(params: ExportMenuParams) {
     const { renderer } = params;
     this._renderer = renderer;
@@ -678,6 +715,7 @@ export let ExportMenu = class ExportMenu {
     }).linkOn(renderer.root, { name: 'export-menu', after: 'peripheral' });
     this._buttonGroup = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-button` }).append(this._group);
     this._listGroup = renderer.g().attr({ class: `${EXPORT_CSS_CLASS}-list` }).append(this._group);
+    this._listGroup.attr({ role: 'menu', 'aria-label': messageLocalization.format('vizExport-titleMenuText') });
 
     this._overlay = renderer.rect(
       -LIST_WIDTH + BUTTON_SIZE,
@@ -817,6 +855,7 @@ export let ExportMenu = class ExportMenu {
   _hideList(): void {
     this._listGroup.remove();
     this._listShown = false;
+    this._buttonGroup.attr({ 'aria-expanded': 'false' });
     this._setButtonState('default');
     this._menuItems.forEach((item) => item.resetState());
   }
@@ -824,6 +863,7 @@ export let ExportMenu = class ExportMenu {
   _showList(): void {
     this._listGroup.append(this._group);
     this._listShown = true;
+    this._buttonGroup.attr({ 'aria-expanded': 'true' });
     this._menuItems.forEach((item) => item.fixPosition());
   }
 
@@ -871,6 +911,141 @@ export let ExportMenu = class ExportMenu {
     this._buttonGroup.on(pointerEvents.enter, () => this._setButtonState('hover'));
     this._buttonGroup.on(pointerEvents.leave, () => this._setButtonState(this._listShown ? 'focus' : 'default'));
     this._buttonGroup.on(`${pointerEvents.down}.export`, () => this._setButtonState('active'));
+
+    this._buttonGroup.on('keydown.export', (e: EngineEvent) => this._handleButtonKeyDown(e));
+    this._listGroup.on('keydown.export', (e: EngineEvent) => this._handleListKeyDown(e));
+    this._listGroup.on('focusin.export', (e: EngineEvent) => this._highlightMenuItem(e.target));
+    this._buttonGroup.on('focusin.export', () => this._showButtonFocusRing());
+    this._buttonGroup.on('focusout.export', () => this._hideButtonFocusRing());
+  }
+
+  _showButtonFocusRing(): void {
+    this._hideButtonFocusRing();
+    if (!(this._buttonGroup.element as SVGElement).matches(':focus-visible')) {
+      return;
+    }
+    const options = this._options;
+    const group = this._renderer.g()
+      .attr({ class: FOCUS_RING_CSS_CLASS, 'pointer-events': 'none' })
+      .append(this._group);
+    drawRectFocusRing(
+      this._renderer,
+      group,
+      {
+        x: 0, y: 0, width: BUTTON_SIZE, height: BUTTON_SIZE,
+      },
+      { ring: options.font.color, halo: options.backgroundColor },
+      BUTTON_CORNER_RADIUS,
+    );
+    this._buttonFocusRing = group;
+  }
+
+  _hideButtonFocusRing(): void {
+    this._buttonFocusRing?.remove();
+    this._buttonFocusRing = null;
+  }
+
+  _handleButtonKeyDown(e: EngineEvent): void {
+    switch (normalizeKeyName(e as unknown as KeyboardEvent)) {
+      case 'enter':
+      case 'space':
+      case 'downArrow':
+        e.preventDefault();
+        this._openListFromKeyboard(0);
+        break;
+      case 'upArrow':
+        e.preventDefault();
+        this._openListFromKeyboard(this._menuItems.length - 1);
+        break;
+      case 'escape':
+        if (this._listShown) {
+          e.preventDefault();
+          this._hideList();
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  _handleListKeyDown(e: EngineEvent): void {
+    const index = this._menuItems.findIndex((item) => item.g.element === e.target);
+    if (index < 0) {
+      return;
+    }
+    switch (normalizeKeyName(e as unknown as KeyboardEvent)) {
+      case 'downArrow':
+        e.preventDefault();
+        this._focusMenuItem(index + 1);
+        break;
+      case 'upArrow':
+        e.preventDefault();
+        this._focusMenuItem(index - 1);
+        break;
+      case 'home':
+        e.preventDefault();
+        this._focusMenuItem(0);
+        break;
+      case 'end':
+        e.preventDefault();
+        this._focusMenuItem(this._menuItems.length - 1);
+        break;
+      case 'enter':
+      case 'space':
+        e.preventDefault();
+        this._closeListToButton();
+        this._activateMenuItem(this._menuItems[index]);
+        break;
+      case 'escape':
+        e.preventDefault();
+        this._closeListToButton();
+        break;
+      case 'tab':
+        this._hideList();
+        break;
+      default:
+        break;
+    }
+  }
+
+  _openListFromKeyboard(index: number): void {
+    this._setButtonState('focus');
+    this._showList();
+    this._focusMenuItem(index);
+  }
+
+  _focusMenuItem(index: number): void {
+    const count = this._menuItems.length;
+    const item = this._menuItems[(index + count) % count];
+    (item.g.element as SVGElement).focus();
+  }
+
+  _highlightMenuItem(target: unknown): void {
+    this._menuItems.forEach((item) => {
+      if (item.g.element === target) {
+        item.highlight((target as SVGElement).matches(':focus-visible'));
+      } else {
+        item.resetState();
+      }
+    });
+  }
+
+  _focusButton(): void {
+    (this._buttonGroup.element as SVGElement).focus();
+  }
+
+  _closeListToButton(): void {
+    this._focusButton();
+    this._hideList();
+  }
+
+  _activateMenuItem(item: MenuItem): void {
+    if (item.format) {
+      this._exportTo(item.format);
+    } else {
+      this._print();
+    }
+    this._focusButton();
   }
 
   _unsubscribeEvents(): void {
@@ -887,8 +1062,8 @@ export let ExportMenu = class ExportMenu {
     if (!this._button) {
       this._button = renderer.rect(0, 0, BUTTON_SIZE, BUTTON_SIZE).append(this._buttonGroup);
       this._button.attr({
-        rx: 4,
-        ry: 4,
+        rx: BUTTON_CORNER_RADIUS,
+        ry: BUTTON_CORNER_RADIUS,
         fill: options.button.default.backgroundColor,
         stroke: options.button.default.borderColor,
         'stroke-width': 1,
@@ -904,6 +1079,13 @@ export let ExportMenu = class ExportMenu {
       this._icon.data(exportData);
 
       this._buttonGroup.setTitle(messageLocalization.format('vizExport-titleMenuText'));
+      this._buttonGroup.attr({
+        role: 'button',
+        tabindex: 0,
+        'aria-haspopup': 'menu',
+        'aria-expanded': 'false',
+        'aria-label': messageLocalization.format('vizExport-titleMenuText'),
+      }).css({ outline: 'none' });
     }
   }
 
@@ -1032,7 +1214,11 @@ export const plugin = {
       options.format = 'PNG';
       options.useBase64 = true;
       options.fileSavingAction = (eventArgs: { data: string; cancel: boolean }): void => {
-        print(`data:image/png;base64,${eventArgs.data}`, { width: options.width, __test: options.__test });
+        print(`data:image/png;base64,${eventArgs.data}`, {
+          width: options.width,
+          __test: options.__test,
+          focusScope: this.element(),
+        });
         eventArgs.cancel = true;
       };
 
