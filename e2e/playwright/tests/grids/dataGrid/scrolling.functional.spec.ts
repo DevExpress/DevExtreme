@@ -265,7 +265,6 @@ test.describe('Scrolling', () => {
     expect(Math.abs(scrollTop - newScrollTop) < 2, `ScrollTop ${scrollTop} changes after editing to ${newScrollTop}`).toBe(true);
   });
 
-  // Theme dependent test
   test('Ungrouping after grouping should work correctly if row rendering mode is virtual', async ({ page }) => {
     const getItems = (): Record<string, unknown>[] => {
       const items: Record<string, unknown>[] = [];
@@ -740,7 +739,6 @@ test.describe('Scrolling', () => {
     await expect.poll(getLastRows).toEqual([['data', ROWS_AMOUNT], ['detailAdaptive', ROWS_AMOUNT]]);
   });
 
-  // Theme dependent test
   test('New virtual mode. Virtual rows should not be in view port', async ({ page }) => {
     await page.evaluate(() => {
       const getItems = (): Record<string, unknown>[] => {
@@ -989,7 +987,6 @@ test.describe('Scrolling', () => {
   test.describe(() => {
     test.use({ browserSize: [800, 800] });
 
-    // Theme dependent test
     test('Rows are rendered properly when window content is scrolled (T1070388)', async ({ page }) => {
       const getItems = (): any[] => {
         const items: any[] = [];
