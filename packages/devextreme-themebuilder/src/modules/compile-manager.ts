@@ -25,12 +25,12 @@ export default class CompileManager {
 
     let modifiedVariables = items;
 
-    try {
-      if (isBootstrap) {
-        const bootstrapExtractor = new BootstrapExtractor(data, bootstrapVersion);
-        modifiedVariables = await bootstrapExtractor.extract();
-      }
+    if (isBootstrap) {
+      const bootstrapExtractor = new BootstrapExtractor(data, bootstrapVersion);
+      modifiedVariables = await bootstrapExtractor.extract();
+    }
 
+    try {
       const compileData = await this.compiler.compile(
         bundleOptions.file,
         modifiedVariables,
