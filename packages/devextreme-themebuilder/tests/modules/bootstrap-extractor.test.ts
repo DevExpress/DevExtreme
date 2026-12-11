@@ -21,7 +21,7 @@ describe('BootstrapExtractor', () => {
 
   test('sassRender (error)', async () => expect(BootstrapExtractor.sassRender('0'))
     .rejects
-    .toMatch(/^Error: expected "{"\./));
+    .toThrow(/^Error: expected "{"\./));
 
   test('sassProcessor (bootstrap5)', async () => {
     const testSassString = 'test string';
