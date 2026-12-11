@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import type DataCell from '../../../../models/dataGrid/data/cell';
 
@@ -17,133 +17,158 @@ const getClientWidth = (cell: DataCell): Promise<number> => cell.element.evaluat
 );
 
 test.describe('Ai Column.ColumnResizing.Functional', () => {
-  (['nextColumn', 'widget'] as const).forEach((columnResizingMode) => {
-    const createGrid = (page: Page, options: Properties): Promise<void> => createWidget(page, 'dxDataGrid', {
-      dataSource,
-      keyExpr: 'id',
-      columnResizingMode,
-      columnWidth: 100,
-      ...options,
-    });
+  const createGrid = (page: Page, options: Properties): Promise<void> => createWidget(page, 'dxDataGrid', {
+    dataSource,
+    keyExpr: 'id',
+    columnWidth: 100,
+    ...options,
+  });
 
-    test(`Column resizing should work when allowColumnResizing is true (columnResizingMode = ${columnResizingMode})`, async ({ page }) => {
-      await createGrid(page, {
-        allowColumnResizing: true,
-        columns: [
-          {
-            type: 'ai',
-            caption: 'AI Column',
-            name: 'myAIColumn',
-          },
-          { dataField: 'id', caption: 'ID' },
-          { dataField: 'name', caption: 'Name' },
-          { dataField: 'value', caption: 'Value' },
-        ],
+  test('Column resizing should work when allowColumnResizing is true', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const columnResizingMode of ['nextColumn', 'widget'] as const) {
+      await test.step(`columnResizingMode = ${columnResizingMode}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, {
+          columnResizingMode,
+          allowColumnResizing: true,
+          columns: [
+            {
+              type: 'ai',
+              caption: 'AI Column',
+              name: 'myAIColumn',
+            },
+            { dataField: 'id', caption: 'ID' },
+            { dataField: 'name', caption: 'Name' },
+            { dataField: 'value', caption: 'Value' },
+          ],
+        });
+
+        const dataCell = dataGrid.getDataCell(0, 0);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
+        await expect.poll(() => getClientWidth(dataCell)).toBe(120);
+
+        await dataGrid.resizeHeader(1, 50);
+
+        await expect.poll(() => getClientWidth(dataCell)).toBe(170);
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataCell = dataGrid.getDataCell(0, 0);
+  test('Column resizing should work when allowResizing is true', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const columnResizingMode of ['nextColumn', 'widget'] as const) {
+      await test.step(`columnResizingMode = ${columnResizingMode}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, {
+          columnResizingMode,
+          allowColumnResizing: false,
+          columns: [
+            {
+              type: 'ai',
+              caption: 'AI Column',
+              allowResizing: true,
+              name: 'myAIColumn',
+            },
+            {
+              dataField: 'id',
+              caption: 'ID',
+              allowResizing: true,
+            },
+            { dataField: 'name', caption: 'Name' },
+            { dataField: 'value', caption: 'Value' },
+          ],
+        });
 
-      await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
-      await expect.poll(() => getClientWidth(dataCell)).toBe(120);
+        const dataCell = dataGrid.getDataCell(0, 0);
 
-      await dataGrid.resizeHeader(1, 50);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => getClientWidth(dataCell)).toBe(170);
-    });
+        await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
+        await expect.poll(() => getClientWidth(dataCell)).toBe(120);
 
-    test(`Column resizing should work when allowResizing is true (columnResizingMode = ${columnResizingMode})`, async ({ page }) => {
-      await createGrid(page, {
-        allowColumnResizing: false,
-        columns: [
-          {
-            type: 'ai',
-            caption: 'AI Column',
-            allowResizing: true,
-            name: 'myAIColumn',
-          },
-          {
-            dataField: 'id',
-            caption: 'ID',
-            allowResizing: true,
-          },
-          { dataField: 'name', caption: 'Name' },
-          { dataField: 'value', caption: 'Value' },
-        ],
+        await dataGrid.resizeHeader(1, 50);
+
+        await expect.poll(() => getClientWidth(dataCell)).toBe(170);
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataCell = dataGrid.getDataCell(0, 0);
+  test('Column resizing should not work when allowResizing is false', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const columnResizingMode of ['nextColumn', 'widget'] as const) {
+      await test.step(`columnResizingMode = ${columnResizingMode}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, {
+          columnResizingMode,
+          allowColumnResizing: true,
+          columns: [
+            {
+              type: 'ai',
+              caption: 'AI Column',
+              name: 'myAIColumn',
+              allowResizing: false,
+            },
+            { dataField: 'id', caption: 'ID' },
+            { dataField: 'name', caption: 'Name' },
+            { dataField: 'value', caption: 'Value' },
+          ],
+        });
 
-      await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
-      await expect.poll(() => getClientWidth(dataCell)).toBe(120);
+        const dataCell = dataGrid.getDataCell(0, 0);
 
-      await dataGrid.resizeHeader(1, 50);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => getClientWidth(dataCell)).toBe(170);
-    });
+        await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
+        await expect.poll(() => getClientWidth(dataCell)).toBe(120);
 
-    test(`Column resizing should not work when allowResizing is false (columnResizingMode = ${columnResizingMode})`, async ({ page }) => {
-      await createGrid(page, {
-        allowColumnResizing: true,
-        columns: [
-          {
-            type: 'ai',
-            caption: 'AI Column',
-            name: 'myAIColumn',
-            allowResizing: false,
-          },
-          { dataField: 'id', caption: 'ID' },
-          { dataField: 'name', caption: 'Name' },
-          { dataField: 'value', caption: 'Value' },
-        ],
+        await dataGrid.resizeHeader(1, 50);
+
+        await expect.poll(() => getClientWidth(dataCell)).toBe(120);
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataCell = dataGrid.getDataCell(0, 0);
+  test('The column width should not be less than its min width when column resizing', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const columnResizingMode of ['nextColumn', 'widget'] as const) {
+      await test.step(`columnResizingMode = ${columnResizingMode}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, {
+          columnResizingMode,
+          allowColumnResizing: true,
+          columns: [
+            {
+              type: 'ai',
+              caption: 'AI Column',
+              minWidth: 75,
+              name: 'myAIColumn',
+            },
+            { dataField: 'id', caption: 'ID' },
+            { dataField: 'name', caption: 'Name' },
+            { dataField: 'value', caption: 'Value' },
+          ],
+        });
 
-      await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
-      await expect.poll(() => getClientWidth(dataCell)).toBe(120);
+        const dataCell = dataGrid.getDataCell(0, 0);
 
-      await dataGrid.resizeHeader(1, 50);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => getClientWidth(dataCell)).toBe(120);
-    });
+        await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
+        await expect.poll(() => getClientWidth(dataCell)).toBe(100);
 
-    test(`The column width should not be less than its min width when column resizing (columnResizingMode = ${columnResizingMode})`, async ({ page }) => {
-      await createGrid(page, {
-        allowColumnResizing: true,
-        columns: [
-          {
-            type: 'ai',
-            caption: 'AI Column',
-            minWidth: 75,
-            name: 'myAIColumn',
-          },
-          { dataField: 'id', caption: 'ID' },
-          { dataField: 'name', caption: 'Name' },
-          { dataField: 'value', caption: 'Value' },
-        ],
+        await dataGrid.resizeHeader(1, -50);
+
+        await expect.poll(() => getClientWidth(dataCell)).toBe(75);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataCell = dataGrid.getDataCell(0, 0);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await expect(dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(0).element).toHaveText('AI Column');
-      await expect.poll(() => getClientWidth(dataCell)).toBe(100);
-
-      await dataGrid.resizeHeader(1, -50);
-
-      await expect.poll(() => getClientWidth(dataCell)).toBe(75);
-    });
+    }
   });
 
   test('DropDownButton should be hidden during resizing', async ({ page }) => {

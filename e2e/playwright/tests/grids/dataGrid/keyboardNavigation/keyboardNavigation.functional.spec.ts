@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import type { Column, GridsEditMode, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { addFocusableElementBefore, FOCUSABLE_START_SELECTOR } from '../../../../helpers/domUtils';
 import { expectClass } from '../../../../models/internal/classMatcher';
 import Button from '../../../../models/button';
@@ -1718,198 +1718,226 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(page.locator(FOCUSABLE_START_SELECTOR)).toBeFocused();
   });
 
-  ['Batch', 'Cell'].forEach((editMode) => {
-    test(`${editMode} mode - Cells in a new row should be updated on Tab (T898356)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [],
-        editing: {
-          mode: editMode.toLowerCase() as GridsEditMode,
-          allowAdding: true,
-        },
-        columns: ['a', 'b'],
+  test('Cells in a new row should be updated on Tab (T898356)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const editMode of ['Batch', 'Cell']) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [],
+          editing: {
+            mode: editMode.toLowerCase() as GridsEditMode,
+            allowAdding: true,
+          },
+          columns: ['a', 'b'],
+        });
+
+        const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
+        const cell00 = dataGrid.getDataCell(0, 0);
+        const editor00 = cell00.getEditor();
+        const cell01 = dataGrid.getDataCell(0, 1);
+        const editor01 = cell01.getEditor();
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await addRowButton.click();
+
+        await cell00.expectFocusVisible();
+        await expect(editor00.element).toBeAttached();
+        await expect(editor00.element).toBeFocused();
+
+        await typeText(editor00.element, '1');
+        await page.keyboard.press('Tab');
+
+        await cell01.expectFocusVisible();
+        await cell00.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('1');
+        await expect(editor01.element).toBeAttached();
+        await expect(editor01.element).toBeFocused();
+
+        await typeText(editor01.element, '2');
+        await page.keyboard.press('Tab');
+
+        await cell01.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('2');
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
-      const cell00 = dataGrid.getDataCell(0, 0);
-      const editor00 = cell00.getEditor();
-      const cell01 = dataGrid.getDataCell(0, 1);
-      const editor01 = cell01.getEditor();
+  test('Cells in a new row should be updated on Shift+Tab (T898356)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const editMode of ['Batch', 'Cell']) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [],
+          editing: {
+            mode: editMode.toLowerCase() as GridsEditMode,
+            allowAdding: true,
+          },
+          columns: ['a', 'b'],
+        });
 
-      await addRowButton.click();
+        const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
+        const cell00 = dataGrid.getDataCell(0, 0);
+        const editor00 = cell00.getEditor();
+        const cell01 = dataGrid.getDataCell(0, 1);
+        const editor01 = cell01.getEditor();
 
-      await cell00.expectFocusVisible();
-      await expect(editor00.element).toBeAttached();
-      await expect(editor00.element).toBeFocused();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await typeText(editor00.element, '1');
-      await page.keyboard.press('Tab');
+        await addRowButton.click();
+        await dataGrid.getDataRow(0).expectInserted();
+        await cell01.element.click();
 
-      await cell01.expectFocusVisible();
-      await cell00.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('1');
-      await expect(editor01.element).toBeAttached();
-      await expect(editor01.element).toBeFocused();
+        await cell01.expectFocusVisible();
+        await expect(editor01.element).toBeAttached();
+        await expect(editor01.element).toBeFocused();
 
-      await typeText(editor01.element, '2');
-      await page.keyboard.press('Tab');
+        await typeText(editor01.element, '2');
+        await page.keyboard.press('Shift+Tab');
 
-      await cell01.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('2');
-    });
+        await cell00.expectFocusVisible();
+        await cell01.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('2');
+        await expect(editor00.element).toBeAttached();
+        await expect(editor00.element).toBeFocused();
 
-    test(`${editMode} mode - Cells in a new row should be updated on Shift+Tab (T898356)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [],
-        editing: {
-          mode: editMode.toLowerCase() as GridsEditMode,
-          allowAdding: true,
-        },
-        columns: ['a', 'b'],
+        await typeText(editor00.element, '1');
+        await page.keyboard.press('Shift+Tab');
+
+        await cell00.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('1');
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
-      const cell00 = dataGrid.getDataCell(0, 0);
-      const editor00 = cell00.getEditor();
-      const cell01 = dataGrid.getDataCell(0, 1);
-      const editor01 = cell01.getEditor();
+  test('Cells in a modified row should be updated on Tab (T898356)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const editMode of ['Batch', 'Cell']) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [{ a: '1', b: '2' }],
+          editing: {
+            mode: editMode.toLowerCase() as GridsEditMode,
+            allowUpdating: true,
+          },
+          columns: ['a', 'b'],
+        });
 
-      await addRowButton.click();
-      await dataGrid.getDataRow(0).expectInserted();
-      await cell01.element.click();
+        const cell00 = dataGrid.getDataCell(0, 0);
+        const editor00 = cell00.getEditor();
+        const cell01 = dataGrid.getDataCell(0, 1);
+        const editor01 = cell01.getEditor();
 
-      await cell01.expectFocusVisible();
-      await expect(editor01.element).toBeAttached();
-      await expect(editor01.element).toBeFocused();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await typeText(editor01.element, '2');
-      await page.keyboard.press('Shift+Tab');
+        await cell00.element.click();
 
-      await cell00.expectFocusVisible();
-      await cell01.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('2');
-      await expect(editor00.element).toBeAttached();
-      await expect(editor00.element).toBeFocused();
+        await cell00.expectFocusVisible();
+        await expect(editor00.element).toBeAttached();
+        await expect(editor00.element).toBeFocused();
 
-      await typeText(editor00.element, '1');
-      await page.keyboard.press('Shift+Tab');
+        await typeText(editor00.element, '1');
+        await expect(editor00.element).toHaveValue('11');
 
-      await cell00.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('1');
-    });
+        await page.keyboard.press('Tab');
+        await cell01.expectFocusVisible();
+        await cell00.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('11');
+        await expect(editor01.element).toBeAttached();
+        await expect(editor01.element).toBeFocused();
 
-    test(`${editMode} mode - Cells in a modified row should be updated on Tab (T898356)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [{ a: '1', b: '2' }],
-        editing: {
-          mode: editMode.toLowerCase() as GridsEditMode,
-          allowUpdating: true,
-        },
-        columns: ['a', 'b'],
+        await typeText(editor01.element, '2');
+        await page.keyboard.press('Tab');
+
+        await cell01.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('22');
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const cell00 = dataGrid.getDataCell(0, 0);
-      const editor00 = cell00.getEditor();
-      const cell01 = dataGrid.getDataCell(0, 1);
-      const editor01 = cell01.getEditor();
+  test('Cells in a modified row should be updated on Shift+Tab (T898356)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const editMode of ['Batch', 'Cell']) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [{ a: '1', b: '2' }],
+          editing: {
+            mode: editMode.toLowerCase() as GridsEditMode,
+            allowUpdating: true,
+          },
+          columns: ['a', 'b'],
+        });
 
-      await cell00.element.click();
+        const cell00 = dataGrid.getDataCell(0, 0);
+        const editor00 = cell00.getEditor();
+        const cell01 = dataGrid.getDataCell(0, 1);
+        const editor01 = cell01.getEditor();
 
-      await cell00.expectFocusVisible();
-      await expect(editor00.element).toBeAttached();
-      await expect(editor00.element).toBeFocused();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await typeText(editor00.element, '1');
-      await expect(editor00.element).toHaveValue('11');
+        await cell01.element.click();
 
-      await page.keyboard.press('Tab');
-      await cell01.expectFocusVisible();
-      await cell00.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('11');
-      await expect(editor01.element).toBeAttached();
-      await expect(editor01.element).toBeFocused();
+        await cell01.expectFocusVisible();
+        await expect(editor01.element).toBeAttached();
+        await expect(editor01.element).toBeFocused();
 
-      await typeText(editor01.element, '2');
-      await page.keyboard.press('Tab');
+        await typeText(editor01.element, '2');
+        await page.keyboard.press('Shift+Tab');
 
-      await cell01.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('22');
-    });
+        await cell00.expectFocusVisible();
+        await cell01.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('22');
+        await expect(editor00.element).toBeAttached();
+        await expect(editor00.element).toBeFocused();
 
-    test(`${editMode} mode - Cells in a modified row should be updated on Shift+Tab (T898356)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [{ a: '1', b: '2' }],
-        editing: {
-          mode: editMode.toLowerCase() as GridsEditMode,
-          allowUpdating: true,
-        },
-        columns: ['a', 'b'],
+        await typeText(editor00.element, '1');
+        await page.keyboard.press('Shift+Tab');
+
+        await cell00.expectFocusVisible(false);
+        await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('11');
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const cell00 = dataGrid.getDataCell(0, 0);
-      const editor00 = cell00.getEditor();
-      const cell01 = dataGrid.getDataCell(0, 1);
-      const editor01 = cell01.getEditor();
+  test('Shift+Tab from the first editable cell should move focus to the last header (T1329750)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const editMode of ['Batch', 'Cell']) {
+      await test.step(`${editMode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [{ a: '1', b: '2' }],
+          editing: {
+            mode: editMode.toLowerCase() as GridsEditMode,
+            allowUpdating: true,
+          },
+          columns: ['a', 'b'],
+        });
 
-      await cell01.element.click();
+        const cell00 = dataGrid.getDataCell(0, 0);
+        const editor00 = cell00.getEditor();
+        const lastHeaderCell = dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(1);
 
-      await cell01.expectFocusVisible();
-      await expect(editor01.element).toBeAttached();
-      await expect(editor01.element).toBeFocused();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await typeText(editor01.element, '2');
-      await page.keyboard.press('Shift+Tab');
+        await cell00.element.click();
+        await cell00.expectFocusVisible();
+        await expect(editor00.element).toBeFocused();
 
-      await cell00.expectFocusVisible();
-      await cell01.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('22');
-      await expect(editor00.element).toBeAttached();
-      await expect(editor00.element).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
 
-      await typeText(editor00.element, '1');
-      await page.keyboard.press('Shift+Tab');
-
-      await cell00.expectFocusVisible(false);
-      await expect.poll(() => dataGrid.apiGetCellValue(0, 0)).toBe('11');
-    });
-
-    test(`${editMode} mode - Shift+Tab from the first editable cell should move focus to the last header (T1329750)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [{ a: '1', b: '2' }],
-        editing: {
-          mode: editMode.toLowerCase() as GridsEditMode,
-          allowUpdating: true,
-        },
-        columns: ['a', 'b'],
+        await expect(lastHeaderCell.element).toBeFocused();
+        await cell00.expectFocusVisible(false);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const cell00 = dataGrid.getDataCell(0, 0);
-      const editor00 = cell00.getEditor();
-      const lastHeaderCell = dataGrid.getHeaders().getHeaderRow(0).getHeaderCell(1);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await cell00.element.click();
-      await cell00.expectFocusVisible();
-      await expect(editor00.element).toBeFocused();
-
-      await page.keyboard.press('Shift+Tab');
-
-      await expect(lastHeaderCell.element).toBeFocused();
-      await cell00.expectFocusVisible(false);
-    });
+    }
   });
 
   test('Horizontal moving by keydown if scrolling.columnRenderingMode: virtual', async ({ page }) => {
@@ -1976,177 +2004,190 @@ test.describe('Keyboard Navigation - common', () => {
     }
   });
 
-  ['cell', 'batch'].forEach((editMode) => {
-    test(`Moving by Tab key if scrolling.columnRenderingMode: virtual, editing.mode: ${editMode}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        width: 300,
-        columnWidth: 70,
-        dataSource: generateData(2, 10),
-        scrolling: {
-          columnRenderingMode: 'virtual',
-          useNative: false,
-        },
-        editing: {
-          mode: editMode as GridsEditMode,
-          allowUpdating: true,
-        },
-        paging: {
-          enabled: false,
-        },
-      });
+  test('Moving by Tab key if scrolling.columnRenderingMode: virtual', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await dataGrid.getDataCell(0, 0).element.click();
-
-      for (let rowIndex = 0; rowIndex < 2; rowIndex += 1) {
-        for (let columnIndex = 0; columnIndex < 10; columnIndex += 1) {
-          const cell = dataGrid.getDataCell(rowIndex, columnIndex);
-
-          await cell.expectFocusVisible();
-          await cell.expectEditCell();
-
-          await page.keyboard.press('Tab');
-        }
-      }
-
-      await dataGrid.getDataCell(1, 9).element.click();
-
-      for (let rowIndex = 1; rowIndex >= 0; rowIndex -= 1) {
-        for (let columnIndex = 9; columnIndex >= 0; columnIndex -= 1) {
-          const cell = dataGrid.getDataCell(rowIndex, columnIndex);
-
-          await cell.expectFocusVisible();
-          await cell.expectEditCell();
-
-          await page.keyboard.press('Shift+Tab');
-        }
-      }
-    });
-  });
-
-  [false, true].forEach((rtlEnabled) => {
-    test(`Moving by Tab key if scrolling.columnRenderingMode: virtual and fixed columns are enabled${rtlEnabled ? ' (rtlEnabled)' : ''}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ data, rtl }): Properties => ({
-        columnWidth: 70,
-        dataSource: data,
-        rtlEnabled: rtl,
-        scrolling: {
-          columnRenderingMode: 'virtual',
-          useNative: false,
-        },
-        width: 500,
-        selection: {
-          mode: 'multiple',
-          showCheckBoxesMode: 'always',
-        },
-        columnFixing: {
-          // @ts-expect-error private option
-          legacyMode: true,
-        },
-        customizeColumns(columns) {
-          if (rtl) {
-            columns[0].fixedPosition = 'right';
-            columns[0].fixed = true;
-            columns[1].fixedPosition = 'right';
-            columns[1].fixed = true;
-            columns[15].fixed = true;
-            columns[16].fixed = true;
-          } else {
-            columns[0].fixed = true;
-            columns[1].fixed = true;
-            columns[15].fixedPosition = 'right';
-            columns[15].fixed = true;
-            columns[16].fixedPosition = 'right';
-            columns[16].fixed = true;
-          }
-        },
-      }), DEFAULT_SELECTOR, { arg: { data: generateData(2, 17), rtl: rtlEnabled } });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      const getCell = (rowIndex: number, columnIndex: number): DataCell => (
-        columnIndex <= 2 || columnIndex >= 16
-          ? dataGrid.getFixedDataCell(rowIndex, columnIndex)
-          : dataGrid.getDataCell(rowIndex, columnIndex)
-      );
-
-      await dataGrid.getFixedDataRow(0).getSelectCheckBox().click();
-
-      for (let rowIndex = 0; rowIndex < 2; rowIndex += 1) {
-        for (let columnIndex = 0; columnIndex <= 17; columnIndex += 1) {
-          if (columnIndex === 0) {
-            await expect(dataGrid.getFixedDataRow(rowIndex).getSelectCheckBox()).toBeFocused();
-            await page.keyboard.press('Tab');
-          } else {
-            await getCell(rowIndex, columnIndex).expectFocusVisible();
-
-            if (rowIndex === 1 && columnIndex === 17) {
-              break;
-            }
-
-            await page.keyboard.press('Tab');
-          }
-        }
-      }
-
-      for (let rowIndex = 1; rowIndex >= 0; rowIndex -= 1) {
-        for (let columnIndex = 17; columnIndex >= 0; columnIndex -= 1) {
-          if (columnIndex === 0) {
-            await expect(dataGrid.getFixedDataRow(rowIndex).getSelectCheckBox()).toBeFocused();
-            await page.keyboard.press('Shift+Tab');
-          } else {
-            await getCell(rowIndex, columnIndex).expectFocusVisible();
-
-            if (rowIndex === 0 && columnIndex === 0) {
-              break;
-            }
-
-            await page.keyboard.press('Shift+Tab');
-          }
-        }
-      }
-    });
-  });
-
-  ['Batch', 'Cell'].forEach((editMode) => {
-    [true, false].forEach((focusedRowEnabled) => {
-      test(`A stand-alone input should be focused on click after modifying a cell if focusedRowEnabled = ${focusedRowEnabled} and editing mode is ${editMode} (T940309)`, async ({ page }) => {
-        await page.evaluate(() => {
-          $('<input id="myinput">').prependTo('body');
-        });
+    for (const editMode of ['cell', 'batch']) {
+      await test.step(`editing.mode: ${editMode}`, async () => {
+        await disposeWidget(page);
         await createWidget(page, 'dxDataGrid', {
-          dataSource: [{ id: 1, name: 'test' }],
-          keyExpr: 'id',
-          columns: ['name'],
-          focusedRowKey: 1,
-          focusedRowEnabled,
+          width: 300,
+          columnWidth: 70,
+          dataSource: generateData(2, 10),
+          scrolling: {
+            columnRenderingMode: 'virtual',
+            useNative: false,
+          },
           editing: {
-            mode: editMode.toLowerCase() as GridsEditMode,
+            mode: editMode as GridsEditMode,
             allowUpdating: true,
+          },
+          paging: {
+            enabled: false,
           },
         });
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        const cell = dataGrid.getDataCell(0, 0);
-        const cellEditor = cell.getEditor().element;
-        const inputElement = page.locator('#myinput');
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await dataGrid.getDataCell(0, 0).element.click();
+
+        for (let rowIndex = 0; rowIndex < 2; rowIndex += 1) {
+          for (let columnIndex = 0; columnIndex < 10; columnIndex += 1) {
+            const cell = dataGrid.getDataCell(rowIndex, columnIndex);
+
+            await cell.expectFocusVisible();
+            await cell.expectEditCell();
+
+            await page.keyboard.press('Tab');
+          }
+        }
+
+        await dataGrid.getDataCell(1, 9).element.click();
+
+        for (let rowIndex = 1; rowIndex >= 0; rowIndex -= 1) {
+          for (let columnIndex = 9; columnIndex >= 0; columnIndex -= 1) {
+            const cell = dataGrid.getDataCell(rowIndex, columnIndex);
+
+            await cell.expectFocusVisible();
+            await cell.expectEditCell();
+
+            await page.keyboard.press('Shift+Tab');
+          }
+        }
+      });
+    }
+  });
+
+  test('Moving by Tab key if scrolling.columnRenderingMode: virtual and fixed columns are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled: ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ data, rtl }): Properties => ({
+          columnWidth: 70,
+          dataSource: data,
+          rtlEnabled: rtl,
+          scrolling: {
+            columnRenderingMode: 'virtual',
+            useNative: false,
+          },
+          width: 500,
+          selection: {
+            mode: 'multiple',
+            showCheckBoxesMode: 'always',
+          },
+          columnFixing: {
+            // @ts-expect-error private option
+            legacyMode: true,
+          },
+          customizeColumns(columns) {
+            if (rtl) {
+              columns[0].fixedPosition = 'right';
+              columns[0].fixed = true;
+              columns[1].fixedPosition = 'right';
+              columns[1].fixed = true;
+              columns[15].fixed = true;
+              columns[16].fixed = true;
+            } else {
+              columns[0].fixed = true;
+              columns[1].fixed = true;
+              columns[15].fixedPosition = 'right';
+              columns[15].fixed = true;
+              columns[16].fixedPosition = 'right';
+              columns[16].fixed = true;
+            }
+          },
+        }), DEFAULT_SELECTOR, { arg: { data: generateData(2, 17), rtl: rtlEnabled } });
 
         await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await cell.element.click();
+        const getCell = (rowIndex: number, columnIndex: number): DataCell => (
+          columnIndex <= 2 || columnIndex >= 16
+            ? dataGrid.getFixedDataCell(rowIndex, columnIndex)
+            : dataGrid.getDataCell(rowIndex, columnIndex)
+        );
 
-        await expect(cellEditor).toBeAttached();
+        await dataGrid.getFixedDataRow(0).getSelectCheckBox().click();
 
-        await typeText(cellEditor, 'new text');
-        await inputElement.click();
+        for (let rowIndex = 0; rowIndex < 2; rowIndex += 1) {
+          for (let columnIndex = 0; columnIndex <= 17; columnIndex += 1) {
+            if (columnIndex === 0) {
+              await expect(dataGrid.getFixedDataRow(rowIndex).getSelectCheckBox()).toBeFocused();
+              await page.keyboard.press('Tab');
+            } else {
+              await getCell(rowIndex, columnIndex).expectFocusVisible();
 
-        await expect(cellEditor).not.toBeAttached();
-        await expect(inputElement).toBeFocused();
+              if (rowIndex === 1 && columnIndex === 17) {
+                break;
+              }
+
+              await page.keyboard.press('Tab');
+            }
+          }
+        }
+
+        for (let rowIndex = 1; rowIndex >= 0; rowIndex -= 1) {
+          for (let columnIndex = 17; columnIndex >= 0; columnIndex -= 1) {
+            if (columnIndex === 0) {
+              await expect(dataGrid.getFixedDataRow(rowIndex).getSelectCheckBox()).toBeFocused();
+              await page.keyboard.press('Shift+Tab');
+            } else {
+              await getCell(rowIndex, columnIndex).expectFocusVisible();
+
+              if (rowIndex === 0 && columnIndex === 0) {
+                break;
+              }
+
+              await page.keyboard.press('Shift+Tab');
+            }
+          }
+        }
       });
+    }
+  });
+
+  test('A stand-alone input should be focused on click after modifying a cell (T940309)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    await page.evaluate(() => {
+      $('<input id="myinput">').prependTo('body');
     });
+
+    for (const editMode of ['Batch', 'Cell']) {
+      for (const focusedRowEnabled of [true, false]) {
+        await test.step(`editing mode is ${editMode}, focusedRowEnabled = ${focusedRowEnabled}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxDataGrid', {
+            dataSource: [{ id: 1, name: 'test' }],
+            keyExpr: 'id',
+            columns: ['name'],
+            focusedRowKey: 1,
+            focusedRowEnabled,
+            editing: {
+              mode: editMode.toLowerCase() as GridsEditMode,
+              allowUpdating: true,
+            },
+          });
+
+          const cell = dataGrid.getDataCell(0, 0);
+          const cellEditor = cell.getEditor().element;
+          const inputElement = page.locator('#myinput');
+
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+          await cell.element.click();
+
+          await expect(cellEditor).toBeAttached();
+
+          await typeText(cellEditor, 'new text');
+          await inputElement.click();
+
+          await expect(cellEditor).not.toBeAttached();
+          await expect(inputElement).toBeFocused();
+        });
+      }
+    }
   });
 
   test('Empty row should lose focus on Tab (T941246)', async ({ page }) => {
@@ -2188,186 +2229,197 @@ test.describe('Keyboard Navigation - common', () => {
     await expect(inputElement1).toBeFocused();
   });
 
-  [false, true].forEach((isCommandColumnFixed) => {
-    const fixedState = isCommandColumnFixed ? 'fixed' : 'unfixed';
-
-    const createGrid = (page: Page, commandColumnPosition: 'left' | 'right'): Promise<void> => {
-      const commandColumn = {
-        type: 'buttons' as const,
-        fixed: isCommandColumnFixed,
-        fixedPosition: commandColumnPosition,
-      };
-
-      return createWidget(page, 'dxDataGrid', {
-        dataSource: [
-          { name: 'Alex', c0: 'c0_0' },
-          { name: 'Ben', c0: 'c0_1' },
-        ],
-        keyExpr: 'name',
-        columnFixing: {
-          // @ts-expect-error private option
-          legacyMode: true,
-        },
-        columns: commandColumnPosition === 'left'
-          ? [commandColumn, 'name', 'c0']
-          : ['name', 'c0', commandColumn],
-        editing: {
-          mode: 'row',
-          allowUpdating: true,
-          useIcons: true,
-        },
-        sorting: {
-          mode: 'none',
-        },
-      });
+  const createGrid = (
+    page: Page,
+    commandColumnPosition: 'left' | 'right',
+    isCommandColumnFixed: boolean,
+  ): Promise<void> => {
+    const commandColumn = {
+      type: 'buttons' as const,
+      fixed: isCommandColumnFixed,
+      fixedPosition: commandColumnPosition,
     };
 
-    const getDataRow = (dataGrid: DataGrid, index: number): DataRow => (
-      isCommandColumnFixed ? dataGrid.getFixedDataRow(index) : dataGrid.getDataRow(index)
-    );
+    return createWidget(page, 'dxDataGrid', {
+      dataSource: [
+        { name: 'Alex', c0: 'c0_0' },
+        { name: 'Ben', c0: 'c0_1' },
+      ],
+      keyExpr: 'name',
+      columnFixing: {
+        // @ts-expect-error private option
+        legacyMode: true,
+      },
+      columns: commandColumnPosition === 'left'
+        ? [commandColumn, 'name', 'c0']
+        : ['name', 'c0', commandColumn],
+      editing: {
+        mode: 'row',
+        allowUpdating: true,
+        useIcons: true,
+      },
+      sorting: {
+        mode: 'none',
+      },
+    });
+  };
 
-    const checkNavigationWithLeftCommandColumn = async (
-      page: Page,
-      dataGrid: DataGrid,
-    ): Promise<void> => {
-      const headers = dataGrid.getHeaders();
-      const commandHeaderCell = headers.getHeaderRow(0, isCommandColumnFixed).getHeaderCell(0);
-      const commandCell = getDataRow(dataGrid, 0).getCommandCell(0);
+  const getDataRow = (
+    dataGrid: DataGrid,
+    index: number,
+    isCommandColumnFixed: boolean,
+  ): DataRow => (
+    isCommandColumnFixed ? dataGrid.getFixedDataRow(index) : dataGrid.getDataRow(index)
+  );
 
-      await commandHeaderCell.element.click();
-      await expect(commandHeaderCell.element).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(headers.getHeaderRow(0).getHeaderCell(1).element).toBeFocused();
-      await page.keyboard.press('Tab');
+  const checkNavigationWithLeftCommandColumn = async (
+    page: Page,
+    dataGrid: DataGrid,
+    isCommandColumnFixed: boolean,
+  ): Promise<void> => {
+    const headers = dataGrid.getHeaders();
+    const commandHeaderCell = headers.getHeaderRow(0, isCommandColumnFixed).getHeaderCell(0);
+    const commandCell = getDataRow(dataGrid, 0, isCommandColumnFixed).getCommandCell(0);
+
+    await commandHeaderCell.element.click();
+    await expect(commandHeaderCell.element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(headers.getHeaderRow(0).getHeaderCell(1).element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(headers.getHeaderRow(0).getHeaderCell(2).element).toBeFocused();
+    await page.keyboard.press('Tab');
+
+    await expect(commandCell.element).toBeFocused();
+    // After a Tab from the headers, the grid takes over the cell's focus a moment later: a Tab
+    // before that is lost.
+    await commandCell.expectFocusVisible();
+    await page.keyboard.press('Tab');
+    await expect(commandCell.getButton(0)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(0, 2).element).toBeFocused();
+    await page.keyboard.press('Tab');
+
+    await expect(
+      getDataRow(dataGrid, 1, isCommandColumnFixed).getCommandCell(0).getButton(0),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(1, 1).element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(1, 2).element).toBeFocused();
+  };
+
+  const checkNavigationWithRightCommandColumn = async (
+    page: Page,
+    dataGrid: DataGrid,
+    isCommandColumnFixed: boolean,
+  ): Promise<void> => {
+    const headers = dataGrid.getHeaders();
+
+    await headers.getHeaderRow(0).getHeaderCell(0).element.click();
+    await expect(headers.getHeaderRow(0).getHeaderCell(0).element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(headers.getHeaderRow(0).getHeaderCell(1).element).toBeFocused();
+    await page.keyboard.press('Tab');
+
+    if (!isCommandColumnFixed) {
       await expect(headers.getHeaderRow(0).getHeaderCell(2).element).toBeFocused();
       await page.keyboard.press('Tab');
+    }
 
-      await expect(commandCell.element).toBeFocused();
-      // After a Tab from the headers, the grid takes over the cell's focus a moment later: a Tab
-      // before that is lost.
-      await commandCell.expectFocusVisible();
-      await page.keyboard.press('Tab');
-      await expect(commandCell.getButton(0)).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(0, 2).element).toBeFocused();
-      await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(0, 0).element).toBeFocused();
+    // After a Tab from the headers, the grid takes over the cell's focus a moment later: a Tab
+    // before that is lost.
+    await dataGrid.getDataCell(0, 0).expectFocusVisible();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
+    await page.keyboard.press('Tab');
 
-      await expect(getDataRow(dataGrid, 1).getCommandCell(0).getButton(0)).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(1, 1).element).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(1, 2).element).toBeFocused();
-    };
+    await expect(
+      getDataRow(dataGrid, 0, isCommandColumnFixed).getCommandCell(2).getButton(0),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(1, 0).element).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(dataGrid.getDataCell(1, 1).element).toBeFocused();
+  };
 
-    const checkNavigationWithRightCommandColumn = async (
-      page: Page,
-      dataGrid: DataGrid,
-    ): Promise<void> => {
-      const headers = dataGrid.getHeaders();
+  // The page ends with the grid: below it is the document, outside the body's box.
+  const clickBelow = async (page: Page, element: Locator): Promise<void> => {
+    const box = await element.boundingBox();
 
-      await headers.getHeaderRow(0).getHeaderCell(0).element.click();
-      await expect(headers.getHeaderRow(0).getHeaderCell(0).element).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(headers.getHeaderRow(0).getHeaderCell(1).element).toBeFocused();
-      await page.keyboard.press('Tab');
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height + 10);
+  };
 
-      if (!isCommandColumnFixed) {
-        await expect(headers.getHeaderRow(0).getHeaderCell(2).element).toBeFocused();
+  test('The first cell should be focused on pressing the tab key after clicking on the document when command column is on the left side (T951849)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const isCommandColumnFixed of [false, true]) {
+      await test.step(`command column is ${isCommandColumnFixed ? 'fixed' : 'unfixed'}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, 'left', isCommandColumnFixed);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await checkNavigationWithLeftCommandColumn(page, dataGrid, isCommandColumnFixed);
+
         await page.keyboard.press('Tab');
-      }
+        await expect(dataGrid.getDataCell(1, 2).element).not.toBeFocused();
+        await clickBelow(page, dataGrid.element);
 
-      await expect(dataGrid.getDataCell(0, 0).element).toBeFocused();
-      // After a Tab from the headers, the grid takes over the cell's focus a moment later: a Tab
-      // before that is lost.
-      await dataGrid.getDataCell(0, 0).expectFocusVisible();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(0, 1).element).toBeFocused();
-      await page.keyboard.press('Tab');
+        await checkNavigationWithLeftCommandColumn(page, dataGrid, isCommandColumnFixed);
+      });
+    }
+  });
 
-      await expect(getDataRow(dataGrid, 0).getCommandCell(2).getButton(0)).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(1, 0).element).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(1, 1).element).toBeFocused();
-    };
+  test('The first cell should be focused on pressing the tab key after clicking on the document when command column is on the right side (T951849)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-    // The page ends with the grid: below it is the document, outside the body's box.
-    const clickBelow = async (page: Page, element: Locator): Promise<void> => {
-      const box = await element.boundingBox();
+    for (const isCommandColumnFixed of [false, true]) {
+      await test.step(`command column is ${isCommandColumnFixed ? 'fixed' : 'unfixed'}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, 'right', isCommandColumnFixed);
 
-      await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height + 10);
-    };
+        const lastButton = getDataRow(dataGrid, 1, isCommandColumnFixed)
+          .getCommandCell(2).getButton(0);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    test(`The first cell should be focused on pressing the tab key after clicking on the document when command column is ${fixedState} and on the left side (T951849)`, async ({ page }) => {
-      await createGrid(page, 'left');
+        await checkNavigationWithRightCommandColumn(page, dataGrid, isCommandColumnFixed);
+        await page.keyboard.press('Tab');
+        await expect(lastButton).toBeFocused();
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await page.keyboard.press('Tab');
+        await expect(lastButton).not.toBeFocused();
+        await clickBelow(page, dataGrid.element);
 
-      await checkNavigationWithLeftCommandColumn(page, dataGrid);
+        await checkNavigationWithRightCommandColumn(page, dataGrid, isCommandColumnFixed);
+        await page.keyboard.press('Tab');
+        await expect(lastButton).toBeFocused();
+      });
+    }
+  });
 
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getDataCell(1, 2).element).not.toBeFocused();
-      await clickBelow(page, dataGrid.element);
+  test('The first cell should be focused on pressing shift and tab keys after clicking on the document when command column is on the right side (T951849)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await checkNavigationWithLeftCommandColumn(page, dataGrid);
-    });
+    for (const isCommandColumnFixed of [false, true]) {
+      await test.step(`command column is ${isCommandColumnFixed ? 'fixed' : 'unfixed'}`, async () => {
+        await disposeWidget(page);
+        await createGrid(page, 'right', isCommandColumnFixed);
 
-    test(`The cell focus should be restored on pressing shift and tab keys when command column is ${fixedState} and on the left side (T951849)`, async ({ page }) => {
-      await createGrid(page, 'left');
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await checkNavigationWithRightCommandColumn(page, dataGrid, isCommandColumnFixed);
 
-      await checkNavigationWithLeftCommandColumn(page, dataGrid);
-    });
-
-    test(`The first cell should be focused on pressing the tab key after clicking on the document when command column is ${fixedState} and on the right side (T951849)`, async ({ page }) => {
-      await createGrid(page, 'right');
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const lastButton = getDataRow(dataGrid, 1).getCommandCell(2).getButton(0);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await checkNavigationWithRightCommandColumn(page, dataGrid);
-      await page.keyboard.press('Tab');
-      await expect(lastButton).toBeFocused();
-
-      await page.keyboard.press('Tab');
-      await expect(lastButton).not.toBeFocused();
-      await clickBelow(page, dataGrid.element);
-
-      await checkNavigationWithRightCommandColumn(page, dataGrid);
-      await page.keyboard.press('Tab');
-      await expect(lastButton).toBeFocused();
-    });
-
-    test(`The first cell should be focused on pressing shift and tab keys after clicking on the document when command column is ${fixedState} and on the right side (T951849)`, async ({ page }) => {
-      await createGrid(page, 'right');
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await checkNavigationWithRightCommandColumn(page, dataGrid);
-
-      await page.keyboard.press('Shift+Tab');
-      await expect(dataGrid.getDataCell(1, 0).element).toBeFocused();
-      await page.keyboard.press('Shift+Tab');
-      await expect(getDataRow(dataGrid, 0).getCommandCell(2).getButton(0)).toBeFocused();
-    });
-
-    test(`The cell focus should be restored on pressing shift and tab keys when command column is ${fixedState} and on the right side (T951849)`, async ({ page }) => {
-      await createGrid(page, 'right');
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await checkNavigationWithRightCommandColumn(page, dataGrid);
-      await page.keyboard.press('Tab');
-      await expect(getDataRow(dataGrid, 1).getCommandCell(2).getButton(0)).toBeFocused();
-    });
+        await page.keyboard.press('Shift+Tab');
+        await expect(dataGrid.getDataCell(1, 0).element).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await expect(
+          getDataRow(dataGrid, 0, isCommandColumnFixed).getCommandCell(2).getButton(0),
+        ).toBeFocused();
+      });
+    }
   });
 
   test('Grid should get focus when the focus method is called (T955678)', async ({ page }) => {
@@ -2476,44 +2528,48 @@ test.describe('Keyboard Navigation - common', () => {
     await expect.poll(() => dataGrid.apiOption('focusedColumnIndex')).toBe(0);
   });
 
-  ['Row', 'Cell', 'Batch'].forEach((editMode) => {
-    [false, true].forEach((repaintChangesOnly) => {
-      test(`${editMode} - Focus next cell using tab after adding row if some another row is focused and repaintChangesOnly is ${repaintChangesOnly} (T1004913, T1036685)`, async ({ page }) => {
-        await createWidget(page, 'dxDataGrid', {
-          dataSource: [{ ID: 1, FirstName: 'John' }],
-          keyExpr: 'ID',
-          repaintChangesOnly,
-          editing: {
-            mode: editMode.toLowerCase() as GridsEditMode,
-            allowUpdating: true,
-            allowAdding: true,
-          },
-          focusedRowEnabled: true,
-          focusedRowKey: 1,
-          columns: ['ID', 'FirstName'],
+  test('Focus next cell using tab after adding row if some another row is focused (T1004913, T1036685)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const editMode of ['Row', 'Cell', 'Batch']) {
+      for (const repaintChangesOnly of [false, true]) {
+        await test.step(`${editMode}, repaintChangesOnly = ${repaintChangesOnly}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxDataGrid', {
+            dataSource: [{ ID: 1, FirstName: 'John' }],
+            keyExpr: 'ID',
+            repaintChangesOnly,
+            editing: {
+              mode: editMode.toLowerCase() as GridsEditMode,
+              allowUpdating: true,
+              allowAdding: true,
+            },
+            focusedRowEnabled: true,
+            focusedRowKey: 1,
+            columns: ['ID', 'FirstName'],
+          });
+
+          const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
+          const insertedRow = getFirstDataRow(dataGrid);
+          const cell00 = insertedRow.getDataCell(0);
+          const editor00 = cell00.getEditor();
+          const cell01 = insertedRow.getDataCell(1);
+          const editor01 = cell01.getEditor();
+
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+          await addRowButton.click();
+
+          await cell00.expectFocusVisible();
+          await expect(editor00.element).toBeFocused();
+
+          await page.keyboard.press('Tab');
+
+          await cell01.expectFocusVisible();
+          await expect(editor01.element).toBeFocused();
         });
-
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        const addRowButton = dataGrid.getHeaderPanel().getAddRowButton();
-        const insertedRow = getFirstDataRow(dataGrid);
-        const cell00 = insertedRow.getDataCell(0);
-        const editor00 = cell00.getEditor();
-        const cell01 = insertedRow.getDataCell(1);
-        const editor01 = cell01.getEditor();
-
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-        await addRowButton.click();
-
-        await cell00.expectFocusVisible();
-        await expect(editor00.element).toBeFocused();
-
-        await page.keyboard.press('Tab');
-
-        await cell01.expectFocusVisible();
-        await expect(editor01.element).toBeFocused();
-      });
-    });
+      }
+    }
   });
 
   test('Cells should be focused after saving data when filter is applied and cell mode is used (T1029906)', async ({ page }) => {
@@ -2635,82 +2691,86 @@ test.describe('Keyboard Navigation - common', () => {
     await expect.poll(() => dataGrid.apiGetCellValue(0, 1)).toBe('1');
   });
 
-  [false, true].forEach((repaintChangesOnly) => {
-    test(`Editor in the filter row should not lose focus when groups are expanded after the filtering (repaintChangesOnly is ${repaintChangesOnly}) (T1038332)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (repaint) => ({
-        dataSource: [
-          {
-            ID: 1,
-            Name: 'Name_1',
-            Category: 'Category_1',
+  test('Editor in the filter row should not lose focus when groups are expanded after the filtering (T1038332)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const repaintChangesOnly of [false, true]) {
+      await test.step(`repaintChangesOnly is ${repaintChangesOnly}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (repaint) => ({
+          dataSource: [
+            {
+              ID: 1,
+              Name: 'Name_1',
+              Category: 'Category_1',
+            },
+            {
+              ID: 2,
+              Name: 'Name_2',
+              Category: 'Category_1',
+            },
+            {
+              ID: 3,
+              Name: 'Name_3',
+              Category: 'Category_2',
+            },
+          ],
+          keyExpr: 'ID',
+          repaintChangesOnly: repaint,
+          filterRow: {
+            visible: true,
           },
-          {
-            ID: 2,
-            Name: 'Name_2',
-            Category: 'Category_1',
+          grouping: {
+            autoExpandAll: false,
           },
-          {
-            ID: 3,
-            Name: 'Name_3',
-            Category: 'Category_2',
-          },
-        ],
-        keyExpr: 'ID',
-        repaintChangesOnly: repaint,
-        filterRow: {
-          visible: true,
-        },
-        grouping: {
-          autoExpandAll: false,
-        },
-        onContentReady(e) {
-          if (e.component.getCombinedFilter()) {
-            // @ts-expect-error flag for test
-            if (e.component.myAllExpand) {
+          onContentReady(e) {
+            if (e.component.getCombinedFilter()) {
               // @ts-expect-error flag for test
-              e.component.myAllExpand = false;
-              return;
+              if (e.component.myAllExpand) {
+                // @ts-expect-error flag for test
+                e.component.myAllExpand = false;
+                return;
+              }
+              // @ts-expect-error flag for test
+              e.component.myAllExpand = true;
+              e.component.expandAll(0);
             }
-            // @ts-expect-error flag for test
-            e.component.myAllExpand = true;
-            e.component.expandAll(0);
-          }
-        },
-        columns: [
-          'Name',
-          {
-            dataField: 'Category',
-            groupIndex: 0,
           },
-        ],
-      }), DEFAULT_SELECTOR, { arg: repaintChangesOnly });
+          columns: [
+            'Name',
+            {
+              dataField: 'Category',
+              groupIndex: 0,
+            },
+          ],
+        }), DEFAULT_SELECTOR, { arg: repaintChangesOnly });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const filterRowCell = dataGrid.getHeaders().getFilterRow().getFilterCell(1);
-      const filterRowEditor = filterRowCell.getEditorInput();
+        const filterRowCell = dataGrid.getHeaders().getFilterRow().getFilterCell(1);
+        const filterRowEditor = filterRowCell.getEditorInput();
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await filterRowEditor.element.click();
+        await filterRowEditor.element.click();
 
-      await expect(filterRowEditor.element).toBeFocused();
-      await filterRowCell.expectFocusVisible();
+        await expect(filterRowEditor.element).toBeFocused();
+        await filterRowCell.expectFocusVisible();
 
-      await typeText(filterRowEditor.element, 'Name');
+        await typeText(filterRowEditor.element, 'Name');
 
-      // The filter applies a moment after the typing, and the groups expand once it has.
-      await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(5);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect(filterRowEditor.element).toBeFocused();
-      await filterRowCell.expectFocusVisible();
+        // The filter applies a moment after the typing, and the groups expand once it has.
+        await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(5);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect(filterRowEditor.element).toBeFocused();
+        await filterRowCell.expectFocusVisible();
 
-      await typeText(filterRowEditor.element, '_1');
+        await typeText(filterRowEditor.element, '_1');
 
-      await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(2);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect(filterRowEditor.element).toBeFocused();
-      await filterRowCell.expectFocusVisible();
-    });
+        await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(2);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect(filterRowEditor.element).toBeFocused();
+        await filterRowCell.expectFocusVisible();
+      });
+    }
   });
 
   test('Checkbox value is changed properly on tab when the batch editing mode and focused row are enabled (T1059412)', async ({ page }) => {
@@ -2785,82 +2845,86 @@ test.describe('Keyboard Navigation - common', () => {
     await checkBoxCell.expectModified();
   });
 
-  [false, true].forEach((hasFixedColumns) => {
-    test(`The last cell should be focused after changing the page size when scrolling.columnRenderingMode is virtual${hasFixedColumns ? ' and fixed columns are enabled' : ''} (T1063530)`, async ({ page }) => {
-      const items = [...new Array(5)].map((_, i) => {
-        const item: Record<string, unknown> = { id: i + 1 };
+  test('The last cell should be focused after changing the page size when scrolling.columnRenderingMode is virtual (T1063530)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-        for (let j = 1; j < 7; j += 1) {
-          item[`field${j + 1}`] = `Field_${i + 1}_${j + 1}`;
+    for (const hasFixedColumns of [false, true]) {
+      await test.step(`hasFixedColumns: ${hasFixedColumns}`, async () => {
+        await disposeWidget(page);
+        const items = [...new Array(5)].map((_, i) => {
+          const item: Record<string, unknown> = { id: i + 1 };
+
+          for (let j = 1; j < 7; j += 1) {
+            item[`field${j + 1}`] = `Field_${i + 1}_${j + 1}`;
+          }
+
+          return item;
+        });
+
+        await createWidget(page, 'dxDataGrid', ({ data, fixed }): Properties => ({
+          dataSource: data,
+          keyExpr: 'id',
+          width: 450,
+          columnWidth: 150,
+          ...fixed && {
+            columnFixing: {
+              // @ts-expect-error private option
+              legacyMode: true,
+            },
+            customizeColumns(columns) {
+              columns[0].fixed = true;
+              columns[6].fixed = true;
+              columns[6].fixedPosition = 'right';
+            },
+          },
+          paging: {
+            pageSize: 2,
+          },
+          scrolling: {
+            columnRenderingMode: 'virtual',
+          },
+          pager: {
+            visible: true,
+            allowedPageSizes: [1, 2],
+            showPageSizeSelector: true,
+          },
+        }), DEFAULT_SELECTOR, { arg: { data: items, fixed: hasFixedColumns } });
+
+        const pager = dataGrid.getPager();
+        const getCell = (rowIndex: number, columnIndex: number): DataCell => (
+          hasFixedColumns && (columnIndex === 0 || columnIndex === 6)
+            ? dataGrid.getFixedDataCell(rowIndex, columnIndex)
+            : dataGrid.getDataCell(rowIndex, columnIndex)
+        );
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await getCell(0, 0).element.click();
+
+        await getCell(0, 0).expectFocusHidden();
+
+        for (let i = 0; i < 6; i += 1) {
+          await page.keyboard.press('Tab');
+          await getCell(0, i + 1).expectFocusVisible();
         }
 
-        return item;
+        for (let i = 0; i < 7; i += 1) {
+          await page.keyboard.press('Tab');
+          await getCell(1, i).expectFocusVisible();
+        }
+
+        await page.keyboard.press('Tab');
+
+        await expect(pager.getPageSize(0)).toBeFocused();
+
+        await page.keyboard.press('Space');
+
+        await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(1);
+
+        await page.keyboard.press('Shift+Tab');
+
+        await getCell(0, 6).expectFocusVisible();
       });
-
-      await createWidget(page, 'dxDataGrid', ({ data, fixed }): Properties => ({
-        dataSource: data,
-        keyExpr: 'id',
-        width: 450,
-        columnWidth: 150,
-        ...fixed && {
-          columnFixing: {
-            // @ts-expect-error private option
-            legacyMode: true,
-          },
-          customizeColumns(columns) {
-            columns[0].fixed = true;
-            columns[6].fixed = true;
-            columns[6].fixedPosition = 'right';
-          },
-        },
-        paging: {
-          pageSize: 2,
-        },
-        scrolling: {
-          columnRenderingMode: 'virtual',
-        },
-        pager: {
-          visible: true,
-          allowedPageSizes: [1, 2],
-          showPageSizeSelector: true,
-        },
-      }), DEFAULT_SELECTOR, { arg: { data: items, fixed: hasFixedColumns } });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const pager = dataGrid.getPager();
-      const getCell = (rowIndex: number, columnIndex: number): DataCell => (
-        hasFixedColumns && (columnIndex === 0 || columnIndex === 6)
-          ? dataGrid.getFixedDataCell(rowIndex, columnIndex)
-          : dataGrid.getDataCell(rowIndex, columnIndex)
-      );
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await getCell(0, 0).element.click();
-
-      await getCell(0, 0).expectFocusHidden();
-
-      for (let i = 0; i < 6; i += 1) {
-        await page.keyboard.press('Tab');
-        await getCell(0, i + 1).expectFocusVisible();
-      }
-
-      for (let i = 0; i < 7; i += 1) {
-        await page.keyboard.press('Tab');
-        await getCell(1, i).expectFocusVisible();
-      }
-
-      await page.keyboard.press('Tab');
-
-      await expect(pager.getPageSize(0)).toBeFocused();
-
-      await page.keyboard.press('Space');
-
-      await expect.poll(async () => (await dataGrid.apiGetVisibleRows()).length).toBe(1);
-
-      await page.keyboard.press('Shift+Tab');
-
-      await getCell(0, 6).expectFocusVisible();
-    });
+    }
   });
 
   test('Window should not be scrolled after clicking on freespace row (T1104035)', async ({ page }) => {
@@ -2925,92 +2989,87 @@ test.describe('Keyboard Navigation - common', () => {
   });
 
   // T1134231
-  [
-    {
-      title: 'Adaptive - Adaptive cells should be focused by tab key press',
-      batchEditing: false,
-    },
-    {
-      title: 'Adaptive with batch edit mode - Adaptive cells should not go into edit state by tab key press',
-      batchEditing: true,
-    },
-  ].forEach(({ title, batchEditing }) => {
-    test(title, async ({ page }) => {
-      await createAdaptiveGrid(page, batchEditing);
+  test('Adaptive - Adaptive cells should be focused by tab key press', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const firstDataRow = dataGrid.getDataRow(0);
-      const secondDataRow = dataGrid.getDataRow(1);
-      const adaptiveDetailRow = dataGrid.getAdaptiveRow(0);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const batchEditing of [false, true]) {
+      await test.step(`batchEditing: ${batchEditing}`, async () => {
+        await disposeWidget(page);
+        await createAdaptiveGrid(page, batchEditing);
 
-      await dataGrid.apiExpandAdaptiveDetailRow('Alex');
-      await addFocusableElementBefore(page, DEFAULT_SELECTOR);
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const firstDataRow = dataGrid.getDataRow(0);
+        const secondDataRow = dataGrid.getDataRow(1);
+        const adaptiveDetailRow = dataGrid.getAdaptiveRow(0);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect(adaptiveDetailRow.element).toBeAttached();
+        await dataGrid.apiExpandAdaptiveDetailRow('Alex');
+        await addFocusableElementBefore(page, DEFAULT_SELECTOR);
 
-      await page.locator(FOCUSABLE_START_SELECTOR).click();
-      await page.keyboard.press('Tab');
-      await expect(headerRow.getHeaderCell(0).element).toBeFocused();
-      await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
-      await headerRow.getHeaderCell(1).expectHidden();
-      await expect(headerRow.getHeaderCell(1).element).not.toHaveAttribute('tabindex');
-      await headerRow.getHeaderCell(2).expectHidden();
-      await expect(headerRow.getHeaderCell(2).element).not.toHaveAttribute('tabindex');
+        await expect(adaptiveDetailRow.element).toBeAttached();
 
-      await page.keyboard.press('Tab');
-      await expect(headerRow.getHeaderCell(3).element).toBeFocused();
-      await expect(headerRow.getHeaderCell(3).element).toHaveAttribute('tabindex');
+        await page.locator(FOCUSABLE_START_SELECTOR).click();
+        await page.keyboard.press('Tab');
+        await expect(headerRow.getHeaderCell(0).element).toBeFocused();
+        await expect(headerRow.getHeaderCell(0).element).toHaveAttribute('tabindex');
+        await headerRow.getHeaderCell(1).expectHidden();
+        await expect(headerRow.getHeaderCell(1).element).not.toHaveAttribute('tabindex');
+        await headerRow.getHeaderCell(2).expectHidden();
+        await expect(headerRow.getHeaderCell(2).element).not.toHaveAttribute('tabindex');
 
-      await page.keyboard.press('Tab');
-      await firstDataRow.getDataCell(0).expectFocusVisible();
-      await expect(firstDataRow.getDataCell(0).element).toBeFocused();
-      await firstDataRow.getDataCell(1).expectHidden();
-      await expect(firstDataRow.getDataCell(1).element).toHaveAttribute('tabindex', '-1');
-      await firstDataRow.getDataCell(2).expectHidden();
-      await expect(firstDataRow.getDataCell(2).element).toHaveAttribute('tabindex', '-1');
+        await page.keyboard.press('Tab');
+        await expect(headerRow.getHeaderCell(3).element).toBeFocused();
+        await expect(headerRow.getHeaderCell(3).element).toHaveAttribute('tabindex');
 
-      await page.keyboard.press('Tab');
-      await firstDataRow.getDataCell(3).expectFocusVisible();
-      await expect(firstDataRow.getDataCell(3).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await firstDataRow.getDataCell(0).expectFocusVisible();
+        await expect(firstDataRow.getDataCell(0).element).toBeFocused();
+        await firstDataRow.getDataCell(1).expectHidden();
+        await expect(firstDataRow.getDataCell(1).element).toHaveAttribute('tabindex', '-1');
+        await firstDataRow.getDataCell(2).expectHidden();
+        await expect(firstDataRow.getDataCell(2).element).toHaveAttribute('tabindex', '-1');
 
-      await page.keyboard.press('Tab');
-      await firstDataRow.getCommandCell(4).expectFocusVisible();
-      await expect(firstDataRow.getCommandCell(4).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await firstDataRow.getDataCell(3).expectFocusVisible();
+        await expect(firstDataRow.getDataCell(3).element).toBeFocused();
 
-      await page.keyboard.press('Tab');
-      await adaptiveDetailRow.getAdaptiveCell(0).expectFocusVisible();
-      await expect(adaptiveDetailRow.getAdaptiveCell(0).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await firstDataRow.getCommandCell(4).expectFocusVisible();
+        await expect(firstDataRow.getCommandCell(4).element).toBeFocused();
 
-      await page.keyboard.press('Tab');
-      await adaptiveDetailRow.getAdaptiveCell(1).expectFocusVisible();
-      await expect(adaptiveDetailRow.getAdaptiveCell(1).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await adaptiveDetailRow.getAdaptiveCell(0).expectFocusVisible();
+        await expect(adaptiveDetailRow.getAdaptiveCell(0).element).toBeFocused();
 
-      await page.keyboard.press('Tab');
-      await secondDataRow.getDataCell(0).expectFocusVisible();
-      await expect(secondDataRow.getDataCell(0).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await adaptiveDetailRow.getAdaptiveCell(1).expectFocusVisible();
+        await expect(adaptiveDetailRow.getAdaptiveCell(1).element).toBeFocused();
 
-      await page.keyboard.press('Tab');
-      await secondDataRow.getDataCell(3).expectFocusVisible();
-      await expect(secondDataRow.getDataCell(3).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await secondDataRow.getDataCell(0).expectFocusVisible();
+        await expect(secondDataRow.getDataCell(0).element).toBeFocused();
 
-      await page.keyboard.press('Shift+Tab');
-      await secondDataRow.getDataCell(0).expectFocusVisible();
-      await expect(secondDataRow.getDataCell(0).element).toBeFocused();
+        await page.keyboard.press('Tab');
+        await secondDataRow.getDataCell(3).expectFocusVisible();
+        await expect(secondDataRow.getDataCell(3).element).toBeFocused();
 
-      await page.keyboard.press('Shift+Tab');
-      await adaptiveDetailRow.getAdaptiveCell(1).expectFocusVisible();
-      await expect(adaptiveDetailRow.getAdaptiveCell(1).element).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await secondDataRow.getDataCell(0).expectFocusVisible();
+        await expect(secondDataRow.getDataCell(0).element).toBeFocused();
 
-      await page.keyboard.press('Shift+Tab');
-      await adaptiveDetailRow.getAdaptiveCell(0).expectFocusVisible();
-      await expect(adaptiveDetailRow.getAdaptiveCell(0).element).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await adaptiveDetailRow.getAdaptiveCell(1).expectFocusVisible();
+        await expect(adaptiveDetailRow.getAdaptiveCell(1).element).toBeFocused();
 
-      await page.keyboard.press('Shift+Tab');
-      await firstDataRow.getCommandCell(4).expectFocusVisible();
-      await expect(firstDataRow.getCommandCell(4).element).toBeFocused();
-    });
+        await page.keyboard.press('Shift+Tab');
+        await adaptiveDetailRow.getAdaptiveCell(0).expectFocusVisible();
+        await expect(adaptiveDetailRow.getAdaptiveCell(0).element).toBeFocused();
+
+        await page.keyboard.press('Shift+Tab');
+        await firstDataRow.getCommandCell(4).expectFocusVisible();
+        await expect(firstDataRow.getCommandCell(4).element).toBeFocused();
+      });
+    }
   });
 
   test('Adaptive with batch edit mode - Adaptive cells should be focused by tab key press when they are in edit state', async ({ page }) => {
