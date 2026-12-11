@@ -13,9 +13,11 @@ import DataGrid from '../../../models/dataGrid';
 import DataRow from '../../../models/dataGrid/data/row';
 import { expectClass } from '../../../models/internal/classMatcher';
 import { collectWarnings } from '../helpers/consoleWarnings';
+import { getData } from '../helpers/generateDataSourceData';
 import { getFirstDataRow } from '../helpers/getFirstDataRow';
 import { typeText } from '../../../helpers/typeText';
 import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
+import { waitForScrollRender } from '../helpers/waitForScrollRender';
 import { salesApiMock } from './apiMocks/salesApiMock';
 
 const VIRTUAL_ROW_CLASS = 'dx-virtual-row';
@@ -30,19 +32,6 @@ async function getRightScrollOffset(dataGrid: DataGrid): Promise<number> {
   const maxHorizontalOffset = await getMaxRightOffset(dataGrid);
   const scrollLeft = await dataGrid.getScrollLeft();
   return maxHorizontalOffset - scrollLeft;
-}
-
-function getData(rowCount: number, colCount: number): Record<string, string>[] {
-  const items: Record<string, string>[] = [];
-  for (let i = 0; i < rowCount; i += 1) {
-    const item: Record<string, string> = {};
-    for (let j = 0; j < colCount; j += 1) {
-      item[`field_${j}`] = `val_${i}_${j}`;
-    }
-    items.push(item);
-  }
-
-  return items;
 }
 
 function getRefreshedData(
@@ -60,12 +49,6 @@ async function getTestLoadOptions(page: Page): Promise<{ skip: number; take: num
   return page.evaluate(
     () => (window as any).testLoadOptions as { skip: number; take: number }[],
   );
-}
-
-// A virtual grid loads and renders the rows of a new scroll position a moment after the scroll.
-async function waitForScrollRender(dataGrid: DataGrid): Promise<void> {
-  await expect.poll(() => dataGrid.isReady()).toBe(true);
-  await expect.poll(() => dataGrid.isViewportRowsRenderPending()).toBe(false);
 }
 
 const getScrollLeftOf = (element: ReturnType<DataGrid['getScrollContainer']>): Promise<number> => element
