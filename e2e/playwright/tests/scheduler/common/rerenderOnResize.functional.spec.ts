@@ -1,32 +1,8 @@
-import type { Page } from '@playwright/test';
-import type { Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
 import { setStyleAttribute } from '../../../helpers/domUtils';
 import Scheduler from '../../../models/scheduler';
-
-const createScheduler = async (page: Page, container: string, options?: Properties): Promise<void> => createWidget(page, 'dxScheduler', {
-  currentDate: new Date(2020, 8, 7),
-  startDayHour: 8,
-  endDayHour: 20,
-  cellDuration: 60,
-  scrolling: {
-    mode: 'virtual',
-  },
-  currentView: 'Timeline',
-  views: [{
-    type: 'timelineWorkWeek',
-    name: 'Timeline',
-    groupOrientation: 'vertical',
-  }],
-  dataSource: [{
-    startDate: new Date(2020, 8, 7, 8),
-    endDate: new Date(2020, 8, 7, 9),
-    text: 'test',
-  }],
-  ...options,
-}, container);
+import { createScheduler } from '../helpers/rerenderOnResize';
 
 test.describe('Re-render on resize', () => {
   test.describe('800x400', () => {
