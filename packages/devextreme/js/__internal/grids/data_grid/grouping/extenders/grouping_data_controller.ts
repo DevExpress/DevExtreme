@@ -211,9 +211,7 @@ export const groupingDataControllerExtender = (
       d.resolve();
     } else {
       when(dataSourceAdapter.changeRowExpand(key)).done(() => {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         this.load().done(d.resolve).fail(d.reject);
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
       }).fail(d.reject);
     }
 

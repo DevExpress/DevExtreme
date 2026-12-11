@@ -403,7 +403,6 @@ describe('store failure', () => {
 
     const { done, fail } = track(loadBranches(context, [item(2, 1)], createOptions(), false));
 
-    // @ts-expect-error badly typed Deferred.reject
     storeCalls[0].deferred.reject(error);
 
     expect(done).not.toHaveBeenCalled();
@@ -417,7 +416,6 @@ describe('store failure', () => {
     const { done, fail } = track(loadBranches(context, [item(3, 1)], createOptions(), true));
 
     storeCalls[0].deferred.resolve({ data: [item(1, ROOT)] });
-    // @ts-expect-error badly typed Deferred.reject
     storeCalls[1].deferred.reject(error);
 
     expect(done).not.toHaveBeenCalled();

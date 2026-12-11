@@ -1017,14 +1017,12 @@ class Draggable<
 
             if (!dropEventArgs.cancel) {
               needRevertPosition = false;
-              // eslint-disable-next-line @typescript-eslint/no-misused-promises
               when(fromPromise(targetDraggable.dragEnd(dragEndEventArgs))).always(d.resolve);
               return;
             }
           }
           d.resolve();
         })
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         .fail(d.resolve);
 
       d.done(() => {

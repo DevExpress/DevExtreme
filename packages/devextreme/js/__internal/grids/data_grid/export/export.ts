@@ -684,9 +684,7 @@ export class ExportController extends dataGridCore.ViewController {
 
         this._processUnExportedItems(sourceItems);
         d.resolve(sourceItems);
-      // @ts-expect-error reject() is typed with the resolved value type
       }).fail((...args: unknown[]) => { d.reject(...args); });
-      // @ts-expect-error reject() is typed with the resolved value type
     }).fail((...args: unknown[]) => { d.reject(...args); });
 
     return d;
