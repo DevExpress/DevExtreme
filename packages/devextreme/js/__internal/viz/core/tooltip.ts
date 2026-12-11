@@ -132,6 +132,18 @@ function getSpecialFormatOptions(options: ThemeValue, specialFormat: string): Th
   return result;
 }
 
+export function formatTooltipValue(
+  options: ThemeValue,
+  value: ThemeValue,
+  specialFormat?: string,
+  dataType?: string | null,
+): string {
+  const formatOptions = specialFormat
+    ? getSpecialFormatOptions(options, specialFormat)
+    : options;
+  return format(value, applyDataTypePreset(formatOptions.format, dataType)) as string;
+}
+
 function createTextHtml(): CoreRenderer {
   return $('<div>').css({
     position: 'relative', display: 'inline-block', padding: 0, margin: 0, border: '0px solid transparent',
@@ -581,10 +593,7 @@ export let Tooltip = class Tooltip {
   }
 
   formatValue(value: ThemeValue, _specialFormat?: string, dataType?: string | null): string {
-    const options = _specialFormat
-      ? getSpecialFormatOptions(this._options, _specialFormat)
-      : this._options;
-    return format(value, applyDataTypePreset(options.format, dataType)) as string;
+    return formatTooltipValue(this._options, value, _specialFormat, dataType);
   }
 
   getOptions(): ThemeValue {
