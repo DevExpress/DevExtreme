@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import HeaderFilter from '../../../../models/dataGrid/headers/headerFilter';
@@ -436,68 +436,74 @@ test.describe('Common tests', () => {
     await screenshotCheck(page, 'fixed-columns');
   });
 
-  [false, true].forEach((useIcons) => {
-    test(`Row editing mode with useIcons=${useIcons}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: getData(10, 5),
-        keyExpr: 'field_0',
-        editing: {
-          mode: 'row',
-          allowUpdating: true,
-          allowDeleting: true,
-          allowAdding: true,
-          useIcons,
-        },
-        columns: [
-          'field_1',
-          'field_2',
-          'field_3',
-          'field_4',
-        ],
+  test('Row editing mode', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useIcons of [false, true]) {
+      await test.step(`useIcons = ${useIcons}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: getData(10, 5),
+          keyExpr: 'field_0',
+          editing: {
+            mode: 'row',
+            allowUpdating: true,
+            allowDeleting: true,
+            allowAdding: true,
+            useIcons,
+          },
+          columns: [
+            'field_1',
+            'field_2',
+            'field_3',
+            'field_4',
+          ],
+        });
+
+        // assert
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await screenshotCheck(page, `row-editing-mode-with-useIcons=${useIcons}`);
       });
+    }
+  });
 
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+  test('Row in edit state', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      // assert
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+    for (const useIcons of [false, true]) {
+      await test.step(`useIcons = ${useIcons}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: getData(10, 5),
+          keyExpr: 'field_0',
+          editing: {
+            mode: 'row',
+            allowUpdating: true,
+            allowDeleting: true,
+            allowAdding: true,
+            useIcons,
+          },
+          columns: [
+            'field_1',
+            'field_2',
+            'field_3',
+            'field_4',
+          ],
+        });
 
-      await screenshotCheck(page, `row-editing-mode-with-useIcons=${useIcons}`);
-    });
+        // assert
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    test(`Row in edit state with useIcons=${useIcons}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: getData(10, 5),
-        keyExpr: 'field_0',
-        editing: {
-          mode: 'row',
-          allowUpdating: true,
-          allowDeleting: true,
-          allowAdding: true,
-          useIcons,
-        },
-        columns: [
-          'field_1',
-          'field_2',
-          'field_3',
-          'field_4',
-        ],
+        // act
+        await dataGrid.apiEditRow(0);
+
+        // assert
+        await dataGrid.getDataRow(0).expectEdited();
+
+        await screenshotCheck(page, `row-edit-state-with-useIcons=${useIcons}`);
       });
-
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      // assert
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      // act
-      await dataGrid.apiEditRow(0);
-
-      // assert
-      await dataGrid.getDataRow(0).expectEdited();
-
-      await screenshotCheck(page, `row-edit-state-with-useIcons=${useIcons}`);
-    });
+    }
   });
 
   test('Row editing mode - confirm delete message', async ({ page }) => {

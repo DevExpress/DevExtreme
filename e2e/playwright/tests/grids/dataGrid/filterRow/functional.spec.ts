@@ -1,6 +1,6 @@
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import DateBox from '../../../../models/dateBox';
 import SelectBox from '../../../../models/selectBox';
@@ -153,40 +153,46 @@ test.describe('FilterRow', () => {
   });
 
   // T1312521
-  [true, false].forEach((grouped) => {
-    test(`DataGrid - filter range overlay in last column on Tab pressed moves focus to next tabbable element (T1312521) (grouped=${grouped})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [
-          { Group: 'group1', Value: 'field1', Range: 10 },
-          { Group: 'group1', Value: 'field2', Range: 20 },
-          { Group: 'group2', Value: 'field3', Range: 30 },
-          { Group: 'group2', Value: 'field4', Range: 40 },
-        ],
-        filterRow: { visible: true },
-        columns: [
-          {
-            dataField: 'Group',
-            groupIndex: grouped ? 0 : undefined,
-          },
-          'Value',
-          {
-            dataField: 'Range',
-            selectedFilterOperation: 'between',
-          },
-        ],
+  test('DataGrid - filter range overlay in last column on Tab pressed moves focus to next tabbable element (T1312521)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const grouped of [true, false]) {
+      await test.step(`grouped=${grouped}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [
+            { Group: 'group1', Value: 'field1', Range: 10 },
+            { Group: 'group1', Value: 'field2', Range: 20 },
+            { Group: 'group2', Value: 'field3', Range: 30 },
+            { Group: 'group2', Value: 'field4', Range: 40 },
+          ],
+          filterRow: { visible: true },
+          columns: [
+            {
+              dataField: 'Group',
+              groupIndex: grouped ? 0 : undefined,
+            },
+            'Value',
+            {
+              dataField: 'Range',
+              selectedFilterOperation: 'between',
+            },
+          ],
+        });
+
+        const filterCell = dataGrid.getFilterCell(2);
+        const expectedFocusedElement = grouped
+          ? dataGrid.getGroupRow(0)
+          : dataGrid.getDataCell(0, 0);
+
+        await filterCell.element.click();
+        await expect(dataGrid.getFilterRangeOverlay(), 'Filter range overlay is shown').toBeAttached();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await expect(dataGrid.getFilterRangeOverlay(), 'Filter range overlay is closed').not.toBeAttached();
+        await expectedFocusedElement.expectFocusVisible();
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const filterCell = dataGrid.getFilterCell(2);
-      const expectedFocusedElement = grouped ? dataGrid.getGroupRow(0) : dataGrid.getDataCell(0, 0);
-
-      await filterCell.element.click();
-      await expect(dataGrid.getFilterRangeOverlay(), 'Filter range overlay is shown').toBeAttached();
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-      await expect(dataGrid.getFilterRangeOverlay(), 'Filter range overlay is closed').not.toBeAttached();
-      await expectedFocusedElement.expectFocusVisible();
-    });
+    }
   });
 
   test('DataGrid - filter range overlay in last column on Tab pressed moves focus to next tabbable element with empty data (T1312521)', async ({ page }) => {
