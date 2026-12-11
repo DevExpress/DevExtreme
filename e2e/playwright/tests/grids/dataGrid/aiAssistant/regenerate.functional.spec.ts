@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../fixtures';
+import { disposeWidget } from '../../../../helpers/createWidget';
 import {
   FAIL,
   HANG,
@@ -29,17 +30,20 @@ const PRE_EXECUTION_FAILURE_CASES: { title: string; response: unknown }[] = [
 ];
 
 test.describe('AI Assistant - Regenerate', () => {
-  PRE_EXECUTION_FAILURE_CASES.forEach(({ title, response }) => {
-    test(title, async ({ page }) => {
-      await createGridWithAIAssistant(page, { ...baseGrid, dataSource: threeRows }, [response]);
+  test('Regenerate should be visible after a pre-execution failure', async ({ page }) => {
+    for (const { title, response } of PRE_EXECUTION_FAILURE_CASES) {
+      await test.step(title, async () => {
+        await disposeWidget(page);
+        await createGridWithAIAssistant(page, { ...baseGrid, dataSource: threeRows }, [response]);
 
-      const { dataGrid, aiChat } = await openChatAndSubmit(page, 'Sort by name');
+        const { dataGrid, aiChat } = await openChatAndSubmit(page, 'Sort by name');
 
-      await expect(aiChat.getErrorMessages()).toHaveCount(1);
-      await expect(aiChat.getAIMessage(0).getRegenerateButton()).toBeAttached();
-      // Pre-execution failure: nothing was applied to the grid.
-      await expect.poll(() => dataGrid.apiColumnOption('name', 'sortOrder')).toBeFalsy();
-    });
+        await expect(aiChat.getErrorMessages()).toHaveCount(1);
+        await expect(aiChat.getAIMessage(0).getRegenerateButton()).toBeAttached();
+        // Pre-execution failure: nothing was applied to the grid.
+        await expect.poll(() => dataGrid.apiColumnOption('name', 'sortOrder')).toBeFalsy();
+      });
+    }
   });
 
   test('Regenerate should NOT be visible after full success', async ({ page }) => {

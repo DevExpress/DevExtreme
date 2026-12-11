@@ -4,7 +4,7 @@ import type {
 } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { dragToElement, dragToOffset } from '../../../../helpers/dragUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
@@ -74,67 +74,70 @@ test.describe('Virtual Columns.Visual', () => {
   });
 
   // T1176160
-  [true, false].forEach((useNative) => {
-    test(`The vertical scroll position should not be reset after horizontal scrolling when there are a fixed column and a master detail row (useNative = ${useNative})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ data, native }): Properties => ({
-        dataSource: data,
-        keyExpr: 'id',
-        width: 500,
-        height: 500,
-        columnWidth: 100,
-        scrolling: {
-          columnRenderingMode: 'virtual',
-          mode: 'virtual',
-          useNative: native,
-        },
-        columnFixing: {
-          // @ts-expect-error private option
-          legacyMode: true,
-        },
-        customizeColumns(columns) {
-          // eslint-disable-next-line no-param-reassign
-          columns[0].fixed = true;
-        },
-        masterDetail: {
-          enabled: true,
-          template() {
-            return ($('<div style=\'height: 300px;\'>') as any).text('details');
+  test('The vertical scroll position should not be reset after horizontal scrolling when there are a fixed column and a master detail row', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ data, native }): Properties => ({
+          dataSource: data,
+          keyExpr: 'id',
+          width: 500,
+          height: 500,
+          columnWidth: 100,
+          scrolling: {
+            columnRenderingMode: 'virtual',
+            mode: 'virtual',
+            useNative: native,
           },
-        },
-      }), DEFAULT_SELECTOR, {
-        arg: {
-          data: generateData(10, 50).map((item, index) => ({ ...item, id: index })),
-          native: useNative,
-        },
+          columnFixing: {
+            // @ts-expect-error private option
+            legacyMode: true,
+          },
+          customizeColumns(columns) {
+            // eslint-disable-next-line no-param-reassign
+            columns[0].fixed = true;
+          },
+          masterDetail: {
+            enabled: true,
+            template() {
+              return ($('<div style=\'height: 300px;\'>') as any).text('details');
+            },
+          },
+        }), DEFAULT_SELECTOR, {
+          arg: {
+            data: generateData(10, 50).map((item, index) => ({ ...item, id: index })),
+            native: useNative,
+          },
+        });
+
+        // arrange
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await dataGrid.apiExpandRow(9);
+
+        // assert
+        await expect(dataGrid.getMasterRow(0).element).toBeAttached();
+
+        // act
+        await dataGrid.scrollTo({ top: 5000 });
+        await waitForScrollSettled(dataGrid);
+
+        // assert
+        await testScreenshot(page, `T1176160-master-detail-with-virtual-columns-and-useNative=${useNative}-1.png`, { element: dataGrid.element });
+
+        // act
+        await dataGrid.scrollTo({ left: 1000 });
+        await dataGrid.scrollTo({ left: 2000 });
+
+        // The rows settle a moment after two quick scrolls, with a delayed resize.
+        await waitForScrollSettled(dataGrid);
+
+        // assert
+        await testScreenshot(page, `T1176160-master-detail-with-virtual-columns-and-useNative=${useNative}-2.png`, { element: dataGrid.element });
       });
-
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await dataGrid.apiExpandRow(9);
-
-      // assert
-      await expect(dataGrid.getMasterRow(0).element).toBeAttached();
-
-      // act
-      await dataGrid.scrollTo({ top: 5000 });
-      await waitForScrollSettled(dataGrid);
-
-      // assert
-      await testScreenshot(page, `T1176160-master-detail-with-virtual-columns-and-useNative=${useNative}-1.png`, { element: dataGrid.element });
-
-      // act
-      await dataGrid.scrollTo({ left: 1000 });
-      await dataGrid.scrollTo({ left: 2000 });
-
-      // The rows settle a moment after two quick scrolls, with a delayed resize.
-      await waitForScrollSettled(dataGrid);
-
-      // assert
-      await testScreenshot(page, `T1176160-master-detail-with-virtual-columns-and-useNative=${useNative}-2.png`, { element: dataGrid.element });
-    });
+    }
   });
 
   // T1176161

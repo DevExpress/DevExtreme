@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { HorizontalAlignment } from 'devextreme/common';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 
@@ -42,33 +42,43 @@ test.describe('Ai Column.Visual', () => {
     await testScreenshot(page, 'datagrid__ai-column__default.png', { element: dataGrid.element });
   });
 
-  (['left', 'center', 'right'] as const).forEach((alignment) => {
-    [false, true].forEach((rtlEnabled) => {
-      test(`AI Column - ${alignment} alignment, RTL ${rtlEnabled}`, async ({ page }) => {
-        await createGrid(page, alignment, rtlEnabled);
+  test('AI Column - alignment and RTL', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const alignment of ['left', 'center', 'right'] as const) {
+      for (const rtlEnabled of [false, true]) {
+        await test.step(`${alignment} alignment, RTL ${rtlEnabled}`, async () => {
+          await disposeWidget(page);
+          await createGrid(page, alignment, rtlEnabled);
 
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await testScreenshot(page, `datagrid__ai-column(alignment=${alignment}_rtlEnabled=${rtlEnabled}).png`, { element: dataGrid.element });
-      });
+          await testScreenshot(page, `datagrid__ai-column(alignment=${alignment}_rtlEnabled=${rtlEnabled}).png`, { element: dataGrid.element });
+        });
+      }
+    }
+  });
 
-      test(`AI Column: DropDownButton Menu - ${alignment} alignment, RTL ${rtlEnabled}`, async ({ page }) => {
-        await createGrid(page, alignment, rtlEnabled);
+  test('AI Column: DropDownButton Menu - alignment and RTL', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+    const aiDropDownButton = headerRow.getCommandCell(3).getAIDropDownButton();
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-        const aiDropDownButton = headerRow.getCommandCell(3).getAIDropDownButton();
+    for (const alignment of ['left', 'center', 'right'] as const) {
+      for (const rtlEnabled of [false, true]) {
+        await test.step(`${alignment} alignment, RTL ${rtlEnabled}`, async () => {
+          await disposeWidget(page);
+          await createGrid(page, alignment, rtlEnabled);
 
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await aiDropDownButton.element.click();
+          await aiDropDownButton.element.click();
 
-        await expect.poll(() => aiDropDownButton.isOpened()).toBe(true);
+          await expect.poll(() => aiDropDownButton.isOpened()).toBe(true);
 
-        await testScreenshot(page, `datagrid__ai-column_dropdown-button-menu(alignment=${alignment}_rtlEnabled=${rtlEnabled}).png`, { element: dataGrid.element });
-      });
-    });
+          await testScreenshot(page, `datagrid__ai-column_dropdown-button-menu(alignment=${alignment}_rtlEnabled=${rtlEnabled}).png`, { element: dataGrid.element });
+        });
+      }
+    }
   });
 });
