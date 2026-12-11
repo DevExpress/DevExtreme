@@ -81,9 +81,9 @@ interface LayerProxy {
   getBounds: () => ThemeValue;
 }
 
-type MapLayerElementInstance = InstanceType<typeof MapLayerElement>;
+export type MapLayerElementInstance = InstanceType<typeof MapLayerElement>;
 
-type MapLayerInstance = InstanceType<typeof MapLayer>;
+export type MapLayerInstance = InstanceType<typeof MapLayer>;
 
 type GroupingValueCallback = (proxy: ElementProxy) => ThemeValue;
 

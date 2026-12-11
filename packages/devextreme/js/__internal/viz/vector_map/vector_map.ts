@@ -17,6 +17,7 @@ import { parseScalar } from '@ts/viz/core/utils';
 import { ControlBar } from '@ts/viz/vector_map/control_bar/control_bar';
 import { DataExchanger } from '@ts/viz/vector_map/data_exchanger';
 import { GestureHandler } from '@ts/viz/vector_map/gesture_handler';
+import { VectorMapKeyboardNavigation } from '@ts/viz/vector_map/keyboard_navigation';
 import { LayoutControl } from '@ts/viz/vector_map/layout';
 import { LegendsControl } from '@ts/viz/vector_map/legend';
 import { getMaxBound, MapLayerCollection } from '@ts/viz/vector_map/map_layer';
@@ -239,6 +240,10 @@ class VectorMap extends BaseWidget {
   _initCore(): void {
     this._root = this._renderer.root.attr({ align: 'center', cursor: 'default' });
     this._initElements();
+  }
+
+  _createKeyboardNavigation(): VectorMapKeyboardNavigation {
+    return new VectorMapKeyboardNavigation(this);
   }
 
   _disposeCore(): void {

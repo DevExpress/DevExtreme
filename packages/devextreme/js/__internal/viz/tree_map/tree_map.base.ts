@@ -18,6 +18,7 @@ import type { Size } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
 import { getColorizer, setDefaultColorizer } from '@ts/viz/tree_map/colorizing';
 import { buildRectAppearance, buildTextAppearance } from '@ts/viz/tree_map/common';
+import { TreeMapKeyboardNavigation } from '@ts/viz/tree_map/keyboard_navigation';
 import Node from '@ts/viz/tree_map/node';
 import { getAlgorithm as getTilingAlgorithm, setDefaultAlgorithm } from '@ts/viz/tree_map/tiling';
 
@@ -399,6 +400,10 @@ class TreeMapBase extends BaseWidget {
     this._createProxyType();
     this._tilesGroup = renderer.g().linkOn(renderer.root, 'tiles').linkAppend();
     this._labelsGroup = renderer.g().linkOn(renderer.root, 'labels').linkAppend();
+  }
+
+  _createKeyboardNavigation(): TreeMapKeyboardNavigation {
+    return new TreeMapKeyboardNavigation(this);
   }
 
   _disposeCore(): void {
