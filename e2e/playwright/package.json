@@ -1,6 +1,6 @@
 {
   "name": "devextreme-playwright-tests",
-  "version": "26.2.2",
+  "version": "26.2.3",
   "scripts": {
     "test": "node ./runner.mjs",
     "apply-etalons": "node ../../tools/playwright/apply-etalons.mjs",
