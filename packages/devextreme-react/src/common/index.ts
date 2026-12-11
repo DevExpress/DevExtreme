@@ -298,6 +298,7 @@ export namespace Grids {
     export type ColumnHeaderFilter = GridsModule.ColumnHeaderFilter;
     export type ColumnHeaderFilterSearchConfig = GridsModule.ColumnHeaderFilterSearchConfig;
     export type ColumnLookup = GridsModule.ColumnLookup;
+    export type ColumnLookupDataSourceArg<TRowData = any, TKey = any> = GridsModule.ColumnLookupDataSourceArg<TRowData, TKey>;
     export type ColumnResizeMode = GridsModule.ColumnResizeMode;
     export type CombinedFilterExpr = GridsModule.CombinedFilterExpr;
     export type CommandInfo<TCommands extends PredefinedCommands = PredefinedCommands> = GridsModule.CommandInfo<TCommands>;

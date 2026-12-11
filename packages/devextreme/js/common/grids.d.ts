@@ -1093,12 +1093,12 @@ export type ColumnLookup = {
   allowClearing?: boolean;
   /**
    * @docid GridBaseColumn.lookup.dataSource
-   * @type_function_param1_field data:object
+   * @type_function_param1 options:ColumnLookupDataSourceArg
    * @default undefined
    * @type_function_return Array<any>|Store|DataSourceOptions
    * @type Array<any>|Store|DataSourceOptions|Function|null|undefined
    */
-  dataSource?: FilterLookupDataSource<any> | ((options: { data?: any; key?: any }) => FilterLookupDataSource<any>) | null | undefined;
+  dataSource?: FilterLookupDataSource<any> | ((options: ColumnLookupDataSourceArg) => FilterLookupDataSource<any>) | null | undefined;
   /**
    * @docid GridBaseColumn.lookup.displayExpr
    * @default undefined
@@ -1116,6 +1116,22 @@ export type ColumnLookup = {
    * @public
    */
   calculateCellValue?: ((rowData: any) => any);
+};
+
+/**
+ * @docid
+ * @public
+ * @namespace DevExpress.common.grids
+ */
+export type ColumnLookupDataSourceArg<TRowData = any, TKey = any> = {
+  /**
+   * @docid
+   */
+  data?: TRowData;
+  /**
+   * @docid
+   */
+  key?: TKey;
 };
 
 /**
