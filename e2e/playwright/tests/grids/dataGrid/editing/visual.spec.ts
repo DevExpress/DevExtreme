@@ -385,56 +385,60 @@ test.describe('Editing.Visual', () => {
     await testScreenshot(page, 'popup-edit-form-with-initial-editrowkey.png', { element: dataGrid.element });
   });
 
-  [true, false].forEach((useIcons) => {
-    // T1179114
-    test(`The disabled state should be correct for a custom button when given as a SVG image (useIcons=${useIcons})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        width: 600,
-        dataSource: [{
-          Id: 0,
-          name: 'test',
-        }],
-        keyExpr: 'Id',
-        editing: {
-          mode: 'row',
-          allowUpdating: true,
-          allowDeleting: true,
-          useIcons,
-        },
-        columns: ['Id', 'name', {
-          type: 'buttons',
-          width: 235,
-          buttons: [
-            {
-              name: 'delete',
-              disabled: false,
-            },
-            {
-              name: 'delete',
-              disabled: true,
-            },
-            {
-              icon: encodedIcon,
-              disabled: false,
-            },
-            {
-              icon: encodedIcon,
-              disabled: true,
-            },
-          ],
-        }],
+  // T1179114
+  test('The disabled state should be correct for a custom button when given as a SVG image', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useIcons of [true, false]) {
+      await test.step(`useIcons = ${useIcons}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          width: 600,
+          dataSource: [{
+            Id: 0,
+            name: 'test',
+          }],
+          keyExpr: 'Id',
+          editing: {
+            mode: 'row',
+            allowUpdating: true,
+            allowDeleting: true,
+            useIcons,
+          },
+          columns: ['Id', 'name', {
+            type: 'buttons',
+            width: 235,
+            buttons: [
+              {
+                name: 'delete',
+                disabled: false,
+              },
+              {
+                name: 'delete',
+                disabled: true,
+              },
+              {
+                icon: encodedIcon,
+                disabled: false,
+              },
+              {
+                icon: encodedIcon,
+                disabled: true,
+              },
+            ],
+          }],
+        });
+
+        const commandCell = dataGrid.getDataRow(0).getCommandCell(2);
+        const firstCustomIcon = commandCell.getButton(2);
+        const secondCustomIcon = commandCell.getButton(3);
+
+        await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
+        await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
+
+        await testScreenshot(page, `T1179114-grid-edit-custom-button when-useicons-is-${useIcons}.png`, { element: dataGrid.element });
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const commandCell = dataGrid.getDataRow(0).getCommandCell(2);
-      const firstCustomIcon = commandCell.getButton(2);
-      const secondCustomIcon = commandCell.getButton(3);
-
-      await expect.poll(() => firstCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
-      await expect.poll(() => secondCustomIcon.evaluate((icon) => icon.clientWidth)).toBe(32);
-
-      await testScreenshot(page, `T1179114-grid-edit-custom-button when-useicons-is-${useIcons}.png`, { element: dataGrid.element });
-    });
+    }
   });
 
   // T1201724

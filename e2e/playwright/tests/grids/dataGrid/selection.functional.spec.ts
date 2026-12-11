@@ -1,7 +1,7 @@
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import CheckBox from '../../../models/checkBox';
 import DataGrid from '../../../models/dataGrid';
 
@@ -118,30 +118,34 @@ test.describe('Selection', () => {
 
   // --- T1234676 ---
 
-  (['base', undefined] as ('base' | undefined)[]).forEach((sensitivity) => {
-    test(`Deferred selection should work correctly with deferred sensitivity: ${sensitivity}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: data,
-        keyExpr: 'ID',
-        columns: ['ID', 'Name'],
-        showBorders: true,
-        selection: {
-          mode: 'multiple',
-          deferred: true,
-          sensitivity,
-        },
+  test('Deferred selection should work correctly with deferred sensitivity', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const sensitivity of ['base', undefined] as ('base' | undefined)[]) {
+      await test.step(`deferred sensitivity: ${sensitivity}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: data,
+          keyExpr: 'ID',
+          columns: ['ID', 'Name'],
+          showBorders: true,
+          selection: {
+            mode: 'multiple',
+            deferred: true,
+            sensitivity,
+          },
+        });
+
+        const checkBoxCell = dataGrid.getDataCell(0, 0);
+        const firstRow = dataGrid.getDataRow(0);
+        const secondRow = dataGrid.getDataRow(1);
+
+        await checkBoxCell.element.click();
+
+        await firstRow.expectSelected();
+        await secondRow.expectSelected();
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const checkBoxCell = dataGrid.getDataCell(0, 0);
-      const firstRow = dataGrid.getDataRow(0);
-      const secondRow = dataGrid.getDataRow(1);
-
-      await checkBoxCell.element.click();
-
-      await firstRow.expectSelected();
-      await secondRow.expectSelected();
-    });
+    }
   });
 
   test('Deferred selection should work correctly with deferred sensitivity: \'case\'', async ({ page }) => {
