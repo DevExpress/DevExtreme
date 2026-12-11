@@ -40,10 +40,8 @@ export class StoreLoadAdapter<TData> {
           .done((processedData) => {
             result.resolve(processedData);
           })
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises
           .fail(result.reject);
       })
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       .fail(result.reject);
 
     return result as DeferredObj<LoadResult<TData>>;

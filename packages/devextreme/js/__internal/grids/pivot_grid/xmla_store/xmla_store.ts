@@ -210,7 +210,6 @@ class XmlaStore {
     }
 
     pivotGridUtils.sendRequest(ajaxSettings).fail(function rejectWithArguments() {
-      // @ts-expect-error reject() gets the error, but is typed with the resolve value
       // eslint-disable-next-line prefer-rest-params -- rejects with the arguments object itself
       deferred.reject(arguments);
     // @ts-expect-error sendRequest() resolves with unknown, and dataType 'text' gives a string
@@ -231,7 +230,6 @@ class XmlaStore {
         }
       } catch (e: unknown) {
         deferred.reject({
-          // @ts-expect-error reject() gets the error, but is typed with the resolve value
           statusText: (e as Error).message,
           stack: (e as Error).stack,
           responseText: text,
@@ -1198,11 +1196,7 @@ class XmlaStore {
               }
             });
             result.resolve(fields);
-          // @ts-expect-error fail() gets the error, but is typed with the resolve value
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           }).fail(result.reject);
-      // @ts-expect-error fail() gets the error, but is typed with the resolve value
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(result.reject);
 
     return result;
@@ -1247,11 +1241,8 @@ class XmlaStore {
 
               result.resolve(response);
             } else {
-              // @ts-expect-error reject() gets the error, but is typed with the resolve value
               result.reject(error);
             }
-          // @ts-expect-error fail() gets the error, but is typed with the resolve value
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           }).fail(result.reject);
       } else {
         result.resolve({
@@ -1292,11 +1283,8 @@ class XmlaStore {
         if (!error) {
           result.resolve(this.parseDrillDownRowSet(executeXml));
         } else {
-          // @ts-expect-error reject() gets the error, but is typed with the resolve value
           result.reject(error);
         }
-      // @ts-expect-error fail() gets the error, but is typed with the resolve value
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(result.reject);
     } else {
       result.resolve([]);

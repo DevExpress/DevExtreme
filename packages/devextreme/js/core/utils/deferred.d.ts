@@ -1,20 +1,21 @@
 interface Callback<T> {
     // eslint-disable-next-line @typescript-eslint/prefer-function-type
-    (value: T, ...args: T[]): void;
+    (value: T, ...args: T[]): unknown;
 }
+type FailCallback = (reason: any, ...args: any[]) => unknown;
 export class DeferredObj<T> {
     constructor();
     state(): 'pending' | 'rejected' | 'resolved';
     always(alwaysCallback?: Callback<T>): DeferredObj<T>;
-    catch(catchCallback?: Callback<T>): DeferredObj<T>;
+    catch(catchCallback?: FailCallback): DeferredObj<T>;
     then(resolveCallback?: Callback<T>, rejectCallback?: Callback<T>): DeferredObj<T>;
     done(doneCallback?: Callback<T>): DeferredObj<T>;
-    fail(failCallback?: Callback<T>): DeferredObj<T>;
+    fail(failCallback?: FailCallback): DeferredObj<T>;
     progress(progressCallback?: Callback<T>): DeferredObj<T>;
     notify(...args: T[]): DeferredObj<T>;
     notifyWith(context: DeferredObj<T>, args?: T[]): DeferredObj<T>;
-    reject(...args: T[]): DeferredObj<T>;
-    rejectWith(context: DeferredObj<T>, args?: T[]): DeferredObj<T>;
+    reject(...args: any[]): DeferredObj<T>;
+    rejectWith(context: DeferredObj<T>, args?: any[]): DeferredObj<T>;
     resolve(...args: T[]): DeferredObj<T>;
     resolveWith(context: DeferredObj<T>, args?: T[]): DeferredObj<T>;
     promise(target?: T): Promise<T>;

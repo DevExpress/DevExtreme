@@ -239,7 +239,6 @@ export class FileItemsController {
         }
         this._setProvider(fileProvider);
       })
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       .then(() => this.setCurrentPathByKeys(currentPathKeys));
   }
 
@@ -360,7 +359,6 @@ export class FileItemsController {
 
   getCurrentItems(onlyFiles): DeferredObj<unknown> {
     return this._dataLoadingDeferred
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       ? this._dataLoadingDeferred.then(() => this._getCurrentItemsInternal(onlyFiles))
       : this._getCurrentItemsInternal(onlyFiles);
   }
@@ -371,7 +369,6 @@ export class FileItemsController {
     return getItemsPromise.then((items) => {
       const separatedItems = this._separateItemsByType(items);
       currentDirectory.fileItem.hasSubDirectories = !!separatedItems.folders.length;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return onlyFiles ? separatedItems.files : items;
     });
   }
@@ -446,7 +443,6 @@ export class FileItemsController {
             || this._createFileInfo(fileItem, parentDirectoryInfo),
         );
         parentDirectoryInfo.itemsLoaded = true;
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return parentDirectoryInfo.items;
       },
       () => {
@@ -487,7 +483,6 @@ export class FileItemsController {
     }
     return when(loadItemsDeferred).then(
       (fileItems) => this._securityController?.getAllowedItems(fileItems),
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       (errorInfo) => this._handleItemLoadError(
         parentDirectoryInfo,
         errorInfo,
@@ -761,7 +756,6 @@ export class FileItemsController {
     }, itemInfo));
 
     return when(...deferreds).then(
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       (): DeferredObj<unknown> => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         const items = itemInfos.map((i) => i.fileItem);
@@ -1043,7 +1037,6 @@ export class FileItemsController {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _loadItemsRecursive(directoryInfo, cachedDirectoryInfo): DeferredObj<any> {
     return this.getDirectories(directoryInfo).then(
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       (dirInfos): DeferredObj<unknown> => {
         const itemDeferreds = [];
         // eslint-disable-next-line @typescript-eslint/prefer-for-of
@@ -1105,7 +1098,6 @@ export class FileItemsController {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   _executeDataLoad(action, operation) {
     if (this._dataLoadingDeferred) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return this._dataLoadingDeferred.then(() => this._executeDataLoad(action, operation));
     }
     this._dataLoading = true;
@@ -1140,11 +1132,9 @@ export class FileItemsController {
       );
       if (!subDirInfo) {
         // @ts-expect-error ts-error
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         return new Deferred().reject().promise();
       }
       const restPathParts = [...pathParts].splice(1);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return this._getDirectoryByPathParts(subDirInfo, restPathParts, useKeys);
     });
   }

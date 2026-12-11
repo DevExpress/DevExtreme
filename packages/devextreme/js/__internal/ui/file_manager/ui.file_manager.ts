@@ -504,7 +504,6 @@ class FileManager extends Widget<Properties> {
 
     if (itemView?.showParentFolder) {
       result = when(result)
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
         .then((items) => this._getPreparedItemViewItems(items));
     }
 
@@ -767,7 +766,7 @@ class FileManager extends Widget<Properties> {
         const { currentPathKeys } = this.option();
         const pathKeys = this._lockCurrentPathProcessing ? undefined : currentPathKeys;
         this._controller?.updateProvider(value, pathKeys)
-          // eslint-disable-next-line @stylistic/max-len,@typescript-eslint/no-misused-promises
+          // eslint-disable-next-line @stylistic/max-len
           .then((): DeferredObj<unknown> | null | undefined => this._providerUpdateDeferred?.resolve())
           .always((): void => {
             this._providerUpdateDeferred = null;

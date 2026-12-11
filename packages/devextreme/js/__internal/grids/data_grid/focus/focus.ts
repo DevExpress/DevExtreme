@@ -98,10 +98,8 @@ const data = (
       if (nextLevel === groupPath.length) {
         d.resolve();
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         this._expandGroupByPath(groupPath, nextLevel).done(d.resolve).fail(d.reject);
       }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
@@ -132,9 +130,7 @@ const data = (
 
     if (!grouping.updatePagingOptions) {
       this._calculateGlobalRowIndexByFlatData(key, null, true)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(deferred.resolve)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .fail(deferred.reject);
       return deferred;
     }
@@ -155,11 +151,7 @@ const data = (
 
       this._expandGroupByPath(groupPath, 0).done(() => {
         this._calculateExpandedRowGlobalIndex(deferred, key, groupPath, group, dataSourceAdapter);
-        // @ts-expect-error fail() gets the error, but is typed with the resolve value
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(deferred.reject);
-      // @ts-expect-error fail() gets the error, but is typed with the resolve value
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(deferred.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
@@ -207,7 +199,6 @@ const data = (
         : Math.floor(offsetFromPageStart / (pageSize - groupPath.length)) * groupPath.length;
 
       deferred.resolve(groupOffset + dataOffset + groupContinuationCount);
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(deferred.reject);
   }
 };

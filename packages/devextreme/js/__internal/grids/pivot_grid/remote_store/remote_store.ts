@@ -631,8 +631,6 @@ class RemoteStore {
     }).done((data) => {
       const normalizedArguments = normalizeLoadResult(data);
       d.resolve(pivotGridUtils.discoverObjectFields(normalizedArguments.data, fields));
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     return d;
@@ -693,8 +691,6 @@ class RemoteStore {
         grandTotalRowIndex: result.grandTotalRowIndex,
         grandTotalColumnIndex: result.grandTotalColumnIndex,
       });
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     return d;
