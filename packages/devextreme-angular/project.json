@@ -71,7 +71,7 @@
         "includePatterns": [
           "**/*.ts"
         ],
-        "mode": "mit"
+        "mode": "eula"
       }
     },
     "build:ngc": {
