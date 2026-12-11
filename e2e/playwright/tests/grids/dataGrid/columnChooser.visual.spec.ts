@@ -1,43 +1,46 @@
 import type { ColumnChooserMode } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import DataGrid from '../../../models/dataGrid';
 import { getData } from '../helpers/generateDataSourceData';
 
 test.describe('Column chooser', () => {
-  (['dragAndDrop', 'select'] as ColumnChooserMode[]).forEach((mode) => {
-    test(`Column chooser screenshot in mode=${mode}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: getData(20, 3),
-        height: 400,
-        showBorders: true,
-        columns: [{
-          dataField: 'field_0',
-          dataType: 'string',
-        }, {
-          dataField: 'field_1',
-          dataType: 'string',
-        }, {
-          dataField: 'field_2',
-          dataType: 'string',
-          visible: false,
-        }],
-        columnChooser: {
-          enabled: true,
-          mode,
-        },
+  test('Column chooser screenshot', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const mode of ['dragAndDrop', 'select'] as ColumnChooserMode[]) {
+      await test.step(`mode = ${mode}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: getData(20, 3),
+          height: 400,
+          showBorders: true,
+          columns: [{
+            dataField: 'field_0',
+            dataType: 'string',
+          }, {
+            dataField: 'field_1',
+            dataType: 'string',
+          }, {
+            dataField: 'field_2',
+            dataType: 'string',
+            visible: false,
+          }],
+          columnChooser: {
+            enabled: true,
+            mode,
+          },
+        });
+
+        await dataGrid.apiShowColumnChooser();
+
+        await dataGrid.getColumnChooser().expectOpened();
+
+        await testScreenshot(page, `column-chooser-${mode}-mode.png`, { element: dataGrid.element });
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-      await dataGrid.apiShowColumnChooser();
-
-      await dataGrid.getColumnChooser().expectOpened();
-
-      await testScreenshot(page, `column-chooser-${mode}-mode.png`, { element: dataGrid.element });
-    });
+    }
   });
 
   test('Empty column chooser', async ({ page }) => {

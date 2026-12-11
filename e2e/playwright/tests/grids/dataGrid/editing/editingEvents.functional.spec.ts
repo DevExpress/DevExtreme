@@ -1,6 +1,6 @@
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../../../helpers/typeText';
 
@@ -21,99 +21,117 @@ const cancelCases: CancelCase[] = [
 ];
 
 test.describe('Editing events', () => {
-  cancelCases.forEach(({ caseName, cancel, isPromise }) => {
-    test(`onRowUpdating event should be work valid in case '${caseName}'`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (cancelCase) => ({
-        dataSource: [{
-          ID: 1,
-          FirstName: 'John',
-        }],
-        columns: [{
-          dataField: 'FirstName',
-          caption: 'Firs tName',
-        }],
-        height: 300,
-        editing: {
-          mode: 'row',
-          allowUpdating: true,
-        },
-        onRowUpdating(e) {
-          e.cancel = cancelCase.isPromise ? Promise.resolve(cancelCase.cancel) : cancelCase.cancel;
-        },
-      }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
+  test('onRowUpdating event should be work valid', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataRow = dataGrid.getDataRow(0);
+    for (const { caseName, cancel, isPromise } of cancelCases) {
+      await test.step(caseName, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (cancelCase) => ({
+          dataSource: [{
+            ID: 1,
+            FirstName: 'John',
+          }],
+          columns: [{
+            dataField: 'FirstName',
+            caption: 'Firs tName',
+          }],
+          height: 300,
+          editing: {
+            mode: 'row',
+            allowUpdating: true,
+          },
+          onRowUpdating(e) {
+            e.cancel = cancelCase.isPromise
+              ? Promise.resolve(cancelCase.cancel)
+              : cancelCase.cancel;
+          },
+        }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
 
-      await dataRow.getCommandCell(1).getEditButton().click();
-      await typeText(dataRow.getDataCell(0).getEditor().element, 'test text');
-      await dataRow.getCommandCell(1).getSaveButton().click();
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        const dataRow = dataGrid.getDataRow(0);
 
-      await expect(dataRow.getCommandCell(1).getSaveButton()).toBeAttached({ attached: cancel });
-    });
+        await dataRow.getCommandCell(1).getEditButton().click();
+        await typeText(dataRow.getDataCell(0).getEditor().element, 'test text');
+        await dataRow.getCommandCell(1).getSaveButton().click();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await expect(dataRow.getCommandCell(1).getSaveButton()).toBeAttached({ attached: cancel });
+      });
+    }
   });
 
-  cancelCases.forEach(({ caseName, cancel, isPromise }) => {
-    test(`onRowInserting event should be work valid in case '${caseName}'`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (cancelCase) => ({
-        dataSource: [],
-        columns: [{
-          dataField: 'FirstName',
-          caption: 'Firs tName',
-        }],
-        height: 300,
-        editing: {
-          mode: 'row',
-          allowAdding: true,
-        },
-        onRowInserting(e) {
-          e.cancel = cancelCase.isPromise ? Promise.resolve(cancelCase.cancel) : cancelCase.cancel;
-        },
-      }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
+  test('onRowInserting event should be work valid', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataRow = dataGrid.getDataRow(0);
+    for (const { caseName, cancel, isPromise } of cancelCases) {
+      await test.step(caseName, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (cancelCase) => ({
+          dataSource: [],
+          columns: [{
+            dataField: 'FirstName',
+            caption: 'Firs tName',
+          }],
+          height: 300,
+          editing: {
+            mode: 'row',
+            allowAdding: true,
+          },
+          onRowInserting(e) {
+            e.cancel = cancelCase.isPromise
+              ? Promise.resolve(cancelCase.cancel)
+              : cancelCase.cancel;
+          },
+        }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
 
-      await dataGrid.getHeaderPanel().getAddRowButton().click();
-      await typeText(dataRow.getDataCell(0).getEditor().element, 'test text');
-      await dataRow.getCommandCell(1).getSaveButton().click();
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        const dataRow = dataGrid.getDataRow(0);
 
-      await expect(dataRow.getDataCell(0).getEditor().element).toBeAttached({ attached: cancel });
-      await expect(dataRow.getCommandCell(1).getSaveButton()).toBeAttached({ attached: cancel });
-    });
+        await dataGrid.getHeaderPanel().getAddRowButton().click();
+        await typeText(dataRow.getDataCell(0).getEditor().element, 'test text');
+        await dataRow.getCommandCell(1).getSaveButton().click();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await expect(dataRow.getDataCell(0).getEditor().element).toBeAttached({ attached: cancel });
+        await expect(dataRow.getCommandCell(1).getSaveButton()).toBeAttached({ attached: cancel });
+      });
+    }
   });
 
-  cancelCases.forEach(({ caseName, cancel, isPromise }) => {
-    test(`onRowRemoving event should be work valid in case '${caseName}'`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (cancelCase) => ({
-        dataSource: [{
-          ID: 1,
-          FirstName: 'John',
-        }],
-        columns: [{
-          dataField: 'FirstName',
-          caption: 'Firs tName',
-        }],
-        height: 300,
-        editing: {
-          mode: 'row',
-          allowDeleting: true,
-          confirmDelete: false,
-        },
-        onRowRemoving(e) {
-          e.cancel = cancelCase.isPromise ? Promise.resolve(cancelCase.cancel) : cancelCase.cancel;
-        },
-      }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
+  test('onRowRemoving event should be work valid', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const dataRow = dataGrid.getDataRow(0);
+    for (const { caseName, cancel, isPromise } of cancelCases) {
+      await test.step(caseName, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (cancelCase) => ({
+          dataSource: [{
+            ID: 1,
+            FirstName: 'John',
+          }],
+          columns: [{
+            dataField: 'FirstName',
+            caption: 'Firs tName',
+          }],
+          height: 300,
+          editing: {
+            mode: 'row',
+            allowDeleting: true,
+            confirmDelete: false,
+          },
+          onRowRemoving(e) {
+            e.cancel = cancelCase.isPromise
+              ? Promise.resolve(cancelCase.cancel)
+              : cancelCase.cancel;
+          },
+        }), DEFAULT_SELECTOR, { arg: { cancel, isPromise } });
 
-      await dataRow.getCommandCell(1).getDeleteButton().click();
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        const dataRow = dataGrid.getDataRow(0);
 
-      await expect(dataRow.element).toBeAttached({ attached: cancel });
-    });
+        await dataRow.getCommandCell(1).getDeleteButton().click();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await expect(dataRow.element).toBeAttached({ attached: cancel });
+      });
+    }
   });
 });

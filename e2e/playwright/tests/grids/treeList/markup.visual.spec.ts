@@ -1,6 +1,6 @@
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { testScreenshot } from '../../../helpers/screenshots';
 import TreeList from '../../../models/treeList';
 
@@ -192,66 +192,69 @@ test.describe('TreeList - Markup', () => {
     await testScreenshot(page, 'T1291705-row-alternation-after-expanding-node-when-there-is-fixed-column-and-repaintChangesOnly=true', { element: treeList.element });
   });
 
-  (['single', 'multiple'] as const).forEach((selectionMode) => {
-    ['single-line', 'multiple-line'].forEach((contentType) => {
-      [false, true].forEach((rtlEnabled) => {
-        test(
-          `Markup should be correct [T1291914 & T1294907]:selection=${selectionMode},content=${contentType},rtl=${rtlEnabled}`,
-          { tag: rtlEnabled ? [] : ['@material.blue.light', '@material.blue.light.compact', '@generic.light'] },
-          async ({ page }) => {
-            await createWidget(page, 'dxTreeList', ({ mode, isSingleLine, rtl }) => ({
-              dataSource: [
-                {
-                  id: 1, parentId: 0, first: 'Alice', last: 'Blue', age: 30, position: 'CEO',
-                },
-                {
-                  id: 2, parentId: 1, first: 'Bob', last: 'Brown', age: 25, position: 'CTO',
-                },
-                {
-                  id: 3, parentId: 1, first: 'Charlie', last: 'Green', age: 28, position: 'CFO',
-                },
-                {
-                  id: 4, parentId: 1, first: 'David', last: 'White', age: 22, position: 'Developer',
-                },
-                {
-                  id: 5, parentId: 3, first: 'Eve', last: 'Black', age: 26, position: 'Designer',
-                },
-              ],
-              keyExpr: 'id',
-              parentIdExpr: 'parentId',
-              expandedRowKeys: [1, 2],
-              columns: [
-                {
-                  dataField: 'first',
-                  cellTemplate: isSingleLine
-                    ? undefined
-                    : () => {
-                      const div = document.createElement('div');
-                      div.innerText = 'Long text that should wrap into multiple lines. Long text that should wrap into multiple lines.';
-                      div.style.whiteSpace = 'break-spaces';
+  [false, true].forEach((rtlEnabled) => {
+    test(
+      `Markup should be correct [T1291914 & T1294907]:rtl=${rtlEnabled}`,
+      { tag: rtlEnabled ? [] : ['@material.blue.light', '@material.blue.light.compact', '@generic.light'] },
+      async ({ page }) => {
+        const treeList = new TreeList(page, DEFAULT_SELECTOR);
 
-                      return div;
-                    },
+        for (const selectionMode of ['single', 'multiple'] as const) {
+          for (const contentType of ['single-line', 'multiple-line']) {
+            await test.step(`selection=${selectionMode},content=${contentType}`, async () => {
+              await disposeWidget(page);
+              await createWidget(page, 'dxTreeList', ({ mode, isSingleLine, rtl }) => ({
+                dataSource: [
+                  {
+                    id: 1, parentId: 0, first: 'Alice', last: 'Blue', age: 30, position: 'CEO',
+                  },
+                  {
+                    id: 2, parentId: 1, first: 'Bob', last: 'Brown', age: 25, position: 'CTO',
+                  },
+                  {
+                    id: 3, parentId: 1, first: 'Charlie', last: 'Green', age: 28, position: 'CFO',
+                  },
+                  {
+                    id: 4, parentId: 1, first: 'David', last: 'White', age: 22, position: 'Developer',
+                  },
+                  {
+                    id: 5, parentId: 3, first: 'Eve', last: 'Black', age: 26, position: 'Designer',
+                  },
+                ],
+                keyExpr: 'id',
+                parentIdExpr: 'parentId',
+                expandedRowKeys: [1, 2],
+                columns: [
+                  {
+                    dataField: 'first',
+                    cellTemplate: isSingleLine
+                      ? undefined
+                      : () => {
+                        const div = document.createElement('div');
+                        div.innerText = 'Long text that should wrap into multiple lines. Long text that should wrap into multiple lines.';
+                        div.style.whiteSpace = 'break-spaces';
+
+                        return div;
+                      },
+                  },
+                  'last',
+                  'age',
+                  'position',
+                ],
+                rtlEnabled: rtl,
+                selection: {
+                  mode,
                 },
-                'last',
-                'age',
-                'position',
-              ],
-              rtlEnabled: rtl,
-              selection: {
-                mode,
-              },
-              selectedRowKeys: mode === 'single' ? [3] : [3, 4],
-            }), DEFAULT_SELECTOR, {
-              arg: { mode: selectionMode, isSingleLine: contentType === 'single-line', rtl: rtlEnabled },
+                selectedRowKeys: mode === 'single' ? [3] : [3, 4],
+              }), DEFAULT_SELECTOR, {
+                arg: { mode: selectionMode, isSingleLine: contentType === 'single-line', rtl: rtlEnabled },
+              });
+
+              await testScreenshot(page, `markup-selection=${selectionMode}-rtl=${rtlEnabled}-content=${contentType}`, { element: treeList.element });
             });
-
-            const treeList = new TreeList(page, DEFAULT_SELECTOR);
-
-            await testScreenshot(page, `markup-selection=${selectionMode}-rtl=${rtlEnabled}-content=${contentType}`, { element: treeList.element });
-          },
-        );
-      });
-    });
+          }
+        }
+      },
+    );
   });
 });
