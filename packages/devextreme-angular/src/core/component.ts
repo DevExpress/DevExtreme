@@ -21,6 +21,7 @@ import {
   createNgModule,
   inject,
   Injector,
+  PendingTasks,
 } from '@angular/core';
 
 import { isPlatformServer } from '@angular/common';
@@ -93,6 +94,73 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   templateUpdateRequired = false;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
+  private readonly pendingTasks = inject(PendingTasks);
+
+  private serverLoadingTask?: { dataSource: unknown; release: () => void };
+
+  private _holdServerRenderingWhileLoading() {
+    if (!isPlatformServer(this.platformId)) {
+      return;
+    }
+
+    const dataSource = this.instance?.getDataSource?.() ?? null;
+    const heldTask = this.serverLoadingTask;
+    if (heldTask?.dataSource === dataSource) {
+      return;
+    }
+
+    if (dataSource && this._isServerRenderingPending(dataSource)) {
+      this._addServerLoadingTask(dataSource);
+    }
+
+    heldTask?.release();
+  }
+
+  private _isServerRenderingPending(dataSource: any, hasFinishedLoad = false): boolean {
+    return dataSource.isLoading()
+      || (!hasFinishedLoad && dataSource.isLoaded?.() === false && this.instance.isReady?.() === false);
+  }
+
+  private _addServerLoadingTask(dataSource: any) {
+    const { instance } = this;
+    const removeTask = this.pendingTasks.add();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let hasFinishedLoad = false;
+
+    const checkPending = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!this._isServerRenderingPending(dataSource, hasFinishedLoad)) {
+          task.release();
+        }
+      });
+    };
+
+    const onLoadingChanged = (isLoading: boolean) => {
+      if (!isLoading) {
+        hasFinishedLoad = true;
+      }
+      checkPending();
+    };
+
+    const task = {
+      dataSource,
+      release: () => {
+        clearTimeout(timer);
+        dataSource.off('loadingChanged', onLoadingChanged);
+        instance.off('contentReady', checkPending);
+        if (this.serverLoadingTask === task) {
+          this.serverLoadingTask = undefined;
+        }
+        removeTask();
+      },
+    };
+
+    this.serverLoadingTask = task;
+    dataSource.on('loadingChanged', onLoadingChanged);
+    instance.on('contentReady', checkPending);
+  }
 
   private _updateTemplates() {
     if (this.templates.length && this.templateUpdateRequired) {
@@ -228,6 +296,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   protected _destroyWidget() {
     this.removedNestedComponents = [];
+    this.serverLoadingTask?.release();
     if (this.instance) {
       const element = this.instance.element();
       triggerHandler(element, 'dxremove', { _angularIntegration: true });
@@ -293,6 +362,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   ngAfterViewChecked(): void {
     this._updateTemplates();
+    this._holdServerRenderingWhileLoading();
   }
 
   applyOptions() {
