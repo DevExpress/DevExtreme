@@ -30,7 +30,7 @@ export class AppComponent {
     this.getFilteredCities = this.getFilteredCities.bind(this);
   }
 
-  getFilteredCities(options: { data?: Partial<Employee> }) {
+  getFilteredCities(options: DxDataGridTypes.ColumnLookupDataSourceArg<Employee>) {
     return {
       store: this.cities,
       filter: options.data ? ['StateID', '=', options.data.StateID] : null,

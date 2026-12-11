@@ -132,6 +132,7 @@ export {
     ColumnHeaderFilter,
     ColumnHeaderFilterSearchConfig,
     ColumnLookup,
+    ColumnLookupDataSourceArg,
     ColumnResizeMode,
     GridsContextMenuTarget,
     DataChange,

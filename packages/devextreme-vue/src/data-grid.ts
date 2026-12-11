@@ -50,6 +50,7 @@ import {
  PagerPageSize,
  DataRenderMode,
  StateStoreType,
+ ColumnLookupDataSourceArg,
 } from "devextreme/common/grids";
 import {
  AIIntegration,
@@ -1489,7 +1490,7 @@ const DxColumnLookupConfig = {
   props: {
     allowClearing: Boolean,
     calculateCellValue: Function as PropType<((rowData: any) => any)>,
-    dataSource: [Array, Object, Function] as PropType<Array<any> | DataSourceOptions | (((options: { data: Record<string, any>, key: any }) => Array<any> | Store | DataSourceOptions)) | null | Store | Record<string, any>>,
+    dataSource: [Array, Object, Function] as PropType<Array<any> | DataSourceOptions | (((options: ColumnLookupDataSourceArg) => Array<any> | Store | DataSourceOptions)) | null | Store | Record<string, any>>,
     displayExpr: [Function, String] as PropType<(((data: any) => string)) | string>,
     valueExpr: String
   }
@@ -3238,7 +3239,7 @@ const DxLookupConfig = {
   props: {
     allowClearing: Boolean,
     calculateCellValue: Function as PropType<((rowData: any) => any)>,
-    dataSource: [Array, Object, Function] as PropType<Array<any> | DataSourceOptions | (((options: { data: Record<string, any>, key: any }) => Array<any> | Store | DataSourceOptions)) | null | Store | Record<string, any>>,
+    dataSource: [Array, Object, Function] as PropType<Array<any> | DataSourceOptions | (((options: ColumnLookupDataSourceArg) => Array<any> | Store | DataSourceOptions)) | null | Store | Record<string, any>>,
     displayExpr: [Function, String] as PropType<(((data: any) => string)) | string>,
     valueExpr: [String, Function] as PropType<string | (((data: any) => string | number | boolean))>
   }
