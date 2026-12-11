@@ -518,10 +518,7 @@ function loadDataSource(
     when(loadDeferred).done(() => {
       loadDataSource(dataSource, fieldSelectors).done(() => {
         d.resolve(filterDataSource(dataSource, fieldSelectors));
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(d.reject);
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
   } else {
     d.resolve(filterDataSource(dataSource, fieldSelectors));
@@ -572,8 +569,6 @@ class LocalStore {
 
     loadDataSource(this._dataSource, getFieldSelectors(fields)).done((data) => {
       d.resolve(discoverObjectFields(data, fields));
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     return d;
@@ -589,10 +584,7 @@ class LocalStore {
     prepareLoadOption(options);
 
     loadDataSource(this._dataSource, getFieldSelectors(options), options.reload).done((data) => {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       when(loadCore(data, options, this._progressChanged)).done(d.resolve);
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     return d;

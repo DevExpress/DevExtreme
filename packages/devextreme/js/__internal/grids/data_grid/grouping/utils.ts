@@ -454,13 +454,11 @@ export function loadGroupTotalCount(
     const count = extra && (isGrouping ? extra.groupCount : extra.totalCount);
 
     if (count === undefined || !isFinite(count)) {
-      // @ts-expect-error badly typed Deferred.reject
       d.reject(dataErrors.Error(isGrouping ? 'E4022' : 'E4021'));
       return;
     }
     d.resolve(count);
   }).fail((...args: unknown[]) => {
-    // @ts-expect-error badly typed Deferred.reject
     d.reject(...args);
   });
   return d;
