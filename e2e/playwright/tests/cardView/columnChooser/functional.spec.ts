@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { dragToElement } from '../../../helpers/dragUtils';
 import CardView from '../../../models/cardView';
 import { getCardFieldCaptions } from '../helpers/cardUtils';
@@ -48,41 +48,46 @@ interface TestModel {
   config: Record<string, unknown>;
 }
 
-function testsFactory(testModel: TestModel): void {
-  test(`column chooser in ${testModel.name} mode should work after multiple hide/show actions`, async ({ page }) => {
-    await createWidget(page, 'dxCardView', {
-      dataSource: [
-        { a: 1, b: 2, c: 3 },
-        { a: 1, b: 2, c: 3 },
-        { a: 1, b: 2, c: 3 },
-      ],
-      columns: [
-        'a', 'b', 'c',
-      ],
-      ...testModel.config,
-    });
-
+function testsFactory(testModels: TestModel[]): void {
+  test('column chooser should work after multiple hide/show actions', async ({ page }) => {
     const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-    await cardView.apiShowColumnChooser();
-    await testModel.assertFirstColumnVisible(cardView);
+    for (const testModel of testModels) {
+      await test.step(`${testModel.name} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxCardView', {
+          dataSource: [
+            { a: 1, b: 2, c: 3 },
+            { a: 1, b: 2, c: 3 },
+            { a: 1, b: 2, c: 3 },
+          ],
+          columns: [
+            'a', 'b', 'c',
+          ],
+          ...testModel.config,
+        });
 
-    await testModel.hideFirstColumn(page, cardView);
-    await testModel.assertFirstColumnHidden(cardView);
+        await cardView.apiShowColumnChooser();
+        await testModel.assertFirstColumnVisible(cardView);
 
-    await testModel.showFirstColumn(page, cardView);
-    await testModel.assertFirstColumnVisible(cardView);
+        await testModel.hideFirstColumn(page, cardView);
+        await testModel.assertFirstColumnHidden(cardView);
 
-    await testModel.hideFirstColumn(page, cardView);
-    await testModel.assertFirstColumnHidden(cardView);
+        await testModel.showFirstColumn(page, cardView);
+        await testModel.assertFirstColumnVisible(cardView);
 
-    await testModel.showFirstColumn(page, cardView);
-    await testModel.assertFirstColumnVisible(cardView);
+        await testModel.hideFirstColumn(page, cardView);
+        await testModel.assertFirstColumnHidden(cardView);
+
+        await testModel.showFirstColumn(page, cardView);
+        await testModel.assertFirstColumnVisible(cardView);
+      });
+    }
   });
 }
 
 test.describe('CardView - ColumnChooser.Functional', () => {
-  testsFactory({
+  testsFactory([{
     name: 'select',
     config: {
       columnChooser: {
@@ -112,9 +117,7 @@ test.describe('CardView - ColumnChooser.Functional', () => {
       await cardView.getColumnChooser().expectCheckboxChecked(1);
       await cardView.getColumnChooser().expectCheckboxChecked(2);
     },
-  });
-
-  testsFactory({
+  }, {
     name: 'dragAndDrop',
     config: {
       columnChooser: {
@@ -145,7 +148,7 @@ test.describe('CardView - ColumnChooser.Functional', () => {
 
       await expect(cardView.getColumnChooser().getColumn(0)).toHaveText('A');
     },
-  });
+  }]);
 
   test('ColumnChooser should receive and render custom texts', async ({ page }) => {
     await page.evaluate(() => {
