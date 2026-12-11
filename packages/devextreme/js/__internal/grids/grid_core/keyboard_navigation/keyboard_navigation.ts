@@ -693,7 +693,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
   private _closeEditCell(): DeferredObj<unknown> {
     const d = Deferred();
     setTimeout(() => {
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       this._editingController.closeEditCell().always(d.resolve);
     });
     return d;
@@ -1379,7 +1378,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
       d.resolve();
     } else {
       eventsEngine.trigger($(event.target), 'change');
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       this._closeEditCell().always(d.resolve);
 
       event.preventDefault();

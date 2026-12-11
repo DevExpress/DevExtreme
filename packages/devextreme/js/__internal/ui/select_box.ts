@@ -805,7 +805,6 @@ class SelectBox<
         deferred.resolve(item);
       })
       .fail((args) => {
-        // @ts-expect-error add shouldSkipCallback to args
         if (args?.shouldSkipCallback) {
           return;
         }

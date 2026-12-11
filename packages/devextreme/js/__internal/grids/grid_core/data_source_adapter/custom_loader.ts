@@ -58,7 +58,6 @@ export class CustomLoader {
       const store = this.dataSource.store();
 
       if (!store) {
-        // @ts-expect-error badly typed Deferred.reject
         d.reject('canceled');
         return;
       }
@@ -92,10 +91,8 @@ export class CustomLoader {
                 extra: operation.extra,
               });
             })
-            // @ts-expect-error badly typed Deferred.reject
             .fail((e: unknown) => { d.reject(e); });
         })
-        // @ts-expect-error badly typed Deferred.reject
         .fail((e: unknown) => { d.reject(e); });
     }, this.getLoadingTimeout());
 
@@ -144,7 +141,6 @@ export class CustomLoader {
           extra: operation.extra,
         });
       })
-      // @ts-expect-error badly typed Deferred.reject
       .fail((...args: unknown[]) => { d.reject(...args); });
 
     return d;
@@ -175,7 +171,6 @@ export class CustomLoader {
           });
         }
       })
-      // @ts-expect-error badly typed Deferred.reject
       .fail((...args: unknown[]) => { d.reject(...args); });
 
     return d;
