@@ -40,8 +40,12 @@
       "{workspaceRoot}/packages/devextreme/js/**/*.d.ts",
       "{workspaceRoot}/packages/devextreme/ts/**/*",
       "{workspaceRoot}/packages/devextreme/package.json",
-      "{workspaceRoot}/packages/nx-infra-plugin/src/**/*",
+      "nx-infra-plugin",
       "{workspaceRoot}/pnpm-lock.yaml"
+    ],
+    "nx-infra-plugin": [
+      "{workspaceRoot}/packages/nx-infra-plugin/src/**/*",
+      "!{workspaceRoot}/packages/nx-infra-plugin/src/**/*.spec.ts"
     ]
   },
   "targetDefaults": {
