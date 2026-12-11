@@ -90,6 +90,11 @@ const delayedLookupStore = () => new CustomStore({
   load: () => new Promise((resolve) => { setTimeout(() => resolve([{ id: 1, name: 'Books' }]), 50); }),
 });
 
+const rejectedLookupStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((_, reject) => { setTimeout(() => reject(new Error('lookup failed')), 50); }),
+});
+
 const GRID_DATA_SOURCE = new InjectionToken<unknown>('GRID_DATA_SOURCE');
 
 const GRID_COLUMNS = new InjectionToken<unknown[]>('GRID_COLUMNS');
@@ -120,6 +125,31 @@ const renderGrid = (dataSource: unknown, columns: unknown[] = ['id', 'text']): P
     { provide: GRID_DATA_SOURCE, useValue: dataSource },
     { provide: GRID_COLUMNS, useValue: columns },
   ],
+});
+
+const CHART_DATA_SOURCE = new InjectionToken<unknown>('CHART_DATA_SOURCE');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-chart [dataSource]="dataSource" [series]="{ argumentField: \'text\', valueField: \'id\' }"></dx-chart>',
+})
+class ChartAppComponent {
+  dataSource = inject(CHART_DATA_SOURCE);
+}
+
+@NgModule({
+  declarations: [ChartAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [ChartAppComponent],
+  providers: serverProviders,
+})
+class ChartSSRModule {}
+
+const renderChart = (dataSource: unknown): Promise<string> => renderModule(ChartSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{ provide: CHART_DATA_SOURCE, useValue: dataSource }],
 });
 
 type OnLoad = (app: LoadingAppComponent, dataSource: WritableSignal<unknown>) => void;
@@ -207,6 +237,16 @@ describe('DataGrid server rendering', () => {
     expect(countText(html, 'Books')).toBe(2);
   });
 
+  it('should finish rendering when an async column lookup is rejected', async () => {
+    const html = await renderGrid(gridRows.map((row) => ({ ...row, category: 1 })), [
+      'id',
+      'text',
+      { dataField: 'category', lookup: { dataSource: rejectedLookupStore(), valueExpr: 'id', displayExpr: 'name' } },
+    ]);
+
+    expect(html).toContain('dx-datagrid');
+  });
+
   it('should finish rendering when the load is rejected', async () => {
     const html = await renderGrid(rejectedStore());
 
@@ -233,6 +273,18 @@ describe('DataGrid server rendering', () => {
 
     expect(html).not.toContain('dx-datagrid');
     expect(html).not.toContain('dx-list');
+  });
+});
+
+describe('Chart server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should finish rendering when the load is rejected', async () => {
+    const html = await renderChart(rejectedStore());
+
+    expect(html).toContain('dx-chart');
   });
 });
 

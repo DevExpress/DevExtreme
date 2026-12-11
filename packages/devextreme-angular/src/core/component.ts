@@ -117,29 +117,38 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     heldTask?.release();
   }
 
-  private _isServerRenderingPending(dataSource: any): boolean {
-    return dataSource.isLoading() || this.instance.isReady?.() === false;
+  private _isServerRenderingPending(dataSource: any, hasFinishedLoad = false): boolean {
+    return dataSource.isLoading()
+      || (!hasFinishedLoad && dataSource.isLoaded?.() === false && this.instance.isReady?.() === false);
   }
 
   private _addServerLoadingTask(dataSource: any) {
     const { instance } = this;
     const removeTask = this.pendingTasks.add();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let hasFinishedLoad = false;
 
     const checkPending = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (!this._isServerRenderingPending(dataSource)) {
+        if (!this._isServerRenderingPending(dataSource, hasFinishedLoad)) {
           task.release();
         }
       });
+    };
+
+    const onLoadingChanged = (isLoading: boolean) => {
+      if (!isLoading) {
+        hasFinishedLoad = true;
+      }
+      checkPending();
     };
 
     const task = {
       dataSource,
       release: () => {
         clearTimeout(timer);
-        dataSource.off('loadingChanged', checkPending);
+        dataSource.off('loadingChanged', onLoadingChanged);
         instance.off('contentReady', checkPending);
         if (this.serverLoadingTask === task) {
           this.serverLoadingTask = undefined;
@@ -149,7 +158,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     };
 
     this.serverLoadingTask = task;
-    dataSource.on('loadingChanged', checkPending);
+    dataSource.on('loadingChanged', onLoadingChanged);
     instance.on('contentReady', checkPending);
   }
 
