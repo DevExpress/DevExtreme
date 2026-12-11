@@ -480,11 +480,11 @@ class DropDownEditor<
   _renderAfterFieldAddon(): void {
     if (
       !this._$afterFieldAddon
-      && this._$textEditorContainer
+      && this._$textEditorInputContainer
     ) {
       this._$afterFieldAddon = $('<div>')
         .addClass(DROP_DOWN_EDITOR_AFTER_FIELD_ADDON)
-        .insertAfter(this._$textEditorContainer);
+        .insertAfter(this._$textEditorInputContainer);
     }
   }
 
