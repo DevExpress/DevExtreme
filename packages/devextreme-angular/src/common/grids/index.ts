@@ -21,6 +21,7 @@ export type {
     ColumnHeaderFilter,
     ColumnHeaderFilterSearchConfig,
     ColumnLookup,
+    ColumnLookupDataSourceArg,
     ColumnResizeMode,
     CombinedFilterExpr,
     CommandInfo,
