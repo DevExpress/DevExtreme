@@ -20,7 +20,7 @@ import type { DeferredObj } from '@js/core/utils/deferred';
 import { extend } from '@js/core/utils/extend';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import { isDefined } from '@js/core/utils/type';
-import { hasWindow } from '@js/core/utils/window';
+import { getWindow, hasWindow } from '@js/core/utils/window';
 import type {
   DxEvent,
   EventInfo,
@@ -59,6 +59,8 @@ const DROP_DOWN_EDITOR_FIELD_CLICKABLE = 'dx-dropdowneditor-field-clickable';
 const DROP_DOWN_EDITOR_FIELD_TEMPLATE_WRAPPER = 'dx-dropdowneditor-field-template-wrapper';
 export const DROP_DOWN_EDITOR_BEFORE_FIELD_ADDON = 'dx-dropdowneditor-field-before-template-wrapper';
 export const DROP_DOWN_EDITOR_AFTER_FIELD_ADDON = 'dx-dropdowneditor-field-after-template-wrapper';
+const DROP_DOWN_EDITOR_VALUE_TEMPLATE_WRAPPER = 'dx-dropdowneditor-value-template-wrapper';
+const DROP_DOWN_EDITOR_WITH_VALUE_TEMPLATE = 'dx-dropdowneditor-with-value-template';
 
 const OVERLAY_CONTENT_LABEL = 'Dropdown';
 
@@ -77,6 +79,8 @@ export interface DropDownEditorInternalProperties extends TextEditorInternalProp
   dropDownOptions?: InternalPopupProperties | InternalPopoverProperties;
 
   fieldTemplate?: string | Element | Function | null;
+
+  valueTemplate?: string | Element | Function | null;
 
   popupPosition?: PositionConfig;
 
@@ -133,6 +137,8 @@ class DropDownEditor<
   _$beforeFieldAddon?: dxElementWrapper | null;
 
   _$afterFieldAddon?: dxElementWrapper | null;
+
+  _$valueTemplateWrapper?: dxElementWrapper | null;
 
   _openAction!: (event?: Record<string, unknown>) => void;
 
@@ -235,6 +241,7 @@ class DropDownEditor<
       activeStateEnabled: true,
       dropDownButtonTemplate: 'dropDownButton',
       fieldTemplate: null,
+      valueTemplate: null,
       fieldAddons: null,
       openOnFieldClick: false,
       showDropDownButton: true,
@@ -394,11 +401,14 @@ class DropDownEditor<
     });
   }
 
-  _toggleEmptinessEventHandler(): void {
+  _hasValue(): boolean {
     const { value } = this.option();
-    const hasValue = Array.isArray(value) ? value.length > 0 : isDefined(value) && value !== '';
 
-    if (hasValue) {
+    return Array.isArray(value) ? value.length > 0 : isDefined(value) && value !== '';
+  }
+
+  _toggleEmptinessEventHandler(): void {
+    if (this._hasValue()) {
       this._toggleEmptiness(false);
       return;
     }
@@ -438,6 +448,8 @@ class DropDownEditor<
   }
 
   _renderField(): void {
+    this._renderValueTemplate();
+
     const fieldAddonsTemplates = this._getFieldAddonsTemplates();
 
     if (fieldAddonsTemplates) {
@@ -470,6 +482,46 @@ class DropDownEditor<
     const promise = super._renderValue();
 
     return promise.always(this._renderField.bind(this));
+  }
+
+  _getValueTemplate(): FieldTemplate | undefined {
+    const { valueTemplate } = this.option();
+
+    if (!valueTemplate || this._getFieldTemplate() || this._isEditable()) {
+      return;
+    }
+
+    // eslint-disable-next-line consistent-return
+    return this._getTemplate(valueTemplate);
+  }
+
+  _renderValueTemplate(): void {
+    const valueTemplate = this._getValueTemplate();
+    const isShown = Boolean(valueTemplate) && this._hasValue();
+
+    this._$valueTemplateWrapper?.remove();
+    this._$valueTemplateWrapper = null;
+    this.$element().toggleClass(DROP_DOWN_EDITOR_WITH_VALUE_TEMPLATE, isShown);
+
+    if (!isShown || !this._$textEditorInputContainer) {
+      return;
+    }
+
+    const {
+      paddingTop, paddingBottom, paddingInlineStart, paddingInlineEnd,
+    } = getWindow().getComputedStyle(this._input().get<HTMLElement>(0));
+
+    this._$valueTemplateWrapper = $('<div>')
+      .addClass(DROP_DOWN_EDITOR_VALUE_TEMPLATE_WRAPPER)
+      .css({
+        paddingTop, paddingBottom, paddingInlineStart, paddingInlineEnd,
+      })
+      .appendTo(this._$textEditorInputContainer);
+
+    valueTemplate?.render({
+      model: this._fieldRenderData(),
+      container: getPublicElement(this._$valueTemplateWrapper),
+    });
   }
 
   _getButtonsContainer(): dxElementWrapper | null | undefined {
@@ -1204,6 +1256,7 @@ class DropDownEditor<
         break;
       case 'fieldAddons':
       case 'fieldTemplate':
+      case 'valueTemplate':
       case 'acceptCustomValue':
       case 'openOnFieldClick':
         this._invalidate();
