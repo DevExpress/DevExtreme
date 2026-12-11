@@ -394,6 +394,18 @@ class DropDownEditor<
     });
   }
 
+  _toggleEmptinessEventHandler(): void {
+    const { value } = this.option();
+    const hasValue = Array.isArray(value) ? value.length > 0 : isDefined(value) && value !== '';
+
+    if (hasValue) {
+      this._toggleEmptiness(false);
+      return;
+    }
+
+    super._toggleEmptinessEventHandler();
+  }
+
   _readOnlyPropValue(): boolean {
     return !this._isEditable() || super._readOnlyPropValue();
   }
