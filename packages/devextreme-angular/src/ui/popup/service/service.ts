@@ -7,11 +7,16 @@ import {
   ComponentRef,
   Type,
   RendererFactory2,
+  Binding,
 } from '@angular/core';
 import { DxPopupComponent, DxPopupTypes } from '../component';
 import { PopupServiceComponent } from './service.component';
 
 export type DxPopupServiceComponent<T = any> = DxPopupComponent & { contentRef: ComponentRef<T> }
+
+export interface DxPopupServiceContentOptions {
+  bindings?: Binding[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,11 +28,16 @@ export class DxPopupService {
     private readonly rendererFactory: RendererFactory2,
   ) {}
 
-  open<T>(contentComponent: Type<T>, popupOptions?: DxPopupTypes.Properties): DxPopupServiceComponent<T> {
+  open<T>(
+    contentComponent: Type<T>,
+    popupOptions?: DxPopupTypes.Properties,
+    contentOptions?: DxPopupServiceContentOptions,
+  ): DxPopupServiceComponent<T> {
     const serviceInjector = Injector.create({
       providers: [
         { provide: 'popupServiceContentComponent', useValue: contentComponent },
         { provide: 'popupServiceOptions', useValue: popupOptions },
+        { provide: 'popupServiceContentOptions', useValue: contentOptions },
       ],
       parent: this.injector
     });
