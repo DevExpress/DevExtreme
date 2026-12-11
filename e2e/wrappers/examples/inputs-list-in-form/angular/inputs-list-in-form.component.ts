@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxFormModule } from 'devextreme-angular';
 import { EmployeeService } from './employee.service';
@@ -10,6 +10,7 @@ import { Employee } from './employee.model';
 @Component({
   selector: 'app-root',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, DxFormModule],
   templateUrl: './inputs-list-in-form.component.html',
 })
