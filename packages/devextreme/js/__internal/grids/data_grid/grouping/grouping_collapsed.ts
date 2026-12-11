@@ -325,8 +325,6 @@ export class GroupingHelper extends GroupingHelperCore {
         });
         dataDeferred.resolve(data);
       })
-      // @ts-expect-error badly typed Deferred.reject
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       .fail(dataDeferred.reject);
   }
 
@@ -563,7 +561,6 @@ export class GroupingHelper extends GroupingHelperCore {
       const totalCount = this.updateGroupInfos(options, loadedItems, loadedGroupCount);
 
       if (totalCount < 0) {
-        // @ts-expect-error badly typed Deferred.reject
         options.data = Deferred<RawItemData[]>().reject(errors.Error('E1037'));
         return;
       }
@@ -580,7 +577,6 @@ export class GroupingHelper extends GroupingHelperCore {
         && options.storeLoadOptions.requireGroupCount
         && !isFinite(Number(options.extra?.groupCount))
       ) {
-        // @ts-expect-error badly typed Deferred.reject
         options.data = Deferred<RawItemData[]>().reject(dataErrors.Error('E4022'));
         return;
       }

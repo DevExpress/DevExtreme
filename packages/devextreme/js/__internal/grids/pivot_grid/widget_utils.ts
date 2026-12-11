@@ -83,7 +83,6 @@ function createForeachTreeFunc(isAsync: boolean): ForeachTree {
         itemIndex,
         childrenProcessing,
       ))
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(deferred.resolve);
     }
 
@@ -400,9 +399,7 @@ const storeDrillDownMixin = {
 
         when(items).done((data) => {
           const arrayStore = new ArrayStore(data);
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           arrayStore[methodName](options).done(d.resolve).fail(d.reject);
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         }).fail(d.reject);
 
         return d;

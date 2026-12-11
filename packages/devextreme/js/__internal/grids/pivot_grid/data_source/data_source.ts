@@ -660,8 +660,6 @@ class PivotGridDataSource {
       this._storeFields = discoveredFields;
       const mergedFields = this.mergeFields(this._fields, this._storeFields, this._retrieveFields);
       result.resolve(mergedFields);
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(result.reject);
 
     return result;
@@ -698,7 +696,6 @@ class PivotGridDataSource {
       const path = createPath(items).join('.');
       const [item] = items;
       cacheByPath[path] = item;
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     })).done(d.resolve);
 
     headerItems._cacheByPath = cacheByPath;
@@ -821,8 +818,6 @@ class PivotGridDataSource {
           this._sort(loadOptions, data);
         }
         d.resolve(data.columns);
-      // @ts-expect-error fail() gets the error, but is typed with the resolve value
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(d.reject);
     } else {
       d.reject();
@@ -859,8 +854,6 @@ class PivotGridDataSource {
         when(this.getFields()).done((fields) => {
           this._fieldsPrepared(fields);
           this._loadCore(loadOptions, d);
-        // @ts-expect-error fail() gets the error, but is typed with the resolve value
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         }).fail(d.reject);
       } else {
         this._loadCore(loadOptions, d);
@@ -1210,7 +1203,6 @@ class PivotGridDataSource {
           this._update(isLast ? deferred : false);
         }
       }
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(deferred.reject);
   }
 

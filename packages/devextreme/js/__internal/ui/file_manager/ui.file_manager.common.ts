@@ -21,7 +21,6 @@ export const whenSome = (arg, onSuccess?, onError?) => {
       if (isFunction(onSuccess)) {
         onSuccess({ item, index, result });
       }
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return result;
     },
     (error?) => {
@@ -34,7 +33,6 @@ export const whenSome = (arg, onSuccess?, onError?) => {
         onError(error);
       }
       // @ts-expect-error ts-error
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return new Deferred().resolve().promise();
     },
   ));
