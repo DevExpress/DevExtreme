@@ -57,7 +57,7 @@
     "shadowdom"
   ],
   "author": "Developer Express Inc.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN README.md",
   "peerDependencies": {
     "devextreme": "workspace:*",
     "vue": "^3.5.0"

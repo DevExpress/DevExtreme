@@ -63,8 +63,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean:cldr-data devextreme",
-          "pnpm nx build:localization:generate devextreme"
+          "nx clean:cldr-data devextreme",
+          "nx build:localization:generate devextreme"
         ],
         "parallel": false
       },
@@ -72,6 +72,7 @@
         "{projectRoot}/js/localization/messages/**/*.json",
         "{projectRoot}/build/localization-templates/localization-template.jst",
         "{projectRoot}/build/localization-templates/generated_js.jst",
+        "nx-infra-plugin",
         { "externalDependencies": ["cldrjs", "cldr-core", "devextreme-cldr-data"] }
       ],
       "outputs": [
@@ -443,8 +444,8 @@
         "cwd": "{projectRoot}",
         "parallel": true,
         "commands": [
-          "pnpm nx run devextreme:build:npm:esm -c qunit",
-          "pnpm nx run devextreme:build:npm:esm:internal -c qunit"
+          "nx run devextreme:build:npm:esm -c qunit",
+          "nx run devextreme:build:npm:esm:internal -c qunit"
         ]
       },
       "dependsOn": [
@@ -540,15 +541,15 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx build:devextreme-bundler-config devextreme",
-          "pnpm nx build:devextreme-bundler-config devextreme -c prod",
-          "pnpm nx build:ts:internal devextreme",
-          "pnpm nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel",
-          "pnpm nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel -c production",
-          "pnpm nx run-many --targets=build:npm:esm,build:npm:esm:internal,build:npm:cjs,build:npm:cjs:internal --projects=devextreme --parallel",
-          "pnpm nx build:cjs:bundles devextreme -c esm-npm",
-          "pnpm nx build:npm:dual-mode devextreme",
-          "pnpm nx clean:dist-ts devextreme"
+          "nx build:devextreme-bundler-config devextreme",
+          "nx build:devextreme-bundler-config devextreme -c prod",
+          "nx build:ts:internal devextreme",
+          "nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel",
+          "nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel -c production",
+          "nx run-many --targets=build:npm:esm,build:npm:esm:internal,build:npm:cjs,build:npm:cjs:internal --projects=devextreme --parallel",
+          "nx build:cjs:bundles devextreme -c esm-npm",
+          "nx build:npm:dual-mode devextreme",
+          "nx clean:dist-ts devextreme"
         ],
         "cwd": "{projectRoot}",
         "parallel": false
@@ -569,12 +570,12 @@
       "configurations": {
         "ci": {
           "commands": [
-            "pnpm nx build:devextreme-bundler-config devextreme",
-            "pnpm nx build:devextreme-bundler-config devextreme -c prod",
-            "pnpm nx build:ts:internal devextreme",
-            "pnpm nx run-many --targets=build:npm:esm,build:npm:esm:internal --projects=devextreme --parallel -c qunit",
-            "pnpm nx copy:qunit:dx-custom devextreme",
-            "pnpm nx clean:dist-ts devextreme"
+            "nx build:devextreme-bundler-config devextreme",
+            "nx build:devextreme-bundler-config devextreme -c prod",
+            "nx build:ts:internal devextreme",
+            "nx run-many --targets=build:npm:esm,build:npm:esm:internal --projects=devextreme --parallel -c qunit",
+            "nx copy:qunit:dx-custom devextreme",
+            "nx clean:dist-ts devextreme"
           ],
           "outputs": [
             "{projectRoot}/artifacts/transpiled-esm-npm",
@@ -584,15 +585,15 @@
         },
         "internal": {
           "commands": [
-            "pnpm nx build:devextreme-bundler-config devextreme",
-            "pnpm nx build:devextreme-bundler-config devextreme -c prod-internal",
-            "pnpm nx build:ts:internal devextreme",
-            "pnpm nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel",
-            "pnpm nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel -c production",
-            "pnpm nx run-many --targets=build:npm:esm,build:npm:esm:internal,build:npm:cjs,build:npm:cjs:internal --projects=devextreme --parallel",
-            "pnpm nx build:cjs:bundles devextreme -c esm-npm",
-            "pnpm nx build:npm:dual-mode devextreme",
-            "pnpm nx clean:dist-ts devextreme"
+            "nx build:devextreme-bundler-config devextreme",
+            "nx build:devextreme-bundler-config devextreme -c prod-internal",
+            "nx build:ts:internal devextreme",
+            "nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel",
+            "nx run-many --targets=build:cjs,build:cjs:internal,build:cjs:bundles --projects=devextreme --parallel -c production",
+            "nx run-many --targets=build:npm:esm,build:npm:esm:internal,build:npm:cjs,build:npm:cjs:internal --projects=devextreme --parallel",
+            "nx build:cjs:bundles devextreme -c esm-npm",
+            "nx build:npm:dual-mode devextreme",
+            "nx clean:dist-ts devextreme"
           ],
           "outputs": [
             "{projectRoot}/artifacts/transpiled",
@@ -609,9 +610,9 @@
       "cache": false,
       "options": {
         "commands": [
-          "pnpm nx build:ts:internal:watch devextreme",
-          "pnpm nx build:npm:esm:watch devextreme -c qunit",
-          "pnpm nx build:npm:esm:internal:watch devextreme -c qunit"
+          "nx build:ts:internal:watch devextreme",
+          "nx build:npm:esm:watch devextreme -c qunit",
+          "nx build:npm:esm:internal:watch devextreme -c qunit"
         ],
         "cwd": "{projectRoot}",
         "parallel": true
@@ -728,16 +729,16 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx bundle:build devextreme -c debug",
-          "pnpm nx compress:bundles devextreme -c debug"
+          "nx bundle:build devextreme -c debug",
+          "nx compress:bundles devextreme -c debug"
         ],
         "parallel": false
       },
       "configurations": {
         "production": {
           "commands": [
-            "pnpm nx bundle:build devextreme -c debug-production",
-            "pnpm nx compress:bundles devextreme -c debug-production"
+            "nx bundle:build devextreme -c debug-production",
+            "nx compress:bundles devextreme -c debug-production"
           ]
         }
       },
@@ -754,16 +755,16 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx bundle:build devextreme -c prod",
-          "pnpm nx compress:bundles devextreme -c prod"
+          "nx bundle:build devextreme -c prod",
+          "nx compress:bundles devextreme -c prod"
         ],
         "parallel": false
       },
       "configurations": {
         "production": {
           "commands": [
-            "pnpm nx bundle:build devextreme -c prod",
-            "pnpm nx compress:bundles devextreme -c prod-production"
+            "nx bundle:build devextreme -c prod",
+            "nx compress:bundles devextreme -c prod-production"
           ]
         }
       },
@@ -857,7 +858,8 @@
         "{projectRoot}/js/viz/vector_map.utils/**/*",
         "{projectRoot}/build/vectormap-sources/**/*",
         "{projectRoot}/build/vectormap-templates/vectormaputils-template.jst",
-        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst"
+        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/js/vectormap-utils",
@@ -898,8 +900,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx build:vectormap:generate devextreme",
-          "pnpm nx compress:vectormap devextreme -c strip-debug"
+          "nx build:vectormap:generate devextreme",
+          "nx compress:vectormap devextreme -c strip-debug"
         ],
         "parallel": false
       },
@@ -907,7 +909,8 @@
         "{projectRoot}/js/viz/vector_map.utils/**/*",
         "{projectRoot}/build/vectormap-sources/**/*",
         "{projectRoot}/build/vectormap-templates/vectormaputils-template.jst",
-        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst"
+        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/js/vectormap-utils",
@@ -916,9 +919,9 @@
       "configurations": {
         "production": {
           "commands": [
-            "pnpm nx build:vectormap:generate devextreme",
-            "pnpm nx compress:vectormap devextreme -c beautify",
-            "pnpm nx compress:vectormap devextreme -c minify"
+            "nx build:vectormap:generate devextreme",
+            "nx compress:vectormap devextreme -c beautify",
+            "nx compress:vectormap devextreme -c minify"
           ]
         }
       }
@@ -954,16 +957,16 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx build:aspnet:copy devextreme",
-          "pnpm nx compress:aspnet devextreme -c normalize"
+          "nx build:aspnet:copy devextreme",
+          "nx compress:aspnet devextreme -c normalize"
         ],
         "parallel": false
       },
       "configurations": {
         "production": {
           "commands": [
-            "pnpm nx build:aspnet:copy devextreme",
-            "pnpm nx compress:aspnet devextreme"
+            "nx build:aspnet:copy devextreme",
+            "nx compress:aspnet devextreme"
           ]
         }
       },
@@ -1035,6 +1038,7 @@
         "{projectRoot}/ts/**/*.d.ts",
         "{projectRoot}/ts/vendor/**/*",
         "{projectRoot}/build/modules_metadata.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1096,7 +1100,8 @@
       },
       "inputs": [
         "{projectRoot}/ts/dx.all.d.ts",
-        "{projectRoot}/ts/aliases.d.ts"
+        "{projectRoot}/ts/aliases.d.ts",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/ts/dx.all.d.ts",
@@ -1392,6 +1397,7 @@
       },
       "inputs": [
         "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1429,6 +1435,7 @@
       },
       "inputs": [
         "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1442,8 +1449,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx copy:vendor:js devextreme",
-          "pnpm nx copy:vendor:css devextreme"
+          "nx copy:vendor:js devextreme",
+          "nx copy:vendor:css devextreme"
         ],
         "parallel": true
       },
@@ -1534,6 +1541,7 @@
         "{projectRoot}/build/modules_metadata.json",
         "{projectRoot}/artifacts/npm/devextreme/**/*.d.ts",
         "{projectRoot}/artifacts/npm/devextreme-internal/**/*.d.ts",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ]
     },
@@ -1541,14 +1549,14 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx run devextreme:build:npm:dts-modules",
-          "pnpm nx run devextreme:build:npm:dts-bundle",
-          "pnpm nx run devextreme:build:npm:dist:package-json",
-          "pnpm nx run devextreme:build:npm:assemble",
-          "pnpm nx run devextreme:build:npm:root-package-json",
-          "pnpm nx run devextreme:compress:npm-sources",
-          "pnpm nx run devextreme:verify:public-modules",
-          "pnpm nx run devextreme:build:npm:scss"
+          "nx run devextreme:build:npm:dts-modules",
+          "nx run devextreme:build:npm:dts-bundle",
+          "nx run devextreme:build:npm:dist:package-json",
+          "nx run devextreme:build:npm:assemble",
+          "nx run devextreme:build:npm:root-package-json",
+          "nx run devextreme:compress:npm-sources",
+          "nx run devextreme:verify:public-modules",
+          "nx run devextreme:build:npm:scss"
         ],
         "parallel": false
       },
@@ -1582,62 +1590,62 @@
       "configurations": {
         "production": {
           "commands": [
-            "pnpm nx run devextreme:build:npm:dts-modules",
-            "pnpm nx run devextreme:build:npm:dts-bundle",
-            "pnpm nx run devextreme:build:npm:dist:package-json",
-            "pnpm nx run devextreme:build:npm:assemble",
-            "pnpm nx run devextreme:build:npm:root-package-json",
-            "pnpm nx run devextreme:compress:npm-sources -c production",
-            "pnpm nx run devextreme:verify:public-modules",
-            "pnpm nx run devextreme:build:npm:scss"
+            "nx run devextreme:build:npm:dts-modules",
+            "nx run devextreme:build:npm:dts-bundle",
+            "nx run devextreme:build:npm:dist:package-json",
+            "nx run devextreme:build:npm:assemble",
+            "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:compress:npm-sources -c production",
+            "nx run devextreme:verify:public-modules",
+            "nx run devextreme:build:npm:scss"
           ]
         },
         "internal": {
           "commands": [
-            "pnpm nx run devextreme:build:npm:dts-modules -c internal",
-            "pnpm nx run devextreme:build:npm:dts-bundle -c internal",
-            "pnpm nx run devextreme:build:npm:dist:package-json -c internal",
-            "pnpm nx run devextreme:build:npm:assemble -c internal",
-            "pnpm nx run devextreme:build:npm:root-package-json -c internal",
-            "pnpm nx run devextreme:compress:npm-sources -c internal",
-            "pnpm nx run devextreme:verify:public-modules",
-            "pnpm nx run devextreme:build:npm:scss -c internal"
+            "nx run devextreme:build:npm:dts-modules -c internal",
+            "nx run devextreme:build:npm:dts-bundle -c internal",
+            "nx run devextreme:build:npm:dist:package-json -c internal",
+            "nx run devextreme:build:npm:assemble -c internal",
+            "nx run devextreme:build:npm:root-package-json -c internal",
+            "nx run devextreme:compress:npm-sources -c internal",
+            "nx run devextreme:verify:public-modules",
+            "nx run devextreme:build:npm:scss -c internal"
           ]
         },
         "production-internal": {
           "commands": [
-            "pnpm nx run devextreme:build:npm:dts-modules -c internal",
-            "pnpm nx run devextreme:build:npm:dts-bundle -c internal",
-            "pnpm nx run devextreme:build:npm:dist:package-json -c internal",
-            "pnpm nx run devextreme:build:npm:assemble -c internal",
-            "pnpm nx run devextreme:build:npm:root-package-json -c internal",
-            "pnpm nx run devextreme:compress:npm-sources -c production-internal",
-            "pnpm nx run devextreme:verify:public-modules",
-            "pnpm nx run devextreme:build:npm:scss -c internal"
+            "nx run devextreme:build:npm:dts-modules -c internal",
+            "nx run devextreme:build:npm:dts-bundle -c internal",
+            "nx run devextreme:build:npm:dist:package-json -c internal",
+            "nx run devextreme:build:npm:assemble -c internal",
+            "nx run devextreme:build:npm:root-package-json -c internal",
+            "nx run devextreme:compress:npm-sources -c production-internal",
+            "nx run devextreme:verify:public-modules",
+            "nx run devextreme:build:npm:scss -c internal"
           ]
         },
         "test-internal": {
           "commands": [
-            "pnpm nx run devextreme:build:npm:dts-modules",
-            "pnpm nx run devextreme:build:npm:dts-bundle",
-            "pnpm nx run devextreme:build:npm:dist:package-json",
-            "pnpm nx run devextreme:build:npm:assemble -c test-internal",
-            "pnpm nx run devextreme:build:npm:root-package-json",
-            "pnpm nx run devextreme:compress:npm-sources",
-            "pnpm nx run devextreme:verify:public-modules",
-            "pnpm nx run devextreme:build:npm:scss"
+            "nx run devextreme:build:npm:dts-modules",
+            "nx run devextreme:build:npm:dts-bundle",
+            "nx run devextreme:build:npm:dist:package-json",
+            "nx run devextreme:build:npm:assemble -c test-internal",
+            "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:compress:npm-sources",
+            "nx run devextreme:verify:public-modules",
+            "nx run devextreme:build:npm:scss"
           ]
         },
         "production-test-internal": {
           "commands": [
-            "pnpm nx run devextreme:build:npm:dts-modules",
-            "pnpm nx run devextreme:build:npm:dts-bundle",
-            "pnpm nx run devextreme:build:npm:dist:package-json",
-            "pnpm nx run devextreme:build:npm:assemble -c test-internal",
-            "pnpm nx run devextreme:build:npm:root-package-json",
-            "pnpm nx run devextreme:compress:npm-sources -c production",
-            "pnpm nx run devextreme:verify:public-modules",
-            "pnpm nx run devextreme:build:npm:scss"
+            "nx run devextreme:build:npm:dts-modules",
+            "nx run devextreme:build:npm:dts-bundle",
+            "nx run devextreme:build:npm:dist:package-json",
+            "nx run devextreme:build:npm:assemble -c test-internal",
+            "nx run devextreme:build:npm:root-package-json",
+            "nx run devextreme:compress:npm-sources -c production",
+            "nx run devextreme:verify:public-modules",
+            "nx run devextreme:build:npm:scss"
           ]
         }
       }
@@ -1646,12 +1654,12 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean:artifacts devextreme",
-          "pnpm nx build:localization devextreme",
-          "pnpm nx build:transpile devextreme",
-          "pnpm nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel",
-          "pnpm nx build:npm devextreme",
-          "pnpm nx verify:licenses devextreme"
+          "nx clean:artifacts devextreme",
+          "nx build:localization devextreme",
+          "nx build:transpile devextreme",
+          "nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel",
+          "nx build:npm devextreme",
+          "nx verify:licenses devextreme"
         ],
         "parallel": false
       },
@@ -1661,10 +1669,18 @@
         "!{projectRoot}/js/__internal/core/localization/cldr-data/**/*",
         "!{projectRoot}/js/__internal/core/localization/default_messages.ts",
         "test",
+        "{projectRoot}/package.json",
+        "{projectRoot}/license/**/*",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme-dist/package.json",
+        "devextremeDistMeta",
+        "{workspaceRoot}/packages/devextreme-scss/project.json",
+        "{workspaceRoot}/packages/devextreme-scss/.browserslistrc",
+        "{workspaceRoot}/packages/devextreme-scss/build/**/*",
         "{workspaceRoot}/packages/devextreme-scss/scss/**/*",
         "{workspaceRoot}/packages/devextreme-scss/fonts/**/*",
         "{workspaceRoot}/packages/devextreme-scss/icons/**/*",
+        "{workspaceRoot}/packages/devextreme-scss/images/**/*",
         "{workspaceRoot}/README.md",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -1681,23 +1697,23 @@
             "BUILD_TEST_INTERNAL_PACKAGE": "true"
           },
           "commands": [
-            "pnpm nx clean:artifacts devextreme",
-            "pnpm nx build:localization devextreme",
-            "pnpm nx build:transpile devextreme",
-            "pnpm nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel",
-            "pnpm nx build:npm devextreme -c test-internal",
-            "pnpm nx verify:licenses devextreme"
+            "nx clean:artifacts devextreme",
+            "nx build:localization devextreme",
+            "nx build:transpile devextreme",
+            "nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel",
+            "nx build:npm devextreme -c test-internal",
+            "nx verify:licenses devextreme"
           ]
         },
         "production": {
           "commands": [
-            "pnpm nx clean:artifacts devextreme",
-            "pnpm nx build:localization devextreme",
-            "pnpm nx build:transpile devextreme",
-            "pnpm nx state-manager:optimize devextreme",
-            "pnpm nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel -c production",
-            "pnpm nx build:npm devextreme -c production",
-            "pnpm nx verify:licenses devextreme"
+            "nx clean:artifacts devextreme",
+            "nx build:localization devextreme",
+            "nx build:transpile devextreme",
+            "nx state-manager:optimize devextreme",
+            "nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet,build:declarations --projects=devextreme --parallel -c production",
+            "nx build:npm devextreme -c production",
+            "nx verify:licenses devextreme"
           ]
         },
         "production-internal": {
@@ -1705,14 +1721,14 @@
             "BUILD_INTERNAL_PACKAGE": "true"
           },
           "commands": [
-            "pnpm nx clean:artifacts devextreme",
-            "pnpm nx build:localization devextreme",
-            "pnpm nx build:transpile devextreme -c internal",
-            "pnpm nx state-manager:optimize devextreme",
-            "pnpm nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet --projects=devextreme --parallel -c production",
-            "pnpm nx build:declarations devextreme -c internal",
-            "pnpm nx build:npm devextreme -c production-internal",
-            "pnpm nx verify:licenses devextreme"
+            "nx clean:artifacts devextreme",
+            "nx build:localization devextreme",
+            "nx build:transpile devextreme -c internal",
+            "nx state-manager:optimize devextreme",
+            "nx run-many --targets=bundle:debug,bundle:prod,build:vectormap,copy:vendor,build:aspnet --projects=devextreme --parallel -c production",
+            "nx build:declarations devextreme -c internal",
+            "nx build:npm devextreme -c production-internal",
+            "nx verify:licenses devextreme"
           ]
         }
       }
@@ -1720,11 +1736,11 @@
     "build-dist": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm nx run devextreme:build -c production"
+        "command": "nx run devextreme:build -c production"
       },
       "configurations": {
         "internal": {
-          "command": "pnpm nx run devextreme:build -c production-internal"
+          "command": "nx run devextreme:build -c production-internal"
         }
       },
       "metadata": {
@@ -1738,10 +1754,10 @@
           "DEVEXTREME_TEST_CI": "true"
         },
         "commands": [
-          "pnpm nx clean:artifacts devextreme",
-          "pnpm nx build:localization devextreme",
-          "pnpm nx build:transpile devextreme -c ci",
-          "pnpm nx run-many --targets=build:vectormap,copy:vendor --projects=devextreme --parallel"
+          "nx clean:artifacts devextreme",
+          "nx build:localization devextreme",
+          "nx build:transpile devextreme -c ci",
+          "nx run-many --targets=build:vectormap,copy:vendor --projects=devextreme --parallel"
         ],
         "parallel": false
       },
@@ -1757,6 +1773,8 @@
         "!{projectRoot}/js/__internal/core/localization/cldr-data/**/*",
         "!{projectRoot}/js/__internal/core/localization/default_messages.ts",
         "test",
+        "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1778,7 +1796,7 @@
       ],
       "options": {
         "cwd": "{projectRoot}",
-        "command": "pnpm nx dev-watch devextreme"
+        "command": "nx dev-watch devextreme"
       }
     },
     "dev-watch": {
@@ -1788,9 +1806,9 @@
         "cwd": "{projectRoot}",
         "parallel": true,
         "commands": [
-          "pnpm nx build:transpile:watch devextreme",
-          "pnpm nx build:devextreme-bundler-config:watch devextreme",
-          "pnpm nx test-env devextreme"
+          "nx build:transpile:watch devextreme",
+          "nx build:devextreme-bundler-config:watch devextreme",
+          "nx test-env devextreme"
         ]
       }
     },
