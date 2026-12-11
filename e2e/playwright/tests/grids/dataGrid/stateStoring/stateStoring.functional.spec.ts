@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -6,6 +7,31 @@ import DataGrid from '../../../../models/dataGrid';
 
 const makeLocalStorageJsonInvalid = (page: Page): Promise<void> => page.evaluate(() => {
   window.localStorage.testStorageKey = '{]';
+});
+
+const dataGridConfig = (): Properties => ({
+  dataSource: [
+    { id: 0, text: 'item 1' },
+    { id: 1, text: 'item 2' },
+    { id: 2, text: 'item 3' },
+    { id: 3, text: 'item 4' },
+  ],
+  columnFixing: {
+    enabled: true,
+  },
+  keyExpr: 'id',
+  stateStoring: {
+    enabled: true,
+  },
+  scrolling: {
+    mode: 'virtual',
+  },
+  customizeColumns(columns) {
+    /* eslint-disable no-param-reassign */
+    columns[0].fixed = true;
+    columns[0].fixedPosition = 'sticky';
+    /* eslint-enable no-param-reassign */
+  },
 });
 
 test.describe('State Storing', () => {
@@ -64,6 +90,16 @@ test.describe('State Storing', () => {
     // assert
     await expect.poll(() => dataGrid.isReady()).toBe(true);
     await dataRow0.expectFocusedRow();
+  });
+
+  test('DataGrid - Cannot read properties of undefined (reading \'done\') error occurs when column fixing and state storing are used (T1283168)', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', dataGridConfig);
+
+    await page.reload();
+    await page.waitForFunction(() => !!(window as any).DevExpress);
+    await createWidget(page, 'dxDataGrid', dataGridConfig);
+    // eslint-disable-next-line @stylistic/max-len
+    // DataGrid is expected to load normally with the given configuration, so no other checks are required.
   });
 
   test('DataGrid - The filterType property is reset if client state storing contains no filtering settings (T1296608)', async ({ page }) => {
