@@ -18,13 +18,13 @@
     "test:angular": "cross-env FRAMEWORK=angular playwright test"
   },
   "dependencies": {
-    "@angular/common": "catalog:angular",
-    "@angular/compiler": "catalog:angular",
-    "@angular/core": "catalog:angular",
-    "@angular/forms": "catalog:angular",
-    "@angular/platform-browser": "catalog:angular",
-    "@angular/platform-browser-dynamic": "catalog:angular",
-    "@angular/router": "catalog:angular",
+    "@angular/common": "22.2.3",
+    "@angular/compiler": "22.2.3",
+    "@angular/core": "22.2.3",
+    "@angular/forms": "22.2.3",
+    "@angular/platform-browser": "22.2.3",
+    "@angular/platform-browser-dynamic": "22.2.3",
+    "@angular/router": "22.2.3",
     "@babel/runtime": "^7.24.0",
     "@preact/signals-core": "^1.8.0",
     "devexpress-diagram": "catalog:",
@@ -52,10 +52,9 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "1.22.5",
-    "@angular-devkit/build-angular": "catalog:angular",
-    "@angular/cli": "catalog:angular",
-    "@angular/compiler-cli": "catalog:angular",
+    "@angular-devkit/build-angular": "22.2.3",
+    "@angular/cli": "22.2.3",
+    "@angular/compiler-cli": "22.2.3",
     "@eslint/js": "catalog:",
     "@playwright/test": "catalog:",
     "@types/react": "19.1.2",
@@ -67,7 +66,7 @@
     "eslint-plugin-react-hooks": "7.0.1",
     "eslint-plugin-react-refresh": "0.5.2",
     "globals": "15.15.0",
-    "typescript": "5.8.3",
+    "typescript": "~6.0.3",
     "vite": "8.1.6"
   },
   "main": "index.js",

@@ -6,7 +6,15 @@
     "sourceMap": true,
     "declaration": false,
     "module": "ES2022",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "ignoreDeprecations": "6.0",
+    "strict": false,
+    "baseUrl": ".",
+    "paths": {
+      "@angular/*": ["node_modules/@angular/*"],
+      "devextreme-angular": ["../../packages/devextreme-angular/npm/dist"],
+      "devextreme-angular/*": ["../../packages/devextreme-angular/npm/dist/*"]
+    },
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
