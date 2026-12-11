@@ -118,7 +118,7 @@ describe('Compile manager - integration test on test sass', () => {
     return expect(manager.compile({
       makeSwatch: true,
       outColorScheme: 'error for sass compiler :)',
-    })).rejects.toThrowError(Error);
+    })).rejects.toThrow(Error);
   });
 
   test('compile Bootstrap variables with a Sass error', () => {
