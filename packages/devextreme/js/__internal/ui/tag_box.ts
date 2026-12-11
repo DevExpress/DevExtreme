@@ -946,7 +946,6 @@ class TagBox<
         const mappedItems = dataController.applyMapFunction(items);
         d.resolve(mappedItems.filter(clientFilterFunction));
       })
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       .fail(d.reject);
 
     this._loadFilteredItemsPromise = d;
