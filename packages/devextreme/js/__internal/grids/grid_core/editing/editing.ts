@@ -2640,23 +2640,37 @@ export class EditingController extends modules.ViewController {
             return;
           }
 
-          event.preventDefault();
+          const isKeyboardEnabled = this._keyboardNavigationController.isKeyboardEnabled();
+
+          if (event.type === 'keyup' || !isKeyboardEnabled) {
+            event.preventDefault();
+          }
 
           if (isDisabled) {
             return;
           }
 
           if (event.type === 'keydown') {
+            if (!spacePressed) {
+              this._keyboardNavigationController.resetCommandButtonSpace();
+            }
             spacePressed = true;
           } else if (spacePressed) {
             spacePressed = false;
-            this._keyboardNavigationController.prepareCommandCellFocus(event.target);
-            eventsEngine.trigger($button, 'click');
+
+            const isPrevented = this._keyboardNavigationController.isCommandButtonSpacePrevented();
+            this._keyboardNavigationController.resetCommandButtonSpace();
+
+            if (!isKeyboardEnabled || !isPrevented) {
+              this._keyboardNavigationController.prepareCommandCellFocus(event.target);
+              eventsEngine.trigger($button, 'click');
+            }
           }
         });
 
         eventsEngine.on($button, addNamespace('blur', EDITING_NAMESPACE), (): void => {
           spacePressed = false;
+          this._keyboardNavigationController.resetCommandButtonSpace();
         });
       }
 
