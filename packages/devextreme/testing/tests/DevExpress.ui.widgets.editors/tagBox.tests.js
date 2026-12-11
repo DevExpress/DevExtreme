@@ -8753,3 +8753,32 @@ QUnit.module('accessibility', () => {
         assert.strictEqual($input.attr('aria-activedescendant'), undefined, 'aria-activedescendant is set correctly');
     });
 });
+
+QUnit.module('contentTemplate', moduleSetup, () => {
+    const createTagBox = (options = {}) => $('#tagBox').dxTagBox({
+        items: [{ id: 1, text: 'A' }, { id: 2, text: 'B' }],
+        valueExpr: 'id',
+        displayExpr: 'text',
+        value: [1],
+        opened: true,
+        ...options,
+    });
+
+    QUnit.test('should render the template in the popup content', function(assert) {
+        const contentTemplate = sinon.spy(() => $('<div>').addClass('custom-content'));
+        const $tagBox = createTagBox({ contentTemplate });
+        const instance = $tagBox.dxTagBox('instance');
+        const [{ component, value }] = contentTemplate.lastCall.args;
+
+        assert.strictEqual($(instance.content()).find('.custom-content').length, 1, 'content is rendered');
+        assert.strictEqual(component, instance, 'component');
+        assert.deepEqual(value, [1], 'value');
+    });
+
+    QUnit.test('should not show the list', function(assert) {
+        const $tagBox = createTagBox({ contentTemplate: () => $('<div>') });
+        const instance = $tagBox.dxTagBox('instance');
+
+        assert.notOk($(instance.content()).find(`.${LIST_CLASS}`).is(':visible'));
+    });
+});

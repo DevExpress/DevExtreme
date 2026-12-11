@@ -409,6 +409,8 @@ class TagBox<
 
       tagTemplate: 'tag',
 
+      contentTemplate: null,
+
       selectAllText: messageLocalization.format('dxList-selectAll'),
 
       hideSelectedItems: false,
@@ -747,6 +749,26 @@ class TagBox<
   _renderList(): void {
     super._renderList();
     this._setListDataSourceFilter();
+  }
+
+  _renderPopupContent(): void {
+    super._renderPopupContent();
+
+    const { contentTemplate: contentTemplateOption, value } = this.option();
+    const $popupContent = this._popup?.$content();
+
+    if (!contentTemplateOption || !$popupContent) {
+      return;
+    }
+
+    this._$list?.hide();
+
+    const $content = $('<div>').appendTo($popupContent);
+
+    this._getTemplate(contentTemplateOption).render({
+      container: getPublicElement($content),
+      model: { component: this, value },
+    });
   }
 
   _canListHaveFocus(): boolean {
@@ -1820,6 +1842,9 @@ class TagBox<
         break;
       case 'tagTemplate':
         this._initTagTemplate();
+        this._invalidate();
+        break;
+      case 'contentTemplate':
         this._invalidate();
         break;
       case 'selectAllText':
