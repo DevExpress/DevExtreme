@@ -49,7 +49,7 @@
       "options": {
         "targetDirectory": "./npm",
         "packageJsonPath": "./package.json",
-        "mode": "mit"
+        "mode": "eula"
       }
     },
     "copy-files": {
