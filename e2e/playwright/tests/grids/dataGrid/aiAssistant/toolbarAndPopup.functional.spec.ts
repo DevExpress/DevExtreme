@@ -1,6 +1,6 @@
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 import { typeText } from '../../../../helpers/typeText';
 import {
@@ -116,24 +116,24 @@ test.describe('AI Assistant - Toolbar & Popup', () => {
     await expect(aiChat.getTitle()).toContainText('My Custom Assistant');
   });
 
-  [
-    { title: 'Toolbar button should activate via Enter key', key: 'Enter' },
-    { title: 'Toolbar button should activate via Space key', key: 'Space' },
-  ].forEach(({ title, key }) => {
-    test(title, async ({ page }) => {
-      await createGridWithAIAssistant(page, { ...baseGrid, dataSource: threeRows }, [HANG]);
+  test('Toolbar button should activate via Enter and Space keys', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const key of ['Enter', 'Space']) {
+      await test.step(`${key} key`, async () => {
+        await disposeWidget(page);
+        await createGridWithAIAssistant(page, { ...baseGrid, dataSource: threeRows }, [HANG]);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await dataGrid.getAIAssistantButton().focus();
+        await dataGrid.getAIAssistantButton().focus();
 
-      await expect(dataGrid.getAIAssistantButton()).toBeFocused();
+        await expect(dataGrid.getAIAssistantButton()).toBeFocused();
 
-      await page.keyboard.press(key);
+        await page.keyboard.press(key);
 
-      await expect(dataGrid.getAIAssistantChat().element).toBeVisible();
-    });
+        await expect(dataGrid.getAIAssistantChat().element).toBeVisible();
+      });
+    }
   });
 });

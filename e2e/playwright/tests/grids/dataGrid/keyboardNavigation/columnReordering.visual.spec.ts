@@ -3,7 +3,7 @@ import type { Locator } from '@playwright/test';
 import type { ColumnHeaderCellTemplateData } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
@@ -51,88 +51,110 @@ const expectFocusedAt = async (element: Locator, text: string): Promise<void> =>
 
 test.describe('Keyboard Navigation - Column Reordering', () => {
   // Regular columns
-  [true, false].forEach((rtlEnabled) => {
-    test(`reorder column when ${rtlEnabled ? 'left' : 'right'} arrow is pressed when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        allowColumnReordering: true,
-        dataSource: FOUR_FIELDS,
+  test('reorder the first column when an arrow key is pressed', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          allowColumnReordering: true,
+          dataSource: FOUR_FIELDS,
+        });
+
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const firstHeaderCell = headerRow.getHeaderCell(0);
+
+        await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
+        await firstHeaderCell.expectFocused();
+        await page.keyboard.press(rtlEnabled ? 'Control+ArrowLeft' : 'Control+ArrowRight');
+
+        await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
+        await testScreenshot(page, `reorder_column_to_${rtlEnabled ? 'left' : 'right'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const firstHeaderCell = headerRow.getHeaderCell(0);
+  test('reorder the last column when an arrow key is pressed', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
-      await firstHeaderCell.expectFocused();
-      await page.keyboard.press(rtlEnabled ? 'Control+ArrowLeft' : 'Control+ArrowRight');
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          rtlEnabled,
+          allowColumnReordering: true,
+          dataSource: FOUR_FIELDS,
+        });
 
-      await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
-      await testScreenshot(page, `reorder_column_to_${rtlEnabled ? 'left' : 'right'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
-    });
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const lastHeaderCell = headerRow.getHeaderCell(3);
 
-    test(`reorder column when ${rtlEnabled ? 'right' : 'left'} arrow is pressed when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        rtlEnabled,
-        allowColumnReordering: true,
-        dataSource: FOUR_FIELDS,
+        await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
+        await lastHeaderCell.expectFocused();
+        await page.keyboard.press(rtlEnabled ? 'Control+ArrowRight' : 'Control+ArrowLeft');
+
+        await expectFocusedAt(headerRow.getHeaderCell(2).element, 'Field 4');
+        await testScreenshot(page, `reorder_column_to_${rtlEnabled ? 'right' : 'left'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const lastHeaderCell = headerRow.getHeaderCell(3);
+  test('reorder the first column via context menu', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
-      await lastHeaderCell.expectFocused();
-      await page.keyboard.press(rtlEnabled ? 'Control+ArrowRight' : 'Control+ArrowLeft');
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+        });
 
-      await expectFocusedAt(headerRow.getHeaderCell(2).element, 'Field 4');
-      await testScreenshot(page, `reorder_column_to_${rtlEnabled ? 'right' : 'left'}_when_rtlEnabled_=_${rtlEnabled}.png`, { element: dataGrid.element });
-    });
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'left' : 'right'}`);
 
-    test(`reorder column to right via context menu when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
+        await headerRow.getHeaderCell(0).element.click({ button: 'right' });
+
+        await expect(contextMenuItem).toBeVisible();
+        await testScreenshot(page, `reorder_column_to_right_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
+
+        await contextMenuItem.click();
+
+        await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
+        await testScreenshot(page, `reorder_column_to_right_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'left' : 'right'}`);
+  test('reorder the last column via context menu', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await headerRow.getHeaderCell(0).element.click({ button: 'right' });
+    for (const rtlEnabled of [true, false]) {
+      await test.step(`rtlEnabled = ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          rtlEnabled,
+          dataSource: FOUR_FIELDS,
+        });
 
-      await expect(contextMenuItem).toBeVisible();
-      await testScreenshot(page, `reorder_column_to_right_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'right' : 'left'}`);
 
-      await contextMenuItem.click();
+        await headerRow.getHeaderCell(3).element.click({ button: 'right' });
 
-      await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
-      await testScreenshot(page, `reorder_column_to_right_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
-    });
+        await expect(contextMenuItem).toBeVisible();
+        await testScreenshot(page, `reorder_column_to_left_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
 
-    test(`reorder column to left via context menu when rtlEnabled = ${rtlEnabled}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        rtlEnabled,
-        dataSource: FOUR_FIELDS,
+        await contextMenuItem.click();
+
+        await expectFocusedAt(headerRow.getHeaderCell(2).element, 'Field 4');
+        await testScreenshot(page, `reorder_column_to_left_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const contextMenuItem = dataGrid.getContextMenu().getItemByText(`Move to the ${rtlEnabled ? 'right' : 'left'}`);
-
-      await headerRow.getHeaderCell(3).element.click({ button: 'right' });
-
-      await expect(contextMenuItem).toBeVisible();
-      await testScreenshot(page, `reorder_column_to_left_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_1.png`);
-
-      await contextMenuItem.click();
-
-      await expectFocusedAt(headerRow.getHeaderCell(2).element, 'Field 4');
-      await testScreenshot(page, `reorder_column_to_left_via_context_menu_when_rtlEnabled_=_${rtlEnabled}_2.png`);
-    });
+    }
   });
 
   test('The column should not be reordered when allowColumnReordering is false', async ({ page }) => {
@@ -1113,175 +1135,201 @@ test.describe('Keyboard Navigation - Column Reordering', () => {
   });
 
   // Regular columns with async templates
-  [true, false].forEach((renderAsync) => {
-    test(`reorder column when there are async templates and renderAsync = ${renderAsync}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ data, isRenderAsync }) => ({
-        columnWidth: 100,
-        allowColumnReordering: true,
-        dataSource: data,
-        columns: [
-          'field1',
-          {
-            dataField: 'field2',
-            headerCellTemplate: 'testHeaderCellTemplate',
-          },
-          'field3',
-          'field4',
-        ],
-        renderAsync: isRenderAsync,
-        templatesRenderAsynchronously: true,
-        integrationOptions: {
-          templates: {
-            testHeaderCellTemplate: {
-              render({ model, container, onRendered }: HeaderCellTemplateOptions) {
-                // The template renders after the grid, like a framework's asynchronous template.
-                // eslint-disable-next-line no-restricted-syntax
-                setTimeout(() => {
-                  container.append($('<b/>').text(model.column.caption!));
-                  onRendered();
-                }, 100);
+  test('reorder column when there are async templates', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const renderAsync of [true, false]) {
+      await test.step(`renderAsync = ${renderAsync}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', ({ data, isRenderAsync }) => ({
+          columnWidth: 100,
+          allowColumnReordering: true,
+          dataSource: data,
+          columns: [
+            'field1',
+            {
+              dataField: 'field2',
+              headerCellTemplate: 'testHeaderCellTemplate',
+            },
+            'field3',
+            'field4',
+          ],
+          renderAsync: isRenderAsync,
+          templatesRenderAsynchronously: true,
+          integrationOptions: {
+            templates: {
+              testHeaderCellTemplate: {
+                render({ model, container, onRendered }: HeaderCellTemplateOptions) {
+                  // The template renders after the grid, like a framework's asynchronous template.
+                  // eslint-disable-next-line no-restricted-syntax
+                  setTimeout(() => {
+                    container.append($('<b/>').text(model.column.caption!));
+                    onRendered();
+                  }, 100);
+                },
               },
             },
           },
-        },
-      }), DEFAULT_SELECTOR, { arg: { data: FOUR_FIELDS, isRenderAsync: renderAsync } });
+        }), DEFAULT_SELECTOR, { arg: { data: FOUR_FIELDS, isRenderAsync: renderAsync } });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const firstHeader = headerRow.getHeaderCell(0);
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const firstHeader = headerRow.getHeaderCell(0);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect(headerRow.getHeaderCell(1).element).toHaveText('Field 2');
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect(headerRow.getHeaderCell(1).element).toHaveText('Field 2');
 
-      await expect(firstHeader.element).toContainText('Field');
+        await expect(firstHeader.element).toContainText('Field');
 
-      await dataGrid.waitForContentReady(() => firstHeader.element.click());
-      await firstHeader.expectFocused();
-      await page.keyboard.press('Control+ArrowRight');
+        await dataGrid.waitForContentReady(() => firstHeader.element.click());
+        await firstHeader.expectFocused();
+        await page.keyboard.press('Control+ArrowRight');
 
-      await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
-      await expect(firstHeader.element).toHaveText('Field 2');
+        await expectFocusedAt(headerRow.getHeaderCell(1).element, 'Field 1');
+        await expect(firstHeader.element).toHaveText('Field 2');
 
-      await testScreenshot(page, `reorder_column_when_there_are_async_templates_and_renderAsync_=_${renderAsync}.png`, { element: dataGrid.element });
-    });
+        await testScreenshot(page, `reorder_column_when_there_are_async_templates_and_renderAsync_=_${renderAsync}.png`, { element: dataGrid.element });
+      });
+    }
   });
 
   // Autoscroll
-  [true, false].forEach((useNative) => {
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Auto scroll to the right when column reordering via keyboard`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        columnWidth: 200,
-        width: 800,
-        dataSource: TEN_FIELDS,
-        scrolling: {
-          useNative,
-        },
+  test('Auto scroll to the right when column reordering via keyboard', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          columnWidth: 200,
+          width: 800,
+          dataSource: TEN_FIELDS,
+          scrolling: {
+            useNative,
+          },
+        });
+
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const firstHeaderCell = headerRow.getHeaderCell(0);
+
+        await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
+        await firstHeaderCell.expectFocused();
+
+        for (let i = 1; i <= 4; i += 1) {
+          await page.keyboard.press('Control+ArrowRight');
+          await expectFocusedAt(headerRow.getHeaderCell(i).element, 'Field 1');
+        }
+
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_right_when_column_reordering.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const firstHeaderCell = headerRow.getHeaderCell(0);
+  test('Auto scroll to the left when column reordering via keyboard', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
-      await firstHeaderCell.expectFocused();
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          columnWidth: 200,
+          width: 800,
+          dataSource: TEN_FIELDS,
+          scrolling: {
+            useNative,
+          },
+        });
 
-      for (let i = 1; i <= 4; i += 1) {
-        await page.keyboard.press('Control+ArrowRight');
-        await expectFocusedAt(headerRow.getHeaderCell(i).element, 'Field 1');
-      }
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const lastHeaderCell = headerRow.getHeaderCell(9);
 
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_right_when_column_reordering.png`, { element: dataGrid.element });
-    });
+        await dataGrid.scrollTo({ left: 1200 });
 
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Auto scroll to the left when column reordering via keyboard`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        columnWidth: 200,
-        width: 800,
-        dataSource: TEN_FIELDS,
-        scrolling: {
-          useNative,
-        },
+        await expect.poll(() => dataGrid.getScrollLeft()).toBe(1200);
+
+        await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
+        await lastHeaderCell.expectFocused();
+
+        for (let i = 1; i <= 4; i += 1) {
+          await page.keyboard.press('Control+ArrowLeft');
+          await expectFocusedAt(headerRow.getHeaderCell(9 - i).element, 'Field 10');
+        }
+
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_left_when_column_reordering.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const lastHeaderCell = headerRow.getHeaderCell(9);
+  test('Auto scroll to the right when column reordering via keyboard when virtual columns are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.scrollTo({ left: 1200 });
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          columnWidth: 100,
+          width: 800,
+          dataSource: getData(1, 30),
+          scrolling: {
+            useNative,
+            columnRenderingMode: 'virtual',
+          },
+        });
 
-      await expect.poll(() => dataGrid.getScrollLeft()).toBe(1200);
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const firstHeaderCell = headerRow.getHeaderCell(0);
 
-      await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
-      await lastHeaderCell.expectFocused();
+        await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
+        await firstHeaderCell.expectFocused();
 
-      for (let i = 1; i <= 4; i += 1) {
-        await page.keyboard.press('Control+ArrowLeft');
-        await expectFocusedAt(headerRow.getHeaderCell(9 - i).element, 'Field 10');
-      }
+        // The last key finds the column at the end already.
+        for (let i = 1; i <= 30; i += 1) {
+          await page.keyboard.press('Control+ArrowRight');
+          await expectFocusedAt(headerRow.getHeaderCell(Math.min(i, 29)).element, 'Field 0');
+        }
 
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_left_when_column_reordering.png`, { element: dataGrid.element });
-    });
-
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Auto scroll to the right when column reordering via keyboard when virtual columns are enabled`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        columnWidth: 100,
-        width: 800,
-        dataSource: getData(1, 30),
-        scrolling: {
-          useNative,
-          columnRenderingMode: 'virtual',
-        },
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_right_when_virtual_columns_are_enabled.png`, { element: dataGrid.element });
       });
+    }
+  });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const firstHeaderCell = headerRow.getHeaderCell(0);
+  test('Auto scroll to the left when column reordering via keyboard when virtual columns are enabled', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      await dataGrid.waitForContentReady(() => firstHeaderCell.element.click());
-      await firstHeaderCell.expectFocused();
+    for (const useNative of [true, false]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          allowColumnReordering: true,
+          columnWidth: 100,
+          width: 800,
+          dataSource: getData(1, 30),
+          scrolling: {
+            useNative,
+            columnRenderingMode: 'virtual',
+          },
+        });
 
-      // The last key finds the column at the end already.
-      for (let i = 1; i <= 30; i += 1) {
-        await page.keyboard.press('Control+ArrowRight');
-        await expectFocusedAt(headerRow.getHeaderCell(Math.min(i, 29)).element, 'Field 0');
-      }
+        const headerRow = dataGrid.getHeaders().getHeaderRow(0);
+        const lastHeaderCell = headerRow.getHeaderCell(29);
 
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_right_when_virtual_columns_are_enabled.png`, { element: dataGrid.element });
-    });
+        await dataGrid.scrollTo({ left: 2200 });
 
-    test(`${useNative ? 'Native' : 'Simulated'} scrolling: Auto scroll to the left when column reordering via keyboard when virtual columns are enabled`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        allowColumnReordering: true,
-        columnWidth: 100,
-        width: 800,
-        dataSource: getData(1, 30),
-        scrolling: {
-          useNative,
-          columnRenderingMode: 'virtual',
-        },
+        await expect.poll(() => dataGrid.getScrollLeft()).toBe(2200);
+
+        await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
+        await lastHeaderCell.expectFocused();
+
+        // The last key finds the column at the start already.
+        for (let i = 1; i <= 30; i += 1) {
+          await page.keyboard.press('Control+ArrowLeft');
+          await expectFocusedAt(headerRow.getHeaderCell(Math.max(29 - i, 0)).element, 'Field 29');
+        }
+
+        await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_left_when_virtual_columns_are_enabled.png`, { element: dataGrid.element });
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const headerRow = dataGrid.getHeaders().getHeaderRow(0);
-      const lastHeaderCell = headerRow.getHeaderCell(29);
-
-      await dataGrid.scrollTo({ left: 2200 });
-
-      await expect.poll(() => dataGrid.getScrollLeft()).toBe(2200);
-
-      await dataGrid.waitForContentReady(() => lastHeaderCell.element.click());
-      await lastHeaderCell.expectFocused();
-
-      // The last key finds the column at the start already.
-      for (let i = 1; i <= 30; i += 1) {
-        await page.keyboard.press('Control+ArrowLeft');
-        await expectFocusedAt(headerRow.getHeaderCell(Math.max(29 - i, 0)).element, 'Field 29');
-      }
-
-      await testScreenshot(page, `${useNative ? 'native' : 'simulated'}_scrolling_-_auto_scroll_to_left_when_virtual_columns_are_enabled.png`, { element: dataGrid.element });
-    });
+    }
   });
 });

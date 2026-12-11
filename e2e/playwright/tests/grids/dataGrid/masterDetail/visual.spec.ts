@@ -1,7 +1,7 @@
 import type { MasterDetailTemplateData, Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import type { ColumnViewTemplateOptions } from '../../helpers/asyncTemplates';
@@ -136,119 +136,123 @@ test.describe('Master detail.Visual', () => {
       await testScreenshot(page, 'T1159578-master-detail-with-renderAsync-2.png', { element: dataGrid.element });
     });
 
-    [true, false].forEach((useNative) => {
-      // T1167889
-      test(`The master detail row should display correctly after scrolling when renderAsync, column fixing are enabled and virtual scrolling with useNative=${useNative}`, async ({ page }) => {
-        await createWidget(page, 'dxDataGrid', (native): Properties => ({
-          dataSource: [...new Array(200)].map((_, index) => ({ id: index, text: `item ${index}` })),
-          keyExpr: 'id',
-          showBorders: true,
-          height: 800,
-          renderAsync: true,
-          templatesRenderAsynchronously: true,
-          columnFixing: {
-            enabled: true,
-            // @ts-expect-error private option
-            legacyMode: true,
-          },
-          masterDetail: {
-            enabled: true,
-            template: '#test',
-          },
-          scrolling: {
-            mode: 'virtual',
-            showScrollbar: 'never',
-            useNative: native,
-          },
-          onContentReady(e) {
-            // @ts-expect-error flag for test
-            // eslint-disable-next-line no-underscore-dangle
-            if (!e.component.__initExpand) {
+    // T1167889
+    test('The master detail row should display correctly after scrolling when renderAsync, column fixing are enabled and virtual scrolling', async ({ page }) => {
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+      for (const useNative of [true, false]) {
+        await test.step(`useNative = ${useNative}`, async () => {
+          await disposeWidget(page);
+          await createWidget(page, 'dxDataGrid', (native): Properties => ({
+            dataSource: [...new Array(200)].map((_, index) => ({ id: index, text: `item ${index}` })),
+            keyExpr: 'id',
+            showBorders: true,
+            height: 800,
+            renderAsync: true,
+            templatesRenderAsynchronously: true,
+            columnFixing: {
+              enabled: true,
+              // @ts-expect-error private option
+              legacyMode: true,
+            },
+            masterDetail: {
+              enabled: true,
+              template: '#test',
+            },
+            scrolling: {
+              mode: 'virtual',
+              showScrollbar: 'never',
+              useNative: native,
+            },
+            onContentReady(e) {
               // @ts-expect-error flag for test
               // eslint-disable-next-line no-underscore-dangle
-              e.component.__initExpand = true;
-              e.component.beginUpdate();
-              /* eslint-disable @typescript-eslint/no-floating-promises */
-              e.component.expandRow(3);
-              e.component.expandRow(5);
-              e.component.expandRow(7);
-              e.component.expandRow(9);
-              e.component.expandRow(11);
-              e.component.expandRow(13);
-              e.component.expandRow(15);
-              /* eslint-enable @typescript-eslint/no-floating-promises */
-              e.component.endUpdate();
-            }
-          },
-        }), DEFAULT_SELECTOR, { arg: useNative });
-
-        // arrange
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-        // simulating async rendering in React
-        await page.evaluate((gridSelector) => {
-          const grid = ($(gridSelector) as any).dxDataGrid('instance');
-
-          // eslint-disable-next-line no-underscore-dangle
-          grid.getView('rowsView')._templatesCache = {};
-
-          // eslint-disable-next-line no-underscore-dangle
-          grid._getTemplate = () => ({
-            render(options: ColumnViewTemplateOptions<MasterDetailTemplateData>) {
-              // The template renders after the grid, like an asynchronous template of a framework.
-              // eslint-disable-next-line no-restricted-syntax
-              setTimeout(() => {
-                if ($(options.container).closest(document as any).length) {
-                  $(options.container).append($('<div/>').html(`
-                    <p>${options.model.data.id}</p>
-                    <p>${options.model.data.text}</p>
-                `));
-                  options.deferred?.resolve();
-                }
-              }, 30);
+              if (!e.component.__initExpand) {
+                // @ts-expect-error flag for test
+                // eslint-disable-next-line no-underscore-dangle
+                e.component.__initExpand = true;
+                e.component.beginUpdate();
+                /* eslint-disable @typescript-eslint/no-floating-promises */
+                e.component.expandRow(3);
+                e.component.expandRow(5);
+                e.component.expandRow(7);
+                e.component.expandRow(9);
+                e.component.expandRow(11);
+                e.component.expandRow(13);
+                e.component.expandRow(15);
+                /* eslint-enable @typescript-eslint/no-floating-promises */
+                e.component.endUpdate();
+              }
             },
+          }), DEFAULT_SELECTOR, { arg: useNative });
+
+          // arrange
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+          // simulating async rendering in React
+          await page.evaluate((gridSelector) => {
+            const grid = ($(gridSelector) as any).dxDataGrid('instance');
+
+            // eslint-disable-next-line no-underscore-dangle
+            grid.getView('rowsView')._templatesCache = {};
+
+            // eslint-disable-next-line no-underscore-dangle
+            grid._getTemplate = () => ({
+              render(options: ColumnViewTemplateOptions<MasterDetailTemplateData>) {
+                // The template renders after the grid, like a framework's asynchronous template.
+                // eslint-disable-next-line no-restricted-syntax
+                setTimeout(() => {
+                  if ($(options.container).closest(document as any).length) {
+                    $(options.container).append($('<div/>').html(`
+                      <p>${options.model.data.id}</p>
+                      <p>${options.model.data.text}</p>
+                  `));
+                    options.deferred?.resolve();
+                  }
+                }, 30);
+              },
+            });
+
+            grid.repaint();
+          }, DEFAULT_SELECTOR);
+
+          const triggerScrollEvent = (): Promise<void> => dataGrid.element.evaluate((element) => {
+            const instance = ($(element) as any).dxDataGrid('instance');
+
+            $(instance.getScrollable().container()).trigger('scroll');
           });
+          const scrollUp = async (): Promise<void> => {
+            let scrollTop = await dataGrid.getScrollTop();
 
-          grid.repaint();
-        }, DEFAULT_SELECTOR);
+            while (scrollTop > 0) {
+              scrollTop -= 25;
 
-        const triggerScrollEvent = (): Promise<void> => dataGrid.element.evaluate((element) => {
-          const instance = ($(element) as any).dxDataGrid('instance');
+              await dataGrid.scrollTo({ top: scrollTop });
+              await triggerScrollEvent();
+            }
+          };
 
-          $(instance.getScrollable().container()).trigger('scroll');
+          // The rows of the fixed and the main table align a moment after the delayed
+          // templates render. A verify run waits for that; --update-snapshots can record the
+          // misaligned frame.
+          // assert
+          await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-1.png`, { element: dataGrid.element });
+
+          // act
+          await dataGrid.scrollTo({ top: 1000 });
+          await waitForScrollSettled(dataGrid);
+
+          // assert
+          await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-2.png`, { element: dataGrid.element });
+
+          // act
+          await scrollUp();
+          await waitForScrollSettled(dataGrid);
+
+          // assert
+          await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-3.png`, { element: dataGrid.element });
         });
-        const scrollUp = async (): Promise<void> => {
-          let scrollTop = await dataGrid.getScrollTop();
-
-          while (scrollTop > 0) {
-            scrollTop -= 25;
-
-            await dataGrid.scrollTo({ top: scrollTop });
-            await triggerScrollEvent();
-          }
-        };
-
-        // The rows of the fixed and the main table align a moment after the delayed templates
-        // render. A verify run waits for that; --update-snapshots can record the misaligned frame.
-        // assert
-        await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-1.png`, { element: dataGrid.element });
-
-        // act
-        await dataGrid.scrollTo({ top: 1000 });
-        await waitForScrollSettled(dataGrid);
-
-        // assert
-        await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-2.png`, { element: dataGrid.element });
-
-        // act
-        await scrollUp();
-        await waitForScrollSettled(dataGrid);
-
-        // assert
-        await testScreenshot(page, `T1167889-master-detail-with-scrolling.useNative=${useNative}-3.png`, { element: dataGrid.element });
-      });
+      }
     });
   });
 });
