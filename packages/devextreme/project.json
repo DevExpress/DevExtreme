@@ -72,6 +72,7 @@
         "{projectRoot}/js/localization/messages/**/*.json",
         "{projectRoot}/build/localization-templates/localization-template.jst",
         "{projectRoot}/build/localization-templates/generated_js.jst",
+        "nx-infra-plugin",
         { "externalDependencies": ["cldrjs", "cldr-core", "devextreme-cldr-data"] }
       ],
       "outputs": [
@@ -857,7 +858,8 @@
         "{projectRoot}/js/viz/vector_map.utils/**/*",
         "{projectRoot}/build/vectormap-sources/**/*",
         "{projectRoot}/build/vectormap-templates/vectormaputils-template.jst",
-        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst"
+        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/js/vectormap-utils",
@@ -907,7 +909,8 @@
         "{projectRoot}/js/viz/vector_map.utils/**/*",
         "{projectRoot}/build/vectormap-sources/**/*",
         "{projectRoot}/build/vectormap-templates/vectormaputils-template.jst",
-        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst"
+        "{projectRoot}/build/vectormap-templates/vectormapdata-template.jst",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/js/vectormap-utils",
@@ -1035,6 +1038,7 @@
         "{projectRoot}/ts/**/*.d.ts",
         "{projectRoot}/ts/vendor/**/*",
         "{projectRoot}/build/modules_metadata.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1096,7 +1100,8 @@
       },
       "inputs": [
         "{projectRoot}/ts/dx.all.d.ts",
-        "{projectRoot}/ts/aliases.d.ts"
+        "{projectRoot}/ts/aliases.d.ts",
+        "nx-infra-plugin"
       ],
       "outputs": [
         "{projectRoot}/artifacts/ts/dx.all.d.ts",
@@ -1392,6 +1397,7 @@
       },
       "inputs": [
         "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1429,6 +1435,7 @@
       },
       "inputs": [
         "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [
@@ -1534,6 +1541,7 @@
         "{projectRoot}/build/modules_metadata.json",
         "{projectRoot}/artifacts/npm/devextreme/**/*.d.ts",
         "{projectRoot}/artifacts/npm/devextreme-internal/**/*.d.ts",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ]
     },
@@ -1661,10 +1669,18 @@
         "!{projectRoot}/js/__internal/core/localization/cldr-data/**/*",
         "!{projectRoot}/js/__internal/core/localization/default_messages.ts",
         "test",
+        "{projectRoot}/package.json",
+        "{projectRoot}/license/**/*",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme-dist/package.json",
+        "devextremeDistMeta",
+        "{workspaceRoot}/packages/devextreme-scss/project.json",
+        "{workspaceRoot}/packages/devextreme-scss/.browserslistrc",
+        "{workspaceRoot}/packages/devextreme-scss/build/**/*",
         "{workspaceRoot}/packages/devextreme-scss/scss/**/*",
         "{workspaceRoot}/packages/devextreme-scss/fonts/**/*",
         "{workspaceRoot}/packages/devextreme-scss/icons/**/*",
+        "{workspaceRoot}/packages/devextreme-scss/images/**/*",
         "{workspaceRoot}/README.md",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -1757,6 +1773,8 @@
         "!{projectRoot}/js/__internal/core/localization/cldr-data/**/*",
         "!{projectRoot}/js/__internal/core/localization/default_messages.ts",
         "test",
+        "{projectRoot}/package.json",
+        "nx-infra-plugin",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
       "outputs": [

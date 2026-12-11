@@ -84,6 +84,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -109,6 +111,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml",
         "{workspaceRoot}/packages/devextreme-themebuilder/src/data/clean-css-options.json"
@@ -136,6 +140,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -164,6 +170,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml",
         "{workspaceRoot}/packages/devextreme-themebuilder/src/data/clean-css-options.json"

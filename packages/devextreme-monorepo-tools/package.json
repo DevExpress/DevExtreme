@@ -1,6 +1,6 @@
 {
   "name": "devextreme-monorepo-tools",
-  "version": "26.2.2",
+  "version": "26.2.3",
   "dependencies": {
     "shelljs": "0.10.0"
   },

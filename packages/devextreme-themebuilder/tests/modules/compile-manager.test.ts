@@ -121,6 +121,15 @@ describe('Compile manager - integration test on test sass', () => {
     })).rejects.toThrow(Error);
   });
 
+  test('compile Bootstrap variables with a Sass error', () => {
+    const manager = new CompileManager();
+    return expect(manager.compile({
+      isBootstrap: true,
+      bootstrapVersion: 5,
+      data: '$primary: ;',
+    })).rejects.toThrow('Expected expression.');
+  });
+
   test('compile test bundle with removeExternalResources option', () => {
     const manager = new CompileManager();
     return manager.compile({
