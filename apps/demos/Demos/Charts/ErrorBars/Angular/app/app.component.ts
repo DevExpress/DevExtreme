@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxChartModule } from 'devextreme-angular';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -21,7 +22,7 @@ export class AppComponent {
 
   readonly customizeTooltip = ({
     seriesName, value, lowErrorValue, highErrorValue,
-  }) => (
+  }: DxChartTypes.CommonPointInfo) => (
     {
       text: `${seriesName}: ${value} ( range: ${lowErrorValue} - ${highErrorValue})`,
     }

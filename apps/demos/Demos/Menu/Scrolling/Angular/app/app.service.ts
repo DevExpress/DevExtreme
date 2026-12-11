@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 
-class ProductItem {
+interface ProductItem {
   text: string;
 }
-export class Product {
+export interface Product {
   text: string;
 
   items: (Product | ProductItem)[];

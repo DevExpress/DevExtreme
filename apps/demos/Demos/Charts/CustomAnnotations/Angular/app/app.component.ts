@@ -21,7 +21,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly populationData = inject(Service).getPopulationData();
 
-  getImagePath(annotation) {
+  getImagePath(annotation: { argument: string }) {
     const name = annotation.argument.replace(/\s/, '');
     return `../../../../images/flags/${name}.svg`;
   }

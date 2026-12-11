@@ -3,7 +3,7 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxRangeSelectorModule } from 'devextreme-angular';
-import { VisualRange } from 'devextreme-angular/common/charts';
+import type { VisualRange } from 'devextreme-angular/common/charts';
 import { DxChartModule } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 

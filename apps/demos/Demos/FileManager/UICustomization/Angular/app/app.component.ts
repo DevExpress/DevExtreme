@@ -4,7 +4,9 @@ import {
 } from '@angular/core';
 import { DxFileManagerModule, DxFileManagerComponent } from 'devextreme-angular/ui/file-manager';
 import type { DxFileManagerTypes } from 'devextreme-angular/ui/file-manager';
+import type FileSystemItem from 'devextreme/file_management/file_system_item';
 import { Service } from './app.service';
+import type { FileItem } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -89,9 +91,9 @@ export class AppComponent {
   };
 
   private createFile(
-    fileExtension,
-    directory = this.fileManager().instance.getCurrentDirectory()
-  ) {
+    fileExtension: string,
+    directory: FileSystemItem = this.fileManager().instance.getCurrentDirectory(),
+  ): boolean {
     const newItem = {
       __KEY__: Date.now(),
       name: `New file${fileExtension}`,
@@ -103,7 +105,7 @@ export class AppComponent {
       return false;
     }
 
-    let array;
+    let array: FileItem[];
     if (!directory.dataItem) {
       array = this.fileItems;
     } else {
@@ -118,8 +120,12 @@ export class AppComponent {
     return true;
   }
 
-  private updateCategory(newCategory, directory, viewArea) {
-    let items;
+  private updateCategory(
+    newCategory: string,
+    directory: FileSystemItem | undefined,
+    viewArea: DxFileManagerTypes.ContextMenuItemClickEvent['viewArea'],
+  ): boolean {
+    let items: (FileSystemItem | undefined)[];
     if (viewArea === 'navPane') {
       items = [directory];
     } else {
@@ -127,7 +133,7 @@ export class AppComponent {
     }
 
     items.forEach((item) => {
-      if (item.dataItem) {
+      if (item?.dataItem) {
         item.dataItem.category = newCategory;
       }
     });

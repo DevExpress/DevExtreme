@@ -2,7 +2,7 @@ import {
   Injectable,
 } from '@angular/core';
 
-export class ExportImportEntry {
+export interface ExportImportEntry {
   Country: string;
 
   Export: number;

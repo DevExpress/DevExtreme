@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Alignment {
+export interface Alignment {
   icon: string;
 
   alignment: string;
@@ -8,7 +8,7 @@ export class Alignment {
   hint: string;
 }
 
-export class FontStyle {
+export interface FontStyle {
   icon: string;
 
   style: string;

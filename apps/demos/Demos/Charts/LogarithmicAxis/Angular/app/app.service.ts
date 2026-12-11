@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class RelativeMass {
+export interface RelativeMass {
   name: string;
 
   mass: number;

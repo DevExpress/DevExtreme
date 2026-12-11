@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Palette, PaletteExtensionMode } from 'devextreme-angular/common/charts';
+import type { Palette, PaletteExtensionMode } from 'devextreme-angular/common/charts';
 
-export class DataItem {
+export interface DataItem {
   arg: string;
 
   val: number;

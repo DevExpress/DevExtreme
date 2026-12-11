@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class List {
+export interface List {
   id: number;
 
   text: string;

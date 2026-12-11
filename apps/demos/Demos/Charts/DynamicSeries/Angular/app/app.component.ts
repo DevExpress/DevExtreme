@@ -21,7 +21,7 @@ export class AppComponent {
 
   customizeSeries(valueFromNameField: number) {
     return valueFromNameField === 2020
-      ? { type: 'line', label: { visible: true }, color: '#ff3f7a' } : {};
+      ? { type: 'line' as const, label: { visible: true }, color: '#ff3f7a' } : {};
   }
 }
 

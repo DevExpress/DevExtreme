@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class ProductItem {
+export interface ProductItem {
   id: string;
 
   text: string;
@@ -10,7 +10,7 @@ export class ProductItem {
   image: string;
 }
 
-export class Product {
+export interface Product {
   id: string;
 
   text: string;
@@ -20,7 +20,7 @@ export class Product {
   items: (Product | ProductItem)[];
 }
 
-export class MenuItem {
+export interface MenuItem {
   id: string;
 
   text: string;

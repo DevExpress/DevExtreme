@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class DataFrame {
+export interface DataFrame {
   argument: number;
 
   value: number;

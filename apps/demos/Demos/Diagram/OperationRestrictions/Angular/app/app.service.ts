@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class OrgItem {
+export interface OrgItem {
   ID: string;
 
   Name: string;

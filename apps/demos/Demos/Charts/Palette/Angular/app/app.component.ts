@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { getPalette } from 'devextreme/viz/palette';
 import { DxPieChartModule, DxSelectBoxModule } from 'devextreme-angular';
-import { PaletteExtensionMode } from 'devextreme-angular/common/charts';
+import type { PaletteExtensionMode } from 'devextreme-angular/common/charts';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {

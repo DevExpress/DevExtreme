@@ -4,14 +4,15 @@ import {
 } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 import { DxToolbarModule } from 'devextreme-angular';
-import { DxDropDownButtonModule, type DxDropDownButtonComponent, type DxDropDownButtonTypes } from 'devextreme-angular/ui/drop-down-button';
+import { DxDropDownButtonModule } from 'devextreme-angular/ui/drop-down-button';
+import type { DxDropDownButtonComponent, DxDropDownButtonTypes } from 'devextreme-angular/ui/drop-down-button';
 import { Service } from './app.service';
 
 if (!document.location.host.includes('localhost')) {
   enableProdMode();
 }
 
-type Color = string;
+type Color = string | null;
 
 @Component({
   selector: 'demo-app',
@@ -26,7 +27,7 @@ type Color = string;
 export class AppComponent {
   private readonly service = inject(Service);
 
-  private dropDownButton: DxDropDownButtonComponent['instance'];
+  private dropDownButton?: DxDropDownButtonComponent['instance'];
 
   readonly colors: Color[] = this.service.getColors();
 
@@ -61,7 +62,7 @@ export class AppComponent {
   };
 
   onButtonClick(e: DxDropDownButtonTypes.ButtonClickEvent): void {
-    notify(`Go to ${e.element.querySelector('.button-title').textContent}'s profile`, 'success', 600);
+    notify(`Go to ${e.element.querySelector('.button-title')?.textContent}'s profile`, 'success', 600);
   }
 
   onItemClick(e: DxDropDownButtonTypes.ItemClickEvent): void {
@@ -73,9 +74,13 @@ export class AppComponent {
   };
 
   onColorClick(color: Color): void {
+    if (!this.dropDownButton) {
+      return;
+    }
+
     const iconElement = this.dropDownButton.element().getElementsByClassName('dx-icon-square')[0] as HTMLElement;
 
-    iconElement.style.color = color;
+    iconElement.style.color = color ?? '';
 
     this.color.set(color);
     this.dropDownButton.close();

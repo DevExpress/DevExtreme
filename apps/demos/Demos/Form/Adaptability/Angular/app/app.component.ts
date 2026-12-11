@@ -3,7 +3,8 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxFormModule } from 'devextreme-angular';
-import { DxCheckBoxModule, type DxCheckBoxTypes } from 'devextreme-angular/ui/check-box';
+import { DxCheckBoxModule } from 'devextreme-angular/ui/check-box';
+import type { DxCheckBoxTypes } from 'devextreme-angular/ui/check-box';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -23,7 +24,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly employee = inject(Service).getEmployee();
 
-  readonly colCountByScreen = signal({
+  readonly colCountByScreen = signal<{ md: number; sm: number } | undefined>({
     md: 4,
     sm: 2,
   });
@@ -32,7 +33,7 @@ export class AppComponent {
 
   valueChanged(e: DxCheckBoxTypes.ValueChangedEvent) {
     if (e.value) {
-      this.colCountByScreen.set(null);
+      this.colCountByScreen.set(undefined);
     } else {
       this.colCountByScreen.set({
         md: 4,

@@ -16,15 +16,15 @@ if (!/localhost/.test(document.location.host)) {
 })
 
 export class AppComponent {
-  getText(item, text) {
-    return `Racer ${item.index + 1} - ${text} km/h`;
+  getText(item: { index?: number } | undefined, text?: string) {
+    return `Racer ${item?.index !== undefined ? item.index + 1 : ''} - ${text} km/h`;
   }
 
-  customizeTooltip = (arg) => ({
+  customizeTooltip = (arg: { index?: number; valueText?: string }) => ({
     text: this.getText(arg, arg.valueText),
   });
 
-  customizeText = (arg) => this.getText(arg.item, arg.text);
+  customizeText = (arg: { item?: { index?: number }; text?: string }) => this.getText(arg.item, arg.text);
 }
 
 bootstrapApplication(AppComponent);

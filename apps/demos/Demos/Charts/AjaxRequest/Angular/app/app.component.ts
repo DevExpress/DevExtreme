@@ -15,7 +15,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  customizeText(arg) {
+  customizeText(arg: { valueText?: string }) {
     return `Day ${arg.valueText}`;
   }
 }

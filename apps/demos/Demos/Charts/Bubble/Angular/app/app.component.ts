@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
-import { DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
+import { DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,15 +26,19 @@ export class AppComponent {
 
   readonly correlationSource = this.service.getCorrelationSource();
 
-  readonly customizeTooltip = ({
-    point, argumentText, valueText, size,
-  }: { point: Record<string, unknown>, argumentText: string, valueText: string, size: number }) => ({
-    text: `${point.tag}<br/>Total Population: ${argumentText}M<br/>Population with Age over 60: ${valueText}M (${size}%)`,
-  });
+  readonly customizeTooltip = (pointInfo: DxChartTypes.PointInfo) => {
+    const {
+      point, argumentText, valueText, size,
+    } = pointInfo as DxChartTypes.BubblePointInfo;
 
-  readonly argumentCustomizeText: DxChartTypes.ArgumentAxisLabel['customizeText'] = ({ value }) => `${value}M`;
+    return {
+      text: `${point?.tag}<br/>Total Population: ${argumentText}M<br/>Population with Age over 60: ${valueText}M (${size}%)`,
+    };
+  };
 
-  readonly valueCustomizeText: DxChartTypes.ValueAxisLabel['customizeText'] = ({ value }) => `${value}M`;
+  readonly argumentCustomizeText: NonNullable<DxChartTypes.ArgumentAxisLabel['customizeText']> = ({ value }) => `${value}M`;
+
+  readonly valueCustomizeText: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ value }) => `${value}M`;
 
   onSeriesClick({ target: series }: DxChartTypes.SeriesClickEvent) {
     series.isVisible()

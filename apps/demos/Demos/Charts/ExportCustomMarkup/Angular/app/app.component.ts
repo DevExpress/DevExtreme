@@ -32,10 +32,17 @@ export class AppComponent {
       height: 420,
       margin: 0,
       format: 'png',
-      svgToCanvas(svg, canvas) {
+      svgToCanvas(svg: SVGElement, canvas: HTMLCanvasElement) {
         return new Promise((resolve) => {
+          const ctx = canvas.getContext('2d');
+
+          if (!ctx) {
+            resolve(() => {});
+            return;
+          }
+
           const v = Canvg.fromString(
-            canvas.getContext('2d'),
+            ctx,
             new XMLSerializer().serializeToString(svg)
           );
 
@@ -46,7 +53,7 @@ export class AppComponent {
   }
 
   prepareMarkup() {
-    const sourceContainer = document.getElementById('custom-markup-container');
+    const sourceContainer = document.getElementById('custom-markup-container') as HTMLDivElement;
     const sourceElements = sourceContainer.querySelectorAll('*');
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

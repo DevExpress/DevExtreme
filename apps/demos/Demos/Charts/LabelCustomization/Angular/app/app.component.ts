@@ -1,6 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -20,7 +21,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly olympicMedals = inject(Service).getMedalsData();
 
-  customizeLabel(arg) {
+  customizeLabel(arg: DxPieChartTypes.PointInfo) {
     return `${arg.valueText} (${arg.percentText})`;
   }
 }

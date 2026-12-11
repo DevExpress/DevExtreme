@@ -3,7 +3,8 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxSelectBoxModule } from 'devextreme-angular';
-import { DxLinearGaugeModule, type DxLinearGaugeTypes } from 'devextreme-angular/ui/linear-gauge';
+import { DxLinearGaugeModule } from 'devextreme-angular/ui/linear-gauge';
+import type { DxLinearGaugeTypes } from 'devextreme-angular/ui/linear-gauge';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,12 +26,12 @@ export class AppComponent {
 
   readonly currentValue = signal(this.powerInfo[0]);
 
-  readonly customizeText: DxLinearGaugeTypes.ScaleLabel['customizeText'] = ({ valueText }) => `${valueText} kW`;
+  readonly customizeText: NonNullable<DxLinearGaugeTypes.ScaleLabel['customizeText']> = ({ valueText }) => `${valueText} kW`;
 
-  customizeTooltip({ index, valueText }) {
+  customizeTooltip({ index, valueText }: { index?: number; valueText?: string }) {
     let result = `${valueText} kW`;
 
-    result = (index >= 0)
+    result = (index !== undefined && index >= 0)
       ? `Secondary ${index + 1}: ${result}`
       : `Primary: ${result}`;
 

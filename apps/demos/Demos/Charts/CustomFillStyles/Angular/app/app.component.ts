@@ -2,6 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPieChartModule } from 'devextreme-angular';
 import { registerGradient, registerPattern } from 'devextreme/common/charts';
+import type { DxPieChartTypes } from 'devextreme-angular/ui/pie-chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,7 +26,7 @@ export class AppComponent {
 
   readonly shapePatternSize = 6;
 
-  readonly customizePoint = (point) => {
+  readonly customizePoint = (point: DxPieChartTypes.PointInfo & { series: DxPieChartTypes.PointClickEvent['target']['series'] }) => {
     const color = point.series.getPointsByArg(point.argument)[0].getColor();
     let fillId;
     switch (point.argument) {
@@ -51,10 +52,10 @@ export class AppComponent {
     return { color: { fillId } };
   };
 
-  readonly customizeText = (info) => info.argument;
+  readonly customizeText = (info: { argument: string }) => info.argument;
 
   private readonly hexToRgb = (hex: string, opacity = 1) => {
-    const hexColorParts = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    const hexColorParts = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex) ?? [];
     return `rgba(${parseInt(hexColorParts[1], 16)}, ${parseInt(hexColorParts[2], 16)}, ${parseInt(hexColorParts[3], 16)}, ${opacity})`;
   };
 

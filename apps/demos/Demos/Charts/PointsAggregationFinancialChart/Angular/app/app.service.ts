@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class StockPrice {
+export interface StockPrice {
   Date: string;
 
   Open: number;

@@ -7,7 +7,8 @@ import { lastValueFrom } from 'rxjs';
 import { CustomStore } from 'devextreme-angular/common/data';
 import { DxDataGridModule } from 'devextreme-angular';
 import type { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { DxTreeViewModule, DxTreeViewComponent, type DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
+import { DxTreeViewModule, DxTreeViewComponent } from 'devextreme-angular/ui/tree-view';
+import type { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
 import { DxDropDownBoxModule } from 'devextreme-angular/ui/drop-down-box';
 
 if (!/localhost/.test(document.location.host)) {
@@ -82,7 +83,7 @@ export class AppComponent {
     this.isGridBoxOpened.set(false);
   }
 
-  readonly gridBox_displayExpr = ({ CompanyName, Phone }) => CompanyName && `${CompanyName} <${Phone}>`;
+  readonly gridBox_displayExpr = ({ CompanyName, Phone }: { CompanyName?: string; Phone?: string }) => (CompanyName ? `${CompanyName} <${Phone}>` : '');
 }
 
 bootstrapApplication(AppComponent, {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class CatBreed {
+export interface CatBreed {
   breed: string;
 
   count: number;

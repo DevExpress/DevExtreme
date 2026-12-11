@@ -1,6 +1,21 @@
 import { Injectable } from '@angular/core';
+import type { FloatingActionButtonDirection, PositionAlignment } from 'devextreme-angular/common';
 
-export const directions = {
+interface DirectionValue {
+  icon: string;
+  shading: boolean;
+  direction?: FloatingActionButtonDirection;
+  position: {
+    of: string;
+    my: PositionAlignment;
+    at: PositionAlignment;
+    offset: string;
+  };
+}
+
+export type DirectionKey = 'auto' | 'up' | 'down';
+
+export const directions: Record<DirectionKey, DirectionValue> = {
   auto: {
     icon: 'rowfield',
     shading: true,
@@ -35,7 +50,7 @@ export const directions = {
   },
 };
 
-export class Employee {
+export interface Employee {
   ID: number;
 
   FirstName: string;
@@ -57,7 +72,7 @@ export class Employee {
   StateID: number;
 }
 
-export class State {
+export interface State {
   ID: number;
 
   Name: string;

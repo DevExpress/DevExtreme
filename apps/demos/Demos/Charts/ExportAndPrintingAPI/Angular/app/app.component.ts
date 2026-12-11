@@ -3,7 +3,8 @@ import {
   Component, enableProdMode, inject, viewChild,
 } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular';
-import { DxChartComponent, DxChartModule, DxChartTypes } from 'devextreme-angular/ui/chart';
+import { DxChartComponent, DxChartModule } from 'devextreme-angular/ui/chart';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -26,14 +27,14 @@ export class AppComponent {
 
   readonly mountains = inject(Service).getMountains();
 
-  readonly customizeTooltip = ({ argumentText, valueText, point: { data: { system } } }) => (
+  readonly customizeTooltip = ({ argumentText, valueText, point }: DxChartTypes.CommonPointInfo) => (
     {
       text: `<span class='title'>${argumentText}</span><br />&nbsp;<br />System: ${
-        system}<br />Height: ${valueText} m`,
+        point?.data.system}<br />Height: ${valueText} m`,
     }
   );
 
-  readonly customizeLabel: DxChartTypes.ValueAxisLabel['customizeText'] = ({ value }) => `${value} m`;
+  readonly customizeLabel: NonNullable<DxChartTypes.ValueAxisLabel['customizeText']> = ({ value }) => `${value} m`;
 
   print() {
     this.chart().instance.print();

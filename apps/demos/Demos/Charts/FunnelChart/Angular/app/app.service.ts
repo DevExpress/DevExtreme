@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class itemInfo {
+export interface itemInfo {
   argument: string;
 
   value: number;

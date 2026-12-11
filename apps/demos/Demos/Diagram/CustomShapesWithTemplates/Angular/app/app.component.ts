@@ -6,7 +6,8 @@ import {
   DxPopupModule, DxDiagramModule,
 } from 'devextreme-angular';
 import { ArrayStore } from 'devextreme-angular/common/data';
-import { Service, Employee } from './app.service';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -26,7 +27,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly service = inject(Service);
 
-  readonly currentEmployee = signal<Employee>(new Employee());
+  readonly currentEmployee = signal<Partial<Employee>>({});
 
   readonly employees: Employee[] = this.service.getEmployees();
 
@@ -37,7 +38,7 @@ export class AppComponent {
 
   readonly popupVisible = signal(false);
 
-  itemTypeExpr(obj, value) {
+  itemTypeExpr(obj: Employee & { type?: string }, value?: string) {
     if (value === undefined) {
       return `employee${obj.ID}`;
     }

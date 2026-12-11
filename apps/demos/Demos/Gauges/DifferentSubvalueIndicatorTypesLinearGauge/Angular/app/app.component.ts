@@ -15,7 +15,7 @@ if (!/localhost/.test(document.location.host)) {
   ],
 })
 export class AppComponent {
-  customizeText = ({ valueText }) => `$${valueText}`;
+  customizeText = ({ valueText }: { valueText?: string }) => `$${valueText}`;
 }
 
 bootstrapApplication(AppComponent);

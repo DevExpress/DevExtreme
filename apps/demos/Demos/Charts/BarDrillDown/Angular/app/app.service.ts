@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class DataItem {
+export interface DataItem {
   arg: string;
 
   val: number;
@@ -42,7 +42,7 @@ const colors: string[] = ['#6babac', '#e55253'];
 
 @Injectable()
 export class Service {
-  filterData(name): DataItem[] {
+  filterData(name: string): DataItem[] {
     return data.filter((item) => item.parentID === name);
   }
 

@@ -19,7 +19,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   readonly value = signal(10);
 
-  readonly format = (value: string) => `${value}%`;
+  readonly format = (value: number): string => `${value}%`;
 }
 
 bootstrapApplication(AppComponent);

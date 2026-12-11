@@ -11,7 +11,9 @@ import {
   DxButtonGroupModule,
   DxCheckBoxModule,
 } from 'devextreme-angular';
+import type { DxButtonGroupTypes } from 'devextreme-angular/ui/button-group';
 import themes from 'devextreme/ui/themes';
+import type { ButtonStyle } from 'devextreme-angular/common';
 import notify from 'devextreme/ui/notify';
 import {
   type FontFamily,
@@ -48,13 +50,13 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   private readonly customService = inject(Service);
 
-  readonly stylingMode = !themes.current().startsWith('generic') ? 'text' : undefined;
+  readonly stylingMode: ButtonStyle = themes.current().startsWith('generic') ? 'contained' : 'text';
 
   readonly fontSizes: FontSize[] = this.customService.getFontSizes();
 
   readonly lineHeights: LineHeight[] = this.customService.getLineHeights();
 
-  readonly lineHeight: number[] = [this.lineHeights[1].lineHeight];
+  readonly lineHeight: number = this.lineHeights[1].lineHeight;
 
   readonly fontFamilies: FontFamily[] = this.customService.getFontFamilies();
 
@@ -74,7 +76,7 @@ export class AppComponent {
 
   readonly listTypes: ListType[] = this.customService.getListType();
 
-  onTextAlignChanged(e: { itemData: { hint: string } }): void {
+  onTextAlignChanged(e: DxButtonGroupTypes.ItemClickEvent): void {
     this.onButtonClick(e.itemData.hint);
   }
 
