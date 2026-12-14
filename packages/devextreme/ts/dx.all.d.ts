@@ -5238,10 +5238,9 @@ declare module DevExpress.common.grids {
      */
     dataSource?:
       | DevExpress.ui.dxFilterBuilder.FilterLookupDataSource<any>
-      | ((options: {
-          data?: any;
-          key?: any;
-        }) => DevExpress.ui.dxFilterBuilder.FilterLookupDataSource<any>)
+      | ((
+          options: ColumnLookupDataSourceArg
+        ) => DevExpress.ui.dxFilterBuilder.FilterLookupDataSource<any>)
       | null
       | undefined;
     /**
@@ -5256,6 +5255,19 @@ declare module DevExpress.common.grids {
      * [descr:GridBaseColumn.lookup.calculateCellValue]
      */
     calculateCellValue?: (rowData: any) => any;
+  };
+  /**
+   * [descr:ColumnLookupDataSourceArg]
+   */
+  export type ColumnLookupDataSourceArg<TRowData = any, TKey = any> = {
+    /**
+     * [descr:ColumnLookupDataSourceArg.data]
+     */
+    data?: TRowData;
+    /**
+     * [descr:ColumnLookupDataSourceArg.key]
+     */
+    key?: TKey;
   };
   export type ColumnResizeMode = 'nextColumn' | 'widget';
   /**
