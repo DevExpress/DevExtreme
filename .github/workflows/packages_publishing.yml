@@ -23,10 +23,14 @@ env:
   MOVE_DAILY_TAG: ${{ inputs.tag == 'daily' }}
   MOVE_STABLE_TAG: ${{ inputs.tag == 'stable' }}
 
+permissions: {}
+
 jobs:
   build:
     name: Build packages
     runs-on: windows-latest
+    permissions:
+      contents: read
     environment: ${{ (inputs.tag == 'stable' && 'packages-publishing-stable') || 'packages-publishing-daily' }}
     outputs:
       packages: ${{ steps.filter.outputs.packages }}
@@ -205,6 +209,9 @@ jobs:
 
   notify:
     runs-on: devextreme-shr2
+    permissions:
+      contents: read
+      actions: read
     name: Send notifications
     needs: [ build, publish ]
     if: failure()
