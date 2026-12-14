@@ -1,9 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
-import { startDragToOffset } from '../../../helpers/dragUtils';
+import { finishDrag, startDragToOffset } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CardView from '../../../models/cardView';
 
@@ -39,7 +39,6 @@ const getDragCoordinates = async (
 };
 
 const createCardView = async (page: Page, rtlEnabled: boolean): Promise<void> => {
-  await insertStylesheetRulesToPage(page, PARENT_STYLES);
   await createWidget(page, 'dxCardView', {
     columns: ['Field A', 'Field B', 'Field C'],
     allowColumnReordering: true,
@@ -49,74 +48,99 @@ const createCardView = async (page: Page, rtlEnabled: boolean): Promise<void> =>
 };
 
 test.describe('CardView - HeaderPanel', () => {
-  [false, true].forEach((rtlEnabled) => {
-    test(`sortable indicator during dragging to first place (rtlEnabled: ${rtlEnabled})`, async ({ page }) => {
-      await createCardView(page, rtlEnabled);
+  test('sortable indicator during dragging to first place', async ({ page }) => {
+    await insertStylesheetRulesToPage(page, PARENT_STYLES);
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled: ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createCardView(page, rtlEnabled);
 
-      const headerPanel = cardView.getHeaderPanel();
-      const item = headerPanel.getHeaderItem(1);
+        const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-      const {
-        dragOffsetX,
-        dragOffsetY,
-      } = await getDragCoordinates(item.element, rtlEnabled, 'left');
-      await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
-      await blurActiveElement(page);
+        const headerPanel = cardView.getHeaderPanel();
+        const item = headerPanel.getHeaderItem(1);
 
-      await testScreenshot(
-        page,
-        `sortable-indicator-first-rtl-${rtlEnabled}.png`,
-        // An element shot leaves out the margins, so the shot takes the container.
-        { element: PARENT_CONTAINER },
-      );
-    });
+        const {
+          dragOffsetX,
+          dragOffsetY,
+        } = await getDragCoordinates(item.element, rtlEnabled, 'left');
+        await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
+        await blurActiveElement(page);
 
-    test(`sortable indicator during dragging to middle place (rtlEnabled: ${rtlEnabled})`, async ({ page }) => {
-      await createCardView(page, rtlEnabled);
+        await testScreenshot(
+          page,
+          `sortable-indicator-first-rtl-${rtlEnabled}.png`,
+          // An element shot leaves out the margins, so the shot takes the container.
+          { element: PARENT_CONTAINER },
+        );
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
+        await finishDrag(page);
+      });
+    }
+  });
 
-      const headerPanel = cardView.getHeaderPanel();
-      const item = headerPanel.getHeaderItem(0);
+  test('sortable indicator during dragging to middle place', async ({ page }) => {
+    await insertStylesheetRulesToPage(page, PARENT_STYLES);
 
-      const {
-        dragOffsetX,
-        dragOffsetY,
-      } = await getDragCoordinates(item.element, rtlEnabled, 'right');
-      await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
-      await blurActiveElement(page);
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled: ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createCardView(page, rtlEnabled);
 
-      await testScreenshot(
-        page,
-        `sortable-indicator-middle-rtl-${rtlEnabled}.png`,
-        // An element shot leaves out the margins, so the shot takes the container.
-        { element: PARENT_CONTAINER },
-      );
-    });
+        const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-    test(`sortable indicator during dragging to last place (rtlEnabled: ${rtlEnabled})`, async ({ page }) => {
-      await createCardView(page, rtlEnabled);
+        const headerPanel = cardView.getHeaderPanel();
+        const item = headerPanel.getHeaderItem(0);
 
-      const cardView = new CardView(page, DEFAULT_SELECTOR);
+        const {
+          dragOffsetX,
+          dragOffsetY,
+        } = await getDragCoordinates(item.element, rtlEnabled, 'right');
+        await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
+        await blurActiveElement(page);
 
-      const headerPanel = cardView.getHeaderPanel();
-      const item = headerPanel.getHeaderItem(1);
+        await testScreenshot(
+          page,
+          `sortable-indicator-middle-rtl-${rtlEnabled}.png`,
+          // An element shot leaves out the margins, so the shot takes the container.
+          { element: PARENT_CONTAINER },
+        );
 
-      const {
-        dragOffsetX,
-        dragOffsetY,
-      } = await getDragCoordinates(item.element, rtlEnabled, 'right');
-      await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
-      await blurActiveElement(page);
+        await finishDrag(page);
+      });
+    }
+  });
 
-      await testScreenshot(
-        page,
-        `sortable-indicator-last-rtl-${rtlEnabled}.png`,
-        // An element shot leaves out the margins, so the shot takes the container.
-        { element: PARENT_CONTAINER },
-      );
-    });
+  test('sortable indicator during dragging to last place', async ({ page }) => {
+    await insertStylesheetRulesToPage(page, PARENT_STYLES);
+
+    for (const rtlEnabled of [false, true]) {
+      await test.step(`rtlEnabled: ${rtlEnabled}`, async () => {
+        await disposeWidget(page);
+        await createCardView(page, rtlEnabled);
+
+        const cardView = new CardView(page, DEFAULT_SELECTOR);
+
+        const headerPanel = cardView.getHeaderPanel();
+        const item = headerPanel.getHeaderItem(1);
+
+        const {
+          dragOffsetX,
+          dragOffsetY,
+        } = await getDragCoordinates(item.element, rtlEnabled, 'right');
+        await startDragToOffset(page, item.element, dragOffsetX, dragOffsetY);
+        await blurActiveElement(page);
+
+        await testScreenshot(
+          page,
+          `sortable-indicator-last-rtl-${rtlEnabled}.png`,
+          // An element shot leaves out the margins, so the shot takes the container.
+          { element: PARENT_CONTAINER },
+        );
+
+        await finishDrag(page);
+      });
+    }
   });
 });
