@@ -1980,9 +1980,10 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
         const isFocusedElementDefined = isElementDefined($focusedElementInsideCell);
         const column = this._getColumnByCellElement($cell);
         const canFocusEditor = isRenderView || !isCommandCell;
+        const isFocusInCommandCell = isCommandCell && isFocusedElementDefined;
 
         if (canFocusEditor && this._editorFactory.focus()) {
-          if (isCommandCell && isFocusedElementDefined) {
+          if (isFocusInCommandCell) {
             gridCoreUtils.focusAndSelectElement(
               this,
               $focusedElementInsideCell,
@@ -1998,8 +1999,8 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
         ) {
           this.applyFocus($cell, this._isHiddenFocus, skipFocusEvent, isRenderView);
         }
-        if (isEditing && !column?.showEditorAlways) {
-          this._focusInteractiveElement.bind(this)($cell);
+        if (isEditing && !column?.showEditorAlways && !isFocusInCommandCell) {
+          this._focusInteractiveElement($cell);
         }
       } else {
         eventsEngine.trigger($cell, 'focus');
