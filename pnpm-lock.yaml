@@ -1003,9 +1003,6 @@ importers:
       '@angular/router':
         specifier: 22.2.3
         version: 22.2.3(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@22.2.3(@angular/animations@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)(zone.js@0.15.1)))(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)(zone.js@0.15.1)))(rxjs@7.8.2)
-      '@babel/runtime':
-        specifier: ^7.24.0
-        version: 7.29.7
       '@preact/signals-core':
         specifier: ^1.8.0
         version: 1.14.4
@@ -1130,9 +1127,6 @@ importers:
 
   packages/devextreme:
     dependencies:
-      '@babel/runtime':
-        specifier: ^7.12.1
-        version: 7.29.7
       '@preact/signals-core':
         specifier: ^1.8.0
         version: 1.14.4
@@ -1174,9 +1168,6 @@ importers:
         specifier: 7.29.7
         version: 7.29.7(@babel/core@7.29.7)
       '@babel/plugin-transform-optional-chaining':
-        specifier: 7.29.7
-        version: 7.29.7(@babel/core@7.29.7)
-      '@babel/plugin-transform-runtime':
         specifier: 7.29.7
         version: 7.29.7(@babel/core@7.29.7)
       '@babel/plugin-transform-typescript':
@@ -1738,9 +1729,6 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.29.7(@babel/core@7.29.7)
       '@babel/plugin-transform-object-rest-spread':
-        specifier: '>=7.0.0 <8.0.0'
-        version: 7.29.7(@babel/core@7.29.7)
-      '@babel/plugin-transform-runtime':
         specifier: '>=7.0.0 <8.0.0'
         version: 7.29.7(@babel/core@7.29.7)
       '@babel/preset-env':
