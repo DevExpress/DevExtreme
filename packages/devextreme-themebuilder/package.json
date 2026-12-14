@@ -4,7 +4,9 @@
   "description": "DevExtreme ThemeBuilder",
   "keywords": [
     "devextreme",
-    "devexpress"
+    "devexpress",
+    "themes",
+    "themebuilder"
   ],
   "main": "modules/builder.js",
   "homepage": "https://js.devexpress.com/",
