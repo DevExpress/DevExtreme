@@ -10,8 +10,8 @@ import HeaderTemplate from './HeaderTemplate.tsx';
 import PriorityComponent from './Priority.tsx';
 import Progress from './Progress.tsx';
 
-const headerRender = (model: CardViewTypes.CardTemplateData) => (
-  <HeaderTemplate text={((model.card.data) as Task).Task_Subject} />
+const headerRender = (model: CardViewTypes.CardTemplateData<Task>) => (
+  <HeaderTemplate text={model.card.data.Task_Subject} />
 );
 
 const priorityFieldValueRender = (model: CardViewTypes.FieldTemplateData) => (
