@@ -12,7 +12,12 @@ import {
   signal,
   twoWayBinding,
 } from '@angular/core';
-import { DxPopupService, type DxPopupServiceComponent, type DxPopupTypes } from 'devextreme-angular/ui/popup';
+import {
+  DxPopupComponent,
+  DxPopupService,
+  type DxPopupServiceComponent,
+  type DxPopupTypes,
+} from 'devextreme-angular/ui/popup';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 
 import 'devextreme/dist/css/dx.light.css';
@@ -106,7 +111,7 @@ describe('Using DxPopupService', () => {
     expect(popupRef.contentRef.instance).toBeTruthy();
 
     popupRef.contentRef.instance.onClick = () => {
-      popupRef.instance.hide();
+      popupRef.visible = false;
     };
 
     const popupEl: HTMLElement = document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content.dx-popup-normal');
@@ -219,5 +224,23 @@ describe('DxPopupService content bindings', () => {
 
     expect(popupRef.contentRef.instance.nameOnInit).toBe('default');
     expect(getContentText(popupRef)).toBe('default');
+  });
+
+  it('destroys the popup when a binding targets an unknown input', () => {
+    const destroySpy = vi.spyOn(DxPopupComponent.prototype, 'ngOnDestroy');
+
+    expect(() => popupService.open(InputContentComponent, {}, {
+      bindings: [inputBinding('unknown', () => 'John')],
+    })).toThrow(/NG0315/);
+
+    expect(destroySpy).toHaveBeenCalledOnce();
+  });
+
+  it('destroys the popup when a required input is not bound', () => {
+    const destroySpy = vi.spyOn(DxPopupComponent.prototype, 'ngOnDestroy');
+
+    expect(() => popupService.open(RequiredInputContentComponent)).toThrow(/NG0950/);
+
+    expect(destroySpy).toHaveBeenCalledOnce();
   });
 });

@@ -53,7 +53,13 @@ export class DxPopupService {
       componentRef.destroy();
     });
 
-    componentRef.changeDetectorRef.detectChanges();
+    try {
+      componentRef.changeDetectorRef.detectChanges();
+    } catch (error) {
+      componentRef.destroy();
+
+      throw error;
+    }
 
     this.applicationRef.attachView(componentRef.hostView);
 
