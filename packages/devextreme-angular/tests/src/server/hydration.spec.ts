@@ -285,7 +285,7 @@ class SwapOutsideChangeDetectionSSRModule {}
 @Component({
   selector: 'app-root',
   standalone: false,
-  template: '<dx-list [dataSource]="dataSource" displayExpr="text" (onInitialized)="reloadLater($event)"></dx-list>',
+  template: '<dx-list [dataSource]="dataSource" displayExpr="text" [indicateLoading]="false" (onInitialized)="reloadLater($event)"></dx-list>',
 })
 class ReloadAfterReleaseAppComponent {
   dataSource = reloadingStore();
