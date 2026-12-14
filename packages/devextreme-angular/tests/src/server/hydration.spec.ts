@@ -99,17 +99,23 @@ const rejectedLookupStore = () => new CustomStore({
 
 const GRID_DATA_SOURCE = new InjectionToken<unknown>('GRID_DATA_SOURCE');
 
-const GRID_COLUMNS = new InjectionToken<unknown[]>('GRID_COLUMNS');
+const GRID_COLUMNS = new InjectionToken<unknown[] | null>('GRID_COLUMNS');
+
+type CustomizeColumns = (columns: { dataField?: string; lookup?: unknown }[]) => void;
+
+const GRID_CUSTOMIZE_COLUMNS = new InjectionToken<CustomizeColumns | undefined>('GRID_CUSTOMIZE_COLUMNS');
 
 @Component({
   selector: 'app-root',
   standalone: false,
-  template: '<dx-data-grid [dataSource]="dataSource" [columns]="columns"></dx-data-grid>',
+  template: '<dx-data-grid [dataSource]="dataSource" [columns]="columns" [customizeColumns]="customizeColumns"></dx-data-grid>',
 })
 class GridAppComponent {
   dataSource = inject(GRID_DATA_SOURCE);
 
   columns = inject(GRID_COLUMNS);
+
+  customizeColumns = inject(GRID_CUSTOMIZE_COLUMNS);
 }
 
 @NgModule({
@@ -120,14 +126,26 @@ class GridAppComponent {
 })
 class GridSSRModule {}
 
-const renderGrid = (dataSource: unknown, columns: unknown[] = ['id', 'text']): Promise<string> => renderModule(GridSSRModule, {
+const renderGrid = (
+  dataSource: unknown,
+  columns: unknown[] | null = ['id', 'text'],
+  customizeColumns?: CustomizeColumns,
+): Promise<string> => renderModule(GridSSRModule, {
   document: serverDocument,
   url: '/',
   extraProviders: [
     { provide: GRID_DATA_SOURCE, useValue: dataSource },
     { provide: GRID_COLUMNS, useValue: columns },
+    { provide: GRID_CUSTOMIZE_COLUMNS, useValue: customizeColumns },
   ],
 });
+
+const addCategoryLookup = (lookupDataSource: unknown): CustomizeColumns => (columns) => {
+  const category = columns.find((column) => column.dataField === 'category');
+  if (category) {
+    category.lookup = { dataSource: lookupDataSource, valueExpr: 'id', displayExpr: 'name' };
+  }
+};
 
 const CHART_DATA_SOURCE = new InjectionToken<unknown>('CHART_DATA_SOURCE');
 
@@ -311,6 +329,28 @@ describe('DataGrid server rendering', () => {
       'text',
       { dataField: 'category', lookup: { dataSource: rejectedLookupStore(), valueExpr: 'id', displayExpr: 'name' } },
     ]);
+
+    expect(html).toContain('dx-datagrid');
+  });
+
+  it('should render rows after an async lookup added in customizeColumns is loaded', async () => {
+    const html = await renderGrid(
+      gridRows.map((row) => ({ ...row, category: 1 })),
+      null,
+      addCategoryLookup(delayedLookupStore()),
+    );
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should finish rendering when an async lookup added in customizeColumns is rejected', async () => {
+    const html = await renderGrid(
+      gridRows.map((row) => ({ ...row, category: 1 })),
+      null,
+      addCategoryLookup(rejectedLookupStore()),
+    );
 
     expect(html).toContain('dx-datagrid');
   });

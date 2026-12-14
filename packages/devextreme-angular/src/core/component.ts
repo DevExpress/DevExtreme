@@ -119,14 +119,15 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     heldTask?.release();
   }
 
-  private readonly serverFinishedLoads = new WeakSet();
-
   private _isServerRenderingPending(dataSource: any): boolean {
     return dataSource.isLoading()
       || (this.serverRenderingWaitsForReady
-        && !this.serverFinishedLoads.has(dataSource)
-        && dataSource.isLoaded?.() === false
-        && this.instance.isReady?.() === false);
+        && (this._isServerApplyingColumns()
+          || (dataSource.isLoaded?.() === false && this.instance.isReady?.() === false)));
+  }
+
+  private _isServerApplyingColumns(): boolean {
+    return this.instance.getController?.('data')?.isDataSourceAdapterApplying === true;
   }
 
   private _addServerLoadingTask(dataSource: any) {
@@ -139,22 +140,17 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
       timer = setTimeout(() => {
         if (!this._isServerRenderingPending(dataSource)) {
           task.release();
+        } else if (this.serverRenderingWaitsForReady && this._isServerApplyingColumns()) {
+          checkPending();
         }
       });
-    };
-
-    const onLoadingChanged = (isLoading: boolean) => {
-      if (!isLoading) {
-        this.serverFinishedLoads.add(dataSource);
-      }
-      checkPending();
     };
 
     const task = {
       dataSource,
       release: () => {
         clearTimeout(timer);
-        dataSource.off('loadingChanged', onLoadingChanged);
+        dataSource.off('loadingChanged', checkPending);
         instance.off('contentReady', checkPending);
         if (this.serverLoadingTask === task) {
           this.serverLoadingTask = undefined;
@@ -164,7 +160,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     };
 
     this.serverLoadingTask = task;
-    dataSource.on('loadingChanged', onLoadingChanged);
+    dataSource.on('loadingChanged', checkPending);
     instance.on('contentReady', checkPending);
   }
 
