@@ -1938,6 +1938,27 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     }
   }
 
+  private getCellToRefocus(): dxElementWrapper | null {
+    let $cell: dxElementWrapper | null = this._getFocusedCell();
+
+    if (
+      this.getMasterDetailCell($cell)
+      && !isRowOrFormEditMode(this._editingController.getEditMode())
+    ) {
+      return null;
+    }
+
+    if (this._hasSkipRow($cell.parent())) {
+      const focusedRowIndex = this._focusedCellPosition?.rowIndex;
+      const direction = focusedRowIndex !== undefined && focusedRowIndex > 0
+        ? 'upArrow'
+        : 'downArrow';
+      $cell = this._getNextCell(direction);
+    }
+
+    return $cell && isElementDefined($cell) ? $cell : null;
+  }
+
   public updateFocus(isRenderView: boolean, skipFocusEvent = false): void {
     this._updateFocusTimeout = setTimeout(() => {
       if (isRenderView && this.needToRestoreFocus) {
@@ -1949,59 +1970,43 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
         return;
       }
 
-      let $cell: dxElementWrapper | null = this._getFocusedCell();
-      const isEditing = this._editingController.isEditing();
-      const isRowOrFormMode = isRowOrFormEditMode(this._editingController.getEditMode());
+      const $cell = this.getCellToRefocus();
 
-      if (this.getMasterDetailCell($cell) && !isRowOrFormMode) {
+      if (!$cell) {
         return;
       }
 
-      if (this._hasSkipRow($cell.parent())) {
-        const focusedRowIndex = this._focusedCellPosition?.rowIndex;
-        const direction = focusedRowIndex !== undefined && focusedRowIndex > 0
-          ? 'upArrow'
-          : 'downArrow';
-        $cell = this._getNextCell(direction);
-      }
+      const isCellOrFormItem = $cell.is('td')
+        || $cell.hasClass(this.addWidgetPrefix(EDITING_CLASSES.editFormItem));
 
-      if (!$cell || !isElementDefined($cell)) {
-        return;
-      }
-
-      if (
-        $cell.is('td')
-        || $cell.hasClass(this.addWidgetPrefix(EDITING_CLASSES.editFormItem))
-      ) {
-        const isCommandCell = $cell.is(COMMAND_CELL_SELECTOR);
-        const $focusedElementInsideCell = $cell.find(':focus');
-        const isFocusedElementDefined = isElementDefined($focusedElementInsideCell);
-        const column = this._getColumnByCellElement($cell);
-        const canFocusEditor = isRenderView || !isCommandCell;
-        const isFocusInCommandCell = isCommandCell && isFocusedElementDefined;
-
-        if (canFocusEditor && this._editorFactory.focus()) {
-          if (isFocusInCommandCell) {
-            gridCoreUtils.focusAndSelectElement(
-              this,
-              $focusedElementInsideCell,
-            );
-            return;
-          }
-          if (!isFocusedElementDefined) {
-            this.applyFocus($cell, false, skipFocusEvent, isRenderView);
-          }
-        } else if (
-          !isFocusedElementDefined
-          && (this._isNeedFocus || this._isHiddenFocus)
-        ) {
-          this.applyFocus($cell, this._isHiddenFocus, skipFocusEvent, isRenderView);
-        }
-        if (isEditing && !column?.showEditorAlways && !isFocusInCommandCell) {
-          this._focusInteractiveElement($cell);
-        }
-      } else {
+      if (!isCellOrFormItem) {
         eventsEngine.trigger($cell, 'focus');
+        return;
+      }
+
+      const isCommandCell = $cell.is(COMMAND_CELL_SELECTOR);
+      const $focusedElement = $cell.find(':focus');
+      const hasFocusInside = isElementDefined($focusedElement);
+      const canFocusEditor = isRenderView || !isCommandCell;
+      const hasEditorFocus = canFocusEditor && Boolean(this._editorFactory.focus());
+
+      if (isCommandCell && hasFocusInside) {
+        if (hasEditorFocus) {
+          gridCoreUtils.focusAndSelectElement(this, $focusedElement);
+        }
+        return;
+      }
+
+      const isEditing = this._editingController.isEditing();
+      const column = this._getColumnByCellElement($cell);
+
+      if (!hasFocusInside && (hasEditorFocus || this._isNeedFocus || this._isHiddenFocus)) {
+        const disableFocus = !hasEditorFocus && this._isHiddenFocus;
+        this.applyFocus($cell, disableFocus, skipFocusEvent, isRenderView);
+      }
+
+      if (isEditing && !column?.showEditorAlways) {
+        this._focusInteractiveElement($cell);
       }
     });
   }
