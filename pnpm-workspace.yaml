@@ -23,6 +23,7 @@ minimumReleaseAgeExclude:
   - "@devexpress/utils"
   - "eslint-config-devextreme@2.0.2"
   - "devextreme-exceljs-fork@6.0.0"
+  - "devextreme-schematics@2.0.0"
 
 overrides:
   "flat-cache@3>rimraf": ^6.1.4
