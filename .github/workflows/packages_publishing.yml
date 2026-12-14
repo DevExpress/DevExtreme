@@ -21,10 +21,14 @@ env:
   FILTER: ${{ github.event_name == 'workflow_dispatch' && inputs.filter || '' }}
   SET_TIMESTAMP_VERSION:  ${{ inputs.tag == 'daily' }}
 
+permissions: {}
+
 jobs:
   build:
     name: Build packages
     runs-on: windows-latest
+    permissions:
+      contents: read
     environment: ${{ (inputs.tag == 'stable' && 'packages-publishing-stable') || 'packages-publishing-daily' }}
     outputs:
       packages: ${{ steps.filter.outputs.packages }}
@@ -157,6 +161,9 @@ jobs:
 
   notify:
     runs-on: devextreme-shr2
+    permissions:
+      contents: read
+      actions: read
     name: Send notifications
     needs: [ build, publish ]
     if: failure()
