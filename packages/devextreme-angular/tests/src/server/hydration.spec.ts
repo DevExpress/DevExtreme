@@ -470,7 +470,7 @@ describe('Server rendering after a failed load', () => {
     expect(html).toContain('<span class="responses">1</span>');
   });
 
-  it('should hold rendering for a data source that replaces a loading one outside change detection', async () => {
+  it('should hold rendering for a data source that replaces a loading one through the widget option', async () => {
     const html = await renderModule(SwapOutsideChangeDetectionSSRModule, { document: serverDocument, url: '/' });
 
     expect(countText(html, 'first')).toBe(1);

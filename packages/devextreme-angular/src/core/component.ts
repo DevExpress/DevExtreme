@@ -114,6 +114,12 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     this._updateServerRendering(false);
   };
 
+  private readonly onServerOptionChanged = (e: { name: string }) => {
+    if (e.name === 'dataSource' && this.serverRendering) {
+      this._scheduleServerRenderingCheck(this.serverRendering, 0);
+    }
+  };
+
   private _holdServerRenderingWhileLoading() {
     if (!isPlatformServer(this.platformId) || !this.instance) {
       return;
@@ -122,7 +128,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     if (this.serverRendering?.instance !== this.instance) {
       this._stopServerRendering();
       this.serverRendering = { instance: this.instance, dataSource: null };
-      this.instance.on('optionChanged', this.onServerRenderingChanged);
+      this.instance.on('optionChanged', this.onServerOptionChanged);
       this.instance.on('contentReady', this.onServerRenderingChanged);
     }
 
@@ -190,7 +196,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     this.serverRendering = undefined;
     state.dataSource?.off('loadingChanged', this.onServerRenderingChanged);
-    state.instance.off('optionChanged', this.onServerRenderingChanged);
+    state.instance.off('optionChanged', this.onServerOptionChanged);
     state.instance.off('contentReady', this.onServerRenderingChanged);
     this._releaseServerRenderingTask(state);
   }
