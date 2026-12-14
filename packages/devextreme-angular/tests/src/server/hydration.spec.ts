@@ -147,6 +147,61 @@ const addCategoryLookup = (lookupDataSource: unknown): CustomizeColumns => (colu
   }
 };
 
+const treeRows = gridRows.map((row) => ({ ...row, parentId: 0, category: 1 }));
+
+const delayedTreeStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((resolve) => { setTimeout(() => resolve(treeRows), 50); }),
+});
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-tree-list
+      [dataSource]="dataSource"
+      [columns]="columns"
+      [customizeColumns]="customizeColumns"
+      keyExpr="id"
+      parentIdExpr="parentId"
+    ></dx-tree-list>
+  `,
+})
+class TreeListAppComponent {
+  dataSource = inject(GRID_DATA_SOURCE);
+
+  columns = inject(GRID_COLUMNS);
+
+  customizeColumns = inject(GRID_CUSTOMIZE_COLUMNS);
+}
+
+@NgModule({
+  declarations: [TreeListAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [TreeListAppComponent],
+  providers: serverProviders,
+})
+class TreeListSSRModule {}
+
+const renderTreeList = (
+  dataSource: unknown,
+  columns: unknown[] | null = ['id', 'text'],
+  customizeColumns?: CustomizeColumns,
+): Promise<string> => renderModule(TreeListSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [
+    { provide: GRID_DATA_SOURCE, useValue: dataSource },
+    { provide: GRID_COLUMNS, useValue: columns },
+    { provide: GRID_CUSTOMIZE_COLUMNS, useValue: customizeColumns },
+  ],
+});
+
+const isRenderedWithin = (render: Promise<string>, timeout: number): Promise<boolean> => Promise.race([
+  render.then(() => true),
+  new Promise<boolean>((resolve) => { setTimeout(() => resolve(false), timeout); }),
+]);
+
 const CHART_DATA_SOURCE = new InjectionToken<unknown>('CHART_DATA_SOURCE');
 
 @Component({
@@ -443,6 +498,50 @@ describe('DataGrid server rendering', () => {
 
     expect(html).not.toContain('dx-datagrid');
     expect(html).not.toContain('dx-list');
+  });
+
+  it('should keep rendering pending while the store does not answer', async () => {
+    let answer: (rows: typeof gridRows) => void = () => {};
+    const render = renderGrid(new CustomStore({
+      key: 'id',
+      load: () => new Promise((resolve) => { answer = resolve; }),
+    }));
+
+    expect(await isRenderedWithin(render, 300)).toBe(false);
+
+    answer(gridRows);
+    const html = await render;
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+});
+
+describe('TreeList server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should render rows for an async CustomStore', async () => {
+    const html = await renderTreeList(delayedTreeStore());
+
+    expect(html).toContain('dx-treelist');
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should render rows after an async lookup added in customizeColumns is loaded', async () => {
+    const html = await renderTreeList(delayedTreeStore(), null, addCategoryLookup(delayedLookupStore()));
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should finish rendering when an async lookup added in customizeColumns is rejected', async () => {
+    const html = await renderTreeList(delayedTreeStore(), null, addCategoryLookup(rejectedLookupStore()));
+
+    expect(html).toContain('dx-treelist');
   });
 });
 
