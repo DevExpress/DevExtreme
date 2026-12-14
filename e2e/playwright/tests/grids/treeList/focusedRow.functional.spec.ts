@@ -46,6 +46,29 @@ const createTreeList = (page: Page, config: Properties = {}): Promise<void> => c
 );
 
 test.describe('Focused row', () => {
+  test('Focused row should be shown after reloading the page (T1058983)', async ({ page }) => {
+    await createTreeList(page);
+
+    const treeList = new TreeList(page, DEFAULT_SELECTOR);
+
+    // assert
+    await expect.poll(() => treeList.isFocusedRowInViewport()).toBe(true);
+
+    // act
+    await treeList.scrollTo({ top: 0 });
+
+    // assert
+    // The simulated scrollable (Linux) reports -0 at the top, which toBe(0) rejects.
+    await expect.poll(() => treeList.getScrollTop()).toBeCloseTo(0);
+
+    await page.reload();
+    await page.waitForFunction(() => !!(window as any).DevExpress);
+    await createTreeList(page);
+
+    // assert
+    await expect.poll(() => treeList.isFocusedRowInViewport()).toBe(true);
+  });
+
   test('TreeList - Unable to focus a node when deleting the previous node in certain scenarios (T1178893)', async ({ page }) => {
     await createTreeList(page, {
       editing: {
