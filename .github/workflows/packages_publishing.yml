@@ -111,6 +111,9 @@ jobs:
   publish:
     name: Publish package
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     needs: build
     strategy:
       fail-fast: false
