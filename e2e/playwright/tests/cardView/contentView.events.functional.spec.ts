@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures';
 import { DEFAULT_SELECTOR } from '../../helpers/const';
-import { createWidget } from '../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../helpers/createWidget';
 import CardView from '../../models/cardView';
 
 // The handlers live in the page, so a check reads the first recorded event back as plain data with
@@ -77,25 +77,30 @@ const getFirstEvent = (page: Page, eventName: string): Promise<EventInfo> => pag
   eventName,
 );
 
-function testFactory({
-  eventName,
-  action,
-  additionalAssert,
-  eventCount = 1,
-}: TestModel): void {
-  test(eventName, async ({ page }) => {
-    await createCardView(page);
-
+function testFactory(target: string, testModels: TestModel[]): void {
+  test(`${target} events`, async ({ page }) => {
     const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-    await action(page, cardView);
+    for (const {
+      eventName,
+      action,
+      additionalAssert,
+      eventCount = 1,
+    } of testModels) {
+      await test.step(eventName, async () => {
+        await disposeWidget(page);
+        await createCardView(page);
 
-    await expect.poll(() => getEventCount(page, eventName)).toBe(eventCount);
+        await action(page, cardView);
 
-    if (additionalAssert) {
-      const result = additionalAssert(await getFirstEvent(page, eventName));
+        await expect.poll(() => getEventCount(page, eventName)).toBe(eventCount);
 
-      expect(result).toBe(true);
+        if (additionalAssert) {
+          const result = additionalAssert(await getFirstEvent(page, eventName));
+
+          expect(result).toBe(true);
+        }
+      });
     }
   });
 }
@@ -145,72 +150,78 @@ function assertFieldValueInfo(event: EventInfo): boolean {
 }
 
 test.describe('CardView - ContentView - events', () => {
-  testFactory({
-    eventName: 'onCardClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).element.click();
+  testFactory('card', [
+    {
+      eventName: 'onCardClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).element.click();
+      },
+      additionalAssert: assertCardInfo,
     },
-    additionalAssert: assertCardInfo,
-  });
-  testFactory({
-    eventName: 'onCardDblClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).element.dblclick();
+    {
+      eventName: 'onCardDblClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).element.dblclick();
+      },
+      additionalAssert: assertCardInfo,
     },
-    additionalAssert: assertCardInfo,
-  });
-  testFactory({
-    eventName: 'onCardPrepared',
-    async action() {
-      // pass (we just need render)
+    {
+      eventName: 'onCardPrepared',
+      async action() {
+        // pass (we just need render)
+      },
+      additionalAssert: assertCardInfo,
+      eventCount: 5,
     },
-    additionalAssert: assertCardInfo,
-    eventCount: 5,
-  });
+  ]);
 
-  testFactory({
-    eventName: 'onFieldCaptionClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).getFieldCaptionCell('Caption 1').click();
+  testFactory('field caption', [
+    {
+      eventName: 'onFieldCaptionClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).getFieldCaptionCell('Caption 1').click();
+      },
+      additionalAssert: assertFieldCaptionInfo,
     },
-    additionalAssert: assertFieldCaptionInfo,
-  });
-  testFactory({
-    eventName: 'onFieldCaptionDblClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).getFieldCaptionCell('Caption 1').dblclick();
+    {
+      eventName: 'onFieldCaptionDblClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).getFieldCaptionCell('Caption 1').dblclick();
+      },
+      additionalAssert: assertFieldCaptionInfo,
     },
-    additionalAssert: assertFieldCaptionInfo,
-  });
-  testFactory({
-    eventName: 'onFieldCaptionPrepared',
-    async action() {
-      // pass (we just need render)
+    {
+      eventName: 'onFieldCaptionPrepared',
+      async action() {
+        // pass (we just need render)
+      },
+      additionalAssert: assertFieldCaptionInfo,
+      eventCount: 15,
     },
-    additionalAssert: assertFieldCaptionInfo,
-    eventCount: 15,
-  });
+  ]);
 
-  testFactory({
-    eventName: 'onFieldValueClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).getFieldValueCell('Caption 1').click();
+  testFactory('field value', [
+    {
+      eventName: 'onFieldValueClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).getFieldValueCell('Caption 1').click();
+      },
+      additionalAssert: assertFieldValueInfo,
     },
-    additionalAssert: assertFieldValueInfo,
-  });
-  testFactory({
-    eventName: 'onFieldValueDblClick',
-    async action(_, cardView) {
-      await cardView.getCard(0).getFieldValueCell('Caption 1').dblclick();
+    {
+      eventName: 'onFieldValueDblClick',
+      async action(_, cardView) {
+        await cardView.getCard(0).getFieldValueCell('Caption 1').dblclick();
+      },
+      additionalAssert: assertFieldValueInfo,
     },
-    additionalAssert: assertFieldValueInfo,
-  });
-  testFactory({
-    eventName: 'onFieldValuePrepared',
-    async action() {
-      // pass (we just need render)
+    {
+      eventName: 'onFieldValuePrepared',
+      async action() {
+        // pass (we just need render)
+      },
+      additionalAssert: assertFieldValueInfo,
+      eventCount: 15,
     },
-    additionalAssert: assertFieldValueInfo,
-    eventCount: 15,
-  });
+  ]);
 });
