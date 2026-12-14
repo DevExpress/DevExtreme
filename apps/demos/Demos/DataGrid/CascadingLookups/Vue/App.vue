@@ -49,7 +49,7 @@ import {
   DxDataGrid, DxColumn, DxEditing, DxLookup, type DxDataGridTypes,
 } from 'devextreme-vue/data-grid';
 import {
-  employees, states, cities, type Employee, type City,
+  employees, states, cities, type Employee,
 } from './data.ts';
 
 function setStateValue(
@@ -60,7 +60,7 @@ function setStateValue(
   this.defaultSetCellValue?.(newData, value, currentRowData);
 }
 
-const getFilteredCities = (options: { data: City }) => ({
+const getFilteredCities = (options: DxDataGridTypes.ColumnLookupDataSourceArg<Employee>) => ({
   store: cities,
   filter: options.data ? ['StateID', '=', options.data.StateID] : null,
 });

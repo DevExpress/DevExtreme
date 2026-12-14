@@ -325,6 +325,30 @@ QUnit.module('list selection', moduleSetup, () => {
         assert.equal(getListItems(tagBox).length, 2, 'items count is correct after the first tag is removed');
     });
 
+    QUnit.test('Typing should not load the data source before searchTimeout if hideSelectedItems is true (T1339364)', function(assert) {
+        const loadSpy = sinon.spy(() => ['item 1', 'item 2', 'item 3']);
+
+        const $tagBox = $('#tagBox').dxTagBox({
+            dataSource: {
+                store: new CustomStore({ load: loadSpy }),
+            },
+            value: ['item 1'],
+            hideSelectedItems: true,
+            searchEnabled: true,
+            searchTimeout: TIME_TO_WAIT,
+        });
+        const $input = $tagBox.find(`.${TEXTEDITOR_INPUT_CLASS}`);
+
+        loadSpy.resetHistory();
+        keyboardMock($input).type('ite');
+
+        assert.strictEqual(loadSpy.callCount, 0, 'no loads before searchTimeout');
+
+        this.clock.tick(TIME_TO_WAIT);
+
+        assert.strictEqual(loadSpy.callCount, 1, 'one load after searchTimeout');
+    });
+
     QUnit.test('Selected item tag should be correct if hideSelectedItems is set (T580639)', function(assert) {
         const dataSource = [{
             'ID': 1,

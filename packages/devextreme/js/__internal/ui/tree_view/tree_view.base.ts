@@ -2329,9 +2329,7 @@ class TreeViewBase extends HierarchicalCollectionWidget<TreeViewBaseProperties, 
     const callbacksByNodes = keysToExpand.map((key: ItemKey) => this.expandItem(key));
 
     when.apply($, callbacksByNodes)
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       .done(() => resultCallback.resolve())
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       .fail(() => resultCallback.reject());
 
     return resultCallback.promise();

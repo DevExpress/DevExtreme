@@ -172,7 +172,6 @@ export class ResizingController extends modules.ViewController {
             this._rowsView.resize();
             deferred.resolve();
           })));
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         }).fail(deferred.reject);
 
         return deferred;
@@ -679,11 +678,8 @@ export class ResizingController extends modules.ViewController {
 
     this._waitAsyncTemplates().done(() => {
       when(this.updateDimensions())
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(d.resolve)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .fail(d.reject);
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime

@@ -362,19 +362,14 @@ export class FocusController extends core.ViewController {
             } else {
               this._navigateTo(key, d, needFocusRow);
             }
-          // @ts-expect-error fail() gets the error, but is typed with the resolve value
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           }).fail(d.reject);
         } else {
           this.getDataController().pageIndex(pageIndex).done(() => {
             rowsView.waitAsyncTemplates(true).done(() => {
               this._navigateTo(key, d, needFocusRow);
             });
-          // @ts-expect-error fail() gets the error, but is typed with the resolve value
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           }).fail(d.reject);
         }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(d.reject);
     }
 
@@ -809,7 +804,6 @@ export const focusDataControllerExtender = <
 
     this.getGlobalRowIndexByKey(key).done((globalIndex) => {
       d.resolve(globalIndex >= 0 ? Math.floor(globalIndex / this.pageSize()) : -1);
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime

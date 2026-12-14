@@ -9,6 +9,7 @@ import {
     Input
 } from '@angular/core';
 import type { DataSourceOptions } from 'devextreme/data/data_source';
+import type { ColumnLookupDataSourceArg } from 'devextreme/common/grids';
 import type { Store } from 'devextreme/data/store';
 
 import {
@@ -42,10 +43,10 @@ export class DxoDataGridLookupComponent extends NestedOption implements OnDestro
     }
 
     @Input()
-    get dataSource(): Array<any> | DataSourceOptions | ((options: { data: Record<string, any>, key: any }) => Array<any> | Store | DataSourceOptions) | null | Store | undefined {
+    get dataSource(): Array<any> | DataSourceOptions | ((options: ColumnLookupDataSourceArg) => Array<any> | Store | DataSourceOptions) | null | Store | undefined {
         return this._getOption('dataSource');
     }
-    set dataSource(value: Array<any> | DataSourceOptions | ((options: { data: Record<string, any>, key: any }) => Array<any> | Store | DataSourceOptions) | null | Store | undefined) {
+    set dataSource(value: Array<any> | DataSourceOptions | ((options: ColumnLookupDataSourceArg) => Array<any> | Store | DataSourceOptions) | null | Store | undefined) {
         this._setOption('dataSource', value);
     }
 

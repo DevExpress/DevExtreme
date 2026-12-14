@@ -314,7 +314,6 @@ export class ValidatingController extends modules.Controller {
     // @ts-expect-error complete is typed as Promise but is a Deferred at runtime
     when<GroupValidationResult | undefined>(validationResult?.complete ?? validationResult)
       .done((completedResult) => {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         when(this._rowValidating(validationData, completedResult)).done(result.resolve);
       });
 
