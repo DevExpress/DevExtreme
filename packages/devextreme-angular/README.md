@@ -1,13 +1,13 @@
 # DevExtreme for Angluar
 
-[![NPM version](https://img.shields.io/npm/v/devextreme-angular.svg?maxAge=43200)](https://www.npmjs.com/package/devextreme-angular)
+The `devextreme-angular` package contains the [DevExtreme component suite](https://js.devexpress.com/Angular/Demos/WidgetsGallery/) for the [Angular](https://angular.dev/) framework.
 
-The `devextreme-angular` package contains the [DevExtreme component suite](http://js.devexpress.com/Demos/WidgetsGallery/) for the [Angular](https://angular.io/) framework.
+## Resources
 
-* [Documentation](https://js.devexpress.com/Angular/Documentation/Guide/Angular_Components/DevExtreme_Angular_Components/)
-* [Demo Gallery](https://js.devexpress.com/Demos/WidgetsGallery/Demo/DataGrid/Overview/Angular/Light/)
-* [Responsive UI Templates](https://js.devexpress.com/Angular/Templates/UITemplates/)
-* [Application Template](https://js.devexpress.com/Angular/Documentation/Guide/Angular_Components/Application_Template/)
+* [Components](https://js.devexpress.com/angular/documentation/guide/angular_components/devextreme_angular_components/) - a complete list of available DevExtreme UI libraries
+* [Demos](https://js.devexpress.com/Angular/Demos/WidgetsGallery/) - interactive examples with source code
+* [Documentation](https://js.devexpress.com/angular/documentation/) - guides and APIs
+* [Responsive UI Templates](https://js.devexpress.com/angular/templates/uitemplates/) - a set of pre-built app modules for use in your next great DevExtreme-powered project
 
 ## License
 
@@ -16,10 +16,12 @@ DevExtreme requires a paid license for commercial use. For additional informatio
 * [Pricing](https://js.devexpress.com/buy)
 * [Licensing](https://js.devexpress.com/angular/documentation/guide/common/licensing/)
 
-Explore DevExtreme at your own pace with our Free [30-Day Trial version](https://js.devexpress.com/Download/).
+Explore DevExtreme at your own pace with our Free [30-Day Trial version](https://js.devexpress.com/download/).
 
-## Support & Feedback
+## Release Notes
 
-For more information on the Angular framework and how to use it, see this [official documentation](https://angular.io/docs).
+For our latest release notes, refer to the [What’s New](https://www.devexpress.com/subscriptions/whats-new/#devextreme) section of DevExpress.com.
 
-If you own an [active DevExtreme license](https://js.devexpress.com/Licensing/#Commercial), submit your questions, suggestions, and bug reports to the [DevExpress Support Center](https://www.devexpress.com/sc).
+## Support and Feedback
+
+To report a bug, request a feature, or ask a question, submit a ticket via the [DevExpress Support Center](https://www.devexpress.com/Support/Center) (available to customers with an active DevExtreme license).

@@ -50,7 +50,6 @@ const loadTotalCount = function loadTotalCount(
       d.resolve(extra.totalCount);
     })
     .fail((...args: unknown[]) => {
-      // @ts-expect-error badly typed Deferred.reject
       d.reject(...args);
     });
   return d;

@@ -198,10 +198,8 @@ const loadParentsOrChildren = (
 
       loadParentsOrChildren(context, concatLoadedData(branchData), options, needChildren)
         .done((nextLoadedData: RawItemData[]): void => { d.resolve(nextLoadedData); })
-        // @ts-expect-error badly typed Deferred.fail
         .fail((...args: unknown[]): void => { d.reject(...args); });
     })
-    // @ts-expect-error badly typed Deferred.fail
     .fail((...args: unknown[]): void => { d.reject(...args); });
 
   return d;
@@ -216,7 +214,6 @@ export const loadBranches = (
   const d = Deferred<RawItemData[]>();
   const resolve = (branchData: RawItemData[]): void => { d.resolve(branchData); };
   const reject = (...args: unknown[]): void => {
-    // @ts-expect-error badly typed Deferred.reject
     d.reject(...args);
   };
 

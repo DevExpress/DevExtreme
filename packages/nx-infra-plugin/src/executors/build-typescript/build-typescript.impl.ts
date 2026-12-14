@@ -2,6 +2,7 @@ import { logger } from '@nx/devkit';
 import * as ts from 'typescript';
 import * as path from 'path';
 import { glob } from 'glob';
+import { minimatch } from 'minimatch';
 import { prepareSingleFileReplaceTscAliasPaths } from 'tsc-alias';
 import { createExecutor } from '../../utils/create-executor';
 import { BuildTypescriptExecutorSchema } from './schema';
@@ -264,10 +265,24 @@ async function runWatch(config: ResolvedConfig): Promise<void> {
     config.tsconfigPath,
     compilerOptions,
     ts.sys,
-    ts.createSemanticDiagnosticsBuilderProgram,
+    ts.createEmitAndSemanticDiagnosticsBuilderProgram,
     reportDiagnostic,
     reportWatchStatus,
   );
+
+  const excludeGlobs = config.excludePatterns.map((pattern) =>
+    toPosixPath(path.join(config.projectRoot, pattern)),
+  );
+  if (excludeGlobs.length > 0) {
+    const { createProgram } = host;
+    host.createProgram = (rootNames, ...rest) =>
+      createProgram(
+        rootNames?.filter(
+          (fileName) => !excludeGlobs.some((pattern) => minimatch(toPosixPath(fileName), pattern)),
+        ),
+        ...rest,
+      );
+  }
 
   const emitWriteFile: ts.WriteFileCallback = (filePath, data, writeByteOrderMark) => {
     let content = data;
