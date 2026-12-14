@@ -145,7 +145,6 @@ class FileManagerThumbnailsItemList extends FileManagerItemListBase {
       const deferred = new Deferred();
       // eslint-disable-next-line no-restricted-globals,@typescript-eslint/no-unsafe-return
       setTimeout(() => deferred.resolve(items));
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return deferred.promise();
     });
   }
