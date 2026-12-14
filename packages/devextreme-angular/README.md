@@ -11,15 +11,12 @@ The `devextreme-angular` package contains the [DevExtreme component suite](http:
 
 ## License
 
-DevExpress distributes the `devextreme-angular` package under the free and open-source **MIT** license.
+DevExtreme requires a paid license for commercial use. For additional information on pricing and licensing terms, please visit the following links:
 
-For more information on licensing requirements, read the following articles:
+* [Pricing](https://js.devexpress.com/buy)
+* [Licensing](https://js.devexpress.com/angular/documentation/guide/common/licensing/)
 
-* [Licensing Guide](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) 
-* [Licensing FAQ](https://js.devexpress.com/Licensing/)
-* [EULA](https://js.devexpress.com/EULAs/DevExtremeComplete/)
-
-DevExpress offers a [free trial](https://js.devexpress.com/Download/) of the product.
+Explore DevExtreme at your own pace with our Free [30-Day Trial version](https://js.devexpress.com/Download/).
 
 ## Support & Feedback
 

@@ -26,9 +26,9 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean:artifacts devextreme-scss",
-          "pnpm nx clean:bundles devextreme-scss",
-          "pnpm nx clean:tokens devextreme-scss"
+          "nx clean:artifacts devextreme-scss",
+          "nx clean:bundles devextreme-scss",
+          "nx clean:tokens devextreme-scss"
         ],
         "parallel": false
       }
@@ -84,6 +84,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -109,6 +111,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml",
         "{workspaceRoot}/packages/devextreme-themebuilder/src/data/clean-css-options.json"
@@ -124,8 +128,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean devextreme-scss",
-          "pnpm nx run-many --targets=build:themes,copy:assets --projects=devextreme-scss --parallel"
+          "nx clean devextreme-scss",
+          "nx run-many --targets=build:themes,copy:assets --projects=devextreme-scss --parallel"
         ],
         "parallel": false
       },
@@ -136,6 +140,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml"
       ],
@@ -152,8 +158,8 @@
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "pnpm nx clean devextreme-scss",
-          "pnpm nx run-many --targets=build:themes-dev,copy:assets --projects=devextreme-scss --parallel"
+          "nx clean devextreme-scss",
+          "nx run-many --targets=build:themes-dev,copy:assets --projects=devextreme-scss --parallel"
         ],
         "parallel": false
       },
@@ -164,6 +170,8 @@
         "{projectRoot}/images/**/*",
         "{projectRoot}/scss/**/*",
         "!{projectRoot}/scss/_design-system/**/*",
+        "{projectRoot}/.browserslistrc",
+        "nx-infra-plugin",
         "{workspaceRoot}/packages/devextreme/package.json",
         "{workspaceRoot}/pnpm-lock.yaml",
         "{workspaceRoot}/packages/devextreme-themebuilder/src/data/clean-css-options.json"

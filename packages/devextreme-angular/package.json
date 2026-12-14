@@ -18,7 +18,7 @@
     "test:dev": "pnpm --workspace-root nx run:tests devextreme-angular"
   },
   "author": "Developer Express Inc.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN README.md",
   "peerDependencies": {
     "@angular/common": ">=21.0.0",
     "@angular/core": ">=21.0.0",

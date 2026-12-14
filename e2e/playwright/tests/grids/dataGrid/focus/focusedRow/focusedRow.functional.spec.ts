@@ -1,7 +1,7 @@
 import type { GridsEditMode } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../../helpers/const';
-import { createWidget } from '../../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../../helpers/createWidget';
 import DataGrid from '../../../../../models/dataGrid';
 import { clickWithOffset } from '../../../helpers/clickWithOffset';
 import { typeText } from '../../../../../helpers/typeText';
@@ -158,49 +158,53 @@ test.describe('Focused row', () => {
     await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(5);
   });
 
-  (['Form', 'Popup'] as const).forEach((mode) => {
-    test(`${mode} - Focused row should not be reset after editing a row by API (T879627)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [
-          { id: 5, c0: 'c0_0' },
-          { id: 6, c0: 'c0_1' },
-        ],
-        keyExpr: 'id',
-        focusedRowEnabled: true,
-        focusedRowKey: 6,
-        editing: {
-          mode: mode.toLowerCase() as GridsEditMode,
-          allowUpdating: true,
-          popup: {
-            animation: null as any,
+  test('Focused row should not be reset after editing a row by API (T879627)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const mode of ['Form', 'Popup'] as const) {
+      await test.step(`${mode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [
+            { id: 5, c0: 'c0_0' },
+            { id: 6, c0: 'c0_1' },
+          ],
+          keyExpr: 'id',
+          focusedRowEnabled: true,
+          focusedRowKey: 6,
+          editing: {
+            mode: mode.toLowerCase() as GridsEditMode,
+            allowUpdating: true,
+            popup: {
+              animation: null as any,
+            },
           },
-        },
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        const dataRow1 = dataGrid.getDataRow(1);
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+        await dataRow1.expectFocusedRow();
+
+        await dataGrid.apiEditRow(1);
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiCancelEditData();
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiEditRow(0);
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiSaveEditData();
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      const dataRow1 = dataGrid.getDataRow(1);
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-      await dataRow1.expectFocusedRow();
-
-      await dataGrid.apiEditRow(1);
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiCancelEditData();
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiEditRow(0);
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiSaveEditData();
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-    });
+    }
   });
 
   test('Row - Focused row should not be reset after editing a row (T879627)', async ({ page }) => {
@@ -434,48 +438,52 @@ test.describe('Focused row', () => {
     await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(5);
   });
 
-  (['Cell', 'Batch'] as const).forEach((mode) => {
-    test(`${mode} - Focused row should not be reset after editing a cell by API (T879627)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        dataSource: [
-          { id: 5, c0: 'c0_0' },
-          { id: 6, c0: 'c0_1' },
-        ],
-        keyExpr: 'id',
-        focusedRowEnabled: true,
-        focusedRowKey: 6,
-        editing: {
-          mode: mode.toLowerCase() as GridsEditMode,
-          allowUpdating: true,
-        },
+  test('Focused row should not be reset after editing a cell by API (T879627)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const mode of ['Cell', 'Batch'] as const) {
+      await test.step(`${mode} mode`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          dataSource: [
+            { id: 5, c0: 'c0_0' },
+            { id: 6, c0: 'c0_1' },
+          ],
+          keyExpr: 'id',
+          focusedRowEnabled: true,
+          focusedRowKey: 6,
+          editing: {
+            mode: mode.toLowerCase() as GridsEditMode,
+            allowUpdating: true,
+          },
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        const dataRow1 = dataGrid.getDataRow(1);
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+        await dataRow1.expectFocusedRow();
+
+        await dataGrid.apiEditCell(1, 1);
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiCancelEditData();
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiEditCell(0, 1);
+
+        await dataGrid.apiCellValue(0, 1, 'test');
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
+
+        await dataGrid.apiSaveEditData();
+
+        await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      const dataRow1 = dataGrid.getDataRow(1);
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-      await dataRow1.expectFocusedRow();
-
-      await dataGrid.apiEditCell(1, 1);
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiCancelEditData();
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiEditCell(0, 1);
-
-      await dataGrid.apiCellValue(0, 1, 'test');
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-
-      await dataGrid.apiSaveEditData();
-
-      await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(6);
-    });
+    }
   });
 
   test('Focused row should not fire onFocusedRowChanging, onFocusedRowChanged events on scrolling if scrolling.mode and rowRenderingMode are virtual', async ({ page }) => {
@@ -649,43 +657,47 @@ test.describe('Focused row', () => {
     await expect.poll(() => dataGrid.getScrollTop()).toBe(scrollTop);
   });
 
-  (['virtual', 'infinite'] as const).forEach((scrollingMode) => {
-    test(`Row should be focused after reloading the data source (scrolling.mode is ${scrollingMode}) (T1022502)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        height: 2000,
-        dataSource: new Array(30).fill(null).map((_, index) => ({
-          ID: index + 1,
-          Name: `Name ${index + 1}`,
-        })),
-        keyExpr: 'ID',
-        focusedRowEnabled: true,
-        focusedRowIndex: 20,
-        scrolling: {
-          mode: scrollingMode,
-          useNative: false,
-          // @ts-expect-error private option
-          prerenderedRowCount: 10,
-        },
+  test('Row should be focused after reloading the data source (T1022502)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    for (const scrollingMode of ['virtual', 'infinite'] as const) {
+      await test.step(`scrolling.mode is ${scrollingMode}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          height: 2000,
+          dataSource: new Array(30).fill(null).map((_, index) => ({
+            ID: index + 1,
+            Name: `Name ${index + 1}`,
+          })),
+          keyExpr: 'ID',
+          focusedRowEnabled: true,
+          focusedRowIndex: 20,
+          scrolling: {
+            mode: scrollingMode,
+            useNative: false,
+            // @ts-expect-error private option
+            prerenderedRowCount: 10,
+          },
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        const reloadDataSource = (): Promise<void> => page.evaluate(
+          () => (window as any).widget.getDataSource().reload(),
+        );
+        const getVisibleRowCount = async (): Promise<number> => (
+          await dataGrid.apiGetVisibleRows()
+        ).length;
+
+        await expect.poll(getVisibleRowCount).toBe(30);
+        await dataGrid.getDataRow(20).expectFocusedRow();
+
+        await reloadDataSource();
+
+        await expect.poll(getVisibleRowCount).toBe(30);
+        await dataGrid.getDataRow(20).expectFocusedRow();
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      const reloadDataSource = (): Promise<void> => page.evaluate(
-        () => (window as any).widget.getDataSource().reload(),
-      );
-      const getVisibleRowCount = async (): Promise<number> => (
-        await dataGrid.apiGetVisibleRows()
-      ).length;
-
-      await expect.poll(getVisibleRowCount).toBe(30);
-      await dataGrid.getDataRow(20).expectFocusedRow();
-
-      await reloadDataSource();
-
-      await expect.poll(getVisibleRowCount).toBe(30);
-      await dataGrid.getDataRow(20).expectFocusedRow();
-    });
+    }
   });
 
   test('Scroll should not change focused row if focus method is called inside onContentReady (T1047794)', async ({ page }) => {
@@ -760,69 +772,73 @@ test.describe('Focused row', () => {
     await dataGrid.getDataRow(0).expectFocusedRow();
   });
 
-  [false, true].forEach((useNative) => {
-    test(`navigateToRow method should scroll to the focused row after new rows are added via the push method when scrolling.mode is virtual and scrolling.useNative is ${useNative} (T1307127)`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', (native) => ({
-        dataSource: new Array(500).fill(null).map((_, index) => ({
-          id: index + 1,
-          firstName: `First${index + 1}`,
-          lastName: `Last${index + 1}`,
-        })),
-        keyExpr: 'id',
-        height: 400,
-        repaintChangesOnly: true,
-        focusedRowEnabled: true,
-        scrolling: {
-          mode: 'virtual',
-          useNative: native,
-        },
-        columns: [
-          { dataField: 'firstName', width: 150 },
-          { dataField: 'lastName', width: 150 },
-        ],
-        onContentReady(e) {
-          const key = (window as any).keyToNavigateTo;
+  test('navigateToRow method should scroll to the focused row after new rows are added via the push method when scrolling.mode is virtual (T1307127)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-          if (key !== undefined) {
-            (window as any).keyToNavigateTo = undefined;
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            e.component.navigateToRow(key);
-          }
-        },
-      }), DEFAULT_SELECTOR, { arg: useNative });
+    for (const useNative of [false, true]) {
+      await test.step(`scrolling.useNative is ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', (native) => ({
+          dataSource: new Array(500).fill(null).map((_, index) => ({
+            id: index + 1,
+            firstName: `First${index + 1}`,
+            lastName: `Last${index + 1}`,
+          })),
+          keyExpr: 'id',
+          height: 400,
+          repaintChangesOnly: true,
+          focusedRowEnabled: true,
+          scrolling: {
+            mode: 'virtual',
+            useNative: native,
+          },
+          columns: [
+            { dataField: 'firstName', width: 150 },
+            { dataField: 'lastName', width: 150 },
+          ],
+          onContentReady(e) {
+            const key = (window as any).keyToNavigateTo;
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const changes: { type: string; data: Record<string, unknown> }[] = new Array(50)
-        .fill(null)
-        .map((_, index) => ({
-          type: 'insert',
-          data: { id: 501 + index, firstName: `First${501 + index}`, lastName: `Last${501 + index}` },
-        }));
+            if (key !== undefined) {
+              (window as any).keyToNavigateTo = undefined;
+              // eslint-disable-next-line @typescript-eslint/no-floating-promises
+              e.component.navigateToRow(key);
+            }
+          },
+        }), DEFAULT_SELECTOR, { arg: useNative });
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        const changes: { type: string; data: Record<string, unknown> }[] = new Array(50)
+          .fill(null)
+          .map((_, index) => ({
+            type: 'insert',
+            data: { id: 501 + index, firstName: `First${501 + index}`, lastName: `Last${501 + index}` },
+          }));
 
-      await dataGrid.apiNavigateToRow(81);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(81);
+        await dataGrid.apiNavigateToRow(81);
 
-      await dataGrid.getDataCell(80, 0).element.click();
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(81);
 
-      await expect.poll(() => dataGrid.apiOption('focusedRowKey')).toBe(81);
+        await dataGrid.getDataCell(80, 0).element.click();
 
-      await dataGrid.scrollTo({ top: 0 });
+        await expect.poll(() => dataGrid.apiOption('focusedRowKey')).toBe(81);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(1);
+        await dataGrid.scrollTo({ top: 0 });
 
-      await page.evaluate(() => {
-        (window as any).keyToNavigateTo = 81;
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(1);
+
+        await page.evaluate(() => {
+          (window as any).keyToNavigateTo = 81;
+        });
+        await dataGrid.apiPush(changes);
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.apiTotalCount()).toBe(550);
+        await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(81);
       });
-      await dataGrid.apiPush(changes);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.apiTotalCount()).toBe(550);
-      await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(81);
-    });
+    }
   });
 });

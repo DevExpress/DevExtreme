@@ -6,7 +6,7 @@ import type { ScrollEventInfo } from 'devextreme/artifacts/npm/devextreme/ui/scr
 import { expect, test } from '../../../fixtures';
 import { mockApi } from '../../../helpers/apiMock';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../helpers/const';
-import { createWidget } from '../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../helpers/createWidget';
 import { insertStylesheetRulesToPage } from '../../../helpers/domUtils';
 import { dragToOffset } from '../../../helpers/dragUtils';
 import DataGrid from '../../../models/dataGrid';
@@ -571,64 +571,72 @@ test.describe('Scrolling', () => {
     expect(scrollLeft).toBe(initialScrollLeft);
   });
 
-  [false, true].forEach((useNative) => {
-    const createRtlVirtualScrollingGrid = async (page: Page): Promise<void> => createWidget(page, 'dxDataGrid', {
-      width: 700,
-      height: 400,
-      rtlEnabled: true,
-      dataSource: getData(1000, 10),
-      columnWidth: 200,
-      scrolling: {
-        mode: 'virtual',
-        useNative,
-        // @ts-expect-error private option
-        updateTimeout: 0,
-      },
-    });
+  const createRtlVirtualScrollingGrid = async (page: Page, useNative: boolean): Promise<void> => createWidget(page, 'dxDataGrid', {
+    width: 700,
+    height: 400,
+    rtlEnabled: true,
+    dataSource: getData(1000, 10),
+    columnWidth: 200,
+    scrolling: {
+      mode: 'virtual',
+      useNative,
+      // @ts-expect-error private option
+      updateTimeout: 0,
+    },
+  });
 
-    test(`Horizontal scroll position should not change during vertical scrolling when RTL and virtual scrolling are enabled (useNative = ${useNative}) (T1335898)`, async ({ page }) => {
-      await createRtlVirtualScrollingGrid(page);
+  test('Horizontal scroll position should not change during vertical scrolling when RTL and virtual scrolling are enabled (T1335898)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const useNative of [false, true]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createRtlVirtualScrollingGrid(page, useNative);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        // arrange
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      const initialScrollLeft = await dataGrid.getScrollLeft();
+        const initialScrollLeft = await dataGrid.getScrollLeft();
 
-      await dataGrid.scrollTo({ left: initialScrollLeft - 150 });
+        await dataGrid.scrollTo({ left: initialScrollLeft - 150 });
 
-      await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
+        await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
 
-      // act
-      await dataGrid.scrollTo({ top: 1500 });
+        // act
+        await dataGrid.scrollTo({ top: 1500 });
 
-      // assert
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.apiPageIndex()).toBe(1);
-      await expect(dataGrid.getDataRow(30).element).toBeAttached();
-      await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
-    });
+        // assert
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.apiPageIndex()).toBe(1);
+        await expect(dataGrid.getDataRow(30).element).toBeAttached();
+        await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
+      });
+    }
+  });
 
-    test(`Horizontal scroll position should not change when scrolling horizontally and vertically at once with RTL and virtual scrolling enabled (useNative = ${useNative}) (T1335898)`, async ({ page }) => {
-      await createRtlVirtualScrollingGrid(page);
+  test('Horizontal scroll position should not change when scrolling horizontally and vertically at once with RTL and virtual scrolling enabled (T1335898)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      // arrange
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const useNative of [false, true]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await createRtlVirtualScrollingGrid(page, useNative);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        // arrange
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      const initialScrollLeft = await dataGrid.getScrollLeft();
+        const initialScrollLeft = await dataGrid.getScrollLeft();
 
-      // act
-      await dataGrid.scrollTo({ left: initialScrollLeft - 150, top: 1500 });
+        // act
+        await dataGrid.scrollTo({ left: initialScrollLeft - 150, top: 1500 });
 
-      // assert
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect.poll(() => dataGrid.apiPageIndex()).toBe(1);
-      await expect(dataGrid.getDataRow(30).element).toBeAttached();
-      await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
-    });
+        // assert
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.apiPageIndex()).toBe(1);
+        await expect(dataGrid.getDataRow(30).element).toBeAttached();
+        await expect.poll(() => dataGrid.getScrollLeft()).toBe(initialScrollLeft - 150);
+      });
+    }
   });
 
   test('New virtual mode. A detail row should be rendered when the last master row is expanded', async ({ page }) => {
@@ -1379,88 +1387,92 @@ test.describe('Remote Scrolling', () => {
     await lastCell.expectFocusVisible();
   });
 
-  [false, true].forEach((useNative) => {
-    test(`New virtual mode. Virtual rows should not be in view port after switching to the last page with row numbers less than page size (useNative = ${useNative}) (T1085775)`, async ({ page }) => {
-      await page.evaluate(() => {
-        const getItems = (): Record<string, unknown>[] => {
-          const items: Record<string, unknown>[] = [];
-          for (let i = 0; i < 65; i += 1) {
-            items.push({
-              ID: i + 1,
-              Name: `Name ${i + 1}`,
-            });
-          }
-          return items;
-        };
+  test('New virtual mode. Virtual rows should not be in view port after switching to the last page with row numbers less than page size (T1085775)', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-        (window as any).myStore = new (window as any).DevExpress.data.ArrayStore({
-          key: 'ID',
-          data: getItems(),
+    for (const useNative of [false, true]) {
+      await test.step(`useNative = ${useNative}`, async () => {
+        await disposeWidget(page);
+        await page.evaluate(() => {
+          const getItems = (): Record<string, unknown>[] => {
+            const items: Record<string, unknown>[] = [];
+            for (let i = 0; i < 65; i += 1) {
+              items.push({
+                ID: i + 1,
+                Name: `Name ${i + 1}`,
+              });
+            }
+            return items;
+          };
+
+          (window as any).myStore = new (window as any).DevExpress.data.ArrayStore({
+            key: 'ID',
+            data: getItems(),
+          });
         });
-      });
 
-      await createWidget(page, 'dxDataGrid', (native): Properties => ({
-        dataSource: {
-          key: 'ID',
-          load(loadOptions: LoadOptions) {
-            return new Promise((resolve) => {
-              // The data comes later, like the answer of a server.
-              // eslint-disable-next-line no-restricted-syntax
-              setTimeout(() => {
-                (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
-                  resolve(data);
-                });
-              }, 500);
-            });
+        await createWidget(page, 'dxDataGrid', (native): Properties => ({
+          dataSource: {
+            key: 'ID',
+            load(loadOptions: LoadOptions) {
+              return new Promise((resolve) => {
+                // The data comes later, like the answer of a server.
+                // eslint-disable-next-line no-restricted-syntax
+                setTimeout(() => {
+                  (window as any).myStore.load(loadOptions).done((data: LoadResult) => {
+                    resolve(data);
+                  });
+                }, 500);
+              });
+            },
+            totalCount(loadOptions: LoadOptions) {
+              return new Promise((resolve) => {
+                // eslint-disable-next-line no-restricted-syntax
+                setTimeout(() => {
+                  (window as any).myStore.totalCount(loadOptions).done((count: number) => {
+                    resolve(count);
+                  });
+                }, 500);
+              });
+            },
+          } as any, // todo check
+          height: 750,
+          remoteOperations: true,
+          scrolling: {
+            mode: 'virtual',
+            useNative: native,
           },
-          totalCount(loadOptions: LoadOptions) {
-            return new Promise((resolve) => {
-              // eslint-disable-next-line no-restricted-syntax
-              setTimeout(() => {
-                (window as any).myStore.totalCount(loadOptions).done((count: number) => {
-                  resolve(count);
-                });
-              }, 500);
-            });
+          pager: {
+            visible: true,
           },
-        } as any, // todo check
-        height: 750,
-        remoteOperations: true,
-        scrolling: {
-          mode: 'virtual',
-          useNative: native,
-        },
-        pager: {
-          visible: true,
-        },
-      }), DEFAULT_SELECTOR, { arg: useNative });
+        }), DEFAULT_SELECTOR, { arg: useNative });
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      // The last page loads a moment later, in parts: the state holds the checks made below.
-      const getLastPageState = async (): Promise<[boolean, boolean, unknown]> => {
-        const rows = await dataGrid.apiGetVisibleRows();
+        // The last page loads a moment later, in parts: the state holds the checks made below.
+        const getLastPageState = async (): Promise<[boolean, boolean, unknown]> => {
+          const rows = await dataGrid.apiGetVisibleRows();
 
-        return [rows.length >= 12, (rows[0]?.key as number) <= 54, rows[rows.length - 1]?.key];
-      };
-
-      // assert
-      await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
-
-      for (let i = 0; i < 3; i += 1) {
-        // act
-        await dataGrid.getPager().getNavPage('4').click();
-        await expect.poll(getLastPageState).toEqual([true, true, 65]);
-
-        const visibleRows = await dataGrid.apiGetVisibleRows();
+          return [rows.length >= 12, (rows[0]?.key as number) <= 54, rows[rows.length - 1]?.key];
+        };
 
         // assert
         await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
-        await expectClass(dataGrid.getPager().getNavPage('3'), 'dx-selection');
-        expect(visibleRows.length >= 12).toBe(true);
-        expect((visibleRows[0].key as number) <= 54).toBe(true);
-        expect(visibleRows[visibleRows.length - 1].key).toBe(65);
-      }
-    });
+
+        for (let i = 0; i < 3; i += 1) {
+          // act
+          await dataGrid.getPager().getNavPage('4').click();
+          await expect.poll(getLastPageState).toEqual([true, true, 65]);
+
+          const visibleRows = await dataGrid.apiGetVisibleRows();
+
+          // assert
+          await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+          await expectClass(dataGrid.getPager().getNavPage('3'), 'dx-selection');
+          expect(visibleRows.length >= 12).toBe(true);
+          expect((visibleRows[0].key as number) <= 54).toBe(true);
+          expect(visibleRows[visibleRows.length - 1].key).toBe(65);
+        }
+      });
+    }
   });
 
   // T1284002
@@ -1707,64 +1719,71 @@ test.describe('Remote Scrolling', () => {
     await expect(otherContainer).toHaveText('0', { useInnerText: true });
   });
 
-  [true, false].forEach((nativeScroll) => {
-    test(`Should not scroll back on top with virtual scrolling and adaptive master detail (nativeScroll: ${nativeScroll}) [T1278804]`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', ({ data, native }): Properties => ({
-        dataSource: data,
-        keyExpr: 'id',
-        columnHidingEnabled: true,
-        focusedRowEnabled: true,
-        scrolling: {
-          mode: 'virtual',
-          useNative: native,
-        },
-        onContentReady: ({ component }) => {
-          const testWindow = window as any;
+  test('Should not scroll back on top with virtual scrolling and adaptive master detail [T1278804]', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-          component.getScrollable().on('scroll', ({ scrollOffset: { top } }: ScrollEventInfo<Scrollable>) => {
-            if (!Array.isArray(testWindow.dataGridScrollableEventValues)) {
-              testWindow.dataGridScrollableEventValues = [];
-            }
+    for (const nativeScroll of [true, false]) {
+      await test.step(`nativeScroll: ${nativeScroll}`, async () => {
+        await disposeWidget(page);
+        await page.evaluate(() => {
+          delete (window as any).dataGridScrollableEventValues;
+        });
+        await createWidget(page, 'dxDataGrid', ({ data, native }): Properties => ({
+          dataSource: data,
+          keyExpr: 'id',
+          columnHidingEnabled: true,
+          focusedRowEnabled: true,
+          scrolling: {
+            mode: 'virtual',
+            useNative: native,
+          },
+          onContentReady: ({ component }) => {
+            const testWindow = window as any;
 
-            testWindow.dataGridScrollableEventValues.push(top);
-          });
-        },
-        width: 400,
-        height: 400,
-      }), DEFAULT_SELECTOR, {
-        arg: {
-          data: getData(3, 100).map((item, idx) => ({ ...item, id: idx })),
-          native: nativeScroll,
-        },
+            component.getScrollable().on('scroll', ({ scrollOffset: { top } }: ScrollEventInfo<Scrollable>) => {
+              if (!Array.isArray(testWindow.dataGridScrollableEventValues)) {
+                testWindow.dataGridScrollableEventValues = [];
+              }
+
+              testWindow.dataGridScrollableEventValues.push(top);
+            });
+          },
+          width: 400,
+          height: 400,
+        }), DEFAULT_SELECTOR, {
+          arg: {
+            data: getData(3, 100).map((item, idx) => ({ ...item, id: idx })),
+            native: nativeScroll,
+          },
+        });
+
+        // NOTE: idx + 1 logic inside POM
+        const adaptiveCellIdx = 101;
+        const scrollValuesThreshold = 100;
+
+        const firstRow = dataGrid.getDataRow(0);
+        const firstDataCell = firstRow.getDataCell(0);
+        const adaptiveCell = firstRow.getCommandCell(adaptiveCellIdx);
+
+        await firstDataCell.element.click();
+        await adaptiveCell.element.click();
+
+        // The grid handles each scroll in the next frame and renders the rows of the new position.
+        await dataGrid.scrollTo({ top: 2000 });
+        await waitForScrollRender(dataGrid);
+        await waitForScrollHandled(page);
+        await dataGrid.scrollTo({ top: 1000 });
+        await waitForScrollRender(dataGrid);
+        await waitForScrollHandled(page);
+
+        const scrollOffsets = await page.evaluate(
+          () => (window as any).dataGridScrollableEventValues as number[],
+        );
+
+        const hasSmallScrollValues = scrollOffsets.some((offset) => offset < scrollValuesThreshold);
+        expect(hasSmallScrollValues).toBe(false);
       });
-
-      // NOTE: idx + 1 logic inside POM
-      const adaptiveCellIdx = 101;
-      const scrollValuesThreshold = 100;
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const firstRow = dataGrid.getDataRow(0);
-      const firstDataCell = firstRow.getDataCell(0);
-      const adaptiveCell = firstRow.getCommandCell(adaptiveCellIdx);
-
-      await firstDataCell.element.click();
-      await adaptiveCell.element.click();
-
-      // The grid handles each scroll with the next frame and renders the rows of the new position.
-      await dataGrid.scrollTo({ top: 2000 });
-      await waitForScrollRender(dataGrid);
-      await waitForScrollHandled(page);
-      await dataGrid.scrollTo({ top: 1000 });
-      await waitForScrollRender(dataGrid);
-      await waitForScrollHandled(page);
-
-      const scrollOffsets = await page.evaluate(
-        () => (window as any).dataGridScrollableEventValues as number[],
-      );
-
-      const hasSmallScrollValues = scrollOffsets.some((offset) => offset < scrollValuesThreshold);
-      expect(hasSmallScrollValues).toBe(false);
-    });
+    }
   });
 
   test('Remote virtual scrolling should send one request on init when starting on a non-first page with async templates (T1326786)', async ({ page }) => {

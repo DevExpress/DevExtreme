@@ -20,7 +20,7 @@ export class AdditionalFormComponent {
     elementAttr: { id: 'additionalRequest' },
   };
 
-  readonly labelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly labelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     visible: false,
   };
 }
