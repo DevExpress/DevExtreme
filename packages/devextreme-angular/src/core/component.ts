@@ -99,6 +99,8 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private serverLoadingTask?: { dataSource: unknown; release: () => void };
 
+  protected readonly serverRenderingWaitsForReady: boolean = false;
+
   private _holdServerRenderingWhileLoading() {
     if (!isPlatformServer(this.platformId)) {
       return;
@@ -121,7 +123,8 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private _isServerRenderingPending(dataSource: any): boolean {
     return dataSource.isLoading()
-      || (!this.serverFinishedLoads.has(dataSource)
+      || (this.serverRenderingWaitsForReady
+        && !this.serverFinishedLoads.has(dataSource)
         && dataSource.isLoaded?.() === false
         && this.instance.isReady?.() === false);
   }

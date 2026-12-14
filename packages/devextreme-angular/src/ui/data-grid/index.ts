@@ -1876,6 +1876,8 @@ export class DxDataGridComponent<TRowData = any, TKey = any> extends DxComponent
         optionHost.setHost(this);
     }
 
+    protected readonly serverRenderingWaitsForReady = true;
+
     protected _createInstance(element, options) {
 
         return new DxDataGrid(element, options);

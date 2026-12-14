@@ -17,6 +17,7 @@ import infernoRenderer from 'devextreme/core/inferno_renderer';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { DevExtremeModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
+import { Deferred } from 'devextreme/core/utils/deferred';
 import { componentNames as componentNamesAll } from './component-names';
 import type { MockInstance } from 'vitest';
 import { provideChangeDetection } from '../helpers/zone-mode';
@@ -226,6 +227,37 @@ class LateResponseAppComponent {
 })
 class LateResponseSSRModule {}
 
+const syncRejectedStore = () => new CustomStore({
+  key: 'id',
+  load: () => Deferred().reject(new Error('load failed')).promise(),
+});
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid [dataSource]="gridDataSource" [columns]="['id', 'text']" [loadingTimeout]="null"></dx-data-grid>
+    <dx-list [dataSource]="listDataSource" displayExpr="text" (onInitialized)="neverReady($event)"></dx-list>
+  `,
+})
+class SyncRejectedAppComponent {
+  gridDataSource = syncRejectedStore();
+
+  listDataSource = syncRejectedStore();
+
+  neverReady({ component }: { component: { isReady: () => boolean } }): void {
+    component.isReady = () => false;
+  }
+}
+
+@NgModule({
+  declarations: [SyncRejectedAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [SyncRejectedAppComponent],
+  providers: serverProviders,
+})
+class SyncRejectedSSRModule {}
+
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
     const classNames = Array.from(element.classList).sort();
@@ -334,6 +366,13 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-list');
     expect(html).toContain('<span class="responses">1</span>');
+  });
+
+  it('should finish rendering when a load is rejected synchronously before the first view check', async () => {
+    const html = await renderModule(SyncRejectedSSRModule, { document: serverDocument, url: '/' });
+
+    expect(html).toContain('dx-error-row');
+    expect(html).toContain('dx-list');
   });
 });
 
