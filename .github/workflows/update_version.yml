@@ -8,6 +8,8 @@ on:
         description: XX.X.X Set exact version
         required: true
 
+permissions: {}
+
 jobs:
   update_version:
     name: Update version and create PR

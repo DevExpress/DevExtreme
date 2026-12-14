@@ -3,6 +3,8 @@ name: Auto approve renovate bot PR
 on:
   pull_request_target
 
+permissions: {}
+
 jobs:
   auto-approve:
     runs-on: ubuntu-latest
