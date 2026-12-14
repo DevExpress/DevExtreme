@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { insertStylesheetRulesToPage, removeStylesheetRulesFromPage } from '../../../../helpers/domUtils';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
@@ -254,19 +254,22 @@ test.describe('Ai Assistant.Visual', () => {
     await removeStylesheetRulesFromPage(page);
   });
 
-  MESSAGES_CASES.forEach(({ title, screenshotName, messages }) => {
-    test(title, async ({ page }) => {
-      await createGrid(page, messages);
+  test('AI Assistant popup - message states', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const { title, screenshotName, messages } of MESSAGES_CASES) {
+      await test.step(title, async () => {
+        await disposeWidget(page);
+        await createGrid(page, messages);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-      await dataGrid.getAIAssistantButton().click();
+        await dataGrid.getAIAssistantButton().click();
 
-      await testScreenshot(page, screenshotName, {
-        element: dataGrid.getAIAssistantChat().getContent(),
+        await testScreenshot(page, screenshotName, {
+          element: dataGrid.getAIAssistantChat().getContent(),
+        });
       });
-    });
+    }
   });
 });

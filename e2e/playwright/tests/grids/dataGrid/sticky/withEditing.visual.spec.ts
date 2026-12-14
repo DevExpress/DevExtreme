@@ -2,7 +2,7 @@
 import type { DataRenderMode } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { defaultConfig } from './helpers/data';
@@ -337,34 +337,37 @@ test.describe('Sticky columns - Editing', () => {
     await testScreenshot(page, 'vertical_scroll_and_fixed_column_with_validation_message_and_revert_button_2.png', { element: dataGrid.element });
   });
 
-  (['standard', 'virtual'] as DataRenderMode[]).forEach((rowRenderingMode) => {
-    test(`The cell edit mode: The focus overlay element should scroll vertically (rowRenderingMode=${rowRenderingMode})`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', {
-        ...defaultConfig,
-        editing: {
-          mode: 'cell',
-          allowUpdating: true,
-        },
-        scrolling: {
-          showScrollbar: 'never',
-          rowRenderingMode,
-        },
-        columnWidth: 200,
+  test('The cell edit mode: The focus overlay element should scroll vertically', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    const editCell = dataGrid.getDataCell(5, 0);
+
+    for (const rowRenderingMode of ['standard', 'virtual'] as DataRenderMode[]) {
+      await test.step(`rowRenderingMode = ${rowRenderingMode}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', {
+          ...defaultConfig,
+          editing: {
+            mode: 'cell',
+            allowUpdating: true,
+          },
+          scrolling: {
+            showScrollbar: 'never',
+            rowRenderingMode,
+          },
+          columnWidth: 200,
+        });
+
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+        await editCell.element.click();
+        await expect(editCell.getEditor().element).toBeFocused();
+
+        await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_1_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
+
+        await dataGrid.scrollTo({ top: 10000 });
+
+        await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_2_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
       });
-
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
-      const editCell = dataGrid.getDataCell(5, 0);
-
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-
-      await editCell.element.click();
-      await expect(editCell.getEditor().element).toBeFocused();
-
-      await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_1_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
-
-      await dataGrid.scrollTo({ top: 10000 });
-
-      await testScreenshot(page, `vertical_scroll_and_focused_fixed_column_2_(rowRenderingMode_=_${rowRenderingMode}).png`, { element: dataGrid.element });
-    });
+    }
   });
 });

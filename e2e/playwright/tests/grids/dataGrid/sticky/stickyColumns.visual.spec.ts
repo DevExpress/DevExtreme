@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign -- customizeColumns changes the columns it gets */
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import { testScreenshot } from '../../../../helpers/screenshots';
 import DataGrid from '../../../../models/dataGrid';
 import { getData } from '../../helpers/generateDataSourceData';
@@ -137,34 +137,37 @@ test.describe('FixedColumns', () => {
       await testScreenshot(page, 'datagrid_row_alt_with_fixed_columns.png', { element: dataGrid.element });
     });
 
-    [0.9, 1.25, 1.5].forEach((zoom) => {
-      test(`Fixed columns should display correctly at ${zoom * 100}% zoom`, async ({ page }) => {
-        await page.evaluate((zoomValue) => {
-          $('body').css('zoom', zoomValue);
-        }, zoom);
-        await createWidget(page, 'dxDataGrid', (data) => ({
-          dataSource: data,
-          columnWidth: 100,
-          columnAutoWidth: true,
-          customizeColumns: (columns) => {
-            columns[5].fixed = true;
-            columns[5].fixedPosition = 'left';
-            columns[6].fixed = true;
-            columns[6].fixedPosition = 'left';
+    test('Fixed columns should display correctly at different zoom levels', async ({ page }) => {
+      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-            columns[8].fixed = true;
-            columns[8].fixedPosition = 'right';
-            columns[9].fixed = true;
-            columns[9].fixedPosition = 'right';
-          },
-        }), DEFAULT_SELECTOR, { arg: getData(20, 15) });
+      for (const zoom of [0.9, 1.25, 1.5]) {
+        await test.step(`${zoom * 100}% zoom`, async () => {
+          await disposeWidget(page);
+          await page.evaluate((zoomValue) => {
+            $('body').css('zoom', zoomValue);
+          }, zoom);
+          await createWidget(page, 'dxDataGrid', (data) => ({
+            dataSource: data,
+            columnWidth: 100,
+            columnAutoWidth: true,
+            customizeColumns: (columns) => {
+              columns[5].fixed = true;
+              columns[5].fixedPosition = 'left';
+              columns[6].fixed = true;
+              columns[6].fixedPosition = 'left';
 
-        const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+              columns[8].fixed = true;
+              columns[8].fixedPosition = 'right';
+              columns[9].fixed = true;
+              columns[9].fixedPosition = 'right';
+            },
+          }), DEFAULT_SELECTOR, { arg: getData(20, 15) });
 
-        await expect.poll(() => dataGrid.isReady()).toBe(true);
+          await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-        await testScreenshot(page, `fixed_columns_with_${zoom * 100}%_zoom.png`, { element: dataGrid.element });
-      });
+          await testScreenshot(page, `fixed_columns_with_${zoom * 100}%_zoom.png`, { element: dataGrid.element });
+        });
+      }
     });
   });
 

@@ -3,7 +3,7 @@ import type { RequestParams } from 'devextreme/artifacts/npm/devextreme/common/a
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
-import { createWidget } from '../../../../helpers/createWidget';
+import { createWidget, disposeWidget } from '../../../../helpers/createWidget';
 import DataGrid from '../../../../models/dataGrid';
 
 test.use({ libraries: ['aiIntegration'] });
@@ -105,34 +105,37 @@ const SCROLLING_CASES = [
 ];
 
 test.describe('Ai Column.Virtual Scrolling.Functional', () => {
-  SCROLLING_CASES.forEach(({ title, pageSize, pageIndexAfterScroll }) => {
-    test(`DataGrid should send an AI request for rendered rows after scrolling ${title}`, async ({ page }) => {
-      await createWidget(page, 'dxDataGrid', virtualGrid, DEFAULT_SELECTOR, { arg: pageSize });
+  test('DataGrid should send an AI request for rendered rows after scrolling', async ({ page }) => {
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
 
-      const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    for (const { title, pageSize, pageIndexAfterScroll } of SCROLLING_CASES) {
+      await test.step(`scrolling ${title}`, async () => {
+        await disposeWidget(page);
+        await createWidget(page, 'dxDataGrid', virtualGrid, DEFAULT_SELECTOR, { arg: pageSize });
 
-      await expect.poll(() => isAIRequestPending(page)).toBe(true);
-      await expect.poll(() => dataGrid.getLoadPanel().isVisible()).toBe(true);
+        await expect.poll(() => isAIRequestPending(page)).toBe(true);
+        await expect.poll(() => dataGrid.getLoadPanel().isVisible()).toBe(true);
 
-      await resolveAIRequest(page);
+        await resolveAIRequest(page);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect(dataGrid.element.locator(`.${CLASS.loadPanelContent}`)).toBeHidden();
-      await checkAIColumnTexts(dataGrid, 11);
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect(dataGrid.element.locator(`.${CLASS.loadPanelContent}`)).toBeHidden();
+        await checkAIColumnTexts(dataGrid, 11);
 
-      await dataGrid.scrollTo({ top: 1000 });
+        await dataGrid.scrollTo({ top: 1000 });
 
-      await expect.poll(() => dataGrid.getScrollTop()).toBe(1000);
-      await expect(dataGrid.getDataCell(20, 0).element).toHaveText('21');
-      await expect.poll(() => dataGrid.apiPageIndex()).toBe(pageIndexAfterScroll);
-      await expect.poll(() => isAIRequestPending(page)).toBe(true);
-      await expect.poll(() => dataGrid.getLoadPanel().isVisible()).toBe(true);
+        await expect.poll(() => dataGrid.getScrollTop()).toBe(1000);
+        await expect(dataGrid.getDataCell(20, 0).element).toHaveText('21');
+        await expect.poll(() => dataGrid.apiPageIndex()).toBe(pageIndexAfterScroll);
+        await expect.poll(() => isAIRequestPending(page)).toBe(true);
+        await expect.poll(() => dataGrid.getLoadPanel().isVisible()).toBe(true);
 
-      await resolveAIRequest(page);
+        await resolveAIRequest(page);
 
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
-      await expect(dataGrid.element.locator(`.${CLASS.loadPanelContent}`)).toBeHidden();
-      await checkAIColumnTexts(dataGrid, 12);
-    });
+        await expect.poll(() => dataGrid.isReady()).toBe(true);
+        await expect(dataGrid.element.locator(`.${CLASS.loadPanelContent}`)).toBeHidden();
+        await checkAIColumnTexts(dataGrid, 12);
+      });
+    }
   });
 });
