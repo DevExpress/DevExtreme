@@ -718,6 +718,53 @@ test.describe('Focused row', () => {
     await dataGrid.getDataRow(0).expectFocusedRow();
   });
 
+  test('Focused row should be shown after reloading the page (T1058983)', async ({ page }) => {
+    const createDataGrid = (): Promise<void> => createWidget(page, 'dxDataGrid', () => ({
+      dataSource: new Array(100).fill(null).map((_, index) => ({
+        ID: index + 1,
+        Name: `Name ${index + 1}`,
+      })),
+      keyExpr: 'ID',
+      height: 500,
+      stateStoring: {
+        enabled: true,
+        type: 'custom',
+        customSave: (state) => {
+          localStorage.setItem('mystate', JSON.stringify(state));
+        },
+        customLoad: () => {
+          const state = localStorage.getItem('mystate');
+
+          return state ? JSON.parse(state) : state;
+        },
+      },
+      scrolling: {
+        mode: 'virtual',
+      },
+      focusedRowEnabled: true,
+      focusedRowKey: 90,
+    }));
+
+    await createDataGrid();
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await expect.poll(() => dataGrid.isFocusedRowInViewport()).toBe(true);
+
+    await dataGrid.scrollTo({ top: 0 });
+
+    // The simulated scrollable (Linux) reports -0 at the top, which toBe(0) rejects.
+    await expect.poll(() => dataGrid.getScrollTop()).toBeCloseTo(0);
+
+    await page.reload();
+    await page.waitForFunction(() => !!(window as any).DevExpress);
+    await createDataGrid();
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await expect.poll(() => dataGrid.isFocusedRowInViewport()).toBe(true);
+  });
+
   test('It is possible to focus row that was added via push method if previously row with same index was focused (T1202646)', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', {
       dataSource: {
