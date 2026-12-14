@@ -117,21 +117,24 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     heldTask?.release();
   }
 
-  private _isServerRenderingPending(dataSource: any, hasFinishedLoad = false): boolean {
+  private readonly serverFinishedLoads = new WeakSet();
+
+  private _isServerRenderingPending(dataSource: any): boolean {
     return dataSource.isLoading()
-      || (!hasFinishedLoad && dataSource.isLoaded?.() === false && this.instance.isReady?.() === false);
+      || (!this.serverFinishedLoads.has(dataSource)
+        && dataSource.isLoaded?.() === false
+        && this.instance.isReady?.() === false);
   }
 
   private _addServerLoadingTask(dataSource: any) {
     const { instance } = this;
     const removeTask = this.pendingTasks.add();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let hasFinishedLoad = false;
 
     const checkPending = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (!this._isServerRenderingPending(dataSource, hasFinishedLoad)) {
+        if (!this._isServerRenderingPending(dataSource)) {
           task.release();
         }
       });
@@ -139,7 +142,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     const onLoadingChanged = (isLoading: boolean) => {
       if (!isLoading) {
-        hasFinishedLoad = true;
+        this.serverFinishedLoads.add(dataSource);
       }
       checkPending();
     };

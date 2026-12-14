@@ -7,6 +7,7 @@ import {
   importProvidersFrom,
   inject,
   InjectionToken,
+  PendingTasks,
   signal,
   WritableSignal,
 } from '@angular/core';
@@ -190,6 +191,41 @@ const renderWhileLoading = (onLoad: OnLoad): Promise<string> => renderModule(Loa
   extraProviders: [{ provide: ON_LOAD, useValue: onLoad }],
 });
 
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-list [dataSource]="dataSource" displayExpr="text" (onInitialized)="neverReady($event)"></dx-list>
+    <span class="responses">{{ responses() }}</span>
+  `,
+})
+class LateResponseAppComponent {
+  dataSource = rejectedStore();
+
+  responses = signal(0);
+
+  constructor() {
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        this.responses.set(1);
+        resolve();
+      }, 150);
+    }));
+  }
+
+  neverReady({ component }: { component: { isReady: () => boolean } }): void {
+    component.isReady = () => false;
+  }
+}
+
+@NgModule({
+  declarations: [LateResponseAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LateResponseAppComponent],
+  providers: serverProviders,
+})
+class LateResponseSSRModule {}
+
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
     const classNames = Array.from(element.classList).sort();
@@ -285,6 +321,19 @@ describe('Chart server rendering', () => {
     const html = await renderChart(rejectedStore());
 
     expect(html).toContain('dx-chart');
+  });
+});
+
+describe('Server rendering after a failed load', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should not hold rendering again when a later view check finds the failed source idle', async () => {
+    const html = await renderModule(LateResponseSSRModule, { document: serverDocument, url: '/' });
+
+    expect(html).toContain('dx-list');
+    expect(html).toContain('<span class="responses">1</span>');
   });
 });
 
