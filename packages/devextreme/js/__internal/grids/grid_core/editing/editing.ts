@@ -945,10 +945,8 @@ export class EditingController extends modules.ViewController {
       const deferred = Deferred<unknown>();
 
       when(fromPromise(options.promise))
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(deferred.resolve)
         .fail(createFailureHandler(deferred))
-        // @ts-expect-error fail() gets the error, but is typed with the resolve value
         .fail((error) => this._fireDataErrorOccurred(error));
 
       return deferred;
@@ -1111,9 +1109,7 @@ export class EditingController extends modules.ViewController {
 
     if (!this._allowRowAdding()) {
       when(this._navigateToNewRow(oldEditRowIndex))
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(deferred.resolve)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .fail(deferred.reject);
       // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
       return deferred.promise();
@@ -1126,14 +1122,11 @@ export class EditingController extends modules.ViewController {
     when(this._initNewRow(param, parentKey)).done(() => {
       if (this._allowRowAdding()) {
         when(this._addRowCore(param.data, parentKey, oldEditRowIndex))
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .done(deferred.resolve)
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .fail(deferred.reject);
       } else {
         deferred.reject('cancel');
       }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(deferred.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
@@ -1196,7 +1189,6 @@ export class EditingController extends modules.ViewController {
         .done(() => {
           navigateToRowByKey(newRowChange.key);
         })
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .fail(d.reject);
     } else if (rowIndex < 0 && isDefined(insertAfterOrBeforeKey)) {
       navigateToRowByKey(insertAfterOrBeforeKey);
@@ -1713,7 +1705,6 @@ export class EditingController extends modules.ViewController {
         d.resolve(onSavingParams);
       })
       .fail((error) => {
-        // @ts-expect-error fail() gets the error, but is typed with the resolve value
         this._fireDataErrorOccurred(error);
         d.resolve({ cancel: true });
       });
@@ -1742,7 +1733,6 @@ export class EditingController extends modules.ViewController {
             deferred.resolve('cancel');
           });
         } else {
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           func(params).done(deferred.resolve).fail(createFailureHandler(deferred));
         }
       })
@@ -1773,7 +1763,6 @@ export class EditingController extends modules.ViewController {
           .always((result) => {
             saveResults.push({ key: change.key, result });
           })
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .always(pendingSave.resolve);
 
         // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value
@@ -1969,13 +1958,9 @@ export class EditingController extends modules.ViewController {
               this._focusEditingCell();
             }
           })
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .done(deferred.resolve)
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .fail(deferred.reject);
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(deferred.reject);
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(deferred.reject);
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
     return deferred.promise();
@@ -1987,7 +1972,6 @@ export class EditingController extends modules.ViewController {
   ): void {
     when(this._afterSaveEditData(cancel)).done(() => {
       saveDeferred.resolve(error);
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(saveDeferred.reject);
   }
 
@@ -1996,7 +1980,6 @@ export class EditingController extends modules.ViewController {
     const dataSourceAdapter = this.dataSourceController.getAdapter();
 
     when(this._fireOnSaving())
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       .done(({ cancel, changes }) => {
         if (cancel) {
           return saveDeferred.resolve().promise();
@@ -2029,7 +2012,6 @@ export class EditingController extends modules.ViewController {
 
         return undefined;
       })
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       .fail(saveDeferred.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
@@ -2266,7 +2248,6 @@ export class EditingController extends modules.ViewController {
           });
         })
         .fail(createFailureHandler(deferred))
-        // @ts-expect-error fail() gets the error, but is typed with the resolve value
         .fail((error: Error | string) => this._fireDataErrorOccurred(error));
 
       if (isDefined(text) && options.column.displayValueMap) {

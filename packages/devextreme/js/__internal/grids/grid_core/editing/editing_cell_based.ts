@@ -255,7 +255,6 @@ const editingControllerExtender = (
       this.saveEditData().done(() => {
         // T804894
         if (!this.hasChanges()) {
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           this.addRow(parentKey).done(deferred.resolve).fail(deferred.reject);
         } else {
           deferred.reject('cancel');
@@ -276,9 +275,7 @@ const editingControllerExtender = (
     this.executeOperation(d, () => {
       coreResult = this._editCellCore({ rowIndex, columnIndex });
       when(coreResult)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .done(d.resolve)
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         .fail(d.reject);
     });
 
@@ -420,7 +417,6 @@ const editingControllerExtender = (
       result = Deferred<unknown>();
       this.executeOperation(deferred, () => {
         this._closeEditCellCore(isError, oldEditRowIndex, withoutSaveEditData)
-          // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           .always(result.resolve);
       });
     }
@@ -448,7 +444,6 @@ const editingControllerExtender = (
       if (!withoutSaveEditData) {
         this.saveEditData().done((error) => {
           if (!this.hasChanges()) {
-            // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
             this.closeEditCell(!!error).always(deferred.resolve);
             return;
           }
@@ -703,7 +698,6 @@ const editingControllerExtender = (
       this.addDeferred(deferred);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     return super._saveEditDataInner().always(deferred?.resolve);
   }
 
