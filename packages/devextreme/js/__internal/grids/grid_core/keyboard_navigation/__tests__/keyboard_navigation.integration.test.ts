@@ -65,6 +65,16 @@ describe('Keyboard Navigation', () => {
     return row ? Number(row.cells[0].textContent) : undefined;
   };
 
+  const createRowEditingGrid = (
+    options: DataGridProperties = {},
+  ): ReturnType<typeof createDataGrid> => createDataGrid({
+    dataSource: DATA_SOURCE.slice(0, 3),
+    keyExpr: 'id',
+    columns: ['id', 'name'],
+    editing: { mode: 'row', allowUpdating: true },
+    ...options,
+  });
+
   describe('from focused expand command cell with batch editing (T1322130)', () => {
     // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
     const createGridWithGrouping = (selectionMode: SelectionMode) => createDataGrid({
@@ -1909,16 +1919,6 @@ describe('Keyboard Navigation', () => {
   });
 
   describe('editor focus after editing starts in row mode', () => {
-    const createRowEditingGrid = (
-      options: DataGridProperties = {},
-    ): ReturnType<typeof createDataGrid> => createDataGrid({
-      dataSource: DATA_SOURCE.slice(0, 3),
-      keyExpr: 'id',
-      columns: ['id', 'name'],
-      editing: { mode: 'row', allowUpdating: true },
-      ...options,
-    });
-
     const getEditor = (
       instance: DataGridInstance,
       rowIndex: number,
@@ -1977,6 +1977,33 @@ describe('Keyboard Navigation', () => {
       jest.runAllTimers();
 
       expect(document.activeElement).toBe(getEditor(instance, 1, 0));
+    });
+  });
+
+  describe('command cell focus while editing in row mode', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('a button reached by a native Tab keeps focus when the focus update scheduled by the previous Tab runs later', async () => {
+      // JSDOM has no layout: without client rects the buttons aren't :visible
+      jest.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
+      const { instance } = await createRowEditingGrid();
+      instance.editRow(1);
+      jest.runAllTimers();
+
+      const commandCell = instance.getCellElement(1, 2) as HTMLElement;
+      const saveButton = commandCell.querySelector('.dx-link-save');
+      const cancelButton = commandCell.querySelector<HTMLElement>('.dx-link-cancel');
+
+      triggerKeyDown(instance, 'tab', instance.getCellElement(1, 1)?.querySelector('input'));
+
+      expect(document.activeElement).toBe(saveButton);
+
+      cancelButton?.focus();
+      jest.runAllTimers();
+
+      expect(document.activeElement).toBe(cancelButton);
     });
   });
 });
