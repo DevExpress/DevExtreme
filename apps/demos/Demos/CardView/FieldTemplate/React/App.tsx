@@ -19,7 +19,7 @@ const App = () => (
     <CardHeader
       visible={true}
       render={
-        (model: CardViewTypes.CardTemplateData) => <HeaderTemplate text={((model.card.data) as Task).Task_Subject} />
+        (model: CardViewTypes.CardTemplateData<Task>) => <HeaderTemplate text={model.card.data.Task_Subject} />
       }
     />
     <Paging pageSize={12} />
