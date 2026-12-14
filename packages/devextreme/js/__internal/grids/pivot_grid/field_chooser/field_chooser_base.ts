@@ -659,7 +659,6 @@ export class FieldChooserBase<
               userData.store = new ArrayStore(data);
               userData.store.load(options).done(d.resolve).fail(d.reject);
             }
-            // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
           }).fail(d.reject);
           return d;
         },

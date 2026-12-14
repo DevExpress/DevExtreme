@@ -746,7 +746,6 @@ class CollectionWidget<
             deferred.reject();
           }
         })
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises
         .fail(deferred.reject);
     });
 

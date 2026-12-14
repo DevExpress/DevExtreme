@@ -285,7 +285,6 @@ const resizing = (
         // @ts-expect-error the row options of a rendered row have a rowIndex
         masterRowOptions.rowIndex,
         $(masterRowOptions.rowElement),
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       ).done(d.resolve);
     } else {
       if (masterDataGrid.option('scrolling.useNative') === true) {

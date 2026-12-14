@@ -1308,7 +1308,6 @@ export class ColumnsView extends ColumnStateMixin(modules.View) {
         } else {
           result.resolve();
         }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- fail ignores the result
       }).fail(result.reject);
 
     waitTemplatesRecursion();

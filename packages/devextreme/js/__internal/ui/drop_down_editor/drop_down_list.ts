@@ -331,7 +331,6 @@ class DropDownList<
         currentValue,
         (...args: [unknown]) => { this._setSelectedItem(...args as [Item]); },
       )
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises
       .always(super._renderInputValue.bind(this, currentValue));
   }
 

@@ -173,12 +173,9 @@ class EditingController extends editingModule.controllers.editing {
       this._dataController.expandRow(newRowParentKey).done(() => {
         setTimeout(() => {
           super._addRowCore(data, newRowParentKey, oldEditRowIndex)
-            // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
             .done(deferred.resolve)
-            // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
             .fail(deferred.reject);
         });
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(deferred.reject);
 
       // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
