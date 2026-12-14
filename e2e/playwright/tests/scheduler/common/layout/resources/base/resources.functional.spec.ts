@@ -4,9 +4,6 @@ import { createWidget } from '../../../../../../helpers/createWidget';
 import Scheduler from '../../../../../../models/scheduler';
 
 test.describe('Scheduler: Resources layout', () => {
-  // visual: generic.light
-  // visual: fluent.blue.light
-  // visual: material.blue.light
   test('Scheduler should have correct height in month view (T927862)', async ({ page }) => {
     await createWidget(page, 'dxScheduler', {
       dataSource: [],
