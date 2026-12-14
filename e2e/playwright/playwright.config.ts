@@ -79,7 +79,8 @@ export default defineConfig<TestOptions>({
         '--disable-checker-imaging',
         '--disable-image-animation-resync',
         '--use-gl=swiftshader',
-        '--disable-features=PaintHolding',
+        // No --disable-features here: Chrome keeps only the last one, and Playwright's own
+        // list, which already has PaintHolding, would be lost.
         '--js-flags=--random-seed=2147483647',
         '--font-render-hinting=none',
         '--disable-font-subpixel-positioning',
