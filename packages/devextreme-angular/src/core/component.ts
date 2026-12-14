@@ -51,6 +51,15 @@ config({
   licensingDocLink: 'https://www.devexpress.com/go/Licensing_Documentation_DevExpress_Angular.aspx',
 });
 
+const SERVER_APPLYING_COLUMNS_CHECK_DELAY = 10;
+
+interface ServerRenderingState {
+  instance: any;
+  dataSource: any;
+  removeTask?: () => void;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
 let serverStateKey;
 export const getServerStateKey = () => {
   if (!serverStateKey) {
@@ -97,26 +106,54 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private readonly pendingTasks = inject(PendingTasks);
 
-  private serverLoadingTask?: { dataSource: unknown; release: () => void };
-
   protected readonly serverRenderingWaitsForReady: boolean = false;
 
+  private serverRendering?: ServerRenderingState;
+
+  private readonly onServerRenderingChanged = () => {
+    this._updateServerRendering(false);
+  };
+
   private _holdServerRenderingWhileLoading() {
-    if (!isPlatformServer(this.platformId)) {
+    if (!isPlatformServer(this.platformId) || !this.instance) {
       return;
     }
 
-    const dataSource = this.instance?.getDataSource?.() ?? null;
-    const heldTask = this.serverLoadingTask;
-    if (heldTask?.dataSource === dataSource) {
+    if (this.serverRendering?.instance !== this.instance) {
+      this._stopServerRendering();
+      this.serverRendering = { instance: this.instance, dataSource: null };
+      this.instance.on('optionChanged', this.onServerRenderingChanged);
+      this.instance.on('contentReady', this.onServerRenderingChanged);
+    }
+
+    this._updateServerRendering(false);
+  }
+
+  private _updateServerRendering(canRelease: boolean) {
+    const state = this.serverRendering;
+    if (!state) {
       return;
+    }
+
+    const dataSource = state.instance.getDataSource?.() ?? null;
+    if (state.dataSource !== dataSource) {
+      state.dataSource?.off('loadingChanged', this.onServerRenderingChanged);
+      dataSource?.on('loadingChanged', this.onServerRenderingChanged);
+      state.dataSource = dataSource;
     }
 
     if (dataSource && this._isServerRenderingPending(dataSource)) {
-      this._addServerLoadingTask(dataSource);
+      state.removeTask ??= this.pendingTasks.add();
+      if (this._isServerApplyingColumns()) {
+        this._scheduleServerRenderingCheck(state, SERVER_APPLYING_COLUMNS_CHECK_DELAY);
+      }
+    } else if (state.removeTask) {
+      if (canRelease) {
+        this._releaseServerRenderingTask(state);
+      } else {
+        this._scheduleServerRenderingCheck(state, 0);
+      }
     }
-
-    heldTask?.release();
   }
 
   private _isServerRenderingPending(dataSource: any): boolean {
@@ -127,41 +164,35 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   }
 
   private _isServerApplyingColumns(): boolean {
-    return this.instance.getController?.('data')?.isDataSourceAdapterApplying === true;
+    return this.serverRenderingWaitsForReady
+      && this.instance.getController?.('data')?.isDataSourceAdapterApplying === true;
   }
 
-  private _addServerLoadingTask(dataSource: any) {
-    const { instance } = this;
-    const removeTask = this.pendingTasks.add();
-    let timer: ReturnType<typeof setTimeout> | undefined;
+  private _scheduleServerRenderingCheck(state: ServerRenderingState, delay: number) {
+    clearTimeout(state.timer);
+    state.timer = this.ngZone.runOutsideAngular(() => setTimeout(() => {
+      this._updateServerRendering(true);
+    }, delay));
+  }
 
-    const checkPending = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (!this._isServerRenderingPending(dataSource)) {
-          task.release();
-        } else if (this.serverRenderingWaitsForReady && this._isServerApplyingColumns()) {
-          checkPending();
-        }
-      });
-    };
+  private _releaseServerRenderingTask(state: ServerRenderingState) {
+    clearTimeout(state.timer);
+    const { removeTask } = state;
+    state.removeTask = undefined;
+    removeTask?.();
+  }
 
-    const task = {
-      dataSource,
-      release: () => {
-        clearTimeout(timer);
-        dataSource.off('loadingChanged', checkPending);
-        instance.off('contentReady', checkPending);
-        if (this.serverLoadingTask === task) {
-          this.serverLoadingTask = undefined;
-        }
-        removeTask();
-      },
-    };
+  private _stopServerRendering() {
+    const state = this.serverRendering;
+    if (!state) {
+      return;
+    }
 
-    this.serverLoadingTask = task;
-    dataSource.on('loadingChanged', checkPending);
-    instance.on('contentReady', checkPending);
+    this.serverRendering = undefined;
+    state.dataSource?.off('loadingChanged', this.onServerRenderingChanged);
+    state.instance.off('optionChanged', this.onServerRenderingChanged);
+    state.instance.off('contentReady', this.onServerRenderingChanged);
+    this._releaseServerRenderingTask(state);
   }
 
   private _updateTemplates() {
@@ -298,7 +329,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   protected _destroyWidget() {
     this.removedNestedComponents = [];
-    this.serverLoadingTask?.release();
+    this._stopServerRendering();
     if (this.instance) {
       const element = this.instance.element();
       triggerHandler(element, 'dxremove', { _angularIntegration: true });

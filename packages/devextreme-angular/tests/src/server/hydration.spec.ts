@@ -245,6 +245,68 @@ class LateResponseAppComponent {
 })
 class LateResponseSSRModule {}
 
+const reloadingStore = () => {
+  let loads = 0;
+  return new CustomStore({
+    key: 'id',
+    load: () => {
+      loads += 1;
+      const text = loads === 1 ? 'first' : 'reloaded';
+      return new Promise((resolve) => { setTimeout(() => resolve([{ id: 1, text }]), 50); });
+    },
+  });
+};
+
+interface ListInitializedEvent {
+  component: { option: (name: string, value: unknown) => void; getDataSource: () => { reload: () => void } };
+}
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-list [dataSource]="dataSource" displayExpr="text" (onInitialized)="swapLater($event)"></dx-list>',
+})
+class SwapOutsideChangeDetectionAppComponent {
+  dataSource = loadingStore(() => {});
+
+  swapLater({ component }: ListInitializedEvent): void {
+    setTimeout(() => component.option('dataSource', delayedStore()), 20);
+  }
+}
+
+@NgModule({
+  declarations: [SwapOutsideChangeDetectionAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [SwapOutsideChangeDetectionAppComponent],
+  providers: serverProviders,
+})
+class SwapOutsideChangeDetectionSSRModule {}
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-list [dataSource]="dataSource" displayExpr="text" (onInitialized)="reloadLater($event)"></dx-list>',
+})
+class ReloadAfterReleaseAppComponent {
+  dataSource = reloadingStore();
+
+  constructor() {
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => { setTimeout(resolve, 100); }));
+  }
+
+  reloadLater({ component }: ListInitializedEvent): void {
+    setTimeout(() => component.getDataSource().reload(), 80);
+  }
+}
+
+@NgModule({
+  declarations: [ReloadAfterReleaseAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [ReloadAfterReleaseAppComponent],
+  providers: serverProviders,
+})
+class ReloadAfterReleaseSSRModule {}
+
 const syncRejectedStore = () => new CustomStore({
   key: 'id',
   load: () => Deferred().reject(new Error('load failed')).promise(),
@@ -406,6 +468,20 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-list');
     expect(html).toContain('<span class="responses">1</span>');
+  });
+
+  it('should hold rendering for a data source that replaces a loading one outside change detection', async () => {
+    const html = await renderModule(SwapOutsideChangeDetectionSSRModule, { document: serverDocument, url: '/' });
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should hold rendering for a load that starts after the previous one is finished', async () => {
+    const html = await renderModule(ReloadAfterReleaseSSRModule, { document: serverDocument, url: '/' });
+
+    expect(countText(html, 'reloaded')).toBe(1);
+    expect(countText(html, 'first')).toBe(0);
   });
 
   it('should finish rendering when a load is rejected synchronously before the first view check', async () => {
