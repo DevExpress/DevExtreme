@@ -205,7 +205,6 @@ export default class SelectionStrategy<
           deferred.resolve(filteredItems);
         })
         .fail((error) => {
-          // @ts-expect-error error
           deferred.reject(error);
         });
     }

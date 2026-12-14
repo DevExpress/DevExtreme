@@ -14,7 +14,7 @@ const onEditorPreparing = (e: DataGridTypes.EditorPreparingEvent) => {
   }
 };
 
-const getFilteredCities = (options: { data?: Employee; }) => ({
+const getFilteredCities = (options: DataGridTypes.ColumnLookupDataSourceArg<Employee>) => ({
   store: cities,
   filter: options.data ? ['StateID', '=', options.data.StateID] : null,
 });
@@ -44,7 +44,7 @@ const App = () => (
         <Lookup dataSource={states} displayExpr="Name" valueExpr="ID" />
       </Column>
       <Column dataField="CityID" caption="City">
-        <Lookup dataSource={getFilteredCities as any} displayExpr="Name" valueExpr="ID" />
+        <Lookup dataSource={getFilteredCities} displayExpr="Name" valueExpr="ID" />
       </Column>
     </DataGrid>
   </div>
