@@ -16,6 +16,8 @@ jobs:
   update_version:
     name: Update version and create PR
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Get sources
