@@ -16,5 +16,8 @@ export interface Options {
 
 export const defaultOptions = {
   errorRowEnabled: true,
-  noDataText: undefined,
+} satisfies Options;
+
+export const localizedOptions = {
+  noDataText: 'dxDataGrid-noDataText',
 } satisfies Options;

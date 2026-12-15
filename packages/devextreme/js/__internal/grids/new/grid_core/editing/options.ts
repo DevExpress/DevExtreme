@@ -86,13 +86,20 @@ export const defaultOptions = {
     popup: {},
 
     texts: {
-      confirmDeleteMessage: undefined,
       confirmDeleteTitle: '',
-      deleteCard: undefined,
-      editCard: undefined,
-      saveCard: undefined,
-      addCard: undefined,
-      cancel: undefined,
+    },
+  },
+} satisfies Options;
+
+export const localizedOptions = {
+  editing: {
+    texts: {
+      confirmDeleteMessage: 'dxDataGrid-editingConfirmDeleteMessage',
+      deleteCard: 'dxDataGrid-editingDeleteRow',
+      editCard: 'dxDataGrid-editingEditRow',
+      saveCard: 'dxDataGrid-editingSaveRowChanges',
+      addCard: 'dxDataGrid-editingAddRow',
+      cancel: 'dxDataGrid-editingCancelRowChanges',
     },
   },
 } satisfies Options;

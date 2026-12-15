@@ -1,8 +1,7 @@
 /* eslint-disable spellcheck/spell-checker */
 import { applyChanges } from '@js/common/data';
 import { isDefined } from '@js/core/utils/type';
-import messageLocalization from '@js/localization/message';
-import { computed, type Signal } from '@ts/core/state_manager/index';
+import { computed, type ReadonlySignal, type Signal } from '@ts/core/state_manager/index';
 import { generateNewRowTempKey } from '@ts/grids/grid_core/editing/editing_utils';
 import { OptionsValidationController } from '@ts/grids/new/grid_core/options_validation/index';
 
@@ -14,6 +13,7 @@ import { ItemsController } from '../items_controller/items_controller';
 import { KeyboardNavigationController } from '../keyboard_navigation/index';
 import { OptionsController } from '../options_controller/options_controller';
 import { ConfirmController } from './confirm_controller';
+import type { EditingTexts } from './options';
 import type { Change } from './types';
 
 export class EditingController {
@@ -30,7 +30,7 @@ export class EditingController {
 
   private readonly needConfirmDelete = this.options.oneWay('editing.confirmDelete');
 
-  public readonly texts = this.options.oneWay('editing.texts');
+  public readonly texts = this.options.oneWay('editing.texts') as ReadonlySignal<EditingTexts>;
 
   private readonly onEditCanceling = this.options.action('onEditCanceling');
 
@@ -188,8 +188,8 @@ export class EditingController {
     const showDialogTitle = isDefined(confirmDeleteTitle) && confirmDeleteTitle.length > 0;
 
     const result = await this.confirmController.confirm(
-      confirmDeleteMessage ?? messageLocalization.format('dxDataGrid-editingConfirmDeleteMessage'),
-      confirmDeleteTitle ?? '',
+      confirmDeleteMessage,
+      confirmDeleteTitle,
       showDialogTitle,
     );
 
