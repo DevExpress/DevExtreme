@@ -1189,7 +1189,8 @@
         "nestedPackageJsonExcludes": [
           "viz/vector_map.utils/**",
           "cjs/viz/vector_map.utils/**",
-          "esm/viz/vector_map.utils/**"
+          "esm/viz/vector_map.utils/**",
+          "**/tsconfig.json"
         ],
         "excludeLicenseValidator": "**/license/license_validation_internal.js",
         "metadataFiles": [
