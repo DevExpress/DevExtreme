@@ -542,6 +542,57 @@ describe('CardView', () => {
       expect(secondCard.getFieldValue(2)).toBe('xx - False');
     });
 
+    it('should find cards by the localized boolean column text', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          { dataField: 'active', dataType: 'boolean' },
+        ],
+        searchPanel: {
+          text: 'xx - False',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([2]);
+    });
+
+    it('should find cards by the boolean column text set in column options', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          {
+            dataField: 'active', dataType: 'boolean', trueText: 'Yes', falseText: 'No',
+          },
+        ],
+        searchPanel: {
+          text: 'Yes',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([1]);
+      expect(component.getCard(0).getFieldValue(1)).toBe('Yes');
+    });
+
     it('should localize noDataText', async () => {
       loadMessages(testMessages);
       locale(testLocale);

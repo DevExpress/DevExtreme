@@ -1,9 +1,9 @@
 import type { DataType } from '@js/common';
-import messageLocalization from '@js/localization/message';
 import filterUtils from '@js/ui/shared/filtering';
 
 import { defaultSetFieldValue } from '../editing/utils';
 import type { Template, WithRequired } from '../types';
+import type { LocalizedOptions } from '../utils/localized_options/index';
 import { parseValue } from '../utils/parse_value/index';
 import type { Column, FieldInfo } from './types';
 
@@ -57,11 +57,9 @@ export const defaultColumnPropertiesByDataType: Record<
 > = {
   boolean: {
     customizeText({ value }): string {
-      const trueText = this.trueText ?? messageLocalization.format('dxDataGrid-trueText');
-      const falseText = this.falseText ?? messageLocalization.format('dxDataGrid-falseText');
       return value
-        ? trueText
-        : falseText;
+        ? this.trueText
+        : this.falseText;
     },
   },
   string: {
@@ -78,6 +76,13 @@ export const defaultColumnPropertiesByDataType: Record<
   },
   object: {
 
+  },
+};
+
+export const localizedColumnPropertiesByDataType: Partial<Record<DataType, LocalizedOptions>> = {
+  boolean: {
+    trueText: 'dxDataGrid-trueText',
+    falseText: 'dxDataGrid-falseText',
   },
 };
 
