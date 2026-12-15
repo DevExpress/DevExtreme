@@ -1,5 +1,6 @@
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
 import {
+  AfterViewChecked,
   Component,
   destroyPlatform,
   NgModule,
@@ -9,14 +10,16 @@ import {
   InjectionToken,
   PendingTasks,
   signal,
+  ViewChild,
   WritableSignal,
 } from '@angular/core';
 import { ServerModule, renderModule } from '@angular/platform-server';
 import { DxServerModule } from 'devextreme-angular/server';
 import infernoRenderer from 'devextreme/core/inferno_renderer';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevExtremeModule, DxListComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
 import { Deferred } from 'devextreme/core/utils/deferred';
 import { componentNames as componentNamesAll } from './component-names';
 import type { MockInstance } from 'vitest';
@@ -378,6 +381,34 @@ class SwapOutsideChangeDetectionSSRModule {}
 @Component({
   selector: 'app-root',
   standalone: false,
+  template: '<dx-list [dataSource]="dataSource" displayExpr="text"></dx-list>',
+})
+class SwapInViewCheckedAppComponent implements AfterViewChecked {
+  @ViewChild(DxListComponent) list?: DxListComponent;
+
+  dataSource: unknown[] = [];
+
+  private swapped = false;
+
+  ngAfterViewChecked(): void {
+    if (this.list?.instance && !this.swapped) {
+      this.swapped = true;
+      this.list.instance.option('dataSource', delayedStore());
+    }
+  }
+}
+
+@NgModule({
+  declarations: [SwapInViewCheckedAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [SwapInViewCheckedAppComponent],
+  providers: serverProviders,
+})
+class SwapInViewCheckedSSRModule {}
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
   template: '<dx-list [dataSource]="dataSource" displayExpr="text" [indicateLoading]="false" (onInitialized)="reloadLater($event)"></dx-list>',
 })
 class ReloadAfterReleaseAppComponent {
@@ -464,6 +495,34 @@ describe('DataGrid server rendering', () => {
     expect(html).toContain('dx-header-row');
     expect(countText(html, 'first')).toBe(1);
     expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should render rows of a preloaded data source after an async column lookup is loaded', async () => {
+    const dataSource = new DataSource({ store: gridRows.map((row) => ({ ...row, category: 1 })), paginate: false });
+    await dataSource.load();
+
+    const html = await renderGrid(dataSource, [
+      'id',
+      'text',
+      { dataField: 'category', lookup: { dataSource: delayedLookupStore(), valueExpr: 'id', displayExpr: 'name' } },
+    ]);
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should finish rendering of a preloaded data source when an async column lookup is rejected', async () => {
+    const dataSource = new DataSource({ store: gridRows.map((row) => ({ ...row, category: 1 })), paginate: false });
+    await dataSource.load();
+
+    const html = await renderGrid(dataSource, [
+      'id',
+      'text',
+      { dataField: 'category', lookup: { dataSource: rejectedLookupStore(), valueExpr: 'id', displayExpr: 'name' } },
+    ]);
+
+    expect(html).toContain('dx-datagrid');
   });
 
   it('should render rows after an async column lookup is loaded', async () => {
@@ -630,6 +689,13 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-list');
     expect(html).toContain('<span class="responses">1</span>');
+  });
+
+  it('should hold rendering for a data source set through the widget option in a parent view check', async () => {
+    const html = await renderModule(SwapInViewCheckedSSRModule, { document: serverDocument, url: '/' });
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
   });
 
   it('should hold rendering for a data source that replaces a loading one through the widget option', async () => {

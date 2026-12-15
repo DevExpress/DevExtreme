@@ -56,6 +56,8 @@ const SERVER_RENDERING_CHECK_DELAY = 10;
 interface ServerRenderingState {
   instance: any;
   dataSource: any;
+  failedDataSource?: unknown;
+  columnsApplied?: boolean;
   removeTask?: () => void;
   timer?: ReturnType<typeof setTimeout>;
 }
@@ -115,8 +117,18 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   };
 
   private readonly onServerOptionChanged = (e: { name: string }) => {
-    if (e.name === 'dataSource' && this.serverRendering) {
-      this._scheduleServerRenderingCheck(this.serverRendering, 0);
+    const state = this.serverRendering;
+    if (e.name === 'dataSource' && state) {
+      state.removeTask ??= this.pendingTasks.add();
+      this._scheduleServerRenderingCheck(state, 0);
+    }
+  };
+
+  private readonly onServerLoadError = () => {
+    const state = this.serverRendering;
+    if (state) {
+      state.failedDataSource = state.dataSource;
+      this._updateServerRendering(false);
     }
   };
 
@@ -144,13 +156,15 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     const dataSource = state.instance.getDataSource?.() ?? null;
     if (state.dataSource !== dataSource) {
       state.dataSource?.off('loadingChanged', this.onServerRenderingChanged);
+      state.dataSource?.off('loadError', this.onServerLoadError);
       dataSource?.on('loadingChanged', this.onServerRenderingChanged);
+      dataSource?.on('loadError', this.onServerLoadError);
       state.dataSource = dataSource;
     }
 
-    if (this._isServerRenderingPending(dataSource)) {
+    if (this._isServerRenderingPending(state, dataSource)) {
       state.removeTask ??= this.pendingTasks.add();
-      if (this._isServerApplyingColumns() || this._isServerRestoringState()) {
+      if (!dataSource?.isLoading()) {
         this._scheduleServerRenderingCheck(state, SERVER_RENDERING_CHECK_DELAY);
       }
     } else if (state.removeTask) {
@@ -162,7 +176,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     }
   }
 
-  private _isServerRenderingPending(dataSource: any): boolean {
+  private _isServerRenderingPending(state: ServerRenderingState, dataSource: any): boolean {
     if (!dataSource) {
       return this._isServerRestoringState();
     }
@@ -170,7 +184,17 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     return dataSource.isLoading()
       || (this.serverRenderingWaitsForReady
         && (this._isServerApplyingColumns()
+          || this._isServerInitializingColumns(state, dataSource)
           || (dataSource.isLoaded?.() === false && this.instance.isReady?.() === false)));
+  }
+
+  private _isServerInitializingColumns(state: ServerRenderingState, dataSource: unknown): boolean {
+    if (state.columnsApplied || state.failedDataSource === dataSource) {
+      return false;
+    }
+
+    state.columnsApplied = this.instance.getController?.('columns')?.isDataSourceAdapterApplied?.() === true;
+    return !state.columnsApplied;
   }
 
   private _getServerDataController(): any {
@@ -207,6 +231,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     this.serverRendering = undefined;
     state.dataSource?.off('loadingChanged', this.onServerRenderingChanged);
+    state.dataSource?.off('loadError', this.onServerLoadError);
     state.instance.off('optionChanged', this.onServerOptionChanged);
     state.instance.off('contentReady', this.onServerRenderingChanged);
     this._releaseServerRenderingTask(state);
