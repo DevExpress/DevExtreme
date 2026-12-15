@@ -18,13 +18,15 @@ import { ServerModule, renderModule } from '@angular/platform-server';
 import { DxServerModule } from 'devextreme-angular/server';
 import infernoRenderer from 'devextreme/core/inferno_renderer';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { DevExtremeModule, DxListComponent } from 'devextreme-angular';
+import { DevExtremeModule, DxListComponent, DX_SERVER_RENDERING_TIMEOUT } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Deferred } from 'devextreme/core/utils/deferred';
 import { componentNames as componentNamesAll } from './component-names';
 import type { MockInstance } from 'vitest';
-import { provideChangeDetection } from '../helpers/zone-mode';
+import { isZoneless, itWithZone, provideChangeDetection } from '../helpers/zone-mode';
+
+const itZoneless = (isZoneless ? it : it.skip) as typeof it;
 
 const componentNames = componentNamesAll.filter((n) => ['toast', 'action-sheet'].includes(n));
 
@@ -607,6 +609,61 @@ class HiddenColumnsControllerAppComponent {
 })
 class HiddenColumnsControllerSSRModule {}
 
+const SERVER_RENDERING_TIMEOUT = new InjectionToken<number>('SERVER_RENDERING_TIMEOUT');
+
+interface LimitedGridOptions {
+  dataSource: unknown;
+  columns?: unknown[] | null;
+  customizeColumns?: CustomizeColumns;
+  stateStoring?: unknown;
+}
+
+const LIMITED_GRID_OPTIONS = new InjectionToken<LimitedGridOptions>('LIMITED_GRID_OPTIONS');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid
+      [dataSource]="options.dataSource"
+      [columns]="options.columns ?? null"
+      [customizeColumns]="options.customizeColumns"
+      [stateStoring]="options.stateStoring"
+    ></dx-data-grid>
+  `,
+})
+class LimitedGridAppComponent {
+  options = inject(LIMITED_GRID_OPTIONS);
+}
+
+@NgModule({
+  declarations: [LimitedGridAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LimitedGridAppComponent],
+  providers: [
+    ...serverProviders,
+    { provide: DX_SERVER_RENDERING_TIMEOUT, useFactory: () => inject(SERVER_RENDERING_TIMEOUT) },
+  ],
+})
+class LimitedGridSSRModule {}
+
+const renderLimitedGrid = (options: LimitedGridOptions, timeout: number): Promise<string> => renderModule(
+  LimitedGridSSRModule,
+  {
+    document: serverDocument,
+    url: '/',
+    extraProviders: [
+      { provide: LIMITED_GRID_OPTIONS, useValue: options },
+      { provide: SERVER_RENDERING_TIMEOUT, useValue: timeout },
+    ],
+  },
+);
+
+const silentStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise(() => {}),
+});
+
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
     const classNames = Array.from(element.classList).sort();
@@ -742,7 +799,7 @@ describe('DataGrid server rendering', () => {
     expect(html).not.toContain('dx-list');
   });
 
-  it('should keep rendering pending while the store does not answer', async () => {
+  itZoneless('should keep rendering pending while the store does not answer', async () => {
     let answer: (rows: typeof gridRows) => void = () => {};
     const render = renderGrid(new CustomStore({
       key: 'id',
@@ -862,6 +919,72 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-error-row');
     expect(html).toContain('dx-list');
+  });
+});
+
+describe('Server rendering timeout', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  itZoneless('should finish rendering when the store does not answer within the timeout', async () => {
+    const render = renderLimitedGrid({ dataSource: silentStore(), columns: ['id', 'text'] }, 300);
+
+    expect(await isRenderedWithin(render, 100)).toBe(false);
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+
+    const html = await render;
+
+    expect(html).toContain('dx-datagrid');
+    expect(countText(html, 'first')).toBe(0);
+  });
+
+  itZoneless('should finish rendering when state restoring does not finish within the timeout', async () => {
+    const render = renderLimitedGrid({
+      dataSource: gridRows,
+      columns: ['id', 'text'],
+      stateStoring: {
+        enabled: true,
+        type: 'custom',
+        customLoad: () => new Promise(() => {}),
+        customSave: () => {},
+      },
+    }, 300);
+
+    expect(await isRenderedWithin(render, 100)).toBe(false);
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+    expect(await render).toContain('dx-datagrid');
+  });
+
+  itZoneless('should finish rendering when columns are not applied within the timeout', async () => {
+    const render = renderLimitedGrid({
+      dataSource: gridRows.map((row) => ({ ...row, category: 1 })),
+      columns: null,
+      customizeColumns: addCategoryLookup(silentStore()),
+    }, 300);
+
+    expect(await isRenderedWithin(render, 100)).toBe(false);
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+    expect(await render).toContain('dx-datagrid');
+  });
+
+  itZoneless('should render rows when the store answers within the timeout', async () => {
+    const html = await renderLimitedGrid({ dataSource: delayedStore(), columns: ['id', 'text'] }, 1000);
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+
+  itZoneless('should not hold rendering when the timeout is zero', async () => {
+    const render = renderLimitedGrid({ dataSource: silentStore(), columns: ['id', 'text'] }, 0);
+
+    expect(await isRenderedWithin(render, 150)).toBe(true);
+  });
+
+  itWithZone('should not hold rendering in zone mode', async () => {
+    const render = renderLimitedGrid({ dataSource: silentStore(), columns: ['id', 'text'] }, 10000);
+
+    expect(await isRenderedWithin(render, 1000)).toBe(true);
   });
 });
 

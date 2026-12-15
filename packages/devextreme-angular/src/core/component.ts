@@ -21,6 +21,7 @@ import {
   createNgModule,
   inject,
   Injector,
+  InjectionToken,
   PendingTasks,
 } from '@angular/core';
 
@@ -44,7 +45,7 @@ import {
 
 import { DxIntegrationModule } from './integration';
 
-import { createZoneMode, type ZoneMode } from './zone-mode';
+import { createZoneMode, isZoneless, type ZoneMode } from './zone-mode';
 
 config({
   buyNowLink: 'https://go.devexpress.com/Licensing_Installer_Watermark_DevExtremeAngular.aspx',
@@ -53,6 +54,15 @@ config({
 
 const SERVER_RENDERING_CHECK_DELAY = 10;
 
+const SERVER_RENDERING_TIMEOUT = 10000;
+
+const MAX_TIMER_DELAY = 2 ** 31 - 1;
+
+export const DX_SERVER_RENDERING_TIMEOUT = new InjectionToken<number>('DX_SERVER_RENDERING_TIMEOUT', {
+  providedIn: 'root',
+  factory: () => SERVER_RENDERING_TIMEOUT,
+});
+
 interface ServerRenderingState {
   instance: any;
   dataSource: any;
@@ -60,6 +70,7 @@ interface ServerRenderingState {
   columnsApplied?: boolean;
   removeTask?: () => void;
   timer?: ReturnType<typeof setTimeout>;
+  deadline?: ReturnType<typeof setTimeout>;
 }
 
 let serverStateKey;
@@ -108,9 +119,13 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private readonly pendingTasks = inject(PendingTasks);
 
+  private readonly serverRenderingTimeout = inject(DX_SERVER_RENDERING_TIMEOUT);
+
   protected readonly serverRenderingWaitsForReady: boolean = false;
 
   private serverRendering?: ServerRenderingState;
+
+  private serverRenderingExpiredInstance?: unknown;
 
   private readonly onServerRenderingChanged = () => {
     this._updateServerRendering(false);
@@ -119,7 +134,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   private readonly onServerOptionChanged = (e: { name: string }) => {
     const state = this.serverRendering;
     if (e.name === 'dataSource' && state) {
-      state.removeTask ??= this.pendingTasks.add();
+      this._addServerRenderingTask(state);
       this._scheduleServerRenderingCheck(state, 0);
     }
   };
@@ -133,7 +148,11 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   };
 
   private _holdServerRenderingWhileLoading() {
-    if (!isPlatformServer(this.platformId) || !this.instance) {
+    if (!this.instance
+      || !isPlatformServer(this.platformId)
+      || !isZoneless(this.ngZone)
+      || !(this.serverRenderingTimeout > 0)
+      || this.serverRenderingExpiredInstance === this.instance) {
       return;
     }
 
@@ -163,7 +182,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     }
 
     if (this._isServerRenderingPending(state, dataSource)) {
-      state.removeTask ??= this.pendingTasks.add();
+      this._addServerRenderingTask(state);
       if (!dataSource?.isLoading()) {
         this._scheduleServerRenderingCheck(state, SERVER_RENDERING_CHECK_DELAY);
       }
@@ -216,13 +235,39 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   private _scheduleServerRenderingCheck(state: ServerRenderingState, delay: number) {
     clearTimeout(state.timer);
-    state.timer = this.ngZone.runOutsideAngular(() => setTimeout(() => {
+    state.timer = setTimeout(() => {
       this._updateServerRendering(true);
-    }, delay));
+    }, delay);
+  }
+
+  private _addServerRenderingTask(state: ServerRenderingState) {
+    if (state.removeTask) {
+      return;
+    }
+
+    state.removeTask = this.pendingTasks.add();
+
+    const timeout = this.serverRenderingTimeout;
+    if (timeout <= MAX_TIMER_DELAY) {
+      state.deadline = setTimeout(() => {
+        this._expireServerRendering(state);
+      }, timeout);
+    }
+  }
+
+  private _expireServerRendering(state: ServerRenderingState) {
+    if (this.serverRendering !== state) {
+      return;
+    }
+
+    this.serverRenderingExpiredInstance = state.instance;
+    this._stopServerRendering();
   }
 
   private _releaseServerRenderingTask(state: ServerRenderingState) {
     clearTimeout(state.timer);
+    clearTimeout(state.deadline);
+    state.deadline = undefined;
     const { removeTask } = state;
     state.removeTask = undefined;
     removeTask?.();
