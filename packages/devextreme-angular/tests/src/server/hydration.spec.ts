@@ -479,20 +479,23 @@ const responseRows = [{ id: 7, text: 'alpha', category: 1 }, { id: 8, text: 'bet
 
 const LATE_ROWS_INITIAL = new InjectionToken<unknown[] | null>('LATE_ROWS_INITIAL');
 
+const LATE_ROWS_RESPONSE = new InjectionToken<unknown>('LATE_ROWS_RESPONSE', { factory: () => responseRows });
+
 @Component({
   selector: 'app-root',
   standalone: false,
   template: '<dx-data-grid [dataSource]="rows()" [columns]="columns"></dx-data-grid>',
 })
 class LateRowsAppComponent {
-  rows = signal<unknown[] | null>(inject(LATE_ROWS_INITIAL));
+  rows = signal<unknown>(inject(LATE_ROWS_INITIAL));
 
   columns = lookupColumnsWith(delayedLookupStore());
 
   constructor() {
+    const response = inject(LATE_ROWS_RESPONSE);
     inject(PendingTasks).run(() => new Promise<void>((resolve) => {
       setTimeout(() => {
-        this.rows.set(responseRows);
+        this.rows.set(response);
         resolve();
       }, 100);
     }));
@@ -1033,7 +1036,7 @@ describe('Server rendering after a failed load', () => {
     expect(countText(html, 'first')).toBe(0);
   });
 
-  it('should finish rendering when a load is rejected synchronously before the first view check', async () => {
+  it('should finish rendering when a store rejects the load synchronously', async () => {
     const html = await renderModule(SyncRejectedSSRModule, { document: serverDocument, url: '/' });
 
     expect(html).toContain('dx-error-row');
@@ -1101,6 +1104,25 @@ describe('DataGrid data source replacement server rendering', () => {
       expect(countText(html, 'beta')).toBe(1);
       expect(countText(html, 'Books')).toBe(2);
     });
+  });
+
+  it('should render rows of a preloaded data source that replaces rendered rows when a column has an async lookup', async () => {
+    const preloaded = new DataSource({ store: responseRows, paginate: false });
+    await preloaded.load();
+
+    const html = await renderModule(LateRowsSSRModule, {
+      document: serverDocument,
+      url: '/',
+      extraProviders: [
+        { provide: LATE_ROWS_INITIAL, useValue: [{ id: 1, text: 'old', category: 1 }] },
+        { provide: LATE_ROWS_RESPONSE, useValue: preloaded },
+      ],
+    });
+
+    expect(countText(html, 'old')).toBe(0);
+    expect(countText(html, 'alpha')).toBe(1);
+    expect(countText(html, 'beta')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
   });
 
   it('should finish rendering when a data source that replaces an array is rejected', async () => {
