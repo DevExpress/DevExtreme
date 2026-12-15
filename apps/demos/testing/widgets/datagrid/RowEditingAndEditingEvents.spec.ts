@@ -1,9 +1,10 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { describeManualTest, testScreenshot } from '../../../utils/visual-tests/playwright/manual-test';
 
 describeManualTest('DataGrid', 'RowEditing', { width: 900, height: 600 }, () => {
   test('RowEditing', async ({ page }) => {
     const input = page.locator('.dx-datagrid-rowsview').locator('input').nth(1);
+    const dialogYesButton = page.locator('.dx-dialog-buttons').locator('.dx-dialog-button').nth(0);
 
     await page.locator('.dx-link-edit').nth(0).click();
 
@@ -31,10 +32,12 @@ describeManualTest('DataGrid', 'RowEditing', { width: 900, height: 600 }, () => 
 
     await page.locator('#clear').click();
     await page.locator('.dx-link-delete').nth(2).click();
+    // The dialog focuses its first button when it has been shown.
+    await expect(dialogYesButton).toBeFocused();
 
     await testScreenshot(page, 'datagrid_row_editing_and_editing_events_7_desktop.png');
 
-    await page.locator('.dx-dialog-buttons').locator('.dx-dialog-button').nth(0).click();
+    await dialogYesButton.click();
 
     await testScreenshot(page, 'datagrid_row_editing_and_editing_events_8_desktop.png');
   });
