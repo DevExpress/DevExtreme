@@ -69,7 +69,9 @@ interface ServerRenderingState {
   failedDataSource?: unknown;
   columnsApplied?: boolean;
   awaitingDataChange?: boolean;
+  awaitingColumnsChange?: boolean;
   dataController?: any;
+  columnsController?: any;
   removeTask?: () => void;
   timer?: ReturnType<typeof setTimeout>;
   deadline?: ReturnType<typeof setTimeout>;
@@ -133,12 +135,29 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     this._updateServerRendering(false);
   };
 
-  private readonly onServerOptionChanged = (e: { name: string }) => {
+  private readonly onServerOptionChanged = (e: { name: string; fullName?: string }) => {
     const state = this.serverRendering;
-    if (e.name === 'dataSource' && state) {
+    if (!state) {
+      return;
+    }
+
+    if (e.name === 'dataSource') {
       state.awaitingDataChange = !!state.dataController;
-      this._addServerRenderingTask(state);
-      this._scheduleServerRenderingCheck(state, 0);
+    } else if (this._isServerReapplyingColumns(state, e)) {
+      state.awaitingColumnsChange = true;
+    } else {
+      return;
+    }
+
+    this._addServerRenderingTask(state);
+    this._scheduleServerRenderingCheck(state, 0);
+  };
+
+  private readonly onServerColumnsChanged = () => {
+    const state = this.serverRendering;
+    if (state?.awaitingColumnsChange) {
+      state.awaitingColumnsChange = false;
+      this._updateServerRendering(false);
     }
   };
 
@@ -170,13 +189,16 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     if (this.serverRendering?.instance !== this.instance) {
       this._stopServerRendering();
-      const dataController = this._getServerDataController();
+      const dataController = this._getServerController('data');
+      const columnsController = this._getServerController('columns');
       this.serverRendering = {
         instance: this.instance,
         dataSource: null,
         dataController: typeof dataController?.changed?.add === 'function' ? dataController : undefined,
+        columnsController: typeof columnsController?.columnsChanged?.add === 'function' ? columnsController : undefined,
       };
       this.serverRendering.dataController?.changed.add(this.onServerDataChanged);
+      this.serverRendering.columnsController?.columnsChanged.add(this.onServerColumnsChanged);
       this.instance.on('optionChanged', this.onServerOptionChanged);
       this.instance.on('contentReady', this.onServerRenderingChanged);
     }
@@ -214,7 +236,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   }
 
   private _isServerRenderingPending(state: ServerRenderingState, dataSource: any): boolean {
-    if (state.awaitingDataChange) {
+    if (state.awaitingDataChange || state.awaitingColumnsChange) {
       return true;
     }
 
@@ -243,16 +265,21 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     return !state.columnsApplied;
   }
 
-  private _getServerDataController(): any {
-    return this.serverRenderingWaitsForReady ? this.instance.getController?.('data') : undefined;
+  private _isServerReapplyingColumns(state: ServerRenderingState, e: { name: string; fullName?: string }): boolean {
+    return (e.fullName === 'columns' || e.name === 'customizeColumns')
+      && state.columnsController?.isDataSourceAdapterApplied?.() === true;
+  }
+
+  private _getServerController(name: 'data' | 'columns'): any {
+    return this.serverRenderingWaitsForReady ? this.instance.getController?.(name) : undefined;
   }
 
   private _isServerApplyingColumns(): boolean {
-    return this._getServerDataController()?.isDataSourceAdapterApplying === true;
+    return this._getServerController('data')?.isDataSourceAdapterApplying === true;
   }
 
   private _isServerRestoringState(): boolean {
-    return this._getServerDataController()?.isStateLoading?.() === true;
+    return this._getServerController('data')?.isStateLoading?.() === true;
   }
 
   private _scheduleServerRenderingCheck(state: ServerRenderingState, delay: number) {
@@ -307,6 +334,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     state.instance.off('optionChanged', this.onServerOptionChanged);
     state.instance.off('contentReady', this.onServerRenderingChanged);
     state.dataController?.changed.remove(this.onServerDataChanged);
+    state.columnsController?.columnsChanged.remove(this.onServerColumnsChanged);
     this._releaseServerRenderingTask(state);
   }
 

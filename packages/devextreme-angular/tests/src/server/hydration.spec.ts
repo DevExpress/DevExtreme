@@ -443,7 +443,7 @@ const syncRejectedStore = () => new CustomStore({
   selector: 'app-root',
   standalone: false,
   template: `
-    <dx-data-grid [dataSource]="gridDataSource" [columns]="['id', 'text']" [loadingTimeout]="null"></dx-data-grid>
+    <dx-data-grid [dataSource]="gridDataSource" [columns]="['id', 'text']" (onInitialized)="loadImmediately($event)"></dx-data-grid>
     <dx-list [dataSource]="listDataSource" displayExpr="text" (onInitialized)="neverReady($event)"></dx-list>
   `,
 })
@@ -451,6 +451,10 @@ class SyncRejectedAppComponent {
   gridDataSource = syncRejectedStore();
 
   listDataSource = syncRejectedStore();
+
+  loadImmediately({ component }: { component: { option: (name: string, value: unknown) => void } }): void {
+    component.option('loadingTimeout', null);
+  }
 
   neverReady({ component }: { component: { isReady: () => boolean } }): void {
     component.isReady = () => false;
@@ -530,6 +534,55 @@ class LateRejectedAppComponent {
   providers: serverProviders,
 })
 class LateRejectedSSRModule {}
+
+type LateColumnsChange = (app: LateColumnsAppComponent) => void;
+
+const LATE_COLUMNS_CHANGE = new InjectionToken<LateColumnsChange>('LATE_COLUMNS_CHANGE');
+
+const LATE_COLUMNS_ROWS = new InjectionToken<unknown[] | null>('LATE_COLUMNS_ROWS');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-data-grid [dataSource]="rows" [columns]="columns()" [customizeColumns]="customizeColumns()"></dx-data-grid>',
+})
+class LateColumnsAppComponent {
+  rows = inject(LATE_COLUMNS_ROWS);
+
+  columns = signal<unknown[]>(['id', 'text', 'category']);
+
+  customizeColumns = signal<CustomizeColumns | undefined>(undefined);
+
+  constructor() {
+    const change = inject(LATE_COLUMNS_CHANGE);
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        change(this);
+        resolve();
+      }, 100);
+    }));
+  }
+}
+
+@NgModule({
+  declarations: [LateColumnsAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LateColumnsAppComponent],
+  providers: serverProviders,
+})
+class LateColumnsSSRModule {}
+
+const renderLateColumns = (
+  change: LateColumnsChange,
+  rows: unknown[] | null = gridRows.map((row) => ({ ...row, category: 1 })),
+): Promise<string> => renderModule(LateColumnsSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [
+    { provide: LATE_COLUMNS_CHANGE, useValue: change },
+    { provide: LATE_COLUMNS_ROWS, useValue: rows },
+  ],
+});
 
 interface GridInternals {
   isReady: () => boolean;
@@ -985,6 +1038,46 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-error-row');
     expect(html).toContain('dx-list');
+  });
+});
+
+describe('DataGrid columns replacement server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should render lookup values of columns replaced after the data is loaded', async () => {
+    const html = await renderLateColumns((app) => app.columns.set(lookupColumnsWith(delayedLookupStore())));
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should render lookup values of a lookup added by customizeColumns after the data is loaded', async () => {
+    const html = await renderLateColumns((app) => app.customizeColumns.set(addCategoryLookup(delayedLookupStore())));
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should finish rendering when a lookup of replaced columns is rejected', async () => {
+    const render = renderLateColumns((app) => app.columns.set(lookupColumnsWith(rejectedLookupStore())));
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+
+    const html = await render;
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+  });
+
+  it('should finish rendering when columns of a grid without a data source are replaced', async () => {
+    const render = renderLateColumns((app) => app.columns.set(lookupColumnsWith(delayedLookupStore())), null);
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+    expect(await render).toContain('dx-datagrid');
   });
 });
 
