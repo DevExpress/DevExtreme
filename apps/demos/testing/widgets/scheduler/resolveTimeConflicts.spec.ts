@@ -12,7 +12,7 @@ const waitForAllDay = (page: Page): Promise<void> => expect(page.locator('.dx-sc
 const waitForPopupOpened = (page: Page): Promise<void> => expect.poll(() => page
   .locator('.dx-scheduler-appointment-popup .dx-overlay-content')
   .first()
-  .evaluate((content) => Math.abs(content.getBoundingClientRect().width - content.offsetWidth) < 1
+  .evaluate((content: HTMLElement) => Math.abs(content.getBoundingClientRect().width - content.offsetWidth) < 1
     && content.getAnimations().length === 0)).toBe(true);
 
 describeManualTest('Scheduler', 'ResolveTimeConflicts', { width: 900, height: 600 }, () => {
