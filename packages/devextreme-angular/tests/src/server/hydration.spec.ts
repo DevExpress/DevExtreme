@@ -1,6 +1,7 @@
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
 import {
   AfterViewChecked,
+  ApplicationRef,
   Component,
   destroyPlatform,
   NgModule,
@@ -462,6 +463,150 @@ class SyncRejectedAppComponent {
 })
 class SyncRejectedSSRModule {}
 
+interface GridInternals {
+  isReady: () => boolean;
+  getController: (name: string) => any;
+  getDataSource: () => unknown;
+}
+
+interface GridInternalsSnapshot {
+  hasDataSource: boolean;
+  columnsApplied: unknown;
+  columnsApplying: unknown;
+  stateLoading: unknown;
+  ready: unknown;
+}
+
+const STORE_RESPONSE_DELAY = 50;
+
+const PROBE_DELAY = 25;
+
+class GridProbe {
+  grid?: GridInternals;
+
+  readonly snapshots: Record<string, GridInternalsSnapshot> = {};
+
+  takeWhileLoading(name: string): void {
+    setTimeout(() => this.take(name), PROBE_DELAY);
+  }
+
+  take(name: string): void {
+    if (!this.grid) {
+      return;
+    }
+
+    const columns = this.grid.getController('columns');
+    const data = this.grid.getController('data');
+
+    this.snapshots[name] = {
+      hasDataSource: !!this.grid.getDataSource(),
+      columnsApplied: columns?.isDataSourceAdapterApplied?.(),
+      columnsApplying: data?.isDataSourceAdapterApplying,
+      stateLoading: data?.isStateLoading?.(),
+      ready: this.grid.isReady?.(),
+    };
+  }
+}
+
+interface GridProbeOptions {
+  dataSource: unknown;
+  columns: unknown[] | null;
+  customizeColumns?: CustomizeColumns;
+  stateStoring?: unknown;
+}
+
+const GRID_PROBE = new InjectionToken<GridProbe>('GRID_PROBE');
+
+const GRID_PROBE_OPTIONS = new InjectionToken<GridProbeOptions>('GRID_PROBE_OPTIONS');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid
+      [dataSource]="options.dataSource"
+      [columns]="options.columns"
+      [customizeColumns]="options.customizeColumns"
+      [stateStoring]="options.stateStoring"
+      (onInitialized)="probe.grid = $event.component"
+    ></dx-data-grid>
+  `,
+})
+class GridProbeAppComponent {
+  probe = inject(GRID_PROBE);
+
+  options = inject(GRID_PROBE_OPTIONS);
+
+  constructor() {
+    inject(ApplicationRef).whenStable().then(() => this.probe.take('stable'));
+  }
+}
+
+@NgModule({
+  declarations: [GridProbeAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [GridProbeAppComponent],
+  providers: serverProviders,
+})
+class GridProbeSSRModule {}
+
+const renderGridProbe = (probe: GridProbe, options: GridProbeOptions): Promise<string> => renderModule(
+  GridProbeSSRModule,
+  {
+    document: serverDocument,
+    url: '/',
+    extraProviders: [
+      { provide: GRID_PROBE, useValue: probe },
+      { provide: GRID_PROBE_OPTIONS, useValue: options },
+    ],
+  },
+);
+
+const probedStore = (probe: GridProbe, name: string, rows: unknown[]) => new CustomStore({
+  key: 'id',
+  load: () => {
+    probe.takeWhileLoading(name);
+    return new Promise((resolve) => { setTimeout(() => resolve(rows), STORE_RESPONSE_DELAY); });
+  },
+});
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid
+      [dataSource]="rows"
+      [columns]="['id', 'text']"
+      (onInitialized)="hideColumnsController($event)"
+    ></dx-data-grid>
+  `,
+})
+class HiddenColumnsControllerAppComponent {
+  rows = gridRows;
+
+  hideColumnsController({ component }: { component: GridInternals }): void {
+    const getController = component.getController.bind(component);
+    component.getController = (name) => {
+      const controller = getController(name);
+      return name === 'columns'
+        ? new Proxy(controller, {
+          get: (target, key, receiver) => (key === 'isDataSourceAdapterApplied'
+            ? undefined
+            : Reflect.get(target, key, receiver)),
+        })
+        : controller;
+    };
+  }
+}
+
+@NgModule({
+  declarations: [HiddenColumnsControllerAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [HiddenColumnsControllerAppComponent],
+  providers: serverProviders,
+})
+class HiddenColumnsControllerSSRModule {}
+
 class TestHelpers {
   static normalizeClassNames(element: HTMLElement): void {
     const classNames = Array.from(element.classList).sort();
@@ -717,6 +862,109 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-error-row');
     expect(html).toContain('dx-list');
+  });
+});
+
+describe('DataGrid internals used to hold server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  const renderedGridState: GridInternalsSnapshot = {
+    hasDataSource: true,
+    columnsApplied: true,
+    columnsApplying: false,
+    stateLoading: false,
+    ready: true,
+  };
+
+  const rowsWithCategory = gridRows.map((row) => ({ ...row, category: 1 }));
+
+  const lookupColumns = (probe: GridProbe): unknown[] => [
+    'id',
+    'text',
+    {
+      dataField: 'category',
+      lookup: {
+        dataSource: probedStore(probe, 'lookupLoading', [{ id: 1, name: 'Books' }]),
+        valueExpr: 'id',
+        displayExpr: 'name',
+      },
+    },
+  ];
+
+  it('should report the grid as not ready while the store is loading', async () => {
+    const probe = new GridProbe();
+
+    const html = await renderGridProbe(probe, {
+      dataSource: probedStore(probe, 'dataLoading', gridRows),
+      columns: ['id', 'text'],
+    });
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(probe.snapshots.dataLoading).toMatchObject({ hasDataSource: true, ready: false });
+    expect(probe.snapshots.dataLoading?.columnsApplied).not.toBe(true);
+    expect(probe.snapshots.stable).toEqual(renderedGridState);
+  });
+
+  it('should report columns as not applied while a lookup of a local array is loading', async () => {
+    const probe = new GridProbe();
+
+    const html = await renderGridProbe(probe, {
+      dataSource: rowsWithCategory,
+      columns: lookupColumns(probe),
+    });
+
+    expect(countText(html, 'Books')).toBe(2);
+    expect(probe.snapshots.lookupLoading).toMatchObject({ hasDataSource: true, ready: false });
+    expect(probe.snapshots.lookupLoading?.columnsApplied).not.toBe(true);
+    expect(probe.snapshots.stable).toEqual(renderedGridState);
+  });
+
+  it('should report columns as applying while a lookup added in customizeColumns is loading', async () => {
+    const probe = new GridProbe();
+
+    const html = await renderGridProbe(probe, {
+      dataSource: rowsWithCategory,
+      columns: null,
+      customizeColumns: addCategoryLookup(probedStore(probe, 'lookupLoading', [{ id: 1, name: 'Books' }])),
+    });
+
+    expect(countText(html, 'Books')).toBe(2);
+    expect(probe.snapshots.lookupLoading?.columnsApplying).toBe(true);
+    expect(probe.snapshots.stable).toEqual(renderedGridState);
+  });
+
+  it('should report state as loading and have no data source while an async customLoad is pending', async () => {
+    const probe = new GridProbe();
+
+    const html = await renderGridProbe(probe, {
+      dataSource: gridRows,
+      columns: ['id', 'text'],
+      stateStoring: {
+        enabled: true,
+        type: 'custom',
+        customLoad: () => {
+          probe.takeWhileLoading('stateLoading');
+          return new Promise((resolve) => { setTimeout(() => resolve({}), STORE_RESPONSE_DELAY); });
+        },
+        customSave: () => {},
+      },
+    });
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(probe.snapshots.stateLoading).toMatchObject({ hasDataSource: false, stateLoading: true });
+    expect(probe.snapshots.stable).toEqual(renderedGridState);
+  });
+
+  it('should finish rendering when the columns controller does not expose its state', async () => {
+    const render = renderModule(HiddenColumnsControllerSSRModule, { document: serverDocument, url: '/' });
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+
+    const html = await render;
+
+    expect(countText(html, 'first')).toBe(1);
   });
 });
 

@@ -193,7 +193,12 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
       return false;
     }
 
-    state.columnsApplied = this.instance.getController?.('columns')?.isDataSourceAdapterApplied?.() === true;
+    const columnsController = this.instance.getController?.('columns');
+    if (typeof columnsController?.isDataSourceAdapterApplied !== 'function') {
+      return false;
+    }
+
+    state.columnsApplied = columnsController.isDataSourceAdapterApplied() === true;
     return !state.columnsApplied;
   }
 
