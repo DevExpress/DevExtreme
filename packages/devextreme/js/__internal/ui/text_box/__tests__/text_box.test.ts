@@ -1,6 +1,7 @@
 import {
-  afterEach, describe, expect, it,
+  afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
+import config from '@js/core/config';
 import $ from '@js/core/renderer';
 
 import TextBox, { type TextBoxProperties } from '../text_box';
@@ -43,5 +44,34 @@ describe('TextBox search mode and the clear button', () => {
     instance.option('mode', 'text');
 
     expect(instance.option('showClearButton')).toBe(false);
+  });
+});
+
+describe('TextBox in a shadow root', () => {
+  beforeEach(() => {
+    config({ copyStylesToShadowDom: false });
+  });
+
+  afterEach(() => {
+    textBoxes.forEach((instance) => instance.dispose());
+    textBoxes.length = 0;
+    document.body.innerHTML = '';
+    config({ copyStylesToShadowDom: true });
+  });
+
+  it('removes focus from the input on blur()', () => {
+    const host = $('<div>').appendTo(document.body).get<HTMLElement>(0);
+    const shadowRoot = host.attachShadow({ mode: 'open' });
+    const element = shadowRoot.appendChild(document.createElement('div'));
+    const instance = new TextBox(element, {});
+    textBoxes.push(instance);
+
+    instance.focus();
+
+    expect(shadowRoot.activeElement).toBe(instance.$element().find('.dx-texteditor-input').get(0));
+
+    instance.blur();
+
+    expect(shadowRoot.activeElement).toBe(null);
   });
 });

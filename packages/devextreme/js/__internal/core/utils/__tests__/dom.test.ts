@@ -5,8 +5,10 @@ import $ from '@js/core/renderer';
 import {
   addAriaDescriptionId,
   getAriaDescriptionIds,
+  getDeepActiveElement,
   isElementInDom,
   removeAriaDescriptionId,
+  resetActiveElement,
   setAriaDescriptionIds,
 } from '@ts/core/utils/dom';
 
@@ -227,6 +229,76 @@ describe('DOM utils', () => {
       host.attachShadow({ mode: 'open' }).appendChild(element);
 
       expect(isElementInDom($(element))).toBe(false);
+    });
+  });
+
+  describe('getDeepActiveElement', () => {
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('should return the focused element of the document', () => {
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement()).toBe(input);
+    });
+
+    it('should return the focused element inside nested shadow roots', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      const innerHost = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'));
+      const input = innerHost.attachShadow({ mode: 'open' }).appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement()).toBe(input);
+    });
+
+    it('should return the focused element inside a shadow root nested in the root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.attachShadow({ mode: 'open' }).appendChild(element);
+      const innerHost = element.appendChild(document.createElement('div'));
+      const input = innerHost.attachShadow({ mode: 'open' }).appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement(element)).toBe(input);
+    });
+  });
+
+  describe('resetActiveElement', () => {
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('should blur the focused element of the document', () => {
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      resetActiveElement();
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('should blur the focused element inside a shadow root when no element is passed', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      const shadowRoot = host.attachShadow({ mode: 'open' });
+      const input = shadowRoot.appendChild(document.createElement('input'));
+      input.focus();
+
+      resetActiveElement();
+
+      expect(shadowRoot.activeElement).toBe(null);
+    });
+
+    it('should blur the focused element in the shadow root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      const shadowRoot = host.attachShadow({ mode: 'open' });
+      shadowRoot.appendChild(element);
+      const input = element.appendChild(document.createElement('input'));
+      input.focus();
+
+      resetActiveElement(element);
+
+      expect(shadowRoot.activeElement).toBe(null);
     });
   });
 });

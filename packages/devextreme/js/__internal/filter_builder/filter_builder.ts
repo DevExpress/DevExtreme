@@ -879,7 +879,7 @@ class FilterBuilder extends Widget<FilterBuilderProperties> implements EditorFac
   }
 
   _isFocusOnEditorParts($editor: dxElementWrapper, target?: EngineTarget): boolean {
-    const activeElement = target || domAdapter.getActiveElement();
+    const activeElement = target || domAdapter.getActiveElement($editor.get<HTMLElement>(0));
     const isFocusOnEditor = $(activeElement).closest($editor).length > 0;
     if (isFocusOnEditor) {
       return true;

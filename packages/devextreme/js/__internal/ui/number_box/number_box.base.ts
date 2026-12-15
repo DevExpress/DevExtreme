@@ -275,7 +275,7 @@ class NumberBoxBase<
     const { useLargeSpinButtons } = this.option();
     const $input = this._input();
 
-    if (!useLargeSpinButtons && domAdapter.getActiveElement() !== $input[0]) {
+    if (!useLargeSpinButtons && domAdapter.getActiveElement($input[0]) !== $input[0]) {
       eventsEngine.trigger($input, 'focus');
     }
   }
