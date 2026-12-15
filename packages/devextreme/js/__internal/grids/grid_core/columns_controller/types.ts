@@ -188,6 +188,14 @@ export type DisplayValueColumn = Pick<
   'displayValueMap' | 'calculateDisplayValue' | 'type' | 'calculateGroupValue'
 > & { lookup?: Pick<NonNullable<Column['lookup']>, 'calculateCellValue'> };
 
+export interface ColumnOptionChange {
+  column: Column;
+  columnIndex: number | undefined;
+  optionName: string;
+  value: unknown;
+  prevValue: unknown;
+}
+
 export interface ColumnsChanges {
   changeTypes: {
     sorting?: boolean;
@@ -205,6 +213,7 @@ export interface ColumnsChanges {
     all?: boolean;
     length: number;
   };
+  optionChanges?: ColumnOptionChange[];
   columnIndex?: number;
   columnIndices?: number[];
   appliedFilters?: DataFilter[];
