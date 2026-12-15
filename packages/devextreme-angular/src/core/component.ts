@@ -47,6 +47,9 @@ import { DxIntegrationModule } from './integration';
 
 import { createZoneMode, isZoneless, type ZoneMode } from './zone-mode';
 
+import WARNING_CODES from './warning-codes';
+import { logWarning } from './warning-helper';
+
 config({
   buyNowLink: 'https://go.devexpress.com/Licensing_Installer_Watermark_DevExtremeAngular.aspx',
   licensingDocLink: 'https://www.devexpress.com/go/Licensing_Documentation_DevExpress_Angular.aspx',
@@ -311,6 +314,10 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     this.serverRenderingExpiredInstance = state.instance;
     this._stopServerRendering();
+    logWarning(WARNING_CODES.SERVER_RENDERING_TIMEOUT_EXPIRED, {
+      widget: state.instance.NAME ?? this.constructor.name,
+      timeout: this.serverRenderingTimeout,
+    });
   }
 
   private _releaseServerRenderingTask(state: ServerRenderingState) {

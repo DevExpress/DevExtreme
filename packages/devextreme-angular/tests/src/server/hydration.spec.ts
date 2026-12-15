@@ -1138,8 +1138,15 @@ describe('DataGrid data source replacement server rendering', () => {
 });
 
 describe('Server rendering timeout', () => {
+  let warnSpy: MockInstance;
+
+  const timeoutWarnings = (): string[] => warnSpy.mock.calls
+    .map(([message]) => String(message))
+    .filter((message) => message.startsWith('W3002'));
+
   beforeEach(() => {
     destroyPlatform();
+    warnSpy = vi.spyOn(console, 'warn');
   });
 
   itZoneless('should finish rendering when the store does not answer within the timeout', async () => {
@@ -1152,6 +1159,17 @@ describe('Server rendering timeout', () => {
 
     expect(html).toContain('dx-datagrid');
     expect(countText(html, 'first')).toBe(0);
+  });
+
+  itZoneless('should warn once when the timeout expires', async () => {
+    await renderLimitedGrid({ dataSource: silentStore(), columns: ['id', 'text'] }, 300);
+
+    const warnings = timeoutWarnings();
+
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('dxDataGrid');
+    expect(warnings[0]).toContain('300 ms');
+    expect(warnings[0]).toContain('DX_SERVER_RENDERING_TIMEOUT');
   });
 
   itZoneless('should finish rendering when state restoring does not finish within the timeout', async () => {
@@ -1188,6 +1206,7 @@ describe('Server rendering timeout', () => {
 
     expect(countText(html, 'first')).toBe(1);
     expect(countText(html, 'second')).toBe(1);
+    expect(timeoutWarnings()).toHaveLength(0);
   });
 
   itZoneless('should not hold rendering when the timeout is zero', async () => {
