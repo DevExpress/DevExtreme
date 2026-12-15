@@ -8,8 +8,33 @@ export const getTestPageUrl = (libraries: Library[]): string => (
   libraries.length === 0 ? TEST_PAGE_URL : `${TEST_PAGE_URL}?libraries=${libraries.join(',')}`
 );
 
+const FIRST_FRAME_TIMEOUT = 3000;
+
+const drawsFrames = (page: Page): Promise<boolean> => page.evaluate(
+  (timeout) => new Promise<boolean>((resolve) => {
+    // eslint-disable-next-line no-restricted-syntax -- a deadline for the first frame, not a wait
+    setTimeout(() => resolve(false), timeout);
+    requestAnimationFrame(() => resolve(true));
+  }),
+  FIRST_FRAME_TIMEOUT,
+);
+
+// Now and then Chrome draws no frame of a freshly loaded page: its scripts run, but every
+// screenshot and every actionability check waits for a frame until it times out. The page is
+// loaded once more then; a page that still draws nothing fails the test at once.
 export async function openTestPage(page: Page, url: string): Promise<void> {
   await page.goto(url);
+
+  if (!await drawsFrames(page)) {
+    // eslint-disable-next-line no-console
+    console.warn(`${url} drew no frame in ${FIRST_FRAME_TIMEOUT} ms, reloading it`);
+    await page.reload();
+
+    if (!await drawsFrames(page)) {
+      throw new Error(`${url} draws no frames after a reload`);
+    }
+  }
+
   await page.waitForFunction(() => !!(window as any).DevExpress);
 }
 
