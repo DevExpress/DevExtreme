@@ -9,7 +9,7 @@ import type {
   DataChange, PagingOptionName, PagingResult, ProcessedItem, RefreshOptions,
 } from '@ts/grids/grid_core/data_controller/types';
 import type { DataSourceController } from '@ts/grids/grid_core/data_source/data_source_controller';
-import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
+import type { ChangedEvent, RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
 import type { ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
 import type { ItemSizes, VirtualItemsCount } from '@ts/grids/grid_core/virtual_data_loader/types';
 
@@ -60,6 +60,8 @@ export const virtualScrollingDataControllerExtender = (
   private _viewportChanging?: boolean;
 
   private _needUpdateViewportAfterLoading?: boolean;
+
+  private viewportChangedWhileLoading?: boolean;
 
   private _itemCount?: number;
 
@@ -120,6 +122,7 @@ export const virtualScrollingDataControllerExtender = (
           const allowedTopOffset = browser.mozilla || browser.chrome ? 1 : 0; // T884308
           if ($rowElement && top && top > allowedTopOffset) {
             top = Math.round(top + Number(getOuterHeight($rowElement)) * (itemIndex % 1));
+            this.viewportChangedWhileLoading = false;
             scrollable.scrollTo({ top });
           }
         }
@@ -148,6 +151,7 @@ export const virtualScrollingDataControllerExtender = (
     this._visibleItems = isLegacyScrolling ? [] : null;
     this._viewportChanging = false;
     this._needUpdateViewportAfterLoading = false;
+    this.viewportChangedWhileLoading = false;
 
     if (!this._rowsScrollController) {
       this._rowsScrollController = new VirtualScrollController(
@@ -732,6 +736,7 @@ export const virtualScrollingDataControllerExtender = (
 
     if (isDefined(value)) {
       this._silentOption(VISIBLE_PAGE_INDEX, value);
+      this.viewportChangedWhileLoading = false;
       this.pageChanged.fire();
       return;
     }
@@ -834,6 +839,10 @@ export const virtualScrollingDataControllerExtender = (
 
     if (virtualPaging && this._isLoading) {
       this._needUpdateViewportAfterLoading = true;
+
+      if (this._viewportChanging) {
+        this.viewportChangedWhileLoading = true;
+      }
     }
 
     if (!virtualPaging || !changedParams) {
@@ -877,7 +886,32 @@ export const virtualScrollingDataControllerExtender = (
 
     if (this._needUpdateViewportAfterLoading) {
       this._needUpdateViewportAfterLoading = false;
+      this.viewportChangedWhileLoading = false;
       this.loadViewport({ checkLoadedParamsOnly: true });
+    }
+  }
+
+  private loadViewportChangedWhileLoading(): void {
+    if (!this.viewportChangedWhileLoading) {
+      return;
+    }
+
+    this._needUpdateViewportAfterLoading = false;
+    this.viewportChangedWhileLoading = false;
+    this._viewportChanging = true;
+    this.loadViewport({ checkLoadedParamsOnly: true });
+    this._viewportChanging = false;
+  }
+
+  protected dataChangedHandler(e?: ChangedEvent): void {
+    super.dataChangedHandler(e);
+
+    // refresh() and loadPages() reset _repaintChangesOnly after this handler,
+    // so they load the changed viewport themselves when they are done
+    const isRepaintChangesOnlyInUse = this._repaintChangesOnly !== undefined;
+
+    if (!isRepaintChangesOnlyInUse && e?.changeType !== 'loadError') {
+      this.loadViewportChangedWhileLoading();
     }
   }
 
@@ -975,7 +1009,9 @@ export const virtualScrollingDataControllerExtender = (
       dataSourceAdapter.resetCurrentTotalCount();
     }
 
-    return super.refresh(options);
+    return super.refresh(options).done(() => {
+      this.loadViewportChangedWhileLoading();
+    });
   }
 
   public virtualItemsCount(): VirtualItemsCount | undefined {
