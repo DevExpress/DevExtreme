@@ -942,11 +942,12 @@ class Overlay<
 
   // Note: method helps Scheduler Appointments to avoid Focus Race Condition
   _forceFocusLost(): void {
-    const activeElement = domAdapter.getActiveElement();
+    const content = this._$content?.get<HTMLElement>(0);
+    const activeElement = domAdapter.getActiveElement(content);
     const shouldResetActiveElement = !!this._$content?.find(activeElement).length;
 
     if (shouldResetActiveElement) {
-      domUtils.resetActiveElement();
+      domUtils.resetActiveElement(content);
     }
   }
 

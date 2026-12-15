@@ -1,4 +1,3 @@
-import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { each } from '@js/core/utils/iterator';
@@ -6,6 +5,7 @@ import {
   isDefined, isRenderer, isString, isWindow,
 } from '@js/core/utils/type';
 import { getWindow } from '@js/core/utils/window';
+import domAdapter from '@ts/core/dom_adapter';
 
 interface ClipboardEventLike {
   originalEvent?: { clipboardData?: DataTransfer | null };
@@ -38,8 +38,18 @@ export const getParentNode = (
   node: Node,
 ): Node | null => node.parentNode ?? getRootNodeHost(node) ?? null;
 
-export const resetActiveElement = (): void => {
-  const activeElement = domAdapter.getActiveElement();
+export const getDeepActiveElement = (element?: HTMLElement): HTMLElement => {
+  let activeElement = domAdapter.getActiveElement(element);
+
+  while (activeElement.shadowRoot?.activeElement) {
+    activeElement = domAdapter.getActiveElement(activeElement.shadowRoot);
+  }
+
+  return activeElement;
+};
+
+export const resetActiveElement = (element?: HTMLElement): void => {
+  const activeElement = getDeepActiveElement(element);
 
   if (activeElement && activeElement !== domAdapter.getBody()) {
     activeElement.blur?.();
@@ -187,7 +197,6 @@ export const createTextElementHiddenCopy = (
 
 export const insertBefore = (element: Element, newElement?: Node | null): Element => {
   if (newElement) {
-    // @ts-expect-error insertElement moves any nodes
     domAdapter.insertElement(element.parentNode, newElement, element);
   }
   return element;

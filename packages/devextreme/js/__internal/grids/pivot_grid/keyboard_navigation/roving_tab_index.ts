@@ -18,7 +18,7 @@ export interface RovingTabIndexComponent {
     (): RovingTabIndexComponentOptions;
     (optionName: string): unknown;
   };
-  element: () => Element | undefined;
+  element: () => HTMLElement | undefined;
 }
 
 export interface RovingTabIndexOptions {
@@ -87,7 +87,7 @@ export class RovingTabIndex {
   }
 
   containsActiveElement(): boolean {
-    const activeElement = domAdapter.getActiveElement();
+    const activeElement = domAdapter.getActiveElement(this.options.component.element());
 
     return this.getItems()
       .some((item) => item === activeElement || item.contains(activeElement));
