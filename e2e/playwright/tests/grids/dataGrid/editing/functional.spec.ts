@@ -12,6 +12,7 @@ import DataGrid from '../../../../models/dataGrid';
 import SelectBox from '../../../../models/selectBox';
 import { getData } from '../../helpers/generateDataSourceData';
 import { getFirstDataRow } from '../../helpers/getFirstDataRow';
+import { waitForQueuedTimers } from '../../helpers/waitForQueuedTimers';
 import { typeText } from '../../../../helpers/typeText';
 
 const DEFAULT_CONFIG = {
@@ -135,6 +136,9 @@ test.describe('Editing.Functional', () => {
     // The Tabs are meant to come while the save waits for its promise.
     await expect.poll(getSavingCount).toBe(1);
     await expect.poll(() => dataGrid.isReady()).toBe(true);
+    // A moment after the save starts, the grid focuses the edited cell's editor again: a Tab
+    // before that is undone.
+    await waitForQueuedTimers(page);
     await page.keyboard.press('Tab');
     await dataGrid.getDataCell(1, 0).expectFocusVisible();
     await page.keyboard.press('Tab');
