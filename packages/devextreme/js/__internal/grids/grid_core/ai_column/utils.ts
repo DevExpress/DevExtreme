@@ -1,5 +1,9 @@
 import { isDefined } from '@ts/core/utils/type';
-import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
+import type {
+  Column,
+  ColumnOptionChange,
+  ColumnsChanges,
+} from '@ts/grids/grid_core/columns_controller/types';
 
 import type { ProcessedItem } from '../data_controller/types';
 import type { RawItemData } from '../data_source_adapter/types';
@@ -48,6 +52,11 @@ export const isKeyMissingInData = (
     (item) => keyFields.some((field) => !(field in item)),
   );
 };
+
+export const getAIColumnOptionChanges = (
+  e: ColumnsChanges,
+): ColumnOptionChange[] => (e.optionChanges ?? [])
+  .filter(({ column }) => column.type === AI_COLUMN_NAME);
 
 const isOptionNameWithoutRepaint = (optionName: string): boolean => AI_OPTION_NAMES_WITHOUT_REPAINT
   .some((name) => optionName === name || optionName.startsWith(`${name}.`));

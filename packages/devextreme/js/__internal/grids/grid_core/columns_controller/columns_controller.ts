@@ -146,8 +146,6 @@ export class ColumnsController extends modules.Controller {
 
   public columnsChanged!: Callback<[ColumnsChanges]>;
 
-  public aiColumnOptionChanged!: Callback<[Column, string, unknown]>;
-
   private columnChanges?: ColumnsChanges;
 
   private isWarnedAboutUnsupportedProperties?: boolean;
@@ -255,7 +253,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   protected callbackNames(): string[] {
-    return ['columnsChanged', 'aiColumnOptionChanged'];
+    return ['columnsChanged'];
   }
 
   public getColumnByPath(path: string): Column | undefined;
@@ -2062,10 +2060,6 @@ export class ColumnsController extends modules.Controller {
         value: newValue,
         prevValue,
       });
-    }
-
-    if (column.type === AI_COLUMN_NAME) {
-      this.aiColumnOptionChanged.fire(column, optionName, newValue);
     }
   }
 

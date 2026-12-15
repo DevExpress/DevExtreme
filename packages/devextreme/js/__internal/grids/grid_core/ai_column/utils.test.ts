@@ -10,6 +10,7 @@ import type {
 import type { ProcessedItem } from '../data_controller/types';
 import type { RawItemData } from '../data_source_adapter/types';
 import {
+  getAIColumnOptionChanges,
   getDataFromRowItems,
   isAIColumnAutoMode,
   isAIOptionChangeWithoutRepaint,
@@ -395,6 +396,20 @@ const createColumnsChanges = (
     optionChanges,
   };
 };
+
+describe('getAIColumnOptionChanges', () => {
+  it('should return option changes of AI columns only', () => {
+    const aiChange = createOptionChange(aiColumn, 'ai.prompt');
+    const dataChange = createOptionChange(dataColumn, 'caption');
+
+    expect(getAIColumnOptionChanges(createColumnsChanges([aiChange, dataChange])))
+      .toEqual([aiChange]);
+  });
+
+  it('should return an empty array when there are no option changes', () => {
+    expect(getAIColumnOptionChanges(createColumnsChanges([]))).toEqual([]);
+  });
+});
 
 describe('isAIOptionChangeWithoutRepaint', () => {
   it.each([

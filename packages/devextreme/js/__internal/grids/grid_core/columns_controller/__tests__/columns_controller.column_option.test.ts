@@ -336,38 +336,6 @@ describe('columnOption', () => {
 
       expect(columnsChanged).toHaveBeenCalledTimes(1);
     });
-
-    it('should notify about an option change of an AI column', async () => {
-      const { columnsController } = await createGrid({
-        columns: [{
-          type: 'ai',
-          name: 'ai',
-          caption: 'AI',
-          ai: {
-            aiIntegration: new AIIntegration({
-              sendRequest: (): SendRequestResult => ({ promise: Promise.resolve('{}'), abort: (): void => {} }),
-            }),
-          },
-        }],
-      });
-      const [column] = columnsController.getColumns();
-      const aiColumnOptionChanged = jest.fn();
-      columnsController.aiColumnOptionChanged.add(aiColumnOptionChanged);
-
-      columnsController.columnOption(0, 'caption', 'New');
-
-      expect(aiColumnOptionChanged).toHaveBeenCalledWith(column, 'caption', 'New');
-    });
-
-    it('should not notify about an option change of a regular column', async () => {
-      const { columnsController } = await createGrid({ columns: [{ dataField: 'a' }] });
-      const aiColumnOptionChanged = jest.fn();
-      columnsController.aiColumnOptionChanged.add(aiColumnOptionChanged);
-
-      columnsController.columnOption(0, 'caption', 'New');
-
-      expect(aiColumnOptionChanged).not.toHaveBeenCalled();
-    });
   });
 
   describe('optionChanges', () => {
