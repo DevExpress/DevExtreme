@@ -3287,6 +3287,73 @@ describe('DropDownButton', () => {
     });
   });
 
+  describe('when options that do not affect rendering are updated via apiColumnOption', () => {
+    it.each([
+      ['ai.prompt', 'Updated prompt'],
+      ['ai.mode', 'manual'],
+      ['ai.aiIntegration', new AIIntegration({
+        sendRequest(): RequestResult {
+          return {
+            promise: Promise.resolve('{}'),
+            abort: (): void => {},
+          };
+        },
+      })],
+      ['ai.popup.width', 400],
+      ['ai.editorOptions.placeholder', 'Placeholder'],
+    ])('should not re-render header cells on the %s change', async (optionName, value) => {
+      const { component, instance } = await createDataGrid({
+        dataSource: [
+          { id: 1, name: 'Name 1', value: 10 },
+        ],
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          { dataField: 'name', caption: 'Name' },
+          { dataField: 'value', caption: 'Value' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+          },
+        ],
+      });
+      const headerCells = [...component.getHeaderCells()];
+
+      instance.columnOption('myColumn', optionName, value);
+
+      const currentHeaderCells = component.getHeaderCells();
+
+      headerCells.forEach((headerCell, index) => {
+        expect(currentHeaderCells[index]).toBe(headerCell);
+      });
+    });
+  });
+
+  describe('when emptyText is updated via apiColumnOption', () => {
+    it('should re-render header cells', async () => {
+      const { component, instance } = await createDataGrid({
+        dataSource: [
+          { id: 1, name: 'Name 1', value: 10 },
+        ],
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          { dataField: 'name', caption: 'Name' },
+          { dataField: 'value', caption: 'Value' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+          },
+        ],
+      });
+      const headerCell = component.getHeaderCells()[3];
+
+      instance.columnOption('myColumn', 'ai.emptyText', 'Empty');
+
+      expect(component.getHeaderCells()[3]).not.toBe(headerCell);
+    });
+  });
+
   describe('when click the \'Autofill with AI\' button', () => {
     it('AIPromptEditor should appear', async () => {
       const { component } = await createDataGrid({

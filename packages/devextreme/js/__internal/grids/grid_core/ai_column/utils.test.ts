@@ -1,13 +1,18 @@
 import {
   describe, expect, it,
 } from '@jest/globals';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type {
+  Column,
+  ColumnOptionChange,
+  ColumnsChanges,
+} from '@ts/grids/grid_core/columns_controller/types';
 
 import type { ProcessedItem } from '../data_controller/types';
 import type { RawItemData } from '../data_source_adapter/types';
 import {
   getDataFromRowItems,
   isAIColumnAutoMode,
+  isAIOptionChangeWithoutRepaint,
   isEditorOptions,
   isKeyMissingInData,
   isPopupOptions,
@@ -361,5 +366,102 @@ describe('isRefreshOption', () => {
     expect(isRefreshOption('ai', {
       prompt: 'Test',
     })).toBe(false);
+  });
+});
+
+const aiColumn = { type: 'ai', name: 'aiColumn', index: 0 } as Column;
+const dataColumn = { dataField: 'name', index: 1 } as Column;
+
+const createOptionChange = (
+  column: Column,
+  optionName: string,
+): ColumnOptionChange => ({
+  column,
+  columnIndex: column.index,
+  optionName,
+  value: 'value',
+  prevValue: undefined,
+});
+
+const createColumnsChanges = (
+  optionChanges: ColumnOptionChange[],
+): ColumnsChanges => {
+  const names = [...new Set(optionChanges.map(({ optionName }) => optionName.split('.')[0]))];
+  const optionNames = Object.fromEntries(names.map((name) => [name, true]));
+
+  return {
+    changeTypes: { columns: true, length: 1 },
+    optionNames: { ...optionNames, length: names.length },
+    optionChanges,
+  };
+};
+
+describe('isAIOptionChangeWithoutRepaint', () => {
+  it.each([
+    'ai.prompt',
+    'ai.mode',
+    'ai.aiIntegration',
+    'ai.popup',
+    'ai.popup.width',
+    'ai.editorOptions',
+    'ai.editorOptions.placeholder',
+  ])('should return true for the %s option', (optionName) => {
+    const changes = createColumnsChanges([createOptionChange(aiColumn, optionName)]);
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(true);
+  });
+
+  it('should return true for several options', () => {
+    const changes = createColumnsChanges([
+      createOptionChange(aiColumn, 'ai.prompt'),
+      createOptionChange(aiColumn, 'ai.popup.width'),
+    ]);
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(true);
+  });
+
+  it.each([
+    'ai',
+    'ai.emptyText',
+    'ai.noDataText',
+    'ai.showHeaderMenu',
+    'ai.promptText',
+  ])('should return false for the %s option', (optionName) => {
+    const changes = createColumnsChanges([createOptionChange(aiColumn, optionName)]);
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(false);
+  });
+
+  it('should return false when an option is changed along with another option', () => {
+    const changes = createColumnsChanges([
+      createOptionChange(aiColumn, 'ai.prompt'),
+      createOptionChange(aiColumn, 'caption'),
+    ]);
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(false);
+  });
+
+  it('should return false for an option of a regular column', () => {
+    const changes = createColumnsChanges([createOptionChange(dataColumn, 'ai.prompt')]);
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(false);
+  });
+
+  it('should return false for another change type', () => {
+    const changes = {
+      ...createColumnsChanges([createOptionChange(aiColumn, 'ai.prompt')]),
+      changeTypes: { columns: true, sorting: true, length: 2 },
+    } as ColumnsChanges;
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(false);
+  });
+
+  it('should return false when there are no option changes', () => {
+    const changes = {
+      ...createColumnsChanges([]),
+      optionNames: { ai: true, length: 1 },
+    } as ColumnsChanges;
+
+    expect(isAIOptionChangeWithoutRepaint(changes)).toBe(false);
   });
 });

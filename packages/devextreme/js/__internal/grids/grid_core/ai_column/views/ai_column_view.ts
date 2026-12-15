@@ -3,7 +3,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { Item, ItemClickEvent, Properties as DropDownProperties } from '@js/ui/drop_down_button';
 import DropDownButton from '@js/ui/drop_down_button';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 
 import type { ColumnHeadersView } from '../../column_headers/column_headers';
 import type { ColumnsResizerViewController } from '../../columns_resizing_reordering/columns_resizing_reordering';
@@ -15,6 +15,7 @@ import type { AIPromptEditorViewController } from '../controllers/ai_prompt_edit
 import { createAIHeaderContainer, createChatSparkleOutlineIcon } from '../dom';
 import {
   isAIColumnHeader,
+  isAIOptionChangeWithoutRepaint,
   isHeaderDropDownButtonVisible,
   isPromptOption,
 } from '../utils';
@@ -158,6 +159,12 @@ export const columnHeadersViewExtender = (
     }
 
     return renderingTemplate;
+  }
+
+  protected _columnOptionChanged(e: ColumnsChanges): void {
+    if (!isAIOptionChangeWithoutRepaint(e)) {
+      super._columnOptionChanged(e);
+    }
   }
 
   private aiColumnOptionChanged(column: Column, optionName: string, value: unknown): void {

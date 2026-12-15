@@ -351,6 +351,139 @@ describe('AI data', () => {
     });
   });
 
+  describe('when repaintChangesOnly is enabled', () => {
+    it('should render only AI cells', async () => {
+      const { component } = await createDataGrid({
+        dataSource: items,
+        keyExpr: 'id',
+        repaintChangesOnly: true,
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          { dataField: 'name', caption: 'Name' },
+          { dataField: 'value', caption: 'Value' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+            ai: {
+              aiIntegration: new AIIntegration({
+                sendRequest(): RequestResult {
+                  return {
+                    promise: new Promise<string>((resolve) => {
+                      resolve('{"1":"AI Response 1","2":"AI Response 2"}');
+                    }),
+                    abort: (): void => {},
+                  };
+                },
+              }),
+            },
+          },
+        ],
+      });
+      const cells = [...component.getDataCells(0), ...component.getDataCells(1)];
+
+      component.apiColumnOption('myColumn', 'ai.prompt', 'Initial prompt');
+      await Promise.resolve();
+
+      compareCellNodes(
+        cells,
+        [...component.getDataCells(0), ...component.getDataCells(1)],
+      );
+    });
+  });
+
+  describe('when an option that does not affect rendering is changed', () => {
+    const createAIIntegration = (): AIIntegration => new AIIntegration({
+      sendRequest(): RequestResult {
+        return {
+          promise: new Promise<string>((resolve) => {
+            resolve('{"1":"AI Response 1","2":"AI Response 2"}');
+          }),
+          abort: (): void => {},
+        };
+      },
+    });
+
+    it.each([
+      ['ai.mode', 'manual'],
+      ['ai.aiIntegration', createAIIntegration()],
+    ])('should not render cells on the %s change', async (optionName, value) => {
+      const { component } = await createDataGrid({
+        dataSource: items,
+        keyExpr: 'id',
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          { dataField: 'name', caption: 'Name' },
+          { dataField: 'value', caption: 'Value' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+            ai: {
+              prompt: 'Initial prompt',
+              aiIntegration: createAIIntegration(),
+            },
+          },
+        ],
+      });
+      const cells = [...component.getDataCells(0), ...component.getDataCells(1)];
+
+      component.apiColumnOption('myColumn', optionName, value);
+      await Promise.resolve();
+
+      const currentCells = [...component.getDataCells(0), ...component.getDataCells(1)];
+
+      cells.forEach((cell, index) => {
+        expect(currentCells[index]).toBe(cell);
+      });
+      expect(component.getDataCell(0, 3).getText()).toBe('AI Response 1');
+    });
+  });
+
+  describe('when prompt is changed in manual mode', () => {
+    it('should clear AI cells', async () => {
+      const { component, instance } = await createDataGrid({
+        dataSource: items,
+        keyExpr: 'id',
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          { dataField: 'name', caption: 'Name' },
+          { dataField: 'value', caption: 'Value' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+            ai: {
+              mode: 'manual',
+              prompt: 'Initial prompt',
+              aiIntegration: new AIIntegration({
+                sendRequest(): RequestResult {
+                  return {
+                    promise: new Promise<string>((resolve) => {
+                      resolve('{"1":"AI Response 1","2":"AI Response 2"}');
+                    }),
+                    abort: (): void => {},
+                  };
+                },
+              }),
+            },
+          },
+        ],
+      });
+
+      instance.sendAIColumnRequest('myColumn');
+      await flushAsync();
+
+      expect(component.getDataCell(0, 3).getText()).toBe('AI Response 1');
+      expect(component.getDataCell(1, 3).getText()).toBe('AI Response 2');
+
+      component.apiColumnOption('myColumn', 'ai.prompt', 'Updated prompt');
+
+      expect(component.getDataCell(0, 3).getText()).toBe(EMPTY_CELL_TEXT);
+      expect(component.getDataCell(1, 3).getText()).toBe(EMPTY_CELL_TEXT);
+    });
+  });
+
   describe('when the key is compound', () => {
     it('should render each row\'s own AI value', async () => {
       let sentKeys: string[] = [];
