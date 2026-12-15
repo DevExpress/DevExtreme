@@ -1,10 +1,6 @@
-const testGlobalExports = require('../../helpers/publicModulesHelper.js');
-const { version } = require('core/version');
-
 require('bundles/modules/core');
 
-testGlobalExports({
-    'DevExpress': DevExpress
-}, {
-    'VERSION': version
+QUnit.test('DevExpress has no VERSION field', function(assert) {
+    assert.ok(DevExpress.assertDevExtremeVersion, 'bundle filled the namespace');
+    assert.notOk('VERSION' in DevExpress);
 });
