@@ -332,6 +332,10 @@ test.describe('Virtual Columns.Functional', () => {
 
     await page.keyboard.press('Shift+Tab');
 
+    await expect(cancelButton).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+
     await expect(saveButton).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
