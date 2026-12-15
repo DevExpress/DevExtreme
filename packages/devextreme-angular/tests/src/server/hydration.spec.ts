@@ -197,6 +197,44 @@ const renderTreeList = (
   ],
 });
 
+const STATE_STORING = new InjectionToken<unknown>('STATE_STORING');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid [dataSource]="gridRows" [columns]="['id', 'text']" [stateStoring]="stateStoring"></dx-data-grid>
+    <dx-tree-list
+      [dataSource]="treeRows"
+      [columns]="['id', 'text']"
+      keyExpr="id"
+      parentIdExpr="parentId"
+      [stateStoring]="stateStoring"
+    ></dx-tree-list>
+  `,
+})
+class StateStoringAppComponent {
+  gridRows = gridRows;
+
+  treeRows = treeRows;
+
+  stateStoring = inject(STATE_STORING);
+}
+
+@NgModule({
+  declarations: [StateStoringAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [StateStoringAppComponent],
+  providers: serverProviders,
+})
+class StateStoringSSRModule {}
+
+const renderWithStateStoring = (stateStoring: unknown): Promise<string> => renderModule(StateStoringSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{ provide: STATE_STORING, useValue: stateStoring }],
+});
+
 const isRenderedWithin = (render: Promise<string>, timeout: number): Promise<boolean> => Promise.race([
   render.then(() => true),
   new Promise<boolean>((resolve) => { setTimeout(() => resolve(false), timeout); }),
@@ -514,6 +552,31 @@ describe('DataGrid server rendering', () => {
 
     expect(countText(html, 'first')).toBe(1);
     expect(countText(html, 'second')).toBe(1);
+  });
+});
+
+describe('State storing server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should render rows of DataGrid and TreeList after state is restored from local storage', async () => {
+    const html = await renderWithStateStoring({ enabled: true, storageKey: 'ssr-state' });
+
+    expect(countText(html, 'first')).toBe(2);
+    expect(countText(html, 'second')).toBe(2);
+  });
+
+  it('should render rows of DataGrid and TreeList after state is loaded asynchronously', async () => {
+    const html = await renderWithStateStoring({
+      enabled: true,
+      type: 'custom',
+      customLoad: () => new Promise((resolve) => { setTimeout(() => resolve({}), 50); }),
+      customSave: () => {},
+    });
+
+    expect(countText(html, 'first')).toBe(2);
+    expect(countText(html, 'second')).toBe(2);
   });
 });
 

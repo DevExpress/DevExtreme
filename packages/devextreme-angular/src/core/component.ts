@@ -51,7 +51,7 @@ config({
   licensingDocLink: 'https://www.devexpress.com/go/Licensing_Documentation_DevExpress_Angular.aspx',
 });
 
-const SERVER_APPLYING_COLUMNS_CHECK_DELAY = 10;
+const SERVER_RENDERING_CHECK_DELAY = 10;
 
 interface ServerRenderingState {
   instance: any;
@@ -148,10 +148,10 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
       state.dataSource = dataSource;
     }
 
-    if (dataSource && this._isServerRenderingPending(dataSource)) {
+    if (this._isServerRenderingPending(dataSource)) {
       state.removeTask ??= this.pendingTasks.add();
-      if (this._isServerApplyingColumns()) {
-        this._scheduleServerRenderingCheck(state, SERVER_APPLYING_COLUMNS_CHECK_DELAY);
+      if (this._isServerApplyingColumns() || this._isServerRestoringState()) {
+        this._scheduleServerRenderingCheck(state, SERVER_RENDERING_CHECK_DELAY);
       }
     } else if (state.removeTask) {
       if (canRelease) {
@@ -163,15 +163,26 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   }
 
   private _isServerRenderingPending(dataSource: any): boolean {
+    if (!dataSource) {
+      return this._isServerRestoringState();
+    }
+
     return dataSource.isLoading()
       || (this.serverRenderingWaitsForReady
         && (this._isServerApplyingColumns()
           || (dataSource.isLoaded?.() === false && this.instance.isReady?.() === false)));
   }
 
+  private _getServerDataController(): any {
+    return this.serverRenderingWaitsForReady ? this.instance.getController?.('data') : undefined;
+  }
+
   private _isServerApplyingColumns(): boolean {
-    return this.serverRenderingWaitsForReady
-      && this.instance.getController?.('data')?.isDataSourceAdapterApplying === true;
+    return this._getServerDataController()?.isDataSourceAdapterApplying === true;
+  }
+
+  private _isServerRestoringState(): boolean {
+    return this._getServerDataController()?.isStateLoading?.() === true;
   }
 
   private _scheduleServerRenderingCheck(state: ServerRenderingState, delay: number) {
