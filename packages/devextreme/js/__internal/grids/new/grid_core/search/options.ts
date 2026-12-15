@@ -23,10 +23,15 @@ export const defaultOptions: Options = {
   searchPanel: {
     highlightCaseSensitive: false,
     highlightSearchText: true,
-    placeholder: undefined,
     searchVisibleColumnsOnly: false,
     text: '',
     visible: false,
     width: 160,
   },
 };
+
+export const localizedOptions = {
+  searchPanel: {
+    placeholder: 'dxDataGrid-searchPanelPlaceholder',
+  },
+} satisfies Options;

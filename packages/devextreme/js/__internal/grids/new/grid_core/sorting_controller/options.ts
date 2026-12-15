@@ -14,10 +14,15 @@ export interface Options {
 
 export const defaultOptions = {
   sorting: {
-    ascendingText: undefined,
-    descendingText: undefined,
-    clearText: undefined,
     mode: 'single',
     showSortIndexes: true,
+  },
+} satisfies Options;
+
+export const localizedOptions = {
+  sorting: {
+    ascendingText: 'dxDataGrid-sortingAscendingText',
+    descendingText: 'dxDataGrid-sortingDescendingText',
+    clearText: 'dxDataGrid-sortingClearText',
   },
 } satisfies Options;
