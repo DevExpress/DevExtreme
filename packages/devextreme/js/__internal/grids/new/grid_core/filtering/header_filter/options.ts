@@ -17,10 +17,15 @@ export const defaultOptions: Options = {
       mode: 'contains',
       editorOptions: {},
     },
-    texts: {
-      emptyValue: undefined,
-      ok: undefined,
-      cancel: undefined,
-    },
   },
 };
+
+export const localizedOptions = {
+  headerFilter: {
+    texts: {
+      emptyValue: 'dxDataGrid-headerFilterEmptyValue',
+      ok: 'dxDataGrid-headerFilterOK',
+      cancel: 'dxDataGrid-headerFilterCancel',
+    },
+  },
+} satisfies Options;

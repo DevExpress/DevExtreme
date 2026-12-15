@@ -1,7 +1,6 @@
 /* eslint-disable spellcheck/spell-checker */
 // eslint-disable-next-line max-classes-per-file
 import type { DefaultOptionsRule } from '@js/core/options/utils';
-import { extend } from '@js/core/utils/extend';
 import Widget from '@js/ui/widget/ui.widget';
 import { DIContext } from '@ts/core/di/index';
 import { infernoRenderer } from '@ts/core/inferno_renderer';
@@ -29,7 +28,7 @@ import * as FilterControllerModule from './filtering/index';
 import { ItemsController } from './items_controller/items_controller';
 import { LifeCycleController } from './lifecycle/controller';
 import { MainView } from './main_view';
-import { defaultOptions, defaultOptionsRules, type Options } from './options';
+import { defaultOptionsRules, getDefaultOptions, type Options } from './options';
 import { PagerView } from './pager/view';
 import * as SearchControllerModule from './search/index';
 import * as SelectionControllerModule from './selection/index';
@@ -155,7 +154,7 @@ export class GridCoreNewBase<
     return {
       // @ts-expect-error
       ...super._getDefaultOptions() as {},
-      ...extend(true, {}, defaultOptions),
+      ...getDefaultOptions(),
     };
   }
 

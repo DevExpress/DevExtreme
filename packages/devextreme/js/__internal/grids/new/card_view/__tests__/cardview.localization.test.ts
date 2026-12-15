@@ -15,6 +15,7 @@ const testLocale = 'xx';
 const testMessages = {
   [testLocale]: {
     'dxDataGrid-columnChooserTitle': 'xx - Column Chooser',
+    'dxDataGrid-columnChooserEmptyText': 'xx - Drag a column here to hide it',
     'dxDataGrid-filterPanelCreateFilter': 'xx - Create Filter',
     'dxDataGrid-filterPanelClearFilter': 'xx - Clear',
     'dxDataGrid-filterPanelFilterEnabledHint': 'xx - Enable the filter',
@@ -62,6 +63,89 @@ describe('CardView', () => {
   describe('Localization', () => {
     afterEach(() => {
       locale('en');
+    });
+
+    describe('Default option values', () => {
+      it.each([
+        ['sorting.ascendingText', 'xx - Sort Ascending'],
+        ['sorting.descendingText', 'xx - Sort Descending'],
+        ['sorting.clearText', 'xx - Clear Sorting'],
+        ['noDataText', 'xx - No data'],
+        ['searchPanel.placeholder', 'xx - Search'],
+        ['pager.label', 'xx - Page navigation'],
+        ['columnChooser.title', 'xx - Column Chooser'],
+        ['columnChooser.emptyPanelText', 'xx - Drag a column here to hide it'],
+        ['editing.texts.confirmDeleteMessage', 'xx - Are you sure you want to delete this record?'],
+        ['editing.texts.deleteCard', 'xx - Delete'],
+        ['editing.texts.editCard', 'xx - Edit'],
+        ['editing.texts.saveCard', 'xx - Save'],
+        ['editing.texts.addCard', 'xx - Add a row'],
+        ['editing.texts.cancel', 'xx - Cancel'],
+        ['headerFilter.texts.emptyValue', 'xx - (Blanks)'],
+        ['headerFilter.texts.ok', 'xx - OK'],
+        ['headerFilter.texts.cancel', 'xx - Cancel'],
+        ['filterPanel.texts.createFilter', 'xx - Create Filter'],
+        ['filterPanel.texts.clearFilter', 'xx - Clear'],
+        ['filterPanel.texts.filterEnabledHint', 'xx - Enable the filter'],
+        ['filterBuilder.groupOperationDescriptions.and', 'xx - And'],
+        ['filterBuilder.groupOperationDescriptions.or', 'xx - Or'],
+        ['filterBuilder.groupOperationDescriptions.notAnd', 'xx - Not And'],
+        ['filterBuilder.groupOperationDescriptions.notOr', 'xx - Not Or'],
+        ['filterBuilder.filterOperationDescriptions.between', 'xx - Between'],
+        ['filterBuilder.filterOperationDescriptions.equal', 'xx - Equals'],
+        ['filterBuilder.filterOperationDescriptions.notEqual', 'xx - Not Equals'],
+        ['filterBuilder.filterOperationDescriptions.lessThan', 'xx - Less'],
+        ['filterBuilder.filterOperationDescriptions.lessThanOrEqual', 'xx - Less Or Equals'],
+        ['filterBuilder.filterOperationDescriptions.greaterThan', 'xx - Greater'],
+        ['filterBuilder.filterOperationDescriptions.greaterThanOrEqual', 'xx - Greater Or Equals'],
+        ['filterBuilder.filterOperationDescriptions.startsWith', 'xx - Starts With'],
+        ['filterBuilder.filterOperationDescriptions.contains', 'xx - Contains'],
+        ['filterBuilder.filterOperationDescriptions.notContains', 'xx - Not Contains'],
+        ['filterBuilder.filterOperationDescriptions.endsWith', 'xx - Ends With'],
+        ['filterBuilder.filterOperationDescriptions.isBlank', 'xx - Is Blank'],
+        ['filterBuilder.filterOperationDescriptions.isNotBlank', 'xx - Is Not Blank'],
+      ])('should return localized %s', async (optionName, expectedText) => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+        });
+
+        expect(instance.option(optionName)).toBe(expectedText);
+      });
+
+      it('should return the text set in options instead of the localized one', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+          sorting: {
+            ascendingText: 'Custom ascending',
+          },
+        });
+
+        expect(instance.option('sorting.ascendingText')).toBe('Custom ascending');
+        expect(instance.option('sorting.descendingText')).toBe('xx - Sort Descending');
+      });
+
+      it('should keep localized texts when a sibling option is changed', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+        });
+
+        instance.option('sorting', { mode: 'multiple' });
+
+        expect(instance.option('sorting.mode')).toBe('multiple');
+        expect(instance.option('sorting.ascendingText')).toBe('xx - Sort Ascending');
+      });
     });
 
     it('should use formatMessage for column captions', async () => {

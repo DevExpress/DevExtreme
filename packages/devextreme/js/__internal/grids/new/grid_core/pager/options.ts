@@ -21,6 +21,11 @@ export const defaultOptions = {
     visible: 'auto',
     showPageSizeSelector: false,
     allowedPageSizes: 'auto',
-    label: undefined,
+  },
+} satisfies Options;
+
+export const localizedOptions = {
+  pager: {
+    label: 'dxPagination-ariaLabel',
   },
 } satisfies Options;
