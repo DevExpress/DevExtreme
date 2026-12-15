@@ -465,6 +465,72 @@ class SyncRejectedAppComponent {
 })
 class SyncRejectedSSRModule {}
 
+const lookupColumnsWith = (lookupDataSource: unknown): unknown[] => [
+  'id',
+  'text',
+  { dataField: 'category', lookup: { dataSource: lookupDataSource, valueExpr: 'id', displayExpr: 'name' } },
+];
+
+const responseRows = [{ id: 7, text: 'alpha', category: 1 }, { id: 8, text: 'beta', category: 1 }];
+
+const LATE_ROWS_INITIAL = new InjectionToken<unknown[] | null>('LATE_ROWS_INITIAL');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-data-grid [dataSource]="rows()" [columns]="columns"></dx-data-grid>',
+})
+class LateRowsAppComponent {
+  rows = signal<unknown[] | null>(inject(LATE_ROWS_INITIAL));
+
+  columns = lookupColumnsWith(delayedLookupStore());
+
+  constructor() {
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        this.rows.set(responseRows);
+        resolve();
+      }, 100);
+    }));
+  }
+}
+
+@NgModule({
+  declarations: [LateRowsAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LateRowsAppComponent],
+  providers: serverProviders,
+})
+class LateRowsSSRModule {}
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: '<dx-data-grid [dataSource]="dataSource()" [columns]="columns"></dx-data-grid>',
+})
+class LateRejectedAppComponent {
+  dataSource = signal<unknown>([]);
+
+  columns = lookupColumnsWith(delayedLookupStore());
+
+  constructor() {
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        this.dataSource.set(rejectedStore());
+        resolve();
+      }, 100);
+    }));
+  }
+}
+
+@NgModule({
+  declarations: [LateRejectedAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LateRejectedAppComponent],
+  providers: serverProviders,
+})
+class LateRejectedSSRModule {}
+
 interface GridInternals {
   isReady: () => boolean;
   getController: (name: string) => any;
@@ -919,6 +985,40 @@ describe('Server rendering after a failed load', () => {
 
     expect(html).toContain('dx-error-row');
     expect(html).toContain('dx-list');
+  });
+});
+
+describe('DataGrid data source replacement server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  [
+    { name: 'an empty array', initial: [] },
+    { name: 'null', initial: null },
+  ].forEach(({ name, initial }) => {
+    it(`should render rows that replace ${name} when a column has an async lookup`, async () => {
+      const html = await renderModule(LateRowsSSRModule, {
+        document: serverDocument,
+        url: '/',
+        extraProviders: [{ provide: LATE_ROWS_INITIAL, useValue: initial }],
+      });
+
+      expect(countText(html, 'alpha')).toBe(1);
+      expect(countText(html, 'beta')).toBe(1);
+      expect(countText(html, 'Books')).toBe(2);
+    });
+  });
+
+  it('should finish rendering when a data source that replaces an array is rejected', async () => {
+    const render = renderModule(LateRejectedSSRModule, { document: serverDocument, url: '/' });
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+
+    const html = await render;
+
+    expect(html).toContain('dx-error-row');
+    expect(html).toContain('load failed');
   });
 });
 

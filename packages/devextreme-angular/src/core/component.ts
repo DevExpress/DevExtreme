@@ -68,6 +68,8 @@ interface ServerRenderingState {
   dataSource: any;
   failedDataSource?: unknown;
   columnsApplied?: boolean;
+  awaitingDataChange?: boolean;
+  dataController?: any;
   removeTask?: () => void;
   timer?: ReturnType<typeof setTimeout>;
   deadline?: ReturnType<typeof setTimeout>;
@@ -134,8 +136,17 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   private readonly onServerOptionChanged = (e: { name: string }) => {
     const state = this.serverRendering;
     if (e.name === 'dataSource' && state) {
+      state.awaitingDataChange = !!state.dataController;
       this._addServerRenderingTask(state);
       this._scheduleServerRenderingCheck(state, 0);
+    }
+  };
+
+  private readonly onServerDataChanged = () => {
+    const state = this.serverRendering;
+    if (state) {
+      state.awaitingDataChange = false;
+      this._updateServerRendering(false);
     }
   };
 
@@ -143,6 +154,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     const state = this.serverRendering;
     if (state) {
       state.failedDataSource = state.dataSource;
+      state.awaitingDataChange = false;
       this._updateServerRendering(false);
     }
   };
@@ -158,7 +170,13 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
     if (this.serverRendering?.instance !== this.instance) {
       this._stopServerRendering();
-      this.serverRendering = { instance: this.instance, dataSource: null };
+      const dataController = this._getServerDataController();
+      this.serverRendering = {
+        instance: this.instance,
+        dataSource: null,
+        dataController: typeof dataController?.changed?.add === 'function' ? dataController : undefined,
+      };
+      this.serverRendering.dataController?.changed.add(this.onServerDataChanged);
       this.instance.on('optionChanged', this.onServerOptionChanged);
       this.instance.on('contentReady', this.onServerRenderingChanged);
     }
@@ -196,6 +214,10 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   }
 
   private _isServerRenderingPending(state: ServerRenderingState, dataSource: any): boolean {
+    if (state.awaitingDataChange) {
+      return true;
+    }
+
     if (!dataSource) {
       return this._isServerRestoringState();
     }
@@ -284,6 +306,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
     state.dataSource?.off('loadError', this.onServerLoadError);
     state.instance.off('optionChanged', this.onServerOptionChanged);
     state.instance.off('contentReady', this.onServerRenderingChanged);
+    state.dataController?.changed.remove(this.onServerDataChanged);
     this._releaseServerRenderingTask(state);
   }
 
