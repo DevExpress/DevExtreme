@@ -47,7 +47,7 @@
     "watch": {
       "type": "boolean",
       "default": false,
-      "description": "Watch the sources via the TypeScript incremental watch program and re-emit changed files to outDir."
+      "description": "Watch the sources via the TypeScript incremental watch program and re-emit changed files to outDir. The tsconfig defines the source files; excludePatterns still apply."
     }
   }
 }

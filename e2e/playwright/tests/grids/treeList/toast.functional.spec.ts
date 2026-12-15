@@ -1,19 +1,8 @@
-import type { Page } from '@playwright/test';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import TreeList from '../../../models/treeList';
-
-const setToastDisplayTime = (page: Page, displayTime: number): Promise<void> => page.evaluate(
-  (time) => {
-    (window as any).DevExpress.ui.dxToast.defaultOptions({
-      options: {
-        displayTime: time,
-      },
-    });
-  },
-  displayTime,
-);
+import { setToastDisplayTime } from '../helpers/setToastDisplayTime';
 
 test.describe('Toasts in TreeList', () => {
   test('Toast should hide after the display time', async ({ page }) => {

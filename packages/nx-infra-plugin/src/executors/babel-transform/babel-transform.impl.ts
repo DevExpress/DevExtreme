@@ -78,6 +78,7 @@ async function transformFile(
   }
 
   const result = await babel.transformAsync(content, {
+    root: projectRoot,
     ...babelConfig,
     filename: filePath,
   });
