@@ -47,11 +47,12 @@ export class ServerRenderingTracker {
   }
 
   protected isPending(dataSource: any): boolean {
-    return !!dataSource?.isLoading();
+    return !!dataSource?.isLoading() || dataSource?._hasPendingStoreRequests?.() === true;
   }
 
   protected startsLoading(e: ServerRenderingOptionChange): boolean {
-    return e.name === 'dataSource';
+    return e.name === 'dataSource'
+      || (e.name === 'value' && !!this.instance.getDataSource?.());
   }
 
   protected onLoadError(): void {}

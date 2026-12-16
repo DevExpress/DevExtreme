@@ -15,6 +15,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { ServerModule, renderModule } from '@angular/platform-server';
+import { FormsModule } from '@angular/forms';
 import { DxServerModule } from 'devextreme-angular/server';
 import infernoRenderer from 'devextreme/core/inferno_renderer';
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
@@ -270,6 +271,49 @@ const renderChart = (dataSource: unknown): Promise<string> => renderModule(Chart
   url: '/',
   extraProviders: [{ provide: CHART_DATA_SOURCE, useValue: dataSource }],
 });
+
+const delayedKeyStore = () => new CustomStore({
+  key: 'id',
+  load: () => new Promise((resolve) => { setTimeout(() => resolve([{ id: 1, name: 'Books' }]), 50); }),
+  byKey: (key) => new Promise((resolve) => { setTimeout(() => resolve({ id: key, name: 'Books' }), 50); }),
+});
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-select-box class="by-value" [dataSource]="valueStore" valueExpr="id" displayExpr="name" [value]="1"></dx-select-box>
+    <dx-select-box class="by-model" [dataSource]="modelStore" valueExpr="id" displayExpr="name" [(ngModel)]="selectedId"></dx-select-box>
+    <dx-tag-box class="tags" [dataSource]="tagStore" valueExpr="id" displayExpr="name" [value]="[1]"></dx-tag-box>
+  `,
+})
+class EditorsAppComponent {
+  valueStore = delayedKeyStore();
+
+  modelStore = delayedKeyStore();
+
+  tagStore = delayedKeyStore();
+
+  selectedId = 1;
+}
+
+@NgModule({
+  declarations: [EditorsAppComponent],
+  imports: [ServerModule, FormsModule, DevExtremeModule],
+  bootstrap: [EditorsAppComponent],
+  providers: serverProviders,
+})
+class EditorsSSRModule {}
+
+const renderEditors = async (): Promise<Document> => {
+  const html = await renderModule(EditorsSSRModule, { document: serverDocument, url: '/' });
+
+  return new DOMParser().parseFromString(html, 'text/html');
+};
+
+const inputText = (doc: Document, selector: string): string | null => doc
+  .querySelector(`${selector} input.dx-texteditor-input`)
+  ?.getAttribute('value') ?? null;
 
 const SCHEDULER_RESOURCES = new InjectionToken<unknown[]>('SCHEDULER_RESOURCES');
 
@@ -1093,6 +1137,30 @@ describe('Chart server rendering', () => {
     const html = await renderChart(rejectedStore());
 
     expect(html).toContain('dx-chart');
+  });
+});
+
+describe('Editors server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  it('should render the text of a SelectBox value loaded by key', async () => {
+    const doc = await renderEditors();
+
+    expect(inputText(doc, '.by-value')).toBe('Books');
+  });
+
+  it('should render the text of a SelectBox ngModel value loaded by key', async () => {
+    const doc = await renderEditors();
+
+    expect(inputText(doc, '.by-model')).toBe('Books');
+  });
+
+  it('should render a TagBox tag of a value loaded from the store', async () => {
+    const doc = await renderEditors();
+
+    expect(doc.querySelector('.tags .dx-tag')?.textContent).toContain('Books');
   });
 });
 
