@@ -7,8 +7,8 @@ const WARNING_CODES = {
   },
   SERVER_RENDERING_TIMEOUT_EXPIRED: {
     code: 'W3002',
-    template: 'Server rendering stopped waiting for {widget} to load data after {timeout} ms. '
-      + 'The server HTML may not contain this data. To wait longer, provide a greater DX_SERVER_RENDERING_TIMEOUT value.',
+    template: 'Server rendering stopped waiting for {widget} after {timeout} ms. '
+      + 'The server HTML may not contain its data. To wait longer, provide a greater DX_SERVER_RENDERING_TIMEOUT value.',
   },
 } as const;
 
