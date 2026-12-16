@@ -41,7 +41,7 @@ describe('resolveLocalizedOptions', () => {
       sorting: {
         ascendingText: 'dxDataGrid-sortingAscendingText',
       },
-    };
+    } as const;
 
     resolveLocalizedOptions(localizedOptions);
 

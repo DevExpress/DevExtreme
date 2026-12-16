@@ -1,5 +1,6 @@
 import type { Mode } from '@js/common';
 import type { PagerBase } from '@js/ui/pagination';
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 
 export type PageSize = number | 'all';
 
@@ -28,4 +29,4 @@ export const localizedOptions = {
   pager: {
     label: 'dxPagination-ariaLabel',
   },
-} satisfies Options;
+} as const satisfies Options & LocalizedOptions;
