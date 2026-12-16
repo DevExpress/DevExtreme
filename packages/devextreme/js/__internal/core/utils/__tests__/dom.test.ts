@@ -262,6 +262,15 @@ describe('DOM utils', () => {
 
       expect(getDeepActiveElement(element)).toBe(input);
     });
+
+    it('should return null when the focused element is outside the shadow root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.attachShadow({ mode: 'open' }).appendChild(element);
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement(element)).toBe(null);
+    });
   });
 
   describe('resetActiveElement', () => {
@@ -299,6 +308,17 @@ describe('DOM utils', () => {
       resetActiveElement(element);
 
       expect(shadowRoot.activeElement).toBe(null);
+    });
+
+    it('should keep the focus outside the shadow root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.attachShadow({ mode: 'open' }).appendChild(element);
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      resetActiveElement(element);
+
+      expect(document.activeElement).toBe(input);
     });
   });
 });
