@@ -315,6 +315,9 @@ class SchedulerAppointments extends CollectionWidget<AppointmentCollectionProper
       allowAllDayResize: true,
       onAppointmentDblClick: null,
       groups: [],
+      disabledExpr: (data: SafeAppointment | undefined): boolean => (
+        data ? this.dataAccessors.get('disabled', data) : false
+      ),
     });
   }
 
