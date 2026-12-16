@@ -250,6 +250,128 @@ describe('HeaderPanel', () => {
     });
   });
 
+  describe('refreshToolbarByItem', () => {
+    const customItem: ToolbarItem = {
+      text: 'Custom',
+      location: 'after',
+      name: 'customButton',
+    };
+
+    it('should call _invalidate when the item is registered but has not been rendered', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.registerToolbarItem('customButton', customItem);
+      const invalidateSpy = jest.spyOn(headerPanel, '_invalidate');
+
+      headerPanel.refreshToolbarByItem('customButton');
+
+      expect(invalidateSpy).toHaveBeenCalled();
+    });
+
+    it('should call _invalidate when the item was rendered and has been removed since', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.applyToolbarItem('customButton', customItem);
+      headerPanel.render();
+      headerPanel.removeToolbarItem('customButton');
+      const invalidateSpy = jest.spyOn(headerPanel, '_invalidate');
+
+      headerPanel.refreshToolbarByItem('customButton');
+
+      expect(invalidateSpy).toHaveBeenCalled();
+    });
+
+    it('should not call _invalidate when the item is hidden before and after', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.applyToolbarItem('customButton', customItem);
+      headerPanel.render();
+      headerPanel.removeToolbarItem('customButton');
+      headerPanel.render();
+      const invalidateSpy = jest.spyOn(headerPanel, '_invalidate');
+
+      headerPanel.refreshToolbarByItem('customButton');
+
+      expect(invalidateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not call _invalidate while the provider returns nothing before and after', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.registerToolbarItem('customButton', () => undefined);
+      headerPanel.render();
+      const invalidateSpy = jest.spyOn(headerPanel, '_invalidate');
+
+      headerPanel.refreshToolbarByItem('customButton');
+
+      expect(invalidateSpy).not.toHaveBeenCalled();
+    });
+
+    it('should keep the rendered item names when a toolbar item is replaced by index', async () => {
+      let isShown = true;
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        toolbar: { items: [{ name: 'customButton' }] },
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.registerToolbarItem('customButton', () => (isShown ? customItem : undefined));
+      headerPanel.render();
+      isShown = false;
+      instance.option('toolbar.items[0]', { name: 'customButton', text: 'Replaced' });
+      const invalidateSpy = jest.spyOn(headerPanel, '_invalidate');
+
+      headerPanel.refreshToolbarByItem('customButton');
+
+      expect(invalidateSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('registerToolbarItem with a provider', () => {
+    it('should build the item on every render', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+      let text = 'First';
+
+      headerPanel.registerToolbarItem('customButton', () => ({ text, location: 'after' }));
+      headerPanel.render();
+      text = 'Second';
+      headerPanel.render();
+
+      const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items ?? [];
+
+      expect(toolbarItems).toEqual([
+        expect.objectContaining({ name: 'customButton', text: 'Second' }),
+      ]);
+    });
+
+    it('should leave the item out while the provider returns nothing', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+      });
+      const headerPanel = getHeaderPanel(instance);
+
+      headerPanel.registerToolbarItem('customButton', () => undefined);
+      headerPanel.render();
+
+      expect(headerPanel._toolbarOptions?.items).toEqual([]);
+    });
+  });
+
   describe('_sortToolbarItems', () => {
     it('should sort items by sortIndex ascending', async () => {
       const { instance } = await createDataGrid({
