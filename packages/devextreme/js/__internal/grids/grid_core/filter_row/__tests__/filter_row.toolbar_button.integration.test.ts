@@ -164,6 +164,15 @@ describe('FilterRow apply filter button', () => {
       expect(component.getApplyFilterButton().isShown()).toBe(false);
     });
 
+    it.each([null, undefined])('should hide the button when the filterRow object is set to %p', async (value) => {
+      const { component, instance } = await createGrid();
+
+      instance.option('filterRow', value);
+      await flushAsync();
+
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
+    });
+
     it('should update the hint and keep the onToolbarPreparing changes when filterRow.applyFilterText changes', async () => {
       const toolbar = trackToolbarPreparing(moveToolbarItemToBefore(APPLY_FILTER_BUTTON_NAME));
       const { component, instance } = await createGrid({

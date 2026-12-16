@@ -44,7 +44,7 @@ export const isOnClickApplyFilterMode = (
 
 export const isApplyFilterButtonOption = (fullName: string, value: unknown): boolean => {
   if (fullName === 'filterRow') {
-    return isObject(value) && APPLY_FILTER_BUTTON_OPTIONS.some((name) => name in value);
+    return !isObject(value) || APPLY_FILTER_BUTTON_OPTIONS.some((name) => name in value);
   }
 
   return APPLY_FILTER_BUTTON_OPTIONS.some((name) => fullName === `filterRow.${name}`);
