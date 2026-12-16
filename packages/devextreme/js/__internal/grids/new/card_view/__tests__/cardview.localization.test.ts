@@ -147,6 +147,95 @@ describe('CardView', () => {
         expect(instance.option('sorting.mode')).toBe('multiple');
         expect(instance.option('sorting.ascendingText')).toBe('xx - Sort Ascending');
       });
+
+      it('should show an empty column chooser title when it is set to an empty string', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test' },
+          ],
+          columns: ['id', 'name'],
+          columnChooser: {
+            enabled: true,
+            mode: 'select',
+            title: '',
+          },
+        });
+
+        instance.showColumnChooser();
+
+        await flushAsync();
+
+        expect(component.getColumnChooser().isVisible()).toBe(true);
+        expect(component.getColumnChooser().getTitle()).toBe('');
+      });
+
+      it('should show an empty no-data text when it is set to null', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [],
+          columns: ['id', 'name'],
+          noDataText: null,
+        } as unknown as CardViewProperties);
+
+        await flushAsync();
+
+        expect(component.getNoDataElement()?.textContent?.trim()).toBe('');
+      });
+    });
+
+    describe('Locale change after creation', () => {
+      it('should keep no-data text and search placeholder of the creation locale after repaint', async () => {
+        loadMessages(testMessages);
+
+        const { instance, component } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+          searchPanel: {
+            visible: true,
+          },
+        });
+
+        locale(testLocale);
+        instance.repaint();
+
+        await flushAsync();
+
+        expect(component.getNoDataElement()?.textContent?.trim()).toBe('No data');
+        expect(component.getSearchEditor().getInput().placeholder).toBe('Search...');
+      });
+
+      it('should keep pager label and sorting menu texts of the creation locale after repaint', async () => {
+        loadMessages(testMessages);
+        let menuItems: { text?: string }[] = [];
+
+        const { instance, component } = await createCardView({
+          dataSource: Array.from({ length: 50 }, (_, i) => ({ id: i + 1 })),
+          columns: ['id'],
+          headerPanel: {
+            visible: true,
+          },
+          onContextMenuPreparing: (e) => {
+            menuItems = e.items ?? [];
+          },
+        });
+
+        locale(testLocale);
+        instance.repaint();
+
+        await flushAsync();
+
+        component.getHeaderPanel().getHeaderItemByIndex(0).getElement().dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window }),
+        );
+
+        expect(component.getPager().getElement()?.getAttribute('aria-label')).toBe('Page navigation');
+        expect(menuItems[0].text).toBe('Sort Ascending');
+      });
     });
 
     it('should use formatMessage for column captions', async () => {
