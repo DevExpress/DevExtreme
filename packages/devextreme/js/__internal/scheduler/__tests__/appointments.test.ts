@@ -90,6 +90,31 @@ describe('Appointments', () => {
     }
   });
 
+  describe('Disabled appointment', () => {
+    it.each([
+      { disabled: (): boolean => false, expected: false },
+      { disabled: (): boolean => true, expected: true },
+      { disabled: false, expected: false },
+      { disabled: true, expected: true },
+    ])('should render disabled = $expected when the disabled field is $disabled', async ({ disabled, expected }) => {
+      const { POM } = await createScheduler({
+        dataSource: [{
+          text: 'Appointment 1',
+          startDate: new Date(2015, 1, 9, 8),
+          endDate: new Date(2015, 1, 9, 9),
+          disabled: disabled as boolean,
+        }],
+        currentView: 'day',
+        currentDate: new Date(2015, 1, 9),
+      });
+
+      const { element } = POM.getAppointment('Appointment 1');
+
+      expect(element?.classList.contains('dx-state-disabled')).toBe(expected);
+      expect(element?.getAttribute('aria-disabled') === 'true').toBe(expected);
+    });
+  });
+
   describe('Appointment aria attributes', () => {
     const deleteHotkeyText = messageLocalization.format('dxScheduler-hotkeysAriaDescription-delete');
     const homeEndHotkeysText = messageLocalization.format('dxScheduler-hotkeysAriaDescription-homeEnd');
