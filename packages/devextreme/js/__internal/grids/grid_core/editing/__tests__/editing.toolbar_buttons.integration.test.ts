@@ -280,6 +280,30 @@ describe('Editing toolbar buttons', () => {
       expect(getBatchButtons(component).some((button) => button.isShown())).toBe(false);
     });
 
+    it.each([null, undefined])('should hide the buttons when the editing object is set to %p', async (value) => {
+      const { component, instance } = await createGrid({
+        editing: { mode: 'batch', allowAdding: true },
+      });
+
+      // @ts-expect-error JS users can set the editing option to null
+      instance.option('editing', value);
+      await flushAsync();
+
+      expect(component.getAddRowButton().isShown()).toBe(false);
+      expect(getBatchButtons(component).some((button) => button.isShown())).toBe(false);
+    });
+
+    it.each([null, undefined])('should reset the hint when editing.texts is set to %p', async (value) => {
+      const { component, instance } = await createGrid({
+        editing: { allowAdding: true, texts: { addRow: 'New row' } },
+      });
+
+      instance.option('editing.texts', value);
+      await flushAsync();
+
+      expect(component.getAddRowButton().getHint()).not.toBe('New row');
+    });
+
     it('should keep one add row button after a row is edited and the editing is canceled', async () => {
       const toolbar = trackToolbarPreparing();
       const { component, instance } = await createGrid({

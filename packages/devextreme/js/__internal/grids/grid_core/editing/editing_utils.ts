@@ -90,7 +90,7 @@ const isOptionAffected = (fullName: string, value: unknown, optionName: string):
 
   const [key] = optionName.slice(fullName.length + 1).split('.');
 
-  return isObject(value) && key in value;
+  return !isObject(value) || key in value;
 };
 
 export const isEditButtonsOption = (
