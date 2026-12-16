@@ -63,7 +63,10 @@ export class OptionsController<
     this.defaults = component._getDefaultOptions?.() ?? {};
 
     this.internalOptions = signal({
-      options: extend<TProps>(true, {}, this.defaults, component.option()),
+      options: {
+        ...this.defaults,
+        ...extend(true, {}, component.option()),
+      },
       changes: null,
     });
 
