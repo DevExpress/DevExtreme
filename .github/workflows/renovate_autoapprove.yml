@@ -3,9 +3,14 @@ name: Auto approve renovate bot PR
 on:
   pull_request_target
 
+permissions: {}
+
 jobs:
   auto-approve:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
     - uses: hmarr/auto-approve-action@v4.0.0
       if: github.actor == 'renovate-bot' || github.actor == 'renovate[bot]'
