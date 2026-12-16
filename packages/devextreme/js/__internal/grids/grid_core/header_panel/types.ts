@@ -5,3 +5,5 @@ export interface ToolbarItem extends BaseToolbarItem {
   sortIndex?: number;
   onItemRendered?: (e: ItemRenderedEvent) => void;
 }
+
+export type ToolbarItemProvider = () => ToolbarItem | undefined;
