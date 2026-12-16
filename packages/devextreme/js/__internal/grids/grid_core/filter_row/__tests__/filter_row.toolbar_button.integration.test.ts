@@ -1,7 +1,7 @@
 import {
   afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
-import type { Properties as DataGridProperties, ToolbarPreparingEvent } from '@js/ui/data_grid';
+import type { Properties as DataGridProperties } from '@js/ui/data_grid';
 import { TextBoxModel } from '@ts/ui/__tests__/__mock__/model/textbox';
 
 import {
@@ -9,6 +9,7 @@ import {
   beforeTest as beforeTreeListTest,
   createTreeList,
 } from '../../../tree_list/__tests__/__mock__/helpers/utils';
+import { moveToolbarItemToBefore, trackToolbarPreparing } from '../../__tests__/__mock__/helpers/toolbar_preparing';
 import {
   afterTest,
   beforeTest,
@@ -16,11 +17,8 @@ import {
   flushAsync,
 } from '../../__tests__/__mock__/helpers/utils';
 import type { GridCoreModel } from '../../__tests__/__mock__/model/grid_core';
-import type { ToolbarItem } from '../../header_panel/types';
 
 const APPLY_FILTER_BUTTON_NAME = 'applyFilterButton';
-const DISABLED_CLASS = 'dx-state-disabled';
-const HIDDEN_SELECTOR = '.dx-hidden, .dx-state-invisible';
 
 const DATA = [
   { id: 1, name: 'Alice' },
@@ -41,44 +39,26 @@ const typeFilterValue = async (component: GridCoreModel, value: string): Promise
   await flushAsync();
 };
 
-const isApplyFilterButtonShown = (component: GridCoreModel): boolean => {
-  const button = component.getApplyFilterButton();
-
-  return button !== null && button.closest(HIDDEN_SELECTOR) === null;
-};
-
-const isApplyFilterButtonDisabled = (component: GridCoreModel): boolean => component
-  .getApplyFilterButton()
-  .classList
-  .contains(DISABLED_CLASS);
-
-const findApplyFilterItem = (
-  e: ToolbarPreparingEvent,
-): ToolbarItem | undefined => (e.toolbarOptions.items as ToolbarItem[])
-  .find((item) => item.name === APPLY_FILTER_BUTTON_NAME);
-
 describe('FilterRow apply filter button', () => {
   beforeEach(beforeTest);
   afterEach(afterTest);
 
   describe('when filterRow.applyFilter is onClick', () => {
     it('should add the button to the toolbar', async () => {
-      const preparedItems: (ToolbarItem | undefined)[] = [];
+      const toolbar = trackToolbarPreparing();
       const { component } = await createGrid({
         filterRow: { visible: true, applyFilter: 'onClick', applyFilterText: 'Apply now' },
-        onToolbarPreparing: (e) => {
-          preparedItems.push(findApplyFilterItem(e));
-        },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
       });
 
       const button = component.getApplyFilterButton();
 
-      expect(button).not.toBeNull();
-      expect(button.classList.contains('dx-datagrid-toolbar-button')).toBe(true);
-      expect(button.querySelector('.dx-icon-apply-filter')).not.toBeNull();
-      expect(button.getAttribute('title')).toBe('Apply now');
-      expect(button.closest('.dx-toolbar-after')).not.toBeNull();
-      expect(preparedItems.at(-1)).toMatchObject({
+      expect(button.isShown()).toBe(true);
+      expect(button.hasClass('dx-datagrid-toolbar-button')).toBe(true);
+      expect(button.hasIcon('apply-filter')).toBe(true);
+      expect(button.getHint()).toBe('Apply now');
+      expect(button.getLocation()).toBe('after');
+      expect(toolbar.getItem(APPLY_FILTER_BUTTON_NAME)).toMatchObject({
         location: 'after',
         locateInMenu: 'auto',
         showText: 'inMenu',
@@ -99,17 +79,17 @@ describe('FilterRow apply filter button', () => {
       expect(instance.columnOption('name', 'filterValue')).toBe('Bob');
       expect(component.getDataRows()).toHaveLength(1);
       expect(component.getFilterRow().getElement()?.querySelector('.dx-highlight-outline')).toBeNull();
-      expect(isApplyFilterButtonDisabled(component)).toBe(true);
+      expect(component.getApplyFilterButton().isDisabled()).toBe(true);
     });
 
     it('should be disabled while there is no entered value and get enabled on input', async () => {
       const { component } = await createGrid();
 
-      expect(isApplyFilterButtonDisabled(component)).toBe(true);
+      expect(component.getApplyFilterButton().isDisabled()).toBe(true);
 
       await typeFilterValue(component, 'Bob');
 
-      expect(isApplyFilterButtonDisabled(component)).toBe(false);
+      expect(component.getApplyFilterButton().isEnabled()).toBe(true);
     });
 
     it('should stay enabled when another feature re-renders the toolbar', async () => {
@@ -120,18 +100,18 @@ describe('FilterRow apply filter button', () => {
       instance.option('searchPanel.visible', true);
       await flushAsync();
 
-      expect(isApplyFilterButtonDisabled(component)).toBe(false);
+      expect(component.getApplyFilterButton().isEnabled()).toBe(true);
     });
   });
 
   describe('when the button is not needed', () => {
-    it.each<DataGridProperties['filterRow']>([
-      { visible: false, applyFilter: 'onClick' },
-      { visible: true, applyFilter: 'auto' },
-    ])('should not add the button for filterRow %o', async (filterRow) => {
+    it.each<{ title: string; filterRow: DataGridProperties['filterRow'] }>([
+      { title: 'the filter row is hidden', filterRow: { visible: false, applyFilter: 'onClick' } },
+      { title: 'applyFilter is auto', filterRow: { visible: true, applyFilter: 'auto' } },
+    ])('should not add the button when $title', async ({ filterRow }) => {
       const { component } = await createGrid({ filterRow });
 
-      expect(isApplyFilterButtonShown(component)).toBe(false);
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
     });
   });
 
@@ -144,12 +124,12 @@ describe('FilterRow apply filter button', () => {
       instance.option('filterRow.applyFilter', 'onClick');
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(true);
+      expect(component.getApplyFilterButton().isShown()).toBe(true);
 
       instance.option('filterRow.applyFilter', 'auto');
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(false);
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
     });
 
     it('should show and hide the button when filterRow.visible changes', async () => {
@@ -160,12 +140,12 @@ describe('FilterRow apply filter button', () => {
       instance.option('filterRow.visible', true);
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(true);
+      expect(component.getApplyFilterButton().isShown()).toBe(true);
 
       instance.option('filterRow.visible', false);
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(false);
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
     });
 
     it('should show and hide the button when the filterRow object is assigned', async () => {
@@ -176,36 +156,29 @@ describe('FilterRow apply filter button', () => {
       instance.option('filterRow', { visible: true, applyFilter: 'onClick' });
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(true);
+      expect(component.getApplyFilterButton().isShown()).toBe(true);
 
       instance.option('filterRow', { visible: true, applyFilter: 'auto' });
       await flushAsync();
 
-      expect(isApplyFilterButtonShown(component)).toBe(false);
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
     });
 
     it('should update the hint and keep the onToolbarPreparing changes when filterRow.applyFilterText changes', async () => {
-      let toolbarPreparingCount = 0;
+      const toolbar = trackToolbarPreparing(moveToolbarItemToBefore(APPLY_FILTER_BUTTON_NAME));
       const { component, instance } = await createGrid({
-        onToolbarPreparing: (e) => {
-          toolbarPreparingCount += 1;
-          const applyFilterItem = findApplyFilterItem(e);
-
-          if (applyFilterItem) {
-            applyFilterItem.location = 'before';
-          }
-        },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
       });
-      const countBeforeChange = toolbarPreparingCount;
+      toolbar.resetCallCount();
 
       instance.option('filterRow.applyFilterText', 'Apply now');
       await flushAsync();
 
       const button = component.getApplyFilterButton();
 
-      expect(toolbarPreparingCount).toBe(countBeforeChange + 1);
-      expect(button.getAttribute('title')).toBe('Apply now');
-      expect(button.closest('.dx-toolbar-before')).not.toBeNull();
+      expect(toolbar.getCallCount()).toBe(1);
+      expect(button.getHint()).toBe('Apply now');
+      expect(button.getLocation()).toBe('before');
     });
   });
 
@@ -218,37 +191,33 @@ describe('FilterRow apply filter button', () => {
       { title: 'filterRow.showAllText', optionName: 'filterRow.showAllText', value: 'Everything' },
       { title: 'the filterRow object without button options', optionName: 'filterRow', value: { showAllText: 'Everything' } },
     ])('should not raise onToolbarPreparing when $title changes', async ({ optionName, value }) => {
-      let toolbarPreparingCount = 0;
+      const toolbar = trackToolbarPreparing();
       const { component, instance } = await createGrid({
-        onToolbarPreparing: () => {
-          toolbarPreparingCount += 1;
-        },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
       });
-      const countBeforeChange = toolbarPreparingCount;
+      toolbar.resetCallCount();
 
       instance.option(optionName, value);
       await flushAsync();
 
-      expect(toolbarPreparingCount).toBe(countBeforeChange);
-      expect(isApplyFilterButtonShown(component)).toBe(true);
+      expect(toolbar.getCallCount()).toBe(0);
+      expect(component.getApplyFilterButton().isShown()).toBe(true);
     });
   });
 
   describe('when the button is hidden', () => {
     it('should not raise onToolbarPreparing when filterRow.applyFilterText changes', async () => {
-      let toolbarPreparingCount = 0;
+      const toolbar = trackToolbarPreparing();
       const { instance } = await createGrid({
         filterRow: { visible: true, applyFilter: 'auto' },
-        onToolbarPreparing: () => {
-          toolbarPreparingCount += 1;
-        },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
       });
-      const countBeforeChange = toolbarPreparingCount;
+      toolbar.resetCallCount();
 
       instance.option('filterRow.applyFilterText', 'Apply now');
       await flushAsync();
 
-      expect(toolbarPreparingCount).toBe(countBeforeChange);
+      expect(toolbar.getCallCount()).toBe(0);
     });
 
     it('should show the hint set while the button was hidden', async () => {
@@ -261,29 +230,27 @@ describe('FilterRow apply filter button', () => {
       instance.option('filterRow.applyFilter', 'onClick');
       await flushAsync();
 
-      expect(component.getApplyFilterButton().getAttribute('title')).toBe('Apply now');
+      expect(component.getApplyFilterButton().getHint()).toBe('Apply now');
     });
   });
 
   describe('when toolbar.items is set', () => {
     it('should show the button only while it is needed', async () => {
-      const preparedItems: (ToolbarItem | undefined)[] = [];
+      const toolbar = trackToolbarPreparing();
       const { component, instance } = await createGrid({
         filterRow: { visible: true, applyFilter: 'auto' },
         toolbar: { items: [APPLY_FILTER_BUTTON_NAME] },
-        onToolbarPreparing: (e) => {
-          preparedItems.push(findApplyFilterItem(e));
-        },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
       });
 
-      expect(preparedItems.at(-1)?.visible).toBe(false);
-      expect(isApplyFilterButtonShown(component)).toBe(false);
+      expect(toolbar.getItem(APPLY_FILTER_BUTTON_NAME)?.visible).toBe(false);
+      expect(component.getApplyFilterButton().isShown()).toBe(false);
 
       instance.option('filterRow.applyFilter', 'onClick');
       await flushAsync();
 
-      expect(preparedItems.at(-1)?.visible).toBeUndefined();
-      expect(isApplyFilterButtonShown(component)).toBe(true);
+      expect(toolbar.getItem(APPLY_FILTER_BUTTON_NAME)?.visible).toBeUndefined();
+      expect(component.getApplyFilterButton().isShown()).toBe(true);
     });
 
     it('should keep disabled set by the user when a value is entered', async () => {
@@ -293,7 +260,7 @@ describe('FilterRow apply filter button', () => {
 
       await typeFilterValue(component, 'Bob');
 
-      expect(isApplyFilterButtonDisabled(component)).toBe(true);
+      expect(component.getApplyFilterButton().isDisabled()).toBe(true);
     });
   });
 });
