@@ -43,6 +43,7 @@ import type MenuInternal from '@ts/ui/menu/menu';
 import type { OverlayProperties } from '@ts/ui/overlay/overlay';
 
 import {
+  APPLY_FILTER_BUTTON_NAME,
   CLASSES,
   CORRECT_FILTER_RANGE_OVERLAY_WIDTH,
   EDITORS_INPUT_SELECTOR,
@@ -55,7 +56,6 @@ import type {
   FilterRangeSharedData,
   FilterRowColumnHeadersView,
   FilterRowEditorOptions,
-  FilterRowHeaderPanel,
   FilterRowOptions,
   FilterRowValue,
   FilterValueUpdateOptions,
@@ -63,6 +63,7 @@ import type {
 import {
   createFilterRowExpressions,
   getEditorInstance,
+  isApplyFilterButtonOption,
   isOnClickApplyFilterMode,
   isValidFilterValue,
 } from './utils';
@@ -861,12 +862,27 @@ const columnHeadersView = (
 };
 
 export class ApplyFilterViewController extends modules.ViewController {
-  private _headerPanel?: FilterRowHeaderPanel;
+  private headerPanel?: HeaderPanel;
 
   private _columnsController!: ColumnsController;
 
   public init(): void {
     this._columnsController = this.getController('columns');
+    this.headerPanel = this.getView('headerPanel');
+
+    this.headerPanel?.registerToolbarItem(
+      APPLY_FILTER_BUTTON_NAME,
+      () => this.getApplyFilterToolbarItem(),
+    );
+  }
+
+  public optionChanged(args: OptionChanged): void {
+    if (args.name === 'filterRow' && isApplyFilterButtonOption(args.fullName, args.value)) {
+      this.headerPanel?.refreshToolbarByItem(APPLY_FILTER_BUTTON_NAME);
+      return;
+    }
+
+    super.optionChanged(args);
   }
 
   public isFilterSourceActive({ columnSourcesActive }: FilterSourceContext): boolean {
@@ -882,11 +898,36 @@ export class ApplyFilterViewController extends modules.ViewController {
     return createFilterRowExpressions(columns, excludedColumn);
   }
 
-  private _getHeaderPanel(): FilterRowHeaderPanel {
-    // TODO getView
-    this._headerPanel ??= this.getView('headerPanel') as FilterRowHeaderPanel;
+  private getApplyFilterToolbarItem(): ToolbarItem | undefined {
+    if (!this.option('filterRow.visible') || !isOnClickApplyFilterMode(this)) {
+      return undefined;
+    }
 
-    return this._headerPanel;
+    const hintText = this.option('filterRow.applyFilterText');
+    const columns = this._columnsController.getColumns();
+    const disabled = !columns.some((column) => column.bufferedFilterValue !== undefined);
+    const buttonClass = this.headerPanel?.getToolbarButtonClass(CLASSES.applyButton) ?? '';
+
+    return {
+      widget: 'dxButton',
+      options: {
+        icon: 'apply-filter',
+        disabled,
+        onClick: (): void => {
+          this.applyFilter();
+        },
+        hint: hintText,
+        text: hintText,
+        onInitialized: (e: ButtonInitializedEvent): void => {
+          $(e.element).addClass(buttonClass);
+        },
+      },
+      showText: 'inMenu',
+      name: APPLY_FILTER_BUTTON_NAME,
+      location: 'after',
+      locateInMenu: 'auto',
+      sortIndex: 10,
+    };
   }
 
   public setHighLight($element: dxElementWrapper | undefined, value: boolean): void {
@@ -895,7 +936,7 @@ export class ApplyFilterViewController extends modules.ViewController {
         ?.toggleClass(CLASSES.highlightOutline, value)
         .closest(`.${CLASSES.editorCell}`)
         .toggleClass(CLASSES.filterModified, value);
-      this._getHeaderPanel().enableApplyButton(value);
+      this.headerPanel?.setToolbarItemDisabled(APPLY_FILTER_BUTTON_NAME, !value);
     }
   }
 
@@ -925,7 +966,7 @@ export class ApplyFilterViewController extends modules.ViewController {
       const columnHeadersViewElement = this.getView('columnHeadersView').element();
       columnHeadersViewElement?.find(`.${this.addWidgetPrefix(CLASSES.filterRow)} .${CLASSES.highlightOutline}`).removeClass(CLASSES.highlightOutline);
       columnHeadersViewElement?.find(`.${this.addWidgetPrefix(CLASSES.filterRow)} .${CLASSES.filterModified}`).removeClass(CLASSES.filterModified);
-      this._getHeaderPanel().enableApplyButton(false);
+      this.headerPanel?.setToolbarItemDisabled(APPLY_FILTER_BUTTON_NAME, true);
     }
   }
 }
@@ -985,79 +1026,6 @@ const editing = (
   }
 };
 
-const headerPanel = (
-  Base: ModuleType<HeaderPanel>,
-): ModuleType<FilterRowHeaderPanel> => class FilterRowHeaderPanel extends Base {
-  private _applyFilterViewController!: ApplyFilterViewController;
-
-  public init(): void {
-    super.init();
-    this._dataController = this.getController('data');
-    this._applyFilterViewController = this.getController('applyFilter');
-  }
-
-  public optionChanged(args: OptionChanged): void {
-    if (args.name === 'filterRow') {
-      this._invalidate();
-      args.handled = true;
-    } else {
-      super.optionChanged(args);
-    }
-  }
-
-  protected _getToolbarItems(): ToolbarItem[] {
-    const items = super._getToolbarItems();
-    const filterItem = this._prepareFilterItem();
-
-    return filterItem.concat(items);
-  }
-
-  private _prepareFilterItem(): ToolbarItem[] {
-    const filterItem: ToolbarItem[] = [];
-
-    if (this._isShowApplyFilterButton()) {
-      const hintText = this.option('filterRow.applyFilterText');
-      const columns = this._columnsController.getColumns();
-      const disabled = !columns.filter((column) => column.bufferedFilterValue !== undefined).length;
-      const onInitialized = (e: ButtonInitializedEvent): void => {
-        $(e.element).addClass(this.getToolbarButtonClass(CLASSES.applyButton));
-      };
-      const onClickHandler = (): void => {
-        this._applyFilterViewController.applyFilter();
-      };
-      const toolbarItem: ToolbarItem = {
-        widget: 'dxButton',
-        options: {
-          icon: 'apply-filter',
-          disabled,
-          onClick: onClickHandler,
-          hint: hintText,
-          text: hintText,
-          onInitialized,
-        },
-        showText: 'inMenu',
-        name: 'applyFilterButton',
-        location: 'after',
-        locateInMenu: 'auto',
-        sortIndex: 10,
-      };
-
-      filterItem.push(toolbarItem);
-    }
-
-    return filterItem;
-  }
-
-  private _isShowApplyFilterButton(): boolean {
-    const filterRowOptions = this.option('filterRow');
-    return !!filterRowOptions?.visible && filterRowOptions.applyFilter === 'onClick';
-  }
-
-  public enableApplyButton(value: boolean): void {
-    this.setToolbarItemDisabled('applyFilterButton', !value);
-  }
-};
-
 export const filterRowModule = {
   defaultOptions(): { syncLookupFilterValues: boolean; filterRow: FilterRowOptions } {
     return {
@@ -1100,7 +1068,6 @@ export const filterRowModule = {
     },
     views: {
       columnHeadersView,
-      headerPanel,
     },
   },
 };

@@ -1143,7 +1143,7 @@ QUnit.module('Filter Row', {
             return true;
         };
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'filterRow' });
+        this.applyFilterController.optionChanged({ name: 'filterRow', fullName: 'filterRow.applyFilter', value: 'onClick' });
         this.headerPanel.endUpdate();
 
         // assert
@@ -1170,7 +1170,7 @@ QUnit.module('Filter Row', {
             return true;
         };
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'filterRow' });
+        this.applyFilterController.optionChanged({ name: 'filterRow', fullName: 'filterRow.applyFilter', value: 'auto' });
         this.headerPanel.endUpdate();
 
         // assert

@@ -209,6 +209,62 @@ describe('FilterRow apply filter button', () => {
     });
   });
 
+  describe('when a filterRow option does not affect the button', () => {
+    it.each([
+      { title: 'filterRow.showOperationChooser', optionName: 'filterRow.showOperationChooser', value: false },
+      { title: 'filterRow.operationDescriptions.equal', optionName: 'filterRow.operationDescriptions.equal', value: 'Is' },
+      { title: 'filterRow.betweenStartText', optionName: 'filterRow.betweenStartText', value: 'From' },
+      { title: 'filterRow.resetOperationText', optionName: 'filterRow.resetOperationText', value: 'Clear' },
+      { title: 'filterRow.showAllText', optionName: 'filterRow.showAllText', value: 'Everything' },
+      { title: 'the filterRow object without button options', optionName: 'filterRow', value: { showAllText: 'Everything' } },
+    ])('should not raise onToolbarPreparing when $title changes', async ({ optionName, value }) => {
+      let toolbarPreparingCount = 0;
+      const { component, instance } = await createGrid({
+        onToolbarPreparing: () => {
+          toolbarPreparingCount += 1;
+        },
+      });
+      const countBeforeChange = toolbarPreparingCount;
+
+      instance.option(optionName, value);
+      await flushAsync();
+
+      expect(toolbarPreparingCount).toBe(countBeforeChange);
+      expect(isApplyFilterButtonShown(component)).toBe(true);
+    });
+  });
+
+  describe('when the button is hidden', () => {
+    it('should not raise onToolbarPreparing when filterRow.applyFilterText changes', async () => {
+      let toolbarPreparingCount = 0;
+      const { instance } = await createGrid({
+        filterRow: { visible: true, applyFilter: 'auto' },
+        onToolbarPreparing: () => {
+          toolbarPreparingCount += 1;
+        },
+      });
+      const countBeforeChange = toolbarPreparingCount;
+
+      instance.option('filterRow.applyFilterText', 'Apply now');
+      await flushAsync();
+
+      expect(toolbarPreparingCount).toBe(countBeforeChange);
+    });
+
+    it('should show the hint set while the button was hidden', async () => {
+      const { component, instance } = await createGrid({
+        filterRow: { visible: true, applyFilter: 'auto' },
+      });
+
+      instance.option('filterRow.applyFilterText', 'Apply now');
+      await flushAsync();
+      instance.option('filterRow.applyFilter', 'onClick');
+      await flushAsync();
+
+      expect(component.getApplyFilterButton().getAttribute('title')).toBe('Apply now');
+    });
+  });
+
   describe('when toolbar.items is set', () => {
     it('should show the button only while it is needed', async () => {
       const preparedItems: (ToolbarItem | undefined)[] = [];

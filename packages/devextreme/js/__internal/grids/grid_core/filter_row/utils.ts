@@ -1,13 +1,19 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import { isDefined } from '@js/core/utils/type';
 import { getComponentInstance } from '@ts/core/utils/public_component';
+import { isObject } from '@ts/core/utils/type';
 import type { Column } from '@ts/grids/grid_core/columns_controller/types';
 import type { DataFilter } from '@ts/grids/grid_core/filter/types';
 import { isColumnExcluded } from '@ts/grids/grid_core/filter/utils';
 import type { ModuleItem } from '@ts/grids/grid_core/modules/modules';
 import Editor from '@ts/ui/editor/editor';
 
-import { BETWEEN_OPERATION_DATA_TYPES, CLASSES, MULTISELECT_EDITOR_NAMES } from './const';
+import {
+  APPLY_FILTER_BUTTON_OPTIONS,
+  BETWEEN_OPERATION_DATA_TYPES,
+  CLASSES,
+  MULTISELECT_EDITOR_NAMES,
+} from './const';
 import type { FilterRowValue } from './types';
 
 const allowFilterRowFiltering = (column: Column): boolean => !!(
@@ -35,6 +41,14 @@ export const createFilterRowExpressions = (
 export const isOnClickApplyFilterMode = (
   component: ModuleItem,
 ): boolean => component.option('filterRow.applyFilter') === 'onClick';
+
+export const isApplyFilterButtonOption = (fullName: string, value: unknown): boolean => {
+  if (fullName === 'filterRow') {
+    return isObject(value) && APPLY_FILTER_BUTTON_OPTIONS.some((name) => name in value);
+  }
+
+  return APPLY_FILTER_BUTTON_OPTIONS.some((name) => fullName === `filterRow.${name}`);
+};
 
 export const getEditorInstance = (
   $editorContainer: dxElementWrapper | undefined,
