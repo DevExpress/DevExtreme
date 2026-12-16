@@ -1,6 +1,7 @@
 import type { FilterPanel } from '@js/common/grids';
 import type { Properties as FilterBuilderProperties } from '@js/ui/filter_builder';
 import type { Properties as PopupProperties } from '@js/ui/popup';
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 
 export interface Options {
 
@@ -52,4 +53,4 @@ export const localizedOptions = {
       filterEnabledHint: 'dxDataGrid-filterPanelFilterEnabledHint',
     },
   },
-} satisfies Options;
+} as const satisfies Options & LocalizedOptions;

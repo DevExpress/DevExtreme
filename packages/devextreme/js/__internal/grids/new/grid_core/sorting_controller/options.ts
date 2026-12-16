@@ -1,4 +1,5 @@
 import type { SingleMultipleOrNone } from '@js/common';
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 
 export interface SortingOptions {
   ascendingText?: string;
@@ -25,4 +26,4 @@ export const localizedOptions = {
     descendingText: 'dxDataGrid-sortingDescendingText',
     clearText: 'dxDataGrid-sortingClearText',
   },
-} satisfies Options;
+} as const satisfies Options & LocalizedOptions;

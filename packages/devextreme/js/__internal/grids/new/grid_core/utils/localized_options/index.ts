@@ -1,2 +1,2 @@
 export { resolveLocalizedOptions } from './localized_options';
-export type { LocalizedOptions } from './types';
+export type { LocalizedOptions, ResolvedLocalizedOptions } from './types';

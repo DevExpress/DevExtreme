@@ -18,6 +18,7 @@ import * as searchPanel from './search/index';
 import * as selection from './selection/index';
 import * as sortingController from './sorting_controller/index';
 import * as toolbar from './toolbar/index';
+import type { ResolvedLocalizedOptions } from './utils/localized_options/index';
 import { resolveLocalizedOptions } from './utils/localized_options/index';
 import type { GridCoreNew } from './widget';
 
@@ -69,7 +70,8 @@ export const localizedOptions = {
   ...editing.localizedOptions,
 } satisfies Options;
 
-export type DefaultOptions = typeof defaultOptions & typeof localizedOptions;
+export type DefaultOptions = typeof defaultOptions
+  & ResolvedLocalizedOptions<typeof localizedOptions>;
 
 export const getDefaultOptions = (): DefaultOptions => extend(
   true,
