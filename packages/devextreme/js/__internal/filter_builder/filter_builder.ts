@@ -2,7 +2,6 @@
 import { normalizeKeyName } from '@js/common/core/events/utils/index';
 import messageLocalization from '@js/common/core/localization/message';
 import registerComponent from '@js/core/component_registrator';
-import domAdapter from '@js/core/dom_adapter';
 import Guid from '@js/core/guid';
 import $, { type dxElementWrapper } from '@js/core/renderer';
 import { when } from '@js/core/utils/deferred';
@@ -12,6 +11,7 @@ import type { GroupOperation } from '@js/ui/filter_builder';
 import Popup from '@js/ui/popup/ui.popup';
 import EditorFactoryMixin from '@js/ui/shared/ui.editor_factory_mixin';
 import TreeView from '@js/ui/tree_view';
+import domAdapter from '@ts/core/dom_adapter';
 import type { ActionConfig } from '@ts/core/widget/component';
 import type { OptionChanged } from '@ts/core/widget/types';
 import Widget from '@ts/core/widget/widget';
@@ -879,7 +879,8 @@ class FilterBuilder extends Widget<FilterBuilderProperties> implements EditorFac
   }
 
   _isFocusOnEditorParts($editor: dxElementWrapper, target?: EngineTarget): boolean {
-    const activeElement = target || domAdapter.getActiveElement();
+    const editorRootActiveElement = domAdapter.getActiveElement($editor.get<HTMLElement>(0));
+    const activeElement = target || (editorRootActiveElement ?? domAdapter.getActiveElement());
     const isFocusOnEditor = $(activeElement).closest($editor).length > 0;
     if (isFocusOnEditor) {
       return true;

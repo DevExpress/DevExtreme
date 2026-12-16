@@ -344,7 +344,7 @@ export class ResizingController extends modules.ViewController {
     return (): void => {
       this._toggleBestFitMode(false);
 
-      if (focusedElement && focusedElement !== domAdapter.getActiveElement()) {
+      if (focusedElement && focusedElement !== domAdapter.getActiveElement(focusedElement)) {
         const isFocusOutsideWindow = getBoundingRect(focusedElement).bottom < 0;
 
         if (!isFocusOutsideWindow) {

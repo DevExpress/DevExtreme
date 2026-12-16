@@ -8,6 +8,7 @@ import positionUtils from 'common/core/animation/position';
 import uiErrors from 'ui/widget/ui.errors';
 import Popover from 'ui/popover';
 import { getBoundingRect } from 'core/utils/position';
+import { getActiveElement } from '../../helpers/shadowDom.js';
 
 import 'fluent_blue_light.css!';
 
@@ -3269,6 +3270,26 @@ QUnit.module('accessibility', {
             instance.dispose();
 
             assert.strictEqual(document.activeElement, this.$target.get(0), 'focus is restored to target after dispose');
+        });
+
+        QUnit.test('Popover in dialog mode should restore focus to target on dispose when focus is inside the content', function(assert) {
+            const $container = $('<div>').appendTo('#qunit-fixture');
+            const $target = $('<div>').attr('tabindex', 0).appendTo($container);
+            const instance = new Popover($('<div>').appendTo($container), {
+                target: $target,
+                container: $container,
+                toolbarItems: [{ text: 'OK' }],
+                visible: false,
+            });
+
+            instance.show();
+            this.clock.tick(500);
+
+            assert.strictEqual($(getActiveElement()).closest(`.${OVERLAY_CONTENT_CLASS}`).length, 1, 'focus is inside the content');
+
+            instance.dispose();
+
+            assert.strictEqual(getActiveElement(), $target.get(0), 'focus is restored to target after dispose');
         });
 
         QUnit.test('Popover should toggle focusStateEnabled and tabFocusLoopEnabled when changing toolbarItems at runtime', function(assert) {

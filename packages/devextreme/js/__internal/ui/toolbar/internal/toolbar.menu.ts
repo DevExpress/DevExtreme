@@ -15,6 +15,7 @@ import type { Item as ListItem, ItemClickEvent } from '@js/ui/list';
 import type { dxPopupAnimation } from '@js/ui/popup';
 import { current, isFluent, isMaterialBased } from '@js/ui/themes';
 import type { Item } from '@js/ui/toolbar';
+import domAdapter from '@ts/core/dom_adapter';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { WidgetProperties } from '@ts/core/widget/widget';
 import Widget from '@ts/core/widget/widget';
@@ -290,7 +291,7 @@ export default class DropDownMenu extends Widget<DropDownMenuProperties> {
       },
       onHiding: () => {
         const popupEl = this._popup?.$overlayContent().get(0);
-        if (popupEl?.contains(document.activeElement)) {
+        if (popupEl?.contains(domAdapter.getActiveElement(popupEl))) {
           focusElement(this._button?.$element());
         }
       },
