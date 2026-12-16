@@ -75,6 +75,18 @@ const delayedNames: string[] = [];
 const delayedDeferreds: DeferredObj<unknown>[] = [];
 let executingName = undefined as string | undefined;
 
+const runTaskRestoringExecutingName = (
+  func: DeferredTask,
+  executingNameToRestore: string | undefined,
+): unknown => {
+  try {
+    return func();
+  } catch (error) {
+    executingName = executingNameToRestore;
+    throw error;
+  }
+};
+
 const deferExecute = function deferExecute(
   this: unknown,
   name: string,
@@ -93,7 +105,7 @@ const deferExecute = function deferExecute(
   const currentDelayedCount = delayedDeferreds.length;
 
   executingName = name;
-  let result = func();
+  let result = runTaskRestoringExecutingName(func, oldExecutingName);
 
   if (!result) {
     if (delayedDeferreds.length > currentDelayedCount) {
