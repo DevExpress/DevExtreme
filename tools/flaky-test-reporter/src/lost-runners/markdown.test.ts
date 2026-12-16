@@ -64,8 +64,12 @@ describe('renderMarkdown', () => {
       makeReport([
         record(1, { rerun: 'dry-run', jobs: [job(10), job(11, { conclusion: 'cancelled' })] }),
         record(2, { rerun: 'dry-run' }),
-        record(3, { jobs: [job(30, { labels: ['devextreme-shr2-ondemand'] })] }),
-        record(4, { rerun: 'skipped', skipReason: 'merge-queue' }),
+        record(3, { jobs: [job(30, { labels: ['devextreme-shr2-ondemand'], shutdown: true })] }),
+        record(4, {
+          rerun: 'skipped',
+          skipReason: 'merge-queue',
+          jobs: [job(40, { shutdown: false })],
+        }),
       ]),
     );
 
@@ -73,6 +77,7 @@ describe('renderMarkdown', () => {
     expect(description).toContain('**Skipped Because:** merge-queue 1');
     expect(description).toContain('**Runners:** devextreme-shr2 4, devextreme-shr2-ondemand 1');
     expect(description).toContain('**Job Conclusions:** failure 4, cancelled 1');
+    expect(description).toContain('**Runner Shut Down:** 1 of 5 job(s)');
   });
 
   it('says nothing about skipped reruns when there are none', () => {

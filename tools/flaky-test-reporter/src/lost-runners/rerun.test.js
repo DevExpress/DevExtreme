@@ -4,8 +4,15 @@ const path = require('node:path');
 
 const { isLostRunnerJob, rerunLostRunnerJobs } = require('./rerun');
 
-function step(name, status = 'completed') {
-  return { name, status, conclusion: status === 'completed' ? 'success' : null };
+const SHUTDOWN_LOG = [
+  '2026-09-01T10:11:58.1000000Z ok 12 - renders',
+  '2026-09-01T10:11:59.2000000Z ##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.',
+  '2026-09-01T10:12:00.3000000Z ##[error]The operation was canceled.',
+].join('\n');
+const CANCEL_LOG = '2026-09-01T10:12:00.3000000Z ##[error]The operation was canceled.';
+
+function step(name, status = 'completed', conclusion = 'success') {
+  return { name, status, conclusion: status === 'completed' ? conclusion : null };
 }
 
 function job(id, overrides = {}) {
@@ -30,6 +37,22 @@ function lostJob(id, overrides = {}) {
     steps: [step('Set up job'), step('Build', 'in_progress'), step('Upload', 'pending')],
     ...overrides,
   });
+}
+
+function stoppedJob(id, overrides = {}) {
+  return job(id, {
+    conclusion: 'failure',
+    steps: [
+      step('Set up job'),
+      step('Build', 'completed', 'cancelled'),
+      step('Upload', 'completed', 'skipped'),
+    ],
+    ...overrides,
+  });
+}
+
+function httpError(status) {
+  return Object.assign(new Error(`HTTP ${status}`), { status });
 }
 
 function workflowRun(overrides = {}) {
@@ -64,6 +87,7 @@ afterEach(() => {
 function setup({
   run = workflowRun(),
   jobs = [],
+  logs = {},
   pulls = [pull('sha-current')],
   latestAttempt = run.run_attempt,
   dispatched = false,
@@ -73,6 +97,12 @@ function setup({
   const github = {
     rest: {
       actions: {
+        downloadJobLogsForWorkflowRun: jest.fn(async ({ job_id: jobId }) => {
+          const log = logs[jobId] ?? CANCEL_LOG;
+
+          if (log instanceof Error) throw log;
+          return { data: log };
+        }),
         getWorkflowRun: jest.fn(async () => ({ data: { ...run, run_attempt: latestAttempt } })),
         listJobsForWorkflowRunAttempt: listJobs,
         reRunJobForWorkflowRun: jest.fn(async () => ({})),
@@ -182,6 +212,7 @@ describe('rerunLostRunnerJobs', () => {
           runner: 'aws-i-2',
           labels: ['devextreme-shr2'],
           step: 'Build',
+          shutdown: false,
           startedAt: '2026-09-01T10:00:00Z',
           completedAt: '2026-09-01T10:12:00Z',
         },
@@ -191,6 +222,81 @@ describe('rerunLostRunnerJobs', () => {
       'record',
       path.join(recordDir, 'lost-runners.json'),
     );
+  });
+
+  it.each([
+    ['failed with the step cancelled', {}],
+    [
+      'failed with the step failed',
+      { steps: [step('Set up job'), step('Build', 'completed', 'failure')] },
+    ],
+    ['cancelled with the step cancelled', { conclusion: 'cancelled' }],
+  ])('reruns a job of a runner stopped with a signal that %s', async (_, overrides) => {
+    const { github, run } = setup({
+      jobs: [job(1), stoppedJob(2, overrides)],
+      logs: { 2: SHUTDOWN_LOG },
+    });
+
+    await run();
+
+    expect(github.rest.actions.reRunJobForWorkflowRun).toHaveBeenCalledWith({
+      owner: 'o',
+      repo: 'r',
+      job_id: 2,
+    });
+    expect(readRecord().jobs).toEqual([
+      expect.objectContaining({
+        id: 2,
+        conclusion: stoppedJob(2, overrides).conclusion,
+        step: 'Build',
+        shutdown: true,
+      }),
+    ]);
+  });
+
+  it('leaves a job that was stopped for another reason', async () => {
+    const { github, run } = setup({
+      jobs: [stoppedJob(1), stoppedJob(2, { conclusion: 'cancelled' })],
+    });
+
+    await expect(run()).resolves.toBeUndefined();
+
+    expectNoRerun(github);
+    expect(fs.readdirSync(recordDir)).toEqual([]);
+  });
+
+  it('reads the log only of a job with a cancelled or failed step', async () => {
+    const { github, run } = setup({
+      jobs: [
+        job(1),
+        lostJob(2),
+        stoppedJob(3),
+        job(4, { conclusion: 'cancelled', runner_name: null, steps: [] }),
+        stoppedJob(5, { status: 'in_progress', conclusion: null }),
+      ],
+    });
+
+    await run();
+
+    expect(github.rest.actions.downloadJobLogsForWorkflowRun.mock.calls).toEqual([
+      [{ owner: 'o', repo: 'r', job_id: 3 }],
+    ]);
+  });
+
+  it.each([404, 410])('leaves a job whose log request ends with %d', async (status) => {
+    const { github, run } = setup({ jobs: [stoppedJob(1)], logs: { 1: httpError(status) } });
+
+    await expect(run()).resolves.toBeUndefined();
+
+    expectNoRerun(github);
+  });
+
+  it('fails when the log cannot be read for another reason', async () => {
+    const { github, run } = setup({ jobs: [stoppedJob(1)], logs: { 1: httpError(500) } });
+
+    await expect(run()).rejects.toThrow('HTTP 500');
+
+    expectNoRerun(github);
   });
 
   it('looks the pull request up by the head branch of the fork', async () => {
@@ -223,6 +329,21 @@ describe('rerunLostRunnerJobs', () => {
     expect(readRecord().jobs.map(({ id, conclusion }) => [id, conclusion])).toEqual([
       [1, 'failure'],
       [3, 'cancelled'],
+    ]);
+  });
+
+  it('reruns the failed jobs of the run when one runner died and another was stopped', async () => {
+    const { github, run } = setup({
+      jobs: [lostJob(1), stoppedJob(2)],
+      logs: { 2: SHUTDOWN_LOG },
+    });
+
+    await run();
+
+    expect(github.rest.actions.reRunWorkflowFailedJobs).toHaveBeenCalled();
+    expect(readRecord().jobs.map(({ id, shutdown }) => [id, shutdown])).toEqual([
+      [1, false],
+      [2, true],
     ]);
   });
 

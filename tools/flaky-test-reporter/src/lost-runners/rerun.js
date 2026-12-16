@@ -8,6 +8,8 @@ const RECORD_FILENAME = 'lost-runners.json';
 const SCHEMA_VERSION = 1;
 /** Two automatic reruns at most: the third attempt of a run is final. */
 const MAX_RUN_ATTEMPT = 3;
+/** What a runner writes to the job log when it is stopped in the middle of the job. */
+const SHUTDOWN_LOG_LINE = '##[error]The runner has received a shutdown signal';
 
 /**
  * A runner that dies mid-job never reports its step as finished, so GitHub closes the job
@@ -18,7 +20,41 @@ function isLostRunnerJob(job) {
   return job.status === 'completed' && job.steps.some((step) => step.status === 'in_progress');
 }
 
-function toRecordJob(job) {
+/**
+ * A stopped runner closes the step it was in as cancelled, or as failed when the signal
+ * ended the process of the step first.
+ */
+function findStoppedStep(job) {
+  return (
+    job.steps.find((step) => step.conclusion === 'cancelled')
+    ?? job.steps.find((step) => step.conclusion === 'failure')
+  );
+}
+
+/**
+ * A runner that is stopped with a signal closes its steps and ends the job as failed or
+ * cancelled, so the job looks like one that did not pass for its own reasons. Only the
+ * job log says that the runner was stopped.
+ */
+async function isShutDownRunnerJob({ github, owner, repo, job }) {
+  if (job.status !== 'completed' || !findStoppedStep(job)) return false;
+
+  try {
+    const { data: log } = await github.rest.actions.downloadJobLogsForWorkflowRun({
+      owner,
+      repo,
+      job_id: job.id,
+    });
+
+    return log.includes(SHUTDOWN_LOG_LINE);
+  } catch (error) {
+    // The job left no log, or the log has expired.
+    if (error.status === 404 || error.status === 410) return false;
+    throw error;
+  }
+}
+
+function toRecordJob(job, step, shutdown) {
   return {
     id: job.id,
     name: job.name,
@@ -26,10 +62,29 @@ function toRecordJob(job) {
     conclusion: job.conclusion,
     runner: job.runner_name,
     labels: job.labels,
-    step: job.steps.find((step) => step.status === 'in_progress').name,
+    step: step.name,
+    shutdown,
     startedAt: job.started_at,
     completedAt: job.completed_at,
   };
+}
+
+/** The jobs whose runner died or was stopped, as they go to the record. */
+async function findLostJobs({ github, owner, repo, jobs }) {
+  const lostJobs = [];
+
+  // One log at a time: a cancelled run can have dozens of jobs to check.
+  for (const job of jobs) {
+    if (isLostRunnerJob(job)) {
+      const step = job.steps.find(({ status }) => status === 'in_progress');
+
+      lostJobs.push(toRecordJob(job, step, false));
+    } else if (await isShutDownRunnerJob({ github, owner, repo, job })) {
+      lostJobs.push(toRecordJob(job, findStoppedStep(job), true));
+    }
+  }
+
+  return lostJobs;
 }
 
 /** Why the run must not be rerun, or `undefined` when it can be. */
@@ -112,8 +167,8 @@ async function writeSummary(core, record) {
 }
 
 /**
- * Finds the jobs of a run attempt whose runner died, reruns them when it is safe to, and
- * writes what it found and did to a record file.
+ * Finds the jobs of a run attempt whose runner died or was stopped, reruns them when it is
+ * safe to, and writes what it found and did to a record file.
  *
  * @returns the record, or `undefined` when no job lost its runner
  */
@@ -128,7 +183,7 @@ async function rerunLostRunnerJobs({ github, context, core, runId, dryRun, recor
     attempt_number: run.run_attempt,
     per_page: 100,
   });
-  const lostJobs = jobs.filter(isLostRunnerJob);
+  const lostJobs = await findLostJobs({ github, owner, repo, jobs });
 
   if (lostJobs.length === 0) {
     core.info(`Run ${run.id}, attempt ${run.run_attempt}: no job lost its runner`);
@@ -147,7 +202,7 @@ async function rerunLostRunnerJobs({ github, context, core, runId, dryRun, recor
       url: `${run.html_url}/attempts/${run.run_attempt}`,
     },
     rerun: 'requested',
-    jobs: lostJobs.map(toRecordJob),
+    jobs: lostJobs,
   };
 
   const skipReason = await findSkipReason({ github, owner, repo, run });
