@@ -48,6 +48,16 @@ const delayedNames: any[] = [];
 const delayedDeferreds: any[] = [];
 let executingName;
 
+const runInPhase = (name, task) => {
+  const oldExecutingName = executingName;
+  executingName = name;
+  try {
+    return task();
+  } finally {
+    executingName = oldExecutingName;
+  }
+};
+
 const deferExecute = function (name, func, deferred?) {
   if (executingName && executingName !== name) {
     delayedFuncs.push(func);
@@ -57,21 +67,19 @@ const deferExecute = function (name, func, deferred?) {
     delayedDeferreds.push(deferred);
     return deferred;
   }
-  const oldExecutingName = executingName;
   const currentDelayedCount = delayedDeferreds.length;
 
-  executingName = name;
-  let result = func();
-
-  if (!result) {
-    if (delayedDeferreds.length > currentDelayedCount) {
-      result = when.apply(this, delayedDeferreds.slice(currentDelayedCount));
-    } else if (deferred) {
-      deferred.resolve();
+  const result = runInPhase(name, () => {
+    const taskResult = func();
+    if (taskResult) {
+      return taskResult;
     }
-  }
-
-  executingName = oldExecutingName;
+    if (delayedDeferreds.length > currentDelayedCount) {
+      return when.apply(this, delayedDeferreds.slice(currentDelayedCount));
+    }
+    deferred?.resolve();
+    return taskResult;
+  });
 
   if (deferred && result && result.done) {
     result.done(deferred.resolve).fail(deferred.reject);
