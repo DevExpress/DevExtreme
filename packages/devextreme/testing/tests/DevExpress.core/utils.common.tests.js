@@ -407,6 +407,55 @@ module('defer render/update', {
     });
 });
 
+module('defer render/update after an exception (T1328518)', () => {
+    const throwError = () => {
+        throw new Error('task error');
+    };
+
+    test('deferRender should rethrow an exception of its task', function(assert) {
+        assert.throws(() => deferRender(throwError), /task error/);
+    });
+
+    test('deferUpdate should be executed immediately after an exception in deferRender', function(assert) {
+        let isUpdateExecuted = false;
+        assert.throws(() => deferRender(throwError));
+
+        deferUpdate(() => { isUpdateExecuted = true; });
+
+        assert.strictEqual(isUpdateExecuted, true);
+    });
+
+    test('deferRender should be executed immediately after an exception in deferUpdate', function(assert) {
+        let isRenderExecuted = false;
+        assert.throws(() => deferUpdate(throwError));
+
+        deferRender(() => { isRenderExecuted = true; });
+
+        assert.strictEqual(isRenderExecuted, true);
+    });
+
+    test('deferUpdate should be executed immediately after an exception in a nested deferRender', function(assert) {
+        let isUpdateExecuted = false;
+        assert.throws(() => deferRender(() => deferRender(throwError)));
+
+        deferUpdate(() => { isUpdateExecuted = true; });
+
+        assert.strictEqual(isUpdateExecuted, true);
+    });
+
+    test('deferUpdate queued in a failed deferRender should be executed by the next deferRender', function(assert) {
+        let isQueuedUpdateExecuted = false;
+        assert.throws(() => deferRender(() => {
+            deferUpdate(() => { isQueuedUpdateExecuted = true; });
+            throwError();
+        }));
+
+        deferRender(() => {});
+
+        assert.strictEqual(isQueuedUpdateExecuted, true);
+    });
+});
+
 
 module('applyServerDecimalSeparator', () => {
     test('formats the value passed according to the DevExpress.config', function(assert) {
