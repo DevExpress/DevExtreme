@@ -18,6 +18,7 @@ on:
       - Default Workflow
       - Demos Frameworks
       - Demos Visual Tests
+      - DevExtreme package tests
       - Jest tests
       - Lint
       - Paths length check
@@ -50,7 +51,7 @@ permissions: {}
 
 env:
   # While true, runs started by workflow_run only record what they would rerun.
-  DRY_RUN: true
+  DRY_RUN: false
 
 jobs:
   rerun:
