@@ -77,13 +77,17 @@ export function normalizeColumn(
     dataType,
   );
   const caption = captionize(column.name);
+  const localizedProperties = Object.fromEntries(
+    Object.entries(resolveLocalizedOptions(localizedColumnPropertiesByDataType[dataType] ?? {}))
+      .map(([name, text]) => [name, column[name as keyof PreNormalizedColumn] ?? text]),
+  );
 
   const colWithDefaults = {
     ...defaultColumnProperties,
     ...columnDataTypeDefaultOptions,
-    ...resolveLocalizedOptions(localizedColumnPropertiesByDataType[dataType] ?? {}),
     caption,
     ...column,
+    ...localizedProperties,
   };
 
   const normalizedColumn: Column = {
