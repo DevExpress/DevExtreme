@@ -1,4 +1,4 @@
-import { downloadArtifactFile, findArtifactId, listRuns } from './github';
+import { downloadArtifactFile, findArtifactId, listArtifacts, listRuns } from './github';
 import { makeZip } from './zip.test.utils';
 
 const github = { repo: 'o/r', token: 'secret-token' };
@@ -105,6 +105,72 @@ describe('findArtifactId', () => {
     mockFetch(() => json({ artifacts: [{ id: 2, name: 'flaky-candidates', expired: true }] }));
 
     await expect(findArtifactId(github, 99, 'flaky-candidates')).resolves.toBeNull();
+  });
+});
+
+describe('listArtifacts', () => {
+  const since = new Date('2026-09-01T12:00:00Z');
+
+  function rawArtifact(id: number, overrides: object = {}) {
+    return {
+      id,
+      name: 'lost-runners',
+      expired: false,
+      created_at: '2026-09-02T00:00:00Z',
+      workflow_run: { repository_id: 7, head_repository_id: 7 },
+      ...overrides,
+    };
+  }
+
+  it('asks for the artifacts by name, whichever run uploaded them', async () => {
+    mockFetch(() => json({ artifacts: [rawArtifact(1)] }));
+
+    await listArtifacts(github, 'lost-runners', since);
+
+    const url = new URL(calls[0].url);
+    expect(url.pathname).toBe('/repos/o/r/actions/artifacts');
+    expect(url.searchParams.get('name')).toBe('lost-runners');
+  });
+
+  it('keeps the live artifacts of this repository created since the window start', async () => {
+    mockFetch(() =>
+      json({
+        artifacts: [
+          rawArtifact(1),
+          rawArtifact(2, { expired: true }),
+          rawArtifact(3, { created_at: '2026-09-01T11:59:59Z' }),
+          rawArtifact(4, { created_at: '2026-09-01T12:00:00Z' }),
+          // Uploaded by a pull request from a fork.
+          rawArtifact(5, { workflow_run: { repository_id: 7, head_repository_id: 8 } }),
+        ],
+      }),
+    );
+
+    await expect(listArtifacts(github, 'lost-runners', since)).resolves.toEqual([
+      { id: 1, createdAt: '2026-09-02T00:00:00Z' },
+      { id: 4, createdAt: '2026-09-01T12:00:00Z' },
+    ]);
+  });
+
+  it('follows pagination until a short page ends it', async () => {
+    mockFetch((url) => {
+      const page = Number(new URL(url).searchParams.get('page'));
+      const size = page <= 2 ? 100 : 7;
+      return json({
+        artifacts: Array.from({ length: size }, (_, i) => rawArtifact(page * 1000 + i)),
+      });
+    });
+
+    await expect(listArtifacts(github, 'lost-runners', since)).resolves.toHaveLength(207);
+    expect(calls).toHaveLength(3);
+  });
+
+  it('warns rather than silently returning a short sweep', async () => {
+    const warnSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetch(() => json({ artifacts: Array.from({ length: 100 }, (_, i) => rawArtifact(i)) }));
+
+    await expect(listArtifacts(github, 'lost-runners', since)).resolves.toHaveLength(1000);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('10-page cap'));
   });
 });
 

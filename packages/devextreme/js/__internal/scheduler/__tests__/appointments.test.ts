@@ -305,6 +305,103 @@ describe('Appointments', () => {
         expect(POM.getAppointments().length).toBe(0);
       });
 
+      describe('Canceled deleting of a recurring appointment', () => {
+        const recurringDataSource = [{
+          text: 'Recurring Appointment',
+          startDate: new Date(2015, 1, 9, 8),
+          endDate: new Date(2015, 1, 9, 9),
+          recurrenceRule: 'FREQ=DAILY',
+        }];
+
+        it('should not open the recurrence dialog when e.cancel is true', async () => {
+          const { POM, keydown } = await createScheduler({
+            dataSource: [...recurringDataSource],
+            currentView: 'week',
+            currentDate: new Date(2015, 1, 9),
+            onAppointmentDeleting: (e) => {
+              e.cancel = true;
+            },
+          });
+          const initialCount = POM.getAppointments().length;
+          const appointment = POM.getAppointments()[2];
+
+          appointment.element.focus();
+          keydown(appointment.element, 'Delete');
+          await new Promise(process.nextTick);
+
+          expect(POM.isRecurrenceDialogVisible()).toBe(false);
+          expect(POM.getAppointments().length).toBe(initialCount);
+        });
+
+        it('should not open the recurrence dialog when e.cancel resolves to true', async () => {
+          const { POM, keydown } = await createScheduler({
+            dataSource: [...recurringDataSource],
+            currentView: 'week',
+            currentDate: new Date(2015, 1, 9),
+            onAppointmentDeleting: (e) => {
+              e.cancel = Promise.resolve(true);
+            },
+          });
+          const initialCount = POM.getAppointments().length;
+          const appointment = POM.getAppointments()[2];
+
+          appointment.element.focus();
+          keydown(appointment.element, 'Delete');
+          await new Promise(process.nextTick);
+
+          expect(POM.isRecurrenceDialogVisible()).toBe(false);
+          expect(POM.getAppointments().length).toBe(initialCount);
+        });
+
+        it('should open the recurrence dialog after e.cancel resolves to false', async () => {
+          let resolveCancel: (value: boolean) => void = () => {};
+          const { POM, keydown } = await createScheduler({
+            dataSource: [...recurringDataSource],
+            currentView: 'week',
+            currentDate: new Date(2015, 1, 9),
+            onAppointmentDeleting: (e) => {
+              e.cancel = new Promise<boolean>((resolve) => { resolveCancel = resolve; });
+            },
+          });
+          const initialCount = POM.getAppointments().length;
+          const appointment = POM.getAppointments()[2];
+
+          appointment.element.focus();
+          keydown(appointment.element, 'Delete');
+          await new Promise(process.nextTick);
+          const isDialogVisibleBeforeResolve = POM.isRecurrenceDialogVisible();
+          resolveCancel(false);
+          await new Promise(process.nextTick);
+          const isDialogVisibleAfterResolve = POM.isRecurrenceDialogVisible();
+          POM.popup.deleteAppointmentButton.click();
+          await new Promise(process.nextTick);
+
+          expect(isDialogVisibleBeforeResolve).toBe(false);
+          expect(isDialogVisibleAfterResolve).toBe(true);
+          expect(POM.getAppointments().length).toBe(initialCount - 1);
+        });
+
+        it('should not exclude the occurrence from the series in the occurrence edit mode when e.cancel is true', async () => {
+          const { POM, keydown } = await createScheduler({
+            dataSource: [...recurringDataSource],
+            currentView: 'week',
+            currentDate: new Date(2015, 1, 9),
+            recurrenceEditMode: 'occurrence',
+            onAppointmentDeleting: (e) => {
+              e.cancel = true;
+            },
+          });
+          const initialCount = POM.getAppointments().length;
+          const appointment = POM.getAppointments()[2];
+
+          appointment.element.focus();
+          keydown(appointment.element, 'Delete');
+          await new Promise(process.nextTick);
+
+          expect(POM.getAppointments().length).toBe(initialCount);
+        });
+      });
+
       it('should delete appointment on Delete', async () => {
         const { POM, keydown } = await createScheduler({
           dataSource: [{

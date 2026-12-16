@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
 
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 15
 
     steps:
@@ -139,7 +139,7 @@ jobs:
           { platform: "react" },
           { platform: "vue" },
         ]
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 9
     steps:
     - name: Get sources
