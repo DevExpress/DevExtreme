@@ -133,7 +133,7 @@ export class HeaderPanel extends ColumnsView {
   }
 
   /**
-   * @extended: column_chooser, editing, filter_row
+   * @extended: column_chooser, editing
    */
   protected _getToolbarItems(): ToolbarItem[] {
     return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
