@@ -38,15 +38,17 @@ export const getParentNode = (
   node: Node,
 ): Node | null => node.parentNode ?? getRootNodeHost(node) ?? null;
 
-export const getDeepActiveElement = (element?: HTMLElement): HTMLElement => {
+export function getDeepActiveElement(): HTMLElement;
+export function getDeepActiveElement(element?: HTMLElement): HTMLElement | null;
+export function getDeepActiveElement(element?: HTMLElement): HTMLElement | null {
   let activeElement = domAdapter.getActiveElement(element);
 
-  while (activeElement.shadowRoot?.activeElement) {
+  while (activeElement?.shadowRoot?.activeElement) {
     activeElement = domAdapter.getActiveElement(activeElement.shadowRoot);
   }
 
   return activeElement;
-};
+}
 
 export const resetActiveElement = (element?: HTMLElement): void => {
   const activeElement = getDeepActiveElement(element);

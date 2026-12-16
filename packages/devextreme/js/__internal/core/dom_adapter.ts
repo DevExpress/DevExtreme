@@ -30,7 +30,7 @@ interface LegacyMatchesElement extends Element {
 interface DomAdapterStrategy {
   querySelectorAll: (element: ParentNode, selector: string) => NodeListOf<Element>;
   elementMatches: (element: Element, selector: string) => boolean;
-  getActiveElement: (element?: Node | null) => HTMLElement;
+  getActiveElement: (element?: Node | null) => HTMLElement | null;
   getDocument: () => Document;
   getDocumentElement: () => HTMLElement;
   getHead: () => HTMLHeadElement;
