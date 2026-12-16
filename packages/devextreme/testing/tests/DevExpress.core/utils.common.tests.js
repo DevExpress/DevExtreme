@@ -454,6 +454,15 @@ module('defer render/update after an exception (T1328518)', () => {
 
         assert.strictEqual(isQueuedUpdateExecuted, true);
     });
+
+    test('deferUpdate should be executed immediately after an exception in a done callback of a queued deferRender', function(assert) {
+        let isUpdateExecuted = false;
+        assert.throws(() => deferUpdate(() => deferRender(() => {}).done(() => deferRender(throwError))));
+
+        deferUpdate(() => { isUpdateExecuted = true; });
+
+        assert.strictEqual(isUpdateExecuted, true);
+    });
 });
 
 
