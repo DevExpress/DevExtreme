@@ -15,6 +15,8 @@ import type {
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { AIIntegration } from '@ts/core/ai_integration/core/ai_integration';
+import { ACTIVE_STATE_CLASS } from '@ts/core/widget/widget';
+import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
 
 import {
   afterTest,
@@ -24,7 +26,7 @@ import {
   flushAsync,
 } from '../../__tests__/__mock__/helpers/utils';
 import { CLASSES } from '../../ai_chat/const';
-import { MessageStatus } from '../const';
+import { AI_ASSISTANT_BUTTON_NAME, MessageStatus } from '../const';
 import { GridCommands } from '../grid_commands';
 import type { CommandResult } from '../types';
 
@@ -90,7 +92,7 @@ describe('AIAssistantViewController', () => {
   afterEach(afterTest);
 
   describe('init', () => {
-    it('should register toolbar button when aiAssistant.enabled is true', async () => {
+    it('should show the toolbar button when aiAssistant.enabled is true', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
         aiAssistant: { enabled: true, title: 'AI Assistant' },
@@ -101,7 +103,7 @@ describe('AIAssistantViewController', () => {
       expect(button).not.toBeNull();
     });
 
-    it('should not register toolbar button when aiAssistant.enabled is false', async () => {
+    it('should not show the toolbar button when aiAssistant.enabled is false', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
         aiAssistant: { enabled: false },
@@ -112,7 +114,7 @@ describe('AIAssistantViewController', () => {
       expect(button).toBeNull();
     });
 
-    it('should not register toolbar button when aiAssistant is not set', async () => {
+    it('should not show the toolbar button when aiAssistant is not set', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
       });
@@ -155,6 +157,46 @@ describe('AIAssistantViewController', () => {
 
       expect(isAiAssistantButtonVisible(instance)).toBe(false);
     });
+
+    it('should keep the onToolbarPreparing changes to the button when aiAssistant.title changes', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        aiAssistant: { enabled: true, title: 'AI Assistant' },
+        onToolbarPreparing: (e) => {
+          const items = e.toolbarOptions.items as ToolbarItem[];
+          const button = items.find((item) => item.name === AI_ASSISTANT_BUTTON_NAME);
+
+          if (button) {
+            button.location = 'before';
+          }
+        },
+      });
+
+      instance.option('aiAssistant.title', 'New title');
+      jest.runAllTimers();
+
+      const button = getAiAssistantButton(instance);
+
+      expect(button?.closest('.dx-toolbar-before')).not.toBeNull();
+      expect(button?.getAttribute('title')).toBe('New title');
+    });
+
+    it('should not raise onToolbarPreparing when aiAssistant.title changes while the assistant is disabled', async () => {
+      let toolbarPreparingCount = 0;
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        aiAssistant: { enabled: false, title: 'AI Assistant' },
+        onToolbarPreparing: () => {
+          toolbarPreparingCount += 1;
+        },
+      });
+      const countBeforeChange = toolbarPreparingCount;
+
+      instance.option('aiAssistant.title', 'New title');
+      jest.runAllTimers();
+
+      expect(toolbarPreparingCount).toBe(countBeforeChange);
+    });
   });
 
   describe('toolbar button', () => {
@@ -178,6 +220,21 @@ describe('AIAssistantViewController', () => {
       const button = getAiAssistantButton(instance);
 
       expect(button?.getAttribute('title')).toBe('My Custom Title');
+    });
+
+    it('should stay active when another feature re-renders the toolbar while the popup is open', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        aiAssistant: { enabled: true, title: 'AI Assistant' },
+      });
+
+      await instance.getController('aiAssistantViewController').toggle();
+      jest.runAllTimers();
+
+      instance.option('searchPanel.visible', true);
+      jest.runAllTimers();
+
+      expect(getAiAssistantButton(instance)?.classList.contains(ACTIVE_STATE_CLASS)).toBe(true);
     });
   });
 

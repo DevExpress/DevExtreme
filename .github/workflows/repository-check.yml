@@ -78,18 +78,39 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
         }
 
-        # Both reports go into one issue body after the monitor's own sections, and GitHub caps the
+        # All reports go into one issue body after the monitor's own sections, and GitHub caps the
         # body at 65,536 characters: each report gets a share of it, the demos a smaller one.
-        collect_flaky "" "component tests" --workflow playwright_tests.yml --max-chars 36000
+        collect_flaky "" "component tests" --workflow playwright_tests.yml --max-chars 32000
         collect_flaky "-demos" "demos" --workflow visual-tests-demos.yml \
           --title "Flaky Test Candidates (Demos)" --max-tests 10 --max-chars 18000
+
+        # Jobs that lost their self-hosted runner, as recorded by lost_runner_rerun.yml. The runners
+        # serve every branch, so this report is not scoped to one.
+        lost_runners_log="$GITHUB_WORKSPACE/artifacts/collect-lost-runners.log"
+        pnpm --silent --filter flaky-test-reporter run collect-lost-runners -- \
+          --repo "${{ github.repository }}" \
+          --artifact lost-runners \
+          --window-hours "$WINDOW_HOURS" \
+          --out-json "$GITHUB_WORKSPACE/artifacts/lost-runners-report.json" \
+          --out-markdown "$GITHUB_WORKSPACE/artifacts/lost-runners-report.md" \
+          --max-chars 4000 2>&1 \
+          | tee "$lost_runners_log" \
+          | sed -e 's/^warning: /::warning::/' -e 's/^Collection failed: /::error::/'
+
+        {
+          echo "## Lost runners"
+          echo ""
+          echo '```'
+          cat "$lost_runners_log"
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
 
         # Multiline output form, so the markdown crosses the job boundary as-is. The delimiter
         # must not occur in the content, which markdown headings and tables never produce.
         # A report the tool did not write leaves out its section only.
         {
           echo 'details<<FLAKY_DETAILS_EOF'
-          for markdown in flaky-tests-report.md flaky-tests-report-demos.md; do
+          for markdown in flaky-tests-report.md flaky-tests-report-demos.md lost-runners-report.md; do
             if [ -f "$GITHUB_WORKSPACE/artifacts/$markdown" ]; then
               cat "$GITHUB_WORKSPACE/artifacts/$markdown"
               echo ""
@@ -108,6 +129,8 @@ jobs:
           ${{ github.workspace }}/artifacts/collect.log
           ${{ github.workspace }}/artifacts/flaky-tests-report-demos.json
           ${{ github.workspace }}/artifacts/collect-demos.log
+          ${{ github.workspace }}/artifacts/lost-runners-report.json
+          ${{ github.workspace }}/artifacts/collect-lost-runners.log
         retention-days: 7
         if-no-files-found: ignore
 

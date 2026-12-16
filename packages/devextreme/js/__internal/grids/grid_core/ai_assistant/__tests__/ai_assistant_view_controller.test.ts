@@ -6,9 +6,12 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { ACTIVE_STATE_CLASS } from '@ts/core/widget/widget';
+import type { ToolbarItem, ToolbarItemProvider } from '@ts/grids/grid_core/header_panel/types';
 
 import type { InternalGrid } from '../../types';
 import { AIAssistantViewController } from '../ai_assistant_view_controller';
+import { AI_ASSISTANT_BUTTON_NAME } from '../const';
 
 interface MockVisibilityChangedCallback {
   add: jest.Mock;
@@ -25,8 +28,7 @@ interface MockAIAssistantView {
 
 interface MockHeaderPanel {
   registerToolbarItem: jest.Mock;
-  applyToolbarItem: jest.Mock;
-  removeToolbarItem: jest.Mock;
+  refreshToolbarByItem: jest.Mock;
   getToolbarButtonClass: jest.Mock<(specificClass?: string) => string>;
 }
 
@@ -43,8 +45,7 @@ const createMockAIAssistantView = (): MockAIAssistantView => ({
 
 const createMockHeaderPanel = (): MockHeaderPanel => ({
   registerToolbarItem: jest.fn(),
-  applyToolbarItem: jest.fn(),
-  removeToolbarItem: jest.fn(),
+  refreshToolbarByItem: jest.fn(),
   getToolbarButtonClass: jest.fn(
     (specificClass?: string) => `dx-datagrid-toolbar-button${specificClass ? ` ${specificClass}` : ''}`,
   ),
@@ -94,6 +95,54 @@ describe('AIAssistantViewController', () => {
       const { controller } = createAIAssistantViewController();
 
       expect(controller).toBeDefined();
+    });
+  });
+
+  describe('toolbar item provider', () => {
+    const callProvider = (mockHeaderPanel: MockHeaderPanel): ToolbarItem | undefined => {
+      const provider = mockHeaderPanel.registerToolbarItem.mock.calls[0][1] as ToolbarItemProvider;
+
+      return provider();
+    };
+
+    it('should register the provider once on init', () => {
+      const { mockHeaderPanel } = createAIAssistantViewController();
+
+      expect(mockHeaderPanel.registerToolbarItem).toHaveBeenCalledTimes(1);
+      expect(mockHeaderPanel.registerToolbarItem).toHaveBeenCalledWith(
+        AI_ASSISTANT_BUTTON_NAME,
+        expect.any(Function),
+      );
+    });
+
+    it('should return nothing while aiAssistant.enabled is false', () => {
+      const { mockHeaderPanel } = createAIAssistantViewController({ 'aiAssistant.enabled': false });
+
+      expect(callProvider(mockHeaderPanel)).toBeUndefined();
+    });
+
+    it('should return the button once aiAssistant.enabled is true', () => {
+      const options: Record<string, unknown> = { 'aiAssistant.enabled': false };
+      const { mockHeaderPanel } = createAIAssistantViewController(options);
+
+      options['aiAssistant.enabled'] = true;
+
+      expect(callProvider(mockHeaderPanel)).toEqual(expect.objectContaining({
+        name: AI_ASSISTANT_BUTTON_NAME,
+        widget: 'dxButton',
+      }));
+    });
+
+    it('should mark the button active while the popup is shown', () => {
+      const { mockHeaderPanel, mockView } = createAIAssistantViewController({
+        'aiAssistant.enabled': true,
+      });
+
+      mockView.isShown.mockReturnValue(true);
+
+      const item = callProvider(mockHeaderPanel);
+
+      expect(item?.options?.elementAttr?.class).toContain(ACTIVE_STATE_CLASS);
     });
   });
 
@@ -187,11 +236,10 @@ describe('AIAssistantViewController', () => {
       expect(args.handled).toBe(false);
     });
 
-    it('should sync toolbar item when aiAssistant.enabled changes to false', () => {
-      const options: Record<string, unknown> = { 'aiAssistant.enabled': true };
-      const { controller, mockHeaderPanel } = createAIAssistantViewController(options);
-
-      options['aiAssistant.enabled'] = false;
+    it('should refresh the toolbar button when aiAssistant.enabled changes to false', () => {
+      const { controller, mockHeaderPanel } = createAIAssistantViewController({
+        'aiAssistant.enabled': true,
+      });
 
       controller.optionChanged({
         name: 'aiAssistant' as const,
@@ -201,14 +249,13 @@ describe('AIAssistantViewController', () => {
         handled: false,
       });
 
-      expect(mockHeaderPanel.removeToolbarItem).toHaveBeenCalledTimes(1);
+      expect(mockHeaderPanel.refreshToolbarByItem).toHaveBeenCalledWith(AI_ASSISTANT_BUTTON_NAME);
     });
 
-    it('should sync toolbar item when aiAssistant.enabled changes to true', () => {
-      const options: Record<string, unknown> = { 'aiAssistant.enabled': false };
-      const { controller, mockHeaderPanel } = createAIAssistantViewController(options);
-
-      options['aiAssistant.enabled'] = true;
+    it('should refresh the toolbar button when aiAssistant.enabled changes to true', () => {
+      const { controller, mockHeaderPanel } = createAIAssistantViewController({
+        'aiAssistant.enabled': false,
+      });
 
       controller.optionChanged({
         name: 'aiAssistant' as const,
@@ -218,7 +265,7 @@ describe('AIAssistantViewController', () => {
         handled: false,
       });
 
-      expect(mockHeaderPanel.applyToolbarItem).toHaveBeenCalledTimes(1);
+      expect(mockHeaderPanel.refreshToolbarByItem).toHaveBeenCalledWith(AI_ASSISTANT_BUTTON_NAME);
     });
 
     it('should set handled to true when object value contains enabled', () => {
@@ -238,7 +285,7 @@ describe('AIAssistantViewController', () => {
       controller.optionChanged(args);
 
       expect(args.handled).toBe(true);
-      expect(mockHeaderPanel.applyToolbarItem).toHaveBeenCalledTimes(1);
+      expect(mockHeaderPanel.refreshToolbarByItem).toHaveBeenCalledWith(AI_ASSISTANT_BUTTON_NAME);
     });
 
     it('should set handled to true when object value contains title', () => {
@@ -256,7 +303,7 @@ describe('AIAssistantViewController', () => {
       controller.optionChanged(args);
 
       expect(args.handled).toBe(true);
-      expect(mockHeaderPanel.applyToolbarItem).toHaveBeenCalledTimes(1);
+      expect(mockHeaderPanel.refreshToolbarByItem).toHaveBeenCalledWith(AI_ASSISTANT_BUTTON_NAME);
     });
 
     it('should not set handled when object value contains only chat/popup options', () => {
