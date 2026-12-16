@@ -593,6 +593,56 @@ describe('CardView', () => {
       expect(component.getCard(0).getFieldValue(1)).toBe('Yes');
     });
 
+    it('should use the localized boolean column texts when they are set to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          {
+            dataField: 'active', dataType: 'boolean', trueText: undefined, falseText: undefined,
+          },
+        ],
+        searchPanel: {
+          text: 'xx - False',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([2]);
+      expect(component.getCard(0).getFieldValue(1)).toBe('xx - False');
+    });
+
+    it('should restore the localized boolean column text when it is reset to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          { dataField: 'active', dataType: 'boolean', trueText: 'Yes' },
+        ],
+      });
+
+      // @ts-expect-error columnOption is not declared in the CardView d.ts
+      instance.columnOption('active', 'trueText', undefined);
+
+      await flushAsync();
+
+      expect(component.getCard(0).getFieldValue(1)).toBe('xx - True');
+    });
+
     it('should localize noDataText', async () => {
       loadMessages(testMessages);
       locale(testLocale);
@@ -608,6 +658,21 @@ describe('CardView', () => {
 
       expect(noDataElement).not.toBeNull();
       expect(noDataElement?.textContent?.trim()).toBe('xx - No data');
+    });
+
+    it('should localize noDataText when it is set to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { component } = await createCardView({
+        dataSource: [],
+        columns: ['id', 'name'],
+        noDataText: undefined,
+      });
+
+      await flushAsync();
+
+      expect(component.getNoDataElement()?.textContent?.trim()).toBe('xx - No data');
     });
 
     it('should localize header filter texts', async () => {
@@ -736,6 +801,33 @@ describe('CardView', () => {
         const cancelButton = editForm.getCancelButton();
         expect(cancelButton).not.toBeNull();
         expect(cancelButton?.textContent?.trim()).toBe('xx - Cancel');
+      });
+
+      it('should localize saveCard when it is set to undefined', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowUpdating: true,
+            texts: {
+              saveCard: undefined,
+            },
+          },
+        });
+
+        await flushAsync();
+
+        instance.editCard(0);
+
+        await flushAsync();
+
+        expect(component.getEditForm().getSaveButton()?.textContent?.trim()).toBe('xx - Save');
       });
     });
   });
