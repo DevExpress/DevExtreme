@@ -347,6 +347,61 @@ describe('Editing toolbar buttons', () => {
     });
   });
 
+  describe('when an editing option does not affect the buttons', () => {
+    it.each([
+      { title: 'editing.popup.title', optionName: 'editing.popup.title', value: 'Edit' },
+      { title: 'editing.form.colCount', optionName: 'editing.form.colCount', value: 1 },
+      { title: 'editing.startEditAction', optionName: 'editing.startEditAction', value: 'dblClick' },
+      { title: 'editing.useIcons', optionName: 'editing.useIcons', value: true },
+      { title: 'editing.texts.editRow', optionName: 'editing.texts.editRow', value: 'Change' },
+      { title: 'the editing.texts object without button texts', optionName: 'editing.texts', value: { editRow: 'Change' } },
+      { title: 'the editing object without button options', optionName: 'editing', value: { useIcons: true } },
+    ])('should not raise onToolbarPreparing when $title changes', async ({ optionName, value }) => {
+      const toolbar = trackToolbarPreparing();
+      const { component, instance } = await createGrid({
+        editing: { mode: 'batch', allowAdding: true },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
+      });
+      toolbar.resetCallCount();
+
+      instance.option(optionName, value);
+      await flushAsync();
+
+      expect(toolbar.getCallCount()).toBe(0);
+      expect(component.getAddRowButton().isShown()).toBe(true);
+      expect(getBatchButtons(component).every((button) => button.isShown())).toBe(true);
+    });
+  });
+
+  describe('when the buttons are hidden', () => {
+    it.each(['addRow', 'saveAllChanges', 'cancelAllChanges'])('should not raise onToolbarPreparing when editing.texts.%s changes', async (optionName) => {
+      const toolbar = trackToolbarPreparing();
+      const { instance } = await createGrid({
+        editing: { mode: 'row', allowUpdating: true },
+        onToolbarPreparing: toolbar.onToolbarPreparing,
+      });
+      toolbar.resetCallCount();
+
+      instance.option(`editing.texts.${optionName}`, 'New text');
+      await flushAsync();
+
+      expect(toolbar.getCallCount()).toBe(0);
+    });
+
+    it('should show the hint set while the button was hidden', async () => {
+      const { component, instance } = await createGrid({
+        editing: { allowAdding: false },
+      });
+
+      instance.option('editing.texts.addRow', 'New row');
+      await flushAsync();
+      instance.option('editing.allowAdding', true);
+      await flushAsync();
+
+      expect(component.getAddRowButton().getHint()).toBe('New row');
+    });
+  });
+
   describe('when toolbar.items is set', () => {
     it('should show the buttons only while they are needed', async () => {
       const toolbar = trackToolbarPreparing();

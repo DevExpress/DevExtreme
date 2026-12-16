@@ -13,6 +13,7 @@ import type { ProcessedItem } from '../data_controller/types';
 import type { InternalGrid, RowKey } from '../types';
 import {
   CELL_BASED_MODES,
+  EDIT_BUTTONS_OPTION_NAMES,
   FORM_BASED_MODES,
   GUID_LENGTH,
   NEW_ROW_TEMP_KEY_PREFIX,
@@ -77,6 +78,27 @@ export const getEditingTexts = (
     add: editingTexts.addRowToNode,
   };
 };
+
+const isOptionAffected = (fullName: string, value: unknown, optionName: string): boolean => {
+  if (fullName === optionName) {
+    return true;
+  }
+
+  if (!optionName.startsWith(`${fullName}.`)) {
+    return false;
+  }
+
+  const [key] = optionName.slice(fullName.length + 1).split('.');
+
+  return isObject(value) && key in value;
+};
+
+export const isEditButtonsOption = (
+  fullName: string,
+  value: unknown,
+): boolean => EDIT_BUTTONS_OPTION_NAMES.some(
+  (optionName) => isOptionAffected(fullName, value, optionName),
+);
 
 export const generateNewRowTempKey = (): string => `${NEW_ROW_TEMP_KEY_PREFIX}${new Guid()}`;
 
