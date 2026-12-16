@@ -167,6 +167,7 @@ describe('FilterRow apply filter button', () => {
     it.each([null, undefined])('should hide the button when the filterRow object is set to %p', async (value) => {
       const { component, instance } = await createGrid();
 
+      // @ts-expect-error JS users can set the filterRow option to null
       instance.option('filterRow', value);
       await flushAsync();
 
