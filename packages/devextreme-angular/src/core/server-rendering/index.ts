@@ -16,6 +16,7 @@ import type { ServerRenderingTracker, ServerRenderingTrackerType } from './track
 
 export { ServerRenderingTracker, type ServerRenderingTrackerType } from './tracker';
 export { GridServerRenderingTracker } from './grid-tracker';
+export { SchedulerServerRenderingTracker } from './scheduler-tracker';
 
 const SERVER_RENDERING_TIMEOUT = 10000;
 

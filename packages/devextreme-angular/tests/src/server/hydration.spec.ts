@@ -271,6 +271,54 @@ const renderChart = (dataSource: unknown): Promise<string> => renderModule(Chart
   extraProviders: [{ provide: CHART_DATA_SOURCE, useValue: dataSource }],
 });
 
+const SCHEDULER_RESOURCES = new InjectionToken<unknown[]>('SCHEDULER_RESOURCES');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-scheduler
+      [dataSource]="appointments"
+      [groups]="['categoryId']"
+      [resources]="resources"
+      [currentDate]="currentDate"
+      currentView="week"
+    ></dx-scheduler>
+  `,
+})
+class SchedulerAppComponent {
+  appointments = [{
+    id: 1,
+    text: 'meeting',
+    categoryId: 1,
+    startDate: new Date(2025, 0, 6, 10),
+    endDate: new Date(2025, 0, 6, 11),
+  }];
+
+  resources = inject(SCHEDULER_RESOURCES);
+
+  currentDate = new Date(2025, 0, 6);
+}
+
+@NgModule({
+  declarations: [SchedulerAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [SchedulerAppComponent],
+  providers: serverProviders,
+})
+class SchedulerSSRModule {}
+
+const renderScheduler = (resourceStore: unknown): Promise<string> => renderModule(SchedulerSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{
+    provide: SCHEDULER_RESOURCES,
+    useValue: [{
+      fieldExpr: 'categoryId', dataSource: resourceStore, valueExpr: 'id', displayExpr: 'name',
+    }],
+  }],
+});
+
 type OnLoad = (app: LoadingAppComponent, dataSource: WritableSignal<unknown>) => void;
 
 const ON_LOAD = new InjectionToken<OnLoad>('ON_LOAD');
@@ -1045,6 +1093,26 @@ describe('Chart server rendering', () => {
     const html = await renderChart(rejectedStore());
 
     expect(html).toContain('dx-chart');
+  });
+});
+
+describe('Scheduler server rendering', () => {
+  beforeEach(() => {
+    destroyPlatform();
+  });
+
+  itZoneless('should render groups after resources are loaded asynchronously', async () => {
+    const html = await renderScheduler(delayedLookupStore());
+
+    expect(html).toContain('dx-scheduler-date-table-cell');
+    expect(countText(html, 'Books')).toBeGreaterThan(0);
+  });
+
+  it('should finish rendering when the resources load is rejected', async () => {
+    const render = renderScheduler(rejectedLookupStore());
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+    expect(await render).toContain('dx-scheduler');
   });
 });
 
