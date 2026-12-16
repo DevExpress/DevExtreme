@@ -42,7 +42,6 @@ import {
     IterableDifferHelper,
     WatcherHelper,
     CollectionNestedOption,
-    GridServerRenderingTracker,
 } from 'devextreme-angular/core';
 
 import { DxoColumnChooserModule } from 'devextreme-angular/ui/nested';
@@ -1851,8 +1850,6 @@ export class DxTreeListComponent<TRowData = any, TKey = any> extends DxComponent
         this._idh.setHost(this);
         optionHost.setHost(this);
     }
-
-    protected readonly serverRenderingTracker = GridServerRenderingTracker;
 
     protected _createInstance(element, options) {
 

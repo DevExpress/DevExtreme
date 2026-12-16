@@ -12,13 +12,17 @@ import { isZoneless } from '../zone-mode';
 import WARNING_CODES from '../warning-codes';
 import { logWarning } from '../warning-helper';
 
-import type { ServerRenderingTracker, ServerRenderingTrackerType } from './tracker';
+import { ServerRenderingTracker, type ServerRenderingTrackerType } from './tracker';
+import { GridServerRenderingTracker } from './grid-tracker';
+import { SchedulerServerRenderingTracker } from './scheduler-tracker';
 
-export { ServerRenderingTracker, type ServerRenderingTrackerType } from './tracker';
-export { GridServerRenderingTracker } from './grid-tracker';
-export { SchedulerServerRenderingTracker } from './scheduler-tracker';
+const SERVER_RENDERING_TIMEOUT = 3000;
 
-const SERVER_RENDERING_TIMEOUT = 10000;
+const TRACKERS: Record<string, ServerRenderingTrackerType> = {
+  dxDataGrid: GridServerRenderingTracker,
+  dxTreeList: GridServerRenderingTracker,
+  dxScheduler: SchedulerServerRenderingTracker,
+};
 
 export const DX_SERVER_RENDERING_TIMEOUT = new InjectionToken<number>('DX_SERVER_RENDERING_TIMEOUT', {
   providedIn: 'root',
@@ -35,13 +39,14 @@ export class ServerRendering {
     private readonly timeout: number,
   ) {}
 
-  track(instance: any, Tracker: ServerRenderingTrackerType): void {
+  track(instance: any): void {
     if (instance === this.expiredInstance) {
       return;
     }
 
     if (this.tracker?.instance !== instance) {
       this.dispose();
+      const Tracker = TRACKERS[instance.NAME] ?? ServerRenderingTracker;
       const tracker = new Tracker(instance, {
         pendingTasks: this.pendingTasks,
         timeout: this.timeout,

@@ -38,7 +38,6 @@ import {
     IterableDifferHelper,
     WatcherHelper,
     CollectionNestedOption,
-    SchedulerServerRenderingTracker,
 } from 'devextreme-angular/core';
 
 import { DxoAppointmentDraggingModule } from 'devextreme-angular/ui/nested';
@@ -1312,8 +1311,6 @@ export class DxSchedulerComponent extends DxComponent implements OnDestroy, OnCh
         this._idh.setHost(this);
         optionHost.setHost(this);
     }
-
-    protected readonly serverRenderingTracker = SchedulerServerRenderingTracker;
 
     protected _createInstance(element, options) {
 

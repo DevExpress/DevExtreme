@@ -45,11 +45,7 @@ import { DxIntegrationModule } from './integration';
 
 import { createZoneMode, type ZoneMode } from './zone-mode';
 
-import {
-  injectServerRendering,
-  ServerRenderingTracker,
-  type ServerRenderingTrackerType,
-} from './server-rendering';
+import { injectServerRendering } from './server-rendering';
 
 config({
   buyNowLink: 'https://go.devexpress.com/Licensing_Installer_Watermark_DevExtremeAngular.aspx',
@@ -101,8 +97,6 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   private readonly serverRendering = injectServerRendering();
-
-  protected readonly serverRenderingTracker: ServerRenderingTrackerType = ServerRenderingTracker;
 
   private _updateTemplates() {
     if (this.templates.length && this.templateUpdateRequired) {
@@ -305,7 +299,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   ngAfterViewChecked(): void {
     this._updateTemplates();
     if (this.instance) {
-      this.serverRendering?.track(this.instance, this.serverRenderingTracker);
+      this.serverRendering?.track(this.instance);
     }
   }
 
