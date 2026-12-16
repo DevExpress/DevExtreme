@@ -2,7 +2,7 @@ import { columnChooserModule } from '@ts/grids/grid_core/column_chooser/column_c
 
 import gridCore from '../core';
 
-export const ColumnChooserController = columnChooserModule.controllers.columnChooser;
+export const ColumnChooserViewController = columnChooserModule.controllers.columnChooser;
 export const ColumnChooserView = columnChooserModule.views.columnChooserView;
 
 gridCore.registerModule('columnChooser', columnChooserModule);

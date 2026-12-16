@@ -10,18 +10,13 @@ import { Deferred } from '@js/core/utils/deferred';
 import { extend } from '@js/core/utils/extend';
 import { getOuterHeight, getOuterWidth } from '@js/core/utils/size';
 import { isDefined } from '@js/core/utils/type';
-import type { InitializedEvent as ButtonInitializedEvent } from '@js/ui/button';
-import Button from '@js/ui/button';
 import Popup from '@js/ui/popup/ui.popup';
 import type {
   ContentReadyEvent, OptionChangedEvent, Properties as TreeViewProperties, SelectionChangedEvent,
 } from '@js/ui/tree_view';
 import TreeView from '@js/ui/tree_view';
 import type { DataChange } from '@ts/grids/grid_core/data_controller/types';
-import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 import type { BoundingRect } from '@ts/grids/grid_core/views/types';
-import type { ToolbarItem } from '@ts/grids/new/grid_core/toolbar/types';
-import type { InternalPositionConfig } from '@ts/ui/overlay/overlay';
 import type { PopupProperties } from '@ts/ui/popup/popup';
 import { NODE_CLASS } from '@ts/ui/tree_view/tree_view.base';
 
@@ -30,66 +25,15 @@ import type { ColumnsController } from '../columns_controller/columns_controller
 import type {
   Column, ColumnIndex, ColumnsChanges, DropLocationNames,
 } from '../columns_controller/types';
-import type { HeaderPanel } from '../header_panel/header_panel';
-import modules from '../modules/modules';
 import type { ModuleType, OptionChanged } from '../types';
 import { ColumnsView } from '../views/columns_view';
-import { CLASSES, defaultOptions, ICONS } from './const';
+import { ColumnChooserViewController } from './column_chooser_view_controller';
+import { CLASSES, defaultOptions } from './const';
 import type { ColumnChooserItem, NodeInternal } from './types';
 
 const COLUMN_OPTIONS_USED_IN_ITEMS: (keyof Column)[] = [
   'showInColumnChooser', 'caption', 'allowHiding', 'visible', 'cssClass', 'ownerBand',
 ];
-
-export class ColumnChooserController extends modules.ViewController {
-  private _rowsView!: RowsView;
-
-  public init(): void {
-    super.init();
-    this._rowsView = this.getView('rowsView');
-  }
-
-  private renderShowColumnChooserButton($element: dxElementWrapper): void {
-    const columnChooserButtonClass = this.addWidgetPrefix(CLASSES.columnChooserButton);
-    const columnChooserEnabled = this.option('columnChooser.enabled');
-    const $showColumnChooserButton = $element.find(`.${columnChooserButtonClass}`);
-
-    if (columnChooserEnabled) {
-      if (!$showColumnChooserButton.length) {
-        const $columnChooserButton = $('<div>')
-          .addClass(columnChooserButtonClass)
-          .appendTo($element);
-
-        this._createComponent($columnChooserButton, Button, {
-          icon: ICONS.columnChooser,
-          onClick: (): void => {
-            // TODO getView
-            this.getView('columnChooserView').showColumnChooser();
-          },
-          hint: this.option('columnChooser.title'),
-          integrationOptions: {},
-        });
-      } else {
-        $showColumnChooserButton.show();
-      }
-    } else {
-      $showColumnChooserButton.hide();
-    }
-  }
-
-  public getPosition(): InternalPositionConfig {
-    const position = this.option('columnChooser.position');
-
-    return position ?? {
-      my: 'right bottom',
-      at: 'right bottom',
-      of: this._rowsView?.element(),
-      collision: 'fit',
-      offset: '-2 -2',
-      boundaryOffset: '2 2',
-    };
-  }
-}
 
 export class ColumnChooserView extends ColumnsView {
   private _popupContainer?: Popup;
@@ -544,64 +488,6 @@ export class ColumnChooserView extends ColumnsView {
   }
 }
 
-const headerPanel = (
-  Base: ModuleType<HeaderPanel>,
-): ModuleType<HeaderPanel> => class ColumnChooserHeaderPanelExtender extends Base {
-  protected _getToolbarItems(): ToolbarItem[] {
-    const items = super._getToolbarItems();
-
-    return this._appendColumnChooserItem(items);
-  }
-
-  private _appendColumnChooserItem(items: ToolbarItem[]): ToolbarItem[] {
-    const columnChooserEnabled = this.option('columnChooser.enabled');
-
-    if (columnChooserEnabled) {
-      const onClickHandler = (): void => {
-        // TODO getView
-        this.component.getView('columnChooserView').showColumnChooser();
-      };
-      const onInitialized = (e: ButtonInitializedEvent): void => {
-        $(e.element).addClass(this.getToolbarButtonClass(
-          this.addWidgetPrefix(CLASSES.columnChooserButton),
-        ));
-      };
-      const hintText = this.option('columnChooser.title');
-      const toolbarItem: ToolbarItem = {
-        widget: 'dxButton',
-        options: {
-          icon: ICONS.columnChooser,
-          onClick: onClickHandler,
-          hint: hintText,
-          text: hintText,
-          onInitialized,
-          elementAttr: { 'aria-haspopup': 'dialog' },
-        },
-        showText: 'inMenu',
-        location: 'after',
-        name: 'columnChooserButton',
-        locateInMenu: 'auto',
-        sortIndex: 40,
-      };
-
-      items.push(toolbarItem);
-    }
-
-    return items;
-  }
-
-  public optionChanged(args: OptionChanged): void {
-    switch (args.name) {
-      case 'columnChooser':
-        this._invalidate();
-        args.handled = true;
-        break;
-      default:
-        super.optionChanged(args);
-    }
-  }
-};
-
 const columns = (
   Base: ModuleType<ColumnsController>,
 ): ModuleType<ColumnsController> => class ColumnsChooserColumnsControllerExtender extends Base {
@@ -637,14 +523,13 @@ export const columnChooserModule = {
     return defaultOptions;
   },
   controllers: {
-    columnChooser: ColumnChooserController,
+    columnChooser: ColumnChooserViewController,
   },
   views: {
     columnChooserView: ColumnChooserView,
   },
   extenders: {
     views: {
-      headerPanel,
       columnHeadersView,
     },
     controllers: {
