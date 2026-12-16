@@ -587,6 +587,51 @@ const renderLateColumns = (
   ],
 });
 
+const LATE_LOOKUP_DATA_SOURCE = new InjectionToken<unknown>('LATE_LOOKUP_DATA_SOURCE');
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <dx-data-grid [dataSource]="rows">
+      <dxi-data-grid-column dataField="id"></dxi-data-grid-column>
+      <dxi-data-grid-column dataField="text"></dxi-data-grid-column>
+      <dxi-data-grid-column dataField="category">
+        <dxo-data-grid-column-lookup [dataSource]="categories()" valueExpr="id" displayExpr="name"></dxo-data-grid-column-lookup>
+      </dxi-data-grid-column>
+    </dx-data-grid>
+  `,
+})
+class LateNestedLookupAppComponent {
+  rows = gridRows.map((row) => ({ ...row, category: 1 }));
+
+  categories = signal<unknown>([{ id: 1, name: 'Initial' }]);
+
+  constructor() {
+    const lookupDataSource = inject(LATE_LOOKUP_DATA_SOURCE);
+    inject(PendingTasks).run(() => new Promise<void>((resolve) => {
+      setTimeout(() => {
+        this.categories.set(lookupDataSource);
+        resolve();
+      }, 100);
+    }));
+  }
+}
+
+@NgModule({
+  declarations: [LateNestedLookupAppComponent],
+  imports: [ServerModule, DevExtremeModule],
+  bootstrap: [LateNestedLookupAppComponent],
+  providers: serverProviders,
+})
+class LateNestedLookupSSRModule {}
+
+const renderLateNestedLookup = (lookupDataSource: unknown): Promise<string> => renderModule(LateNestedLookupSSRModule, {
+  document: serverDocument,
+  url: '/',
+  extraProviders: [{ provide: LATE_LOOKUP_DATA_SOURCE, useValue: lookupDataSource }],
+});
+
 interface GridInternals {
   isReady: () => boolean;
   getController: (name: string) => any;
@@ -1081,6 +1126,26 @@ describe('DataGrid columns replacement server rendering', () => {
 
     expect(await isRenderedWithin(render, 2000)).toBe(true);
     expect(await render).toContain('dx-datagrid');
+  });
+
+  it('should render lookup values of a nested lookup data source replaced after the data is loaded', async () => {
+    const html = await renderLateNestedLookup(delayedLookupStore());
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
+    expect(countText(html, 'Initial')).toBe(0);
+    expect(countText(html, 'Books')).toBe(2);
+  });
+
+  it('should finish rendering when a replaced nested lookup data source is rejected', async () => {
+    const render = renderLateNestedLookup(rejectedLookupStore());
+
+    expect(await isRenderedWithin(render, 2000)).toBe(true);
+
+    const html = await render;
+
+    expect(countText(html, 'first')).toBe(1);
+    expect(countText(html, 'second')).toBe(1);
   });
 });
 

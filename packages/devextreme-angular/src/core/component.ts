@@ -61,6 +61,8 @@ const SERVER_RENDERING_TIMEOUT = 10000;
 
 const MAX_TIMER_DELAY = 2 ** 31 - 1;
 
+const COLUMN_LOOKUP_OPTION = /^columns\[\d+\]\.lookup(\.|$)/;
+
 export const DX_SERVER_RENDERING_TIMEOUT = new InjectionToken<number>('DX_SERVER_RENDERING_TIMEOUT', {
   providedIn: 'root',
   factory: () => SERVER_RENDERING_TIMEOUT,
@@ -269,7 +271,8 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   }
 
   private _isServerReapplyingColumns(state: ServerRenderingState, e: { name: string; fullName?: string }): boolean {
-    return (e.fullName === 'columns' || e.name === 'customizeColumns')
+    const { name, fullName = name } = e;
+    return (fullName === 'columns' || COLUMN_LOOKUP_OPTION.test(fullName) || name === 'customizeColumns')
       && state.columnsController?.isDataSourceAdapterApplied?.() === true;
   }
 
