@@ -5,6 +5,7 @@ import {
 import {
   deepCopyTreeNode,
   mergeOptionTrees,
+  mergeWithDefaults,
   shallowCopySubtreePath,
   shallowCopyTree,
 } from './tree';
@@ -254,6 +255,81 @@ describe('OptionsController', () => {
         );
 
         expect(result.d).toBe(tree.d);
+      });
+    });
+
+    describe('mergeWithDefaults', () => {
+      it('should use default value for undefined top-level value', () => {
+        const result = mergeWithDefaults(
+          { a: 'default', b: 'default' },
+          { a: undefined, b: 'value' },
+        );
+
+        expect(result).toStrictEqual({ a: 'default', b: 'value' });
+      });
+
+      it('should use default value for undefined nested value', () => {
+        const result = mergeWithDefaults(
+          { a: { b: 'default', c: 'default' } },
+          { a: { b: undefined, c: 'value' } },
+        );
+
+        expect(result).toStrictEqual({ a: { b: 'default', c: 'value' } });
+      });
+
+      it('should keep values missing in defaults', () => {
+        const result = mergeWithDefaults(
+          { a: 'default' },
+          { a: 'value', b: 'extra' },
+        );
+
+        expect(result).toStrictEqual({ a: 'value', b: 'extra' });
+      });
+
+      it('should replace default array with empty array', () => {
+        const result = mergeWithDefaults(
+          { a: ['A_default', 'B_default'] },
+          { a: [] },
+        );
+
+        expect(result).toStrictEqual({ a: [] });
+      });
+
+      it('should replace default array with shorter array', () => {
+        const result = mergeWithDefaults(
+          { a: ['A_default', 'B_default'] },
+          { a: ['A'] },
+        );
+
+        expect(result).toStrictEqual({ a: ['A'] });
+      });
+
+      it('should drop undefined value without default', () => {
+        const result = mergeWithDefaults(
+          { a: { b: 'default' } },
+          { a: { b: 'value', c: undefined } },
+        );
+
+        expect(result).toStrictEqual({ a: { b: 'value' } });
+      });
+
+      it('should keep null value', () => {
+        const result = mergeWithDefaults(
+          { a: 'default' },
+          { a: null },
+        );
+
+        expect(result).toStrictEqual({ a: null });
+      });
+
+      it('should not share default objects and arrays with the result', () => {
+        const defaultTree = { a: { b: 'default' }, c: ['default'] };
+
+        const result = mergeWithDefaults(defaultTree, {});
+
+        expect(result).toStrictEqual(defaultTree);
+        expect(result.a).not.toBe(defaultTree.a);
+        expect(result.c).not.toBe(defaultTree.c);
       });
     });
   });
