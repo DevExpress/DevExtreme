@@ -909,8 +909,9 @@ class Popover<
   }
 
   _shouldResetActiveElement(): boolean {
-    const activeElement = domAdapter.getActiveElement();
-    return domAdapter.isNode(activeElement) && !!this._$content?.get(0)?.contains(activeElement);
+    const content = this._$content?.get<HTMLElement>(0);
+    const activeElement = domAdapter.getActiveElement(content);
+    return domAdapter.isNode(activeElement) && !!content?.contains(activeElement);
   }
 
   _dispose(): void {

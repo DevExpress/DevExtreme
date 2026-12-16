@@ -205,6 +205,28 @@ describe('RovingTabIndex', () => {
       content.focus();
       expect(helper.containsActiveElement()).toBe(true);
     });
+
+    describe('in a shadow root', () => {
+      let host = document.createElement('div');
+
+      beforeEach(() => {
+        host = document.createElement('div');
+        document.body.appendChild(host);
+        host.attachShadow({ mode: 'open' }).appendChild(container);
+      });
+
+      afterEach(() => {
+        host.remove();
+      });
+
+      it('should detect focus on an item', () => {
+        const helper = createHelper();
+
+        helper.focusItem(1);
+
+        expect(helper.containsActiveElement()).toBe(true);
+      });
+    });
   });
 
   describe('refocusFocusedItem', () => {

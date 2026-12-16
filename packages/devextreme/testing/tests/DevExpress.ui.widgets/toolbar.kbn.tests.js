@@ -1799,6 +1799,31 @@ QUnit.module('Overflow menu', moduleConfig, function() {
         );
     });
 
+    QUnit.test('Escape closes menu in a custom menuContainer; focus returns to overflow button', function(assert) {
+        const $menuContainer = $('<div>').appendTo('#qunit-fixture');
+        const toolbar = helpers.createToolbar([
+            buttonItem('Visible'),
+            buttonItem('Menu A', { locateInMenu: 'always' }),
+        ], { menuContainer: $menuContainer });
+        const menu = helpers.getOverflowMenu(toolbar);
+        const $overflowBtn = getOverflowBtn(this.$element);
+
+        toolbar.option('focusedElement', $overflowBtn.get(0));
+        menu.openWithFocus('first');
+
+        const $focusTarget = helpers.findFocusTarget(helpers.getOverflowListItems(menu).first());
+        assert.strictEqual($menuContainer.get(0).contains(getActiveElement()), true, 'focus is inside the menu');
+
+        helpers.press('Escape', $focusTarget.get(0));
+
+        assert.strictEqual(menu.option('opened'), false, 'Menu closed after Escape');
+        assert.strictEqual(
+            getActiveElement(),
+            $overflowBtn.get(0),
+            'Focus returned to overflow button after Escape',
+        );
+    });
+
     QUnit.test('item click closes menu; focus returns to overflow button', function(assert) {
         const toolbar = makeOverflowToolbar();
         const menu = helpers.getOverflowMenu(toolbar);
