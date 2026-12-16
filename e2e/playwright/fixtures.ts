@@ -29,9 +29,8 @@ export const onlyTheme = (theme: string): TestDetails => ({
   annotation: { type: ONLY_THEME_ANNOTATION, description: theme },
 });
 
-// Overriding "page" gives every test the prepared container page, the way the TestCafe runner did
-// it from its global test hooks. Nothing needs cleaning up afterward: every test gets its own
-// context, and the widgets of the previous one die with its page.
+// Every test gets its own context, so nothing needs cleaning up afterward: the widgets of the
+// previous test die with its page.
 export const test = base.extend<TestOptions & TestFixtures>({
   theme: [DEFAULT_THEME, { option: true }],
   browserSize: [DEFAULT_BROWSER_SIZE, { option: true }],
@@ -55,7 +54,7 @@ export const test = base.extend<TestOptions & TestFixtures>({
     page, theme, browserSize, libraries,
   }, use) => {
     const [width, height] = browserSize;
-    // TestCafe failed a test on an uncaught error in the page; some tests assert nothing else.
+    // Some tests assert nothing but that the page throws no uncaught error.
     const pageErrors: string[] = [];
 
     page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));

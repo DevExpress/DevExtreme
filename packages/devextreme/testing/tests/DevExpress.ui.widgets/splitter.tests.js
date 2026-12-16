@@ -1918,6 +1918,27 @@ QUnit.module('Pane sizing', moduleConfig, () => {
         });
     });
 
+    QUnit.test('A non-resizable pane with a pixel size should keep its size after the splitter is resized', function(assert) {
+        const done = assert.async();
+
+        this.reinit({
+            dataSource: [{ size: '100px', resizable: false }, { }]
+        }, '#splitterInContainer');
+
+        const $firstPane = this.getPanes().first();
+
+        assert.roughEqual($firstPane.outerWidth(), 100, 1, 'initial size');
+
+        $('#splitterParentContainer').css('width', '512px');
+
+        const resizeObserverTimeout = 50;
+        setTimeout(() => {
+            assert.roughEqual($firstPane.outerWidth(), 100, 1, 'size after resize');
+
+            done();
+        }, resizeObserverTimeout);
+    });
+
     QUnit.test('Initially collapsed pane with size should restore cached size after splitter becomes visible via resizeHandler', function(assert) {
         const done = assert.async();
         $('#splitterParentContainer').css('display', 'none');

@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { extend } from '@ts/core/utils/extend';
 import type {
   RendererInstance, SvgAttributes, SvgElementInstance,
@@ -17,12 +14,6 @@ import type {
 } from '@ts/viz/series/points/base_point';
 import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import symbolPoint from '@ts/viz/series/points/symbol_point';
-
-const _extend = extend;
-
-const _math = Math;
-const _floor = _math.floor;
-const _abs = _math.abs;
 
 const CANVAS_POSITION_DEFAULT = 'canvas_position_default';
 const DEFAULT_BAR_TRACKER_SIZE = 9;
@@ -44,10 +35,10 @@ function getLabelOrientation(point: ChartPoint): 'top' | 'bottom' {
   return notAxisInverted ? TOP : BOTTOM;
 }
 
-export default _extend({}, symbolPoint, {
+export default extend({}, symbolPoint, {
 
   correctCoordinates(this: ChartPoint, correctOptions: CorrectOptions): void {
-    const correction = _floor(correctOptions.offset - (correctOptions.width / 2));
+    const correction = Math.floor(correctOptions.offset - (correctOptions.width / 2));
 
     if (this._options.rotated) {
       this.height = correctOptions.width;
@@ -125,6 +116,7 @@ export default _extend({}, symbolPoint, {
   },
 
   _getLabelCoords(this: ChartPoint, label: PointLabel): Coords {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let coords: Coords;
 
     if (this.initialValue === 0 && this.series.isFullStackedSeries()) {
@@ -240,7 +232,9 @@ export default _extend({}, symbolPoint, {
 
   _getEdgeTooltipParams(this: ChartPoint): TooltipParams {
     const isPositive = this.value >= 0;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let xCoord;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let yCoord;
     const invertedBusinessRange = this._getValTranslator().getBusinessRange().invert;
     const {
@@ -335,7 +329,7 @@ export default _extend({}, symbolPoint, {
     val = this._truncateCoord(val, valVisibleArea);
     minVal = this._truncateCoord(minVal, valVisibleArea);
 
-    this[valIntervalName] = _abs(val - minVal);
+    this[valIntervalName] = Math.abs(val - minVal);
 
     val = val < minVal ? val : minVal;
 
@@ -362,7 +356,7 @@ export default _extend({}, symbolPoint, {
     animationEnabled: boolean | undefined,
     style: SvgAttributes,
   ): void {
-    this.graphic.smartAttr(_extend({}, style, !animationEnabled ? this.getMarkerCoords() : {}));
+    this.graphic.smartAttr(extend({}, style, !animationEnabled ? this.getMarkerCoords() : {}));
   },
 
   getMarkerCoords(this: ChartPoint): BBox {

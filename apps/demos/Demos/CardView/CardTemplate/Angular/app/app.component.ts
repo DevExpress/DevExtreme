@@ -6,8 +6,9 @@ import {
   DxCardViewModule,
   DxPopupModule,
 } from 'devextreme-angular';
-import { DxCardViewTypes } from 'devextreme-angular/ui/card-view';
-import { Service, type Vehicle } from './app.service';
+import type { DxCardViewTypes } from 'devextreme-angular/ui/card-view';
+import { Service } from './app.service';
+import type { Vehicle } from './app.service';
 import { VehicleCard } from './vehicle-card/vehicle-card.component';
 import { LicenseInfo } from './license-info/license-info.component';
 

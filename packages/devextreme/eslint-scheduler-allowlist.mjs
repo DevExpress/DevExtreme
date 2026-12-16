@@ -75,7 +75,7 @@ const schedulerLegacyMembers = [
     '_layoutManager',
     '_workSpace',
 
-    // appointments/m_appointment_collection.ts
+    // appointments/appointment_collection.ts
     '_renderAppointmentTemplate',
 
     // workspaces/view_model/view_data_generator.ts
@@ -87,7 +87,7 @@ const schedulerLegacyMembers = [
     // appointment_popup/popup.ts
     '_popup',
 
-    // appointment_popup/m_legacy_popup.ts
+    // appointment_popup/popup.ts, header/calendar.ts
     '_ignorePreventScrollEventsDeprecation',
 
     // header/header.ts

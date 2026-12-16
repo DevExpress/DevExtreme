@@ -1,6 +1,3 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { Coordinates } from '@js/core/renderer';
 import { paintedColor } from '@ts/core/utils/css_variables';
 import { isDefined } from '@ts/core/utils/type';
@@ -87,8 +84,6 @@ function compileLabelAttrs(
   filter: ThemeValue,
   node: Node,
 ): { attr: Record<string, ThemeValue>; css: ThemeValue } {
-  const _patchFontOptions = patchFontOptions;
-
   if (labelOptions.useNodeColors) {
     labelOptions.font.color = node.fill;
   }
@@ -113,7 +108,7 @@ function compileLabelAttrs(
 
   return {
     attr,
-    css: _patchFontOptions(labelOptions.font),
+    css: patchFontOptions(labelOptions.font),
   };
 }
 
@@ -177,13 +172,16 @@ class Node {
   }
 
   isHovered(): boolean {
+    // eslint-disable-next-line no-bitwise -- the value is a bit mask
     return !!(this.code & 1);
   }
 
   setState(code: number, state: boolean): void {
     if (state) {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code |= code;
     } else {
+      // eslint-disable-next-line no-bitwise -- the value is a bit mask
       this.code &= ~code;
     }
 

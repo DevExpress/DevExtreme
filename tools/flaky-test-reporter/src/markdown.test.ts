@@ -78,6 +78,12 @@ describe('renderMarkdown', () => {
     expect(description).toContain('**Runs Scanned:** 180 (4 with candidates)');
   });
 
+  it('renders the given heading', () => {
+    expect(renderMarkdown(makeReport(), 'Flaky Demo Test Candidates')).toMatch(
+      /^## Flaky Demo Test Candidates\n/,
+    );
+  });
+
   it('puts each test name in its own heading, so a pipe needs no escaping', () => {
     const description = renderMarkdown(
       makeReport({ tests: [test_({ test: 'DataGrid | column fixing' })] }),
@@ -149,6 +155,59 @@ describe('renderMarkdown', () => {
 
   it('omits the regression clause when every candidate recovered', () => {
     expect(renderMarkdown(makeReport())).toContain('1 flaky in 48h');
+  });
+
+  it('stays within the given length, leaving out the least flaky tests', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    // Four tests fit only without the note, which takes room too.
+    const maxChars = renderMarkdown(makeReport({ tests: tests.slice(0, 4) })).length;
+    const description = renderMarkdown(makeReport({ tests }), undefined, maxChars);
+
+    expect(description.length).toBeLessThanOrEqual(maxChars);
+    expect(description).toContain('#### `test 2`');
+    expect(description).not.toContain('#### `test 3`');
+    expect(description).toContain('**Note:** 2 more test(s) left out');
+  });
+
+  it('leaves out no more tests than it has to', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    const maxChars = renderMarkdown(makeReport({ tests })).length - 1;
+    const description = renderMarkdown(makeReport({ tests }), undefined, maxChars);
+
+    expect(description.length).toBeLessThanOrEqual(maxChars);
+    expect(description).toContain('#### `test 3`');
+    expect(description).toContain('**Note:** 1 more test(s) left out');
+  });
+
+  it('keeps the heading and the note when no test fits', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    const description = renderMarkdown(makeReport({ tests }), undefined, 400);
+
+    expect(description.length).toBeLessThanOrEqual(400);
+    expect(description).toContain('**Status:**');
+    expect(description).not.toContain('#### ');
+    expect(description).toContain('**Note:** 5 more test(s) left out');
+  });
+
+  it('rejects a length the heading and the note do not fit in', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    // The shortest report: the heading and the note, without a test.
+    const shortest = renderMarkdown(makeReport({ tests }), undefined, 400).length;
+
+    expect(renderMarkdown(makeReport({ tests }), undefined, shortest)).toHaveLength(shortest);
+    expect(() => renderMarkdown(makeReport({ tests }), undefined, shortest - 1)).toThrow(
+      `--max-chars ${shortest - 1} leaves no room`,
+    );
+    expect(() => renderMarkdown(makeReport({ tests: [] }), undefined, 100)).toThrow(
+      '--max-chars 100 leaves no room',
+    );
+  });
+
+  it('lists every test and adds no note when they fit the length exactly', () => {
+    const tests = Array.from({ length: 5 }, (_, i) => test_({ test: `test ${i}` }));
+    const full = renderMarkdown(makeReport({ tests }));
+
+    expect(renderMarkdown(makeReport({ tests }), undefined, full.length)).toBe(full);
   });
 
   it('says so when the list was capped', () => {

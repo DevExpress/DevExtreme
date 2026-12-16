@@ -35,6 +35,17 @@
     "devextreme-build-config": [
       "{projectRoot}/build/**/*",
       "{projectRoot}/webpack.config.js"
+    ],
+    "wrapper-pack-dependencies": [
+      "{workspaceRoot}/packages/devextreme/js/**/*.d.ts",
+      "{workspaceRoot}/packages/devextreme/ts/**/*",
+      "{workspaceRoot}/packages/devextreme/package.json",
+      "nx-infra-plugin",
+      "{workspaceRoot}/pnpm-lock.yaml"
+    ],
+    "nx-infra-plugin": [
+      "{workspaceRoot}/packages/nx-infra-plugin/src/**/*",
+      "!{workspaceRoot}/packages/nx-infra-plugin/src/**/*.spec.ts"
     ]
   },
   "targetDefaults": {

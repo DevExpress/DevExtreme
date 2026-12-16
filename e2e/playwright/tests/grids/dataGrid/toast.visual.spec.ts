@@ -1,0 +1,21 @@
+import { expect, test } from '../../../fixtures';
+import { DEFAULT_SELECTOR } from '../../../helpers/const';
+import { createWidget } from '../../../helpers/createWidget';
+import { testScreenshot } from '../../../helpers/screenshots';
+import DataGrid from '../../../models/dataGrid';
+import { setToastDisplayTime } from '../helpers/setToastDisplayTime';
+
+test.describe('Toasts in DataGrid', () => {
+  test('Toast should be visible after calling and should be not visible after default display time', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', {});
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await setToastDisplayTime(page, 100000);
+    await dataGrid.apiShowErrorToast();
+
+    await expect(dataGrid.getToast()).toBeAttached();
+    await testScreenshot(page, 'ai-column__toast__at-the-right-position.png', { element: dataGrid.element });
+  });
+});

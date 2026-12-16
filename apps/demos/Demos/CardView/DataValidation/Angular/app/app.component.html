@@ -99,15 +99,10 @@
       type="required"
     ></dxi-card-view-validation-rule>
   </dxi-card-view-column>
-  <dxi-card-view-column dataField="email">
-    <dxi-card-view-validation-rule type="email"></dxi-card-view-validation-rule>
-    <dxi-card-view-validation-rule
-      type="async"
-      message="Email address is not unique"
-      [ignoreEmptyValue]="true"
-      [validationCallback]="emailValidationCallback"
-    ></dxi-card-view-validation-rule>
-  </dxi-card-view-column>
+  <dxi-card-view-column
+    dataField="email"
+    [validationRules]="emailValidationRules"
+  ></dxi-card-view-column>
   <dxi-card-view-column
     dataField="notes"
     [visible]="false"

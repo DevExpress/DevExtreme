@@ -2,7 +2,8 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxCardViewModule, DxButtonModule } from 'devextreme-angular';
 import notify from 'devextreme/ui/notify';
-import { AppService, type Employee } from './app.service';
+import { AppService } from './app.service';
+import type { Employee } from './app.service';
 
 if (!document.location.host.includes('localhost')) {
   enableProdMode();

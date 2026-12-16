@@ -1,6 +1,3 @@
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -21,12 +18,8 @@ const areaSeries = areaChart.area;
 const chartBarSeries = barChart.bar;
 const polarBarSeries = barPolar.bar;
 
-const _extend = extend;
-const _each = each;
-const _noop = noop;
-
-const bubbleSeries = _extend({}, scatterSeries, {
-  _calculateErrorBars: _noop,
+const bubbleSeries = extend({}, scatterSeries, {
+  _calculateErrorBars: noop,
 
   _getMainColor: chartBarSeries._getMainColor,
 
@@ -46,9 +39,9 @@ const bubbleSeries = _extend({}, scatterSeries, {
 
   _setMarkerGroupSettings: polarBarSeries._setMarkerGroupSettings,
 
-  areErrorBarsVisible: _noop,
+  areErrorBarsVisible: noop,
 
-  _createErrorBarGroup: _noop,
+  _createErrorBarGroup: noop,
 
   _checkData(
     this: ChartSeries,
@@ -104,17 +97,15 @@ const bubbleSeries = _extend({}, scatterSeries, {
   },
 
   _animate(this: ChartSeries): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const lastPointIndex = that._drawnPoints.length - 1;
-    const labelsGroup = that._labelsGroup;
-    const labelAnimFunc = function (): void {
+    const lastPointIndex = this._drawnPoints.length - 1;
+    const labelsGroup = this._labelsGroup;
+    const labelAnimFunc = (): void => {
       if (labelsGroup) {
-        labelsGroup.animate({ opacity: 1 }, { duration: that._defaultDuration });
+        labelsGroup.animate({ opacity: 1 }, { duration: this._defaultDuration });
       }
     };
 
-    _each(that._drawnPoints || [], (i, p) => {
+    each(this._drawnPoints || [], (i, p) => {
       p.animate(i === lastPointIndex ? labelAnimFunc : undefined, {
         r: p.bubbleSize,
         translateX: p.x,

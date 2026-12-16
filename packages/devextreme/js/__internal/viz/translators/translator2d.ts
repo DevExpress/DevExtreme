@@ -1,8 +1,3 @@
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { dateUtils } from '@ts/core/utils/date';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -91,8 +86,6 @@ export interface ZoomResult {
   scale: number;
 }
 
-const _abs = Math.abs;
-
 const CANVAS_PROP = ['width', 'height', 'left', 'top', 'bottom', 'right'];
 
 const dummyTranslator = {
@@ -142,17 +135,13 @@ function prepareBreaks(breaks: ThemeValue[], range: RangeInstance): TranslatorBr
     return value;
   };
   const array: TranslatorBreak[] = [];
-  let br;
-  let transformFrom;
-  let transformTo;
-  let i;
   const { length } = breaks;
   let sum = 0;
 
-  for (i = 0; i < length; i += 1) {
-    br = breaks[i];
-    transformFrom = transform(br.from);
-    transformTo = transform(br.to);
+  for (let i = 0; i < length; i += 1) {
+    const br = breaks[i];
+    const transformFrom = transform(br.from);
+    const transformTo = transform(br.to);
     sum += transformTo - transformFrom;
     array.push({
       trFrom: transformFrom,
@@ -235,8 +224,8 @@ function getCheckingMethodsAboutBreaks(inverted: boolean): BreaksCheckingMethods
   };
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
-let _Translator2d = class _Translator2d {
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
+let Translator2D = class Translator2D {
   declare _options: Translator2DOptions;
 
   declare _canvas: ThemeValue;
@@ -346,16 +335,12 @@ let _Translator2d = class _Translator2d {
   _translateBreaks(): void {
     const breaks = this._breaks;
     const size = this._options.breaksSize;
-    let i;
-    let b;
-    let end;
-    let length;
     if (breaks === undefined) {
       return;
     }
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      b = breaks[i];
-      end = this.translate(b.to);
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const b = breaks[i];
+      const end = this.translate(b.to);
       b.end = end;
       b.start = !this.isInverted() ? end - Number(size) : end + Number(size);
     }
@@ -368,11 +353,7 @@ let _Translator2d = class _Translator2d {
     end: string,
     methods: BreaksCheckingMethods,
   ): BreakPosition {
-    let i;
-    let length;
     let prop: BreakPosition = { length: 0, breaksSize: undefined, inBreak: false };
-    let br;
-    let prevBreak;
     const lastBreak = breaks[breaks.length - 1];
 
     if (methods.isStartSide(pos, breaks, start, end)) {
@@ -381,9 +362,9 @@ let _Translator2d = class _Translator2d {
       return { length: lastBreak.length, breaksSize: lastBreak.cumulativeWidth, inBreak: false };
     }
 
-    for (i = 0, length = breaks.length; i < length; i += 1) {
-      br = breaks[i];
-      prevBreak = breaks[i - 1];
+    for (let i = 0, { length } = breaks; i < length; i += 1) {
+      const br = breaks[i];
+      const prevBreak = breaks[i - 1];
       if (methods.isInBreak(pos, br, start, end)) {
         prop.inBreak = true;
         prop.break = br;
@@ -402,6 +383,7 @@ let _Translator2d = class _Translator2d {
   }
 
   isInverted(): boolean {
+    // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
     return !(Number(this._options.isHorizontal) ^ Number(this._businessRange.invert));
   }
 
@@ -418,6 +400,7 @@ let _Translator2d = class _Translator2d {
     this._canvasOptions = canvasOptions;
     const canvas = this._canvas;
     const breaks = this._breaks;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let length;
     canvasOptions.startPadding = canvas.startPadding || 0;
     canvasOptions.endPadding = canvas.endPadding || 0;
@@ -501,27 +484,27 @@ let _Translator2d = class _Translator2d {
     const range = this._businessRange;
     const { minVisible } = range;
     const { maxVisible } = range;
-    const canvas_position_center_middle = startPoint + canvasOptions.canvasLength / 2;
-    let canvas_position_default;
+    const canvasPositionCenterMiddle = startPoint + canvasOptions.canvasLength / 2;
 
-    if (minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible) {
-      canvas_position_default = this.translate(0, 1);
-    }
-    if (!isDefined(canvas_position_default)) {
+    let canvasPositionDefault = minVisible < 0 && maxVisible > 0 && minVisible !== maxVisible
+      ? this.translate(0, 1)
+      : undefined;
+    if (!isDefined(canvasPositionDefault)) {
+      // eslint-disable-next-line no-bitwise -- `!==` would read non-boolean options differently
       const invert = Number(range.invert) ^ Number(minVisible < 0 && maxVisible <= 0);
       if (this._options.isHorizontal) {
-        canvas_position_default = invert ? endPoint : startPoint;
+        canvasPositionDefault = invert ? endPoint : startPoint;
       } else {
-        canvas_position_default = invert ? startPoint : endPoint;
+        canvasPositionDefault = invert ? startPoint : endPoint;
       }
     }
 
     this.sc = {
-      canvas_position_default,
+      canvas_position_default: canvasPositionDefault,
       canvas_position_left: startPoint,
       canvas_position_top: startPoint,
-      canvas_position_center: canvas_position_center_middle,
-      canvas_position_middle: canvas_position_center_middle,
+      canvas_position_center: canvasPositionCenterMiddle,
+      canvas_position_middle: canvasPositionCenterMiddle,
       canvas_position_right: endPoint,
       canvas_position_bottom: endPoint,
       canvas_position_start: canvasOptions.invert ? endPoint : startPoint,
@@ -555,13 +538,13 @@ let _Translator2d = class _Translator2d {
     const visibleArea = this.getCanvasVisibleArea();
     const minValue = this.from(visibleArea.min + minBarSize);
 
-    return _abs(
+    return Math.abs(
       this.from(visibleArea.min) - (!isDefined(minValue) ? this.from(visibleArea.max) : minValue),
     );
   }
 
   checkMinBarSize(value: number, minShownValue: number): number {
-    if (_abs(value) < minShownValue) {
+    if (Math.abs(value) < minShownValue) {
       return value >= 0 ? minShownValue : -minShownValue;
     }
     return value;
@@ -618,7 +601,9 @@ let _Translator2d = class _Translator2d {
     const minPoint = this.to(isInverted ? fullRange.endValue : fullRange.startValue);
     const maxPoint = this.to(isInverted ? fullRange.startValue : fullRange.endValue);
 
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let min;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let max;
 
     if (minPoint > newStart) {
@@ -679,7 +664,7 @@ let _Translator2d = class _Translator2d {
     const max = canvasOptions.rangeMax;
     const correction = (max.valueOf() !== min.valueOf()
       ? max.valueOf() - min.valueOf()
-      : _abs(canvasOptions.rangeMinVisible.valueOf() - min.valueOf()))
+      : Math.abs(canvasOptions.rangeMinVisible.valueOf() - min.valueOf()))
       / canvasOptions.canvasLength;
     const isDateTime = isDate(max) || isDate(min);
     const isLogarithmic = this._businessRange.axisType === 'logarithmic';
@@ -749,12 +734,11 @@ let _Translator2d = class _Translator2d {
 
   getCorrectValue(value: ThemeValue, direction: number): ThemeValue {
     const breaks = this._breaks;
-    let prop;
 
     const parsedValue = this.fromValue(value);
 
     if (breaks) {
-      prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
+      const prop = this._checkValueAboutBreaks(breaks, parsedValue, 'trFrom', 'trTo', this._checkingMethodsAboutBreaks[0]);
       if (prop.inBreak === true) {
         return this.toValue(direction > 0 ? prop.break.trTo : prop.break.trFrom);
       }
@@ -872,16 +856,17 @@ let _Translator2d = class _Translator2d {
   }
 };
 
-Object.assign(_Translator2d.prototype, {
+Object.assign(Translator2D.prototype, {
   isValueProlonged: false,
 });
 
-export type Translator2DInstance = InstanceType<typeof _Translator2d>;
+export type Translator2DInstance = InstanceType<typeof Translator2D>;
 
-export { _Translator2d as Translator2D };
+export { Translator2D };
 
 /// #DEBUG
-export function DEBUG_set_Translator2D(value: typeof _Translator2d): void {
-  _Translator2d = value;
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_Translator2D(value: typeof Translator2D): void {
+  Translator2D = value;
 }
 /// #ENDDEBUG

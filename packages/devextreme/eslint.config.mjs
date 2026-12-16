@@ -396,7 +396,6 @@ export default [
     // Rules for a new TS files
     {
         files: ['js/__internal/**/*.ts?(x)'],
-        ignores: ['js/__internal/**/m_*.ts'],
         languageOptions: {
             parser: tsParser,
             ecmaVersion: 5,
@@ -409,57 +408,6 @@ export default [
         rules: {
             'max-depth': ['error', 3],
             'no-inner-declarations': ['error', 'both'],
-        },
-    },
-    // Rules for migrated from JS files
-    {
-        files: ['js/__internal/**/m_*.ts', 'js/__internal/**/module*/**.ts'],
-        ignores: [
-            'js/__internal/grids/**/module_not_extended/**',
-            'js/__internal/grids/grid_core/modules/**',
-            'js/__internal/ui/html_editor/modules/**',
-        ],
-        languageOptions: {
-            parser: tsParser,
-            ecmaVersion: 5,
-            sourceType: 'script',
-            parserOptions: {
-                project: './tsconfig.json',
-                tsconfigRootDir: `${__dirname}/js/__internal`,
-            },
-        },
-        rules: {
-            'no-self-compare': 'warn',
-            'no-multi-assign': 'warn',
-            'no-param-reassign': 'warn',
-            '@stylistic/no-mixed-operators': 'warn',
-            'no-nested-ternary': 'warn',
-            'no-bitwise': 'warn',
-            'no-plusplus': 'warn',
-            'no-continue': 'warn',
-            'prefer-spread': 'warn',
-            'prefer-rest-params': 'warn',
-            '@stylistic/max-len': 'warn',
-            'consistent-return': 'warn',
-            'array-callback-return': 'warn',
-            'class-methods-use-this': 'warn',
-            '@typescript-eslint/explicit-function-return-type': 'warn',
-            '@typescript-eslint/init-declarations': ['warn', 'always'],
-            '@typescript-eslint/no-unsafe-return': 'warn',
-            '@typescript-eslint/no-invalid-this': 'warn',
-            '@typescript-eslint/no-explicit-any': 'warn',
-            '@typescript-eslint/restrict-plus-operands': 'warn',
-            '@typescript-eslint/no-use-before-define': 'warn',
-            '@typescript-eslint/no-unused-expressions': 'warn',
-            '@typescript-eslint/prefer-optional-chain': 'off',
-            '@typescript-eslint/no-this-alias': 'warn',
-            '@typescript-eslint/no-non-null-assertion': 'warn',
-            '@typescript-eslint/explicit-module-boundary-types': 'warn',
-            '@typescript-eslint/no-shadow': 'warn',
-            '@typescript-eslint/no-floating-promises': 'warn',
-            '@typescript-eslint/no-implied-eval': 'warn',
-            '@typescript-eslint/ban-ts-comment': 'warn',
-            '@typescript-eslint/prefer-for-of': 'warn',
         },
     },
     // Rules for scheduler
@@ -524,13 +472,6 @@ export default [
                     leadingUnderscore: 'allow',
                 },
             ],
-        },
-    },
-    // Allow Deferred in m_* scheduler files only
-    {
-        files: ['js/__internal/scheduler/**/m_*.ts?(x)'],
-        rules: {
-            'devextreme-custom/no-deferred': 'off',
         },
     },
     // Strict TypeScript rules for scheduler/header
@@ -615,29 +556,6 @@ export default [
             '@typescript-eslint/no-explicit-any': 'warn',
             '@typescript-eslint/explicit-function-return-type': 'warn',
             'import/no-extraneous-dependencies': 'off',
-        },
-    },
-    // Rules for migrated core files
-    {
-        files: ['js/__internal/**/core/**/m_*.ts'],
-        languageOptions: {
-            parser: tsParser,
-            ecmaVersion: 5,
-            sourceType: 'script',
-            parserOptions: {
-                project: './tsconfig.json',
-                tsconfigRootDir: `${__dirname}/js/__internal`,
-            },
-        },
-        rules: {
-            'guard-for-in': 'off',
-            'no-restricted-syntax': 'off',
-            'func-style': 'off',
-            '@stylistic/wrap-iife': 'off',
-            'prefer-arrow-callback': 'off',
-            '@typescript-eslint/prefer-optional-chain': 'off',
-            'radix': 'off',
-            'object-shorthand': 'off',
         },
     },
 ];

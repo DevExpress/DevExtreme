@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { extend } from '@ts/core/utils/extend';
 import { isDefined } from '@ts/core/utils/type';
 import type { AxisInstance } from '@ts/viz/axes/base_axis';
@@ -30,7 +28,9 @@ export type Strip = StripMembers & ({ label: SvgElementInstance } | { label: nul
 export type LabeledStrip = Extract<Strip, { label: SvgElementInstance }>;
 
 export default function createStrip(axis: AxisInstance, options: ThemeValue): Strip {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let storedCoord: StripPosition | undefined;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
   let lastStoredCoordinates: StripPosition | undefined;
 
   const labelOptions = options.label || {};

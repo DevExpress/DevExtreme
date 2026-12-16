@@ -36,7 +36,6 @@ const mockColumnsController = {
   addCommandColumn: jest.fn(),
   columnOption: jest.fn(),
   getColumnByPath: jest.fn(),
-  getColumnOptionNameByFullName: jest.fn(),
   getVisibleIndex: jest.fn().mockReturnValue(0),
   aiColumnOptionChanged: Callbacks(),
 };

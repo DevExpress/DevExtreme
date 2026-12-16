@@ -33,7 +33,7 @@ export class AppComponent {
     text: 'Show Address',
     value: true,
     onValueChanged: (e: DxCheckBoxTypes.ValueChangedEvent) => {
-      this.isHomeAddressVisible.set(e.component.option('value'));
+      this.isHomeAddressVisible.set(e.component.option('value') ?? false);
     },
   };
 

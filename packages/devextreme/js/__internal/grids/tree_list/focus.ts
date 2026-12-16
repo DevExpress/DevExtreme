@@ -78,7 +78,6 @@ const data = (
         } else {
           d.resolve();
         }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(d.reject);
     } else {
       d.reject();
@@ -97,12 +96,10 @@ const data = (
         dataSourceAdapter._isNodesInitializing = true;
         this.expandRow(parentKey);
         dataSourceAdapter._isNodesInitializing = false;
-        // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
         this.expandAscendants(parentKey).done(d.resolve).fail(d.reject);
       } else {
         d.resolve();
       }
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime
@@ -140,11 +137,7 @@ const data = (
         }
 
         d.resolve(pageIndex);
-      // @ts-expect-error fail() gets the error, but is typed with the resolve value
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
       }).fail(d.reject);
-    // @ts-expect-error fail() gets the error, but is typed with the resolve value
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- ignores the result
     }).fail(d.reject);
 
     // @ts-expect-error promise() is typed as Promise but returns a Deferred-like value at runtime

@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 
-export class Customer {
+export interface Customer {
   Email: string;
 
   Password: string;
 
   Name: string;
 
-  Date: Date;
+  Date: Date | null;
 
-  VacationDates: [Date, Date];
+  VacationDates: [Date | null, Date | null];
 
   Country: string;
 
-  City: string;
+  City: string | null;
 
   Address: string;
 

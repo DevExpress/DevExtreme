@@ -4,7 +4,9 @@ import { Component, enableProdMode, inject } from '@angular/core';
 import { DxCardViewModule } from 'devextreme-angular';
 import 'devextreme/ui/text_area';
 import { lastValueFrom } from 'rxjs';
-import { type Employee, Service } from './app.service';
+import type { ValidationCallbackData, ValidationRule } from 'devextreme-angular/common';
+import { Service } from './app.service';
+import type { Employee } from './app.service';
 import 'anti-forgery';
 
 if (!/localhost/.test(document.location.host)) {
@@ -45,7 +47,7 @@ export class AppComponent {
     return `${firstName} ${lastName}`;
   }
 
-  emailValidationCallback = async (params) => {
+  emailValidationCallback = async (params: ValidationCallbackData) => {
     const emailValidationUrl = 'https://js.devexpress.com/Demos/NetCore/RemoteValidation/CheckUniqueEmailAddress';
 
     const result = await lastValueFrom(this.httpClient.get(emailValidationUrl, {
@@ -59,7 +61,17 @@ export class AppComponent {
     return result;
   };
 
-  hireDateValidationCallback = (params) => new Date(params.value) > new Date(params.data.birthDate);
+  hireDateValidationCallback = (params: ValidationCallbackData) => new Date(params.value) > new Date(params.data.birthDate);
+
+  readonly emailValidationRules: ValidationRule[] = [
+    { type: 'email' },
+    {
+      type: 'async',
+      message: 'Email address is not unique',
+      ignoreEmptyValue: true,
+      validationCallback: this.emailValidationCallback,
+    },
+  ];
 }
 
 bootstrapApplication(AppComponent, {

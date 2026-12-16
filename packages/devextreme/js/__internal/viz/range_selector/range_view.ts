@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 
 interface RangeViewParams {
@@ -56,7 +53,7 @@ function merge(a: ThemeValue, b: ThemeValue): ThemeValue {
   return a !== undefined ? a : b;
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let RangeView = class RangeView {
   declare _params: RangeViewParams;
 
@@ -78,7 +75,6 @@ export let RangeView = class RangeView {
   ): void {
     const { renderer, root } = this._params;
     const canvasWidth = canvas.width - canvas.left;
-    let seriesGroup;
 
     const background = backgroundOption || {};
     root.clear();
@@ -111,7 +107,7 @@ export let RangeView = class RangeView {
         }
       }
       if (seriesDataSource && seriesDataSource.isShowChart()) {
-        seriesGroup = renderer.g().attr({ class: 'dxrs-series-group' }).append(root);
+        const seriesGroup = renderer.g().attr({ class: 'dxrs-series-group' }).append(root);
         drawSeriesView(seriesGroup, seriesDataSource, canvas, isAnimationEnabled);
       }
     }
@@ -119,8 +115,7 @@ export let RangeView = class RangeView {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_RangeView(value: typeof RangeView): void {
   RangeView = value;
 }

@@ -242,7 +242,7 @@ export class HeaderFilterController extends Modules.ViewController {
     return normalizedItem;
   }
 
-  // Used in the filter/m_filter_custom_operations as public method
+  // Used in the filter_sync/filter_custom_operations as public method
   // Used in the private API WA [T1232532]
   public getHeaderItemText(
     displayValue: unknown,

@@ -25,7 +25,7 @@ export class AppComponent {
 
   readonly value = signal(this.dataSource[0]);
 
-  customizeText(arg) {
+  customizeText(arg: { valueText?: string }) {
     return `${arg.valueText} °C`;
   }
 }

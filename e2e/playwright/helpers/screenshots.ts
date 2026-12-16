@@ -5,8 +5,8 @@ import { changeTheme, getCurrentTheme } from './testPageUtils';
 
 export interface ScreenshotOptions {
   element?: Locator | string | null;
-  // Shoots the scroll size of the element instead of its box, the way the TestCafe element shot
-  // did: what overflows the element, such as a popup rendered into it, stays in the picture.
+  // Shoots the scroll size of the element instead of its box: what overflows the element, such as a
+  // popup rendered into it, stays in the picture.
   withOverflow?: boolean;
   theme?: string;
   shouldTestInCompact?: boolean;
@@ -14,8 +14,6 @@ export interface ScreenshotOptions {
   themeChanged?: () => Promise<unknown>;
 }
 
-// The etalons carry the theme in their file name — the same convention the TestCafe run uses,
-// so the existing "<name> (fluent.blue.light).png" files are reused as is.
 const getScreenshotName = (baseName: string, theme: string): string => {
   const themePostfix = getThemePostfix(theme);
 
@@ -44,10 +42,9 @@ const viewportClip = async (page: Page): Promise<{
   height: document.documentElement.clientHeight,
 }));
 
-// TestCafe shot an element that outgrows the viewport by scrolling its start into view and taking
-// the part of it that was on screen; the Playwright element screenshot would instead stitch the
-// whole element, which no existing etalon matches. Only such an element takes this path — one that
-// fits is shot as it always was.
+// The Playwright element screenshot stitches an element that outgrows the viewport into one picture
+// no user sees. Such an element is shot as the part of it on screen once its start is scrolled into
+// view. An element that fits takes the usual element shot unless the shot is "withOverflow".
 const clippedToViewport = async (
   page: Page,
   locator: Locator,
@@ -138,7 +135,6 @@ export async function testScreenshot(
     await themeChanged?.();
   }
 
-  // No element means the whole viewport, the way the TestCafe comparer read a missing element.
   const target = resolveLocator(page, element);
 
   await expectScreenshot(

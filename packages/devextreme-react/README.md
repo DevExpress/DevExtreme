@@ -1,28 +1,27 @@
 # DevExtreme for React
 
-[![NPM version](https://img.shields.io/npm/v/devextreme-react.svg?maxAge=43200)](https://www.npmjs.com/package/devextreme-react)
+The `devextreme-react` package contains the [DevExtreme component suite](https://js.devexpress.com/React/Demos/WidgetsGallery/) for the [React](https://react.dev/) framework.
 
-The `devextreme-react` package contains the [DevExtreme component suite](http://js.devexpress.com/Demos/WidgetsGallery/) for the [React](https://react.dev/) framework.
+## Resources
 
-* [Documentation](https://js.devexpress.com/React/Documentation/Guide/React_Components/DevExtreme_React_Components/)
-* [Demo Gallery](https://js.devexpress.com/React/Demos/WidgetsGallery/Demo/DataGrid/Overview/React/Light/)
-* [Responsive UI Templates](https://js.devexpress.com/React/Templates/UITemplates/)
-* [Application Template](https://js.devexpress.com/React/Documentation/Guide/React_Components/Application_Template/)
+* [Components](https://js.devexpress.com/react/documentation/guide/react_components/devextreme_react_components/) - a complete list of available DevExtreme UI libraries
+* [Demos](https://js.devexpress.com/React/Demos/WidgetsGallery/) - interactive examples with source code
+* [Documentation](https://js.devexpress.com/react/documentation/) - guides and APIs
+* [Responsive UI Templates](https://js.devexpress.com/react/templates/uitemplates/) - a set of pre-built app modules for use in your next great DevExtreme-powered project
 
 ## License
 
-DevExpress distributes the `devextreme-react` package under the free and open-source **MIT** license.
+DevExtreme requires a paid license for commercial use. For additional information on pricing and licensing terms, please visit the following links:
 
-For more information on licensing requirements, read the following articles:
+* [Pricing](https://js.devexpress.com/buy)
+* [Licensing](https://js.devexpress.com/react/documentation/guide/common/licensing/)
 
-* [Licensing Guide](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) 
-* [Licensing FAQ](https://js.devexpress.com/Licensing/)
-* [EULA](https://js.devexpress.com/EULAs/DevExtremeComplete/)
+Explore DevExtreme at your own pace with our Free [30-Day Trial version](https://js.devexpress.com/download/).
 
-DevExpress offers a [free trial](https://js.devexpress.com/Download/) of the product.
+## Release Notes
 
-## Support & Feedback
+For our latest release notes, refer to the [What’s New](https://www.devexpress.com/subscriptions/whats-new/#devextreme) section of DevExpress.com.
 
-For more information on the React framework and how to use it, see this [official documentation](https://react.dev/learn).
+## Support and Feedback
 
-If you own an [active DevExtreme license](https://js.devexpress.com/Licensing/#Commercial), submit your questions, suggestions, and bug reports to the [DevExpress Support Center](https://www.devexpress.com/sc).
+To report a bug, request a feature, or ask a question, submit a ticket via the [DevExpress Support Center](https://www.devexpress.com/Support/Center) (available to customers with an active DevExtreme license).

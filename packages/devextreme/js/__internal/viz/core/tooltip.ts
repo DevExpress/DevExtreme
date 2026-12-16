@@ -1,9 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { Color } from '@ts/color';
 import { domAdapter } from '@ts/core/dom_adapter';
 import formatHelper from '@ts/core/format_helper';
@@ -15,7 +9,6 @@ import {
 import { renderer as $ } from '@ts/core/renderer';
 import type { Renderer as CoreRenderer } from '@ts/core/renderer_base';
 import { isCssVariableReference } from '@ts/core/utils/css_variables';
-import { replaceWith } from '@ts/core/utils/dom';
 import { extend } from '@ts/core/utils/extend';
 import { camelize } from '@ts/core/utils/inflector';
 import { getHeight, getWidth } from '@ts/core/utils/size';
@@ -141,6 +134,7 @@ function removeElements(elements: CoreRenderer[]): void {
   elements.forEach((el) => el.remove());
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let Tooltip = class Tooltip {
   declare _eventTrigger: EventTrigger;
 
@@ -281,8 +275,8 @@ export let Tooltip = class Tooltip {
               onRendered: () => {
                 removeElements(htmlContainers.splice(0, htmlContainers.length - 1));
 
-                // @ts-expect-error the core renderer wraps elements as dxElementWrapper does
-                this._textHtml = replaceWith(this._textHtml, containerToTemplateRender);
+                this._textHtml.replaceWith(containerToTemplateRender);
+                this._textHtml = containerToTemplateRender;
 
                 state.html = this._textHtml.html();
                 if (getWidth(this._textHtml) === 0 && getHeight(this._textHtml) === 0) {
@@ -383,7 +377,7 @@ export let Tooltip = class Tooltip {
 
     // text area
     const normalizedCSS = {};
-    for (const name in this._textFontStyles) {
+    for (const name of Object.keys(this._textFontStyles)) {
       if (name !== 'fill-opacity') {
         const normalizedName = camelize(name);
         normalizedCSS[normalizedName] = normalizeStyleProp(
@@ -660,7 +654,8 @@ export const plugin = {
 };
 
 /// #DEBUG
-exports.DEBUG_set_tooltip = function (value: typeof Tooltip): void {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
+export function DEBUG_set_tooltip(value: typeof Tooltip): void {
   Tooltip = value;
-};
+}
 /// #ENDDEBUG

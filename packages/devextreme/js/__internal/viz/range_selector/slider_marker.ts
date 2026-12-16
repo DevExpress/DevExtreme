@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-globals */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Size } from '@ts/viz/core/types';
 import { patchFontOptions } from '@ts/viz/core/utils';
@@ -167,36 +162,28 @@ class SliderMarker {
   }
 
   _update(): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    let textSize: TextSize;
+    clearTimeout(this._timeout);
 
-    clearTimeout(that._timeout);
+    this._label.attr({ text: this._text || '' });
 
-    that._label.attr({ text: that._text || '' });
+    const currentTextSize = this._getTextSize();
+    const rectSize = this._getRectSize(currentTextSize);
 
-    const currentTextSize = that._getTextSize();
-    const rectSize = that._getRectSize(currentTextSize);
-
-    textSize = that._textSize || currentTextSize;
-    that._textSize = currentTextSize.width > textSize.width
+    let textSize: TextSize = this._textSize || currentTextSize;
+    this._textSize = currentTextSize.width > textSize.width
       || currentTextSize.height > textSize.height
       ? currentTextSize
       : textSize;
-    textSize = that._textSize;
-    that._timeout = setTimeout(() => {
-      updateSliderMarker(currentTextSize, rectSize);
-      that._textSize = currentTextSize;
-    }, SLIDER_MARKER_UPDATE_DELAY);
+    textSize = this._textSize;
 
-    function updateSliderMarker(size: TextSize, knownRectSize?: Size): void {
-      const markerRectSize = knownRectSize || that._getRectSize(size);
-      that._group.attr({ translateY: -(markerRectSize.height + POINTER_SIZE) });
-      const pointsData = that._getAreaPointsInfo(size);
+    const updateSliderMarker = (size: TextSize, knownRectSize?: Size): void => {
+      const markerRectSize = knownRectSize || this._getRectSize(size);
+      this._group.attr({ translateY: -(markerRectSize.height + POINTER_SIZE) });
+      const pointsData = this._getAreaPointsInfo(size);
       const { points, offset } = pointsData;
-      that._area.attr({ points });
-      that._border.attr({
-        x: that._isLeftPointer ? points[0] - 1 : points[2],
+      this._area.attr({ points });
+      this._border.attr({
+        x: this._isLeftPointer ? points[0] - 1 : points[2],
         height: pointsData.isCut ? markerRectSize.height : markerRectSize.height + POINTER_SIZE,
       });
 
@@ -209,13 +196,18 @@ class SliderMarker {
         trackerAttrs.x = offset;
         trackerAttrs.translateX = undefined;
       }
-      that._tracker.attr(trackerAttrs);
+      this._tracker.attr(trackerAttrs);
 
-      that._label.attr({
-        translateX: that._paddingLeftRight + offset,
+      this._label.attr({
+        translateX: this._paddingLeftRight + offset,
         translateY: markerRectSize.height / 2 - (size.y + size.height / 2),
       });
-    }
+    };
+    // eslint-disable-next-line no-restricted-globals -- shrinks after the value settles
+    this._timeout = setTimeout(() => {
+      updateSliderMarker(currentTextSize, rectSize);
+      this._textSize = currentTextSize;
+    }, SLIDER_MARKER_UPDATE_DELAY);
 
     updateSliderMarker(textSize);
   }

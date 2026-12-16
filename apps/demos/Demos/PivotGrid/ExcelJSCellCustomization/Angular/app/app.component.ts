@@ -5,14 +5,15 @@ import { saveAs } from 'file-saver-es';
 // Our demo infrastructure requires us to use 'file-saver-es'. We recommend that you use the official 'file-saver' package in your applications.
 import { exportPivotGrid } from 'devextreme/excel_exporter';
 import type { Options as DataSourceConfig } from 'devextreme/ui/pivot_grid/data_source';
-import { DxPivotGridModule, DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
 }
 
-type CellData = DxPivotGridTypes.CellPreparedEvent['cell'];
+type CellData = NonNullable<DxPivotGridTypes.CellPreparedEvent['cell']>;
 
 @Component({
   selector: 'demo-app',
@@ -57,7 +58,7 @@ export class AppComponent {
       component: e.component,
       worksheet,
       customizeCell: ({ pivotCell, excelCell }) => {
-        if (this.isDataCell(pivotCell) || this.isTotalCell(pivotCell)) {
+        if (pivotCell && (this.isDataCell(pivotCell) || this.isTotalCell(pivotCell))) {
           const appearance = this.getConditionalAppearance(pivotCell);
           Object.assign(excelCell, this.getExcelCellFormat(appearance));
         }
@@ -78,7 +79,7 @@ export class AppComponent {
   }
 
   onCellPrepared({ cell, cellElement }: DxPivotGridTypes.CellPreparedEvent) {
-    if (this.isDataCell(cell) || this.isTotalCell(cell)) {
+    if (cell && cellElement && (this.isDataCell(cell) || this.isTotalCell(cell))) {
       const appearance = this.getConditionalAppearance(cell);
       Object.assign(cellElement.style, this.getCssStyles(appearance));
     }

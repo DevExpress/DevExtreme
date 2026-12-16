@@ -31,7 +31,7 @@ export function getAccentColorScheme(accentColor: string): Record<string, string
         rangebar: {
           color: accentColor,
         },
-        // eslint-disable-next-line spellcheck/spell-checker
+        // eslint-disable-next-line spellcheck/spell-checker -- a gauge indicator type
         textcloud: {
           color: accentColor,
         },

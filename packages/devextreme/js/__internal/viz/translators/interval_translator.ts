@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { dateUtils } from '@ts/core/utils/date';
 import { adjust } from '@ts/core/utils/math';
 import { isDefined, isNumeric as isNumber } from '@ts/core/utils/type';
@@ -161,13 +159,12 @@ export default {
     const co = this._canvasOptions;
     const rMin = co.rangeMinVisible;
     const rMax = co.rangeMaxVisible;
-    let value;
 
     if (this._businessRange.dataType === 'datetime') {
       interval = dateUtils.dateToMilliseconds(origInterval);
     }
 
-    value = this._calculateUnProjection(
+    let value = this._calculateUnProjection(
       (position - this._canvasOptions.startPoint) / this._canvasOptions.ratioOfCanvasRange,
     );
     value = this._intervalize(

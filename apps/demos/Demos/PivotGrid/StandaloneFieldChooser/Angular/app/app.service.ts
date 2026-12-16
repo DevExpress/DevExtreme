@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 
-export class Sale {
+export interface Sale {
   orderId: number;
 
   region: string;
@@ -15,7 +15,7 @@ export class Sale {
   date: string;
 }
 
-export class Layout {
+export interface Layout {
   key: DxPivotGridTypes.FieldChooserLayout;
 
   name: string;

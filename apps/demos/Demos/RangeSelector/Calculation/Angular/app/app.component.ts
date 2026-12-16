@@ -2,7 +2,8 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DxSelectBoxModule } from 'devextreme-angular';
-import { DxRangeSelectorModule, type DxRangeSelectorTypes } from 'devextreme-angular/ui/range-selector';
+import { DxRangeSelectorModule } from 'devextreme-angular/ui/range-selector';
+import type { DxRangeSelectorTypes } from 'devextreme-angular/ui/range-selector';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -29,7 +30,7 @@ export class AppComponent {
 
   readonly endValue = new Date(2011, 11, 31);
 
-  readonly onValueChanged = (e: DxRangeSelectorTypes.ValueChangedEvent) => {
+  readonly onValueChanged = (e: DxRangeSelectorTypes.ValueChangedEvent): void => {
     const currentDate = new Date(e.value[0]);
     let workingDaysCount = 0;
 
@@ -42,9 +43,9 @@ export class AppComponent {
     this.workingDaysCount.set(workingDaysCount);
   };
 
-  readonly customizeSliderMarker: DxRangeSelectorTypes.Properties['sliderMarker']['customizeText'] = ({ value }) => this.pipe.transform(value, 'dd EEEE');
+  readonly customizeSliderMarker = ({ value }: { value: Date | number | string }): string => this.pipe.transform(value, 'dd EEEE') ?? '';
 
-  readonly customizeLabel: DxRangeSelectorTypes.Properties['scale']['label']['customizeText'] = ({ value }) => this.pipe.transform(value, 'MMM');
+  readonly customizeLabel = ({ value }: { value: Date | number | string }): string => this.pipe.transform(value, 'MMM') ?? '';
 }
 
 bootstrapApplication(AppComponent);

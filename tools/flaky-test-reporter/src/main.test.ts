@@ -30,6 +30,19 @@ describe('parseArgs', () => {
     });
   });
 
+  it('keeps the default heading and test cap unless given', () => {
+    expect(parseArgs(flags)).toMatchObject({ title: 'Flaky Test Candidates', maxTests: 20 });
+    expect(parseArgs([...flags, '--title', 'Demos', '--max-tests', '10'])).toMatchObject({
+      title: 'Demos',
+      maxTests: 10,
+    });
+  });
+
+  it('leaves the report length open unless given', () => {
+    expect(parseArgs(flags).maxChars).toBeUndefined();
+    expect(parseArgs([...flags, '--max-chars', '18000'])).toMatchObject({ maxChars: 18000 });
+  });
+
   it('parses identically when invoked through `pnpm run <script> --`, which forwards the separator', () => {
     expect(parseArgs(['--', ...flags])).toMatchObject(parseArgs(flags));
   });

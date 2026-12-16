@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-
 import { noop } from '@ts/core/utils/common';
 import { DataHelperMixin } from '@ts/data/data_helper';
 import type { DataHelperMixinMembers } from '@ts/data/types';
@@ -18,7 +15,6 @@ type DataSourceHost = BaseWidgetInstance & DataSourcePluginMembers & DataHelperM
 };
 
 const { postCtor } = DataHelperMixin;
-let name;
 const members = {
   _dataSourceLoadErrorHandler(this: DataSourceHost): void {
     this._dataSourceChangedHandler();
@@ -44,7 +40,7 @@ const members = {
   },
 };
 
-for (name in DataHelperMixin) {
+for (const name of Object.keys(DataHelperMixin)) {
   if (name !== 'postCtor') {
     members[name] = DataHelperMixin[name];
   }

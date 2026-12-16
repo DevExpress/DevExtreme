@@ -22,13 +22,13 @@ import Node from '@ts/viz/tree_map/node';
 import { getAlgorithm as getTilingAlgorithm, setDefaultAlgorithm } from '@ts/viz/tree_map/tiling';
 
 const directions: Record<string, number[]> = {
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a layout direction value
   lefttoprightbottom: [+1, +1],
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a layout direction value
   leftbottomrighttop: [+1, -1],
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a layout direction value
   righttopleftbottom: [-1, +1],
-  // eslint-disable-next-line spellcheck/spell-checker
+  // eslint-disable-next-line spellcheck/spell-checker -- a layout direction value
   rightbottomlefttop: [-1, -1],
 };
 setDefaultAlgorithm('squarified');
@@ -654,7 +654,7 @@ class TreeMapBase extends BaseWidget {
     const layoutDirection = String(this._getOption('layoutDirection', true)).toLowerCase();
     const context = {
       algorithm: getTilingAlgorithm(this._getOption('layoutAlgorithm', true)),
-      // eslint-disable-next-line spellcheck/spell-checker
+      // eslint-disable-next-line spellcheck/spell-checker -- a layout direction value
       directions: directions[layoutDirection] || directions.lefttoprightbottom,
       headerHeight: this._headerHeight,
       groupPadding: this._groupPadding,

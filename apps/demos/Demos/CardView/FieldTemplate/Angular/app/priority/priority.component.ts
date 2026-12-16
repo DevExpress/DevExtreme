@@ -15,7 +15,7 @@ export class PriorityComponent {
 
   private readonly priority = computed(() => this.priorities.find((p) => p.id === this.priorityID()));
 
-  readonly text = computed(() => this.priority().text);
+  readonly text = computed(() => this.priority()?.text);
 
-  readonly className = computed(() => `priority priority--${this.priority().postfix}`);
+  readonly className = computed(() => `priority priority--${this.priority()?.postfix}`);
 }

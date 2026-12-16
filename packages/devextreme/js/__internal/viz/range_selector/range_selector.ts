@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file */
+/* eslint-disable max-classes-per-file -- the axis wrapper is used only by the widget */
 
 import type { VisualRange } from '@js/common/charts';
 import { registerComponent } from '@ts/core/component_registrator';
@@ -746,7 +746,7 @@ function prepareScaleOptions(
     scaleOption.marker.visible = false;
     scaleOption.maxRange = undefined;
   }
-  // eslint-disable-next-line no-bitwise
+  // eslint-disable-next-line no-bitwise -- the option is a 0/1 flag
   scaleOption.forceUserTickInterval |= Number(
     isDefined(scaleOption.tickInterval) && !isDefined(scaleOption.axisDivisionFactor),
   );

@@ -250,5 +250,24 @@ describe('CleanExecutor E2E', () => {
       expect(fs.existsSync(path.join(srcDir, 'core', 'component.tsx'))).toBe(true);
       expect(fs.existsSync(path.join(srcDir, 'common', 'utils.ts'))).toBe(true);
     });
+
+    it('should treat file names with glob characters literally', async () => {
+      const srcDir = path.join(tempDir, 'packages', 'test-lib', 'src');
+
+      await writeFileText(path.join(srcDir, 'a.js'), 'export const a = 1;');
+      await writeFileText(path.join(srcDir, '[a].js'), 'export const a = 2;');
+
+      const options: CleanExecutorSchema = {
+        targetDirectory: './src',
+        excludePatterns: ['./src/a.js'],
+      };
+
+      const result = await executor(options, context);
+
+      expect(result.success).toBe(true);
+
+      expect(fs.existsSync(path.join(srcDir, '[a].js'))).toBe(false);
+      expect(fs.existsSync(path.join(srcDir, 'a.js'))).toBe(true);
+    });
   });
 });

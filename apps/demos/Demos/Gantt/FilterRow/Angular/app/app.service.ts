@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Task {
+export interface Task {
   id: number;
 
   parentId: number;
@@ -14,7 +14,7 @@ export class Task {
   progress: number;
 }
 
-export class Dependency {
+export interface Dependency {
   id: number;
 
   predecessorId: number;
@@ -24,13 +24,13 @@ export class Dependency {
   type: number;
 }
 
-export class Resource {
+export interface Resource {
   id: number;
 
   text: string;
 }
 
-export class ResourceAssignment {
+export interface ResourceAssignment {
   id: number;
 
   taskId: number;

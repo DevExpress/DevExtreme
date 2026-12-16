@@ -16,7 +16,7 @@ env:
 
 jobs:
   Tests:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 9
     steps:
     - name: Get sources
@@ -92,6 +92,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
+
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
 
     - name: Run tests
       run: pnpm exec nx test devextreme-scss

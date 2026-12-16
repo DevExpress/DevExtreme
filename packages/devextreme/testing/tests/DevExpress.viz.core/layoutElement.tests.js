@@ -1,6 +1,6 @@
 import $ from 'jquery';
 import { Renderer } from '../../helpers/vizMocks.js';
-import { LayoutElement, WrapperLayoutElement } from '__internal/viz/core/layout_element';
+import { LayoutElement, StaticLayoutBox, WrapperLayoutElement } from '__internal/viz/core/layout_element';
 
 const environmentLE = {
     createLayoutElement: function(options) {
@@ -191,4 +191,23 @@ QUnit.test('position. Transform must be rounded', function(assert) {
             my: { horizontal: 'center', vertical: 'center' }
         });
     assert.deepEqual(this.renderer.g.getCall(0).returnValue.move.lastCall.args, [6, 10]);
+});
+
+QUnit.module('Static layout box', environmentW);
+
+QUnit.test('getLayoutOptions returns the given bBox', function(assert) {
+    const bBox = { x: 3, y: 11, width: 16, height: 18 };
+
+    assert.strictEqual(new StaticLayoutBox(bBox).getLayoutOptions(), bBox);
+});
+
+QUnit.test('position a wrapper relative to a static box', function(assert) {
+    this.createWrapElement({ x: -1, y: 3, width: 14, height: 16 }).
+        position({
+            of: new StaticLayoutBox({ x: 3, y: 11, width: 16, height: 18 }),
+            at: { horizontal: 'center', vertical: 'center' },
+            my: { horizontal: 'center', vertical: 'center' }
+        });
+
+    assert.deepEqual(this.renderer.g.getCall(0).returnValue.move.lastCall.args, [5, 9]);
 });

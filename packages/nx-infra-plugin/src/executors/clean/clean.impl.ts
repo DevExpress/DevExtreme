@@ -1,14 +1,15 @@
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import { glob } from 'glob';
-import rimraf from 'rimraf';
-import { promisify } from 'util';
+import { rimraf } from 'rimraf';
 import { logger } from '@nx/devkit';
 import { createExecutor } from '../../utils/create-executor';
 import { CleanExecutorSchema } from './schema';
 
 const DEFAULT_TARGET_DIR = './src';
-const rimrafAsync = promisify(rimraf);
+const rimrafAsync = async (target: string, { glob = false } = {}): Promise<void> => {
+  await rimraf(target, { glob });
+};
 
 function resolveExcludePatterns(patterns: string[], baseDir: string): string[] {
   return patterns.map((pattern) => path.resolve(baseDir, pattern));
@@ -63,8 +64,8 @@ export async function removeDirectoryRespectingExclusions(
   }
 
   if (excludePaths.length === 0) {
-    await rimrafAsync(path.join(targetDirectory, '*'));
-    await rimrafAsync(path.join(targetDirectory, '.*'));
+    await rimrafAsync(path.join(targetDirectory, '*'), { glob: true });
+    await rimrafAsync(path.join(targetDirectory, '.*'), { glob: true });
     return;
   }
 

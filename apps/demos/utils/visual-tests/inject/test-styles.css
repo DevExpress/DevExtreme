@@ -10,6 +10,10 @@ body {
 
 .dx-scrollable-scroll { visibility: hidden !important; }
 
+/* Chrome stops painting the background of an avatar once the photo over it is decoded, and the edge
+   of the photo then comes out a few colour levels lighter. */
+.dx-avatar:has(.dx-avatar-image) { background-color: transparent !important; }
+
 .dx-theme-material * {
   -webkit-font-smoothing: antialiased !important;
 

@@ -32,6 +32,8 @@ export interface AggregateInput {
   runsScanned: number;
   runsUnreadable: number;
   collected: CollectedRun[];
+  /** How many tests the report lists; MAX_TESTS when not given. */
+  maxTests?: number;
 }
 
 /**
@@ -79,6 +81,7 @@ export function aggregate(input: AggregateInput): FlakyTestsReport {
     runUrls: string[];
   }
 
+  const maxTests = input.maxTests ?? MAX_TESTS;
   const byTest = new Map<string, Accumulator>();
   let totalCandidates = 0;
 
@@ -159,8 +162,8 @@ export function aggregate(input: AggregateInput): FlakyTestsReport {
     runsWithCandidates: input.collected.filter((entry) => entry.candidates.length > 0).length,
     runsUnreadable: input.runsUnreadable,
     totalCandidates,
-    truncated: tests.length > MAX_TESTS,
-    tests: tests.slice(0, MAX_TESTS),
+    truncated: tests.length > maxTests,
+    tests: tests.slice(0, maxTests),
   };
 }
 
@@ -171,6 +174,7 @@ export interface CollectOptions {
   branch: string;
   windowHours: number;
   token: string;
+  maxTests?: number;
 }
 
 /**
@@ -241,6 +245,7 @@ export async function collect(options: CollectOptions): Promise<FlakyTestsReport
     runsScanned: runs.length,
     runsUnreadable,
     collected,
+    maxTests: options.maxTests,
   });
 }
 

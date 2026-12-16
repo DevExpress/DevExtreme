@@ -103,6 +103,67 @@ export async function findArtifactId(
   return artifact.id;
 }
 
+export interface ArtifactInfo {
+  id: number;
+  createdAt: string;
+}
+
+/** Caps the sweep at 1000 artifacts. */
+const MAX_ARTIFACT_PAGES = 10;
+
+interface RawRepoArtifact extends RawArtifact {
+  created_at: string;
+  workflow_run: { repository_id: number; head_repository_id: number };
+}
+
+/**
+ * Live artifacts named `artifactName` created at or after `since`, whichever workflow run
+ * uploaded them. One listing replaces a request per run, which suits a workflow that runs
+ * thousands of times a window and uploads an artifact in a few of those runs.
+ *
+ * Any run can upload an artifact by that name, a pull request from a fork included, so the
+ * artifacts of forks are left out: this repository does not control what they hold.
+ */
+export async function listArtifacts(
+  { repo, token }: GitHubOptions,
+  artifactName: string,
+  since: Date,
+): Promise<ArtifactInfo[]> {
+  const artifacts: ArtifactInfo[] = [];
+  const sinceIso = since.toISOString();
+
+  for (let page = 1; page <= MAX_ARTIFACT_PAGES; page += 1) {
+    const query = new URLSearchParams({
+      name: artifactName,
+      per_page: String(RUNS_PER_PAGE),
+      page: String(page),
+    });
+    const url = `${API_ROOT}/repos/${repo}/actions/artifacts?${query}`;
+    const body = await getJson<{ artifacts?: RawRepoArtifact[] }>(url, token);
+    const batch = body.artifacts ?? [];
+
+    artifacts.push(
+      ...batch
+        .filter(
+          ({ expired, created_at: createdAt, workflow_run: run }) =>
+            !expired
+            // Both timestamps are ISO 8601 in UTC, so they compare as strings.
+            && createdAt >= sinceIso
+            && run.head_repository_id === run.repository_id,
+        )
+        .map((artifact) => ({ id: artifact.id, createdAt: artifact.created_at })),
+    );
+
+    if (batch.length < RUNS_PER_PAGE) return artifacts;
+  }
+
+  warn(
+    `artifact listing hit the ${MAX_ARTIFACT_PAGES}-page cap; some "${artifactName}" artifacts were not read`,
+  );
+
+  return artifacts;
+}
+
 export async function downloadArtifactFile(
   { repo, token }: GitHubOptions,
   artifactId: number,

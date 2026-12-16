@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { normalizeEnum as _normalizeEnum } from '../core/utils';
 import type { FunnelDataItem } from './funnel';
 
@@ -9,6 +7,7 @@ export interface TilingAlgorithm {
 }
 
 const algorithms: Record<string, TilingAlgorithm> = {};
+// eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
 let defaultAlgorithm: TilingAlgorithm;
 
 export function getAlgorithm(name: string): TilingAlgorithm {

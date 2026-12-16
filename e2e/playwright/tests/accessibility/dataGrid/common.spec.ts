@@ -4,7 +4,7 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import DataGrid from '../../../models/dataGrid';
 import HeaderFilter from '../../../models/dataGrid/headers/headerFilter';
-import { getData } from '../../dataGrid/helpers/generateDataSourceData';
+import { getData } from '../../grids/helpers/generateDataSourceData';
 
 const a11yCheckConfig = {};
 

@@ -35,7 +35,7 @@ export class AppComponent {
     { x: 16, y: 13 },
   ];
 
-  customizeText = ({ valueText }) => `${valueText} s`;
+  customizeText = ({ valueText }: { valueText: string }): string => `${valueText} s`;
 }
 
 bootstrapApplication(AppComponent);

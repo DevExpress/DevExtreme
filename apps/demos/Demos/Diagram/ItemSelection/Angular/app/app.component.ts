@@ -1,14 +1,11 @@
 import {
-  Component,
-  Pipe,
-  type PipeTransform,
-  enableProdMode,
-  inject,
-  signal,
+  Component, Pipe, enableProdMode, inject, signal,
 } from '@angular/core';
+import type { PipeTransform } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { ArrayStore } from 'devextreme-angular/common/data';
-import { DxDiagramModule, DxDiagramTypes } from 'devextreme-angular/ui/diagram';
+import { DxDiagramModule } from 'devextreme-angular/ui/diagram';
+import type { DxDiagramTypes } from 'devextreme-angular/ui/diagram';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {

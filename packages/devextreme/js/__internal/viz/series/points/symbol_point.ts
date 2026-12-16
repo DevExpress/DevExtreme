@@ -1,7 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop } from '@ts/core/utils/common';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -34,13 +30,6 @@ import type {
 import type { LabelPointPosition } from '@ts/viz/series/points/label';
 import { Label } from '@ts/viz/series/points/label';
 
-const _extend = extend;
-
-const _math = Math;
-const _round = _math.round;
-const _floor = _math.floor;
-const _ceil = _math.ceil;
-
 const DEFAULT_IMAGE_WIDTH = 20;
 const DEFAULT_IMAGE_HEIGHT = 20;
 const LABEL_OFFSET = 10;
@@ -57,7 +46,7 @@ function getSquareMarkerCoords(radius: number): number[] {
 }
 
 function getPolygonMarkerCoords(radius: number): number[] {
-  const r = _ceil(radius); // T100386
+  const r = Math.ceil(radius); // T100386
   return [
     -r, 0,
     0, -r,
@@ -68,9 +57,9 @@ function getPolygonMarkerCoords(radius: number): number[] {
 }
 
 function getCrossMarkerCoords(radius: number): number[] {
-  const r = _ceil(radius); // T100386
-  const floorHalfRadius = _floor(r / 2);
-  const ceilHalfRadius = _ceil(r / 2);
+  const r = Math.ceil(radius); // T100386
+  const floorHalfRadius = Math.floor(r / 2);
+  const ceilHalfRadius = Math.ceil(r / 2);
 
   return [
     -r, -floorHalfRadius,
@@ -265,8 +254,8 @@ export default {
 
     return renderer
       .image(
-        -_round(width * 0.5),
-        -_round(height * 0.5),
+        -Math.round(width * 0.5),
+        -Math.round(height * 0.5),
         width,
         height,
         options.url ? options.url.toString() : options.toString(),
@@ -284,6 +273,7 @@ export default {
     renderer: RendererInstance,
     pointSettings: SvgAttributes,
   ): SvgElementInstance | undefined {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let marker: SvgElementInstance | undefined;
     const { symbol } = this._options;
 
@@ -328,8 +318,8 @@ export default {
     const height = image.height || DEFAULT_IMAGE_HEIGHT;
 
     return {
-      x: x - _round(width / 2),
-      y: y - _round(height / 2),
+      x: x - Math.round(width / 2),
+      y: y - Math.round(height / 2),
       width,
       height,
     };
@@ -338,6 +328,7 @@ export default {
   _getGraphicBBox(this: SymbolPoint): BBox {
     const options = this._options;
     const { x, y } = this;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let bBox: BBox;
 
     if (options.visible) {
@@ -376,7 +367,7 @@ export default {
     const coord = this._getShiftLabelCoords(label);
     if (!this.hideInsideLabel(label, coord)) {
       label.setFigureToDrawConnector(this._getLabelConnector(label.pointPosition));
-      label.shift(_round(coord.x), _round(coord.y));
+      label.shift(Math.round(coord.x), Math.round(coord.y));
     }
   },
 
@@ -538,7 +529,7 @@ export default {
       renderer,
       group,
       options.image,
-      _extend(
+      extend(
         {
           translateX: translates.x,
           translateY: translates.y,
@@ -568,7 +559,6 @@ export default {
     const options = this._options;
     const errorBarOptions = options.errorBars;
     const points: number[][] = [];
-    let settings;
     const pos = this._errorBarPos;
     let high = this._highErrorCoord;
     let low = this._lowErrorCoord;
@@ -588,7 +578,7 @@ export default {
       edgeLength = this._getErrorBarBaseEdgeLength() * errorBarOptions.edgeLength;
     }
 
-    edgeLength = _floor(parseInt(edgeLength, 10) / 2);
+    edgeLength = Math.floor(parseInt(edgeLength, 10) / 2);
 
     if (highErrorOnly) {
       low = this._baseErrorBarPos;
@@ -612,7 +602,7 @@ export default {
         });
       }
 
-      settings = this._getErrorBarSettings(errorBarOptions);
+      const settings = this._getErrorBarSettings(errorBarOptions);
       if (!this._errorBar) {
         this._errorBar = renderer.path(points, 'line').attr(settings).append(group);
       } else {
@@ -684,7 +674,7 @@ export default {
     if (_isDefined(this.highError)) {
       this._highErrorCoord = translator.translate(this.highError);
     }
-    this._errorBarPos = _floor(rotated ? this.vy : this.vx);
+    this._errorBarPos = Math.floor(rotated ? this.vy : this.vx);
     if (errorBars.type === 'stdDeviation') {
       this._baseErrorBarPos = this._lowErrorCoord
         + (this._highErrorCoord - this._lowErrorCoord) / 2;
@@ -753,12 +743,11 @@ export default {
     const style = this._getStyle();
     const options = this._options;
     const { r } = style;
-    let extraSpace: number;
     const { symbol } = options;
     const isSquare = symbol === 'square';
     const isTriangle = symbol === 'triangle' || symbol === 'triangleDown' || symbol === 'triangleUp';
     if (options.visible && !options.image && r) {
-      extraSpace = style['stroke-width'] / 2;
+      const extraSpace: number = style['stroke-width'] / 2;
       return (isSquare || isTriangle ? 1.4 * r : r) + extraSpace;
     }
     return 0;
@@ -770,22 +759,19 @@ export default {
     style: SvgAttributes,
   ): void {
     const options = this._options;
-    let settings;
     const { image } = options;
     const visibility = !this.isVisible() ? { visibility: 'hidden' } : {};
 
-    if (this._checkImage(image)) {
-      settings = _extend(
+    const settings = this._checkImage(image)
+      ? extend(
         {},
         { visibility: style.visibility },
         visibility,
         this._getImageSettings(image),
-      );
-    } else {
-      settings = _extend({}, style, visibility, {
+      )
+      : extend({}, style, visibility, {
         points: this._populatePointShape(options.symbol, style.r),
       });
-    }
 
     if (!animationEnabled) {
       settings.translateX = this.x;
@@ -822,7 +808,7 @@ export default {
   ): PointFormatObject {
     const labelFormatObject: PointFormatObject = this._label.getData();
 
-    return _extend(
+    return extend(
       {},
       labelFormatObject,
       {

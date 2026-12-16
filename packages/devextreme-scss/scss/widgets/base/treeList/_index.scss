@@ -50,6 +50,7 @@ $treelist-row-error-color: $datagrid-row-error-color !default;
 
 $treelist-header-filter-outline: 2px solid !default;
 $treelist-header-filter-outline-offset: 2px !default;
+$treelist-command-button-outline-offset: -2px !default;
 $treelist-button-margin-left: 10px !default;
 $treelist-button-margin-top: 10px !default;
 $treelist-error-message-margin-bottom: 20px !default;
@@ -184,12 +185,11 @@ $treelist-button-margin-right: 10px !default;
     & > td.dx-command-edit > a.dx-link:focus {
       outline: $treelist-header-filter-outline;
       outline-color: $datagrid-focused-border-color;
-      outline-offset: $treelist-header-filter-outline-offset;
+      outline-offset: $treelist-command-button-outline-offset;
     }
 
     &.dx-row-focused > td.dx-command-edit > a.dx-link:focus {
       outline-color: $base-focus-color;
-      outline-offset: 0;
     }
   }
 

@@ -81,8 +81,8 @@ const locales = [
     Value: 'de',
   },
   {
-    Name: 'Русский',
-    Value: 'ru',
+    Name: 'Français',
+    Value: 'fr',
   },
 ];
 
@@ -101,12 +101,12 @@ const dictionary = {
     Amount: 'Betrag',
     PaymentDate: 'Zahlungsdatum',
   },
-  ru: {
-    Number: 'Номер',
-    Contact: 'Имя',
-    Company: 'Организация',
-    Amount: 'Сумма',
-    PaymentDate: 'Дата оплаты',
+  fr: {
+    Number: 'Numéro',
+    Contact: 'Contact',
+    Company: 'Entreprise',
+    Amount: 'Montant',
+    PaymentDate: 'Date de paiement',
   },
 };
 

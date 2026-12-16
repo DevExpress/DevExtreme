@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class FlowNode {
+export interface FlowNode {
   id: number;
 
   text: string;
@@ -8,14 +8,14 @@ export class FlowNode {
   type: string;
 }
 
-export class FlowEdge {
+export interface FlowEdge {
   id: number;
 
   fromId: number;
 
   toId: number;
 
-  text: string;
+  text: string | null;
 }
 
 const flowNodes: FlowNode[] = [

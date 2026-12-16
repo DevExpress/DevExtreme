@@ -1,10 +1,3 @@
-/* eslint-disable import/no-import-module-exports */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable no-bitwise */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-
 import type { CommonPaneSettings } from '@js/viz/chart';
 import { each as _each } from '@ts/core/utils/iterator';
 import { refreshPaths } from '@ts/viz/core/renderers/renderer';
@@ -32,6 +25,7 @@ interface PrepareSegmentRectPoints {
 
 const { floor } = Math;
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   left,
   top,
@@ -43,6 +37,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   let rectTop = top;
   let rectWidth = width;
   let rectHeight = height;
+  // eslint-disable-next-line no-bitwise -- truncates and turns NaN into 0
   const maxSW = ~~((rectWidth < rectHeight ? rectWidth : rectHeight) / 2);
   const sw = borderOptions.width || 0;
   const newSW = sw < maxSW ? sw : maxSW;
@@ -56,6 +51,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   const bottom = rectTop + rectHeight;
   const points: number[][] = [];
   let segments: number[] = [];
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the switch below
   let segmentSequence: BorderSide[];
   let visiblyOpt = 0;
   let prevSegmentVisibility = 0;
@@ -67,7 +63,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
   };
   _each(allSegment, (seg) => {
     const visibility = !!borderOptions[seg];
-    visiblyOpt = visiblyOpt * 2 + ~~visibility;
+    visiblyOpt = visiblyOpt * 2 + Number(visibility);
   });
   switch (visiblyOpt) {
     case 13:
@@ -94,7 +90,7 @@ export let prepareSegmentRectPoints: PrepareSegmentRectPoints = function (
         segments = segments.concat(segment);
       });
     }
-    prevSegmentVisibility = ~~segmentVisibility;
+    prevSegmentVisibility = Number(segmentVisibility);
   });
   if (segments.length) {
     points.push(segments);
@@ -132,13 +128,16 @@ export {
 };
 
 /// #DEBUG
-exports._test_prepareSegmentRectPoints = function (): PrepareSegmentRectPoints {
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
+export function _test_prepareSegmentRectPoints(
+  replacement?: PrepareSegmentRectPoints,
+): PrepareSegmentRectPoints {
   const original = prepareSegmentRectPoints.original || prepareSegmentRectPoints;
-  if (arguments[0]) {
-    [prepareSegmentRectPoints] = arguments;
+  if (replacement) {
+    prepareSegmentRectPoints = replacement;
   }
   prepareSegmentRectPoints.original = original;
   prepareSegmentRectPoints.restore = function (): void { prepareSegmentRectPoints = original; };
   return prepareSegmentRectPoints;
-};
+}
 /// #ENDDEBUG

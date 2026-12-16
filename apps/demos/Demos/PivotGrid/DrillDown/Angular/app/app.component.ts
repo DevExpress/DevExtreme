@@ -9,7 +9,8 @@ import {
 } from 'devextreme-angular';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
 import { DataSource } from 'devextreme-angular/common/data';
-import { DxPivotGridModule, DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridModule } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -63,9 +64,9 @@ export class AppComponent {
   readonly salesPopupTitle = signal('');
 
   onPivotCellClick(e: DxPivotGridTypes.CellClickEvent) {
-    if (e.area === 'data') {
-      const rowPathLength = e.cell.rowPath.length;
-      const rowPathName = e.cell.rowPath[rowPathLength - 1];
+    if (e.area === 'data' && e.cell) {
+      const rowPathLength = e.cell.rowPath?.length ?? 0;
+      const rowPathName = e.cell.rowPath?.[rowPathLength - 1];
 
       this.drillDownDataSource.set(this.pivotGridDataSource.createDrillDownDataSource(e.cell));
       this.salesPopupTitle.set(`${rowPathName || 'Total'} Drill Down Data`);

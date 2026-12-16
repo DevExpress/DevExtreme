@@ -33,7 +33,7 @@ export class DatesFormComponent {
     elementAttr: { id: 'datesPicker' },
   };
 
-  readonly labelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly labelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     visible: false,
   };
 }

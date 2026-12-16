@@ -2,8 +2,13 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
 import { DxPivotGridModule } from 'devextreme-angular';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
-import { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
+import type { Field } from 'devextreme/ui/pivot_grid/data_source';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import { Service } from './app.service';
+
+type FieldWithIndex = Field & {
+  index: number;
+};
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -61,19 +66,22 @@ export class AppComponent {
   ];
 
   prepareContextMenu(e: DxPivotGridTypes.ContextMenuPreparingEvent) {
-    if (e.field?.dataField === 'amount') {
+    const field = e.field as FieldWithIndex | undefined;
+    const { items } = e;
+
+    if (field?.dataField === 'amount' && items) {
       this.summaryDisplayModes.forEach((mode) => {
-        e.items.push({
+        items.push({
           text: mode.text,
-          selected: e.field.summaryDisplayMode === mode.value,
+          selected: field.summaryDisplayMode === mode.value,
           onItemClick: () => {
-            let format: string;
+            let format: string | undefined;
             const caption = mode.value === 'none' ? 'Total Sales' : 'Relative Sales';
 
             if (mode.value === 'none' || mode.value === 'absoluteVariation') {
               format = 'currency';
             }
-            this.pivotGridDataSource.field(e.field.index, {
+            this.pivotGridDataSource.field(field.index, {
               summaryDisplayMode: mode.value,
               format,
               caption,

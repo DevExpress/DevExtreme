@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Product {
+export interface Product {
   weight: string;
 
   appleCost: number;

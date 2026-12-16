@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class PowerInfo {
+export interface PowerInfo {
   name: string;
 
   primary: number;

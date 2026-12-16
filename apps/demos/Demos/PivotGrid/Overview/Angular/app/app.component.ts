@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
-  Component, type AfterViewInit, enableProdMode, inject, viewChild,
+  Component, enableProdMode, inject, viewChild,
 } from '@angular/core';
+import type { AfterViewInit } from '@angular/core';
 import {
   DxPivotGridModule,
   DxPivotGridComponent,
@@ -9,6 +10,7 @@ import {
   DxChartComponent,
 } from 'devextreme-angular';
 import type { Options as DataSourceConfig } from 'devextreme/ui/pivot_grid/data_source';
+import type { DxChartTypes } from 'devextreme-angular/ui/chart';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -74,7 +76,7 @@ export class AppComponent implements AfterViewInit {
     }, 0);
   }
 
-  readonly customizeTooltip = (args) => ({
+  readonly customizeTooltip = (args: DxChartTypes.CommonPointInfo) => ({
     html: `${args.seriesName} | Total<div class='currency'>${args.valueText}</div>`,
   });
 }

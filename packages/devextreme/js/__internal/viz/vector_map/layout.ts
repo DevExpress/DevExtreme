@@ -1,17 +1,6 @@
-/* eslint-disable max-depth */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { each } from '@ts/core/utils/iterator';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
 import type { Bounds } from '@ts/viz/core/types';
-
-const _round = Math.round;
-const _min = Math.min;
-const _max = Math.max;
-const _each = each;
 
 const horizontalAlignmentMap: Record<string, number> = {
   left: 0,
@@ -77,11 +66,11 @@ function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
   const hStep = (canvas.right - canvas.left) / 3;
   const vStep = (canvas.bottom - canvas.top) / 2;
   const h1 = canvas.left;
-  const h2 = _round(h1 + hStep);
-  const h3 = _round(h1 + hStep + hStep);
+  const h2 = Math.round(h1 + hStep);
+  const h3 = Math.round(h1 + hStep + hStep);
   const h4 = canvas.right;
   const v1 = canvas.top;
-  const v2 = _round(v1 + vStep);
+  const v2 = Math.round(v1 + vStep);
   const v3 = canvas.bottom;
   const cells: LayoutCell[] = [
     { rect: [h1, v1, h2, v2] },
@@ -93,13 +82,13 @@ function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
   ];
   const itemsList: CellItem[][] = [[], [], [], [], [], []];
 
-  _each(items, (_, item) => {
+  each(items, (_, item) => {
     const options = item.getLayoutOptions();
     if (options) {
       itemsList[getCellIndex(options)].push({ item, width: options.width, height: options.height });
     }
   });
-  _each(cells, (i, cell) => {
+  each(cells, (i, cell) => {
     if (itemsList[i].length) {
       cell.items = itemsList[i];
     } else {
@@ -117,34 +106,30 @@ function createCells(canvas: Bounds, items: LayoutItem[]): LayoutCell[] {
 }
 
 function adjustCellSizes(cells: LayoutCell[]): void {
-  _each([0, 1, 2, 3, 4, 5], (_, index) => {
+  each([0, 1, 2, 3, 4, 5], (_, index) => {
     const cell = cells[index];
     const otherCell = cells[(index + 3) % 6];
     if (cell.items) {
       if (!otherCell.items) {
-        cell.rect[1] = _min(cell.rect[1], otherCell.rect[3]);
-        cell.rect[3] = _max(cell.rect[3], otherCell.rect[1]);
+        cell.rect[1] = Math.min(cell.rect[1], otherCell.rect[3]);
+        cell.rect[3] = Math.max(cell.rect[3], otherCell.rect[1]);
       }
     }
   });
-  _each([1, 4], (_, index) => {
+  each([1, 4], (_, index) => {
     const cell = cells[index];
     const otherCell1 = cells[index - 1];
     const otherCell2 = cells[index + 1];
-    let size1;
-    let size2;
     if (cell.items) {
       if (!otherCell1.items && !otherCell2.items) {
-        size1 = cell.rect[0] - otherCell1.rect[2];
-        size2 = otherCell2.rect[0] - cell.rect[2];
-        if (size1 > size2) {
-          if (size1 / size2 >= 2) {
-            cell.rect[0] -= size1;
-            cell.right = true;
-          } else {
-            cell.rect[0] -= size2;
-            cell.rect[2] += size2;
-          }
+        const size1 = cell.rect[0] - otherCell1.rect[2];
+        const size2 = otherCell2.rect[0] - cell.rect[2];
+        if (size1 > size2 && size1 / size2 >= 2) {
+          cell.rect[0] -= size1;
+          cell.right = true;
+        } else if (size1 > size2) {
+          cell.rect[0] -= size2;
+          cell.rect[2] += size2;
         } else if (size2 / size1 >= 2) {
           cell.rect[2] += size2;
           cell.center = null;
@@ -164,17 +149,6 @@ function adjustCellSizes(cells: LayoutCell[]): void {
   });
 }
 
-function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
-  let hasHiddenItems = false;
-  adjustCellSizes(cells);
-  _each(cells, (_, cell) => {
-    if (cell.items) {
-      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
-    }
-  });
-  return hasHiddenItems;
-}
-
 function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): boolean {
   const cellRect = cell.rect;
   const cellWidth = cellRect[2] - cellRect[0];
@@ -190,8 +164,7 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
   let hasHiddenItems = false;
 
   // the each() callback returns false to break the loop
-  // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-  _each(cell.items, (_, item): boolean | void => {
+  each(cell.items, (_, item): boolean | undefined => {
     if (item.width > cellWidth || item.height > cellHeight) {
       moves.push(null);
       hasHiddenItems = true;
@@ -207,14 +180,14 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
       hasHiddenItems = true;
       return forceMode || false;
     }
-    currentHeight = _max(currentHeight, item.height);
+    currentHeight = Math.max(currentHeight, item.height);
     const dx = cell.horInversion ? cellRect[2] - item.width - xOffset : cellRect[0] + xOffset;
     const dy = cell.verInversion ? cellRect[3] - item.height - yOffset : cellRect[1] + yOffset;
     xOffset += item.width;
-    totalL = _min(totalL, dx);
-    totalT = _min(totalT, dy);
-    totalR = _max(totalR, dx + item.width);
-    totalB = _max(totalB, dy + item.height);
+    totalL = Math.min(totalL, dx);
+    totalT = Math.min(totalT, dy);
+    totalR = Math.max(totalR, dx + item.width);
+    totalB = Math.max(totalB, dy + item.height);
     moves.push([dx, dy]);
     return undefined;
   });
@@ -224,9 +197,9 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
     if (cell.right) {
       xOffset = cellRect[2] - cellRect[0] - totalR + totalL;
     } else if (cell.center) {
-      xOffset = _round((cellRect[2] - cellRect[0] - totalR + totalL) / 2);
+      xOffset = Math.round((cellRect[2] - cellRect[0] - totalR + totalL) / 2);
     }
-    _each(cell.items, (i, item) => {
+    each(cell.items, (i, item) => {
       const move = moves[i];
       if (move) {
         item.item.locate(move[0] + xOffset, move[1]);
@@ -240,6 +213,17 @@ function applyCellLayout(cell: LayoutCell, forceMode: boolean | undefined): bool
   return hasHiddenItems;
 }
 
+function adjustCellsAndApplyLayout(cells: LayoutCell[], forceMode?: boolean): boolean {
+  let hasHiddenItems = false;
+  adjustCellSizes(cells);
+  each(cells, (_, cell) => {
+    if (cell.items) {
+      hasHiddenItems = applyCellLayout(cell, forceMode) || hasHiddenItems;
+    }
+  });
+  return hasHiddenItems;
+}
+
 function applyLayout(canvas: Bounds, items: LayoutItem[]): void {
   const cells = createCells(canvas, items);
   if (adjustCellsAndApplyLayout(cells)) {
@@ -247,7 +231,7 @@ function applyLayout(canvas: Bounds, items: LayoutItem[]): void {
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let LayoutControl = class LayoutControl {
   declare _items: LayoutItem[];
 
@@ -260,13 +244,11 @@ export let LayoutControl = class LayoutControl {
   declare _canvas: LayoutCanvas;
 
   constructor(widget: LayoutWidget) {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    that._items = [];
-    that._suspended = 0;
-    that._widget = widget;
-    that._updateLayout = function (): void {
-      that._update();
+    this._items = [];
+    this._suspended = 0;
+    this._widget = widget;
+    this._updateLayout = (): void => {
+      this._update();
     };
   }
 
@@ -306,10 +288,11 @@ export let LayoutControl = class LayoutControl {
   }
 
   _update(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let canvas;
     if (this._suspended === 0) {
       canvas = this._canvas;
-      _each(this._items, (_, item) => {
+      each(this._items, (_, item) => {
         item.resize(canvas);
       });
 
@@ -330,6 +313,7 @@ export let LayoutControl = class LayoutControl {
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_LayoutControl(value: typeof LayoutControl): void {
   LayoutControl = value;
 }

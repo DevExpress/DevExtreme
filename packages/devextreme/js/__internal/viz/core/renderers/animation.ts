@@ -1,9 +1,4 @@
-/* eslint-disable max-classes-per-file */
-/* eslint-disable no-restricted-globals */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable guard-for-in */
+/* eslint-disable max-classes-per-file -- the controller and its animations */
 
 import { cancelAnimationFrame, requestAnimationFrame } from '@ts/common/core/animation/frame';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -59,17 +54,13 @@ export const animationSvgStep: AnimationSteps = {
   segments(elem, params, progress, easing, currentParams) {
     const { from } = params;
     const { to } = params;
-    let curSeg;
-    let seg;
-    let i;
-    let j;
     const segments: ThemeValue[][] = [];
 
-    for (i = 0; i < from.length; i += 1) {
-      curSeg = from[i];
-      seg = [curSeg[0]];
+    for (let i = 0; i < from.length; i += 1) {
+      const curSeg = from[i];
+      const seg = [curSeg[0]];
       if (curSeg.length > 1) {
-        for (j = 1; j < curSeg.length; j += 1) {
+        for (let j = 1; j < curSeg.length; j += 1) {
           seg.push(easing(progress, curSeg[j], to[i][j]));
         }
       }
@@ -83,7 +74,7 @@ export const animationSvgStep: AnimationSteps = {
     const { from } = params;
     const { to } = params;
     const current = {};
-    for (const i in from) {
+    for (const i of Object.keys(from)) {
       current[i] = easing(progress, from[i], to[i]);
     }
     elem.attr(current);
@@ -93,7 +84,7 @@ export const animationSvgStep: AnimationSteps = {
     const { from } = params;
     const { to } = params;
     const current = {};
-    for (const i in from) {
+    for (const i of Object.keys(from)) {
       currentParams[i] = easing(progress, from[i], to[i]);
       current[i] = currentParams[i];
     }
@@ -116,10 +107,9 @@ export const animationSvgStep: AnimationSteps = {
 
 function step(this: Animation, now: number): unknown {
   const animateStep = this._animateStep;
-  let attrName;
   this._progress = this._calcProgress(now);
 
-  for (attrName in this.params) {
+  for (const attrName of Object.keys(this.params)) {
     const anim = animateStep[attrName] || animateStep.base;
     anim(
       this.element,
@@ -211,7 +201,7 @@ export class Animation {
   }
 }
 
-// eslint-disable-next-line import/no-mutable-exports -- description seam for tests
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let AnimationController = class AnimationController {
   declare _animationCount: number;
 
@@ -238,9 +228,12 @@ export let AnimationController = class AnimationController {
     const animations = this._animations;
     let activeAnimation = 0;
     const now = new Date().getTime();
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let an;
     const endAnimation = this._endAnimation;
 
+    /* eslint-disable-next-line no-restricted-syntax, guard-for-in --
+       a callback of a finished animation can stop the others */
     for (an in animations) {
       if (!animations[an].tick(now)) {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- tests read it as object
@@ -250,6 +243,7 @@ export let AnimationController = class AnimationController {
     }
     if (activeAnimation === 0) {
       this.stop();
+      // eslint-disable-next-line no-restricted-globals -- ends unless an animation starts now
       this._endAnimationTimer = endAnimation && setTimeout(() => {
         if (this._animationCount === 0) {
           endAnimation();
@@ -269,6 +263,7 @@ export let AnimationController = class AnimationController {
     clearTimeout(this._endAnimationTimer ?? undefined);
     if (!this._timerId) {
       clearTimeout(this._startDelay);
+      // eslint-disable-next-line no-restricted-globals -- starts after all animations are added
       this._startDelay = setTimeout(() => {
         this._timerId = 1;
         this._loop();
@@ -301,22 +296,25 @@ export let AnimationController = class AnimationController {
   stop(): void {
     this._animations = {};
     this._animationCount = 0;
-    // @ts-expect-error the timer handle is null when no frame is requested,
-    // cancelAnimationFrame(null) is a no-op
-    cancelAnimationFrame(this._timerId);
+    if (this._timerId !== null) {
+      cancelAnimationFrame(this._timerId);
+    }
     clearTimeout(this._startDelay);
     clearTimeout(this._endAnimationTimer ?? undefined);
     this._timerId = null;
   }
 
   lock(): void {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let an;
     const animations = this._animations;
-    let unstoppable; // T261694
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the loop below
     let hasUnstoppableInAnimations;
 
+    /* eslint-disable-next-line no-restricted-syntax, guard-for-in --
+       a callback of a finished animation can stop the others */
     for (an in animations) {
-      unstoppable = animations[an].options.unstoppable;
+      const { unstoppable } = animations[an].options; // T261694
       hasUnstoppableInAnimations = hasUnstoppableInAnimations || unstoppable;
       if (!unstoppable) {
         animations[an].stop(true);
@@ -331,8 +329,7 @@ export let AnimationController = class AnimationController {
 };
 
 /// #DEBUG
-/* eslint-disable-next-line @typescript-eslint/naming-convention
-  -- description seam setter for tests stubs */
+// eslint-disable-next-line @typescript-eslint/naming-convention -- seam setter for tests stubs
 export function DEBUG_set_AnimationController(value: typeof AnimationController): void {
   AnimationController = value;
 }

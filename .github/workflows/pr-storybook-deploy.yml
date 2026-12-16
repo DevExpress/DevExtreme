@@ -117,6 +117,9 @@ jobs:
             ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
             ${{ runner.os }}-nx-v2-
 
+      - name: Use the restored nx database on this runner
+        uses: ./.github/actions/use-restored-nx-database
+
       - name: Build Storybook preview (static)
         run: pnpm nx build devextreme-react-storybook
 

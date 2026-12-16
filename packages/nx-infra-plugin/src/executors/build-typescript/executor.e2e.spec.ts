@@ -183,18 +183,10 @@ describe('BuildTypescriptExecutor E2E', () => {
       throw new Error('waitFor timed out');
     }
 
-    it('emits to outDir with alias resolution and stops on SIGINT', async () => {
-      const options: BuildTypescriptExecutorSchema = {
-        module: 'esm',
-        tsconfig: './tsconfig.esm.json',
-        outDir: './npm/esm-watch',
-        resolvePaths: true,
-        resolvePathsBaseDir: './src',
-        watch: true,
-      };
-
-      const outIndex = path.join(projectDir, 'npm', 'esm-watch', 'index.js');
-
+    async function withWatch(
+      options: BuildTypescriptExecutorSchema,
+      body: () => Promise<void>,
+    ): Promise<void> {
       const originalOnce = process.once;
       let stopWatch: (() => void) | undefined;
       let run: Promise<{ success: boolean }> | undefined;
@@ -213,9 +205,7 @@ describe('BuildTypescriptExecutor E2E', () => {
       try {
         run = executor(options, context);
 
-        await waitFor(() => fs.existsSync(outIndex));
-        const indexContent = await readFileText(outIndex);
-        expect(indexContent).not.toContain('@lib/utils');
+        await body();
 
         stopWatch?.();
         stopWatch = undefined;
@@ -229,6 +219,73 @@ describe('BuildTypescriptExecutor E2E', () => {
         }
         (process as unknown as { once: typeof process.once }).once = originalOnce;
       }
+    }
+
+    const watchOutDir = (...segments: string[]): string =>
+      path.join(projectDir, 'npm', 'esm-watch', ...segments);
+
+    it('emits to outDir with alias resolution and stops on SIGINT', async () => {
+      const options: BuildTypescriptExecutorSchema = {
+        module: 'esm',
+        tsconfig: './tsconfig.esm.json',
+        outDir: './npm/esm-watch',
+        resolvePaths: true,
+        resolvePathsBaseDir: './src',
+        watch: true,
+      };
+
+      await withWatch(options, async () => {
+        await waitFor(() => fs.existsSync(watchOutDir('index.js')));
+        const indexContent = await readFileText(watchOutDir('index.js'));
+        expect(indexContent).not.toContain('@lib/utils');
+      });
+    }, 30000);
+
+    it('re-emits only the changed file', async () => {
+      const options: BuildTypescriptExecutorSchema = {
+        module: 'esm',
+        tsconfig: './tsconfig.esm.json',
+        outDir: './npm/esm-watch',
+        resolvePaths: true,
+        resolvePathsBaseDir: './src',
+        watch: true,
+      };
+
+      await withWatch(options, async () => {
+        await waitFor(() => fs.existsSync(watchOutDir('utils', 'index.js')));
+        fs.rmSync(watchOutDir('utils', 'index.js'));
+
+        await writeFileText(
+          path.join(projectDir, 'src', 'index.ts'),
+          `import { add } from '@lib/utils';\nexport function hello(name: string): string {\n  return \`Hi, \${name}! Sum: \${add(1, 2)}\`;\n}\n`,
+        );
+
+        await waitFor(() => fs.readFileSync(watchOutDir('index.js'), 'utf8').includes('Hi, '));
+        expect(fs.existsSync(watchOutDir('utils', 'index.js'))).toBe(false);
+      });
+    }, 30000);
+
+    it('does not emit files matched by excludePatterns', async () => {
+      const tsconfig = JSON.parse(
+        fs.readFileSync(path.join(projectDir, 'tsconfig.esm.json'), 'utf8'),
+      );
+      delete tsconfig.exclude;
+      await writeJson(path.join(projectDir, 'tsconfig.watch.json'), tsconfig);
+
+      const options: BuildTypescriptExecutorSchema = {
+        module: 'esm',
+        tsconfig: './tsconfig.watch.json',
+        outDir: './npm/esm-watch',
+        resolvePaths: true,
+        resolvePathsBaseDir: './src',
+        excludePatterns: ['./src/**/__tests__/**/*'],
+        watch: true,
+      };
+
+      await withWatch(options, async () => {
+        await waitFor(() => fs.existsSync(watchOutDir('index.js')));
+        expect(fs.existsSync(watchOutDir('__tests__', 'index.spec.js'))).toBe(false);
+      });
     }, 30000);
   });
 });

@@ -164,6 +164,26 @@ QUnit.test('Show tooltip on hovered link', function(assert) {
     assert.ok(widget.getAllLinks()[0].showTooltip.called);
 });
 
+QUnit.test('link.showTooltip() without coordinates shows the tooltip in the middle of the link', function(assert) {
+    const widget = createSankey({
+        dataSource: [{ source: 'A', target: 'B', weight: 1 }, { source: 'B', target: 'C', weight: 1 }],
+        tooltip: {
+            enabled: true
+        }
+    });
+    const showSpy = sinon.spy(widget._tooltip, 'show');
+    const [, nodeB, nodeC] = widget.getAllNodes().map((node) => node.rect);
+    const link = widget.getAllLinks().filter((item) => item.connection.source === 'B')[0];
+
+    link.showTooltip();
+
+    const rootOffset = this.renderer.getRootOffset();
+    assert.deepEqual(showSpy.lastCall.args[1], {
+        x: (nodeB.x + nodeB.width + nodeC.x) / 2 + rootOffset.left,
+        y: nodeB.y + nodeB.height / 2 + rootOffset.top,
+    });
+});
+
 QUnit.test('Show custom tooltip (text) on hovered node', function(assert) {
     const stub = sinon.stub().returns({ text: 'custom text' });
     createSankey({

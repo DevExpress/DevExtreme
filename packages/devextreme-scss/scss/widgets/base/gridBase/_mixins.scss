@@ -1,0 +1,17 @@
+@mixin dx-command-custom-icon-sizing($icon-size) {
+  > .dx-icon {
+    width: $icon-size;
+    height: $icon-size;
+  }
+}
+
+@mixin dx-command-text-target-sizing($height, $padding-inline, $margin-inline, $min-width: 24px) {
+  $padding-block: max(0px, calc(($height - 1lh) / 2));
+
+  width: auto;
+  height: auto;
+  min-width: max(24px, $min-width);
+  text-align: center;
+  padding: $padding-block $padding-inline;
+  margin: calc(-1 * $padding-block) $margin-inline;
+}

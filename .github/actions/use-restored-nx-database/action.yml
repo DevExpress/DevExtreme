@@ -1,0 +1,25 @@
+name: Use the restored nx database
+description: >-
+  Nx reads its cache index from a database named after the machine id, and runners
+  have different machine ids. When the restored cache has no database of this runner,
+  copies the newest restored database under the machine id of this runner, so that
+  nx finds the restored cache.
+
+runs:
+  using: composite
+  steps:
+    - name: Copy the newest nx database under this machine id
+      shell: bash
+      run: |
+        shopt -s nullglob
+        cd "$GITHUB_WORKSPACE/.nx/workspace-data" 2> /dev/null || exit 0
+        machine_id=$(cat /var/lib/dbus/machine-id 2> /dev/null || cat /etc/machine-id)
+        own=("$machine_id"-*.db)
+        (( ${#own[@]} == 0 )) || exit 0
+        newest=
+        for db in *.db; do
+          if [[ -z $newest || $db -nt $newest ]]; then newest=$db; fi
+        done
+        [[ -n $newest ]] || exit 0
+        target="$machine_id-${newest#*-}"
+        for file in "$newest"*; do cp "$file" "$target${file#"$newest"}"; done

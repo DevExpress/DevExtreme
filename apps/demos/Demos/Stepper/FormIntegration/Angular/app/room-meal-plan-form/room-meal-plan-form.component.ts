@@ -27,12 +27,12 @@ export class RoomMealPlanFormComponent {
     });
   }
 
-  readonly roomLabelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly roomLabelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     text: 'Room Type',
     location: 'top',
   };
 
-  readonly mealLabelOptions: DxFormTypes.SimpleItem['label'] = {
+  readonly mealLabelOptions: NonNullable<DxFormTypes.SimpleItem['label']> = {
     text: 'Meal Plan',
     location: 'top',
   };

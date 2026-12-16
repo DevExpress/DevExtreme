@@ -1,9 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable import/no-mutable-exports */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { dxChartAnnotationConfig } from '@js/viz/chart';
 import type { BaseWidgetAnnotationConfig } from '@js/viz/core/base_widget';
 import type { dxPieChartAnnotationConfig } from '@js/viz/pie_chart';
@@ -213,6 +207,7 @@ function getTemplateFunction(
   options: AnnotationConfig,
   widget: AnnotationsHost,
 ): AnnotationConfig['template'] {
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
   let template: AnnotationConfig['template'];
   if (options.type === 'text') {
     template = function (item: AnnotationTemplateItem, groupElement: Element): void {
@@ -256,6 +251,7 @@ function getImageObject(image: BaseWidgetAnnotationConfig['image']): AnnotationI
   return typeof image === 'string' ? { url: image } : image;
 }
 
+// eslint-disable-next-line import/no-mutable-exports -- seam for tests
 export let createAnnotations = function (
   widget: AnnotationsHost,
   items: AnnotationConfig[],
@@ -298,6 +294,7 @@ export let createAnnotations = function (
 };
 
 /// #DEBUG
+// eslint-disable-next-line @typescript-eslint/naming-convention -- name used by the tests
 export const __test_utils = {
   stub_createAnnotations(
     this: { old_createAnnotations: typeof createAnnotations },
@@ -327,6 +324,7 @@ const chartPlugin = {
       const argAxis = this.getArgumentAxis();
       const argument = argAxis.validateUnit(annotation.argument);
       let axis = this.getValueAxis(annotation.axis);
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
       let pane = axis?.pane;
 
@@ -462,7 +460,9 @@ const polarChartPlugin = {
       let argument = argAxis.validateUnit(annotation.argument);
       const value = this.getValueAxis().validateUnit(annotation.value);
       const { radius, angle } = annotation;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let pointCoords;
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let series;
 
       if (annotation.series) {
@@ -588,11 +588,12 @@ const pieChartPlugin = {
         const series = annotation.series
           ? this.getSeriesByName(annotation.series)
           : this.series[0];
-        // @ts-expect-error finding: getSeriesByName() gives null for an unknown series name
-        const argument = series.getPointsByArg(annotation.argument)[0];
-        const { x, y } = argument.getAnnotationCoords(annotation.location);
-        coords.x = x;
-        coords.y = y;
+        const point = series?.getPointsByArg(annotation.argument)[0];
+        if (point) {
+          const { x, y } = point.getAnnotationCoords(annotation.location);
+          coords.x = x;
+          coords.y = y;
+        }
       }
 
       return coords;

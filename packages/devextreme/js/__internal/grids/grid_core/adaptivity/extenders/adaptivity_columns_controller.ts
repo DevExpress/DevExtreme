@@ -24,7 +24,7 @@ export const adaptivityColumnsControllerExtender = (
       .filter((column) => !hasHiddenWidth(column));
   }
 
-  public isAdaptiveHiddenColumn(column: Column): boolean {
+  protected isAdaptiveHiddenColumn(column: Column): boolean {
     return super.isAdaptiveHiddenColumn(column)
       || this.adaptiveColumnsController.isColumnHidden(column);
   }

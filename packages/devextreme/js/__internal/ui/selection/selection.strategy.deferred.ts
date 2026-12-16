@@ -27,7 +27,6 @@ export default class DeferredStrategy<
 
       d.resolve(keys);
     }).fail((error) => {
-      // @ts-expect-error error
       d.reject(error);
     });
 

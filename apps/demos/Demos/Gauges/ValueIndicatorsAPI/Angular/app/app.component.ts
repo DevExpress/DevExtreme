@@ -1,7 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, signal } from '@angular/core';
 import { DxNumberBoxModule, DxButtonModule } from 'devextreme-angular';
-import { DxCircularGaugeModule, type DxCircularGaugeTypes } from 'devextreme-angular/ui/circular-gauge';
+import { DxCircularGaugeModule } from 'devextreme-angular/ui/circular-gauge';
+import type { DxCircularGaugeTypes } from 'devextreme-angular/ui/circular-gauge';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -28,7 +29,7 @@ export class AppComponent {
 
   readonly gaugeSubvalues = signal([12, 23]);
 
-  readonly customizeText: DxCircularGaugeTypes.ScaleLabel['customizeText'] = ({ valueText }) => `${valueText} kV`;
+  readonly customizeText: NonNullable<DxCircularGaugeTypes.ScaleLabel['customizeText']> = ({ valueText }) => `${valueText} kV`;
 
   updateValues() {
     this.gaugeValue.set(this.mainGenerator());

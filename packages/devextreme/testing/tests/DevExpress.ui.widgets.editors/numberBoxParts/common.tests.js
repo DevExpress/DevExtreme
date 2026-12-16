@@ -2038,19 +2038,19 @@ QUnit.module('aria accessibility', {}, () => {
         const inputElement = $input.get(0);
 
         assert.equal($input.attr('role'), 'spinbutton', 'aria role is correct');
-        assert.equal($input.attr('aria-valuenow'), '0', 'required \'aria-valuenow\' attribute is defined');
+        assert.equal($input.attr('aria-valuenow'), '0', '\'aria-valuenow\' attribute is defined');
         assert.notOk(inputElement.hasAttribute('aria-valuetext'), '\'aria-valuetext\' attribute isn\'t defined');
-        assert.ok(inputElement.hasAttribute('aria-valuemin'), 'required \'aria-valuemin\' attribute is defined');
-        assert.ok(inputElement.hasAttribute('aria-valuemax'), 'required \'aria-valuemax\' attribute is defined');
+        assert.notOk(inputElement.hasAttribute('aria-valuemin'), '\'aria-valuemin\' attribute isn\'t defined');
+        assert.notOk(inputElement.hasAttribute('aria-valuemax'), '\'aria-valuemax\' attribute isn\'t defined');
     });
 
-    QUnit.test('aria-valuenow is defined for numberBox with null value (T801129)', function(assert) {
+    QUnit.test('aria-valuenow is not rendered for numberBox with null value (T1339310)', function(assert) {
         const $element = $('#numberbox').dxNumberBox({
             value: null
         });
 
         const $input = $element.find(`.${INPUT_CLASS}`);
-        assert.strictEqual($input.attr('aria-valuenow'), '', 'attribute is defined');
+        assert.notOk($input.get(0).hasAttribute('aria-valuenow'), '\'aria-valuenow\' attribute isn\'t defined');
         assert.strictEqual($input.attr('aria-valuetext'), 'No data', '\'aria-valuetext\' attribute is defined when the value isn\'t defined');
     });
 
@@ -2061,7 +2061,7 @@ QUnit.module('aria accessibility', {}, () => {
 
         instance.option('value', null);
 
-        assert.strictEqual($input.attr('aria-valuenow'), '', 'attribute is defined');
+        assert.notOk($input.get(0).hasAttribute('aria-valuenow'), '\'aria-valuenow\' attribute isn\'t defined');
         assert.strictEqual($input.attr('aria-valuetext'), 'No data', '\'aria-valuetext\' attribute is defined when the value isn\'t defined');
 
         instance.option('value', 5);
@@ -2096,29 +2096,43 @@ QUnit.module('aria accessibility', {}, () => {
         assert.strictEqual($input.attr('aria-valuemax'), '0', 'aria max is correct');
     });
 
-    QUnit.test('the dxNumberBox should have value[min/max] when max or min only is specified', function(assert) {
+    QUnit.test('aria-valuemin and aria-valuemax are rendered only for the specified min and max (T1339310)', function(assert) {
         const $element = $('#numberbox').dxNumberBox({
             max: 30,
             value: 25
         });
         const numberBox = $element.dxNumberBox('instance');
-        const $input = $element.find(`.${INPUT_CLASS}`).get(0);
+        const input = $element.find(`.${INPUT_CLASS}`).get(0);
 
-        assert.ok($input.hasAttribute('aria-valuemin'), 'there is valuemin');
+        assert.notOk(input.hasAttribute('aria-valuemin'), 'there is no valuemin');
+        assert.strictEqual(input.getAttribute('aria-valuemax'), '30', 'valuemax is correct');
 
         numberBox.option({
             min: 4,
             max: undefined
         });
-        assert.ok($input.hasAttribute('aria-valuemax'), 'there is valuemax');
-        assert.strictEqual($($input).attr('aria-valuemin'), '4', 'valuemin is correct');
+        assert.strictEqual(input.getAttribute('aria-valuemin'), '4', 'valuemin is correct');
+        assert.notOk(input.hasAttribute('aria-valuemax'), 'there is no valuemax');
 
         numberBox.option({
             min: undefined,
             max: undefined
         });
-        assert.ok($input.hasAttribute('aria-valuemax'), 'there is valuemin');
-        assert.ok($input.hasAttribute('aria-valuemax'), 'there is valuemax');
+        assert.notOk(input.hasAttribute('aria-valuemin'), 'there is no valuemin');
+        assert.notOk(input.hasAttribute('aria-valuemax'), 'there is no valuemax');
+    });
+
+    QUnit.test('only aria attributes with a numeric value are rendered when min is 0 and max and value are not set (T1339310)', function(assert) {
+        const $element = $('#numberbox').dxNumberBox({
+            min: 0,
+            value: null
+        });
+        const input = $element.find(`.${INPUT_CLASS}`).get(0);
+
+        assert.strictEqual(input.getAttribute('aria-valuemin'), '0', 'valuemin is correct');
+        assert.notOk(input.hasAttribute('aria-valuemax'), 'there is no valuemax');
+        assert.notOk(input.hasAttribute('aria-valuenow'), 'there is no valuenow');
+        assert.strictEqual(input.getAttribute('aria-valuetext'), 'No data', 'valuetext is correct');
     });
 });
 

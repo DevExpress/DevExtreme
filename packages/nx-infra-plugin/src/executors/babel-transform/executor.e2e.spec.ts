@@ -75,9 +75,6 @@ module.exports = {
   }),
   esm: Object.assign({}, common, {
     presets: [['@babel/preset-env', { targets, modules: false }]],
-    plugins: common.plugins.concat([
-      ['@babel/plugin-transform-runtime', { useESModules: true, version: '7.5.0' }]
-    ])
   })
 };
 `;
@@ -200,6 +197,36 @@ export function helper() {
     );
 
     expect(utilsContent).not.toContain('This is debug code');
+  }, 30000);
+
+  it('reads browserslist from the project root, not from process.cwd()', async () => {
+    await writeFileText(
+      path.join(projectDir, 'package.json'),
+      JSON.stringify({ name: 'test-lib', browserslist: ['last 2 Chrome versions'] }),
+    );
+    await writeFileText(
+      path.join(projectDir, 'js', 'spread.js'),
+      'export const merge = (a) => ({ ...a, b: 1 });\n',
+    );
+    fs.symlinkSync(
+      path.join(WORKSPACE_ROOT, 'packages', 'nx-infra-plugin', 'node_modules'),
+      path.join(tempDir, 'node_modules'),
+      'junction',
+    );
+    process.chdir(tempDir);
+
+    const options: BabelTransformExecutorSchema = {
+      babelConfigPath: './build/transpile-config.js',
+      configKey: 'esm',
+      sourcePattern: './js/**/*.js',
+      outDir: './artifacts/esm',
+    };
+
+    const result = await executor(options, context);
+    expect(result.success).toBe(true);
+
+    const content = await readFileText(path.join(projectDir, 'artifacts', 'esm', 'spread.js'));
+    expect(content).toContain('Object.assign({}, a');
   }, 30000);
 
   describe('copyAssets option', () => {

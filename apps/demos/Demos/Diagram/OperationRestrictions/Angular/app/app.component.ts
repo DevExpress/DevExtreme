@@ -3,7 +3,8 @@ import { Component, enableProdMode, inject } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import notify from 'devextreme/ui/notify';
 import { ArrayStore } from 'devextreme-angular/common/data';
-import { DxDiagramModule, DxDiagramTypes } from 'devextreme-angular/ui/diagram';
+import { DxDiagramModule } from 'devextreme-angular/ui/diagram';
+import type { DxDiagramTypes } from 'devextreme-angular/ui/diagram';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -43,7 +44,7 @@ export class AppComponent {
     }
   }
 
-  requestEditOperationHandler(e) {
+  requestEditOperationHandler(e: Record<string, any>) {
     const diagram = e.component.instance();
     if (e.operation === 'addShape') {
       if (e.args.shape.type !== 'employee' && e.args.shape.type !== 'team') {

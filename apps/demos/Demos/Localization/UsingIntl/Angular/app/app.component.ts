@@ -6,7 +6,7 @@ import type { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { locale, loadMessages, formatMessage } from 'devextreme-angular/common/core/localization';
 
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -43,7 +43,7 @@ export class AppComponent {
 
   private initMessages(): void {
     loadMessages(deMessages);
-    loadMessages(ruMessages);
+    loadMessages(frMessages);
     loadMessages(this.service.getDictionary());
   }
 
@@ -53,12 +53,12 @@ export class AppComponent {
   }
 
   private getLocale(): string {
-    const locale = sessionStorage.getItem('locale');
+    const locale = sessionStorage.getItem('intlLocale');
     return locale != null ? locale : 'en';
   }
 
   private setLocale(locale: string): void {
-    sessionStorage.setItem('locale', locale);
+    sessionStorage.setItem('intlLocale', locale);
   }
 }
 

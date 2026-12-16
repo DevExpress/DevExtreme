@@ -64,7 +64,7 @@ import {
 } from 'devextreme-vue/data-grid';
 import DxSelectBox, { type DxSelectBoxTypes } from 'devextreme-vue/select-box';
 import deMessages from 'devextreme/localization/messages/de.json';
-import ruMessages from 'devextreme/localization/messages/ru.json';
+import frMessages from 'devextreme/localization/messages/fr.json';
 import { locale as dxLocale, loadMessages, formatMessage as dxFormatMessage } from 'devextreme-vue/common/core/localization';
 import service from './data.ts';
 
@@ -87,15 +87,15 @@ onBeforeMount(() => {
 });
 
 function getLocale(): Locale {
-  const storageLocale = sessionStorage.getItem('locale');
+  const storageLocale = sessionStorage.getItem('intlLocale');
   return storageLocale != null ? storageLocale : 'en';
 }
 function setLocale(savingLocale: Locale) {
-  sessionStorage.setItem('locale', savingLocale);
+  sessionStorage.setItem('intlLocale', savingLocale);
 }
 function initMessages() {
   loadMessages(deMessages);
-  loadMessages(ruMessages);
+  loadMessages(frMessages);
   loadMessages(service.getDictionary());
   formatMessage.value = dxFormatMessage;
 }

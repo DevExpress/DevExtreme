@@ -16,7 +16,7 @@ env:
 
 jobs:
   TS:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 16
     steps:
     - name: Get sources
@@ -93,6 +93,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
 
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
+
     - name: Build
       working-directory: ./packages/devextreme
       run: pnpm exec nx build
@@ -110,12 +113,6 @@ jobs:
         DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-dts
 
-    - name: Lint Testcafe tests
-      working-directory: ./e2e/testcafe-devextreme
-      env:
-        DEBUG: eslint:cli-engine
-      run: pnpm exec nx lint
-
     - name: Lint Playwright tests
       working-directory: ./e2e/playwright
       env:
@@ -124,6 +121,10 @@ jobs:
 
     - name: Type-check Playwright tests
       working-directory: ./e2e/playwright
+      run: pnpm exec nx type-check
+
+    - name: Type-check Playwright tools
+      working-directory: ./tools/playwright
       run: pnpm exec nx type-check
 
     - name: Save nx cache
@@ -138,7 +139,7 @@ jobs:
         key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
 
   JS:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 12
     steps:
     - name: Get sources
@@ -215,6 +216,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
 
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
+
     - name: Build
       working-directory: ./packages/devextreme
       run: pnpm exec nx build
@@ -237,7 +241,7 @@ jobs:
         key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
 
   texts:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 7
     steps:
     - name: Get sources
@@ -313,6 +317,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
+
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
 
     - name: Check texts
       working-directory: ./packages/devextreme
@@ -376,7 +383,7 @@ jobs:
         fi
 
   wrappers:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     timeout-minutes: 7
 
     steps:
@@ -453,6 +460,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
+
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
 
     - name: Lint wrappers
       run: pnpm exec nx run-many -t lint -p devextreme-angular devextreme-react devextreme-vue

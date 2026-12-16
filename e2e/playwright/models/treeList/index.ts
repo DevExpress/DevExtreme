@@ -14,4 +14,8 @@ export default class TreeList extends GridBase {
   public getContainer(): Locator {
     return this.element.locator(`.${CLASS.treeList}`);
   }
+
+  public async apiLoadDescendants(key?: unknown): Promise<void> {
+    await this.invoke('loadDescendants', key);
+  }
 }

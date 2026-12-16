@@ -82,7 +82,7 @@ describe('HeaderFilter', () => {
         const updatedColumn = columnsController.columns.peek()[0];
 
         expect(updatedColumn?.filterValues)
-          .toMatchObject(expectedFilterValues as unknown as Record<string, unknown>);
+          .toMatchObject(expectedFilterValues);
       });
 
       it('should save passed headerFilter values during update by callback call', () => {
@@ -117,7 +117,7 @@ describe('HeaderFilter', () => {
         const updatedColumn = columnsController.columns.peek()[0];
 
         expect(updatedColumn?.headerFilter)
-          .toMatchObject(expectedHeaderFilter as Record<string, unknown>);
+          .toMatchObject(expectedHeaderFilter);
       });
 
       it('should clear popupState on hide popup callback', () => {

@@ -55,6 +55,14 @@ export type ColumnIndex = number | {
   columnIndex: number;
 };
 
+export interface MoveColumnParams {
+  column: Column;
+  toIndex: number;
+  toColumnIndex: number;
+  sourceLocation: DropLocationNames;
+  targetLocation: DropLocationNames;
+}
+
 export type FilterField = Omit<Column, 'filterOperations'> & { filterOperations?: string[] | null };
 
 export type ColumnUserState = Pick<Column, typeof USER_STATE_FIELD_NAMES[number]>;

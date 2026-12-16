@@ -33,14 +33,14 @@ export class AppComponent {
 
   readonly resourceAssignments = this.service.getResourceAssignments();
 
-  getImagePath(taskId) {
+  getImagePath(taskId: number) {
     const imgPath = '../../../../images/employees';
     let img = taskId < 10 ? `0${taskId}` : taskId;
     img = `${imgPath}/${img}.png`;
     return img;
   }
 
-  getTaskColor(taskId) {
+  getTaskColor(taskId: number) {
     const color = taskId % 6;
     return `custom-task-color-${color}`;
   }

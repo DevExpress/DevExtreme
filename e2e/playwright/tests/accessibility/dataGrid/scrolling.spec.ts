@@ -3,7 +3,7 @@ import { a11yCheck } from '../../../helpers/accessibility/utils';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import DataGrid from '../../../models/dataGrid';
-import { getData } from '../../dataGrid/helpers/generateDataSourceData';
+import { getData } from '../../grids/helpers/generateDataSourceData';
 
 test('Infinite scrolling', async ({ page }) => {
   await createWidget(page, 'dxDataGrid', {

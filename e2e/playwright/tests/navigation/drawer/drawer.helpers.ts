@@ -33,6 +33,8 @@ export const createDrawer = async (page: Page, {
   await page.evaluate(({
     drawerOptions, drawerContent, outerContent, inPopup,
   }) => {
+    (window as any).DevExpress.fx.off = true;
+
     const createDrawerInt = ($container: JQuery): void => {
       if (outerContent) {
         outerContent($container);

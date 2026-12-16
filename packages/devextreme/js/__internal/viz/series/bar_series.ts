@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { SeriesPoint as SeriesPointOptions } from '@js/common/charts';
 import { extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -30,9 +25,6 @@ import * as scatterSeries from './scatter_series';
 const areaSeries = areaChart.area;
 const chartSeries = scatterSeries.chart;
 const polarSeries = scatterSeries.polar;
-
-const _extend = extend;
-const _each = each;
 
 const baseBarSeriesMethods = {
   _createLegendState(styleOptions: ThemeValue, defaultColor: string): SvgAttributes {
@@ -123,18 +115,16 @@ const baseBarSeriesMethods = {
   },
 
   _animate(this: SeriesInstance, firstDrawing?: boolean): void {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias -- for nested functions
-    const that = this;
-    const complete = function (): void {
-      that._animateComplete();
+    const complete = (): void => {
+      this._animateComplete();
     };
     const animateFunc = function (drawnPoints: SeriesPoint[], onComplete: () => void): void {
       const lastPointIndex = drawnPoints.length - 1;
-      _each(drawnPoints || [], (i, point) => {
+      each(drawnPoints || [], (i, point) => {
         point.animate(i === lastPointIndex ? onComplete : undefined, point.getMarkerCoords());
       });
     };
-    that._animatePoints(firstDrawing, complete, animateFunc);
+    this._animatePoints(firstDrawing, complete, animateFunc);
   },
 
   getValueRangeInitialValue: areaSeries.getValueRangeInitialValue,
@@ -153,7 +143,7 @@ const baseBarSeriesMethods = {
     return false;
   },
 };
-const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
+const barSeries = extend({}, chartSeries, baseBarSeriesMethods, {
   _getAffineCoordOptions(this: ChartSeries): SvgAttributes {
     const { rotated } = this._options;
     const direction = rotated ? 'X' : 'Y';
@@ -215,6 +205,7 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     const points = this.getPoints();
 
     for (const p of points) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let tmpCoord;
 
       if (isArgument) {
@@ -232,7 +223,7 @@ const barSeries = _extend({}, chartSeries, baseBarSeriesMethods, {
     return oppositeCoord;
   },
 });
-const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
+const polarBarSeries = extend({}, polarSeries, baseBarSeriesMethods, {
   _animatePoints(
     this: PolarSeries,
     firstDrawing: boolean | undefined,
@@ -269,7 +260,7 @@ const polarBarSeries = _extend({}, polarSeries, baseBarSeriesMethods, {
 
     markersSettings.class = 'dxc-markers';
     this._applyMarkerClipRect(markersSettings);
-    const groupSettings = _extend({}, markersSettings);
+    const groupSettings = extend({}, markersSettings);
     delete groupSettings.opacity; // T110796
     this._markersGroup.attr(groupSettings);
   },

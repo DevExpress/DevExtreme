@@ -46,7 +46,7 @@ export const getFilterType = (filterConditions: FilterValue): FilterType | undef
   }
 };
 
-// NOTE: Logic from util function grid_core/filter/m_filter_sync "getConditionFromHeaderFilter"
+// NOTE: Logic from util function grid_core/filter_sync/utils "getConditionFromHeaderFilter"
 export const getConditionFromHeaderFilter = ({
   type,
   columnId,

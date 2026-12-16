@@ -29,7 +29,7 @@ jobs:
         run: echo "should-run=${{ env.RUN_ALL_TESTS }}" >> $GITHUB_OUTPUT
 
   build:
-    runs-on: devextreme-shr2
+    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
     name: Build
     timeout-minutes: 9
 
@@ -107,6 +107,9 @@ jobs:
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
           ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
           ${{ runner.os }}-nx-v2-
+
+    - name: Use the restored nx database on this runner
+      uses: ./.github/actions/use-restored-nx-database
 
     - name: Build
       working-directory: ./packages/devextreme

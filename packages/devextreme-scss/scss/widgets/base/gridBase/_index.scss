@@ -383,6 +383,23 @@
         &.dx-command-edit-with-icons {
           .dx-link {
             text-decoration: none;
+
+            &.dx-link-icon:has(> .dx-icon) {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              vertical-align: top;
+
+              > .dx-icon {
+                object-fit: contain;
+
+                > svg {
+                  display: block;
+                  width: 100%;
+                  height: 100%;
+                }
+              }
+            }
           }
         }
 

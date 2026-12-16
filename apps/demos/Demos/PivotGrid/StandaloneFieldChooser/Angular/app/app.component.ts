@@ -8,16 +8,15 @@ import {
   DxSelectBoxComponent,
 } from 'devextreme-angular';
 import PivotGridDataSource from 'devextreme/ui/pivot_grid/data_source';
-import {
-  DxPivotGridComponent,
-  DxoPivotGridFieldChooserComponent,
-  DxPivotGridTypes,
-} from 'devextreme-angular/ui/pivot-grid';
+import { DxPivotGridComponent, DxoPivotGridFieldChooserComponent } from 'devextreme-angular/ui/pivot-grid';
+import type { DxPivotGridTypes } from 'devextreme-angular/ui/pivot-grid';
 import {
   DxPivotGridFieldChooserComponent,
   DxoPivotGridFieldChooserTextsComponent,
 } from 'devextreme-angular/ui/pivot-grid-field-chooser';
-import { Service, Sale } from './app.service';
+import type { FieldChooserLayout } from 'devextreme-angular/common';
+import { Service } from './app.service';
+import type { Sale } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -83,7 +82,7 @@ export class AppComponent {
 
   readonly layouts = this.service.getLayouts();
 
-  readonly layout = signal(0);
+  readonly layout = signal<FieldChooserLayout>(0);
 
   readonly applyChangesModes: DxPivotGridTypes.ApplyChangesMode[] = ['instantly', 'onDemand'];
 

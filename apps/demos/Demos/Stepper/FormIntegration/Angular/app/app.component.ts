@@ -63,16 +63,16 @@ export class AppComponent {
     return this.isConfirmed() ? 'Reset' : 'Confirm';
   });
 
-  private getValidationResult(index: number) {
+  private getValidationResult(index: number): boolean {
     if (index >= this.validationGroups.length) {
       return true;
     }
 
-    return validationEngine.validateGroup(this.validationGroups[index]).isValid;
+    return validationEngine.validateGroup(this.validationGroups[index]).isValid ?? false;
   }
 
-  private setStepValidationResult(index: number, isValid: boolean | undefined) {
-    this.steps()[index].isValid = isValid;
+  private setStepValidationResult(index: number, isValid: boolean) {
+    this.steps.update((steps) => steps.map((step, i) => (i === index ? { ...step, isValid } : step)));
   }
 
   onSelectionChanging(e: DxStepperTypes.SelectionChangingEvent) {

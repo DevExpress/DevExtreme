@@ -1,6 +1,7 @@
 import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
+import messageLocalization from '@js/common/core/localization/message';
 import CustomStore from '@js/data/custom_store';
 import { Deferred } from '@ts/core/utils/deferred';
 
@@ -11,6 +12,21 @@ import {
   flushAsync,
   GRID_CONTAINER_ID,
 } from '../../__tests__/__mock__/helpers/utils';
+
+const dispatchSpace = (
+  element: HTMLElement,
+  type: 'keydown' | 'keyup',
+  repeat = false,
+): void => {
+  const event = new KeyboardEvent(type, {
+    key: ' ',
+    keyCode: 32,
+    bubbles: true,
+    cancelable: true,
+    repeat,
+  });
+  element.dispatchEvent(event);
+};
 
 describe('DataGrid editing', () => {
   let dataSource: Record<string, string | number>[] = [];
@@ -50,6 +66,105 @@ describe('DataGrid editing', () => {
     }];
   });
   afterEach(afterTest);
+
+  describe('Command buttons', () => {
+    it('should have role="button"', async () => {
+      // arrange
+      await createDataGrid({
+        dataSource: [{ id: 1 }],
+        editing: { allowUpdating: true },
+        columns: ['id', {
+          type: 'buttons',
+          buttons: ['edit', { text: 'custom' }],
+        }],
+      });
+
+      const buttons = document.querySelectorAll(`#${GRID_CONTAINER_ID} .dx-command-edit .dx-link`);
+
+      // assert
+      expect(buttons).toHaveLength(2);
+      expect(buttons[0].getAttribute('role')).toBe('button');
+      expect(buttons[1].getAttribute('role')).toBe('button');
+    });
+
+    it('should trigger click event and onKeyDown on Space key', async () => {
+      // arrange
+      const onClick = jest.fn();
+      const onKeyDown = jest.fn();
+      await createDataGrid({
+        dataSource: [{ id: 1 }],
+        columns: ['id', {
+          type: 'buttons',
+          buttons: [{ text: 'custom', onClick }],
+        }],
+        onKeyDown,
+      });
+
+      // act
+      const button = document.querySelector(`#${GRID_CONTAINER_ID} .dx-command-edit .dx-link`) as HTMLElement;
+      button.focus();
+
+      // assert
+      expect(document.activeElement).toBe(button);
+
+      // act
+      dispatchSpace(button, 'keydown');
+      dispatchSpace(button, 'keydown', true);
+      await flushAsync();
+
+      // assert
+      expect(onClick).not.toHaveBeenCalled();
+      expect(onKeyDown).toHaveBeenCalledTimes(2);
+
+      // act
+      dispatchSpace(button, 'keyup');
+      await flushAsync();
+
+      // assert
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Command icon buttons', () => {
+    it('should have aria-label based on hint, text, built-in localized label, and icon name', async () => {
+      // arrange
+      await createDataGrid({
+        dataSource: [{ id: 1 }],
+        editing: {
+          useIcons: true,
+          allowUpdating: true,
+          allowDeleting: true,
+          texts: {
+            deleteRow: 'customDeleteText',
+          },
+        },
+        columns: ['id', {
+          type: 'buttons',
+          buttons: ['edit', 'delete', {
+            icon: 'copy',
+            hint: 'customHint',
+          }, {
+            icon: 'copy',
+            hint: '',
+          }],
+        }],
+      });
+
+      const buttons = document.querySelectorAll(`#${GRID_CONTAINER_ID} .dx-command-edit .dx-link`);
+      const editButton = buttons[0];
+      const deleteButton = buttons[1];
+      const customButtonWithHint = buttons[2];
+      const customButtonWithoutHint = buttons[3];
+      const expectedLabel = messageLocalization.format('dxDataGrid-editingEditRow');
+
+      // assert
+      expect(buttons).toHaveLength(4);
+      expect(editButton.getAttribute('aria-label')).toBe(expectedLabel);
+      expect(deleteButton.getAttribute('aria-label')).toBe('customDeleteText');
+      expect(customButtonWithHint.getAttribute('aria-label')).toBe('customHint');
+      expect(customButtonWithoutHint.getAttribute('aria-label')).toBe('copy');
+    });
+  });
 
   describe('Disabled command button', () => {
     it('should expose the disabled state on the command link', async () => {

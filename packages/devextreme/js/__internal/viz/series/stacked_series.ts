@@ -1,7 +1,3 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import { noop as _noop } from '@ts/core/utils/common';
 import { extend as _extend } from '@ts/core/utils/extend';
 import { each } from '@ts/core/utils/iterator';
@@ -64,14 +60,12 @@ function clonePoint(
 
 function preparePointsForStackedAreaSegment(points: SeriesPoint[]): SeriesPoint[] {
   let i = 0;
-  let p: SeriesPoint;
   const result: SeriesPoint[][] = [];
-  let array: SeriesPoint[];
   const len = points.length;
 
   while (i < len) {
-    p = points[i];
-    array = [p];
+    const p: SeriesPoint = points[i];
+    let array: SeriesPoint[] = [p];
     if (p.leftHole) {
       array = [clonePoint(p, p.leftHole, p.minLeftHole, 'left'), p];
     }
@@ -102,6 +96,7 @@ function getPointsByArgFromPrevSeries(
   argument: ThemeValue,
 ): StackedPoint[] | undefined {
   let currentSeries = prevSeries;
+  // eslint-disable-next-line @typescript-eslint/init-declarations -- read before it is set
   let result: StackedPoint[] | undefined;
   while (!result && currentSeries) {
     result = currentSeries._segmentByArg && currentSeries._segmentByArg[argument]; // T357324
@@ -111,6 +106,7 @@ function getPointsByArgFromPrevSeries(
 }
 const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSeries, {
   _prepareSegment(this: ChartSeries, points: SeriesPoint[], rotated?: boolean): AreaSegment {
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let areaSegment: AreaSegment;
     const stackedPoints = preparePointsForStackedAreaSegment(points);
     if (!this._prevSeries || stackedPoints.length === 1) {
@@ -147,9 +143,8 @@ const stackedSplineAreaSeries = _extend({}, areaSeries.splinearea, baseStackedSe
       backwardPoints = lineSeries.spline._calculateBezierPoints(backwardPoints, rotated);
       each(backwardPoints, (pointIndex, p) => {
         const argument = p.argument.valueOf();
-        let prevSeriesPoints: StackedPoint[] | undefined;
         if (pointIndex % 3 === 0) {
-          prevSeriesPoints = pointByArg[argument]
+          const prevSeriesPoints: StackedPoint[] | undefined = pointByArg[argument]
             || getPointsByArgFromPrevSeries(this._prevSeries, argument);
           if (prevSeriesPoints) {
             const firstPrevSeriesPoint = prevSeriesPoints[0];

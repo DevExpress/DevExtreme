@@ -221,6 +221,7 @@ class Tracker {
       /// #DEBUG
       this._DEBUG_hideTooltipTimeoutSet += 1;
       /// #ENDDEBUG
+      // eslint-disable-next-line no-restricted-globals -- hides the tooltip after a delay
       this._hideTooltipTimeout = setTimeout(this._hideTooltipCallback, delay);
     } else {
       this._hideTooltipCallback();

@@ -1,5 +1,5 @@
 // The Content Security Policy of the demo pages: a strict base and what each demo, widget or
-// framework needs on top of it. The CSP run (pnpm run csp-check) opens the pages with it.
+// framework needs on top of it. The screenshot tests (testing/common.spec.ts) open the pages with it.
 
 const CSP_BASE_DIRECTIVES = {
   'default-src': ["'none'"],
@@ -15,6 +15,9 @@ const CSP_BASE_DIRECTIVES = {
   'form-action': ["'self'"],
   'frame-ancestors': ["'none'"],
 };
+
+// The material themes import their fonts from Google Fonts, as the Security Considerations guide says.
+const MATERIAL_STYLE_SRC = ['https://fonts.googleapis.com'];
 
 const DEMO_OPENAI_CONNECT_SRC = ['https://public-api.devexpress.com'];
 
@@ -105,6 +108,10 @@ const CSP_DEMO_ALLOWLIST = {
     'img-src': ['data:'],
   },
   'TreeList/FocusedRow': {
+    'img-src': ['data:'],
+  },
+  // The screenshot test reloads the data, and the grid shows a data: image while it loads.
+  'TreeList/LoadDataOnDemand': {
     'img-src': ['data:'],
   },
   'TreeList/WebAPIService': {
@@ -294,15 +301,12 @@ const CSP_FRAMEWORK_ALLOWLIST = {
   },
 };
 
-function buildCspHeader(demoKey, nonce, framework) {
+// The nonce allows the <style> elements that Angular (via ngCspNonce) and the screenshot tests add.
+// The theme is the one the screenshot tests apply to the page; null leaves the theme of the demo.
+function buildCspHeader(demoKey, { nonce = null, framework = null, theme = null } = {}) {
   const directives = {};
   for (const [key, values] of Object.entries(CSP_BASE_DIRECTIVES)) {
     directives[key] = [...values];
-  }
-
-  // Angular stamps this nonce (via ngCspNonce) on injected component <style> elements.
-  if (nonce && framework === 'Angular') {
-    directives['style-src'].push(`'nonce-${nonce}'`);
   }
 
   const widgetKey = demoKey && demoKey.split('/')[0];
@@ -324,6 +328,18 @@ function buildCspHeader(demoKey, nonce, framework) {
       }
     }
   }
+
+  // style-src-elem, where a demo sets it, replaces style-src for stylesheets and <style> elements.
+  ['style-src', 'style-src-elem'].filter((key) => directives[key]).forEach((key) => {
+    if (theme && theme.startsWith('material')) {
+      directives[key].push(...MATERIAL_STYLE_SRC);
+    }
+
+    // A nonce turns 'unsafe-inline' off, so a directive that allows any inline style does not get it.
+    if (nonce && !directives[key].includes("'unsafe-inline'")) {
+      directives[key].push(`'nonce-${nonce}'`);
+    }
+  });
 
   const parts = Object.entries(directives)
     .map(([key, values]) => `${key} ${values.join(' ')}`);

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { adjust } from '@ts/core/utils/math';
 import { isDefined } from '@ts/core/utils/type';
 import type { ThemeValue } from '@ts/viz/core/base_theme_manager';
@@ -74,7 +72,6 @@ export default {
       String(adjust(canvasOptions.canvasLength / interval) + (stick ? 1 : 0)),
       10,
     ) || 1;
-    let endCategoryIndex;
 
     if (invert) {
       startCategoryIndex = parseInt(
@@ -87,7 +84,7 @@ export default {
       startCategoryIndex = 0;
     }
 
-    endCategoryIndex = startCategoryIndex + categoriesLength;
+    let endCategoryIndex = startCategoryIndex + categoriesLength;
 
     if (endCategoryIndex > categories.length) {
       endCategoryIndex = categories.length;

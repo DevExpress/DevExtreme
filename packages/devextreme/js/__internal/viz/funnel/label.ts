@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-
 import type { HorizontalAlignment } from '@js/common';
 import type { TextOverflow, WordWrap } from '@js/common/charts';
 import { noop } from '@ts/core/utils/common';
@@ -316,13 +313,12 @@ export const plugin = {
       const options = this._getOption('label');
       let getCoords: LabelPositionGetter = getInsideLabelPosition;
       const inverted = this._getOption('inverted', true);
-      let textAlignment;
 
       if (isOutsidePosition(options.position)) {
         if (normalizeEnum(options.position) === OUTSIDE_POSITION) {
           getCoords = options.horizontalAlignment === 'left' ? getOutsideLeftLabelPosition : getOutsideRightLabelPosition;
         } else {
-          textAlignment = this._defaultLabelTextAlignment();
+          const textAlignment = this._defaultLabelTextAlignment();
           getCoords = options.horizontalAlignment === 'left' ? getColumnLabelLeftPosition(this._labelRect, this._rect, textAlignment) : getColumnLabelRightPosition(this._labelRect, this._rect, textAlignment);
         }
       }
@@ -485,6 +481,7 @@ export const plugin = {
   },
   customize(constructor: typeof Funnel): void {
     constructor.prototype._proxyData.push(function (x, y) {
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in a nested function
       let data: { id: number; type: string } | undefined;
       this._labels.forEach((label, index) => {
         const rect = label.getBoundingRect();

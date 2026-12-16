@@ -42,13 +42,10 @@ export default class BootstrapExtractor {
   }
 
   static async sassRender(input: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      sass.compileStringAsync(input, {
-        silenceDeprecations: ['color-functions', 'global-builtin', 'if-function', 'import'],
-      })
-        .then((data) => resolve(data.css.toString()))
-        .catch((error: sass.Exception) => reject(error.message));
+    const { css } = await sass.compileStringAsync(input, {
+      silenceDeprecations: ['color-functions', 'global-builtin', 'if-function', 'import'],
     });
+    return css;
   }
 
   static convertRemToPx(cssValue: string): string {

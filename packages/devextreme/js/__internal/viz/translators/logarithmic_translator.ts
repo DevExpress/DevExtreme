@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-
 import { isDefined } from '@ts/core/utils/type';
 import {
   getLogExt as getLog,
@@ -55,11 +53,11 @@ export default {
     const canvasOptions = this._canvasOptions;
     const prevValue = stackValue ? stackValue - initialValue : 0;
     const baseMethod = this.constructor.prototype.checkMinBarSize;
-    let minBarSize: number;
+    // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
     let updateValue: number;
 
     if (isDefined(minShownValue) && prevValue > 0) {
-      minBarSize = baseMethod(
+      const minBarSize: number = baseMethod(
         this.fromValue((stackValue as number) / prevValue),
         this.fromValue(minShownValue) - canvasOptions.rangeMinVisible,
       );

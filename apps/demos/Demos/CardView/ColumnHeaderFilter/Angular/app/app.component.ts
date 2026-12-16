@@ -1,7 +1,15 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
-import { DxCardViewModule, DxCardViewTypes } from 'devextreme-angular/ui/card-view';
-import { type Order, Service } from './app.service';
+import { DxCardViewModule } from 'devextreme-angular/ui/card-view';
+import type { DxCardViewTypes } from 'devextreme-angular/ui/card-view';
+import type { DataSourceOptions } from 'devextreme-angular/common/data';
+import { Service } from './app.service';
+import type { Order } from './app.service';
+
+interface HeaderFilterDataResult {
+  text: string;
+  value: string;
+}
 
 if (!/localhost/.test(document.location.host)) {
   enableProdMode();
@@ -20,14 +28,16 @@ function getOrderDay(rowData: Order) {
   ],
 })
 export class AppComponent {
-  orderDateHeaderFilterDataSource(data) {
-    data.dataSource.postProcess = (results) => {
-      results.push({
-        text: 'Weekends',
-        value: 'weekends',
-      });
-      return results;
-    };
+  orderDateHeaderFilterDataSource(data: { dataSource: DataSourceOptions<HeaderFilterDataResult> | null }) {
+    if (data.dataSource) {
+      data.dataSource.postProcess = (results: HeaderFilterDataResult[]) => {
+        results.push({
+          text: 'Weekends',
+          value: 'weekends',
+        });
+        return results;
+      };
+    }
   }
 
   readonly saleAmountHeaderFilterDataSource = [
@@ -62,7 +72,7 @@ export class AppComponent {
     },
   ];
 
-  calculateOrderDateFilterExpression(this: DxCardViewTypes.Column, value, selectedFilterOperations, target) {
+  calculateOrderDateFilterExpression(this: DxCardViewTypes.Column, value: string, selectedFilterOperations: string | null, target: string) {
     if (value === 'weekends') {
       return [[getOrderDay, '=', 0], 'or', [getOrderDay, '=', 6]];
     }

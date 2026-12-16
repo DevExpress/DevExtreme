@@ -1,28 +1,10 @@
-import type { Locator } from '@playwright/test';
-import { test } from '../../../fixtures';
+import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
+import { addFocusableElementBefore, FOCUSABLE_START_SELECTOR } from '../../../helpers/domUtils';
 import { pointWithin } from '../../../helpers/dragUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 import CardView from '../../../models/cardView';
-
-const triggerCustomContextMenu = (element: Locator): Promise<void> => element.evaluate((node) => {
-  const rect = node.getBoundingClientRect();
-  const xPosition = rect.left + rect.width / 2;
-  const yPosition = rect.top + rect.height / 2;
-
-  const event = new MouseEvent('contextmenu');
-  /*
-    Note: By default, TestCafe sets the pageX and pageY properties of MouseEvent to 0.
-    There is no supported way to define custom pageX and pageY values for the contextmenu event.
-    Additionally, TestCafe does not support system keys, so triggering combinations like Shift+F10
-    or the Context Menu key is not possible.
-  */
-  Object.defineProperty(event, 'pageX', { value: xPosition });
-  Object.defineProperty(event, 'pageY', { value: yPosition });
-
-  node.dispatchEvent(event);
-});
 
 test.describe('CardView - ContextMenu Behavior', () => {
   test('Context menu should be shown at the mouse cursor', async ({ page }) => {
@@ -46,7 +28,13 @@ test.describe('CardView - ContextMenu Behavior', () => {
 
     const cardView = new CardView(page, DEFAULT_SELECTOR);
 
-    await triggerCustomContextMenu(cardView.getHeaderPanel().getHeaderItem(0).element);
+    await addFocusableElementBefore(page, DEFAULT_SELECTOR);
+
+    await page.locator(FOCUSABLE_START_SELECTOR).click();
+    await page.keyboard.press('Tab');
+    await expect(cardView.getHeaderPanel().getHeaderItem(0).element).toBeFocused();
+    await page.keyboard.press('ContextMenu');
+
     await testScreenshot(page, 'card-view_context-menu_keyboard_position.png', { element: cardView.element });
   });
 });

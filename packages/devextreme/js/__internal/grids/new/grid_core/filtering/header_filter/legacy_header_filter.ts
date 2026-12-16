@@ -1,4 +1,4 @@
-// NOTE: This code moved from old grid_core/header_filter/m_header_filter
+// NOTE: This code moved from old grid_core/header_filter/header_filter
 // with minimal possible modifications
 /* eslint-disable
    @typescript-eslint/explicit-function-return-type,

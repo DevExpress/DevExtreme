@@ -1,9 +1,3 @@
-/* eslint-disable prefer-spread */
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable func-names */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable @typescript-eslint/prefer-optional-chain */
-
 import type { VisualRange } from '@js/common/charts';
 import { noop } from '@ts/core/utils/common';
 import { isDefined, isObject } from '@ts/core/utils/type';
@@ -110,7 +104,7 @@ function getRangeCalculator(
       if (maxValue !== 0) {
         minArgs.push(getLogFunction(maxValue));
       }
-      const linearThreshold = min.apply(null, minArgs);
+      const linearThreshold = min(...minArgs);
       range.linearThreshold = range.linearThreshold < linearThreshold
         ? range.linearThreshold
         : linearThreshold;
@@ -176,6 +170,26 @@ function calculateRangeBetweenPoints(
 
 function isLineSeries(series: SeriesInstance): boolean {
   return series.type.toLowerCase().includes('line') || series.type.toLowerCase().includes('area');
+}
+
+function getViewPortFilter(viewport: Viewport): ViewportFilter {
+  if (viewport.categories) {
+    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
+      result[category.valueOf()] = true;
+      return result;
+    }, {});
+    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
+  }
+  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
+    return (): boolean => true;
+  }
+  if (!isDefined(viewport.endValue)) {
+    return (argument): boolean => argument >= viewport.startValue;
+  }
+  if (!isDefined(viewport.startValue)) {
+    return (argument): boolean => argument <= viewport.endValue;
+  }
+  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
 }
 
 function getViewportReducer(series: ChartSeries): ViewportReducer {
@@ -253,26 +267,6 @@ function getViewportReducer(series: ChartSeries): ViewportReducer {
   };
 }
 
-function getViewPortFilter(viewport: Viewport): ViewportFilter {
-  if (viewport.categories) {
-    const dictionary = viewport.categories.reduce<Record<string, boolean>>((result, category) => {
-      result[category.valueOf()] = true;
-      return result;
-    }, {});
-    return (argument): boolean => isDefined(argument) && dictionary[argument.valueOf()];
-  }
-  if (!isDefined(viewport.startValue) && !isDefined(viewport.endValue)) {
-    return (): boolean => true;
-  }
-  if (!isDefined(viewport.endValue)) {
-    return (argument): boolean => argument >= viewport.startValue;
-  }
-  if (!isDefined(viewport.startValue)) {
-    return (argument): boolean => argument <= viewport.endValue;
-  }
-  return (argument): boolean => argument >= viewport.startValue && argument <= viewport.endValue;
-}
-
 export default {
   getViewPortFilter,
 
@@ -285,6 +279,8 @@ export default {
           categories: data.map((item): ThemeValue => item.argument),
         };
       } else {
+        /* eslint-disable-next-line @typescript-eslint/init-declarations --
+           set in the branches below */
         let interval: number | undefined;
         if (data.length > 1) {
           const i1 = series.getArgumentAxis().calculateInterval(data[0].argument, data[1].argument);

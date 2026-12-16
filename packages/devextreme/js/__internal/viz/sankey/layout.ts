@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/init-declarations */
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import type { Properties as SankeyProperties } from '@js/viz/sankey';
 import type { BBox } from '@ts/viz/core/types';
 import validatorModule from '@ts/viz/sankey/data_validator';
@@ -87,10 +84,10 @@ interface SankeyLayout {
   overlap: (box1: BBox, box2: BBox) => boolean;
 }
 
-const _SPLINE_TENSION = 0.3;
-const _ALIGNMENT_CENTER = 'center';
-const _ALIGNMENT_BOTTOM = 'bottom';
-const _ALIGNMENT_DEFAULT = _ALIGNMENT_CENTER;
+const SPLINE_TENSION = 0.3;
+const ALIGNMENT_CENTER = 'center';
+const ALIGNMENT_BOTTOM = 'bottom';
+const ALIGNMENT_DEFAULT = ALIGNMENT_CENTER;
 
 export const layout: SankeyLayout = {
   _weightPerPixel: null,
@@ -212,19 +209,20 @@ export const layout: SankeyLayout = {
         / (this._weightPerPixel as number)
         + nodePadding * (nodesInCascade - 1);
 
+      // eslint-disable-next-line @typescript-eslint/init-declarations -- set in the branches below
       let cascadeAlign;
 
       if (Array.isArray(options.nodeAlign)) {
         cascadeAlign = cascadeIdx < options.nodeAlign.length
           ? options.nodeAlign[cascadeIdx]
-          : _ALIGNMENT_DEFAULT;
+          : ALIGNMENT_DEFAULT;
       } else {
         cascadeAlign = options.nodeAlign;
       }
 
-      if (cascadeAlign === _ALIGNMENT_BOTTOM) {
+      if (cascadeAlign === ALIGNMENT_BOTTOM) {
         y = options.height - cascadeHeight;
-      } else if (cascadeAlign === _ALIGNMENT_CENTER) {
+      } else if (cascadeAlign === ALIGNMENT_CENTER) {
         y = 0.5 * (options.height - cascadeHeight);
       }
       y = Math.round(y);
@@ -351,7 +349,7 @@ export const layout: SankeyLayout = {
           x: link.from.x + link.from.width,
           y: Math.min(link.from.y, link.to.y),
           width: link.to.x - (link.from.x + link.from.width),
-          height: Math.max(link.from.x + link.from.height, link.to.y + link.to.height)
+          height: Math.max(link.from.y + link.from.height, link.to.y + link.to.height)
             - Math.min(link.from.y, link.to.y),
         },
         _weight: link.from.weight,
@@ -395,12 +393,12 @@ export const layout: SankeyLayout = {
   },
 
   _spline(rectLeft: BBox, rectRight: BBox): string {
-    const p_UpLeft = { x: rectLeft.x + rectLeft.width, y: rectLeft.y };
-    const p_DownLeft = { x: rectLeft.x + rectLeft.width, y: rectLeft.y + rectLeft.height };
-    const p_UpRight = { x: rectRight.x, y: rectRight.y };
-    const p_DownRight = { x: rectRight.x, y: rectRight.y + rectRight.height };
-    const curve_width = _SPLINE_TENSION * (p_UpRight.x - p_UpLeft.x);
-    const result = `M ${p_UpLeft.x} ${p_UpLeft.y} C ${p_UpLeft.x + curve_width} ${p_UpLeft.y} ${p_UpRight.x - curve_width} ${p_UpRight.y} ${p_UpRight.x} ${p_UpRight.y} L ${p_DownRight.x} ${p_DownRight.y} C ${p_DownRight.x - curve_width} ${p_DownRight.y} ${p_DownLeft.x + curve_width} ${p_DownLeft.y} ${p_DownLeft.x} ${p_DownLeft.y} Z`;
+    const upLeft = { x: rectLeft.x + rectLeft.width, y: rectLeft.y };
+    const downLeft = { x: rectLeft.x + rectLeft.width, y: rectLeft.y + rectLeft.height };
+    const upRight = { x: rectRight.x, y: rectRight.y };
+    const downRight = { x: rectRight.x, y: rectRight.y + rectRight.height };
+    const curveWidth = SPLINE_TENSION * (upRight.x - upLeft.x);
+    const result = `M ${upLeft.x} ${upLeft.y} C ${upLeft.x + curveWidth} ${upLeft.y} ${upRight.x - curveWidth} ${upRight.y} ${upRight.x} ${upRight.y} L ${downRight.x} ${downRight.y} C ${downRight.x - curveWidth} ${downRight.y} ${downLeft.x + curveWidth} ${downLeft.y} ${downLeft.x} ${downLeft.y} Z`;
 
     return result;
   },

@@ -3,7 +3,8 @@ import {
   Component, computed, enableProdMode, inject, signal,
 } from '@angular/core';
 import { DxCheckBoxModule, DxNumberBoxModule, DxSelectBoxModule } from 'devextreme-angular';
-import { DxFormModule, type DxFormTypes } from 'devextreme-angular/ui/form';
+import { DxFormModule } from 'devextreme-angular/ui/form';
+import type { DxFormTypes } from 'devextreme-angular/ui/form';
 import { Service } from './app.service';
 
 if (!/localhost/.test(document.location.host)) {
@@ -25,7 +26,7 @@ if (!/localhost/.test(document.location.host)) {
 export class AppComponent {
   companies = inject(Service).getCompanies();
 
-  readonly width = signal<number>(undefined);
+  readonly width = signal<number | undefined>(undefined);
 
   readonly labelMode = signal<DxFormTypes.FormLabelMode>('floating');
 
