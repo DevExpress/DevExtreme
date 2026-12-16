@@ -165,6 +165,29 @@ QUnit.module('Keyboard navigation', {
         assert.strictEqual(this.container.find('.dx-filterbuilder-range-end').length, 1, 'range editor is open');
     });
 
+    QUnit.testInActiveWindow('tab press inside the drop-down of the value editor should keep the editor open', function(assert) {
+        this.instance.option({
+            fields: [{
+                dataField: 'Field',
+                editorTemplate: (options, $container) => {
+                    $('<div>').appendTo($container).dxDropDownBox({
+                        dropDownOptions: { container: document.body },
+                        contentTemplate: () => $('<input>').addClass('test-drop-down-input'),
+                    });
+                },
+            }],
+            value: ['Field', '=', 'Test'],
+        });
+        this.getValueButtonElement().trigger('dxclick');
+        this.container.find('.dx-dropdowneditor-button').trigger('dxclick');
+
+        const $input = $('.test-drop-down-input');
+        $input.focus();
+        keyboardMock($input).keyUp(TAB_KEY);
+
+        assert.strictEqual(this.container.find('.dx-dropdownbox').length, 1, 'value editor is open');
+    });
+
     QUnit.test('change condition value after enter key press', function(assert) {
         let value = this.instance.option('value');
 
