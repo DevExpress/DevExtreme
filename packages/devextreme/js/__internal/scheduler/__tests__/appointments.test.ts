@@ -3,6 +3,7 @@ import {
 } from '@jest/globals';
 import messageLocalization from '@js/common/core/localization/message';
 import $ from '@js/core/renderer';
+import Draggable from '@js/ui/draggable';
 
 import { createScheduler } from './__mock__/create_scheduler';
 import { setupSchedulerTestEnvironment } from './__mock__/mock_scheduler';
@@ -91,27 +92,58 @@ describe('Appointments', () => {
   });
 
   describe('Disabled appointment', () => {
-    it.each([
-      { disabled: (): boolean => false, expected: false },
-      { disabled: (): boolean => true, expected: true },
-      { disabled: false, expected: false },
-      { disabled: true, expected: true },
-    ])('should render disabled = $expected when the disabled field is $disabled', async ({ disabled, expected }) => {
-      const { POM } = await createScheduler({
-        dataSource: [{
-          text: 'Appointment 1',
-          startDate: new Date(2015, 1, 9, 8),
-          endDate: new Date(2015, 1, 9, 9),
-          disabled: disabled as boolean,
-        }],
-        currentView: 'day',
-        currentDate: new Date(2015, 1, 9),
-      });
+    const disabledCases = [
+      { fields: { disabled: (): boolean => false }, expected: false },
+      { fields: { disabled: (): boolean => true }, expected: true },
+      { fields: { disabled: false }, expected: false },
+      { fields: { disabled: true }, expected: true },
+      { fields: { locked: true }, disabledExpr: 'locked', expected: true },
+      { fields: { locked: false, disabled: true }, disabledExpr: 'locked', expected: false },
+    ];
+
+    const createSchedulerWithAppointment = (
+      fields: Record<string, unknown>,
+      disabledExpr?: string,
+    ): ReturnType<typeof createScheduler> => createScheduler({
+      dataSource: [{
+        text: 'Appointment 1',
+        startDate: new Date(2015, 1, 9, 8),
+        endDate: new Date(2015, 1, 9, 9),
+        ...fields,
+      }],
+      ...disabledExpr && { disabledExpr },
+      currentView: 'day',
+      currentDate: new Date(2015, 1, 9),
+    });
+
+    it.each(disabledCases)('should render disabled = $expected when the fields are $fields and disabledExpr is $disabledExpr', async ({ fields, disabledExpr, expected }) => {
+      const { POM } = await createSchedulerWithAppointment(fields, disabledExpr);
 
       const { element } = POM.getAppointment('Appointment 1');
 
       expect(element?.classList.contains('dx-state-disabled')).toBe(expected);
       expect(element?.getAttribute('aria-disabled') === 'true').toBe(expected);
+    });
+
+    it.each(disabledCases)('should not start dragging = $expected when the fields are $fields and disabledExpr is $disabledExpr', async ({ fields, disabledExpr, expected }) => {
+      const { POM, scheduler } = await createSchedulerWithAppointment(fields, disabledExpr);
+      const { element } = POM.getAppointment('Appointment 1');
+      const draggableElement = $(element as Element)
+        .parents()
+        .toArray()
+        .find((parent) => Draggable.getInstance(parent));
+      const draggable = Draggable.getInstance(draggableElement as Element) as Draggable;
+      const onDragStart = draggable.option('onDragStart') as (e: unknown) => void;
+      const dragStartEvent = {
+        event: { data: {} as Record<string, unknown> },
+        itemElement: element,
+        component: scheduler,
+        cancel: false,
+      };
+
+      onDragStart(dragStartEvent);
+
+      expect(dragStartEvent.event.data.itemElement === undefined).toBe(expected);
     });
   });
 
