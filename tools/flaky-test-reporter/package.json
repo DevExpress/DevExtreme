@@ -7,6 +7,7 @@
   "license": "MIT",
   "scripts": {
     "collect": "ts-node src/main.ts",
+    "collect-lost-runners": "ts-node src/lost-runners/main.ts",
     "format": "prettier --write . --ignore-path ../.prettierignore",
     "format:check": "prettier --check . --ignore-path ../.prettierignore",
     "lint": "pnpm run format:check",
