@@ -1,3 +1,5 @@
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
+
 import type { HeaderFilterRootOptions } from './types';
 
 export interface Options {
@@ -28,4 +30,4 @@ export const localizedOptions = {
       cancel: 'dxDataGrid-headerFilterCancel',
     },
   },
-} satisfies Options;
+} as const satisfies Options & LocalizedOptions;

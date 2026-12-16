@@ -1,5 +1,6 @@
 import type * as dxForm from '@js/ui/form';
 import type * as dxPopup from '@js/ui/popup';
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 
 import type { DataObject, Key } from '../data_controller/types';
 import type { Action } from '../types';
@@ -102,4 +103,4 @@ export const localizedOptions = {
       cancel: 'dxDataGrid-editingCancelRowChanges',
     },
   },
-} satisfies Options;
+} as const satisfies Options & LocalizedOptions;
