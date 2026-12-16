@@ -370,6 +370,22 @@ QUnit.module('basics', {}, () => {
         assert.ok($input.is(':focus'), 'input is focused after click on spin button');
     });
 
+    QUnit.testInActiveWindow('spin buttons click should not trigger focus on the focused input if useLargeSpinButtons = false', function(assert) {
+        const $element = $('#numberbox').dxNumberBox({
+            showSpinButtons: true,
+            useLargeSpinButtons: false
+        });
+        const $input = $element.find(`.${INPUT_CLASS}`);
+        const focusHandler = sinon.spy();
+
+        $input.get(0).focus();
+        eventsEngine.on($input, 'focus', focusHandler);
+
+        $element.find(`.${SPIN_UP_CLASS}`).trigger('dxpointerdown');
+
+        assert.strictEqual(focusHandler.callCount, 0, 'focus is not triggered');
+    });
+
     QUnit.test('spin button should have feedback after click on it', function(assert) {
         const FEEDBACK_SHOW_TIMEOUT = 30;
         this.clock = sinon.useFakeTimers();

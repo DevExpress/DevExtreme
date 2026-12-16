@@ -520,7 +520,7 @@ class Editor<
 
   blur(): void {
     if (this._hasActiveElement()) {
-      domUtils.resetActiveElement();
+      domUtils.resetActiveElement(this.$element().get<HTMLElement>(0));
     }
   }
 
