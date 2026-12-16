@@ -114,17 +114,6 @@ describe('oneWay', () => {
         expect(value.peek()).toBe(defaultPlainOptions.value);
       });
 
-      it('should have initial default value if config option is set to undefined', () => {
-        const { optionsController } = setup<PlainOptions>(
-          { value: undefined },
-          defaultPlainOptions,
-        );
-
-        const value = optionsController.oneWay('value');
-
-        expect(value.peek()).toBe(defaultPlainOptions.value);
-      });
-
       it('should have initial value same as passed in config if default not specified', () => {
         const optionalOptions = { optionalValue: 'ABC' };
         const { optionsController } = setup<PlainOptions>(optionalOptions, defaultPlainOptions);

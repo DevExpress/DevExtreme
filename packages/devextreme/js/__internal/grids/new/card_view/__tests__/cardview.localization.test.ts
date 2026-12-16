@@ -2,6 +2,7 @@ import {
   afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
 import { formatMessage, loadMessages, locale } from '@js/localization';
+import type { Properties as CardViewProperties } from '@js/ui/card_view';
 
 import { HeaderFilterModel } from '../../../grid_core/__tests__/__mock__/model/header_filter';
 import {
@@ -820,6 +821,31 @@ describe('CardView', () => {
             },
           },
         });
+
+        await flushAsync();
+
+        instance.editCard(0);
+
+        await flushAsync();
+
+        expect(component.getEditForm().getSaveButton()?.textContent?.trim()).toBe('xx - Save');
+      });
+
+      it('should localize saveCard when it is set to undefined by its full path', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowUpdating: true,
+          },
+          'editing.texts.saveCard': undefined,
+        } as CardViewProperties);
 
         await flushAsync();
 
