@@ -287,7 +287,7 @@ export type OptionChanged = OptionChangedFor<InternalGridOptions>;
 export interface Controllers {
   adaptiveColumns: import('./adaptivity/adaptivity').AdaptiveColumnsViewController;
   applyFilter: import('./filter_row/filter_row').ApplyFilterViewController;
-  columnChooser: import('./column_chooser/column_chooser').ColumnChooserController;
+  columnChooser: import('./column_chooser/column_chooser_view_controller').ColumnChooserViewController;
   columns: import('./columns_controller/columns_controller').ColumnsController;
   columnsResizer: import('./columns_resizing_reordering/columns_resizing_reordering').ColumnsResizerViewController;
   contextMenu: import('./context_menu/context_menu').ContextMenuController;
