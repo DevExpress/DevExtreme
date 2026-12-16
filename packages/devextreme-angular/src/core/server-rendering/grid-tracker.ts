@@ -1,3 +1,4 @@
+import type DataSource from 'devextreme/data/data_source';
 import { ServerRenderingTracker, type ServerRenderingOptionChange } from './tracker';
 
 const COLUMN_LOOKUP_OPTION = /^columns\[\d+\]\.lookup(\.|$)/;
@@ -11,7 +12,7 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
 
   private readonly tracksColumnsChanges = typeof this.columnsController?.columnsChanged?.add === 'function';
 
-  private failedDataSource?: unknown;
+  private failedDataSource?: DataSource;
 
   private columnsApplied = false;
 
@@ -39,7 +40,7 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
     super.detach();
   }
 
-  protected isPending(dataSource: any): boolean {
+  protected isPending(dataSource: DataSource | null): boolean {
     if (this.awaitingDataChange || this.awaitingColumnsChange) {
       return true;
     }
@@ -51,7 +52,7 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
     return dataSource.isLoading()
       || this.dataController?.isDataSourceAdapterApplying === true
       || this.isInitializingColumns(dataSource)
-      || (dataSource.isLoaded?.() === false && this.instance.isReady?.() === false);
+      || (!dataSource.isLoaded() && this.instance.isReady?.() === false);
   }
 
   protected startsLoading(e: ServerRenderingOptionChange): boolean {
@@ -85,8 +86,8 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
     }
   };
 
-  private isInitializingColumns(dataSource: unknown): boolean {
-    if (this.columnsApplied || this.failedDataSource === dataSource) {
+  private isInitializingColumns(dataSource: DataSource): boolean {
+    if (this.columnsApplied || this.failedDataSource === dataSource || !dataSource.isLoaded()) {
       return false;
     }
 

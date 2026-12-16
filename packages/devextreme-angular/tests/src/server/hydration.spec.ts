@@ -1218,10 +1218,13 @@ describe('Server rendering after a failed load', () => {
   });
 
   it('should finish rendering when a store rejects the load synchronously', async () => {
+    const warnSpy = vi.spyOn(console, 'warn');
+
     const html = await renderModule(SyncRejectedSSRModule, { document: serverDocument, url: '/' });
 
     expect(html).toContain('dx-error-row');
     expect(html).toContain('dx-list');
+    expect(warnSpy.mock.calls.filter(([message]) => String(message).startsWith('W3002'))).toHaveLength(0);
   });
 });
 
