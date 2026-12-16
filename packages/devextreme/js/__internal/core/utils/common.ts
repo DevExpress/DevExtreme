@@ -75,15 +75,13 @@ const delayedNames: string[] = [];
 const delayedDeferreds: DeferredObj<unknown>[] = [];
 let executingName = undefined as string | undefined;
 
-const runTaskRestoringExecutingName = (
-  func: DeferredTask,
-  executingNameToRestore: string | undefined,
-): unknown => {
+const runInPhase = (name: string, task: DeferredTask): unknown => {
+  const oldExecutingName = executingName;
+  executingName = name;
   try {
-    return func();
-  } catch (error) {
-    executingName = executingNameToRestore;
-    throw error;
+    return task();
+  } finally {
+    executingName = oldExecutingName;
   }
 };
 
@@ -101,21 +99,19 @@ const deferExecute = function deferExecute(
     delayedDeferreds.push(delayedDeferred);
     return delayedDeferred;
   }
-  const oldExecutingName = executingName;
   const currentDelayedCount = delayedDeferreds.length;
 
-  executingName = name;
-  let result = runTaskRestoringExecutingName(func, oldExecutingName);
-
-  if (!result) {
-    if (delayedDeferreds.length > currentDelayedCount) {
-      result = when.apply(this, delayedDeferreds.slice(currentDelayedCount));
-    } else if (deferred) {
-      deferred.resolve();
+  const result = runInPhase(name, () => {
+    const taskResult = func();
+    if (taskResult) {
+      return taskResult;
     }
-  }
-
-  executingName = oldExecutingName;
+    if (delayedDeferreds.length > currentDelayedCount) {
+      return when.apply(this, delayedDeferreds.slice(currentDelayedCount));
+    }
+    deferred?.resolve();
+    return taskResult;
+  });
 
   if (deferred && result && hasDone(result)) {
     // @ts-expect-error a task result with done is a deferred
