@@ -15,7 +15,6 @@ DevExpress.clientExporter = require('../../exporter');
 DevExpress.excelExporter = require('../../common/export/excel');
 DevExpress.pdfExporter = require('../../common/export/pdf');
 
-DevExpress.VERSION = require('../../core/version').version;
 DevExpress.assertDevExtremeVersion = require('../../core/version_check').assertDevExtremeVersion;
 
 DevExpress.Class = require('../../core/class');
