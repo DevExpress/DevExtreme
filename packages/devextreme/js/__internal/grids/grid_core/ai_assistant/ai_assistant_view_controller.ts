@@ -29,13 +29,10 @@ export class AIAssistantViewController extends ViewController {
     this.aiAssistantView = this.getView('aiAssistantView');
     this.headerPanel = this.getView('headerPanel');
 
-    const isAiAssistantEnabled = this.option('aiAssistant.enabled');
-
-    if (isAiAssistantEnabled) {
-      const aiAssistantToolbarItem = this.createAiAssistantToolbarItem();
-
-      this.headerPanel?.registerToolbarItem(AI_ASSISTANT_BUTTON_NAME, aiAssistantToolbarItem);
-    }
+    this.headerPanel?.registerToolbarItem(
+      AI_ASSISTANT_BUTTON_NAME,
+      () => this.getAiAssistantToolbarItem(),
+    );
 
     this.aiAssistantView?.visibilityChanged?.remove(this.visibilityChangedHandler);
     this.aiAssistantView?.visibilityChanged?.add(this.visibilityChangedHandler);
@@ -47,7 +44,7 @@ export class AIAssistantViewController extends ViewController {
       const titleChanged = isTitleOption(args.fullName, args.value);
 
       if (enabledChanged || titleChanged) {
-        this.syncAiAssistantItem();
+        this.headerPanel?.refreshToolbarByItem(AI_ASSISTANT_BUTTON_NAME);
         args.handled = true;
       }
     } else {
@@ -59,19 +56,11 @@ export class AIAssistantViewController extends ViewController {
     return this.aiAssistantView?.toggle() ?? Promise.resolve(false);
   }
 
-  private syncAiAssistantItem(): void {
-    const isAiAssistantEnabled = this.option('aiAssistant.enabled');
-
-    if (isAiAssistantEnabled) {
-      const aiAssistantToolbarItem = this.createAiAssistantToolbarItem();
-
-      this.headerPanel?.applyToolbarItem(AI_ASSISTANT_BUTTON_NAME, aiAssistantToolbarItem);
-    } else {
-      this.headerPanel?.removeToolbarItem(AI_ASSISTANT_BUTTON_NAME);
+  private getAiAssistantToolbarItem(): ToolbarItem | undefined {
+    if (!this.option('aiAssistant.enabled')) {
+      return undefined;
     }
-  }
 
-  private createAiAssistantToolbarItem(): ToolbarItem {
     const onClickHandler = (): Promise<boolean> => this.toggle();
 
     const hintText = this.option('aiAssistant.title');
