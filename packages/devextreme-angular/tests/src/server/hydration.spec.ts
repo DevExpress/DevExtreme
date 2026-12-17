@@ -571,7 +571,9 @@ const responseRows = [{ id: 7, text: 'alpha', category: 1 }, { id: 8, text: 'bet
 
 const LATE_ROWS_INITIAL = new InjectionToken<unknown[] | null>('LATE_ROWS_INITIAL');
 
-const LATE_ROWS_RESPONSE = new InjectionToken<unknown>('LATE_ROWS_RESPONSE', { factory: () => responseRows });
+const LATE_ROWS_RESPONSE = new InjectionToken<unknown>('LATE_ROWS_RESPONSE');
+
+const LATE_ROWS_COLUMNS = new InjectionToken<unknown[]>('LATE_ROWS_COLUMNS');
 
 @Component({
   selector: 'app-root',
@@ -581,7 +583,7 @@ const LATE_ROWS_RESPONSE = new InjectionToken<unknown>('LATE_ROWS_RESPONSE', { f
 class LateRowsAppComponent {
   rows = signal<unknown>(inject(LATE_ROWS_INITIAL));
 
-  columns = lookupColumnsWith(delayedLookupStore());
+  columns = inject(LATE_ROWS_COLUMNS, { optional: true }) ?? lookupColumnsWith(delayedLookupStore());
 
   constructor() {
     const response = inject(LATE_ROWS_RESPONSE);
@@ -1301,12 +1303,38 @@ describe('DataGrid data source replacement server rendering', () => {
       const html = await renderModule(LateRowsSSRModule, {
         document: serverDocument,
         url: '/',
-        extraProviders: [{ provide: LATE_ROWS_INITIAL, useValue: initial }],
+        extraProviders: [
+          { provide: LATE_ROWS_INITIAL, useValue: initial },
+          { provide: LATE_ROWS_RESPONSE, useValue: responseRows },
+        ],
       });
 
       expect(countText(html, 'alpha')).toBe(1);
       expect(countText(html, 'beta')).toBe(1);
       expect(countText(html, 'Books')).toBe(2);
+    });
+  });
+
+  [
+    { name: 'undefined to null', initial: undefined, response: null },
+    { name: 'null to undefined', initial: null, response: undefined },
+  ].forEach(({ name, initial, response }) => {
+    it(`should finish rendering without a timeout when the data source changes from ${name}`, async () => {
+      const warnSpy = vi.spyOn(console, 'warn');
+
+      const render = renderModule(LateRowsSSRModule, {
+        document: serverDocument,
+        url: '/',
+        extraProviders: [
+          { provide: LATE_ROWS_INITIAL, useValue: initial },
+          { provide: LATE_ROWS_RESPONSE, useValue: response },
+          { provide: LATE_ROWS_COLUMNS, useValue: ['id', 'text'] },
+        ],
+      });
+
+      expect(await isRenderedWithin(render, 2000)).toBe(true);
+      expect(await render).toContain('dx-datagrid');
+      expect(warnSpy.mock.calls.filter(([message]) => String(message).startsWith('W3002'))).toHaveLength(0);
     });
   });
 

@@ -13,6 +13,7 @@ export interface ServerRenderingTrackerOptions {
 export interface ServerRenderingOptionChange {
   name: string;
   fullName?: string;
+  value?: unknown;
 }
 
 export class ServerRenderingTracker {

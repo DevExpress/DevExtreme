@@ -57,7 +57,8 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
 
   protected startsLoading(e: ServerRenderingOptionChange): boolean {
     if (e.name === 'dataSource') {
-      this.awaitingDataChange = this.tracksDataChanges;
+      const clearsDataSource = (e.fullName ?? e.name) === 'dataSource' && !e.value;
+      this.awaitingDataChange = this.tracksDataChanges && !clearsDataSource;
       return true;
     }
 
