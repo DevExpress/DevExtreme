@@ -1,6 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import { removeEvent } from '@js/common/core/events/remove';
-import { addNamespace, normalizeKeyName } from '@js/common/core/events/utils';
+import { addNamespace } from '@js/common/core/events/utils';
 import messageLocalization from '@js/common/core/localization/message';
 import { createObjectWithChanges } from '@js/common/data/array_utils';
 import type { GridsEditMode, NewRowInfo, NewRowPosition } from '@js/common/grids';
@@ -108,6 +108,7 @@ import {
   isRowBasedEditMode,
 } from './editing_utils';
 import { editingDataControllerExtender } from './extenders/editing_data_controller';
+import { editingKeyboardNavigationControllerExtender } from './extenders/editing_keyboard_navigation_controller';
 import type {
   AddChangeOptions,
   AllowEditActionValue,
@@ -2632,48 +2633,6 @@ export class EditingController extends modules.ViewController {
         }));
       }
 
-      if ($button.is('a')) {
-        let spacePressed = false;
-
-        eventsEngine.on($button, addNamespace('keydown keyup', EDITING_NAMESPACE), (event): void => {
-          if (normalizeKeyName(event) !== 'space') {
-            return;
-          }
-
-          const isKeyboardEnabled = this._keyboardNavigationController.isKeyboardEnabled();
-
-          if (event.type === 'keyup' || !isKeyboardEnabled) {
-            event.preventDefault();
-          }
-
-          if (isDisabled) {
-            return;
-          }
-
-          if (event.type === 'keydown') {
-            if (!spacePressed) {
-              this._keyboardNavigationController.resetCommandButtonSpace();
-            }
-            spacePressed = true;
-          } else if (spacePressed) {
-            spacePressed = false;
-
-            const isPrevented = this._keyboardNavigationController.isCommandButtonSpacePrevented();
-            this._keyboardNavigationController.resetCommandButtonSpace();
-
-            if (!isKeyboardEnabled || !isPrevented) {
-              this._keyboardNavigationController.prepareCommandCellFocus(event.target);
-              eventsEngine.trigger($button, 'click');
-            }
-          }
-        });
-
-        eventsEngine.on($button, addNamespace('blur', EDITING_NAMESPACE), (): void => {
-          spacePressed = false;
-          this._keyboardNavigationController.resetCommandButtonSpace();
-        });
-      }
-
       $container.append($button);
 
       if (button.template) {
@@ -3231,6 +3190,7 @@ export const editingModule = {
   extenders: {
     controllers: {
       data: editingDataControllerExtender,
+      keyboardNavigation: editingKeyboardNavigationControllerExtender,
     },
     views: {
       rowsView,

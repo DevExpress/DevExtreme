@@ -179,8 +179,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
 
   private isPageNavigationPending = false;
 
-  private _isCommandButtonSpacePrevented = false;
-
   // #region Initialization
   public init(): void {
     this._dataController = this.getController('data');
@@ -586,8 +584,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     let isHandled = this.processOnKeyDown(e);
     const isEditing = this._editingController?.isEditing();
 
-    this._commandButtonSpaceKeyHandler(e);
-
     if (e.originalEvent.isDefaultPrevented()) {
       this._isNeedFocus = false;
       this._isNeedScroll = false;
@@ -836,25 +832,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
         eventArgs.originalEvent.preventDefault();
       }
     }
-  }
-
-  private _commandButtonSpaceKeyHandler(eventArgs: KeyboardKeyDownEvent): void {
-    const isSpaceKey = eventArgs.keyName === 'space';
-    const isCommandButton = $(eventArgs.originalEvent.target)
-      .is(`.${EDITING_CLASSES.commandEdit} a.${EDITING_CLASSES.link}`);
-
-    if (isSpaceKey && isCommandButton) {
-      this._isCommandButtonSpacePrevented ||= eventArgs.originalEvent.isDefaultPrevented();
-      eventArgs.originalEvent.preventDefault();
-    }
-  }
-
-  public isCommandButtonSpacePrevented(): boolean {
-    return this._isCommandButtonSpacePrevented;
-  }
-
-  public resetCommandButtonSpace(): void {
-    this._isCommandButtonSpacePrevented = false;
   }
 
   private _spaceKeyHandler(eventArgs: KeyboardKeyDownEvent, isEditing: boolean): boolean {
