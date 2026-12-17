@@ -28,7 +28,7 @@ function TemplateComponent(args: { data, index, onRendered?, effect?, multipleRo
     );
 }
 
-function getComponentTemplateFunction(effect?, multipleRoots = false) {
+function getComponentTemplateFunction(effect?, multipleRoots = false): TemplateFunc {
   return ({ data, index, onRendered }) => {
     return (
       <TemplateComponent

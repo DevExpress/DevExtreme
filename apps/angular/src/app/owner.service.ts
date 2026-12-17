@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Owner {
+export interface Owner {
     text: string;
     id: number;
     color: string;

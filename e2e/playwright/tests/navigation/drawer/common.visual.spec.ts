@@ -8,7 +8,7 @@ import { createDrawer } from './drawer.helpers';
 test.describe('Drawer', () => {
   test.use({ browserSize: [600, 600] });
 
-  ['overlap', 'shrink', 'push'].forEach((openedStateMode: OpenedStateMode) => {
+  (['overlap', 'shrink', 'push'] as const).forEach((openedStateMode: OpenedStateMode) => {
     const testName = `Drawer, openedStateMode=${openedStateMode}, shading=true`;
 
     test(testName, async ({ page }) => {
@@ -20,7 +20,7 @@ test.describe('Drawer', () => {
     });
   });
 
-  ['top', 'bottom', 'left', 'right'].forEach((position: Position) => {
+  (['top', 'bottom', 'left', 'right'] as const).forEach((position: Position) => {
     const testName = `Drawer, position=${position}, shading=true`;
 
     test(testName, async ({ page }) => {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Orange {
+export interface Orange {
     day: string;
     oranges: number;
 }

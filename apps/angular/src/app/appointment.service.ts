@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export class Appointment {
+export interface Appointment {
     ID: number;
     Text: string;
     OwnerId: number[];
