@@ -4,7 +4,7 @@
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "target": "es6",
-    "noImplicitAny": true,
+    "strict": true,
     "allowJs": true,
     "strictNullChecks": false,
     "resolveJsonModule": true,
