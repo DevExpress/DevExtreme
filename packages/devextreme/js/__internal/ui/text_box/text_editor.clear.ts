@@ -1,5 +1,4 @@
 import { name as click } from '@js/common/core/events/click';
-import pointer from '@js/common/core/events/pointer';
 import { addNamespace } from '@js/common/core/events/utils/index';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
@@ -8,8 +7,6 @@ import eventsEngine from '@ts/events/core/events_engine';
 import type Editor from '@ts/ui/editor/editor';
 import type TextEditorBase from '@ts/ui/text_box/text_editor.base';
 import TextEditorButton from '@ts/ui/text_box/texteditor_button_collection/button';
-
-const pointerDown = pointer.down;
 
 const STATE_INVISIBLE_CLASS = 'dx-state-invisible';
 const TEXTEDITOR_CLEAR_BUTTON_CLASS = 'dx-clear-button-area';
@@ -63,12 +60,9 @@ export default class ClearButton<
 
     eventsEngine.on(
       $button,
-      addNamespace(pointerDown, editorName),
-      (e: DxEvent<PointerEvent>) => {
+      addNamespace('mousedown', editorName),
+      (e: DxEvent<MouseEvent>) => {
         e.preventDefault();
-        if (e.pointerType !== 'mouse') {
-          this.editor?._clearValueHandler?.(e);
-        }
       },
     );
 

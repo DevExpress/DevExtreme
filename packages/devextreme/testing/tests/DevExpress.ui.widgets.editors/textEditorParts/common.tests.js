@@ -1091,28 +1091,39 @@ QUnit.module('options changing', moduleConfig, () => {
         assert.notOk($clearButton.is(':visible'), 'clear button was hidden');
     });
 
-    ['mouse', 'touch'].forEach((pointerType) => { // T241583, T310102
-        const pointerAction = pointerType === 'mouse' ? 'click' : 'tap';
-        QUnit.test(`${pointerAction} on clear button should not reset active focus and clear the value`, function(assert) {
-            const $element = $('#texteditor').dxTextEditor({ showClearButton: true, value: 'foo' });
-            const $clearButton = $element.find(CLEAR_BUTTON_SELECTOR).eq(0);
-            const $input = $element.find(`.${INPUT_CLASS}`);
-            const instance = $element.dxTextEditor('instance');
+    QUnit.test('mousedown on clear button should not reset active focus (T241583)', function(assert) {
+        assert.expect(1);
 
-            const dxPointerDown = $.Event('dxpointerdown');
-            dxPointerDown.pointerType = pointerType;
+        const $element = $('#texteditor').dxTextEditor({ showClearButton: true, value: 'foo' });
+        const $clearButton = $element.find(CLEAR_BUTTON_SELECTOR).eq(0);
 
-            $clearButton.on('dxpointerdown', e => {
-                assert.ok(e.isDefaultPrevented(), 'prevent input blurring');
-            }).trigger(dxPointerDown);
+        $clearButton.on('mousedown', e => {
+            assert.ok(e.isDefaultPrevented(), 'prevent input blurring');
+        }).trigger('mousedown');
+    });
 
-            if(pointerType === 'mouse') {
-                $clearButton.trigger('dxclick');
-            }
+    QUnit.test('touch on clear button should clear the value only when it ends with a click (T310102, T1339553)', function(assert) {
+        assert.expect(5);
 
-            assert.strictEqual($input.val(), '', 'input is empty');
-            assert.strictEqual(instance.option('value'), '', 'value is cleared');
-        });
+        const $element = $('#texteditor').dxTextEditor({ showClearButton: true, value: 'foo' });
+        const $clearButton = $element.find(CLEAR_BUTTON_SELECTOR).eq(0);
+        const $input = $element.find(`.${INPUT_CLASS}`);
+        const instance = $element.dxTextEditor('instance');
+
+        const dxPointerDown = $.Event('dxpointerdown');
+        dxPointerDown.pointerType = 'touch';
+
+        $clearButton.on('dxpointerdown', e => {
+            assert.notOk(e.isDefaultPrevented(), 'touch scrolling is not blocked');
+        }).trigger(dxPointerDown);
+
+        assert.strictEqual($input.val(), 'foo', 'input is not cleared');
+        assert.strictEqual(instance.option('value'), 'foo', 'value is not cleared');
+
+        $clearButton.trigger('dxclick');
+
+        assert.strictEqual($input.val(), '', 'input is empty');
+        assert.strictEqual(instance.option('value'), '', 'value is cleared');
     });
 
     QUnit.test('click on clear button should raise input event (T521817)', function(assert) {
@@ -1146,11 +1157,11 @@ QUnit.module('options changing', moduleConfig, () => {
         kb.type('clear');
         assert.equal(this.input.val(), 'clear', 'texteditor has correct value');
 
-        const dxPointerDown = $.Event('dxpointerdown');
-        dxPointerDown.pointerType = 'touch';
-        $clearButton.on('dxpointerdown', e => {
-            assert.strictEqual(this.input.val(), '', 'texteditor is empty');
-        }).trigger(dxPointerDown);
+        $clearButton.on('mousedown', e => {
+            assert.ok(e.isDefaultPrevented(), 'input keeps focus, so the typed text is not committed');
+        }).trigger('mousedown');
+        $clearButton.trigger('dxclick');
+        assert.strictEqual(this.input.val(), '', 'texteditor is empty');
 
         kb.type('change')
             .change();
