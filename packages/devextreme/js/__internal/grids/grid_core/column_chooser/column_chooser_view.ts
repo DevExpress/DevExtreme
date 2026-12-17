@@ -2,6 +2,7 @@ import messageLocalization from '@js/common/core/localization/message';
 import type { DxElement } from '@js/core/element';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import type { Callback } from '@js/core/utils/callbacks';
 import { deferUpdate } from '@js/core/utils/common';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred } from '@js/core/utils/deferred';
@@ -37,6 +38,8 @@ export class ColumnChooserView extends ColumnsView {
 
   private _isPopupContainerShown?: boolean;
 
+  public visibilityChanged!: Callback<[boolean]>;
+
   public optionChanged(args: OptionChanged): void {
     switch (args.name) {
       case 'columnChooser':
@@ -51,6 +54,10 @@ export class ColumnChooserView extends ColumnsView {
 
   public publicMethods(): string[] {
     return ['showColumnChooser', 'hideColumnChooser'];
+  }
+
+  public callbackNames(): string[] {
+    return [...super.callbackNames(), 'visibilityChanged'];
   }
 
   protected _resizeCore(): void {
@@ -89,6 +96,7 @@ export class ColumnChooserView extends ColumnsView {
       this._popupContainer.on('optionChanged', (args) => {
         if (args.name === 'visible') {
           this.renderCompleted.fire();
+          this.visibilityChanged.fire(args.value);
         }
       });
     } else {
@@ -449,7 +457,7 @@ export class ColumnChooserView extends ColumnsView {
     popupContainer.show();
   }
 
-  private hideColumnChooser(): void {
+  public hideColumnChooser(): void {
     if (this._popupContainer) {
       // eslint-disable-next-line @typescript-eslint/no-floating-promises -- fire-and-forget
       this._popupContainer.hide();
