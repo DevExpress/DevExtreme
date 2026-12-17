@@ -2,6 +2,7 @@ import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
+import { ACTIVE_STATE_CLASS } from '@ts/core/widget/widget';
 import eventsEngine from '@ts/events/core/events_engine';
 import {
   afterTest,
@@ -32,6 +33,10 @@ const isButtonShown = (instance: DataGridInstance): boolean => {
 
   return !!button && !button.closest(SELECTORS.hidden);
 };
+
+const isButtonPressed = (
+  instance: DataGridInstance,
+): boolean => !!getButton(instance)?.classList.contains(ACTIVE_STATE_CLASS);
 
 const isHeaderPanelShown = (instance: DataGridInstance): boolean => {
   const headerPanel = instance.element().querySelector(SELECTORS.headerPanel);
@@ -127,6 +132,66 @@ describe('Column chooser toolbar button', () => {
       jest.runAllTimers();
 
       expect(component.getColumnChooser().isVisible()).toBe(true);
+    });
+  });
+
+  describe('pressed state', () => {
+    const createGrid = (): ReturnType<typeof createDataGrid> => createDataGrid({
+      dataSource: [{ id: 1 }],
+      columnChooser: { enabled: true },
+    });
+
+    it('should not be pressed before the column chooser is shown', async () => {
+      const { instance } = await createGrid();
+
+      expect(isButtonPressed(instance)).toBe(false);
+    });
+
+    it('should be pressed after a click opens the column chooser', async () => {
+      const { instance, component } = await createGrid();
+
+      eventsEngine.trigger(getButton(instance), 'dxclick');
+      jest.runAllTimers();
+
+      expect(component.getColumnChooser().isVisible()).toBe(true);
+      expect(isButtonPressed(instance)).toBe(true);
+    });
+
+    it('should hide the column chooser and be released after a second click', async () => {
+      const { instance, component } = await createGrid();
+
+      eventsEngine.trigger(getButton(instance), 'dxclick');
+      jest.runAllTimers();
+      eventsEngine.trigger(getButton(instance), 'dxclick');
+      jest.runAllTimers();
+
+      expect(component.getColumnChooser().isVisible()).toBe(false);
+      expect(isButtonPressed(instance)).toBe(false);
+    });
+
+    it('should follow showColumnChooser and hideColumnChooser', async () => {
+      const { instance } = await createGrid();
+
+      instance.showColumnChooser();
+      jest.runAllTimers();
+
+      expect(isButtonPressed(instance)).toBe(true);
+
+      instance.hideColumnChooser();
+      jest.runAllTimers();
+
+      expect(isButtonPressed(instance)).toBe(false);
+    });
+
+    it('should stay pressed when another feature re-renders the toolbar while the column chooser is open', async () => {
+      const { instance } = await createGrid();
+
+      instance.showColumnChooser();
+      jest.runAllTimers();
+      instance.option('searchPanel.visible', true);
+      jest.runAllTimers();
+
+      expect(isButtonPressed(instance)).toBe(true);
     });
   });
 
