@@ -371,16 +371,22 @@ export class AIColumnController extends Controller {
 
   private handleColumnsChanged(e: ColumnsChanges): void {
     getAIColumnOptionChanges(e).forEach((change) => {
-      this.aiColumnOptionChanged(change);
+      this.aiColumnOptionChanged(change, e.isReinitPending);
     });
   }
 
-  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
+  private aiColumnOptionChanged(
+    { column, optionName, value }: ColumnOptionChange,
+    isReinitPending?: boolean,
+  ): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName && column.name) {
       this.aiColumnIntegrationController.clearAIColumn(column.name);
-      this.updateAICells();
+
+      if (!isReinitPending) {
+        this.updateAICells();
+      }
     }
   }
 

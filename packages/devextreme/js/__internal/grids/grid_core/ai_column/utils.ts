@@ -62,8 +62,14 @@ const isOptionNameWithoutRepaint = (optionName: string): boolean => AI_OPTION_NA
   .some((name) => optionName === name || optionName.startsWith(`${name}.`));
 
 export const isAIOptionChangeWithoutRepaint = (
-  { changeTypes, optionNames, optionChanges = [] }: ColumnsChanges,
+  {
+    changeTypes, optionNames, optionChanges = [], isReinitPending,
+  }: ColumnsChanges,
 ): boolean => {
+  if (isReinitPending) {
+    return true;
+  }
+
   const isOnlyAIOptionChanged = changeTypes.length === 1 && !!changeTypes.columns
     && optionNames.length === 1 && !!optionNames.ai;
 

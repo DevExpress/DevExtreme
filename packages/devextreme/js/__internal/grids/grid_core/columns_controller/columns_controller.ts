@@ -79,6 +79,7 @@ import {
   getValueDataType,
   hasCellValueCalculator,
   isColumnNameRequired,
+  isSameColumn,
   isSortOrderValid,
   isUserStateColumn,
   numberToString,
@@ -2137,7 +2138,7 @@ export class ColumnsController extends modules.Controller {
     columnChanges.optionChanges ??= [];
 
     const existingChange = columnChanges.optionChanges.find((change) => (
-      change.columnIndex === optionChange.columnIndex
+      isSameColumn(change.column, optionChange.column)
         && change.optionName === optionChange.optionName
     ));
 
@@ -2217,12 +2218,28 @@ export class ColumnsController extends modules.Controller {
       this.columnChanges = undefined;
 
       if (needReinit(columnChanges.optionNames)) {
+        this.fireAIOptionChanges(columnChanges.optionChanges);
         this.reinitAfterLookupChanges = columnChanges.optionNames.lookup;
         this.reinit();
         this.reinitAfterLookupChanges = undefined;
       } else {
         this.columnsChanged.fire(columnChanges);
       }
+    }
+  }
+
+  private fireAIOptionChanges(optionChanges: ColumnOptionChange[] = []): void {
+    const aiOptionChanges = optionChanges.filter(({ column, optionName }) => (
+      column.type === AI_COLUMN_NAME && optionName.split('.')[0] === 'ai'
+    ));
+
+    if (aiOptionChanges.length) {
+      this.columnsChanged.fire({
+        changeTypes: { columns: true, length: 1 },
+        optionNames: { ai: true, length: 1 },
+        optionChanges: aiOptionChanges,
+        isReinitPending: true,
+      });
     }
   }
 

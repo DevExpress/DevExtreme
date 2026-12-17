@@ -214,6 +214,7 @@ export interface ColumnsChanges {
     length: number;
   };
   optionChanges?: ColumnOptionChange[];
+  isReinitPending?: boolean;
   columnIndex?: number;
   columnIndices?: number[];
   appliedFilters?: DataFilter[];
