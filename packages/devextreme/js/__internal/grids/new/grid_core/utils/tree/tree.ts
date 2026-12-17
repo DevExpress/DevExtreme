@@ -47,6 +47,30 @@ export const deepMergeTrees = (
   return deepCopyTreeNode(firstTree);
 };
 
+export const mergeWithDefaults = (
+  defaultTree: TreeNodeType | undefined,
+  tree: TreeNodeType | undefined,
+): TreeNodeType | undefined => {
+  if (tree === undefined) {
+    return deepCopyTreeNode(defaultTree);
+  }
+
+  if (isPlainObject(defaultTree) && isPlainObject(tree)) {
+    const names = new Set([...Object.keys(defaultTree), ...Object.keys(tree)]);
+
+    return Object.fromEntries(
+      [...names]
+        .map((name): [string, TreeNodeType] => [
+          name,
+          mergeWithDefaults(defaultTree[name], tree[name]),
+        ])
+        .filter(([, value]) => value !== undefined),
+    );
+  }
+
+  return deepCopyTreeNode(tree);
+};
+
 export const getTreeNodeParentByPath = (
   tree: TreeNodeType,
   path: string[],

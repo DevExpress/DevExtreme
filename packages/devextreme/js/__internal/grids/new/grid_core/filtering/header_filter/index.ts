@@ -5,7 +5,7 @@ export {
   HeaderFilterController,
 } from './controller';
 export type { Options } from './options';
-export { defaultOptions } from './options';
+export { defaultOptions, localizedOptions } from './options';
 export type {
   HeaderFilterColumnOptions,
   HeaderFilterRootOptions,

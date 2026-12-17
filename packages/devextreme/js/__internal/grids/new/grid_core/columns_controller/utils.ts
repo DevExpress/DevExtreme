@@ -8,13 +8,18 @@ import {
   isString, type,
 } from '@js/core/utils/type';
 import { getGlobalFormatByDataType } from '@ts/core/global_format_config';
+import { resolveLocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 import { getTreeNodeByPath, setTreeNodeByPath } from '@ts/grids/new/grid_core/utils/tree/index';
 import type { ComponentType } from 'inferno';
 
 import type { DataObject } from '../data_controller/types';
 import type { Template } from '../types';
 import type { ColumnProperties, ColumnSettings, PreNormalizedColumn } from './options';
-import { defaultColumnProperties, defaultColumnPropertiesByDataType } from './options';
+import {
+  defaultColumnProperties,
+  defaultColumnPropertiesByDataType,
+  localizedColumnPropertiesByDataType,
+} from './options';
 import type { Column, ColumnFromDataOptions, ColumnsConfigurationFromData } from './types';
 
 type TemplateNormalizationFunc = <T>(
@@ -69,12 +74,17 @@ export function normalizeColumn(
     ?? getGlobalColumnFormat(dataType)
     ?? columnDataTypeDefaultOptions?.format;
   const caption = captionize(column.name);
+  const localizedProperties = Object.fromEntries(
+    Object.entries(resolveLocalizedOptions(localizedColumnPropertiesByDataType[dataType] ?? {}))
+      .map(([name, text]) => [name, column[name as keyof PreNormalizedColumn] ?? text]),
+  );
 
   const colWithDefaults = {
     ...defaultColumnProperties,
     ...columnDataTypeDefaultOptions,
     caption,
     ...column,
+    ...localizedProperties,
   };
 
   const normalizedColumn: Column = {

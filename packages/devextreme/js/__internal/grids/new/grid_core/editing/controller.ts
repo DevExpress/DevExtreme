@@ -1,7 +1,6 @@
 /* eslint-disable spellcheck/spell-checker */
 import { applyChanges } from '@js/common/data';
 import { isDefined } from '@js/core/utils/type';
-import messageLocalization from '@js/localization/message';
 import { computed, type Signal } from '@ts/core/state_manager/index';
 import { generateNewRowTempKey } from '@ts/grids/grid_core/editing/editing_utils';
 import { OptionsValidationController } from '@ts/grids/new/grid_core/options_validation/index';
@@ -188,8 +187,8 @@ export class EditingController {
     const showDialogTitle = isDefined(confirmDeleteTitle) && confirmDeleteTitle.length > 0;
 
     const result = await this.confirmController.confirm(
-      confirmDeleteMessage ?? messageLocalization.format('dxDataGrid-editingConfirmDeleteMessage'),
-      confirmDeleteTitle ?? '',
+      confirmDeleteMessage,
+      confirmDeleteTitle,
       showDialogTitle,
     );
 
