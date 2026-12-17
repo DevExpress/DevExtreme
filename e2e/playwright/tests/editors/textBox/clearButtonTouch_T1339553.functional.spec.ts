@@ -44,7 +44,7 @@ const swipeUpFrom = async (page: Page, x: number, startY: number): Promise<void>
   await devTools.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
 
-test('A touch scroll that starts on the clear button scrolls the page and keeps the value (T1338534)', async ({ page }) => {
+test('A touch scroll that starts on the clear button scrolls the page and keeps the value (T1339553)', async ({ page }) => {
   const textBox = await createTextBox(page);
   const box = await textBox.getClearButton().boundingBox();
 

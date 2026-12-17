@@ -1102,7 +1102,7 @@ QUnit.module('options changing', moduleConfig, () => {
         }).trigger('mousedown');
     });
 
-    QUnit.test('touch on clear button should clear the value only when it ends with a click (T310102, T1338534)', function(assert) {
+    QUnit.test('touch on clear button should clear the value only when it ends with a click (T310102, T1339553)', function(assert) {
         assert.expect(5);
 
         const $element = $('#texteditor').dxTextEditor({ showClearButton: true, value: 'foo' });
