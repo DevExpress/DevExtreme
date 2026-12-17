@@ -2,7 +2,6 @@
 /* eslint-disable spellcheck/spell-checker */
 import registerComponent from '@js/core/component_registrator';
 import $ from '@js/core/renderer';
-import { extend } from '@js/core/utils/extend';
 import { MainView as MainViewBase } from '@ts/grids/new/grid_core/main_view';
 import { OptionsController as OptionsControllerBase } from '@ts/grids/new/grid_core/options_controller/options_controller';
 import { GridCoreNew } from '@ts/grids/new/grid_core/widget';
@@ -13,7 +12,7 @@ import { ContextMenuView } from './context_menu/view';
 import * as di from './di';
 import { HeaderPanelView } from './header_panel/view';
 import { MainView } from './main_view';
-import { defaultOptions } from './options';
+import { getDefaultOptions } from './options';
 import { OptionsController } from './options_controller';
 
 export class CardViewBase extends GridCoreNew {
@@ -55,7 +54,7 @@ export class CardViewBase extends GridCoreNew {
   protected _getDefaultOptions() {
     return {
       ...super._getDefaultOptions(),
-      ...extend(true, {}, defaultOptions),
+      ...getDefaultOptions(),
     };
   }
 }

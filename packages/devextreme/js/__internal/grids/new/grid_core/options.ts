@@ -1,4 +1,5 @@
 import browser from '@js/core/utils/browser';
+import { extend } from '@js/core/utils/extend';
 import { isMaterialBased } from '@js/ui/themes';
 import type { WidgetOptions } from '@js/ui/widget/ui.widget';
 
@@ -17,6 +18,8 @@ import * as searchPanel from './search/index';
 import * as selection from './selection/index';
 import * as sortingController from './sorting_controller/index';
 import * as toolbar from './toolbar/index';
+import type { ResolvedLocalizedOptions } from './utils/localized_options/index';
+import { resolveLocalizedOptions } from './utils/localized_options/index';
 import type { GridCoreNew } from './widget';
 
 /**
@@ -56,6 +59,26 @@ export const defaultOptions = {
   ...editing.defaultOptions,
   ...keyboardNavigation.defaultOptions,
 } satisfies Options;
+
+export const localizedOptions = {
+  ...sortingController.localizedOptions,
+  ...pager.localizedOptions,
+  ...filterPanel.localizedOptions,
+  ...headerFilter.localizedOptions,
+  ...contentView.localizedOptions,
+  ...searchPanel.localizedOptions,
+  ...editing.localizedOptions,
+} satisfies Options;
+
+export type DefaultOptions = typeof defaultOptions
+  & ResolvedLocalizedOptions<typeof localizedOptions>;
+
+export const getDefaultOptions = (): DefaultOptions => extend(
+  true,
+  {},
+  defaultOptions,
+  resolveLocalizedOptions(localizedOptions),
+);
 
 // TODO: separate by modules
 // TODO: add typing for defaultOptionRules
