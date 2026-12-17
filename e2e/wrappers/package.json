@@ -66,7 +66,7 @@
     "eslint-plugin-react-refresh": "0.5.2",
     "globals": "15.15.0",
     "typescript": "catalog:angular",
-    "vite": "8.1.6"
+    "vite": "8.1.7"
   },
   "main": "index.js",
   "directories": {

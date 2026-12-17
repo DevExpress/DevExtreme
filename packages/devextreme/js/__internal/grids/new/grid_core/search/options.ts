@@ -1,3 +1,5 @@
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
+
 export interface Options {
   searchPanel?: {
     // Notifies the UI component whether search is case-sensitive
@@ -23,10 +25,15 @@ export const defaultOptions: Options = {
   searchPanel: {
     highlightCaseSensitive: false,
     highlightSearchText: true,
-    placeholder: undefined,
     searchVisibleColumnsOnly: false,
     text: '',
     visible: false,
     width: 160,
   },
 };
+
+export const localizedOptions = {
+  searchPanel: {
+    placeholder: 'dxDataGrid-searchPanelPlaceholder',
+  },
+} as const satisfies Options & LocalizedOptions;

@@ -2451,6 +2451,32 @@ testModule('reset focus', moduleConfig, () => {
         assert.strictEqual(focusOutStub.called, true, 'input lost focus');
     });
 
+    QUnit.testInActiveWindow('inputs inside should lose focus before the hide animation starts', function(assert) {
+        assert.expect(1);
+
+        const focusOutStub = sinon.stub();
+        const $input = $('<input>').on('focusout', focusOutStub);
+        const overlay = $('#overlay')
+            .dxOverlay({
+                shading: false,
+                visible: true,
+                animation: {
+                    hide: {
+                        start: () => {
+                            assert.strictEqual(focusOutStub.called, true, 'input lost focus');
+                        }
+                    }
+                },
+                contentTemplate: function(contentElement) {
+                    return $(contentElement).append($input);
+                }
+            })
+            .dxOverlay('instance');
+
+        $input.focus();
+        overlay.hide();
+    });
+
     QUnit.testInActiveWindow('there is no errors when overlay try reset active element', function(assert) {
         const $input = $('<input>');
         const overlay = $('#overlay')

@@ -819,6 +819,32 @@ QUnit.module('popup options', moduleConfig, () => {
         });
     });
 
+    QUnit.test('Dropdownbox should not close the popup after window scroll for Mac desktop devices if the popup is rendered in the editor container (T845484)', function(assert) {
+        if(realDevice.deviceType !== 'desktop') {
+            assert.expect(0);
+            return;
+        }
+        const originalRealDeviceIsMac = devices._realDevice.mac;
+        devices._realDevice.mac = true;
+
+        try {
+            const $content = $('<input type="text" />');
+            const instance = new DropDownBox($('#dropDownBox'), {
+                dropDownOptions: { container: $('#container') },
+                contentTemplate: () => $content
+            });
+
+            instance.open();
+            $content.focus();
+            this.clock.tick(10);
+            $(window).trigger('scroll');
+
+            assert.strictEqual(instance.option('opened'), true);
+        } finally {
+            devices._realDevice.mac = originalRealDeviceIsMac;
+        }
+    });
+
     QUnit.test('popup should be positioned with the correct popupPosition offset', function(assert) {
         const vOffset = 2;
         const instance = new DropDownBox(this.$element, {

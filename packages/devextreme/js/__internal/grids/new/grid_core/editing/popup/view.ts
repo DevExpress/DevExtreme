@@ -1,7 +1,6 @@
 /* eslint-disable spellcheck/spell-checker */
 import type { DataType } from '@js/common';
 import $ from '@js/core/renderer';
-import messageLocalization from '@js/localization/message';
 import type * as dxForm from '@js/ui/form';
 import type { ReadonlySignal } from '@ts/core/state_manager/index';
 import { computed, signal } from '@ts/core/state_manager/index';
@@ -18,7 +17,6 @@ import { KeyboardNavigationController } from '../../keyboard_navigation/index';
 import { OptionsController } from '../../options_controller/options_controller';
 import { ToolbarController } from '../../toolbar/controller';
 import { EditingController } from '../controller';
-import type { EditingTexts } from '../options';
 import type { ColumnFormItem } from '../types';
 import { PendingPromises } from '../utils';
 import type { Props } from './component';
@@ -70,19 +68,6 @@ export class EditPopupView extends View<Props> {
   });
 
   private readonly visible = computed(() => !!this.editingController.editingCard.value);
-
-  private readonly editingTexts = computed((): EditingTexts => {
-    const texts = this.editingController.texts.value;
-    return {
-      confirmDeleteMessage: texts.confirmDeleteMessage ?? messageLocalization.format('dxDataGrid-editingConfirmDeleteMessage'),
-      confirmDeleteTitle: texts.confirmDeleteTitle ?? '',
-      deleteCard: texts.deleteCard ?? messageLocalization.format('dxDataGrid-editingDeleteRow'),
-      editCard: texts.editCard ?? messageLocalization.format('dxDataGrid-editingEditRow'),
-      saveCard: texts.saveCard ?? messageLocalization.format('dxDataGrid-editingSaveRowChanges'),
-      addCard: texts.addCard ?? messageLocalization.format('dxDataGrid-editingAddRow'),
-      cancel: texts.cancel ?? messageLocalization.format('dxDataGrid-editingCancelRowChanges'),
-    };
-  });
 
   public static dependencies = [
     OptionsController, ColumnsController,
@@ -145,7 +130,7 @@ export class EditPopupView extends View<Props> {
       },
       items: this.items.value,
       customizeItem: this.customizeItems,
-      texts: this.editingTexts.value,
+      texts: this.editingController.texts.value,
     }));
   }
 
