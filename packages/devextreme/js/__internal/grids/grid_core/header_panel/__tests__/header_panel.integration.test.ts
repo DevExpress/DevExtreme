@@ -480,7 +480,7 @@ describe('HeaderPanel', () => {
     it('should include items from both extensions and applyToolbarItem', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
-        columnChooser: { enabled: true },
+        editing: { allowAdding: true },
       });
 
       const headerPanel = getHeaderPanel(instance);
@@ -495,14 +495,14 @@ describe('HeaderPanel', () => {
       const items: ToolbarItem[] = headerPanel._getToolbarItems();
       const names = items.map((i) => i.name);
 
-      expect(names).toContain('columnChooserButton');
+      expect(names).toContain('addRowButton');
       expect(names).toContain('customItem');
     });
 
     it('should sort extension items and registered items together by sortIndex', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
-        columnChooser: { enabled: true },
+        editing: { allowAdding: true },
         searchPanel: { visible: true },
       });
 
@@ -520,22 +520,22 @@ describe('HeaderPanel', () => {
       const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items ?? [];
       const names = toolbarItems.map((i) => i.name);
 
-      const columnChooserIdx = names.indexOf('columnChooserButton');
+      const addRowIdx = names.indexOf('addRowButton');
       const middleIdx = names.indexOf('middleItem');
       const searchIdx = names.indexOf('searchPanel');
 
-      expect(columnChooserIdx).toBeGreaterThanOrEqual(0);
+      expect(addRowIdx).toBeGreaterThanOrEqual(0);
       expect(middleIdx).toBeGreaterThanOrEqual(0);
       expect(searchIdx).toBeGreaterThanOrEqual(0);
 
-      expect(columnChooserIdx).toBeLessThan(middleIdx);
+      expect(addRowIdx).toBeLessThan(middleIdx);
       expect(middleIdx).toBeLessThan(searchIdx);
     });
 
     it('should remove only the registered item without affecting extension items', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
-        columnChooser: { enabled: true },
+        editing: { allowAdding: true },
       });
 
       const headerPanel = getHeaderPanel(instance);
@@ -548,14 +548,14 @@ describe('HeaderPanel', () => {
 
       let items: ToolbarItem[] = headerPanel._getToolbarItems();
       expect(items.map((i) => i.name)).toContain('toRemove');
-      expect(items.map((i) => i.name)).toContain('columnChooserButton');
+      expect(items.map((i) => i.name)).toContain('addRowButton');
 
       // act
       headerPanel.removeToolbarItem('toRemove');
 
       items = headerPanel._getToolbarItems();
       expect(items.map((i) => i.name)).not.toContain('toRemove');
-      expect(items.map((i) => i.name)).toContain('columnChooserButton');
+      expect(items.map((i) => i.name)).toContain('addRowButton');
     });
   });
 });

@@ -329,30 +329,6 @@ QUnit.module('Column chooser', {
         assert.ok($toolbarButtons.eq(0).hasClass('dx-edit-button'), 'first element is edit (insert) button');
     });
 
-    QUnit.test('Show column chooser by pressing the button', function(assert) {
-        // arrange
-        const testElement = $('#container');
-        this.setTestElement(testElement);
-
-        this.renderColumnChooser();
-
-        this.clock.tick(1000);
-        this.columnChooserController.renderShowColumnChooserButton(testElement);
-
-        // assert
-        assert.ok(testElement.find('.dx-datagrid-column-chooser-button').length, 'has column chooser button');
-        assert.ok(testElement.find('.dx-datagrid-column-chooser').length, 'has column chooser');
-        assert.ok(!$('body').children('.dx-datagrid-column-chooser').length, 'doesn\'t have wrapper column chooser');
-
-        // act
-        testElement.find('.dx-datagrid-column-chooser-button').trigger('dxclick'); // show
-
-        // assert
-        const columnChooser = $('body').children('.dx-datagrid-column-chooser');
-        assert.ok(columnChooser.length, 'have wrapper column chooser');
-        assert.ok(columnChooser.find('.dx-overlay-content').first().is(':visible'), 'visible column chooser');
-    });
-
     QUnit.test('Get column elements', function(assert) {
         // arrange
         const testElement = $('#container');

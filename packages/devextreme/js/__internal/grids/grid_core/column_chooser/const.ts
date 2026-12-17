@@ -15,6 +15,8 @@ export const ICONS = {
   columnChooser: 'column-chooser',
 };
 
+export const COLUMN_CHOOSER_BUTTON_NAME = 'columnChooserButton';
+
 export const defaultOptions = {
   columnChooser: {
     enabled: false,
