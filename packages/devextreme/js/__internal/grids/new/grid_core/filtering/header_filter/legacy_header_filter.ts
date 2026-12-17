@@ -13,7 +13,6 @@
 */
 import { Deferred } from '@js/core/utils/deferred';
 import { isDefined, isFunction, isObject } from '@js/core/utils/type';
-import messageLocalization from '@js/localization/message';
 import filteringUtils from '@js/ui/shared/filtering';
 import { extend } from '@ts/core/utils/extend';
 import { normalizeDataSourceOptions as oldNormalizeDataSourceOptions } from '@ts/data/data_source/utils';
@@ -40,8 +39,7 @@ export const getHeaderItemText = (
     .formatValue(displayValue, getFormatOptions(displayValue, column, currentLevel));
 
   if (!text) {
-    text = headerFilterOptions?.texts?.emptyValue
-      ?? messageLocalization.format('dxDataGrid-headerFilterEmptyValue');
+    text = headerFilterOptions?.texts?.emptyValue;
   }
 
   return text;

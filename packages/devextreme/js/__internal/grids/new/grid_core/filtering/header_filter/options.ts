@@ -1,3 +1,5 @@
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
+
 import type { HeaderFilterRootOptions } from './types';
 
 export interface Options {
@@ -17,10 +19,15 @@ export const defaultOptions: Options = {
       mode: 'contains',
       editorOptions: {},
     },
-    texts: {
-      emptyValue: undefined,
-      ok: undefined,
-      cancel: undefined,
-    },
   },
 };
+
+export const localizedOptions = {
+  headerFilter: {
+    texts: {
+      emptyValue: 'dxDataGrid-headerFilterEmptyValue',
+      ok: 'dxDataGrid-headerFilterOK',
+      cancel: 'dxDataGrid-headerFilterCancel',
+    },
+  },
+} as const satisfies Options & LocalizedOptions;
