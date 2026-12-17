@@ -320,8 +320,8 @@ function initBaseComponent() {
 }
 
 function cleanWidgetNode(node: Node) {
-  const removedNodes: Element[] = [];
-  forEachChildNode(node, (childNode: Element) => {
+  const removedNodes: ChildNode[] = [];
+  forEachChildNode(node, (childNode: ChildNode & { hasAttribute?: Element['hasAttribute'] }) => {
     const parent = childNode.parentNode;
     const isExtension = childNode.hasAttribute && childNode.hasAttribute('isExtension');
     if ((childNode.nodeName === '#comment' || isExtension) && parent) {
@@ -337,7 +337,7 @@ function pickOutDxClasses(el: Element) {
   return el && Array.from(el.classList).filter((item: string) => item.startsWith(dxClassesPrefix));
 }
 
-function restoreNodes(el: Element, nodes: Element[]) {
+function restoreNodes(el: Element, nodes: ChildNode[]) {
   nodes.forEach((node) => {
     el.appendChild(node);
   });

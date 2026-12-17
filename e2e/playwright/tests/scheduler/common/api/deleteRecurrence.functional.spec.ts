@@ -1,4 +1,4 @@
-import type { AppointmentDeletingEvent } from 'devextreme/ui/scheduler';
+import type { AppointmentDeletingEvent, Properties } from 'devextreme/ui/scheduler';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';
@@ -10,7 +10,7 @@ type TargetedAppointmentDeletingEvent = AppointmentDeletingEvent & {
 
 test.describe('Scheduler API - deleteRecurrence', () => {
   test('should delete recurrent appointment if mode is "series"', async ({ page }) => {
-    await createWidget(page, 'dxScheduler', () => ({
+    await createWidget(page, 'dxScheduler', (): Properties => ({
       width: 800,
       height: 600,
       views: [{
@@ -21,6 +21,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       currentDate: new Date(2022, 3, 12),
       startDayHour: 8,
       endDayHour: 13,
+      // @ts-expect-error the public AppointmentDeletingEvent has no targetedAppointmentData
       onAppointmentDeleting: (e: TargetedAppointmentDeletingEvent) => {
         e.component.deleteRecurrence(
           e.appointmentData,
@@ -50,7 +51,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
   });
 
   test('should show delete recurrence dialog if mode is "dialog"', async ({ page }) => {
-    await createWidget(page, 'dxScheduler', () => ({
+    await createWidget(page, 'dxScheduler', (): Properties => ({
       width: 800,
       height: 600,
       views: [{
@@ -61,6 +62,7 @@ test.describe('Scheduler API - deleteRecurrence', () => {
       currentDate: new Date(2022, 3, 12),
       startDayHour: 8,
       endDayHour: 13,
+      // @ts-expect-error the public AppointmentDeletingEvent has no targetedAppointmentData
       onAppointmentDeleting: (e: TargetedAppointmentDeletingEvent) => {
         e.component.deleteRecurrence(
           e.appointmentData,

@@ -38,11 +38,7 @@ function applyPackageJsonTransformations(
 
   if (transformations.renameInternalPattern !== undefined) {
     const { find, replace } = transformations.renameInternalPattern;
-    result['name'] = String.prototype.replace.call(
-      String(result['name']),
-      new RegExp(find),
-      replace,
-    );
+    result['name'] = String(result['name']).replace(new RegExp(find), replace);
   }
 
   const fieldsToRemove = transformations.removeFields ?? [PUBLISH_CONFIG_FIELD];

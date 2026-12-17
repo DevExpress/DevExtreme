@@ -35,11 +35,11 @@ class OptionsManager {
 
   private isUpdating = false;
 
-  private currentConfig: IConfigNode;
+  private currentConfig!: IConfigNode;
 
-  private subscribableOptions: Set<string>;
+  private subscribableOptions!: Set<string>;
 
-  private independentEvents: Set<string>;
+  private independentEvents!: Set<string>;
 
   constructor() {
     this.onOptionChanged = this.onOptionChanged.bind(this);
