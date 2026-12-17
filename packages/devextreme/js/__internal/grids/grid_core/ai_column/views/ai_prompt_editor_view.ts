@@ -1,6 +1,6 @@
 import $ from '@js/core/renderer';
 import domAdapter from '@ts/core/dom_adapter';
-import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 
 import { AIPromptEditor } from '../../ai_prompt_editor/ai_prompt_editor';
 import type { AIPromptEditorOptions } from '../../ai_prompt_editor/types';
@@ -132,13 +132,13 @@ export class AIPromptEditorView extends View {
   }
 
   private handleColumnsChanged(e: ColumnsChanges): void {
-    getAIColumnOptionChanges(e).forEach(({ column, optionName, value }) => {
-      this.aiColumnOptionChanged(column, optionName, value);
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change);
     });
   }
 
   // TODO: support changing all columns and the entire column
-  private aiColumnOptionChanged(column: Column, optionName: string, value: unknown): void {
+  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName) {

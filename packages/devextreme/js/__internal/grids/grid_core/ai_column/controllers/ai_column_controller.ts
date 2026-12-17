@@ -2,7 +2,7 @@ import type { Callback } from '@js/core/utils/callbacks';
 import type { StoreChange } from '@js/data/store';
 import { isDefined } from '@ts/core/utils/type';
 import type Store from '@ts/data/abstract_store';
-import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 import { isVirtualRowRendering } from '@ts/grids/grid_core/virtual_scrolling';
 
 import type { ColumnsController } from '../../columns_controller/columns_controller';
@@ -370,16 +370,12 @@ export class AIColumnController extends Controller {
   }
 
   private handleColumnsChanged(e: ColumnsChanges): void {
-    getAIColumnOptionChanges(e).forEach(({ column, optionName, value }) => {
-      this.aiColumnOptionChanged(column, optionName, value);
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change);
     });
   }
 
-  private aiColumnOptionChanged(
-    column: Column,
-    optionName: string,
-    value: unknown,
-  ): void {
+  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName && column.name) {

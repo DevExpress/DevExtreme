@@ -3,7 +3,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { Item, ItemClickEvent, Properties as DropDownProperties } from '@js/ui/drop_down_button';
 import DropDownButton from '@js/ui/drop_down_button';
-import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 
 import type { ColumnHeadersView } from '../../column_headers/column_headers';
 import type { ColumnsResizerViewController } from '../../columns_resizing_reordering/columns_resizing_reordering';
@@ -163,12 +163,12 @@ export const columnHeadersViewExtender = (
       super._columnOptionChanged(e);
     }
 
-    getAIColumnOptionChanges(e).forEach(({ column, optionName, value }) => {
-      this.aiColumnOptionChanged(column, optionName, value);
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change);
     });
   }
 
-  private aiColumnOptionChanged(column: Column, optionName: string, value: unknown): void {
+  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName) {
