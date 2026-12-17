@@ -3,6 +3,11 @@ import { ServerRenderingTracker, type ServerRenderingOptionChange } from './trac
 
 const COLUMN_LOOKUP_OPTION = /^columns\[\d+\]\.lookup(\.|$)/;
 
+interface ColumnsChangedEvent {
+  changeTypes?: { columns?: boolean };
+  optionNames?: { all?: boolean };
+}
+
 export class GridServerRenderingTracker extends ServerRenderingTracker {
   private readonly dataController = this.instance.getController?.('data');
 
@@ -59,6 +64,9 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
     if (e.name === 'dataSource') {
       const clearsDataSource = (e.fullName ?? e.name) === 'dataSource' && !e.value;
       this.awaitingDataChange = this.tracksDataChanges && !clearsDataSource;
+      if (clearsDataSource) {
+        this.awaitingColumnsChange = false;
+      }
       return true;
     }
 
@@ -80,8 +88,8 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
     this.handleChanged();
   };
 
-  private readonly handleColumnsChanged = (): void => {
-    if (this.awaitingColumnsChange) {
+  private readonly handleColumnsChanged = (e?: ColumnsChangedEvent): void => {
+    if (this.awaitingColumnsChange && e?.changeTypes?.columns && e.optionNames?.all) {
       this.awaitingColumnsChange = false;
       this.handleChanged();
     }
