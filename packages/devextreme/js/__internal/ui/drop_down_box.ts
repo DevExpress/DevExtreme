@@ -260,8 +260,9 @@ class DropDownBox<
   }
 
   _isNestedElementActive(): boolean {
-    const activeElement = getActiveElement();
-    return !!(activeElement && this._popup?.$content()?.get(0)?.contains(activeElement));
+    const content = this._popup?.$content()?.get<HTMLElement>(0);
+    const activeElement = getActiveElement(content);
+    return !!(activeElement && content?.contains(activeElement));
   }
 
   _shouldHideOnParentScroll(): boolean {

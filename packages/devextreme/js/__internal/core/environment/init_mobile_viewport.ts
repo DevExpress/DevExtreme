@@ -1,6 +1,7 @@
 import $ from '@js/core/renderer';
 import devices from '@ts/core/devices';
 import domAdapter from '@ts/core/dom_adapter';
+import { getDeepActiveElement } from '@ts/core/utils/dom';
 import { extend } from '@ts/core/utils/extend';
 import resizeCallbacks from '@ts/core/utils/resize_callbacks';
 import { getWidth, setWidth } from '@ts/core/utils/size';
@@ -76,7 +77,7 @@ export const initMobileViewport = function (
     resizeCallbacks.add(() => {
       // eslint-disable-next-line no-restricted-globals
       setTimeout(() => {
-        const activeElement = domAdapter.getActiveElement();
+        const activeElement = getDeepActiveElement();
 
         // @ts-expect-error
         if (activeElement.scrollIntoViewIfNeeded) {

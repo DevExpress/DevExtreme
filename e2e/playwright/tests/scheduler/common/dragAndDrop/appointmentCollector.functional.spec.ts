@@ -61,4 +61,38 @@ test.describe('Drag-and-drop behaviour for the appointment tooltip', () => {
     await appointmentTooltip.expectVisible();
     await expect(appointmentTooltipItem.element).toBeAttached();
   });
+
+  test('Disabled appointment should not be dragged from the appointment tooltip with a custom disabledExpr', async ({ page }) => {
+    const lockedTitle = 'Approve Personal Computer Upgrade Plan';
+
+    await createScheduler(page, {
+      views: ['week'],
+      currentView: 'week',
+      dataSource: appointmentCollectorData.map((appointment) => ({
+        ...appointment,
+        locked: appointment.text === lockedTitle,
+      })),
+      disabledExpr: 'locked',
+      maxAppointmentsPerCell: 2,
+      width: 1000,
+    });
+
+    const scheduler = new Scheduler(page, DEFAULT_SELECTOR);
+    const appointment = scheduler.getAppointment(lockedTitle);
+    const collector = scheduler.collectors.find('2');
+    const { appointmentTooltip } = scheduler;
+    const appointmentTooltipItem = appointmentTooltip.getListItem(lockedTitle);
+
+    await collector.click();
+
+    await appointmentTooltip.expectVisible();
+    await dragToElement(page, appointmentTooltipItem.element, scheduler.getDateTableCell(2, 5));
+
+    await expect(appointment.element).not.toBeAttached();
+
+    await collector.click();
+
+    await appointmentTooltip.expectVisible();
+    await expect(appointmentTooltipItem.element).toBeAttached();
+  });
 });

@@ -31,7 +31,7 @@ function formatList(values: string[]): string {
   return values.length > 0 ? values.join(', ') : '—';
 }
 
-const DETAILS_SUMMARY = '\u2022\u2022\u2022';
+export const DETAILS_SUMMARY = '\u2022\u2022\u2022';
 
 /** Run pages are addressed by id, which is the last segment of the run URL. */
 function runLink(url: string): string {
@@ -72,20 +72,28 @@ function leftOutNote(count: number): string {
   return `**Note:** ${count} more test(s) left out to keep the issue within its size limit.`;
 }
 
-// The tests come most flaky first, so the ones that do not fit are dropped from the end.
-function countFitting(header: string[], entries: string[], maxChars: number): number {
+/**
+ * How many entries fit into maxChars together with the header. The entries come most
+ * important first, so the ones that do not fit are dropped from the end, and a note says how many.
+ */
+export function countFitting(
+  header: string[],
+  entries: string[],
+  maxChars: number,
+  note: (leftOut: number) => string,
+): number {
   const fits = (lines: string[]): boolean => lines.join('\n').length <= maxChars;
 
   if (fits([...header, ...entries])) {
     return entries.length;
   }
-  if (!fits([...header, leftOutNote(entries.length)])) {
+  if (!fits([...header, note(entries.length)])) {
     throw new Error(`--max-chars ${maxChars} leaves no room for the report's heading`);
   }
   let shown = entries.length - 1;
   while (
     shown > 0
-    && !fits([...header, leftOutNote(entries.length - shown), ...entries.slice(0, shown)])
+    && !fits([...header, note(entries.length - shown), ...entries.slice(0, shown)])
   ) {
     shown -= 1;
   }
@@ -114,7 +122,7 @@ export function renderMarkdown(
   }
 
   const entries = report.tests.map((test) => renderTest(test).join('\n'));
-  const shown = countFitting(parts, entries, maxChars);
+  const shown = countFitting(parts, entries, maxChars, leftOutNote);
   if (shown < entries.length) {
     parts.push(leftOutNote(entries.length - shown));
   }

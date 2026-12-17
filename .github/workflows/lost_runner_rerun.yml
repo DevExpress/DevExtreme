@@ -1,0 +1,109 @@
+name: Lost runner rerun
+
+# A job fails through no fault of the code when its self-hosted runner dies. This workflow
+# finds such jobs in a finished run, reruns them and records what it found for the
+# repository monitor (see repository-check.yml).
+# GitHub takes the file of a workflow_run workflow from the default branch, so this one
+# serves the runs of every branch and of pull requests from forks.
+
+on:
+  workflow_run:
+    # Workflows with jobs on self-hosted runners, here and on the release branches.
+    # Publishing workflows are left out: their jobs are not safe to repeat.
+    workflows:
+      - Additional QUnit
+      - Auto approve renovate bot PR
+      - Build and pack DevExtreme npm packages
+      - CodeQL
+      - Default Workflow
+      - Demos Frameworks
+      - Demos Visual Tests
+      - DevExtreme package tests
+      - Jest tests
+      - Lint
+      - Paths length check
+      - Playgrounds tests
+      - Playwright tests
+      - pnpm store cache
+      - PR Filter Stubs
+      - QUnit tests
+      - QUnit tests for renovation
+      - Renovation
+      - Styles tests
+      - TestCafe tests
+      - Themebuilder and Styles tests
+      - TS Declarations
+      - Wrappers E2E Tests
+      - Wrappers Tests
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Id of the workflow run to check
+        required: true
+        type: string
+      dry_run:
+        description: Only record the lost jobs, do not rerun
+        type: boolean
+        default: true
+
+permissions: {}
+
+env:
+  # While true, runs started by workflow_run only record what they would rerun.
+  DRY_RUN: false
+
+jobs:
+  rerun:
+    name: Rerun lost runner jobs
+    # A lost runner ends the run as failed or, when the job reaches its time limit first, as cancelled.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || github.event.workflow_run.conclusion == 'failure'
+      || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read # checkout
+      actions: write # list the jobs of the run and rerun them
+      pull-requests: read # check that the commit of the run is still the pull request head
+
+    steps:
+      # workflow_run checks out the default branch, so the script, which gets a write token,
+      # never comes from the run it checks.
+      - name: Get the script
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: tools/flaky-test-reporter/src/lost-runners
+          persist-credentials: false
+
+      - name: Find and rerun lost runner jobs
+        id: lost-runners
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        with:
+          script: |
+            const { rerunLostRunnerJobs } = require('./tools/flaky-test-reporter/src/lost-runners/rerun.js');
+            const dryRun = context.eventName === 'workflow_dispatch'
+              ? process.env.DRY_RUN_INPUT
+              : process.env.DRY_RUN;
+
+            await rerunLostRunnerJobs({
+              github,
+              context,
+              core,
+              runId: Number(process.env.RUN_ID),
+              dryRun: dryRun === 'true',
+              recordDir: process.env.RUNNER_TEMP,
+            });
+
+      # tools/flaky-test-reporter collects these records for the repository monitor.
+      - name: Upload the record
+        if: ${{ !cancelled() && steps.lost-runners.outputs.record != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lost-runners
+          path: ${{ steps.lost-runners.outputs.record }}
+          retention-days: 7
