@@ -127,6 +127,10 @@ export class AIPromptEditorView extends View {
     return this.promptEditorInstance?.hide();
   }
 
+  public isApplying(): boolean {
+    return !!this.promptEditorInstance?.isApplying();
+  }
+
   public getPromptEditorInstance(): AIPromptEditor {
     return this.promptEditorInstance;
   }
@@ -146,7 +150,7 @@ export class AIPromptEditorView extends View {
     }
 
     if (isPromptOptionName
-        && (isAIColumnAutoMode(column) || this.promptEditorInstance?.isApplying())) {
+        && (isAIColumnAutoMode(column) || this.isApplying())) {
       this.aiColumnController.sendRequest(
         column.name as string,
         false,

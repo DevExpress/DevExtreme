@@ -20,6 +20,7 @@ import {
   isPromptOption,
 } from '../utils';
 import { AIColumnIntegrationController } from './ai_column_integration_controller';
+import type { AIPromptEditorViewController } from './ai_prompt_editor_view_controller';
 
 const getDefaultCellValue = (
   column: Column,
@@ -38,6 +39,8 @@ export class AIColumnController extends Controller {
   private dataSourceController!: DataSourceController;
 
   private columnsController!: ColumnsController;
+
+  private aiPromptEditorController!: AIPromptEditorViewController;
 
   private aiColumnIntegrationController!: AIColumnIntegrationController;
 
@@ -259,6 +262,7 @@ export class AIColumnController extends Controller {
     this.columnsController = this.getController('columns');
     this.dataController = this.getController('data');
     this.dataSourceController = this.getController('dataSource');
+    this.aiPromptEditorController = this.getController('aiPromptEditor');
 
     this.aiColumnIntegrationController = new AIColumnIntegrationController(this.component);
     this.aiColumnIntegrationController.init();
@@ -384,7 +388,9 @@ export class AIColumnController extends Controller {
     if (isPromptOptionName && column.name) {
       this.aiColumnIntegrationController.clearAIColumn(column.name);
 
-      if (!isReinitPending) {
+      const isPromptApplying = !!column.ai?.prompt && this.aiPromptEditorController.isApplying();
+
+      if (!isReinitPending && !isPromptApplying) {
         this.updateAICells();
       }
     }

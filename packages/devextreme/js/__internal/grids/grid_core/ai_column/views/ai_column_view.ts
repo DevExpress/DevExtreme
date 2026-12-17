@@ -169,9 +169,11 @@ export const columnHeadersViewExtender = (
   }
 
   private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
+    const columns: Column[] = this._columnsController.getColumns();
     const isPromptOptionName = isPromptOption(optionName, value);
+    const isExistingColumn = columns.includes(column);
 
-    if (isPromptOptionName) {
+    if (isPromptOptionName && isExistingColumn) {
       const visibleIndex = this._columnsController.getVisibleIndex(column.index);
       const $headerElement = this.getHeaderElement(visibleIndex);
       const dropDownButtonInstance = this.getDropDownButtonInstance($headerElement);

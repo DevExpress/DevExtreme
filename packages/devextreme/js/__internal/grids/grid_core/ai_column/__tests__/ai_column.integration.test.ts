@@ -3287,6 +3287,45 @@ describe('DropDownButton', () => {
     });
   });
 
+  describe('when prompt is cleared and the column is deleted in one update', () => {
+    it('\'Regenerate\' and \'Clear Data\' of another AI column should stay enabled', async () => {
+      const { component, instance } = await createDataGrid({
+        dataSource: [
+          { id: 1, name: 'Name 1', value: 10 },
+        ],
+        columns: [
+          { dataField: 'id', caption: 'ID' },
+          {
+            type: 'ai',
+            caption: 'AI Column',
+            name: 'myColumn',
+            ai: { prompt: 'Prompt' },
+          },
+          {
+            type: 'ai',
+            caption: 'AI Column 2',
+            name: 'myColumn2',
+            ai: { prompt: 'Prompt 2' },
+          },
+        ],
+      });
+
+      instance.beginUpdate();
+      instance.columnOption('myColumn', 'ai.prompt', '');
+      instance.deleteColumn('myColumn');
+      instance.endUpdate();
+
+      const dropDownButton = component.getAIHeaderCell(1).getDropDownButton();
+
+      dropDownButton?.getButtonElement()?.click();
+
+      expect(dropDownButton.isOpened()).toBe(true);
+      expect(dropDownButton.getList().getItem(0).isDisabled).toBe(false);
+      expect(dropDownButton.getList().getItem(1).isDisabled).toBe(false);
+      expect(dropDownButton.getList().getItem(2).isDisabled).toBe(false);
+    });
+  });
+
   describe('when options that do not affect rendering are updated via apiColumnOption', () => {
     it.each([
       ['ai.prompt', 'Updated prompt'],
