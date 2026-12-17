@@ -5,7 +5,7 @@ import $ from '@js/core/renderer';
 import { getPathParts } from '@js/core/utils/data';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred } from '@js/core/utils/deferred';
-import { isDefined } from '@js/core/utils/type';
+import { isDefined, isFunction } from '@js/core/utils/type';
 import type { ToolbarItem as DataGridToolbarItem } from '@js/ui/data_grid';
 import type { Properties as ToolbarProperties } from '@js/ui/toolbar';
 import Toolbar from '@js/ui/toolbar';
@@ -18,7 +18,7 @@ import type { InternalGridOptions, ModuleType, OptionChanged } from '../types';
 import { ColumnsView } from '../views/columns_view';
 import type { ContextMenuItemsOptions, GridContextMenuItem } from '../views/types';
 import { CLASSES, DEFAULT_TOOLBAR_ITEM_NAMES, TOOLBAR_ARIA_LABEL } from './const';
-import type { ToolbarItem } from './types';
+import type { ToolbarItem, ToolbarItemProvider } from './types';
 import { normalizeToolbarItems } from './utils';
 
 export class HeaderPanel extends ColumnsView {
@@ -26,7 +26,9 @@ export class HeaderPanel extends ColumnsView {
 
   private _toolbarOptions?: ToolbarProperties;
 
-  private readonly registeredToolbarItems = new Map<string, ToolbarItem>();
+  private readonly registeredToolbarItems = new Map<string, ToolbarItem | ToolbarItemProvider>();
+
+  private lastRenderedItemNames = new Set<string>();
 
   protected _editingController!: EditingController;
 
@@ -44,9 +46,10 @@ export class HeaderPanel extends ColumnsView {
   /**
    * Registers a toolbar item without triggering a render.
    * Use during initialization (before the first render).
+   * A provider is called on every render and returns nothing while the item is hidden.
    */
-  public registerToolbarItem(name: string, item: ToolbarItem): void {
-    this.registeredToolbarItems.set(name, { ...item, name });
+  public registerToolbarItem(name: string, item: ToolbarItem | ToolbarItemProvider): void {
+    this.registeredToolbarItems.set(name, isFunction(item) ? item : { ...item, name });
   }
 
   /**
@@ -74,8 +77,20 @@ export class HeaderPanel extends ColumnsView {
     return items.findIndex((i) => i.name === name);
   }
 
+  private resolveToolbarItem(name: string): ToolbarItem | undefined {
+    const source = this.registeredToolbarItems.get(name);
+
+    if (!isFunction(source)) {
+      return source;
+    }
+
+    const item = source();
+
+    return item ? { ...item, name } : undefined;
+  }
+
   private getNormalizedRegisteredItem(name: string): ToolbarItem | undefined {
-    const registeredItem = this.registeredToolbarItems.get(name);
+    const registeredItem = this.resolveToolbarItem(name);
 
     const userToolbarOptions = this.option('toolbar');
 
@@ -105,10 +120,24 @@ export class HeaderPanel extends ColumnsView {
   }
 
   /**
-   * @extended: column_chooser, editing, filter_row
+   * Re-renders the header panel after an option that affects a registered item changes.
+   * Does nothing while the item is hidden before and after the change.
+   */
+  public refreshToolbarByItem(name: string): void {
+    const wasShown = this.lastRenderedItemNames.has(name);
+    const isShown = isDefined(this.resolveToolbarItem(name));
+
+    if (wasShown || isShown) {
+      this._invalidate();
+    }
+  }
+
+  /**
+   * @extended: editing, DataGrid's export, DataGrid's grouping
    */
   protected _getToolbarItems(): ToolbarItem[] {
-    return Array.from(this.registeredToolbarItems.values());
+    return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
+      .filter(isDefined);
   }
 
   private sortToolbarItems(items: ToolbarItem[]): ToolbarItem[] {
@@ -128,6 +157,10 @@ export class HeaderPanel extends ColumnsView {
   private _getToolbarOptions(): ToolbarProperties<ToolbarItem> {
     const { toolbar: userToolbarOptions } = this.option();
     const sortedToolbarItems: ToolbarItem[] = this.sortToolbarItems(this._getToolbarItems());
+
+    this.lastRenderedItemNames = new Set(
+      sortedToolbarItems.map((item) => item.name).filter(isDefined),
+    );
 
     const options: { toolbarOptions: ToolbarProperties<ToolbarItem> } = {
       toolbarOptions: {
@@ -277,9 +310,6 @@ export class HeaderPanel extends ColumnsView {
     super.optionChanged(args);
   }
 
-  /**
-   * @extended: column_chooser, editing
-   */
   public isVisible(): boolean {
     return !!this._toolbarOptions?.visible;
   }

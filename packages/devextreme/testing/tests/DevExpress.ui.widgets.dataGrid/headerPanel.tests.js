@@ -587,21 +587,11 @@ QUnit.module('Draw buttons in header panel', {
             title: 'Column chooser'
         };
 
-        headerPanel._appendColumnChooserItem = function() {
-            return [
-                {
-                    widget: 'dxButton',
-                    options: {
-                        text: 'Column chooser',
-                        icon: 'back',
-                        width: 50
-                    },
-                    showText: 'inMenu',
-                    location: 'after',
-                    name: 'columnChooserButton',
-                    locateInMenu: 'auto'
-                }
-            ];
+        this.options.toolbar = {
+            items: [{
+                name: 'columnChooserButton',
+                options: { width: 50 }
+            }]
         };
 
         // act

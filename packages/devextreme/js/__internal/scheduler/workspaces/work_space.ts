@@ -15,7 +15,6 @@ import type { Coordinates, dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { TemplateBase } from '@js/core/templates/template_base';
 import { noop } from '@js/core/utils/common';
-import { compileGetter } from '@js/core/utils/data';
 import dateUtils from '@js/core/utils/date';
 import { extend } from '@js/core/utils/extend';
 import { getBoundingRect } from '@js/core/utils/position';
@@ -94,6 +93,7 @@ import type {
   CellRect,
   DOMMetaData,
   GroupBoundsOffset,
+  SafeAppointment,
   ViewCellData,
 } from '../types';
 import type { ResourceLoader } from '../utils/loader/resource_loader';
@@ -3460,8 +3460,7 @@ const createDragBehaviorConfig = (
     const { itemData } = state;
 
     if (itemData) {
-      const getter = compileGetter('disabled') as (obj: unknown) => boolean;
-      return getter(itemData);
+      return dragBehavior.scheduler._dataAccessors.get('disabled', itemData as SafeAppointment);
     }
 
     return true;

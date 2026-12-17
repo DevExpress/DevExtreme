@@ -19,6 +19,7 @@ import { HeaderFilterModel } from './header_filter';
 import { DataRowModel } from './row/data_row';
 import { FilterRowModel } from './row/filter_row';
 import { GroupRowModel } from './row/group_row';
+import { ToolbarButtonModel } from './toolbar_button';
 
 const SELECTORS = {
   headerRowClass: 'dx-header-row',
@@ -151,8 +152,8 @@ export abstract class GridCoreModel<TInstance = GridBase | CardView> {
     return document.body.querySelector(`.${SELECTORS.revertButton}`) as HTMLElement;
   }
 
-  public getApplyFilterButton(): HTMLElement {
-    return this.root.querySelector(`.${SELECTORS.applyFilterButton}`) as HTMLElement;
+  public getApplyFilterButton(): ToolbarButtonModel {
+    return new ToolbarButtonModel(this.root.querySelector(`.${SELECTORS.applyFilterButton}`));
   }
 
   public addWidgetPrefix(classNames: string): string {

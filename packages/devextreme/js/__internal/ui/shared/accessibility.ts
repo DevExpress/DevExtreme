@@ -4,6 +4,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { noop } from '@js/core/utils/common';
 import { extend } from '@js/core/utils/extend';
+import { getDeepActiveElement } from '@ts/core/utils/dom';
 import eventsEngine from '@ts/events/core/events_engine';
 
 const FOCUS_STATE_CLASS = 'dx-state-focused';
@@ -158,7 +159,7 @@ function processKeyDown(viewName, instance, event, action, $mainElement, execute
 }
 
 function onDocumentVisibilityChange(): void {
-  const focusedElement = domAdapter.getActiveElement();
+  const focusedElement = getDeepActiveElement();
 
   needToSkipFocusin = focusedElement && !focusedElement.closest(`.${FOCUS_STATE_CLASS}`);
 }

@@ -1453,15 +1453,21 @@ class Scheduler extends SchedulerOptionsBaseWidget {
       this._dataAccessors,
     );
     const deletingOptions = this.fireOnAppointmentDeleting(appointment, targetedAdapter);
-    this.checkRecurringAppointment(
-      appointment,
-      targetedData,
-      targetedAdapter.startDate,
-      () => {
-        this.processDeleteAppointment(appointment, deletingOptions);
-      },
-      true,
-    );
+    this.processActionResult(deletingOptions, (canceled) => {
+      if (canceled) {
+        return;
+      }
+
+      this.checkRecurringAppointment(
+        appointment,
+        targetedData,
+        targetedAdapter.startDate,
+        () => {
+          this.removeAppointment(appointment);
+        },
+        true,
+      );
+    }).catch(noop);
   }
 
   private getExtraAppointmentTooltipOptions(): AppointmentTooltipExtraOptions {
@@ -2596,19 +2602,23 @@ class Scheduler extends SchedulerOptionsBaseWidget {
   ): void {
     this.processActionResult(deletingOptions, (canceled) => {
       if (!canceled) {
-        this.appointmentDataSource
-          .remove(rawAppointment)
-          .always((storeAppointment) => {
-            if (isDefined(storeAppointment)) {
-              this.onDataPromiseCompleted(
-                StoreEventNames.DELETED,
-                storeAppointment,
-                rawAppointment,
-              );
-            }
-          });
+        this.removeAppointment(rawAppointment);
       }
     }).catch(noop);
+  }
+
+  private removeAppointment(rawAppointment: SafeAppointment): void {
+    this.appointmentDataSource
+      .remove(rawAppointment)
+      .always((storeAppointment) => {
+        if (isDefined(storeAppointment)) {
+          this.onDataPromiseCompleted(
+            StoreEventNames.DELETED,
+            storeAppointment,
+            rawAppointment,
+          );
+        }
+      });
   }
 
   deleteRecurrence(
@@ -2622,10 +2632,7 @@ class Scheduler extends SchedulerOptionsBaseWidget {
       {},
       dateValue,
       () => {
-        this.processDeleteAppointment(
-          appointment,
-          { appointmentData: appointment, cancel: false },
-        );
+        this.removeAppointment(appointment);
       },
       true,
       false,
