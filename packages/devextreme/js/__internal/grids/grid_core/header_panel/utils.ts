@@ -1,5 +1,6 @@
 import { extend } from '@js/core/utils/extend';
 import { isDefined, isString } from '@js/core/utils/type';
+import { isObject } from '@ts/core/utils/type';
 
 import type { ToolbarItem } from './types';
 
@@ -49,3 +50,25 @@ export function normalizeToolbarItems(
     ) => normalizeToolbarItem(item, defaultButtonsMap, defaultItemNames),
   );
 }
+
+const isSingleOptionAffected = (fullName: string, value: unknown, optionName: string): boolean => {
+  if (fullName === optionName) {
+    return true;
+  }
+
+  if (!optionName.startsWith(`${fullName}.`)) {
+    return false;
+  }
+
+  const [key] = optionName.slice(fullName.length + 1).split('.');
+
+  return !isObject(value) || key in value;
+};
+
+export const isOptionAffected = (
+  fullName: string,
+  value: unknown,
+  optionNames: readonly string[],
+): boolean => optionNames.some(
+  (optionName) => isSingleOptionAffected(fullName, value, optionName),
+);

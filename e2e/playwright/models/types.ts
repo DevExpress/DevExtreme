@@ -168,7 +168,7 @@ export interface WidgetOptions {
   dxButton: ButtonProperties;
   dxButtonGroup: ButtonGroupProperties;
   dxCalendar: CalendarProperties;
-  dxCardView: CardViewProperties;
+  dxCardView: CardViewProperties<any, any>;
   dxChart: ChartProperties;
   dxChat: ChatProperties;
   dxCheckBox: CheckBoxProperties;

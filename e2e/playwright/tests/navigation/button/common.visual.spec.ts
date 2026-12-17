@@ -17,7 +17,7 @@ test.describe('Button', () => {
     const testName = `Buttons, stylingMode=${stylingMode}`;
 
     test(testName, async ({ page }) => {
-      const typedButtons = ['danger', 'default', 'normal', 'success'].map((type: ButtonType) => ({
+      const typedButtons = (['danger', 'default', 'normal', 'success'] as const).map((type: ButtonType) => ({
         type,
         text: `${type[0].toUpperCase()}${type.slice(1)}`,
       }));

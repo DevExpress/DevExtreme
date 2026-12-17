@@ -98,7 +98,7 @@ import ArrayStore from 'devextreme/data/array_store';
   standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
-  @ViewChild(DxPopoverComponent) popover: DxPopoverComponent;
+  @ViewChild(DxPopoverComponent) popover!: DxPopoverComponent;
   
   value: Array<Date|Number|String> = [
     new Date(),
@@ -109,11 +109,11 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   text = 'Initial text';
   formData = { email: '', password: '' };
-  emailControl: AbstractControl;
-  passwordControl: AbstractControl;
+  emailControl!: AbstractControl;
+  passwordControl!: AbstractControl;
   emailControlIsChanged = false;
   passwordControlIsChanged = false;
-  form: FormGroup;
+  form!: FormGroup;
   boolValue: boolean;
   numberValue: number;
   dateValue: Date;
@@ -121,10 +121,10 @@ export class AppComponent implements OnInit, AfterViewInit {
   demoItems: string[];
   popupVisible = false;
   chartSeriesTypes = ['bar', 'line', 'spline'];
-  oranges: Orange[];
-  customers: Customer[];
-  appointments: ArrayStore;
-  resources: any[];
+  oranges!: Orange[];
+  customers!: Customer[];
+  appointments!: ArrayStore;
+  resources!: any[];
   products = [
     {
       key: 'Notebook',
@@ -152,8 +152,8 @@ export class AppComponent implements OnInit, AfterViewInit {
       content: 'Find tab content'
     }
   ];
-  chartItem: string;
-  tabPanelItems: Customer[];
+  chartItem?: string;
+  tabPanelItems!: Customer[];
   tabContent: string;
   constructor(private orangeService: OrangeService,
     private customerService: CustomerService,
@@ -251,7 +251,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 }
 
 export class CustomValidator {
-  static mailFormat(control: FormControl) {
+  static mailFormat(control: AbstractControl) {
     let EMAIL_REGEXP = /^[a-z0-9!#$%&'*+\/=?^_`{|}~.-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i;
 
     if (control.value && control.value.length && (control.value.length <= 5 || !EMAIL_REGEXP.test(control.value))) {

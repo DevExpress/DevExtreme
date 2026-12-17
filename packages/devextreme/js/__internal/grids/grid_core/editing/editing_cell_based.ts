@@ -21,8 +21,6 @@ import type {
   RefreshOptions,
 } from '@ts/grids/grid_core/data_controller/types';
 import { CLASSES as EDITOR_FACTORY_CLASSES } from '@ts/grids/grid_core/editor_factory/const';
-import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
-import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
 import { CLASSES as VIEW_CLASSES } from '@ts/grids/grid_core/views/const';
 import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 import { isVirtualMode } from '@ts/grids/grid_core/virtual_scrolling';
@@ -36,6 +34,8 @@ import {
   EDIT_MODE,
   EDITING_EDITCOLUMNNAME_OPTION_NAME,
   EDITING_EDITROWKEY_OPTION_NAME,
+  REVERT_BUTTON_NAME,
+  SAVE_BUTTON_NAME,
   TARGET_COMPONENT_NAME,
 } from './const';
 import type { EditingController } from './editing';
@@ -67,6 +67,15 @@ const editingControllerExtender = (
     const needCreateHandlers = !this._saveEditorHandler;
 
     super.init();
+
+    this._headerPanelView?.registerToolbarItem(
+      SAVE_BUTTON_NAME,
+      () => (this.needBatchButtons() ? this.prepareButtonItem('save', 'saveEditData', 21) : undefined),
+    );
+    this._headerPanelView?.registerToolbarItem(
+      REVERT_BUTTON_NAME,
+      () => (this.needBatchButtons() ? this.prepareButtonItem('revert', 'cancelEditData', 22) : undefined),
+    );
 
     if (needCreateHandlers) {
       // eslint-disable-next-line @typescript-eslint/init-declarations -- assigned on pointer down
@@ -670,19 +679,13 @@ const editingControllerExtender = (
     }
   }
 
-  public prepareEditButtons(headerPanel: HeaderPanel): ToolbarItem[] {
+  private needBatchButtons(): boolean {
     const editingOptions: EditingOptions = this.option('editing') ?? {};
-    const buttonItems = super.prepareEditButtons(headerPanel);
     const needEditingButtons = !!editingOptions.allowUpdating
       || !!editingOptions.allowAdding
-      || editingOptions.allowDeleting;
+      || !!editingOptions.allowDeleting;
 
-    if (needEditingButtons && this.getEditMode() === EDIT_MODE.batch) {
-      buttonItems.push(this.prepareButtonItem(headerPanel, 'save', 'saveEditData', 21));
-      buttonItems.push(this.prepareButtonItem(headerPanel, 'revert', 'cancelEditData', 22));
-    }
-
-    return buttonItems;
+    return needEditingButtons && this.getEditMode() === EDIT_MODE.batch;
   }
 
   protected _saveEditDataInner(): DeferredObj<unknown> {

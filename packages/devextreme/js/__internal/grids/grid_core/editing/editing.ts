@@ -53,6 +53,7 @@ import type { EditorFactory } from '@ts/grids/grid_core/editor_factory/editor_fa
 import type { FocusController } from '@ts/grids/grid_core/focus/focus';
 import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
+import { isOptionAffected } from '@ts/grids/grid_core/header_panel/utils';
 import type { KeyboardNavigationController } from '@ts/grids/grid_core/keyboard_navigation/keyboard_navigation';
 import { CLASSES as MASTER_DETAIL_CLASSES } from '@ts/grids/grid_core/master_detail/const';
 import modules from '@ts/grids/grid_core/modules/modules';
@@ -75,10 +76,13 @@ import { isVirtualMode } from '@ts/grids/grid_core/virtual_scrolling';
 
 import {
   ACTION_OPTION_NAMES,
+  ADD_ROW_BUTTON_NAME,
   BUTTON_NAMES,
   CLASSES,
   DATA_CHANGE_TYPE,
   DEFAULT_START_EDIT_ACTION,
+  EDIT_BUTTON_NAMES,
+  EDIT_BUTTONS_OPTION_NAMES,
   EDIT_ICON_CLASS,
   EDIT_LINK_CLASS,
   EDIT_MODE,
@@ -87,13 +91,14 @@ import {
   EDITING_EDITCOLUMNNAME_OPTION_NAME,
   EDITING_EDITROWKEY_OPTION_NAME,
   EDITING_NAMESPACE,
-  EDITING_POPUP_OPTION_NAME,
   EDITORS_INPUT_SELECTOR,
   FOCUSABLE_ELEMENT_SELECTOR,
   INSERT_INDEX,
   METHOD_NAMES,
   NEW_ROW_POSITION,
   REQUIRED_EDITOR_LABELLEDBY_MODES,
+  REVERT_BUTTON_NAME,
+  SAVE_BUTTON_NAME,
   TARGET_COMPONENT_NAME,
 } from './const';
 import {
@@ -124,7 +129,6 @@ import type {
   EditingColumn,
   EditingDefaultOptions,
   EditingModuleOptionChanged,
-  EditingOptions,
   EditingRowsViewExtension,
   EditingStartOptions,
   EditorCellOptions,
@@ -162,7 +166,7 @@ export class EditingController extends modules.ViewController {
 
   protected _rowsView!: RowsView;
 
-  private _headerPanelView!: HeaderPanel;
+  protected _headerPanelView?: HeaderPanel;
 
   private _lastOperation?: DeferredObj<unknown> | null;
 
@@ -204,6 +208,10 @@ export class EditingController extends modules.ViewController {
     this._columnsResizerController = this.getController('columnsResizer');
     this._rowsView = this.getView('rowsView');
     this._headerPanelView = this.getView('headerPanel');
+    this._headerPanelView?.registerToolbarItem(
+      ADD_ROW_BUTTON_NAME,
+      () => (this.option('editing.allowAdding') ? this.prepareButtonItem('addRow', 'addRow', 20) : undefined),
+    );
     this._lastOperation = null;
     // a copy of editing.changes, compared in optionChanged
     this._changes = [];
@@ -607,8 +615,12 @@ export class EditingController extends modules.ViewController {
     super._silentOption(name, value);
   }
 
-  public optionChanged(args: OptionChanged): void {
+  public optionChanged(args: EditingModuleOptionChanged): void {
     if (args.name === 'editing') {
+      if (isOptionAffected(args.fullName, args.value, EDIT_BUTTONS_OPTION_NAMES)) {
+        EDIT_BUTTON_NAMES.forEach((name) => this._headerPanelView?.refreshToolbarByItem(name));
+      }
+
       if (args.fullName === EDITING_EDITROWKEY_OPTION_NAME) {
         this._handleEditRowKeyChange(args);
       } else if (args.fullName === EDITING_CHANGES_OPTION_NAME) {
@@ -630,6 +642,8 @@ export class EditingController extends modules.ViewController {
         this._resetEditColumnName();
         this._resetEditRowKey();
       }
+      args.handled = true;
+    } else if (args.name === 'useLegacyColumnButtonTemplate') {
       args.handled = true;
     } else {
       super.optionChanged(args);
@@ -2120,8 +2134,8 @@ export class EditingController extends modules.ViewController {
     if (this._headerPanelView) {
       const isButtonDisabled = this._isEditButtonDisabled();
 
-      this._headerPanelView.setToolbarItemDisabled('saveButton', isButtonDisabled);
-      this._headerPanelView.setToolbarItemDisabled('revertButton', isButtonDisabled);
+      this._headerPanelView.setToolbarItemDisabled(SAVE_BUTTON_NAME, isButtonDisabled);
+      this._headerPanelView.setToolbarItemDisabled(REVERT_BUTTON_NAME, isButtonDisabled);
     }
   }
 
@@ -2651,7 +2665,6 @@ export class EditingController extends modules.ViewController {
   }
 
   protected prepareButtonItem(
-    headerPanel: HeaderPanel,
     name: string,
     methodName: string,
     sortIndex: number,
@@ -2670,10 +2683,11 @@ export class EditingController extends modules.ViewController {
     };
 
     const className = classNameButtonByNames[name];
+    const buttonClass = this._headerPanelView?.getToolbarButtonClass(
+      `${CLASSES.editButton} ${this.addWidgetPrefix(className)}-button`,
+    ) ?? '';
     const onInitialized = (e: ButtonInitializedEvent): void => {
-      $(e.element).addClass(headerPanel.getToolbarButtonClass(
-        `${CLASSES.editButton} ${this.addWidgetPrefix(className)}-button`,
-      ));
+      $(e.element).addClass(buttonClass);
     };
     const hintText = titleButtonTextByClassNames[name];
     const isButtonDisabled = (className === 'save' || className === 'cancel')
@@ -2700,17 +2714,6 @@ export class EditingController extends modules.ViewController {
       locateInMenu: 'auto',
       sortIndex,
     };
-  }
-
-  public prepareEditButtons(headerPanel: HeaderPanel): ToolbarItem[] {
-    const editingOptions: EditingOptions = this.option('editing') ?? {};
-    const buttonItems: ToolbarItem[] = [];
-
-    if (editingOptions.allowAdding) {
-      buttonItems.push(this.prepareButtonItem(headerPanel, 'addRow', 'addRow', 20));
-    }
-
-    return buttonItems;
   }
 
   /**
@@ -3117,44 +3120,6 @@ const rowsView = <TBase extends ModuleType<RowsView>>(
   public editCellPrepared($cell: dxElementWrapper): void {}
 };
 
-const headerPanel = (
-  Base: ModuleType<HeaderPanel>,
-): ModuleType<HeaderPanel> => class HeaderPanelEditingExtender extends Base {
-  public optionChanged(args: EditingModuleOptionChanged): void {
-    const { fullName } = args;
-    switch (args.name) {
-      case 'editing': {
-        const excludedOptions = [
-          EDITING_POPUP_OPTION_NAME,
-          EDITING_CHANGES_OPTION_NAME,
-          EDITING_EDITCOLUMNNAME_OPTION_NAME,
-          EDITING_EDITROWKEY_OPTION_NAME,
-        ];
-        const shouldInvalidate = fullName
-          && !excludedOptions.some((optionName) => optionName === fullName);
-
-        if (shouldInvalidate) {
-          this._invalidate();
-        }
-        super.optionChanged(args);
-        break;
-      }
-      case 'useLegacyColumnButtonTemplate':
-        args.handled = true;
-        break;
-      default:
-        super.optionChanged(args);
-    }
-  }
-
-  protected _getToolbarItems(): ToolbarItem[] {
-    const items = super._getToolbarItems();
-    const editButtonItems = this._editingController.prepareEditButtons(this);
-
-    return editButtonItems.concat(items);
-  }
-};
-
 export const editingModule = {
   defaultOptions(): EditingDefaultOptions {
     return {
@@ -3201,7 +3166,6 @@ export const editingModule = {
     },
     views: {
       rowsView,
-      headerPanel,
     },
   },
 };

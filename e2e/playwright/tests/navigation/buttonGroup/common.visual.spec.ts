@@ -6,7 +6,7 @@ import { createWidget } from '../../../helpers/createWidget';
 import { appendElementTo, setAttribute, setStyleAttribute } from '../../../helpers/domUtils';
 import { testScreenshot } from '../../../helpers/screenshots';
 
-const typedItems: Item[] = ['danger', 'default', 'normal', 'success'].map((type: ButtonType) => ({ type, text: type }));
+const typedItems: Item[] = (['danger', 'default', 'normal', 'success'] as const).map((type: ButtonType) => ({ type, text: type }));
 const iconItems: Item[] = [
   { icon: 'find', text: 'find' },
   { icon: 'find' },
