@@ -40,11 +40,11 @@ class Configuration {
 
   private _prevNestedConfigOptions: any;
 
-  private _emitOptionChanged: EmitOptionChangedFunc;
+  private _emitOptionChanged: EmitOptionChangedFunc | undefined;
 
   private _componentChanges: IComponentInfo[];
 
-  private _options: string[];
+  private _options!: string[];
 
   constructor(
     updateFunc: UpdateFunc,

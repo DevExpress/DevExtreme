@@ -91,7 +91,7 @@ export default class Compiler {
     return result;
   };
 
-  collector = (maps: sass.SassMap[]): sass.Value => {
+  collector = (maps: sass.Value[]): sass.Value => {
     maps.forEach((map) => {
       map.asList.forEach((value) => {
         if (value.get(1) === sass.sassNull) {

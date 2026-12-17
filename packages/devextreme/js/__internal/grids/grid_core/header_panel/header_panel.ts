@@ -133,7 +133,7 @@ export class HeaderPanel extends ColumnsView {
   }
 
   /**
-   * @extended: editing, DataGrid's export, DataGrid's grouping
+   * @extended: DataGrid's export, DataGrid's grouping
    */
   protected _getToolbarItems(): ToolbarItem[] {
     return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
