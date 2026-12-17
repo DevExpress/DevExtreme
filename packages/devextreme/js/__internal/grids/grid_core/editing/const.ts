@@ -63,6 +63,21 @@ export const EDITING_EDITROWKEY_OPTION_NAME = 'editing.editRowKey';
 export const EDITING_EDITCOLUMNNAME_OPTION_NAME = 'editing.editColumnName';
 export const EDITING_CHANGES_OPTION_NAME = 'editing.changes';
 
+export const ADD_ROW_BUTTON_NAME = 'addRowButton';
+export const SAVE_BUTTON_NAME = 'saveButton';
+export const REVERT_BUTTON_NAME = 'revertButton';
+export const EDIT_BUTTON_NAMES = [ADD_ROW_BUTTON_NAME, SAVE_BUTTON_NAME, REVERT_BUTTON_NAME];
+
+export const EDIT_BUTTONS_OPTION_NAMES = [
+  'editing.allowAdding',
+  'editing.allowUpdating',
+  'editing.allowDeleting',
+  'editing.mode',
+  'editing.texts.addRow',
+  'editing.texts.saveAllChanges',
+  'editing.texts.cancelAllChanges',
+];
+
 export const TARGET_COMPONENT_NAME = 'targetComponent';
 
 export const EDITORS_TEXTAREA_SELECTOR = 'textarea:not([hidden])';
