@@ -81,6 +81,7 @@ export class GridServerRenderingTracker extends ServerRenderingTracker {
   protected onLoadError(): void {
     this.failedDataSource = this.dataSource;
     this.awaitingDataChange = false;
+    this.awaitingColumnsChange = false;
   }
 
   private readonly handleDataChanged = (): void => {
