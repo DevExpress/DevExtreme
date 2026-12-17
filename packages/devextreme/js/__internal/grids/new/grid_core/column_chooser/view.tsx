@@ -1,6 +1,5 @@
 import type { ColumnChooserMode } from '@js/common/grids';
 import type { DxElement } from '@js/core/element';
-import messageLocalization from '@js/localization/message';
 import type dxPopup from '@js/ui/popup';
 import type dxTreeView from '@js/ui/tree_view';
 import type { Properties as TreeViewProperties } from '@js/ui/tree_view';
@@ -43,8 +42,7 @@ export class ColumnChooserView extends View<ColumnChooserProps> {
   }));
 
   private readonly dragAndDropModeConfig: ReadonlySignal<TreeViewProperties> = computed(() => ({
-    noDataText: this.options.oneWay('columnChooser.emptyPanelText').value
-      ?? messageLocalization.format('dxDataGrid-columnChooserEmptyText'),
+    noDataText: this.options.oneWay('columnChooser.emptyPanelText').value,
     activeStateEnabled: false,
   }));
 

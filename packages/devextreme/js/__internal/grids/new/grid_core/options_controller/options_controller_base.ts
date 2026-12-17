@@ -5,12 +5,11 @@ import type { ReadonlySignal, Signal } from '@ts/core/state_manager/index';
 import {
   computed, effect, signal, track,
 } from '@ts/core/state_manager/index';
-import { extend } from '@ts/core/utils/extend';
 import type { ComponentType } from 'inferno';
 
 import { TemplateWrapper } from '../inferno_wrappers/template_wrapper';
 import type { Template } from '../types';
-import { getTreeNodeByPath, mergeOptionTrees } from '../utils/tree/index';
+import { getTreeNodeByPath, mergeOptionTrees, mergeWithDefaults } from '../utils/tree/index';
 import type {
   ActionProperty, InternalOptionsState, OptionWithChanges,
   PropertyWithDefaults,
@@ -63,7 +62,7 @@ export class OptionsController<
     this.defaults = component._getDefaultOptions?.() ?? {};
 
     this.internalOptions = signal({
-      options: extend(true, {}, component.option()),
+      options: mergeWithDefaults(this.defaults, component.option()),
       changes: null,
     });
 

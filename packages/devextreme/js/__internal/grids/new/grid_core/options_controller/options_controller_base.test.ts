@@ -238,6 +238,22 @@ describe('oneWay', () => {
         expect(value.peek()).toStrictEqual(arrayOptions.value);
       });
 
+      it('should have initial empty value if empty array passed in config', () => {
+        const { optionsController } = setup<ArrayOptions>({ value: [] }, defaultArrayOptions);
+
+        const value = optionsController.oneWay('value');
+
+        expect(value.peek()).toStrictEqual([]);
+      });
+
+      it('should have initial value same as passed in config if it is shorter than default', () => {
+        const { optionsController } = setup<ArrayOptions>({ value: ['A'] }, defaultArrayOptions);
+
+        const value = optionsController.oneWay('value');
+
+        expect(value.peek()).toStrictEqual(['A']);
+      });
+
       it('should have initial default value if config options is undefined', () => {
         const { optionsController } = setup({}, defaultArrayOptions);
 

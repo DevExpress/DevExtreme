@@ -73,9 +73,8 @@ export class ColumnChooser extends Component<ColumnChooserProps> {
 
     const treeView = this.getTreeView();
 
-    const actualTitle = title || messageLocalization.format('dxDataGrid-columnChooserTitle');
     const toolbarItems = [
-      { text: actualTitle, toolbar: 'top' as const, location: 'before' as const },
+      { text: title, toolbar: 'top' as const, location: 'before' as const },
     ];
 
     return (
