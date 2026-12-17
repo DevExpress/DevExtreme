@@ -133,7 +133,7 @@ export class HeaderPanel extends ColumnsView {
   }
 
   /**
-   * @extended: column_chooser, editing, filter_row
+   * @extended: editing, filter_row, DataGrid's export, DataGrid's grouping
    */
   protected _getToolbarItems(): ToolbarItem[] {
     return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
@@ -310,9 +310,6 @@ export class HeaderPanel extends ColumnsView {
     super.optionChanged(args);
   }
 
-  /**
-   * @extended: column_chooser, editing
-   */
   public isVisible(): boolean {
     return !!this._toolbarOptions?.visible;
   }

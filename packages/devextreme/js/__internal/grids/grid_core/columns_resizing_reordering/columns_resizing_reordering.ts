@@ -24,6 +24,7 @@ import type { GroupPanel } from '@js/ui/data_grid';
 import swatchContainer from '@ts/core/utils/swatch_container';
 import { WIDGET_CLASS } from '@ts/core/widget/widget';
 import eventsEngine from '@ts/events/core/events_engine';
+import type { ColumnChooserView } from '@ts/grids/grid_core/column_chooser/column_chooser_view';
 import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_headers/const';
 import { getDraggingPanelBoundingRects } from '@ts/grids/grid_core/columns_resizing_reordering/utils';
 import type { EditorFactory } from '@ts/grids/grid_core/editor_factory/editor_factory';
@@ -35,7 +36,6 @@ import type { ScrollPosition } from '@ts/grids/grid_core/views/types';
 import { isPercentWidth } from '@ts/grids/grid_core/views/utils';
 import type Scrollable from '@ts/ui/scroll_view/scrollable';
 
-import type { ColumnChooserView } from '../column_chooser/column_chooser';
 import type { ColumnHeadersView } from '../column_headers/column_headers';
 import type { ColumnsController } from '../columns_controller/columns_controller';
 import type { Column, ColumnIndex, DropLocationNames } from '../columns_controller/types';

@@ -1,8 +1,8 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import type { Callback } from '@js/core/utils/callbacks';
 import type { DxEvent, PointerInteractionEvent } from '@js/events';
+import type { ColumnChooserView } from '@ts/grids/grid_core/column_chooser/column_chooser_view';
 
-import type { ColumnChooserView } from '../column_chooser/column_chooser';
 import type { ColumnHeadersView } from '../column_headers/column_headers';
 import type { Column, ColumnIndex, DropLocationNames } from '../columns_controller/types';
 import type { HeaderPanel } from '../header_panel/header_panel';
