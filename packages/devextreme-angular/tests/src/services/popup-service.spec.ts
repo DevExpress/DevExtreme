@@ -243,4 +243,14 @@ describe('DxPopupService content bindings', () => {
 
     expect(destroySpy).toHaveBeenCalledOnce();
   });
+
+  it('destroys the popup and keeps the original error when onInitialized throws', () => {
+    const destroySpy = vi.spyOn(DxPopupComponent.prototype, 'ngOnDestroy');
+
+    expect(() => popupService.open(InputContentComponent, {
+      onInitialized: () => { throw new Error('onInitialized failed'); },
+    })).toThrow('onInitialized failed');
+
+    expect(destroySpy).toHaveBeenCalledOnce();
+  });
 });

@@ -4593,6 +4593,40 @@ QUnit.module('Memory Leaks', {
     });
 });
 
+QUnit.module('Dispose before the first render', {
+    beforeEach: function() {
+        this.$element = $('#overlay');
+
+        // Framework wrappers lock updates this way, so the overlay is not rendered until they unlock it
+        this.createLockedOverlay = (options) => new Overlay(this.$element, {
+            ...options,
+            onInitializing() {
+                this.beginUpdate();
+            },
+        });
+    },
+    afterEach: function() {
+        this.$element.remove();
+    }
+}, () => {
+    [false, true].forEach((visible) => {
+        QUnit.test(`dispose should not throw if the overlay is not rendered, visible=${visible}`, function(assert) {
+            const instance = this.createLockedOverlay({ visible, shading: true });
+
+            assert.notOk(instance.$wrapper(), 'overlay is not rendered');
+
+            let error;
+            try {
+                instance.dispose();
+            } catch(e) {
+                error = e;
+            }
+
+            assert.strictEqual(error, undefined, 'no error is thrown');
+        });
+    });
+});
+
 QUnit.module('document size subscription', {
     beforeEach: function() {
         fx.off = true;

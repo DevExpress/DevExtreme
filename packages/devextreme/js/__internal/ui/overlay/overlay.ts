@@ -1489,7 +1489,7 @@ class Overlay<
 
   _isAllWindowCovered(): boolean {
     const { shading } = this.option();
-    const element = this._positionController.$visualContainer?.get(0);
+    const element = this._positionController?.$visualContainer?.get(0);
 
     return isWindow(element) && Boolean(shading);
   }
@@ -1635,7 +1635,8 @@ class Overlay<
 
     this._destroyTabTerminator();
 
-    this._positionController.clean();
+    // The position controller is created on the first render, which a widget wrapper can skip
+    this._positionController?.clean();
 
     this._actions = {};
     this._parentsScrollSubscriptionInfo = undefined;

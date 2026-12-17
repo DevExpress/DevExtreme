@@ -56,9 +56,7 @@ export class DxPopupService {
     try {
       componentRef.changeDetectorRef.detectChanges();
     } catch (error) {
-      try {
-        componentRef.destroy();
-      } catch {}
+      componentRef.destroy();
 
       throw error;
     }
