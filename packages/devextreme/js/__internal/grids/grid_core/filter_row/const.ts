@@ -1,5 +1,9 @@
 import type { FilterRowOperationDescriptions as OperationDescriptions } from '@js/common/grids';
 
+export const APPLY_FILTER_BUTTON_NAME = 'applyFilterButton';
+
+export const APPLY_FILTER_BUTTON_OPTIONS = ['visible', 'applyFilter', 'applyFilterText'];
+
 export const CLASSES = {
   filterRow: 'filter-row',
   filterRangeContent: 'dx-filter-range-content',

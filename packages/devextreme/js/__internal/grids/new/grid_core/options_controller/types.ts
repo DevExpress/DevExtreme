@@ -17,13 +17,27 @@ export type PropertyType<
   ? unknown
   : PropertyTypeBase<TProps, TProp> | undefined;
 
+type DefinedKeys<T> = {
+  [TName in keyof T]-?: undefined extends T[TName] ? never : TName;
+}[keyof T];
+
+type WithDefaultKeys<TValue, TDefault> = TValue
+  & Required<Pick<TValue, DefinedKeys<TDefault> & keyof TValue>>;
+
+type MergedWithDefault<TValue, TDefault> = TValue extends
+readonly unknown[] | ((...args: never[]) => unknown)
+  ? TValue | TDefault
+  : TValue extends object
+    ? WithDefaultKeys<TValue, TDefault>
+    : TValue | TDefault;
+
 export type PropertyWithDefaults<
   TProps,
   TDefaults,
   TProp extends string,
 > = unknown extends PropertyType<TDefaults, TProp>
   ? PropertyType<TProps, TProp>
-  : NonNullable<PropertyType<TProps, TProp>> | PropertyTypeBase<TDefaults, TProp>;
+  : MergedWithDefault<NonNullable<PropertyType<TProps, TProp>>, PropertyTypeBase<TDefaults, TProp>>;
 
 export type TemplateProperty<
   TProps,
