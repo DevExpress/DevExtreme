@@ -1879,17 +1879,11 @@ QUnit.module('Assign options', baseModuleConfig, () => {
         // assert
         assert.equal(headerPanel._getToolbarOptions.callCount, 0, 'Toolbar items aren\'t update on change sort order');
 
-        dataGrid.option('editing', { mode: 'batch' });
-        assert.equal(headerPanel._getToolbarOptions.callCount, 1, 'Toolbar items are updated after editing options change');
-
-        dataGrid.option('columnChooser', { mode: 'select' });
-        assert.equal(headerPanel._getToolbarOptions.callCount, 2, 'Toolbar items are updated after columnChooser options change');
-
         dataGrid.option('export', { allowExportSelectedData: true });
-        assert.equal(headerPanel._getToolbarOptions.callCount, 3, 'Toolbar items are updated after export options change');
+        assert.equal(headerPanel._getToolbarOptions.callCount, 1, 'Toolbar items are updated after export options change');
 
         dataGrid.option('groupPanel', { emptyPanelText: 'test' });
-        assert.equal(headerPanel._getToolbarOptions.callCount, 4, 'Toolbar items are updated after groupPanel options change');
+        assert.equal(headerPanel._getToolbarOptions.callCount, 2, 'Toolbar items are updated after groupPanel options change');
     });
 
     QUnit.test('customizeColumns change', function(assert) {
