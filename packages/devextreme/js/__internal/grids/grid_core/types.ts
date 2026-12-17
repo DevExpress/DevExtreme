@@ -326,7 +326,7 @@ type ControllerTypes = {
 };
 
 export interface Views {
-  columnChooserView: import('./column_chooser/column_chooser').ColumnChooserView;
+  columnChooserView: import('./column_chooser/column_chooser_view').ColumnChooserView;
   columnHeadersView: import('./column_headers/column_headers').ColumnHeadersView;
   headerPanel: import('./header_panel/header_panel').HeaderPanel;
   headerFilterView: import('./header_filter/header_filter_core').HeaderFilterView;

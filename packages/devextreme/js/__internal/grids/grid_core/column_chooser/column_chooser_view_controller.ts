@@ -9,7 +9,7 @@ import type { OptionChanged } from '@ts/grids/grid_core/types';
 import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 import type { InternalPositionConfig } from '@ts/ui/overlay/overlay';
 
-import type { ColumnChooserView } from './column_chooser';
+import type { ColumnChooserView } from './column_chooser_view';
 import { CLASSES, COLUMN_CHOOSER_BUTTON_NAME, ICONS } from './const';
 
 const TOOLBAR_ITEM_OPTION_NAMES = ['enabled', 'title'];
