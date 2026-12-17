@@ -28,9 +28,8 @@
     "strict": true,
     // TODO: set to true
     "noImplicitAny": false,
-    // TODO: set to true after typescript update
-    //"useUnknownInCatchVariables": true,
-    //"noImplicitOverride": true,
+    // TODO: set to true
+    "noImplicitOverride": false,
     "rootDir": "..",
     "paths": {
       "@ts/*": [
