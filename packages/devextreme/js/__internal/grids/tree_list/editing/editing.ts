@@ -297,7 +297,6 @@ treeListCore.registerModule('editing', {
     },
     views: {
       rowsView,
-      headerPanel: editingModule.extenders.views.headerPanel,
     },
   },
 });
