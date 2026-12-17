@@ -1,6 +1,4 @@
-/* eslint-disable max-classes-per-file */
 import messageLocalization from '@js/common/core/localization/message';
-import type { ColumnChooser } from '@js/common/grids';
 import type { DxElement } from '@js/core/element';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
@@ -15,20 +13,15 @@ import type {
   ContentReadyEvent, OptionChangedEvent, Properties as TreeViewProperties, SelectionChangedEvent,
 } from '@js/ui/tree_view';
 import TreeView from '@js/ui/tree_view';
+import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 import type { DataChange } from '@ts/grids/grid_core/data_controller/types';
+import type { OptionChanged } from '@ts/grids/grid_core/types';
+import { ColumnsView } from '@ts/grids/grid_core/views/columns_view';
 import type { BoundingRect } from '@ts/grids/grid_core/views/types';
 import type { PopupProperties } from '@ts/ui/popup/popup';
 import { NODE_CLASS } from '@ts/ui/tree_view/tree_view.base';
 
-import type { ColumnHeadersView } from '../column_headers/column_headers';
-import type { ColumnsController } from '../columns_controller/columns_controller';
-import type {
-  Column, ColumnIndex, ColumnsChanges, DropLocationNames,
-} from '../columns_controller/types';
-import type { ModuleType, OptionChanged } from '../types';
-import { ColumnsView } from '../views/columns_view';
-import { ColumnChooserViewController } from './column_chooser_view_controller';
-import { CLASSES, defaultOptions } from './const';
+import { CLASSES } from './const';
 import type { ColumnChooserItem, NodeInternal } from './types';
 
 const COLUMN_OPTIONS_USED_IN_ITEMS: (keyof Column)[] = [
@@ -487,53 +480,3 @@ export class ColumnChooserView extends ColumnsView {
     return isEnabled && hiddenColumns.length > 0;
   }
 }
-
-const columns = (
-  Base: ModuleType<ColumnsController>,
-): ModuleType<ColumnsController> => class ColumnsChooserColumnsControllerExtender extends Base {
-  public allowMoveColumn(
-    fromVisibleIndex: ColumnIndex,
-    toVisibleIndex: ColumnIndex,
-    sourceLocation: DropLocationNames,
-    targetLocation: DropLocationNames,
-  ): boolean | undefined {
-    const isSelectMode = this.option('columnChooser.mode') === 'select';
-    const isMoveColumnDisallowed = isSelectMode && targetLocation === 'columnChooser';
-
-    return isMoveColumnDisallowed
-      ? false
-      : super.allowMoveColumn(fromVisibleIndex, toVisibleIndex, sourceLocation, targetLocation);
-  }
-};
-
-const columnHeadersView = (
-  Base: ModuleType<ColumnHeadersView>,
-): ModuleType<ColumnHeadersView> => class ColumnChooserColumnHeadersExtender extends Base {
-  public allowDragging(column: Column): boolean | undefined {
-    const isDragMode = !this._columnChooserView.isSelectMode();
-    const isColumnChooserVisible = this._columnChooserView.isColumnChooserVisible();
-
-    return (isDragMode && isColumnChooserVisible && !!column.allowHiding)
-      || super.allowDragging(column);
-  }
-};
-
-export const columnChooserModule = {
-  defaultOptions(): { columnChooser: ColumnChooser } {
-    return defaultOptions;
-  },
-  controllers: {
-    columnChooser: ColumnChooserViewController,
-  },
-  views: {
-    columnChooserView: ColumnChooserView,
-  },
-  extenders: {
-    views: {
-      columnHeadersView,
-    },
-    controllers: {
-      columns,
-    },
-  },
-};

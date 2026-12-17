@@ -31,7 +31,7 @@ import supportUtils from '@ts/core/utils/support';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { AdaptiveColumnsViewController } from '@ts/grids/grid_core/adaptivity/adaptivity';
 import { HIDDEN_COLUMNS_WIDTH } from '@ts/grids/grid_core/adaptivity/const';
-import type { ColumnChooserView } from '@ts/grids/grid_core/column_chooser/column_chooser';
+import type { ColumnChooserView } from '@ts/grids/grid_core/column_chooser/column_chooser_view';
 import type { ColumnChooserViewController } from '@ts/grids/grid_core/column_chooser/column_chooser_view_controller';
 import { CLASSES as COLUMN_FIXING_CLASSES } from '@ts/grids/grid_core/column_fixing/const';
 import { CLASSES as COLUMN_HEADERS_CLASSES } from '@ts/grids/grid_core/column_headers/const';
