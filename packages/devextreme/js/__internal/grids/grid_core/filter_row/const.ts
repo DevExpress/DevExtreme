@@ -2,7 +2,11 @@ import type { FilterRowOperationDescriptions as OperationDescriptions } from '@j
 
 export const APPLY_FILTER_BUTTON_NAME = 'applyFilterButton';
 
-export const APPLY_FILTER_BUTTON_OPTIONS = ['visible', 'applyFilter', 'applyFilterText'];
+export const APPLY_FILTER_BUTTON_OPTION_NAMES = [
+  'filterRow.visible',
+  'filterRow.applyFilter',
+  'filterRow.applyFilterText',
+];
 
 export const CLASSES = {
   filterRow: 'filter-row',
