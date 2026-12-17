@@ -53,6 +53,7 @@ import type { EditorFactory } from '@ts/grids/grid_core/editor_factory/editor_fa
 import type { FocusController } from '@ts/grids/grid_core/focus/focus';
 import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
+import { isOptionAffected } from '@ts/grids/grid_core/header_panel/utils';
 import type { KeyboardNavigationController } from '@ts/grids/grid_core/keyboard_navigation/keyboard_navigation';
 import { CLASSES as MASTER_DETAIL_CLASSES } from '@ts/grids/grid_core/master_detail/const';
 import modules from '@ts/grids/grid_core/modules/modules';
@@ -81,6 +82,7 @@ import {
   DATA_CHANGE_TYPE,
   DEFAULT_START_EDIT_ACTION,
   EDIT_BUTTON_NAMES,
+  EDIT_BUTTONS_OPTION_NAMES,
   EDIT_ICON_CLASS,
   EDIT_LINK_CLASS,
   EDIT_MODE,
@@ -106,7 +108,6 @@ import {
   getButtonName,
   getEditingTexts,
   isCellBasedEditMode,
-  isEditButtonsOption,
   isEditingCell,
   isEditingOrShowEditorAlwaysDataCell,
   isRowBasedEditMode,
@@ -616,7 +617,7 @@ export class EditingController extends modules.ViewController {
 
   public optionChanged(args: EditingModuleOptionChanged): void {
     if (args.name === 'editing') {
-      if (isEditButtonsOption(args.fullName, args.value)) {
+      if (isOptionAffected(args.fullName, args.value, EDIT_BUTTONS_OPTION_NAMES)) {
         EDIT_BUTTON_NAMES.forEach((name) => this._headerPanelView?.refreshToolbarByItem(name));
       }
 
