@@ -261,7 +261,7 @@ describe('Bugs', () => {
   });
 });
 
-describe('ColumnChooserController', () => {
+describe('ColumnChooserViewController', () => {
   beforeEach(() => {
     beforeTest();
     jest.spyOn(errors, 'log').mockImplementation(jest.fn());
