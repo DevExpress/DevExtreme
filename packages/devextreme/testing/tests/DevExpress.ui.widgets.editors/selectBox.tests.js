@@ -6555,3 +6555,53 @@ QUnit.module('the "customItemCreateEvent" option', {
         });
     });
 });
+
+QUnit.module('valueTemplate', moduleSetup, () => {
+    const VALUE_TEMPLATE_WRAPPER_CLASS = 'dx-dropdowneditor-value-template-wrapper';
+
+    const createSelectBox = (options = {}) => $('#selectBox').dxSelectBox({
+        items: [{ id: 1, name: 'One' }, { id: 2, name: 'Two' }],
+        valueExpr: 'id',
+        displayExpr: 'name',
+        value: 1,
+        valueTemplate: (item) => $('<span>').addClass('custom').text(`[${item.name}]`),
+        ...options,
+    });
+
+    QUnit.test('should render the template with the selected item', function(assert) {
+        const $selectBox = createSelectBox();
+
+        assert.strictEqual($selectBox.find(`.${VALUE_TEMPLATE_WRAPPER_CLASS} .custom`).text(), '[One]');
+    });
+
+    QUnit.test('should keep the display text in the input', function(assert) {
+        const $selectBox = createSelectBox();
+
+        assert.strictEqual($selectBox.find(`.${TEXTEDITOR_INPUT_CLASS}`).val(), 'One');
+    });
+
+    QUnit.test('should rerender the template after the value is changed', function(assert) {
+        const $selectBox = createSelectBox();
+
+        $selectBox.dxSelectBox('option', 'value', 2);
+
+        assert.strictEqual($selectBox.find(`.${VALUE_TEMPLATE_WRAPPER_CLASS}`).text(), '[Two]');
+    });
+
+    QUnit.test('should not render the template if the value is empty', function(assert) {
+        const $selectBox = createSelectBox({ value: null });
+
+        assert.strictEqual($selectBox.find(`.${VALUE_TEMPLATE_WRAPPER_CLASS}`).length, 0);
+    });
+
+    [
+        { searchEnabled: true },
+        { acceptCustomValue: true },
+    ].forEach((options) => {
+        QUnit.test(`should not render the template if the input is editable, ${JSON.stringify(options)}`, function(assert) {
+            const $selectBox = createSelectBox(options);
+
+            assert.strictEqual($selectBox.find(`.${VALUE_TEMPLATE_WRAPPER_CLASS}`).length, 0);
+        });
+    });
+});

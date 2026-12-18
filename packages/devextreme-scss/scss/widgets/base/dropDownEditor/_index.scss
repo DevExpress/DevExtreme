@@ -57,6 +57,19 @@ $dropdowneditor-icon-idle-opacity: null !default;
   align-items: center;
 }
 
+.dx-dropdowneditor-value-template-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dx-dropdowneditor-with-value-template .dx-texteditor-input {
+  color: transparent;
+}
+
 .dx-dropdowneditor-active {
   .dx-dropdowneditor-icon {
     opacity: $dropdowneditor-icon-idle-opacity;

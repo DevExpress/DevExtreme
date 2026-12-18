@@ -45,7 +45,7 @@ interface SelectBoxProperties extends Omit<Properties,
 | 'onOpened' | 'onClosed'
 | 'onChange' | 'onCopy' | 'onCut' | 'onEnterKey' | 'onFocusIn' | 'onFocusOut' | 'onInput' | 'onKeyDown' | 'onKeyUp' | 'onPaste'
 | 'onValueChanged' | 'validationMessagePosition' | 'onContentReady' | 'onDisposing' | 'onOptionChanged' | 'onInitialized'
-| 'dropDownOptions' | 'fieldTemplate'>, DropDownEditorInternalProperties {
+| 'dropDownOptions' | 'fieldTemplate' | 'valueTemplate'>, DropDownEditorInternalProperties {
   onValueChanged?: (e: ValueChangedEvent) => void;
 
   selectionMode?: SingleOrMultiple;
