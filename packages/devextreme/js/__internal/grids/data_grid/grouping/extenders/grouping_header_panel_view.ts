@@ -63,7 +63,6 @@ export const groupingHeaderPanelViewExtender = (
       },
       location: 'before',
       locateInMenu: 'never',
-      sortIndex: 1,
     };
 
     return toolbarItem;

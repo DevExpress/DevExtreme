@@ -156,73 +156,20 @@ describe('HeaderPanel', () => {
     });
   });
 
-  describe('_sortToolbarItems', () => {
-    it('should sort items by sortIndex ascending', async () => {
+  describe('sortToolbarItems', () => {
+    it('should order the listed items as the predefined toolbar item order of the grid lists them', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
       });
-
       const headerPanel = getHeaderPanel(instance);
 
-      headerPanel.registerToolbarItem('c', () => ({
-        text: 'C', name: 'c', sortIndex: 30, location: 'after',
-      }));
-      headerPanel.registerToolbarItem('a', () => ({
-        text: 'A', name: 'a', sortIndex: 10, location: 'after',
-      }));
-      headerPanel.registerToolbarItem('b', () => ({
-        text: 'B', name: 'b', sortIndex: 20, location: 'after',
-      }));
-
-      headerPanel.render();
-      const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items;
-
-      const names = toolbarItems?.map((item) => item.name);
-      expect(names).toEqual(['a', 'b', 'c']);
-    });
-
-    it('should treat missing sortIndex as 0', async () => {
-      const { instance } = await createDataGrid({
-        dataSource: [{ id: 1 }],
-      });
-
-      const headerPanel = getHeaderPanel(instance);
-
-      headerPanel.registerToolbarItem('withIndex', () => ({
-        text: 'With', name: 'withIndex', sortIndex: 10, location: 'after',
-      }));
-      headerPanel.registerToolbarItem('noIndex', () => ({
-        text: 'No', name: 'noIndex', location: 'before',
-      }));
-
-      headerPanel.render();
-      const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items;
-
-      const names = toolbarItems?.map((item) => item.name);
-      expect(names).toEqual(['noIndex', 'withIndex']);
-    });
-
-    it('should not mutate the original items array', async () => {
-      const { instance } = await createDataGrid({
-        dataSource: [{ id: 1 }],
-      });
-
-      const headerPanel = getHeaderPanel(instance);
-
-      headerPanel.registerToolbarItem('b', () => ({
-        text: 'B', name: 'b', sortIndex: 20, location: 'after',
-      }));
-      headerPanel.registerToolbarItem('a', () => ({
-        text: 'A', name: 'a', sortIndex: 10, location: 'after',
-      }));
-
-      const itemsBefore = headerPanel.getToolbarItems();
-      const firstItemNameBefore = itemsBefore[0].name;
-
+      headerPanel.registerToolbarItem('searchPanel', () => ({ text: 'Search', location: 'after' }));
+      headerPanel.registerToolbarItem('groupPanel', () => ({ text: 'Group', location: 'after' }));
       headerPanel.render();
 
-      const itemsAfter = headerPanel.getToolbarItems();
-      expect(itemsAfter[0].name).toBe(firstItemNameBefore);
+      const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items ?? [];
+
+      expect(toolbarItems.map((item) => item.name)).toEqual(['groupPanel', 'searchPanel']);
     });
   });
 
@@ -251,7 +198,6 @@ describe('HeaderPanel', () => {
         text: 'Custom',
         name: 'customItem',
         location: 'after',
-        sortIndex: 100,
       }));
 
       const items: ToolbarItem[] = headerPanel.getToolbarItems();
@@ -261,37 +207,20 @@ describe('HeaderPanel', () => {
       expect(names).toContain('customItem');
     });
 
-    it('should sort feature items and registered items together by sortIndex', async () => {
+    it('should put a registered item missing from the predefined toolbar item order after the feature items', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
         editing: { allowAdding: true },
         searchPanel: { visible: true },
       });
-
       const headerPanel = getHeaderPanel(instance);
 
-      headerPanel.registerToolbarItem('middleItem', () => ({
-        text: 'Middle',
-        name: 'middleItem',
-        location: 'after',
-        sortIndex: 45,
-      }));
-
+      headerPanel.registerToolbarItem('customItem', () => ({ text: 'Custom', location: 'after' }));
       headerPanel.render();
 
       const toolbarItems: ToolbarItem[] = headerPanel._toolbarOptions?.items ?? [];
-      const names = toolbarItems.map((i) => i.name);
 
-      const addRowIdx = names.indexOf('addRowButton');
-      const middleIdx = names.indexOf('middleItem');
-      const searchIdx = names.indexOf('searchPanel');
-
-      expect(addRowIdx).toBeGreaterThanOrEqual(0);
-      expect(middleIdx).toBeGreaterThanOrEqual(0);
-      expect(searchIdx).toBeGreaterThanOrEqual(0);
-
-      expect(addRowIdx).toBeLessThan(middleIdx);
-      expect(middleIdx).toBeLessThan(searchIdx);
+      expect(toolbarItems.map((item) => item.name)).toEqual(['addRowButton', 'searchPanel', 'customItem']);
     });
   });
 });

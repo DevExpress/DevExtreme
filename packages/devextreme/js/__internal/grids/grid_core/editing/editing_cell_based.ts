@@ -70,11 +70,11 @@ const editingControllerExtender = (
 
     this._headerPanelView?.registerToolbarItem(
       SAVE_BUTTON_NAME,
-      () => (this.needBatchButtons() ? this.prepareButtonItem('save', 'saveEditData', 21) : undefined),
+      () => (this.needBatchButtons() ? this.prepareButtonItem('save', 'saveEditData') : undefined),
     );
     this._headerPanelView?.registerToolbarItem(
       REVERT_BUTTON_NAME,
-      () => (this.needBatchButtons() ? this.prepareButtonItem('revert', 'cancelEditData', 22) : undefined),
+      () => (this.needBatchButtons() ? this.prepareButtonItem('revert', 'cancelEditData') : undefined),
     );
 
     if (needCreateHandlers) {

@@ -149,7 +149,6 @@ export class SearchPanelViewController extends modules.ViewController {
       name: SEARCH_PANEL_ITEM_NAME,
       location: 'after',
       locateInMenu: 'never',
-      sortIndex: 50,
     };
   }
 

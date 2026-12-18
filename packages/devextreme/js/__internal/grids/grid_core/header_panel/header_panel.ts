@@ -71,8 +71,22 @@ export class HeaderPanel extends ColumnsView {
       .filter(isDefined);
   }
 
+  /**
+   * @extended: DataGrid's header_panel, TreeList's header_panel
+   */
+  protected getPredefinedToolbarItemOrder(): readonly string[] {
+    return [];
+  }
+
   private sortToolbarItems(items: ToolbarItem[]): ToolbarItem[] {
-    return [...items].sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
+    const order = this.getPredefinedToolbarItemOrder();
+    const getPosition = ({ name }: ToolbarItem): number => {
+      const index = isDefined(name) ? order.indexOf(name) : -1;
+
+      return index === -1 ? order.length : index;
+    };
+
+    return [...items].sort((a, b) => getPosition(a) - getPosition(b));
   }
 
   public getToolbarButtonClass(specificClass?: string): string {
