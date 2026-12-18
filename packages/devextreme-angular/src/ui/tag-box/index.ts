@@ -183,6 +183,17 @@ export class DxTagBoxComponent extends DxComponent implements OnDestroy, Control
     }
 
     /**
+     * [descr:dxTagBoxOptions.contentTemplate]
+     */
+    @Input()
+    get contentTemplate(): any {
+        return this._getOption('contentTemplate');
+    }
+    set contentTemplate(value: any) {
+        this._setOption('contentTemplate', value);
+    }
+
+    /**
      * [descr:dxSelectBoxOptions.customItemCreateEvent]
      */
     @Input()
@@ -1011,6 +1022,11 @@ export class DxTagBoxComponent extends DxComponent implements OnDestroy, Control
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() contentTemplateChange: EventEmitter<any>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() customItemCreateEventChange: EventEmitter<string>;
 
     /**
@@ -1369,6 +1385,7 @@ export class DxTagBoxComponent extends DxComponent implements OnDestroy, Control
             { emit: 'activeStateEnabledChange' },
             { emit: 'applyValueModeChange' },
             { emit: 'buttonsChange' },
+            { emit: 'contentTemplateChange' },
             { emit: 'customItemCreateEventChange' },
             { emit: 'dataSourceChange' },
             { emit: 'deferRenderingChange' },

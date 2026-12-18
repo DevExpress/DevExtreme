@@ -103,6 +103,7 @@ type AccessibleOptions = Pick<Properties,
   "activeStateEnabled" |
   "applyValueMode" |
   "buttons" |
+  "contentTemplate" |
   "customItemCreateEvent" |
   "dataSource" |
   "deferRendering" |
@@ -199,6 +200,7 @@ const componentConfig = {
     activeStateEnabled: Boolean,
     applyValueMode: String as PropType<ApplyValueMode>,
     buttons: Array as PropType<Array<DropDownPredefinedButton | TextEditorButton>>,
+    contentTemplate: {},
     customItemCreateEvent: String,
     dataSource: [Array, Object, String] as PropType<(Array<any | CollectionWidgetItem>) | DataSource | DataSourceOptions | null | Store | string | Record<string, any>>,
     deferRendering: Boolean,
@@ -291,6 +293,7 @@ const componentConfig = {
     "update:activeStateEnabled": null,
     "update:applyValueMode": null,
     "update:buttons": null,
+    "update:contentTemplate": null,
     "update:customItemCreateEvent": null,
     "update:dataSource": null,
     "update:deferRendering": null,

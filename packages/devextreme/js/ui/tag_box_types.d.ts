@@ -20,5 +20,6 @@ export {
   SelectionChangedEvent,
   ValueChangedEvent,
   DropDownButtonTemplateData,
+  ContentTemplateData,
   Properties,
 } from './tag_box';

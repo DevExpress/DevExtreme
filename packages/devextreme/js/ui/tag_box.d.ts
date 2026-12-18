@@ -206,6 +206,12 @@ export type ValueChangedEvent = NativeEventInfo<dxTagBox, KeyboardEvent | MouseE
 /** @public */
 export type DropDownButtonTemplateData = DropDownButtonTemplateDataModel;
 
+/** @public */
+export type ContentTemplateData = {
+    component: dxTagBox;
+    readonly value?: any;
+};
+
 /**
  * @deprecated use Properties instead
  * @namespace DevExpress.ui
@@ -218,6 +224,14 @@ export interface dxTagBoxOptions extends Pick<dxSelectBoxOptions<dxTagBox>, Excl
      * @public
      */
     applyValueMode?: ApplyValueMode;
+    /**
+     * @docid
+     * @default null
+     * @type_function_param1 templateData:object
+     * @type_function_return string|Element|jQuery
+     * @public
+     */
+    contentTemplate?: template | ((templateData: ContentTemplateData, contentElement: DxElement) => string | UserDefinedElement) | null;
     /**
      * @docid
      * @default false
