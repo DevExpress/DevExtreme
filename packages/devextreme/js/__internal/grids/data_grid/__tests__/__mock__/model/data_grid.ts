@@ -4,6 +4,8 @@ import type { DataGridInstance } from '@ts/grids/grid_core/__tests__/__mock__/he
 import { DataGridBaseModel } from '@ts/grids/grid_core/__tests__/__mock__/model/data_grid_base';
 import { DropDownButtonModel } from '@ts/ui/drop_down_editor/__tests__/__mock__/model/drop_down_button';
 
+import { GroupPanelModel } from './group_panel';
+
 export class DataGridModel extends DataGridBaseModel<DataGrid> {
   protected NAME = 'dxDataGrid';
 
@@ -13,6 +15,10 @@ export class DataGridModel extends DataGridBaseModel<DataGrid> {
 
   public getExportButton(): DropDownButtonModel {
     return new DropDownButtonModel(this.root.querySelector<HTMLElement>(`.${this.addWidgetPrefix('export-button')}`));
+  }
+
+  public getGroupPanel(): GroupPanelModel {
+    return new GroupPanelModel(this.root.querySelector<HTMLElement>(`.${this.addWidgetPrefix('group-panel')}`));
   }
 
   public apiGetVisibleColumns(headerLevel?: number): Column[] {
