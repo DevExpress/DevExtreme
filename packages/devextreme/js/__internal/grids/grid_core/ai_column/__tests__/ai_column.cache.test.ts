@@ -2,6 +2,8 @@ import {
   afterEach, beforeEach, describe, expect, it, jest,
 } from '@jest/globals';
 import type { GenerateGridColumnCommandResponse, RequestParams } from '@js/common/ai-integration';
+import { CustomStore } from '@js/common/data';
+import $ from '@js/core/renderer';
 import errors from '@js/ui/widget/ui.errors';
 import { AIIntegration } from '@ts/core/ai_integration/core/ai_integration';
 
@@ -200,6 +202,146 @@ describe('Cache', () => {
       expect(sendRequestSpy).toHaveBeenCalledTimes(2);
       expect(instance.getAIColumnText('myColumn', 1)).toEqual('Response Name 1');
       expect(instance.getAIColumnText('myColumn', 2)).toEqual('Response Name 2');
+    });
+
+    it('should clear cached data on ai.prompt change batched with a change that reinitializes columns', async () => {
+      const aiIntegration = new AIIntegration({
+        sendRequest(): RequestResult {
+          return {
+            promise: Promise.resolve(JSON.stringify({ 1: 'Response 1' })),
+            abort: (): void => {},
+          };
+        },
+      });
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1, name: 'Name 1' }],
+        keyExpr: 'id',
+        columns: [
+          { dataField: 'id' },
+          { dataField: 'name' },
+          {
+            type: 'ai',
+            name: 'myColumn',
+            ai: { aiIntegration, mode: 'manual', prompt: 'Test prompt' },
+          },
+        ],
+      });
+
+      instance.sendAIColumnRequest('myColumn');
+      await Promise.resolve();
+      expect(instance.getAIColumnText('myColumn', 1)).toEqual('Response 1');
+
+      instance.beginUpdate();
+      instance.columnOption('myColumn', 'ai.prompt', 'Updated prompt');
+      instance.columnOption('name', 'dataType', 'number');
+      instance.endUpdate();
+      await Promise.resolve();
+
+      expect(instance.getAIColumnText('myColumn', 1)).toBeUndefined();
+    });
+
+    it('should not re-render rows on ai.prompt change until an async lookup batched with it is loaded', async () => {
+      const aiIntegration = new AIIntegration({
+        sendRequest(): RequestResult {
+          return {
+            promise: Promise.resolve(JSON.stringify({ 1: 'Response 1' })),
+            abort: (): void => {},
+          };
+        },
+      });
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1, name: 'Name 1' }],
+        keyExpr: 'id',
+        columns: [
+          { dataField: 'id' },
+          { dataField: 'name' },
+          {
+            type: 'ai',
+            name: 'myColumn',
+            ai: { aiIntegration, mode: 'manual', prompt: 'Test prompt' },
+          },
+        ],
+      });
+      let resolveLookup: (items: unknown[]) => void = () => {};
+      const lookupStore = new CustomStore({
+        key: 'id',
+        loadMode: 'raw',
+        load: (): Promise<unknown[]> => new Promise((resolve) => {
+          resolveLookup = resolve;
+        }),
+      });
+
+      instance.sendAIColumnRequest('myColumn');
+      await Promise.resolve();
+
+      instance.beginUpdate();
+      instance.columnOption('myColumn', 'ai.prompt', 'Updated prompt');
+      instance.columnOption('id', 'lookup', {
+        dataSource: { store: lookupStore },
+        valueExpr: 'id',
+        displayExpr: 'text',
+      });
+      instance.endUpdate();
+      await Promise.resolve();
+
+      expect(instance.getAIColumnText('myColumn', 1)).toBeUndefined();
+      expect($(instance.getCellElement(0, 0)).text()).toBe('1');
+
+      resolveLookup([{ id: 1, text: 'One' }]);
+      await Promise.resolve();
+      jest.runAllTimers();
+
+      expect($(instance.getCellElement(0, 0)).text()).toBe('One');
+    });
+
+    it.each(['ai.emptyText', 'ai.noDataText'])('should not re-render rows on %s change until an async lookup batched with it is loaded', async (optionName) => {
+      const aiIntegration = new AIIntegration({
+        sendRequest(): RequestResult {
+          return {
+            promise: Promise.resolve(JSON.stringify({ 1: 'Response 1' })),
+            abort: (): void => {},
+          };
+        },
+      });
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1, name: 'Name 1' }],
+        keyExpr: 'id',
+        columns: [
+          { dataField: 'id' },
+          { dataField: 'name' },
+          {
+            type: 'ai',
+            name: 'myColumn',
+            ai: { aiIntegration, mode: 'manual', prompt: 'Test prompt' },
+          },
+        ],
+      });
+      let resolveLookup: (items: unknown[]) => void = () => {};
+      const lookupStore = new CustomStore({
+        key: 'id',
+        loadMode: 'raw',
+        load: (): Promise<unknown[]> => new Promise((resolve) => {
+          resolveLookup = resolve;
+        }),
+      });
+
+      instance.beginUpdate();
+      instance.columnOption('myColumn', optionName, 'Text');
+      instance.columnOption('id', 'lookup', {
+        dataSource: { store: lookupStore },
+        valueExpr: 'id',
+        displayExpr: 'text',
+      });
+      instance.endUpdate();
+      await Promise.resolve();
+
+      expect($(instance.getCellElement(0, 0)).text()).toBe('1');
+
+      resolveLookup([{ id: 1, text: 'One' }]);
+      await Promise.resolve();
+      jest.runAllTimers();
+
+      expect($(instance.getCellElement(0, 0)).text()).toBe('One');
     });
 
     it.each([

@@ -28,6 +28,8 @@ const CELL_UPDATED_CLASS = 'dx-datagrid-cell-updated-animation';
 const ROW_INSERTED_CLASS = 'dx-datagrid-row-inserted-animation';
 const dataGridWrapper = new DataGridWrapper('#dataGrid');
 
+const withoutOptionChanges = ({ optionChanges, ...args }) => args;
+
 fx.off = true;
 
 QUnit.testStart(function() {
@@ -2482,7 +2484,7 @@ QUnit.module('Assign options', baseModuleConfig, () => {
         dataGrid.endUpdate();
 
         // assert
-        assert.deepEqual(columnsChangedArgs, [{
+        assert.deepEqual(columnsChangedArgs.map(withoutOptionChanges), [{
             columnIndices: [0, 1],
             changeTypes: { columns: true, length: 1 },
             optionNames: { visible: true, length: 1 }

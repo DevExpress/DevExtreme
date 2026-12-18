@@ -2,7 +2,7 @@ import type { Callback } from '@js/core/utils/callbacks';
 import type { StoreChange } from '@js/data/store';
 import { isDefined } from '@ts/core/utils/type';
 import type Store from '@ts/data/abstract_store';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 import { isVirtualRowRendering } from '@ts/grids/grid_core/virtual_scrolling';
 
 import type { ColumnsController } from '../../columns_controller/columns_controller';
@@ -13,8 +13,14 @@ import type { ChangedEvent, RawItemData } from '../../data_source_adapter/types'
 import { Controller } from '../../modules/modules';
 import type { RowKey } from '../../types';
 import type { InternalRequestCallbacks } from '../types';
-import { getAICommandColumnDefaultOptions, isAIColumnAutoMode, isPromptOption } from '../utils';
+import {
+  getAIColumnOptionChanges,
+  getAICommandColumnDefaultOptions,
+  isAIColumnAutoMode,
+  isPromptOption,
+} from '../utils';
 import { AIColumnIntegrationController } from './ai_column_integration_controller';
+import type { AIPromptEditorViewController } from './ai_prompt_editor_view_controller';
 
 const getDefaultCellValue = (
   column: Column,
@@ -33,6 +39,8 @@ export class AIColumnController extends Controller {
   private dataSourceController!: DataSourceController;
 
   private columnsController!: ColumnsController;
+
+  private aiPromptEditorController!: AIPromptEditorViewController;
 
   private aiColumnIntegrationController!: AIColumnIntegrationController;
 
@@ -54,11 +62,7 @@ export class AIColumnController extends Controller {
 
   private dataControllerChangedHandler!: () => void;
 
-  private aiColumnOptionChangedHandler!: (
-    column: Column,
-    optionName: string,
-    value: unknown,
-  ) => void;
+  private columnsChangedHandler!: (e: ColumnsChanges) => void;
 
   public aiRequestCompleted!: Callback;
 
@@ -258,12 +262,13 @@ export class AIColumnController extends Controller {
     this.columnsController = this.getController('columns');
     this.dataController = this.getController('data');
     this.dataSourceController = this.getController('dataSource');
+    this.aiPromptEditorController = this.getController('aiPromptEditor');
 
     this.aiColumnIntegrationController = new AIColumnIntegrationController(this.component);
     this.aiColumnIntegrationController.init();
 
-    this.aiColumnOptionChangedHandler = this.aiColumnOptionChanged.bind(this);
-    this.columnsController.aiColumnOptionChanged.add(this.aiColumnOptionChangedHandler);
+    this.columnsChangedHandler = this.handleColumnsChanged.bind(this);
+    this.columnsController.columnsChanged.add(this.columnsChangedHandler);
 
     this.adapterChangedHandler = this.handleAdapterChanged.bind(this);
     this.dataSourceController.adapterChanged.add(this.adapterChangedHandler);
@@ -368,17 +373,24 @@ export class AIColumnController extends Controller {
     return this.aiColumnIntegrationController.getAIColumnText(columnName, key);
   }
 
-  public aiColumnOptionChanged(
-    column: Column,
-    optionName: string,
-    value: unknown,
+  private handleColumnsChanged(e: ColumnsChanges): void {
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change, e.isReinitPending);
+    });
+  }
+
+  private aiColumnOptionChanged(
+    { column, optionName, value }: ColumnOptionChange,
+    isReinitPending?: boolean,
   ): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName && column.name) {
       this.aiColumnIntegrationController.clearAIColumn(column.name);
 
-      if (!column.ai?.prompt) {
+      const isPromptApplying = !!column.ai?.prompt && this.aiPromptEditorController.isApplying();
+
+      if (!isReinitPending && !isPromptApplying) {
         this.updateAICells();
       }
     }
@@ -386,6 +398,7 @@ export class AIColumnController extends Controller {
 
   public dispose(): void {
     super.dispose();
+    this.columnsController.columnsChanged.remove(this.columnsChangedHandler);
     this.dataSourceController.adapterChanged.remove(this.adapterChangedHandler);
     this.dataController.dataSourceChanged.remove(this.dataSourceChangedHandler);
     this.unsubscribeFromAdapterDataChanged();
