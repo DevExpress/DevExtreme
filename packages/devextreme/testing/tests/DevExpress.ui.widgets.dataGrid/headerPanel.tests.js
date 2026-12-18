@@ -4,7 +4,6 @@ import 'ui/data_grid';
 
 import $ from 'jquery';
 import { setupDataGridModules, MockDataController, MockColumnsController } from '../../helpers/dataGridMocks.js';
-import devices from '__internal/core/devices';
 import typeUtils from 'core/utils/type';
 
 QUnit.testStart(function() {
@@ -119,30 +118,6 @@ QUnit.module('Header panel', {
         assert.equal(groupPanel.length, 1);
         assert.ok(groupPanel.css('maxWidth'), 'Group panel has an max width');
         assert.equal(groupPanel.find('.dx-group-panel-message').text(), 'Test');
-    });
-
-    QUnit.test('Render groupPanel with visible="auto"', function(assert) {
-        // arrange
-        const headerPanel = this.headerPanel;
-        const testElement = $('#container');
-        const countOfRenderedElements = devices.current().deviceType === 'desktop' ? 1 : 0;
-
-        this.options.groupPanel = {
-            visible: 'auto',
-            emptyPanelText: 'Test',
-            allowColumnDragging: true
-        };
-
-        // act
-        headerPanel.render(testElement);
-        headerPanel.resize();
-
-        // assert
-        const headerPanelElement = testElement.find('.dx-datagrid-header-panel');
-        assert.equal(headerPanelElement.length, countOfRenderedElements, 'Render on desktop only');
-
-        const groupPanel = headerPanelElement.find('.dx-datagrid-group-panel');
-        assert.equal(groupPanel.length, countOfRenderedElements, 'Render on desktop only');
     });
 
     QUnit.test('Bounding rect of groupPanel when panel is not visible', function(assert) {

@@ -132,9 +132,6 @@ export class HeaderPanel extends ColumnsView {
     }
   }
 
-  /**
-   * @extended: DataGrid's grouping
-   */
   protected _getToolbarItems(): ToolbarItem[] {
     return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
       .filter(isDefined);
@@ -300,7 +297,11 @@ export class HeaderPanel extends ColumnsView {
           [args.value],
           DEFAULT_TOOLBAR_ITEM_NAMES,
         )[0];
-        this._toolbar?.option(optionName, normalizedItem);
+
+        if (this._toolbar) {
+          this._toolbar.option(optionName, normalizedItem);
+          this.renderCompleted.fire();
+        }
       } else {
         this._toolbar?.option(optionName, args.value);
       }
