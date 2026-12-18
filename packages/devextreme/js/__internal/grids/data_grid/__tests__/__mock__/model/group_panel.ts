@@ -1,11 +1,7 @@
-import { BaseModel } from '@ts/ui/__tests__/__mock__/model/base_model';
-
-type ToolbarLocation = 'before' | 'center' | 'after';
+import { ToolbarItemModel } from '@ts/grids/grid_core/__tests__/__mock__/model/toolbar_item';
 
 const SELECTORS = {
-  hidden: '.dx-hidden, .dx-state-invisible',
   toolbarItem: '.dx-toolbar-item',
-  toolbarSection: 'dx-toolbar',
   item: '.dx-group-panel-item',
   emptyText: '.dx-group-panel-message',
 };
@@ -15,19 +11,7 @@ const CLASSES = {
   dragAction: 'dx-datagrid-drag-action',
 };
 
-const LOCATIONS: ToolbarLocation[] = ['before', 'center', 'after'];
-
-export class GroupPanelModel extends BaseModel<HTMLElement | null> {
-  public isShown(): boolean {
-    return this.root !== null && this.root.closest(SELECTORS.hidden) === null;
-  }
-
-  public getLocation(): ToolbarLocation | undefined {
-    return LOCATIONS.find(
-      (location) => this.root?.closest(`.${SELECTORS.toolbarSection}-${location}`),
-    );
-  }
-
+export class GroupPanelModel extends ToolbarItemModel {
   public canMoveToMenu(): boolean {
     return !!this.root?.closest(SELECTORS.toolbarItem)?.classList
       .contains(CLASSES.locatedInMenuIfNoRoom);

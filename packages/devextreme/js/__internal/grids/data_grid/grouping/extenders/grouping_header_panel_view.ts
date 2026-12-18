@@ -66,8 +66,6 @@ export const groupingHeaderPanelViewExtender = (
       sortIndex: 1,
     };
 
-    this.updateToolbarDimensions();
-
     return toolbarItem;
   }
 

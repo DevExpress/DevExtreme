@@ -1,20 +1,10 @@
-import { BaseModel } from '@ts/ui/__tests__/__mock__/model/base_model';
-
-type ToolbarLocation = 'before' | 'center' | 'after';
+import { ToolbarItemModel } from './toolbar_item';
 
 const SELECTORS = {
-  hidden: '.dx-hidden, .dx-state-invisible',
   disabled: 'dx-state-disabled',
-  toolbarSection: 'dx-toolbar',
 };
 
-const LOCATIONS: ToolbarLocation[] = ['before', 'center', 'after'];
-
-export class ToolbarButtonModel extends BaseModel<HTMLElement | null> {
-  public isShown(): boolean {
-    return this.root !== null && this.root.closest(SELECTORS.hidden) === null;
-  }
-
+export class ToolbarButtonModel extends ToolbarItemModel {
   public isDisabled(): boolean {
     return !!this.root?.classList.contains(SELECTORS.disabled);
   }
@@ -37,12 +27,6 @@ export class ToolbarButtonModel extends BaseModel<HTMLElement | null> {
 
   public getAriaLabel(): string | null {
     return this.root?.getAttribute('aria-label') ?? null;
-  }
-
-  public getLocation(): ToolbarLocation | undefined {
-    return LOCATIONS.find(
-      (location) => this.root?.closest(`.${SELECTORS.toolbarSection}-${location}`),
-    );
   }
 
   public click(): void {
