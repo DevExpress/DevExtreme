@@ -29,6 +29,7 @@ function renderTotals(report: LostRunnersReport): string[] {
       : []),
     `**Runners:** ${formatCounts(report.runnerLabels)}`,
     `**Job Conclusions:** ${formatCounts(report.conclusions)}`,
+    `**Runner Shut Down:** ${report.shutdowns} of ${report.jobs} job(s)`,
   ];
 }
 

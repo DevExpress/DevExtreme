@@ -4,12 +4,18 @@ export interface LostJob {
   id: number;
   name: string;
   url: string;
-  /** `failure`: the runner stopped answering. `cancelled`: the job reached its time limit first. */
+  /**
+   * A runner that stopped answering: `failure`, or `cancelled` when the job reached its time
+   * limit first. A runner stopped with a signal: `failure`, or `cancelled` when the step it
+   * was in belongs to a composite action.
+   */
   conclusion: string;
   runner: string;
   labels: string[];
-  /** The step the runner died in. */
+  /** The step the runner died or was stopped in. */
   step: string;
+  /** The runner was stopped with a signal and said so in the job log. Absent in older records. */
+  shutdown?: boolean;
   startedAt: string;
   completedAt: string;
 }
@@ -59,6 +65,8 @@ export interface LostRunnersReport {
   runnerLabels: Record<string, number>;
   /** Lost jobs by their conclusion. */
   conclusions: Record<string, number>;
+  /** Lost jobs whose runner was stopped with a signal. */
+  shutdowns: number;
   workflows: WorkflowLosses[];
   /** Newest first. */
   records: LostRunnersRecord[];
