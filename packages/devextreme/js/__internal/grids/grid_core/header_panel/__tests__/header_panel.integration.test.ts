@@ -339,6 +339,21 @@ describe('HeaderPanel', () => {
     });
   });
 
+  describe('when a toolbar item is replaced by index', () => {
+    it('should fire renderCompleted once', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        toolbar: { items: [{ name: 'customButton', text: 'Custom' }] },
+      });
+      const onRenderCompleted = jest.fn();
+      getHeaderPanel(instance).renderCompleted.add(onRenderCompleted);
+
+      instance.option('toolbar.items[0]', { name: 'customButton', text: 'Replaced' });
+
+      expect(onRenderCompleted).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('registerToolbarItem with a provider', () => {
     it('should build the item on every render', async () => {
       const { instance } = await createDataGrid({
