@@ -17,10 +17,7 @@ import type {
 } from '@ts/grids/grid_core/views/types';
 import { isInfiniteMode, isVirtualPaging } from '@ts/grids/grid_core/virtual_scrolling';
 
-import {
-  CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
-  CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
-} from '../const';
+import { ICONS } from '../const';
 import type { GroupContinuationData, GroupingDataControllerExtension, GroupItem } from '../types';
 
 const DATAGRID_EXPAND_CLASS = 'dx-datagrid-expand';
@@ -60,13 +57,13 @@ export const groupingRowsViewExtender = (
         text: groupingTexts.ungroup,
         value: 'ungroup',
         onItemClick,
-        icon: CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
+        icon: ICONS.ungroupColumn,
       },
       {
         text: groupingTexts.ungroupAll,
         value: 'ungroupAll',
         onItemClick,
-        icon: CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
+        icon: ICONS.ungroupAllColumns,
       },
     ];
   }

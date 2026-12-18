@@ -24,8 +24,8 @@ import type {
 
 import {
   CLASSES,
-  CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
-  CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
+  GROUP_PANEL_ITEM_NAME,
+  ICONS,
 } from '../const';
 import { allowDragging, isGroupPanelVisible, onGroupingMenuItemClick } from '../utils';
 
@@ -35,37 +35,40 @@ export const groupingHeaderPanelViewExtender = (
   Base: ModuleType<HeaderPanel>,
 ): ModuleType<HeaderPanel> => class GroupingHeaderPanelViewExtender
   extends ColumnContextMenuMixin(Base) {
-  protected _getToolbarItems(): ToolbarItem[] {
-    return this._appendGroupingItem(super._getToolbarItems());
+  public init(): void {
+    super.init();
+
+    this.registerToolbarItem(GROUP_PANEL_ITEM_NAME, () => this.getGroupPanelToolbarItem());
   }
 
-  private _appendGroupingItem(items: ToolbarItem[]): ToolbarItem[] {
-    if (this._isGroupPanelVisible()) {
-      let isRendered = false;
-      const toolbarItem: ToolbarItem = {
-        template: (): dxElementWrapper => {
-          const $groupPanel = $('<div>').addClass(CLASSES.groupPanel);
-          this._updateGroupPanelContent($groupPanel);
-          registerKeyboardAction('groupPanel', this, $groupPanel, undefined, this._handleActionKeyDown.bind(this));
-          return $groupPanel;
-        },
-        name: 'groupPanel',
-        onItemRendered: (): void => {
-          if (isRendered) {
-            this.renderCompleted.fire();
-          }
-          isRendered = true;
-        },
-        location: 'before',
-        locateInMenu: 'never',
-        sortIndex: 1,
-      };
-
-      items.push(toolbarItem);
-      this.updateToolbarDimensions();
+  private getGroupPanelToolbarItem(): ToolbarItem | undefined {
+    if (!isGroupPanelVisible(this.option('groupPanel'))) {
+      return undefined;
     }
 
-    return items;
+    let isRendered = false;
+    const toolbarItem: ToolbarItem = {
+      template: (): dxElementWrapper => {
+        const $groupPanel = $('<div>').addClass(CLASSES.groupPanel);
+        this._updateGroupPanelContent($groupPanel);
+        registerKeyboardAction('groupPanel', this, $groupPanel, undefined, this._handleActionKeyDown.bind(this));
+        return $groupPanel;
+      },
+      name: GROUP_PANEL_ITEM_NAME,
+      onItemRendered: (): void => {
+        if (isRendered) {
+          this.renderCompleted.fire();
+        }
+        isRendered = true;
+      },
+      location: 'before',
+      locateInMenu: 'never',
+      sortIndex: 1,
+    };
+
+    this.updateToolbarDimensions();
+
+    return toolbarItem;
   }
 
   private _handleActionKeyDown(args: { event: DxEvent }): void {
@@ -83,10 +86,6 @@ export const groupingHeaderPanelViewExtender = (
     }
 
     event.preventDefault();
-  }
-
-  private _isGroupPanelVisible(): boolean {
-    return isGroupPanelVisible(this.option('groupPanel'));
   }
 
   private _renderGroupPanelItems($groupPanel: dxElementWrapper, groupColumns: Column[]): void {
@@ -135,13 +134,13 @@ export const groupingHeaderPanelViewExtender = (
             value: 'ungroup',
             disabled: !isColumnGrouped,
             onItemClick,
-            icon: CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
+            icon: ICONS.ungroupColumn,
           },
           {
             text: groupingTexts.ungroupAll,
             value: 'ungroupAll',
             onItemClick,
-            icon: CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
+            icon: ICONS.ungroupAllColumns,
           },
         ];
       }
@@ -217,12 +216,12 @@ export const groupingHeaderPanelViewExtender = (
   }
 
   public hasGroupedColumns(): boolean {
-    return this._isGroupPanelVisible() && !!this.getColumns().length;
+    return isGroupPanelVisible(this.option('groupPanel')) && !!this.getColumns().length;
   }
 
   public optionChanged(args: OptionChanged | OptionChangedFor<Pick<Properties, 'groupPanel'>>): void {
     if (args.name === 'groupPanel') {
-      this._invalidate();
+      this.refreshToolbarByItem(GROUP_PANEL_ITEM_NAME);
       args.handled = true;
     } else {
       super.optionChanged(args);

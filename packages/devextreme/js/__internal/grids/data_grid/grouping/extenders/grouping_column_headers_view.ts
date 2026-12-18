@@ -6,11 +6,7 @@ import type { Column } from '@ts/grids/grid_core/columns_controller/types';
 import type { ModuleType } from '@ts/grids/grid_core/types';
 import type { ContextMenuItemsOptions, GridContextMenuItem } from '@ts/grids/grid_core/views/types';
 
-import {
-  CONTEXT_MENU_GROUP_BY_COLUMN_ICON_NAME,
-  CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
-  CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
-} from '../const';
+import { ICONS } from '../const';
 import { allowDragging, onGroupingMenuItemClick } from '../utils';
 
 export const groupingColumnHeadersViewExtender = (
@@ -44,7 +40,7 @@ export const groupingColumnHeadersViewExtender = (
           beginGroup: true,
           disabled: isColumnGrouped,
           onItemClick,
-          icon: CONTEXT_MENU_GROUP_BY_COLUMN_ICON_NAME,
+          icon: ICONS.groupByColumn,
         });
 
         if (column.showWhenGrouped) {
@@ -53,7 +49,7 @@ export const groupingColumnHeadersViewExtender = (
             value: 'ungroup',
             disabled: !isColumnGrouped,
             onItemClick,
-            icon: CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME,
+            icon: ICONS.ungroupColumn,
           });
         }
 
@@ -61,7 +57,7 @@ export const groupingColumnHeadersViewExtender = (
           text: groupingTexts.ungroupAll,
           value: 'ungroupAll',
           onItemClick,
-          icon: CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME,
+          icon: ICONS.ungroupAllColumns,
         });
       }
     }

@@ -6,6 +6,10 @@ export const CLASSES = {
   groupPanelContainer: 'dx-toolbar-item',
 };
 
-export const CONTEXT_MENU_GROUP_BY_COLUMN_ICON_NAME = 'groupbycolumn';
-export const CONTEXT_MENU_UNGROUP_COLUMN_ICON_NAME = 'ungroupcolumn';
-export const CONTEXT_MENU_UNGROUP_ALL_COLUMNS_ICON_NAME = 'ungroupallcolumns';
+export const GROUP_PANEL_ITEM_NAME = 'groupPanel';
+
+export const ICONS = {
+  groupByColumn: 'groupbycolumn',
+  ungroupColumn: 'ungroupcolumn',
+  ungroupAllColumns: 'ungroupallcolumns',
+};
