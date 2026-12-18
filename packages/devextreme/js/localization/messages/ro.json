@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Neselectat",
         "dxCardView-selectAll": "Selectați tot",
         "dxCardView-clearSelection": "Curățați selecția",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Fără imagine",
         "dxCardView-headerItemDropZoneText": "Plasați elementul de antet aici",
         "dxCardView-emptyHeaderPanelText": "Utilizați {0} pentru a afișa coloane",

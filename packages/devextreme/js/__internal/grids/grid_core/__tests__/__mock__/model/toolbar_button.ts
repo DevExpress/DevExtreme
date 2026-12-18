@@ -35,6 +35,10 @@ export class ToolbarButtonModel extends BaseModel<HTMLElement | null> {
     return this.root?.getAttribute('title') ?? null;
   }
 
+  public getAriaLabel(): string | null {
+    return this.root?.getAttribute('aria-label') ?? null;
+  }
+
   public getLocation(): ToolbarLocation | undefined {
     return LOCATIONS.find(
       (location) => this.root?.closest(`.${SELECTORS.toolbarSection}-${location}`),
