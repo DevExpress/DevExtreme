@@ -1,380 +1,48 @@
-/* eslint-disable max-classes-per-file */
 import '@js/ui/button';
 import '@js/ui/drop_down_button';
 
-import messageLocalization from '@js/common/core/localization/message';
 import type { DxElement } from '@js/core/element';
 import $ from '@js/core/renderer';
 import type { Callback } from '@js/core/utils/callbacks';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred, when } from '@js/core/utils/deferred';
 import { extend } from '@js/core/utils/extend';
-import { getDefaultAlignment } from '@js/core/utils/position';
 import { format } from '@js/core/utils/string';
 import { isDefined, isFunction } from '@js/core/utils/type';
 import type { Export } from '@js/ui/data_grid';
 import errors from '@js/ui/widget/ui.errors';
+import dataGridCore from '@ts/grids/data_grid/core';
 import type { SummaryDataControllerExtension, SummaryItem } from '@ts/grids/data_grid/summary/types';
+import { isDataColumn } from '@ts/grids/data_grid/utils';
+import type { ColumnHeadersView } from '@ts/grids/grid_core/column_headers/column_headers';
+import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/columns_controller';
 import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { DataController } from '@ts/grids/grid_core/data_controller/data_controller';
+import type { DataSourceController } from '@ts/grids/grid_core/data_source/data_source_controller';
 import { prepareItems } from '@ts/grids/grid_core/export';
+import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
+import type { SelectionController } from '@ts/grids/grid_core/selection/selection';
+import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 import List from '@ts/ui/list/list.edit.search';
 
-import type { ColumnHeadersView } from '../../grid_core/column_headers/column_headers';
-import type { ColumnsController } from '../../grid_core/columns_controller/columns_controller';
-import type { DataController } from '../../grid_core/data_controller/data_controller';
-import type { DataSourceController } from '../../grid_core/data_source/data_source_controller';
-import type { EditingController } from '../../grid_core/editing/editing';
-import type { HeaderPanel } from '../../grid_core/header_panel/header_panel';
-import type { SelectionController } from '../../grid_core/selection/selection';
-import type { ModuleType } from '../../grid_core/types';
-import type { RowsView } from '../../grid_core/views/rows_view';
-import dataGridCore from '../core';
-import { isDataColumn } from '../utils';
 import {
   CLASSES,
   EXPORT_BUTTON_NAME,
   FORMAT_ICONS,
   ICONS,
 } from './const';
+import { DataProvider } from './data_provider';
 import type {
   ColumnWidthsByColumnIndex,
-  DataProviderOptions,
   ExportableColumn,
-  ExportCellData,
   ExportColumn,
   ExportEditingController,
-  ExportGroupItem,
-  ExportGroupSummaryItem,
   ExportItem,
   ExportMenuItem,
   ExportOptionChanged,
-  ExportStyle,
   ExportSummaryItem,
 } from './types';
-
-export class DataProvider {
-  private readonly _exportController: ExportController;
-
-  private readonly _initialColumnWidthsByColumnIndex: ColumnWidthsByColumnIndex | undefined;
-
-  private readonly _selectedRowsOnly: boolean | undefined;
-
-  private _options!: DataProviderOptions;
-
-  constructor(
-    exportController: ExportController,
-    initialColumnWidthsByColumnIndex: ColumnWidthsByColumnIndex | undefined,
-    selectedRowsOnly: boolean | undefined,
-  ) {
-    this._exportController = exportController;
-    this._initialColumnWidthsByColumnIndex = initialColumnWidthsByColumnIndex;
-    this._selectedRowsOnly = selectedRowsOnly;
-  }
-
-  private _getGroupValue(item: ExportGroupItem): string {
-    const {
-      key, data, rowType, groupIndex, summaryCells,
-    } = item;
-    const groupColumn = this._options.groupColumns[groupIndex];
-
-    const value = dataGridCore.getDisplayValue(
-      groupColumn,
-      groupColumn.deserializeValue
-        ? groupColumn.deserializeValue(key[groupIndex])
-        : key[groupIndex],
-      data,
-      rowType,
-    );
-
-    let result = `${groupColumn.caption}: ${dataGridCore.formatValue(value, groupColumn)}`;
-
-    if (summaryCells?.[0]?.length) {
-      result += ` ${dataGridCore.getGroupRowSummaryText(summaryCells[0], this._options.summaryTexts)}`;
-    }
-
-    return result;
-  }
-
-  private _initOptions(): void {
-    const exportController = this._exportController;
-    const groupColumns = exportController._columnsController.getGroupColumns();
-    const isSelectedRowsExport = !!this._selectedRowsOnly || exportController._selectionOnly;
-
-    this._options = {
-      columns: exportController._getColumns(this._initialColumnWidthsByColumnIndex),
-      groupColumns,
-      items: [],
-      loadingItems: isSelectedRowsExport
-        ? exportController._getSelectedItems()
-        : exportController._getAllItems(),
-      isHeadersVisible: exportController.option('showColumnHeaders'),
-      summaryTexts: exportController.option('summary.texts') ?? {},
-      rtlEnabled: exportController.option('rtlEnabled'),
-    };
-  }
-
-  private getHeaderStyles(): ExportStyle[] {
-    return [
-      { bold: true, alignment: 'center' },
-      { bold: true, alignment: 'left' },
-      { bold: true, alignment: 'right' },
-    ];
-  }
-
-  private getGroupRowStyle(): ExportStyle {
-    return {
-      bold: true,
-      alignment: getDefaultAlignment(this._options.rtlEnabled),
-    };
-  }
-
-  private getColumnStyles(): ExportStyle[] {
-    const columnStyles: ExportStyle[] = [];
-
-    this.getColumns().forEach((column) => {
-      columnStyles.push({
-        alignment: column.alignment ?? 'left',
-        format: column.format,
-        dataType: column.dataType,
-      });
-    });
-
-    return columnStyles;
-  }
-
-  public getStyles(): ExportStyle[] {
-    return [...this.getHeaderStyles(), ...this.getColumnStyles(), this.getGroupRowStyle()];
-  }
-
-  private _getTotalCellStyleId(cellIndex: number): number {
-    const alignment = this.getColumns()[cellIndex]?.alignment ?? 'right';
-    return this.getHeaderStyles().map((style) => style.alignment).indexOf(alignment);
-  }
-
-  public getStyleId(rowIndex: number, cellIndex: number): number {
-    if (rowIndex < this.getHeaderRowCount()) {
-      return 0;
-    }
-    if (this.isTotalCell(rowIndex - this.getHeaderRowCount(), cellIndex)) {
-      return this._getTotalCellStyleId(cellIndex);
-    }
-    if (this.isGroupRow(rowIndex - this.getHeaderRowCount())) {
-      return this.getHeaderStyles().length + this.getColumns().length;
-    }
-    return cellIndex + this.getHeaderStyles().length;
-  }
-
-  private getColumns(getColumnsByAllRows: true): ExportColumn[][];
-  private getColumns(getColumnsByAllRows?: false): ExportColumn[];
-  private getColumns(getColumnsByAllRows?: boolean): ExportColumn[] | ExportColumn[][] {
-    const { columns } = this._options;
-
-    return getColumnsByAllRows ? columns : columns[columns.length - 1];
-  }
-
-  public getColumnsWidths(): (number | string | undefined)[] | undefined {
-    const columns = this.getColumns();
-    return isDefined(columns)
-      ? columns.map((c) => c.width)
-      : undefined;
-  }
-
-  public getRowsCount(): number {
-    return this._options.items.length + this.getHeaderRowCount();
-  }
-
-  public getHeaderRowCount(): number {
-    if (this.isHeadersVisible()) {
-      return this._options.columns.length - 1;
-    }
-    return 0;
-  }
-
-  private isGroupRow(rowIndex: number): boolean {
-    return rowIndex < this._options.items.length && this._options.items[rowIndex].rowType === 'group';
-  }
-
-  public getGroupLevel(rowIndex: number): number {
-    const item = this._options.items[rowIndex - this.getHeaderRowCount()];
-    const groupIndex = item?.groupIndex;
-
-    if (item?.rowType === 'totalFooter') {
-      return 0;
-    }
-    return isDefined(groupIndex) ? groupIndex : this._options.groupColumns.length;
-  }
-
-  public getCellType(rowIndex: number, cellIndex: number): string | undefined {
-    const columns = this.getColumns();
-
-    if (rowIndex < this.getHeaderRowCount()) {
-      return 'string';
-    }
-    const itemIndex = rowIndex - this.getHeaderRowCount();
-
-    if (cellIndex < columns.length) {
-      const item = this._options.items.length && this._options.items[itemIndex];
-      const column = columns[cellIndex];
-
-      if (item && item.rowType === 'data') {
-        const value = item.values[cellIndex];
-        if (isFinite(Number(value)) && !isDefined(column.customizeText)) {
-          return isDefined(column.lookup) ? column.lookup.dataType : column.dataType;
-        }
-      }
-      return 'string';
-    }
-
-    return undefined;
-  }
-
-  public ready(): DeferredObj<ExportItem[]> {
-    this._initOptions();
-    const options = this._options;
-
-    return when(options.loadingItems).done((items) => {
-      options.items = items;
-    }).fail(() => {
-      options.items = [];
-    });
-  }
-
-  private _convertFromGridGroupSummaryItems(
-    gridGroupSummaryItems: ExportSummaryItem[] | undefined,
-  ): ExportGroupSummaryItem[] | undefined {
-    if (isDefined(gridGroupSummaryItems) && gridGroupSummaryItems.length > 0) {
-      return gridGroupSummaryItems.map((item) => ({ value: item.value, name: item.name }));
-    }
-
-    return undefined;
-  }
-
-  public getCellData(rowIndex: number, cellIndex: number, isExcelJS?: boolean): ExportCellData {
-    const result: ExportCellData = { cellSourceData: {}, value: undefined };
-    const columns = this.getColumns();
-
-    if (rowIndex < this.getHeaderRowCount()) {
-      const columnsRow = this.getColumns(true)[rowIndex];
-      const column = columnsRow[cellIndex];
-      result.cellSourceData.rowType = 'header';
-      result.cellSourceData.column = column?.gridColumn;
-      result.value = column?.caption;
-      return result;
-    }
-
-    const itemIndex = rowIndex - this.getHeaderRowCount();
-    const item = this._options.items.length && this._options.items[itemIndex];
-
-    if (!item) {
-      return result;
-    }
-
-    const itemValues = item.values;
-    result.cellSourceData.rowType = item.rowType;
-    result.cellSourceData.column = columns[cellIndex]?.gridColumn;
-
-    switch (item.rowType) {
-      case 'groupFooter':
-      case 'totalFooter':
-        if (cellIndex < itemValues.length) {
-          const value = item.values[cellIndex];
-          if (isDefined(value)) {
-            result.cellSourceData.value = value.value;
-            result.cellSourceData.totalSummaryItemName = value.name;
-            result.value = dataGridCore.getSummaryText(value, this._options.summaryTexts);
-          } else {
-            result.cellSourceData.value = undefined;
-          }
-        }
-        return result;
-      case 'group': {
-        result.cellSourceData.groupIndex = item.groupIndex;
-        if (cellIndex < 1) {
-          result.cellSourceData.column = this._options.groupColumns[item.groupIndex];
-          result.cellSourceData.value = item.key[item.groupIndex];
-          result.cellSourceData.groupSummaryItems = this._convertFromGridGroupSummaryItems(
-            item.summaryCells[0],
-          );
-          result.value = this._getGroupValue(item);
-          return result;
-        }
-        const summaryItems = item.values[cellIndex];
-        if (!Array.isArray(summaryItems)) {
-          result.cellSourceData.value = undefined;
-          return result;
-        }
-        result.cellSourceData.groupSummaryItems = this._convertFromGridGroupSummaryItems(
-          summaryItems,
-        );
-        let summaryText = '';
-        const separator = isExcelJS ? '\n' : ' \n ';
-        for (let i = 0; i < summaryItems.length; i += 1) {
-          summaryText += (i > 0 ? separator : '')
-            + dataGridCore.getSummaryText(summaryItems[i], this._options.summaryTexts);
-        }
-        result.value = summaryText;
-        return result;
-      }
-      default: {
-        const column = columns[cellIndex];
-        if (column) {
-          const value = itemValues[cellIndex];
-          // similar to 'grid_core/views/rows_view.ts: _getCellOptions'
-          const displayValue = dataGridCore.getDisplayValue(column, value, item.data, item.rowType);
-          const isFormatted = !isFinite(displayValue) || isDefined(column.customizeText);
-          const isBooleanCustomizeText = isDefined(column.customizeText)
-            && column.customizeText === this._exportController._columnsController.getCustomizeTextByDataType('boolean');
-
-          if (isFormatted && isExcelJS && isBooleanCustomizeText) {
-            result.value = displayValue;
-          } else if (isFormatted) {
-            result.value = dataGridCore.formatValue(displayValue, column);
-          } else {
-            result.value = displayValue;
-          }
-
-          result.cellSourceData.value = value;
-        }
-        result.cellSourceData.data = item.data;
-        return result;
-      }
-    }
-  }
-
-  private isHeadersVisible(): boolean | undefined {
-    return this._options.isHeadersVisible;
-  }
-
-  private isTotalCell(rowIndex: number, cellIndex: number): boolean | undefined {
-    const { items } = this._options;
-    const item = items[rowIndex];
-    const isSummaryAlignByColumn = item.summaryCells?.[cellIndex]
-      && item.summaryCells[cellIndex].length > 0
-      && item.summaryCells[cellIndex][0].alignByColumn;
-
-    return item?.rowType === 'groupFooter'
-      || item.rowType === 'totalFooter'
-      || isSummaryAlignByColumn;
-  }
-
-  public getCellMerging(
-    rowIndex: number,
-    cellIndex: number,
-  ): { colspan: number; rowspan: number } {
-    const { columns } = this._options;
-    const column = columns[rowIndex]?.[cellIndex];
-
-    return column ? {
-      colspan: (column.exportColspan || 1) - 1,
-      rowspan: (column.rowspan || 1) - 1,
-    } : { colspan: 0, rowspan: 0 };
-  }
-
-  public getFrozenArea(): { x: number; y: number } {
-    return { x: 0, y: this.getHeaderRowCount() };
-  }
-}
 
 export class ExportController extends dataGridCore.ViewController {
   public _columnsController!: ColumnsController;
@@ -923,46 +591,3 @@ export class ExportController extends dataGridCore.ViewController {
       ?? (this.dataSourceController.remoteOperations().filtering ?? false);
   }
 }
-
-const editing = (
-  Base: ModuleType<EditingController>,
-): ModuleType<EditingController> => class ExportEditingControllerExtender extends Base {
-  public editingButtonsUpdated!: Callback;
-
-  protected callbackNames(): string[] {
-    const callbackList = super.callbackNames() ?? [];
-    return [...callbackList, 'editingButtonsUpdated'];
-  }
-
-  protected _updateEditButtons(): void {
-    super._updateEditButtons();
-
-    this.editingButtonsUpdated.fire();
-  }
-};
-
-dataGridCore.registerModule('export', {
-  defaultOptions() {
-    return {
-      export: {
-        enabled: false,
-        fileName: 'DataGrid',
-        formats: ['xlsx'],
-        allowExportSelectedData: false,
-        texts: {
-          exportTo: messageLocalization.format('dxDataGrid-exportTo'),
-          exportAll: messageLocalization.format('dxDataGrid-exportAll'),
-          exportSelectedRows: messageLocalization.format('dxDataGrid-exportSelectedRows'),
-        },
-      },
-    };
-  },
-  controllers: {
-    export: ExportController,
-  },
-  extenders: {
-    controllers: {
-      editing,
-    },
-  },
-});
