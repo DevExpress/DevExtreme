@@ -298,7 +298,7 @@ export interface Controllers {
   editorFactory: import('./editor_factory/editor_factory').EditorFactory;
   errorHandling: import('./error_handling/error_handling_view_controller').ErrorHandlingViewController;
   // todo: export is dataGrid-only controller
-  export: import('../data_grid/export/export').ExportController;
+  export: import('../data_grid/export/export_view_controller').ExportController;
   filter: import('./filter/filter_controller').FilterController;
   filterSync: import('./filter_sync/filter_sync').FilterSyncController;
   filterBuilder: import('./filter_builder/filter_builder').FilterBuilderController;
