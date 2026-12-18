@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Inte valt",
         "dxCardView-selectAll": "Markera alla",
         "dxCardView-clearSelection": "Rensa markering",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Ingen bild",
         "dxCardView-headerItemDropZoneText": "Släpp rubrikobjektet här",
         "dxCardView-emptyHeaderPanelText": "Använd {0} för att visa kolumner",

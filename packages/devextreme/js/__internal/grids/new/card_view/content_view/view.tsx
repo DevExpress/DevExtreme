@@ -128,6 +128,8 @@ export class ContentView extends ContentViewBase<ContentViewProps> {
           },
           allowUpdating: this.editingController.allowUpdating.value,
           allowDeleting: this.editingController.allowDeleting.value,
+          editCardText: this.editingController.texts.value.editCard,
+          deleteCardText: this.editingController.texts.value.deleteCard,
           footerTemplate: this.options.template('cardFooterTemplate').value,
           template: this.options.template('cardTemplate').value,
           contentTemplate: this.options.template('cardContentTemplate').value,

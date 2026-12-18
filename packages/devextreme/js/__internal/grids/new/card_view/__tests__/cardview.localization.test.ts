@@ -45,7 +45,7 @@ const testMessages = {
     'dxDataGrid-editingDeleteRow': 'xx - Delete',
     'dxDataGrid-editingEditRow': 'xx - Edit',
     'dxDataGrid-editingSaveRowChanges': 'xx - Save',
-    'dxDataGrid-editingAddRow': 'xx - Add a row',
+    'dxCardView-editingAddCard': 'xx - Add a card',
     'dxDataGrid-editingCancelRowChanges': 'xx - Cancel',
     'dxDataGrid-trueText': 'xx - True',
     'dxDataGrid-falseText': 'xx - False',
@@ -80,7 +80,7 @@ describe('CardView', () => {
         ['editing.texts.deleteCard', 'xx - Delete'],
         ['editing.texts.editCard', 'xx - Edit'],
         ['editing.texts.saveCard', 'xx - Save'],
-        ['editing.texts.addCard', 'xx - Add a row'],
+        ['editing.texts.addCard', 'xx - Add a card'],
         ['editing.texts.cancel', 'xx - Cancel'],
         ['headerFilter.texts.emptyValue', 'xx - (Blanks)'],
         ['headerFilter.texts.ok', 'xx - OK'],
@@ -943,6 +943,114 @@ describe('CardView', () => {
         await flushAsync();
 
         expect(component.getEditForm().getSaveButton()?.textContent?.trim()).toBe('xx - Save');
+      });
+
+      it('should use localized editCard and deleteCard as the card button labels', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowDeleting: true,
+            allowUpdating: true,
+          },
+        });
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('xx - Edit');
+        expect(card.getEditButton().getHint()).toBe('xx - Edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('xx - Delete');
+        expect(card.getDeleteButton().getHint()).toBe('xx - Delete');
+      });
+
+      it('should use localized addCard as the add card button label', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+          },
+        });
+
+        await flushAsync();
+
+        const addCardButton = component.getAddCardButton();
+        expect(addCardButton.getAriaLabel()).toBe('xx - Add a card');
+        expect(addCardButton.getHint()).toBe('xx - Add a card');
+      });
+
+      it('should use custom editing texts as the button labels', async () => {
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+            allowDeleting: true,
+            allowUpdating: true,
+            texts: {
+              editCard: 'Custom edit',
+              deleteCard: 'Custom delete',
+              addCard: 'Custom add',
+            },
+          },
+        });
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('Custom edit');
+        expect(card.getEditButton().getHint()).toBe('Custom edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('Custom delete');
+        expect(card.getDeleteButton().getHint()).toBe('Custom delete');
+        expect(component.getAddCardButton().getAriaLabel()).toBe('Custom add');
+        expect(component.getAddCardButton().getHint()).toBe('Custom add');
+      });
+
+      it('should update the button labels when editing texts change at runtime', async () => {
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+            allowDeleting: true,
+            allowUpdating: true,
+          },
+        });
+
+        await flushAsync();
+
+        instance.option('editing.texts.editCard', 'New edit');
+        instance.option('editing.texts.deleteCard', 'New delete');
+        instance.option('editing.texts.addCard', 'New add');
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('New edit');
+        expect(card.getEditButton().getHint()).toBe('New edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('New delete');
+        expect(card.getDeleteButton().getHint()).toBe('New delete');
+        expect(component.getAddCardButton().getAriaLabel()).toBe('New add');
+        expect(component.getAddCardButton().getHint()).toBe('New add');
       });
     });
   });

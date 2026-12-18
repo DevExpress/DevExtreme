@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "선택 안 됨",
         "dxCardView-selectAll": "모두 선택",
         "dxCardView-clearSelection": "선택 해제",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "이미지 없음",
         "dxCardView-headerItemDropZoneText": "헤더 항목을 여기에 놓으세요",
         "dxCardView-emptyHeaderPanelText": "{0}을(를) 사용하여 열을 표시하세요",

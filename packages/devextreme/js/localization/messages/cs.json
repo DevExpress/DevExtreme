@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Nevybráno",
         "dxCardView-selectAll": "Vybrat vše",
         "dxCardView-clearSelection": "Zrušit výběr",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Žádný obrázek",
         "dxCardView-headerItemDropZoneText": "Sem přetáhněte položku záhlaví",
         "dxCardView-emptyHeaderPanelText": "Použijte {0} pro zobrazení sloupců",
