@@ -1049,8 +1049,21 @@ class Popup<
     return this._overlayStack().some((overlay) => {
       const { shading } = overlay.option();
 
-      return Boolean(shading) && overlay._zIndex > this._zIndex;
+      return Boolean(shading)
+        && overlay._zIndex > this._zIndex
+        && this._isShadedBy(overlay);
     });
+  }
+
+  _isShadedBy(overlay: Overlay): boolean {
+    const content = this._$content?.get(0);
+    const shadedElement = overlay._positionController.$visualContainer?.get(0);
+
+    if (!content || !shadedElement) {
+      return false;
+    }
+
+    return contains(shadedElement, content) || contains(content, shadedElement);
   }
 
   _toggleContentScrollClass(): void {

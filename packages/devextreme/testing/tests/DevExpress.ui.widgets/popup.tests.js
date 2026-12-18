@@ -711,6 +711,78 @@ QUnit.module('basic', {
         assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1502, 'load panel zIndex');
     });
 
+    QUnit.test('popup should not update zIndex on focus if a load panel shades its content', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const otherPopup = $('#secondPopup').dxPopup({ visible: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('<div>').appendTo('#qunit-fixture').dxLoadPanel({
+            visible: true,
+            shading: true,
+            position: { of: popup.$content() },
+        }).dxLoadPanel('instance');
+
+        popup.focus();
+
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+        assert.strictEqual(parseInt(otherPopup.$wrapper().css('zIndex'), 10), 1502, 'other popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1503, 'load panel zIndex');
+
+        loadPanel.dispose();
+    });
+
+    QUnit.test('popup should update zIndex on focus if a load panel above it shades another popup', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const shadedPopup = $('#secondPopup').dxPopup({ visible: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('<div>').appendTo('#qunit-fixture').dxLoadPanel({
+            visible: true,
+            shading: true,
+            position: { of: shadedPopup.$content() },
+        }).dxLoadPanel('instance');
+
+        popup.focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504, 'popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1503, 'load panel zIndex');
+
+        loadPanel.dispose();
+    });
+
+    QUnit.module('modal popup in a container', {
+        beforeEach: function() {
+            this.createPane = (left) => $('<div>')
+                .css({ position: 'absolute', top: 0, left, width: 300, height: 300 })
+                .appendTo('#qunit-fixture');
+            this.createPopup = (options) => $('<div>')
+                .appendTo('#qunit-fixture')
+                .dxPopup({ visible: true, focusStateEnabled: true, width: 100, height: 100, ...options })
+                .dxPopup('instance');
+        }
+    }, () => {
+        QUnit.test('popup should update zIndex on focus if a modal popup above it shades another container', function(assert) {
+            const $popupPane = this.createPane(0);
+            const $modalPane = this.createPane(400);
+            const popup = this.createPopup({ shading: false, container: $popupPane, position: { of: $popupPane } });
+            this.createPopup({ shading: false, container: $popupPane, position: { of: $popupPane } });
+            this.createPopup({ shading: true, container: $modalPane, position: { of: $modalPane } });
+
+            popup.focus();
+
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504);
+        });
+
+        QUnit.test('popup should not update zIndex on focus if a modal popup above it shades its container', function(assert) {
+            const $pane = this.createPane(0);
+            const popup = this.createPopup({ shading: false, container: $pane, position: { of: $pane } });
+            const modalPopup = this.createPopup({ shading: true, container: $pane, position: { of: $pane } });
+
+            popup.focus();
+
+            assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+            assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+        });
+    });
+
     QUnit.module('show animation completes under a modal overlay', {
         beforeEach: function() {
             this.animateStub = sinon.stub(fx, 'animate');
