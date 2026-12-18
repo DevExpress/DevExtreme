@@ -1,0 +1,13 @@
+name: Stop the runner
+description: Temporary, not for merging. Stops the runner of the job with a signal and has a step after that.
+
+runs:
+  using: composite
+  steps:
+    - name: Send the stop signal to the runner
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/stop-runner.sh" listener
+
+    - name: Step after the stopped one
+      shell: bash
+      run: echo "This step runs only when the runner was not stopped"
