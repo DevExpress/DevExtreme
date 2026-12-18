@@ -1770,6 +1770,19 @@ QUnit.module('Templates: fieldAddons', {
         assert.strictEqual($inputs.val(), instance.option('value'), 'input shows editor value');
     });
 
+    QUnit.test('addons should keep the width of their content', function(assert) {
+        this.createEditor();
+
+        const { beforeAddon, afterAddon } = this.getAddons();
+
+        [beforeAddon, afterAddon].forEach((addon) => {
+            const { flexGrow, flexShrink } = window.getComputedStyle(addon);
+
+            assert.strictEqual(flexGrow, '0', 'flex-grow');
+            assert.strictEqual(flexShrink, '0', 'flex-shrink');
+        });
+    });
+
     QUnit.module('if both fieldAddons and fieldTemplate are provided', {
         beforeEach: function() {
             this.createEditor({
