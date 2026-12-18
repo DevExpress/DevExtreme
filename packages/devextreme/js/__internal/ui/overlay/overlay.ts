@@ -989,7 +989,8 @@ class Overlay<
     this._currentVisible = visible;
     this._stopAnimation();
 
-    if (!visible) {
+    // Without content (the overlay is not rendered), the event would reach every widget on the page
+    if (!visible && this._$content) {
       triggerHidingEvent(this._$content);
     }
 

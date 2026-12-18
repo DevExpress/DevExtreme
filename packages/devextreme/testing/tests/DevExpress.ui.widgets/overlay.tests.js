@@ -4630,6 +4630,17 @@ QUnit.module('Dispose before the first render', {
         });
     });
 
+    QUnit.test('dispose should not hide other overlays if the overlay is not rendered', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true });
+        const $content = $(this.renderedOverlay.$content());
+
+        assert.notOk($content.hasClass('dx-state-invisible'), 'the rendered overlay is shown');
+
+        this.createLockedOverlay({ visible: true }).dispose();
+
+        assert.notOk($content.hasClass('dx-state-invisible'), 'the rendered overlay is still shown');
+    });
+
     QUnit.test('dispose should keep the Tab handlers of other overlays if the overlay is not rendered', function(assert) {
         this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
         const tabKeyHandlerSpy = sinon.spy(this.renderedOverlay, '_tabKeyHandler');
