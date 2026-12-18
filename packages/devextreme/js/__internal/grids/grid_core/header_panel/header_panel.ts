@@ -9,12 +9,11 @@ import { isDefined } from '@js/core/utils/type';
 import type { ToolbarItem as DataGridToolbarItem } from '@js/ui/data_grid';
 import type { Properties as ToolbarProperties } from '@js/ui/toolbar';
 import Toolbar from '@js/ui/toolbar';
-import type { EditingController } from '@ts/grids/grid_core/editing/editing';
 import type { HeaderFilterController } from '@ts/grids/grid_core/header_filter/header_filter';
 
-import type { Column, ColumnsChanges } from '../columns_controller/types';
+import type { Column } from '../columns_controller/types';
 import type { ResizingController } from '../grid_view/grid_view';
-import type { InternalGridOptions, ModuleType, OptionChanged } from '../types';
+import type { ModuleType, OptionChanged } from '../types';
 import { ColumnsView } from '../views/columns_view';
 import type { ContextMenuItemsOptions, GridContextMenuItem } from '../views/types';
 import { CLASSES, DEFAULT_TOOLBAR_ITEM_NAMES, TOOLBAR_ARIA_LABEL } from './const';
@@ -24,20 +23,17 @@ import { normalizeToolbarItems } from './utils';
 export class HeaderPanel extends ColumnsView {
   private _toolbar?: Toolbar<ToolbarItem>;
 
-  private _toolbarOptions?: ToolbarProperties;
+  private _toolbarOptions?: ToolbarProperties<ToolbarItem>;
 
   private readonly toolbarItemProviders = new Map<string, ToolbarItemProvider>();
 
   private lastRenderedItemNames = new Set<string>();
-
-  protected _editingController!: EditingController;
 
   protected _headerFilterController!: HeaderFilterController;
 
   public init(): void {
     super.init();
 
-    this._editingController = this.getController('editing');
     this._headerFilterController = this.getController('headerFilter');
 
     this.createAction('onToolbarPreparing', { excludeValidators: ['disabled', 'readOnly'] });
@@ -70,17 +66,13 @@ export class HeaderPanel extends ColumnsView {
     }
   }
 
-  protected _getToolbarItems(): ToolbarItem[] {
+  private getToolbarItems(): ToolbarItem[] {
     return Array.from(this.toolbarItemProviders.keys(), (name) => this.resolveToolbarItem(name))
       .filter(isDefined);
   }
 
   private sortToolbarItems(items: ToolbarItem[]): ToolbarItem[] {
     return [...items].sort((a, b) => (a.sortIndex ?? 0) - (b.sortIndex ?? 0));
-  }
-
-  private _getButtonContainer(): dxElementWrapper {
-    return $('<div>').addClass(this.addWidgetPrefix(CLASSES.toolbarButton));
   }
 
   public getToolbarButtonClass(specificClass?: string): string {
@@ -91,7 +83,7 @@ export class HeaderPanel extends ColumnsView {
 
   private _getToolbarOptions(): ToolbarProperties<ToolbarItem> {
     const { toolbar: userToolbarOptions } = this.option();
-    const sortedToolbarItems: ToolbarItem[] = this.sortToolbarItems(this._getToolbarItems());
+    const sortedToolbarItems: ToolbarItem[] = this.sortToolbarItems(this.getToolbarItems());
 
     this.lastRenderedItemNames = new Set(
       sortedToolbarItems.map((item) => item.name).filter(isDefined),
@@ -99,7 +91,11 @@ export class HeaderPanel extends ColumnsView {
 
     const options: { toolbarOptions: ToolbarProperties<ToolbarItem> } = {
       toolbarOptions: {
-        items: sortedToolbarItems,
+        items: normalizeToolbarItems(
+          sortedToolbarItems,
+          userToolbarOptions?.items,
+          DEFAULT_TOOLBAR_ITEM_NAMES,
+        ),
         visible: userToolbarOptions?.visible,
         disabled: userToolbarOptions?.disabled,
         onItemRendered(e) {
@@ -111,13 +107,6 @@ export class HeaderPanel extends ColumnsView {
         },
       },
     };
-
-    const userItems = userToolbarOptions?.items;
-    options.toolbarOptions.items = normalizeToolbarItems(
-      sortedToolbarItems,
-      userItems,
-      DEFAULT_TOOLBAR_ITEM_NAMES,
-    );
 
     this.executeAction('onToolbarPreparing', options);
 
@@ -148,10 +137,7 @@ export class HeaderPanel extends ColumnsView {
     return Deferred<unknown>().resolve();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  protected _columnOptionChanged(e?: ColumnsChanges): void {
-
-  }
+  protected _columnOptionChanged(): void {}
 
   protected _handleDataChanged(): void {
     if (this._requireReady) {
@@ -202,14 +188,6 @@ export class HeaderPanel extends ColumnsView {
     this._toolbar?.updateDimensions();
   }
 
-  private getHeaderPanel(): dxElementWrapper | undefined {
-    return this.element();
-  }
-
-  private getHeight(): number {
-    return this.getElementHeight();
-  }
-
   public optionChanged(args: OptionChanged): void {
     if (args.name === 'onToolbarPreparing') {
       this._invalidate();
@@ -230,7 +208,7 @@ export class HeaderPanel extends ColumnsView {
         this._invalidate();
       } else if (isItemReplaced) {
         const normalizedItem = normalizeToolbarItems(
-          this._getToolbarItems(),
+          this.getToolbarItems(),
           // @ts-expect-error OptionChanged has no paths for toolbar items by index
           [args.value],
           DEFAULT_TOOLBAR_ITEM_NAMES,
@@ -261,8 +239,8 @@ export class HeaderPanel extends ColumnsView {
     return false;
   }
 
-  public hasGroupedColumns(): boolean | undefined {
-    return undefined;
+  public hasGroupedColumns(): boolean {
+    return false;
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- overrides use the param
@@ -282,9 +260,6 @@ const resizing = (
 };
 
 export const headerPanelModule = {
-  defaultOptions(): InternalGridOptions {
-    return {};
-  },
   views: {
     headerPanel: HeaderPanel,
   },

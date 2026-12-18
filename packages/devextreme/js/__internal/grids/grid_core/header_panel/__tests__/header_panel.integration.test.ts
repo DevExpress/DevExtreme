@@ -216,17 +216,17 @@ describe('HeaderPanel', () => {
         text: 'A', name: 'a', sortIndex: 10, location: 'after',
       }));
 
-      const itemsBefore = headerPanel._getToolbarItems();
+      const itemsBefore = headerPanel.getToolbarItems();
       const firstItemNameBefore = itemsBefore[0].name;
 
       headerPanel.render();
 
-      const itemsAfter = headerPanel._getToolbarItems();
+      const itemsAfter = headerPanel.getToolbarItems();
       expect(itemsAfter[0].name).toBe(firstItemNameBefore);
     });
   });
 
-  describe('_getToolbarItems', () => {
+  describe('getToolbarItems', () => {
     it('should return empty array when no items registered', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],
@@ -234,7 +234,7 @@ describe('HeaderPanel', () => {
 
       const headerPanel = getHeaderPanel(instance);
 
-      expect(headerPanel._getToolbarItems()).toEqual([]);
+      expect(headerPanel.getToolbarItems()).toEqual([]);
     });
   });
 
@@ -254,7 +254,7 @@ describe('HeaderPanel', () => {
         sortIndex: 100,
       }));
 
-      const items: ToolbarItem[] = headerPanel._getToolbarItems();
+      const items: ToolbarItem[] = headerPanel.getToolbarItems();
       const names = items.map((i) => i.name);
 
       expect(names).toContain('addRowButton');

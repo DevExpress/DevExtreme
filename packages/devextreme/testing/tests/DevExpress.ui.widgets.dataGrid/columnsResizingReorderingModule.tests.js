@@ -28,7 +28,7 @@ import { columnsControllerModule } from '__internal/grids/grid_core/columns_cont
 const ColumnsController = columnsControllerModule.controllers.columns;
 import { RowsView } from '__internal/grids/data_grid/module_not_extended/rows';
 import { groupingHeaderPanelViewExtender } from '__internal/grids/data_grid/grouping/extenders/grouping_header_panel_view';
-import { HeaderPanel } from '__internal/grids/data_grid/module_not_extended/header_panel';
+import { HeaderPanel } from '__internal/grids/grid_core/header_panel/header_panel';
 import Action from '__internal/core/action';
 import { getHeight } from 'core/utils/size';
 import publicComponentUtils from 'core/utils/public_component';
