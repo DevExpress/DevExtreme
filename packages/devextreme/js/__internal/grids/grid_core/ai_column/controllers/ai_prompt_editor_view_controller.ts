@@ -20,4 +20,8 @@ export class AIPromptEditorViewController extends ViewController {
   public hide(): Promise<boolean> {
     return this.aiPromptEditorView.hide();
   }
+
+  public isApplying(): boolean {
+    return this.aiPromptEditorView.isApplying();
+  }
 }
