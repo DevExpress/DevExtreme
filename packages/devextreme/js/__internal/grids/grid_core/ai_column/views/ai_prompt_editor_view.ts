@@ -1,6 +1,6 @@
 import $ from '@js/core/renderer';
 import domAdapter from '@ts/core/dom_adapter';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 
 import { AIPromptEditor } from '../../ai_prompt_editor/ai_prompt_editor';
 import type { AIPromptEditorOptions } from '../../ai_prompt_editor/types';
@@ -10,6 +10,7 @@ import { View } from '../../modules/modules';
 import { AI_COLUMN_NAME } from '../const';
 import type { AIColumnController } from '../controllers/ai_column_controller';
 import {
+  getAIColumnOptionChanges,
   isAIColumnAutoMode,
   isEditorOptions,
   isPopupOptions,
@@ -24,8 +25,7 @@ export class AIPromptEditorView extends View {
 
   private promptEditorInstance!: AIPromptEditor;
 
-  private aiColumnOptionChangedHandler!:
-  (column: Column, optionName: string, value: unknown) => void;
+  private columnsChangedHandler!: (e: ColumnsChanges) => void;
 
   private getAIPromptEditorConfig(
     column: Column,
@@ -44,7 +44,6 @@ export class AIPromptEditorView extends View {
           column.index,
           'ai.prompt',
           this.promptEditorInstance.getEditorValue(),
-          true,
         );
       },
       onStop: (): void => {
@@ -109,8 +108,8 @@ export class AIPromptEditorView extends View {
       this.ensureAIPromptEditorVisibility();
     });
 
-    this.aiColumnOptionChangedHandler = this.aiColumnOptionChanged.bind(this);
-    this.columnsController.aiColumnOptionChanged.add(this.aiColumnOptionChangedHandler);
+    this.columnsChangedHandler = this.handleColumnsChanged.bind(this);
+    this.columnsController.columnsChanged.add(this.columnsChangedHandler);
   }
 
   public show(cellElement: HTMLElement, column: Column): Promise<boolean> {
@@ -128,12 +127,22 @@ export class AIPromptEditorView extends View {
     return this.promptEditorInstance?.hide();
   }
 
+  public isApplying(): boolean {
+    return !!this.promptEditorInstance?.isApplying();
+  }
+
   public getPromptEditorInstance(): AIPromptEditor {
     return this.promptEditorInstance;
   }
 
+  private handleColumnsChanged(e: ColumnsChanges): void {
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change);
+    });
+  }
+
   // TODO: support changing all columns and the entire column
-  private aiColumnOptionChanged(column: Column, optionName: string, value: unknown): void {
+  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
     const isPromptOptionName = isPromptOption(optionName, value);
 
     if (isPromptOptionName) {
@@ -141,7 +150,7 @@ export class AIPromptEditorView extends View {
     }
 
     if (isPromptOptionName
-        && (isAIColumnAutoMode(column) || this.promptEditorInstance?.isApplying())) {
+        && (isAIColumnAutoMode(column) || this.isApplying())) {
       this.aiColumnController.sendRequest(
         column.name as string,
         false,

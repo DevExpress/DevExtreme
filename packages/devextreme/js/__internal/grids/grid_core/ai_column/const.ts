@@ -14,3 +14,11 @@ export const ICON_NAMES = {
   regenerate: 'refresh',
   clear: 'trash',
 };
+
+export const AI_OPTION_NAMES_WITHOUT_REPAINT = [
+  'ai.prompt',
+  'ai.mode',
+  'ai.aiIntegration',
+  'ai.popup',
+  'ai.editorOptions',
+];
