@@ -646,36 +646,94 @@ QUnit.module('basic', {
     });
 
     QUnit.test('popup should not update z-index if it is already a biggest one', function(assert) {
-        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
         const expectedZIndex = 1501;
 
         popup.focus();
 
         const ZIndex = parseInt(popup.$wrapper().css('zIndex'), 10);
 
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
         assert.strictEqual(ZIndex, expectedZIndex);
     });
 
-    QUnit.test('popup should not update zIndex on focus if a modal popup is above it', function(assert) {
+    QUnit.test('popup should update zIndex on native focus', function(assert) {
         const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
-        const modalPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: true }).dxPopup('instance');
+        $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false });
+
+        popup.$overlayContent().get(0).focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1503);
+    });
+
+    QUnit.test('popup should update zIndex on focus if a modal popup is below it', function(assert) {
+        $('<div>').appendTo('#qunit-fixture').dxPopup({ visible: true, focusStateEnabled: true, shading: true });
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false });
+
+        popup.focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504);
+    });
+
+    const focusMethods = [
+        { name: 'focus()', focus: (popup) => popup.focus() },
+        { name: 'native focus', focus: (popup) => popup.$overlayContent().get(0).focus() },
+    ];
+
+    [
+        { lower: 'popup', lowerShading: false, upper: 'modal popup', upperShading: true },
+        { lower: 'modal popup', lowerShading: true, upper: 'modal popup', upperShading: true },
+        { lower: 'modal popup', lowerShading: true, upper: 'popup', upperShading: false },
+    ].forEach(({ lower, lowerShading, upper, upperShading }) => {
+        focusMethods.forEach(({ name, focus }) => {
+            QUnit.test(`${lower} should not update zIndex on ${name} if a ${upper} is above it`, function(assert) {
+                const lowerPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: lowerShading }).dxPopup('instance');
+                const upperPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: upperShading }).dxPopup('instance');
+
+                focus(lowerPopup);
+
+                assert.ok(lowerPopup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), `${lower} is focused`);
+                assert.strictEqual(parseInt(lowerPopup.$wrapper().css('zIndex'), 10), 1501, `${lower} zIndex`);
+                assert.strictEqual(parseInt(upperPopup.$wrapper().css('zIndex'), 10), 1502, `${upper} zIndex`);
+            });
+        });
+    });
+
+    QUnit.test('popup should not update zIndex on focus if a load panel with shading is above it', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('#secondPopup').dxLoadPanel({ visible: true, shading: true }).dxLoadPanel('instance');
 
         popup.focus();
 
         assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
         assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
-        assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1502, 'load panel zIndex');
     });
 
-    QUnit.test('modal popup should not update zIndex on focus', function(assert) {
-        const modalPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: true }).dxPopup('instance');
-        const popup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+    QUnit.module('show animation completes under a modal overlay', {
+        beforeEach: function() {
+            this.animateStub = sinon.stub(fx, 'animate');
+        },
+        afterEach: function() {
+            this.animateStub.restore();
+        }
+    }, () => {
+        [
+            { name: 'modal popup', show: () => $('#secondPopup').dxPopup({ visible: true, animation: null }).dxPopup('instance') },
+            { name: 'load panel', show: () => $('#secondPopup').dxLoadPanel({ visible: true, shading: true }).dxLoadPanel('instance') },
+        ].forEach(({ name, show }) => {
+            QUnit.test(`modal popup should not update zIndex if a ${name} is shown during its show animation`, function(assert) {
+                const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+                const upperOverlay = show();
 
-        modalPopup.focus();
+                this.animateStub.firstCall.args[1].complete();
 
-        assert.ok(modalPopup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'modal popup is focused');
-        assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1501, 'modal popup zIndex');
-        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1502, 'popup zIndex');
+                assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+                assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+                assert.strictEqual(parseInt(upperOverlay.$wrapper().css('zIndex'), 10), 1502, `${name} zIndex`);
+            });
+        });
     });
 
     ['outlined', 'underlined', 'filled'].forEach((stylingMode) => {
