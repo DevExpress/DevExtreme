@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Component,
+  ErrorHandler,
   Input,
   OnInit,
   Output,
@@ -252,5 +253,16 @@ describe('DxPopupService content bindings', () => {
     })).toThrow('onInitialized failed');
 
     expect(destroySpy).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the original error and reports the teardown error when destroying also fails', () => {
+    const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+    const disposingError = new Error('onDisposing failed');
+
+    expect(() => popupService.open(RequiredInputContentComponent, {
+      onDisposing: () => { throw disposingError; },
+    })).toThrow(/NG0950/);
+
+    expect(handleErrorSpy).toHaveBeenCalledExactlyOnceWith(disposingError);
   });
 });

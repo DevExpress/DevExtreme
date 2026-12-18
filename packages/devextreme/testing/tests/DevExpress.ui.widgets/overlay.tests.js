@@ -4595,6 +4595,7 @@ QUnit.module('Memory Leaks', {
 
 QUnit.module('Dispose before the first render', {
     beforeEach: function() {
+        fx.off = true;
         this.$element = $('#overlay');
 
         // Framework wrappers lock updates this way, so the overlay is not rendered until they unlock it
@@ -4606,7 +4607,9 @@ QUnit.module('Dispose before the first render', {
         });
     },
     afterEach: function() {
+        this.renderedOverlay?.dispose();
         this.$element.remove();
+        fx.off = false;
     }
 }, () => {
     [false, true].forEach((visible) => {
@@ -4624,6 +4627,17 @@ QUnit.module('Dispose before the first render', {
 
             assert.strictEqual(error, undefined, 'no error is thrown');
         });
+    });
+
+    QUnit.test('dispose should keep the Tab handlers of other overlays if the overlay is not rendered', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+        const tabKeyHandlerSpy = sinon.spy(this.renderedOverlay, '_tabKeyHandler');
+
+        this.createLockedOverlay({ visible: true, shading: true }).dispose();
+
+        $(document).trigger($.Event('keydown', { key: 'Tab' }));
+
+        assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
     });
 });
 

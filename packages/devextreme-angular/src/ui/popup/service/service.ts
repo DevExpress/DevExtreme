@@ -8,6 +8,7 @@ import {
   Type,
   RendererFactory2,
   Binding,
+  ErrorHandler,
 } from '@angular/core';
 import { DxPopupComponent, DxPopupTypes } from '../component';
 import { PopupServiceComponent } from './service.component';
@@ -26,6 +27,7 @@ export class DxPopupService {
     private readonly injector: Injector,
     private readonly applicationRef: ApplicationRef,
     private readonly rendererFactory: RendererFactory2,
+    private readonly errorHandler: ErrorHandler,
   ) {}
 
   open<T>(
@@ -56,7 +58,12 @@ export class DxPopupService {
     try {
       componentRef.changeDetectorRef.detectChanges();
     } catch (error) {
-      componentRef.destroy();
+      // The caller gets the error that made open() fail; a teardown error is only reported
+      try {
+        componentRef.destroy();
+      } catch (destroyError) {
+        this.errorHandler.handleError(destroyError);
+      }
 
       throw error;
     }

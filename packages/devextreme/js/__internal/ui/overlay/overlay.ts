@@ -1073,6 +1073,11 @@ class Overlay<
   }
 
   _destroyTabTerminator(): void {
+    // Without a handler, off() would remove the Tab handlers of every overlay with this NAME
+    if (!this._proxiedTabTerminatorHandler) {
+      return;
+    }
+
     const eventName = addNamespace('keydown', this.NAME);
     eventsEngine.off(domAdapter.getDocument(), eventName, this._proxiedTabTerminatorHandler);
   }
