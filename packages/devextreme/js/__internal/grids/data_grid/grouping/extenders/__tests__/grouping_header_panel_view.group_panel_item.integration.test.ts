@@ -181,6 +181,23 @@ describe('Group panel toolbar item', () => {
     expect(instance.columnOption('group', 'groupIndex')).toBeUndefined();
   });
 
+  it('should keep group items draggable and ungroup a column on Delete after the group panel toolbar item is replaced by index', async () => {
+    const { instance, component } = await createGrid({
+      toolbar: { items: ['groupPanel'] },
+    });
+
+    instance.option('toolbar.items[0]', { name: 'groupPanel', location: 'before' });
+    await flushAsync();
+
+    const groupPanel = component.getGroupPanel();
+
+    expect(groupPanel.areItemsDraggable()).toBe(true);
+
+    await pressKey(groupPanel.getItems()[0], 'Delete');
+
+    expect(instance.columnOption('group', 'groupIndex')).toBeUndefined();
+  });
+
   describe('header panel re-render', () => {
     it.each([
       {

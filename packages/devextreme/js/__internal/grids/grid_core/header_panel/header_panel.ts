@@ -297,7 +297,11 @@ export class HeaderPanel extends ColumnsView {
           [args.value],
           DEFAULT_TOOLBAR_ITEM_NAMES,
         )[0];
-        this._toolbar?.option(optionName, normalizedItem);
+
+        if (this._toolbar) {
+          this._toolbar.option(optionName, normalizedItem);
+          this.renderCompleted.fire();
+        }
       } else {
         this._toolbar?.option(optionName, args.value);
       }
