@@ -331,10 +331,6 @@ class DropDownBox<
 
   _setCollectionWidgetOption(): void {}
 
-  _shouldLogFieldTemplateDeprecationWarning(): boolean {
-    return true;
-  }
-
   _optionChanged(args: OptionChanged<TProperties>): void {
     this._dataExpressionOptionChanged(args);
     switch (args.name) {
