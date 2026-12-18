@@ -452,6 +452,8 @@
         "dxChat-toolCallResultLabel": "Результат",
         "dxChat-toolCallsTitle": "Инструменты: {0}",
         "dxChat-toolCallError": "Ошибка",
+        "dxChat-toolCallPending": "Waiting for approval",
+        "dxChat-toolCallRejected": "Rejected",
 
         "dxColorView-ariaRed": "Красный",
         "dxColorView-ariaGreen": "Зеленый",

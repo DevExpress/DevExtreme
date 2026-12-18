@@ -253,7 +253,7 @@ export type Attachment = {
  * @namespace DevExpress.ui.dxChat
  * @public
  */
-export type ToolCallStatus = 'success' | 'error';
+export type ToolCallStatus = 'success' | 'error' | 'pending' | 'rejected';
 
 /**
  * @docid
@@ -261,6 +261,11 @@ export type ToolCallStatus = 'success' | 'error';
  * @public
  */
 export type ToolCall = {
+    /**
+     * @docid
+     * @public
+     */
+    id?: number | string;
     /**
      * @docid
      * @public
@@ -418,6 +423,13 @@ export type Message = TextMessage | ImageMessage;
 export type MessageTemplateData = {
     readonly component: dxChat;
     readonly message?: Message;
+};
+
+/** @public */
+export type ToolCallActionsTemplateData = {
+    readonly component: dxChat;
+    readonly message: TextMessage;
+    readonly toolCall: ToolCall;
 };
 
 /** @public */
@@ -617,6 +629,13 @@ export interface dxChatOptions extends WidgetOptions<dxChat> {
      * @public
      */
     toolCallOptions?: ToolCallProperties;
+    /**
+     * @docid
+     * @default null
+     * @type_function_return string|Element|jQuery
+     * @public
+     */
+    toolCallActionsTemplate?: template | ((data: ToolCallActionsTemplateData, toolCallElement: DxElement) => string | UserDefinedElement) | null;
     /**
      * @docid
      * @default []

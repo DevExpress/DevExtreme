@@ -452,6 +452,8 @@
         "dxChat-toolCallResultLabel": "結果",
         "dxChat-toolCallsTitle": "{0} 個のツール",
         "dxChat-toolCallError": "エラー",
+        "dxChat-toolCallPending": "Waiting for approval",
+        "dxChat-toolCallRejected": "Rejected",
 
         "dxColorView-ariaRed": "赤",
         "dxColorView-ariaGreen": "緑",

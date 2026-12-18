@@ -452,6 +452,8 @@
         "dxChat-toolCallResultLabel": "Resultado",
         "dxChat-toolCallsTitle": "Herramientas: {0}",
         "dxChat-toolCallError": "Error",
+        "dxChat-toolCallPending": "Waiting for approval",
+        "dxChat-toolCallRejected": "Rejected",
 
         "dxColorView-ariaRed": "Rojo",
         "dxColorView-ariaGreen": "Verde",
