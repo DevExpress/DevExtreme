@@ -5,6 +5,11 @@ const WARNING_CODES = {
       + 'our new {replacement} configuration component. Upgrade instructions:\n\n'
       + '  https://js.devexpress.com/Angular/Documentation/Guide/Common/DevExtreme_CLI/#Migrate_to_Named_Configuration_Components',
   },
+  SERVER_RENDERING_TIMEOUT_EXPIRED: {
+    code: 'W3002',
+    template: 'Server rendering stopped waiting for {widget} after {timeout} ms. '
+      + 'The server HTML may not contain its data. To wait longer, provide a greater DX_SERVER_RENDERING_TIMEOUT value.',
+  },
 } as const;
 
 export type WarningId = keyof typeof WARNING_CODES;

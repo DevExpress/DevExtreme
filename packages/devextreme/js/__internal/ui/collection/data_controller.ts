@@ -66,7 +66,11 @@ class DataController {
   }
 
   loadFromStore(loadOptions?: StoreLoadOptions): DeferredObj<unknown[]> {
-    return this.store().load(loadOptions);
+    const request = this.store().load(loadOptions);
+
+    this._dataSource._trackStoreRequest(request);
+
+    return request;
   }
 
   loadNextPage(): DeferredObj<unknown> {

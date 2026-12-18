@@ -73,6 +73,8 @@ export class DataSource {
 
   _loadingCount: number;
 
+  _pendingStoreRequestCount = 0;
+
   _loadQueue: ReturnType<typeof create>;
 
   _searchValue: unknown;
@@ -401,6 +403,15 @@ export class DataSource {
     return this._loadingCount > 0;
   }
 
+  _hasPendingStoreRequests(): boolean {
+    return this._pendingStoreRequestCount > 0;
+  }
+
+  _trackStoreRequest(request: DeferredObj<unknown>): void {
+    this._pendingStoreRequestCount += 1;
+    request.always(() => { this._pendingStoreRequestCount -= 1; });
+  }
+
   beginLoading(): void {
     this._changeLoadingCount(1);
   }
@@ -490,6 +501,8 @@ export class DataSource {
     }
 
     const request = useByKey ? store.byKey(propValue, options) : store.load(options);
+
+    this._trackStoreRequest(d);
 
     request.fail((...failArgs: unknown[]) => { d.reject(...failArgs); }).done(handleDone);
 
