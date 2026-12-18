@@ -37,6 +37,7 @@ const DROP_DOWN_EDITOR_ACTIVE = 'dx-dropdowneditor-active';
 const TEXT_EDITOR_INPUT_CLASS = 'dx-texteditor-input';
 const TEXT_EDITOR_LABEL_CLASS = 'dx-texteditor-label';
 const TEXT_EDITOR_BUTTONS_CONTAINER_CLASS = 'dx-texteditor-buttons-container';
+const TEXT_EDITOR_CONTAINER_CLASS = 'dx-texteditor-container';
 const DROP_DOWN_EDITOR_FIELD_TEMPLATE_WRAPPER = 'dx-dropdowneditor-field-template-wrapper';
 const DROP_DOWN_EDITOR_INPUT_WRAPPER = 'dx-dropdowneditor-input-wrapper';
 const POPUP_CONTENT = 'dx-popup-content';
@@ -1767,6 +1768,29 @@ QUnit.module('Templates: fieldAddons', {
         assert.strictEqual($afterAddon.text(), 'after - test');
         assert.strictEqual($inputs.length, 1, 'only editor input is present');
         assert.strictEqual($inputs.val(), instance.option('value'), 'input shows editor value');
+    });
+
+    QUnit.module('if both fieldAddons and fieldTemplate are provided', {
+        beforeEach: function() {
+            this.createEditor({
+                placeholder: 'placeholder',
+                fieldTemplate: (data, container) => $('<div>').dxTextBox({ value: 'Custom' }).appendTo(container)
+            });
+        },
+    }, () => {
+        QUnit.test('should render buttons inside the text editor container', function(assert) {
+            const $buttonsContainer = this.$container.find(`.${TEXT_EDITOR_BUTTONS_CONTAINER_CLASS}`);
+
+            assert.ok($buttonsContainer.parent().hasClass(TEXT_EDITOR_CONTAINER_CLASS));
+        });
+
+        QUnit.test('should render the placeholder', function(assert) {
+            assert.strictEqual(this.$container.find('.dx-placeholder').length, 1);
+        });
+
+        QUnit.test('should not render the field template wrapper', function(assert) {
+            assert.strictEqual(this.$container.find(`.${DROP_DOWN_EDITOR_FIELD_TEMPLATE_WRAPPER}`).length, 0);
+        });
     });
 
     QUnit.test('should handle string templates using integrationOptions', function(assert) {

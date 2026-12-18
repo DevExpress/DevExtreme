@@ -459,10 +459,7 @@ class SelectBox<
   }
 
   _updateField(item: unknown): void {
-    const { fieldTemplate: fieldTemplateOption } = this.option();
-    const fieldTemplate = this._getTemplate(fieldTemplateOption);
-
-    if (!(fieldTemplate && fieldTemplateOption)) {
+    if (!this._getFieldTemplate()) {
       const text = this._displayGetter(item);
 
       this.option('text', text);
