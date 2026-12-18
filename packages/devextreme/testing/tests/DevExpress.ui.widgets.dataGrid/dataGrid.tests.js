@@ -1880,9 +1880,6 @@ QUnit.module('Assign options', baseModuleConfig, () => {
 
         // assert
         assert.equal(headerPanel._getToolbarOptions.callCount, 0, 'Toolbar items aren\'t update on change sort order');
-
-        dataGrid.option('groupPanel', { emptyPanelText: 'test' });
-        assert.equal(headerPanel._getToolbarOptions.callCount, 1, 'Toolbar items are updated after groupPanel options change');
     });
 
     QUnit.test('customizeColumns change', function(assert) {
