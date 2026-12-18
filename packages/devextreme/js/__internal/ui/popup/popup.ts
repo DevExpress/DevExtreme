@@ -1025,7 +1025,7 @@ class Popup<
   _toggleFocusClass(isFocused: boolean, $element?: dxElementWrapper): void {
     super._toggleFocusClass(isFocused, $element);
 
-    if (isFocused && !zIndexPool.isLastZIndexInStack(this._zIndex)) {
+    if (isFocused && this._shouldMoveToFrontOnFocus()) {
       const zIndex = zIndexPool.create(this._zIndexInitValue());
 
       zIndexPool.remove(this._zIndex);
@@ -1035,6 +1035,22 @@ class Popup<
       this._$wrapper?.css('zIndex', zIndex);
       this._$content?.css('zIndex', zIndex);
     }
+  }
+
+  _shouldMoveToFrontOnFocus(): boolean {
+    const { shading } = this.option();
+
+    return !shading
+      && !zIndexPool.isLastZIndexInStack(this._zIndex)
+      && !this._isBelowModalOverlay();
+  }
+
+  _isBelowModalOverlay(): boolean {
+    return this._overlayStack().some((overlay) => {
+      const { shading } = overlay.option();
+
+      return Boolean(shading) && overlay._zIndex > this._zIndex;
+    });
   }
 
   _toggleContentScrollClass(): void {

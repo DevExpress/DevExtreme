@@ -137,6 +137,7 @@ const POPUP_CONTENT_INHERIT_HEIGHT_CLASS = 'dx-popup-inherit-height';
 const POPUP_BOTTOM_RIGHT_RESIZE_HANDLE_CLASS = 'dx-resizable-handle-corner-bottom-right';
 const POPUP_TOP_LEFT_RESIZE_HANDLE_CLASS = 'dx-resizable-handle-corner-top-left';
 const DISABLED_STATE_CLASS = 'dx-state-disabled';
+const FOCUSED_STATE_CLASS = 'dx-state-focused';
 const TOOLBAR_ITEM_CONTENT_CLASS = 'dx-toolbar-item-content';
 
 const POPUP_DRAGGABLE_CLASS = 'dx-popup-draggable';
@@ -628,8 +629,8 @@ QUnit.module('basic', {
     });
 
     QUnit.test('popup should update zIndex on focus', function(assert) {
-        const firstPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
-        const secondPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+        const firstPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const secondPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
         const baseZIndex = 1501;
 
         firstPopup.focus();
@@ -653,6 +654,28 @@ QUnit.module('basic', {
         const ZIndex = parseInt(popup.$wrapper().css('zIndex'), 10);
 
         assert.strictEqual(ZIndex, expectedZIndex);
+    });
+
+    QUnit.test('popup should not update zIndex on focus if a modal popup is above it', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const modalPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: true }).dxPopup('instance');
+
+        popup.focus();
+
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+        assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+    });
+
+    QUnit.test('modal popup should not update zIndex on focus', function(assert) {
+        const modalPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: true }).dxPopup('instance');
+        const popup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+
+        modalPopup.focus();
+
+        assert.ok(modalPopup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'modal popup is focused');
+        assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1501, 'modal popup zIndex');
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1502, 'popup zIndex');
     });
 
     ['outlined', 'underlined', 'filled'].forEach((stylingMode) => {
