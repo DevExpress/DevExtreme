@@ -4114,3 +4114,33 @@ QUnit.module('Memory Leaks', {
         assert.strictEqual(positionController._$root, undefined, 'PositionController._$root is undefined after dispose');
     });
 });
+
+QUnit.module('Dispose before the first render', {
+    beforeEach: function() {
+        this.$element = $('#popup');
+    },
+    afterEach: function() {
+        this.$element.remove();
+    }
+}, () => {
+    QUnit.test('dispose should not throw if the popup is not rendered', function(assert) {
+        // Framework wrappers lock updates this way, so the popup is not rendered until they unlock it
+        const instance = this.$element.dxPopup({
+            visible: true,
+            onInitializing() {
+                this.beginUpdate();
+            },
+        }).dxPopup('instance');
+
+        assert.notOk(instance.$wrapper(), 'popup is not rendered');
+
+        let error;
+        try {
+            instance.dispose();
+        } catch(e) {
+            error = e;
+        }
+
+        assert.strictEqual(error, undefined, 'no error is thrown');
+    });
+});

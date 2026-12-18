@@ -18,6 +18,7 @@ import {
   WatcherHelper,
 } from 'devextreme-angular/core';
 import { DxPopupComponent, DxPopupTypes } from '../component';
+import type { DxPopupServiceContentOptions } from './service';
 
 @Component({
   providers: [
@@ -36,6 +37,7 @@ export class PopupServiceComponent<T> extends DxPopupComponent implements OnInit
   constructor(
       @Inject('popupServiceContentComponent') private contentComponent: Type<T>,
       @Inject('popupServiceOptions') private popupOptions: DxPopupTypes.Properties,
+      @Inject('popupServiceContentOptions') private contentOptions: DxPopupServiceContentOptions | undefined,
       elementRef: ElementRef,
       ngZone: NgZone,
       templateHost: DxTemplateHost,
@@ -55,6 +57,8 @@ export class PopupServiceComponent<T> extends DxPopupComponent implements OnInit
       this.instance.option(this.popupOptions);
     }
 
-    this.contentRef = this.contentContainer.createComponent(this.contentComponent);
+    this.contentRef = this.contentContainer.createComponent(this.contentComponent, {
+      bindings: this.contentOptions?.bindings,
+    });
   }
 }

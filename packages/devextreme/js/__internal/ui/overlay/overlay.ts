@@ -989,7 +989,8 @@ class Overlay<
     this._currentVisible = visible;
     this._stopAnimation();
 
-    if (!visible) {
+    // Without content (the overlay is not rendered), the event would reach every widget on the page
+    if (!visible && this._$content) {
       triggerHidingEvent(this._$content);
     }
 
@@ -1073,6 +1074,11 @@ class Overlay<
   }
 
   _destroyTabTerminator(): void {
+    // Without a handler, off() would remove the Tab handlers of every overlay with this NAME
+    if (!this._proxiedTabTerminatorHandler) {
+      return;
+    }
+
     const eventName = addNamespace('keydown', this.NAME);
     eventsEngine.off(domAdapter.getDocument(), eventName, this._proxiedTabTerminatorHandler);
   }
@@ -1627,7 +1633,11 @@ class Overlay<
 
     super._dispose();
 
-    this._toggleSafariScrolling();
+    // The position controller is created on the first render, which a widget wrapper can skip.
+    // An overlay that was not rendered has not locked page scrolling, so it must not unlock it.
+    if (this._positionController) {
+      this._toggleSafariScrolling();
+    }
 
     if (this._isVisible()) {
       zIndexPool.remove(this._zIndex);
@@ -1635,7 +1645,7 @@ class Overlay<
 
     this._destroyTabTerminator();
 
-    this._positionController.clean();
+    this._positionController?.clean();
 
     this._actions = {};
     this._parentsScrollSubscriptionInfo = undefined;

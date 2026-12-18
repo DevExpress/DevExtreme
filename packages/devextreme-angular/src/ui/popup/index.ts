@@ -1,2 +1,2 @@
 export * from './component';
-export { DxPopupService, DxPopupServiceComponent } from './service/service';
+export { DxPopupService, DxPopupServiceComponent, DxPopupServiceContentOptions } from './service/service';
