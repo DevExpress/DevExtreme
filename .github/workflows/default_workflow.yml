@@ -1,128 +1,49 @@
 name: Default Workflow
 
+# Temporary check, not for merging. On the first attempt every job sends its runner the signal
+# that "docker stop" sends, which is what the runner pool does when an instance is taken away.
+# A runner started by the new pool script ends the job at once, and the "Lost runner rerun"
+# workflow of the default branch reruns it; the second attempt passes. On a runner started by
+# the old pool script the signal is not sent and the job fails.
+
 concurrency:
   group: wf-${{github.event.pull_request.number || github.sha}}-${{github.workflow}}
   cancel-in-progress: true
 
 on:
   pull_request:
-    paths-ignore:
-      - 'apps/**/*.md'
-  merge_group:
 
-env:
-  NX_SKIP_NX_CACHE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-cache') && 'true' || 'false' }}
-  NX_MAX_CACHE_SIZE: 1GB
+permissions:
+  contents: read
 
 jobs:
-  main:
-    name: main
-    runs-on: ${{ github.event_name == 'merge_group' && 'devextreme-shr2-ondemand' || 'devextreme-shr2' }}
-    timeout-minutes: 12
-
+  stop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.pool }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Spot runner, first
+            pool: devextreme-shr2
+          - name: Spot runner, second
+            pool: devextreme-shr2
+          - name: On-demand runner
+            pool: devextreme-shr2-ondemand
     steps:
-    - name: Get sources
-      uses: actions/checkout@v6
+      - name: Get the script
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: .github/runner-stop-check
+          persist-credentials: false
 
-    - name: Use Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: '.node-version'
+      - name: Show how the runner was started
+        run: bash .github/runner-stop-check/stop-like-docker.sh show
 
-    - uses: pnpm/action-setup@v6
-      with:
-        run_install: false
+      - name: Stop the runner on the first attempt
+        if: github.run_attempt == 1
+        run: bash .github/runner-stop-check/stop-like-docker.sh stop
 
-    - name: Get pnpm store directory
-      shell: bash
-      run: |
-        echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-    - uses: actions/cache/restore@v5
-      name: Restore pnpm cache
-      with:
-        path: ${{ env.STORE_PATH }}
-        key: ${{ runner.os }}-pnpm-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-cache
-
-    - name: Lookup nx cache
-      id: lookup-nx-cache
-      uses: actions/cache/restore@v5
-      with:
-        path: |
-          .nx/cache
-          .nx/workspace-data/*.db
-          .nx/workspace-data/*.db-wal
-          .nx/workspace-data/*.db-shm
-        key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
-        restore-keys: |
-          ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
-          ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-          ${{ runner.os }}-nx-v2-
-
-        lookup-only: true
-
-    - name: Show nx cache status
-      shell: bash
-      run: |
-        echo "Nx cache lookup exact hit: ${{ steps.lookup-nx-cache.outputs.cache-hit }}"
-        echo "Nx cache primary key: ${{ steps.lookup-nx-cache.outputs.cache-primary-key }}"
-        echo "Nx cache matched key: ${{ steps.lookup-nx-cache.outputs.cache-matched-key }}"
-        if [ -z "${{ steps.lookup-nx-cache.outputs.cache-matched-key }}" ]; then
-          echo "Nx cache lookup: miss"
-        elif [ "${{ steps.lookup-nx-cache.outputs.cache-hit }}" = "true" ]; then
-          echo "Nx cache lookup: exact hit"
-        else
-          echo "Nx cache lookup: partial hit via restore-keys"
-        fi
-
-    - name: Install dependencies
-      run: pnpm install --frozen-lockfile
-
-    - name: Restore nx cache
-      id: restore-nx-cache
-      uses: actions/cache/restore@v5
-      with:
-        path: |
-          .nx/cache
-          .nx/workspace-data/*.db
-          .nx/workspace-data/*.db-wal
-          .nx/workspace-data/*.db-shm
-        key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
-        restore-keys: |
-          ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}-
-          ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-
-          ${{ runner.os }}-nx-v2-
-
-    - name: Use the restored nx database on this runner
-      uses: ./.github/actions/use-restored-nx-database
-
-    - name: Run targets
-      run: >
-        pnpm exec nx run-many
-        -t lint,test
-        -c ci
-        --exclude
-        devextreme
-        devextreme-themebuilder
-        devextreme-angular
-        devextreme-react
-        devextreme-vue
-        devextreme-react-storybook
-        devextreme-angular-playground
-        devextreme-playwright-tests
-        devextreme-demos
-        devextreme-react-playground
-        devextreme-vue-playground
-
-    - name: Save nx cache
-      if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-      uses: actions/cache/save@v5
-      with:
-        path: |
-          .nx/cache
-          .nx/workspace-data/*.db
-          .nx/workspace-data/*.db-wal
-          .nx/workspace-data/*.db-shm
-        key: ${{ runner.os }}-nx-v2-${{ github.workflow }}-${{ github.job }}-${{ github.sha }}
+      - name: Pass on the next attempt
+        run: echo "The runner was not stopped on attempt ${{ github.run_attempt }}"
