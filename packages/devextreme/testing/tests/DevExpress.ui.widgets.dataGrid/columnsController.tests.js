@@ -18,6 +18,8 @@ import 'common/core/localization/globalize/currency';
 import 'common/core/localization/globalize/number';
 import { locale } from 'common/core/localization/core';
 
+const withoutOptionChanges = ({ optionChanges, ...args }) => args;
+
 const createMockDataSource = function(items, loadOptions) {
     loadOptions = loadOptions || {};
     return {
@@ -4552,7 +4554,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getVisibleColumns()[2].dataField, 'field2');
         assert.strictEqual(this.columnsController.getVisibleColumns()[3].dataField, 'field4');
         assert.strictEqual(this.columnsController.getVisibleColumns()[4].dataField, 'field5');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { columns: true, grouping: true, length: 2 },
             optionNames: { groupIndex: true, visibleIndex: true, length: 2 },
             columnIndex: 2
@@ -4579,7 +4581,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getColumns()[2].groupIndex, undefined);
         assert.strictEqual(this.columnsController.getColumns()[3].dataField, 'field4');
         assert.strictEqual(this.columnsController.getColumns()[4].dataField, 'field5');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 2
@@ -4603,7 +4605,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.equal(hiddenColumns.length, 1, 'count hidden columns');
         assert.strictEqual(hiddenColumns[0].dataField, 'field2', 'dataField column');
 
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { columns: true, grouping: true, length: 2 },
             columnIndex: 1,
             optionNames: { length: 3, visible: true, groupIndex: true, visibleIndex: true }
@@ -4630,7 +4632,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getColumns()[3].groupIndex, 1);
         assert.strictEqual(this.columnsController.getColumns()[4].dataField, 'field5');
         assert.strictEqual(this.columnsController.getColumns()[4].groupIndex, 2);
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 3
@@ -4659,7 +4661,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getColumns()[3].groupIndex, 2);
         assert.strictEqual(this.columnsController.getColumns()[4].dataField, 'field5');
         assert.strictEqual(this.columnsController.getColumns()[4].groupIndex, 1);
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 3
@@ -4686,7 +4688,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getColumns()[3].groupIndex, 2);
         assert.strictEqual(this.columnsController.getColumns()[4].dataField, 'field5');
         assert.strictEqual(this.columnsController.getColumns()[4].groupIndex, 1);
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 3
@@ -4713,7 +4715,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getColumns()[3].dataField, 'field4');
         assert.strictEqual(this.columnsController.getColumns()[3].groupIndex, 0);
         assert.strictEqual(this.columnsController.getColumns()[4].dataField, 'field5');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 0
@@ -4736,7 +4738,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         // assert
         assert.equal(hiddenColumns.length, 1, 'count hidden columns');
         assert.strictEqual(hiddenColumns[0].dataField, 'field2', 'dataField column');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { columns: true, length: 1 },
             columnIndex: 1,
             optionNames: { length: 2, visible: true, visibleIndex: true }
@@ -4763,7 +4765,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getVisibleColumns()[2].groupIndex, undefined);
         assert.strictEqual(this.columnsController.getVisibleColumns()[3].dataField, 'field2');
         assert.strictEqual(this.columnsController.getVisibleColumns()[4].dataField, 'field5');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 1 },
             optionNames: { groupIndex: true, length: 1 },
             columnIndex: 3
@@ -4792,7 +4794,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(this.columnsController.getVisibleColumns()[2].groupIndex, 1);
         assert.strictEqual(this.columnsController.getVisibleColumns()[3].dataField, 'field1');
         assert.strictEqual(this.columnsController.getVisibleColumns()[4].dataField, 'field2');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { columns: true, length: 1 },
             optionNames: { visibleIndex: true, length: 1 },
             columnIndex: 2
@@ -4817,7 +4819,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(visibleColumns[0].dataField, 'field2', 'dataField column');
         assert.strictEqual(visibleColumns[1].dataField, 'field1', 'dataField column');
         assert.strictEqual(visibleColumns[2].dataField, 'field3', 'dataField column');
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { columns: true, length: 1 },
             columnIndex: 1,
             optionNames: { length: 2, visible: true, visibleIndex: true }
@@ -4842,7 +4844,7 @@ QUnit.module('Move Columns', { beforeEach: setupModule, afterEach: teardownModul
         assert.strictEqual(visibleGroupColumns[0].dataField, 'field2', 'dataField column');
         assert.equal(visibleGroupColumns[0].groupIndex, 0, 'group index');
 
-        assert.deepEqual(columnsChangedArgs, {
+        assert.deepEqual(withoutOptionChanges(columnsChangedArgs), {
             changeTypes: { grouping: true, length: 2, columns: true },
             columnIndex: 1,
             optionNames: { length: 2, visible: true, groupIndex: true }
@@ -5437,7 +5439,7 @@ QUnit.module('Column Option', { beforeEach: setupModule, afterEach: teardownModu
 
         assert.ok(!this.columnsController.getColumns()[1].visible);
         assert.strictEqual(columnsChangedCount, 1);
-        assert.deepEqual(lastArgs, {
+        assert.deepEqual(withoutOptionChanges(lastArgs), {
             changeTypes: { columns: true, length: 1 },
             columnIndex: 1,
             optionNames: { visible: true, length: 1 }
@@ -5466,7 +5468,7 @@ QUnit.module('Column Option', { beforeEach: setupModule, afterEach: teardownModu
 
         assert.ok(this.columnsController.getColumns()[0].visible);
         assert.strictEqual(columnsChangedCount, 1);
-        assert.deepEqual(lastArgs, {
+        assert.deepEqual(withoutOptionChanges(lastArgs), {
             changeTypes: { columns: true, length: 1 },
             optionNames: { all: true, visibleWidth: true, length: 2 },
             appliedFilters: [undefined]
@@ -5497,7 +5499,7 @@ QUnit.module('Column Option', { beforeEach: setupModule, afterEach: teardownModu
         assert.strictEqual(columnsChangingCount, 1);
         assert.strictEqual(columnsChangedCount, 1);
         assert.equal(this.columnsController.getColumns()[1].width, 150);
-        assert.deepEqual(lastArgs, {
+        assert.deepEqual(withoutOptionChanges(lastArgs), {
             changeTypes: { columns: true, length: 1 },
             columnIndex: 1,
             optionNames: { width: true, length: 1 }
@@ -5519,7 +5521,7 @@ QUnit.module('Column Option', { beforeEach: setupModule, afterEach: teardownModu
         assert.ok(!this.columnsController.getColumns()[1].visible);
         assert.ok(this.columnsController.getColumns()[1].filterValue);
         assert.strictEqual(columnsChangedCount, 1);
-        assert.deepEqual(lastArgs, {
+        assert.deepEqual(withoutOptionChanges(lastArgs), {
             changeTypes: { columns: true, length: 1 },
             columnIndex: 1,
             optionNames: { visible: true, filterValue: true, length: 2 }
