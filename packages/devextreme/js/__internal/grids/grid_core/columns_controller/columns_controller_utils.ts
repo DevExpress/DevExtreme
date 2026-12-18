@@ -437,3 +437,11 @@ export const columnHasValue = (column: Column): boolean => (
 );
 
 export const getColumnHeaderCellSelector = (visibleIndex: number): string => `.${COLUMN_HEADERS_CLASSES.headerRow} td[aria-colindex="${visibleIndex + 1}"]`;
+
+export const isSameColumn = (column: Column, otherColumn: Column): boolean => (
+  column === otherColumn || (
+    isDefined(column.name)
+    && column.name === otherColumn.name
+    && column.index === otherColumn.index
+  )
+);

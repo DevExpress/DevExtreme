@@ -123,6 +123,7 @@ describe('columnOption', () => {
         changeTypes: { [changeType]: true, length: 1 },
         optionNames: { [optionName]: true, length: 1 },
         columnIndex: 0,
+        optionChanges: [expect.objectContaining({ columnIndex: 0, optionName, value })],
       });
     });
 
@@ -137,6 +138,7 @@ describe('columnOption', () => {
         changeTypes: { sorting: true, length: 1 },
         optionNames: { sortIndex: true, length: 1 },
         columnIndex: 0,
+        optionChanges: [expect.objectContaining({ columnIndex: 0, optionName: 'sortIndex' })],
       });
     });
 
@@ -334,37 +336,258 @@ describe('columnOption', () => {
 
       expect(columnsChanged).toHaveBeenCalledTimes(1);
     });
+  });
 
-    it('should notify about an option change of an AI column', async () => {
-      const { columnsController } = await createGrid({
+  describe('optionChanges', () => {
+    const aiIntegration = new AIIntegration({
+      sendRequest: (): SendRequestResult => ({ promise: Promise.resolve('{}'), abort: (): void => {} }),
+    });
+
+    it('should keep the full path of a nested option', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
         columns: [{
-          type: 'ai',
-          name: 'ai',
-          caption: 'AI',
-          ai: {
-            aiIntegration: new AIIntegration({
-              sendRequest: (): SendRequestResult => ({ promise: Promise.resolve('{}'), abort: (): void => {} }),
-            }),
-          },
+          type: 'ai', name: 'ai', ai: { aiIntegration, prompt: 'Old' },
         }],
       });
       const [column] = columnsController.getColumns();
-      const aiColumnOptionChanged = jest.fn();
-      columnsController.aiColumnOptionChanged.add(aiColumnOptionChanged);
 
-      columnsController.columnOption(0, 'caption', 'New');
+      columnsController.columnOption(0, 'ai.prompt', 'New');
 
-      expect(aiColumnOptionChanged).toHaveBeenCalledWith(column, 'caption', 'New');
+      expect(columnsChanged).toHaveBeenCalledWith(expect.objectContaining({
+        optionNames: { ai: true, length: 1 },
+        optionChanges: [{
+          column, columnIndex: 0, optionName: 'ai.prompt', value: 'New', prevValue: 'Old',
+        }],
+      }));
     });
 
-    it('should not notify about an option change of a regular column', async () => {
-      const { columnsController } = await createGrid({ columns: [{ dataField: 'a' }] });
-      const aiColumnOptionChanged = jest.fn();
-      columnsController.aiColumnOptionChanged.add(aiColumnOptionChanged);
+    it('should record changes of different columns in one update', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [{ dataField: 'a' }, { dataField: 'b' }],
+      });
 
-      columnsController.columnOption(0, 'caption', 'New');
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'A1');
+      columnsController.columnOption(1, 'caption', 'B1');
+      columnsController.endUpdate();
 
-      expect(aiColumnOptionChanged).not.toHaveBeenCalled();
+      expect(columnsChanged).toHaveBeenCalledTimes(1);
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [
+          { columnIndex: 0, optionName: 'caption', value: 'A1' },
+          { columnIndex: 1, optionName: 'caption', value: 'B1' },
+        ],
+      });
+    });
+
+    it('should merge repeated changes of an option in one update', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [{ dataField: 'a' }, { dataField: 'b' }],
+      });
+
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'A1');
+      columnsController.columnOption(1, 'width', 100);
+      columnsController.columnOption(0, 'caption', 'A2');
+      columnsController.endUpdate();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [
+          {
+            columnIndex: 0, optionName: 'caption', prevValue: 'A', value: 'A2',
+          },
+          { columnIndex: 1, optionName: 'width', value: 100 },
+        ],
+      });
+    });
+
+    it('should merge changes of a column recreated in one update', async () => {
+      const { columnsController, columnsChanged } = await createGrid({ columns: [{ dataField: 'a' }] });
+
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'A1');
+      columnsController.setUserState(columnsController.getUserState());
+      columnsController.columnOption(0, 'caption', 'A2');
+      columnsController.endUpdate();
+
+      const [column] = columnsController.getColumns();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [{
+          column, optionName: 'caption', prevValue: 'A', value: 'A2',
+        }],
+      });
+    });
+
+    it('should not merge changes of different columns with the same dataField', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [
+          { dataField: 'a', caption: 'A1' },
+          { dataField: 'a', caption: 'A2' },
+        ],
+      });
+      const [firstColumn, secondColumn] = columnsController.getColumns();
+
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'X');
+      columnsController.columnOption(1, 'caption', 'Y');
+      columnsController.endUpdate();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [
+          {
+            column: firstColumn, columnIndex: 0, optionName: 'caption', prevValue: 'A1', value: 'X',
+          },
+          {
+            column: secondColumn, columnIndex: 1, optionName: 'caption', prevValue: 'A2', value: 'Y',
+          },
+        ],
+      });
+    });
+
+    it('should not merge changes of different columns that share an index after a column is deleted', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [
+          { dataField: 'n' },
+          { dataField: 'a', caption: 'A' },
+          { dataField: 'b', caption: 'B' },
+        ],
+      });
+      const [, columnA, columnB] = columnsController.getColumns();
+
+      columnsController.beginUpdate();
+      columnsController.columnOption('a', 'caption', 'A1');
+      columnsController.deleteColumn('n');
+      columnsController.columnOption('b', 'caption', 'B1');
+      columnsController.endUpdate();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [
+          {
+            column: columnA, columnIndex: 1, optionName: 'caption', prevValue: 'A', value: 'A1',
+          },
+          {
+            column: columnB, columnIndex: 1, optionName: 'caption', prevValue: 'B', value: 'B1',
+          },
+        ],
+      });
+    });
+
+    it('should not merge changes of different columns without a name that share an index after a column is deleted', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [
+          { caption: 'N', calculateCellValue: (): number => 1 },
+          { caption: 'M', calculateCellValue: (): number => 2 },
+        ],
+      });
+
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'N1');
+      columnsController.deleteColumn(0);
+      columnsController.columnOption(0, 'caption', 'M1');
+      columnsController.endUpdate();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [
+          { optionName: 'caption', prevValue: 'N', value: 'N1' },
+          { optionName: 'caption', prevValue: 'M', value: 'M1' },
+        ],
+      });
+    });
+
+    it('should send AI option changes of an update that reinitializes columns before the reinitialization', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [
+          { dataField: 'a', caption: 'A' },
+          {
+            type: 'ai', name: 'ai', caption: 'AI', ai: { aiIntegration, mode: 'manual', prompt: 'Old' },
+          },
+        ],
+      });
+      const [, aiColumn] = columnsController.getColumns();
+
+      columnsController.beginUpdate();
+      columnsController.columnOption('ai', 'ai.prompt', 'New');
+      columnsController.columnOption('ai', 'caption', 'AI1');
+      columnsController.columnOption('a', 'caption', 'A1');
+      columnsController.columnOption('a', 'dataType', 'number');
+      columnsController.endUpdate();
+
+      expect(columnsChanged).toHaveBeenCalledTimes(2);
+      expect(columnsChanged.mock.calls[0][0]).toEqual({
+        changeTypes: { columns: true, length: 1 },
+        optionNames: { ai: true, length: 1 },
+        optionChanges: [{
+          column: aiColumn, columnIndex: 1, optionName: 'ai.prompt', prevValue: 'Old', value: 'New',
+        }],
+        isReinitPending: true,
+      });
+      expect(columnsChanged.mock.calls[1][0]).toMatchObject({ optionNames: { all: true } });
+      expect(columnsChanged.mock.calls[1][0]).not.toHaveProperty('isReinitPending');
+    });
+
+    it('should not send changes separately when an update that reinitializes columns has no AI option changes', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [
+          { dataField: 'a', caption: 'A' },
+          {
+            type: 'ai', name: 'ai', caption: 'AI', ai: { aiIntegration, mode: 'manual', prompt: 'Old' },
+          },
+        ],
+      });
+
+      columnsController.beginUpdate();
+      columnsController.columnOption('ai', 'caption', 'AI1');
+      columnsController.columnOption('a', 'dataType', 'number');
+      columnsController.endUpdate();
+
+      expect(columnsChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should record the column index from before the change', async () => {
+      const { columnsController, columnsChanged } = await createGrid({ columns: [{ dataField: 'a' }] });
+
+      columnsController.columnOption(0, 'index', 5);
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [{ columnIndex: 0, optionName: 'index', value: 5 }],
+      });
+    });
+
+    it('should not record a change made with notFireEvent', async () => {
+      const { columnsController, columnsChanged } = await createGrid({
+        columns: [{ dataField: 'a' }, { dataField: 'b' }],
+      });
+
+      columnsController.beginUpdate();
+      columnsController.columnOption(0, 'caption', 'A1', true);
+      columnsController.columnOption(1, 'caption', 'B1');
+      columnsController.endUpdate();
+
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [{ columnIndex: 1, optionName: 'caption' }],
+      });
+    });
+
+    it('should start every update with new changes', async () => {
+      const { columnsController, columnsChanged } = await createGrid({ columns: [{ dataField: 'a' }] });
+
+      columnsController.columnOption(0, 'caption', 'A1');
+      columnsController.columnOption(0, 'caption', 'A2');
+
+      expect(columnsChanged).toHaveBeenCalledTimes(2);
+      expect(columnsChanged.mock.lastCall?.[0]).toMatchObject({
+        optionChanges: [{ prevValue: 'A1', value: 'A2' }],
+      });
+    });
+
+    it('should not add optionChanges to a change without an option', async () => {
+      const { columnsController, columnsChanged } = await createGrid({ columns: [{ dataField: 'a' }] });
+
+      columnsController.setUserState([{ dataField: 'a', visible: false }]);
+
+      expect(columnsChanged).toHaveBeenCalledTimes(1);
+      expect(columnsChanged.mock.lastCall?.[0]).not.toHaveProperty('optionChanges');
     });
   });
 });

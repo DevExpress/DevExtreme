@@ -34,6 +34,7 @@ import type {
   ColumnFilterExpression,
   ColumnIdentifier,
   ColumnIndex,
+  ColumnOptionChange,
   ColumnOptionChangeArgs,
   ColumnOptionChanged,
   ColumnOptionGetter,
@@ -77,6 +78,7 @@ import {
   getValueDataType,
   hasCellValueCalculator,
   isColumnNameRequired,
+  isSameColumn,
   isSortOrderValid,
   isUserStateColumn,
   numberToString,
@@ -143,8 +145,6 @@ export class ColumnsController extends modules.Controller {
   private __sortingUpdated?: boolean;
 
   public columnsChanged!: Callback<[ColumnsChanges]>;
-
-  public aiColumnOptionChanged!: Callback<[Column, string, unknown]>;
 
   private columnChanges?: ColumnsChanges;
 
@@ -253,7 +253,7 @@ export class ColumnsController extends modules.Controller {
   }
 
   protected callbackNames(): string[] {
-    return ['columnsChanged', 'aiColumnOptionChanged'];
+    return ['columnsChanged'];
   }
 
   public getColumnByPath(path: string): Column | undefined;
@@ -809,7 +809,7 @@ export class ColumnsController extends modules.Controller {
   private getExpandColumns(): Column[] {
     let expandColumns: Column[] = this._getExpandColumnsCore();
     const firstGroupColumn = expandColumns.filter((column) => column.groupIndex === 0)[0];
-    const isFixedFirstGroupColumn = firstGroupColumn && firstGroupColumn.fixed;
+    const isFixedFirstGroupColumn = firstGroupColumn?.fixed;
     const isColumnFixing = this._isColumnFixing();
     const rtlEnabled = this.option('rtlEnabled');
     const expandColumn = expandColumns.length ? this.columnOption('command:expand') : undefined;
@@ -1321,10 +1321,10 @@ export class ColumnsController extends modules.Controller {
         return fromColumnIndex !== toColumnIndex && fromColumnIndex + 1 !== toColumnIndex;
       } if ((sourceLocation === GROUP_LOCATION && targetLocation !== COLUMN_CHOOSER_LOCATION)
         || targetLocation === GROUP_LOCATION) {
-        return sourceColumn && sourceColumn.allowGrouping;
+        return sourceColumn?.allowGrouping;
       } if (sourceLocation === COLUMN_CHOOSER_LOCATION
         || targetLocation === COLUMN_CHOOSER_LOCATION) {
-        return sourceColumn && sourceColumn.allowHiding;
+        return sourceColumn?.allowHiding;
       }
       return true;
     }
@@ -2039,7 +2039,13 @@ export class ColumnsController extends modules.Controller {
           optionSetter(initialColumn, newValue, { functionsAsIs: true });
         }
       }
-      this.updateColumnChanges(changeType, optionName, columnIndex);
+      this.updateColumnChanges(changeType, {
+        column,
+        columnIndex,
+        optionName,
+        value: newValue,
+        prevValue,
+      });
     } else {
       this.resetColumnsCache();
     }
@@ -2051,10 +2057,6 @@ export class ColumnsController extends modules.Controller {
         value: newValue,
         prevValue,
       });
-    }
-
-    if (column.type === AI_COLUMN_NAME) {
-      this.aiColumnOptionChanged.fire(column, optionName, newValue);
     }
   }
 
@@ -2125,11 +2127,32 @@ export class ColumnsController extends modules.Controller {
     }
   }
 
+  private addOptionChange(
+    columnChanges: ColumnsChanges,
+    optionChange: ColumnOptionChange,
+  ): void {
+    columnChanges.optionChanges ??= [];
+
+    const existingChange = columnChanges.optionChanges.find((change) => (
+      isSameColumn(change.column, optionChange.column)
+        && change.optionName === optionChange.optionName
+    ));
+
+    if (existingChange) {
+      existingChange.value = optionChange.value;
+      existingChange.column = optionChange.column;
+
+      return;
+    }
+
+    columnChanges.optionChanges.push(optionChange);
+  }
+
   private updateColumnChanges(
     changeType: ColumnChangeType,
-    optionName?: string,
-    columnIndex?: number,
+    optionChange?: ColumnOptionChange,
   ): ColumnsChanges {
+    const { columnIndex, optionName } = optionChange ?? {};
     const columnChanges: ColumnsChanges = this.columnChanges ?? {
       optionNames: { length: 0 },
       changeTypes: { length: 0 },
@@ -2148,6 +2171,10 @@ export class ColumnsController extends modules.Controller {
     if (normalizedOptionName && !optionNames[normalizedOptionName]) {
       optionNames[normalizedOptionName] = true;
       optionNames.length += 1;
+    }
+
+    if (optionChange) {
+      this.addOptionChange(columnChanges, optionChange);
     }
 
     if (columnIndex === undefined || columnIndex !== columnChanges.columnIndex) {
@@ -2187,12 +2214,28 @@ export class ColumnsController extends modules.Controller {
       this.columnChanges = undefined;
 
       if (needReinit(columnChanges.optionNames)) {
+        this.fireAIOptionChanges(columnChanges.optionChanges);
         this.reinitAfterLookupChanges = columnChanges.optionNames.lookup;
         this.reinit();
         this.reinitAfterLookupChanges = undefined;
       } else {
         this.columnsChanged.fire(columnChanges);
       }
+    }
+  }
+
+  private fireAIOptionChanges(optionChanges: ColumnOptionChange[] = []): void {
+    const aiOptionChanges = optionChanges.filter(({ column, optionName }) => (
+      column.type === AI_COLUMN_NAME && optionName.split('.')[0] === 'ai'
+    ));
+
+    if (aiOptionChanges.length) {
+      this.columnsChanged.fire({
+        changeTypes: { columns: true, length: 1 },
+        optionNames: { ai: true, length: 1 },
+        optionChanges: aiOptionChanges,
+        isReinitPending: true,
+      });
     }
   }
 
