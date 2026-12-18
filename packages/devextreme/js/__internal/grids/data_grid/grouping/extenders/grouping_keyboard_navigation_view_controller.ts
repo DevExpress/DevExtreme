@@ -9,10 +9,11 @@ import type { ModuleType } from '@ts/grids/grid_core/types';
 
 import type { GroupingDataControllerExtension } from '../types';
 
-export const groupingKeyboardNavigationControllerExtender = (
+export const groupingKeyboardNavigationViewControllerExtender = (
   Base: ModuleType<KeyboardNavigationController>,
-): ModuleType<KeyboardNavigationController> => class GroupingKeyboardNavigationControllerExtender
-  extends Base {
+): ModuleType<
+  KeyboardNavigationController
+> => class GroupingKeyboardNavigationViewControllerExtender extends Base {
   protected declare _dataController: KeyboardNavigationDataController
   & GroupingDataControllerExtension;
 
