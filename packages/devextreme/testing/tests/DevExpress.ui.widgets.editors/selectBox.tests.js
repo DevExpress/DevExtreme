@@ -1576,6 +1576,18 @@ QUnit.module('widget options', moduleSetup, () => {
 });
 
 QUnit.module('clearButton', moduleSetup, () => {
+    QUnit.test('editor should not be empty if the value is set and the display text is empty (T1337762)', function(assert) {
+        const $element = $('#selectBox').dxSelectBox({
+            items: [{ id: 1 }],
+            valueExpr: 'id',
+            displayExpr: () => '',
+            showClearButton: true,
+            value: 1,
+        });
+
+        assert.notOk($element.hasClass('dx-texteditor-empty'));
+    });
+
     QUnit.test('"clear" button click should not open selectbox', function(assert) {
         const $element = $('#selectBox').dxSelectBox({
             items: [1, 2, 3],
