@@ -415,6 +415,16 @@ test.describe('report', () => {
     expect(withFailures.summary).toContain('## Etalons not collected');
   });
 
+  test('keeps the backslashes of a table cell', () => {
+    const { summary } = run([{
+      shot: 'e2e/playwright/tests/grid/etalons/Grid.png', test: 'grid.spec.ts › Grid \\| virtual', reason: 'attempts differ',
+    }]);
+
+    expect(rows(summary)).toEqual([
+      '| e2e/playwright/tests/grid/etalons/Grid.png | grid.spec.ts › Grid \\\\\\| virtual | attempts differ |',
+    ]);
+  });
+
   test('prints nothing when there is nothing to say', () => {
     expect(run([]).output).toBe('');
   });
