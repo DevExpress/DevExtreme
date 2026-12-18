@@ -95,6 +95,34 @@ describe('Chat tool call confirmation (spike)', () => {
     expect(calls[0].toolCall).toBe(message.toolCalls?.[0]);
   });
 
+  it('should pass the updated toolCalls to the templates after a partial store update of an inserted message', () => {
+    const store = new ArrayStore({ key: 'id', data: [] });
+    const dataSource = new DataSource({ store, paginate: false, pushAggregationTimeout: 0 });
+    const messageTemplateCalls: (TextMessage | undefined)[] = [];
+    const actionsTemplateCalls: ToolCallActionsTemplateData[] = [];
+
+    createChat({
+      dataSource,
+      reloadOnChange: false,
+      toolCallOptions: { showInMessageTemplate: true },
+      messageTemplate: ({ message }) => { messageTemplateCalls.push(message); },
+      toolCallActionsTemplate: (data) => { actionsTemplateCalls.push(data); },
+    });
+
+    jest.runAllTimers();
+
+    store.push([{ type: 'insert', data: createMessage([PENDING]) }]);
+    jest.runAllTimers();
+
+    const updated = { ...PENDING, status: 'success' as const };
+
+    store.push([{ type: 'update', key: 1, data: { toolCalls: [updated] } }]);
+    jest.runAllTimers();
+
+    expect(messageTemplateCalls.at(-1)?.toolCalls).toEqual([updated]);
+    expect(actionsTemplateCalls.at(-1)?.message.toolCalls).toEqual([updated]);
+  });
+
   it('should keep the expanded state of a call with id after an update of toolCalls', () => {
     const store = new ArrayStore({ key: 'id', data: [createMessage([PENDING])] });
     const dataSource = new DataSource({ store, paginate: false, pushAggregationTimeout: 0 });

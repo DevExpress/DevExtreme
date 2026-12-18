@@ -195,7 +195,7 @@ class MessageBubble extends Widget<Properties> {
     }
   }
 
-  _updateMessageData(property: string, value: string | boolean | undefined): void {
+  _updateMessageData(property: string, value: string | boolean | ToolCall[] | undefined): void {
     const messageData = this.$element().data(MESSAGE_DATA_KEY) || {};
 
     messageData[property] = value;
@@ -233,6 +233,8 @@ class MessageBubble extends Widget<Properties> {
         break;
       case 'toolCalls': {
         const expandedState = this._toolCallView?.getExpandedState();
+
+        this._updateMessageData(name, value);
 
         this._renderToolCallsElement();
         this._renderToolCalls(expandedState);
