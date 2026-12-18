@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Nav izvēlēts",
         "dxCardView-selectAll": "Izvēlēties visu",
         "dxCardView-clearSelection": "Notīrīt izvēlni",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Nav attēla",
         "dxCardView-headerItemDropZoneText": "Velciet galvenes elementu šeit",
         "dxCardView-emptyHeaderPanelText": "Izmantojiet {0}, lai attēlotu kolonnas",

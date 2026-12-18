@@ -99,7 +99,7 @@ export const localizedOptions = {
       deleteCard: 'dxDataGrid-editingDeleteRow',
       editCard: 'dxDataGrid-editingEditRow',
       saveCard: 'dxDataGrid-editingSaveRowChanges',
-      addCard: 'dxDataGrid-editingAddRow',
+      addCard: 'dxCardView-editingAddCard',
       cancel: 'dxDataGrid-editingCancelRowChanges',
     },
   },

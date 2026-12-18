@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Nepasirinkta",
         "dxCardView-selectAll": "Pasirinkti viską",
         "dxCardView-clearSelection": "Išvalyti pasirinkimą",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Nėra paveikslėlio",
         "dxCardView-headerItemDropZoneText": "Vilkite antraštės elementą čia",
         "dxCardView-emptyHeaderPanelText": "Naudokite {0} stulpeliams rodyti",

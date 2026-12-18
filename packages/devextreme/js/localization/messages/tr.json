@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Seçilmedi",
         "dxCardView-selectAll": "Tümünü seç",
         "dxCardView-clearSelection": "Seçimi temizle",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Resim yok",
         "dxCardView-headerItemDropZoneText": "Başlık öğesini buraya bırakın",
         "dxCardView-emptyHeaderPanelText": "Sütunları görüntülemek için {0} kullanın",

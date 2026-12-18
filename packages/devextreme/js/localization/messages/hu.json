@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Nincs kiválasztva",
         "dxCardView-selectAll": "Összes kiválasztása",
         "dxCardView-clearSelection": "Kijelölés törlése",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Nincs kép",
         "dxCardView-headerItemDropZoneText": "Húzza ide a fejléc elemet",
         "dxCardView-emptyHeaderPanelText": "Használja a(z) {0} az oszlopok megjelenítéséhez",

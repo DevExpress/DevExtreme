@@ -28,12 +28,16 @@ exports[`ColumnProperties setFieldValue should be used as callback for setting e
 exports[`Options editing allowAdding should add "add" button to toolbar 1`] = `
 [
   {
+    "locateInMenu": "auto",
     "location": "after",
     "name": "addCardButton",
     "options": {
+      "hint": "Add a card",
       "icon": "add",
       "onClick": [Function],
+      "text": "Add a card",
     },
+    "showText": "inMenu",
     "widget": "dxButton",
   },
 ]

@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "No seleccionada",
         "dxCardView-selectAll": "Selecciona-ho tot",
         "dxCardView-clearSelection": "Neteja la selecció",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Sense imatge",
         "dxCardView-headerItemDropZoneText": "Deixeu aquí l'element de capçalera",
         "dxCardView-emptyHeaderPanelText": "Utilitzeu {0} per mostrar columnes",

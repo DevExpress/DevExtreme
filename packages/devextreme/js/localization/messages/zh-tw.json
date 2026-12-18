@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "未選",
         "dxCardView-selectAll": "全選",
         "dxCardView-clearSelection": "清除選擇",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "無圖片",
         "dxCardView-headerItemDropZoneText": "將標題項放在此處",
         "dxCardView-emptyHeaderPanelText": "使用 {0} 顯示列",
