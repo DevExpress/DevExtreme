@@ -2206,7 +2206,6 @@ QUnit.module('Export menu', {
         this.headerPanel.render($container);
 
         assert.ok(this.headerPanel.isVisible(), 'is visible');
-        assert.ok(this.headerPanel._exportController, 'export controller');
 
         const $button = $container.find('.dx-datagrid-export-button');
         assert.equal($button.length, 1, 'export button is contained in a DOM');
@@ -2229,7 +2228,7 @@ QUnit.module('Export menu', {
 
         const $container = $('#container');
 
-        this.headerPanel._needDisableExportButton = () => false;
+        this.exportController.needDisableExportButton = () => false;
         this.headerPanel.render($container);
 
         const $button = $container.find('.dx-datagrid-export-button');
@@ -2255,14 +2254,13 @@ QUnit.module('Export menu', {
 
         const $container = $('#container');
 
-        this.headerPanel._needDisableExportButton = () => false;
+        this.exportController.needDisableExportButton = () => false;
         this.exportController.exportTo = sinon.spy();
 
         this.headerPanel.render($container);
 
         // assert
         assert.ok(this.headerPanel.isVisible(), 'is visible');
-        assert.ok(this.headerPanel._exportController, 'export controller');
 
         const $button = $container.find('.dx-datagrid-export-button');
         assert.equal($button.length, 1, 'export button is contained in a DOM');
@@ -2279,8 +2277,8 @@ QUnit.module('Export menu', {
         $exportSelectedRows.trigger('dxclick');
 
         // assert
-        assert.strictEqual(this.headerPanel._exportController.exportTo.getCall(0).args[0], false, 'called with selectedOnly=false');
-        assert.strictEqual(this.headerPanel._exportController.exportTo.getCall(1).args[0], true, 'called with selectedOnly=true');
+        assert.strictEqual(this.exportController.exportTo.getCall(0).args[0], false, 'called with selectedOnly=false');
+        assert.strictEqual(this.exportController.exportTo.getCall(1).args[0], true, 'called with selectedOnly=true');
     });
 
     ['pdf', 'xlsx'].forEach((format) => {
@@ -2404,11 +2402,9 @@ QUnit.module('Export menu', {
             return true;
         };
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'export', fullName: 'export.enabled', value: true });
         this.headerPanel.endUpdate();
 
         assert.ok(this.headerPanel.isVisible(), 'is visible');
-        assert.ok(this.headerPanel._exportController, 'export controller');
         assert.equal($container.find('.dx-datagrid-export-button').length, 1, 'export button is contained in a DOM');
     });
 
@@ -2424,7 +2420,6 @@ QUnit.module('Export menu', {
         this.headerPanel.render($container);
 
         assert.ok(this.headerPanel.isVisible(), 'is visible');
-        assert.ok(this.headerPanel._exportController, 'export controller');
 
         const $exportButton = $container.find('.dx-datagrid-export-button');
         assert.equal($exportButton.length, 1, 'export button is contained in a DOM');
@@ -2441,7 +2436,7 @@ QUnit.module('Export menu', {
 
         const $container = $('#container');
 
-        this.headerPanel._needDisableExportButton = () => false;
+        this.exportController.needDisableExportButton = () => false;
         this.headerPanel.render($container);
         this.refresh();
 
@@ -2503,7 +2498,7 @@ QUnit.module('Export menu', {
             return $container;
         };
 
-        this.headerPanel._needDisableExportButton = () => false;
+        this.exportController.needDisableExportButton = () => false;
         this.headerPanel.render($container);
         this.headerPanel._$element = $container;
         this.headerPanel.option('export.allowExportSelectedData', true);
@@ -2511,7 +2506,6 @@ QUnit.module('Export menu', {
             return true;
         };
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'export', fullName: 'export.allowExportSelectedData', value: true });
         this.headerPanel.endUpdate();
 
         const $exportButton = $container.find('.dx-datagrid-export-button').first();
@@ -2543,7 +2537,6 @@ QUnit.module('Export menu', {
         };
         this.headerPanel.option('export.allowExportSelectedData', false);
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'export', fullName: 'export.allowExportSelectedData', value: false });
         this.headerPanel.endUpdate();
 
         const $exportMenu = $('.dx-context-menu.dx-datagrid-export-menu').first();
@@ -2588,7 +2581,6 @@ QUnit.module('Export menu', {
         };
         this.headerPanel.option('export.enabled', false);
         this.headerPanel.beginUpdate();
-        this.headerPanel.optionChanged({ name: 'export', fullName: 'export.enabled', value: false });
         this.headerPanel.endUpdate();
 
         assert.ok(this.headerPanel.isVisible(), 'is visible');
@@ -2666,7 +2658,7 @@ QUnit.module('Export menu', {
             return $container;
         };
 
-        this.headerPanel._needDisableExportButton = () => false;
+        this.exportController.needDisableExportButton = () => false;
         this.headerPanel.render($container);
 
         const $exportButton = $container.find('.dx-datagrid-export-button .dx-button').first();
@@ -2739,15 +2731,15 @@ QUnit.module('Export menu', {
         dropDownButton.open();
         const $menuItems = $('.dx-list-item-content');
 
-        const _exportTo = this.headerPanel._exportController.exportTo;
-        this.headerPanel._exportController.exportTo = function() {
+        const _exportTo = this.exportController.exportTo;
+        this.exportController.exportTo = function() {
             exportToCalled = true;
         };
 
         $($menuItems.first()).trigger('dxclick');
 
         assert.ok(exportToCalled, 'exportTo Called');
-        this.headerPanel._exportController.exportTo = _exportTo;
+        this.exportController.exportTo = _exportTo;
     });
 });
 
