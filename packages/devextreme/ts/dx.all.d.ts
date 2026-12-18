@@ -11779,6 +11779,11 @@ declare module DevExpress.ui {
         dxButton,
         DevExpress.events.InteractionEvent
       >;
+    export type ToolCallActionsTemplateData = {
+      readonly component: dxChat;
+      readonly message: TextMessage;
+      readonly toolCall: ToolCall;
+    };
     /**
      * [descr:_ui_chat_TypingEndEvent]
      */
@@ -11943,6 +11948,16 @@ declare module DevExpress.ui {
      * [descr:dxChatOptions.toolCallOptions]
      */
     toolCallOptions?: DevExpress.ui.dxChat.ToolCallProperties;
+    /**
+     * [descr:dxChatOptions.toolCallActionsTemplate]
+     */
+    toolCallActionsTemplate?:
+      | template
+      | ((
+          data: DevExpress.ui.dxChat.ToolCallActionsTemplateData,
+          toolCallElement: DevExpress.core.DxElement
+        ) => string | DevExpress.core.UserDefinedElement)
+      | null;
     /**
      * [descr:dxChatOptions.typingUsers]
      */
@@ -35157,6 +35172,10 @@ declare module DevExpress.ui.dxChat {
    */
   export type ToolCall = {
     /**
+     * [descr:ToolCall.id]
+     */
+    id?: number | string;
+    /**
      * [descr:ToolCall.name]
      */
     name: string;
@@ -35192,7 +35211,7 @@ declare module DevExpress.ui.dxChat {
      */
     expandAll?: boolean;
   };
-  export type ToolCallStatus = 'success' | 'error';
+  export type ToolCallStatus = 'success' | 'error' | 'pending' | 'rejected';
   /**
    * [descr:User]
    */
