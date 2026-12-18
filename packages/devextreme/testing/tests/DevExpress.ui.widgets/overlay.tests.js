@@ -4608,6 +4608,7 @@ QUnit.module('Dispose before the first render', {
     },
     afterEach: function() {
         this.renderedOverlay?.dispose();
+        this.restoreEnvironment?.();
         this.$element.remove();
         fx.off = false;
     }
@@ -4638,6 +4639,28 @@ QUnit.module('Dispose before the first render', {
         $(document).trigger($.Event('keydown', { key: 'Tab' }));
 
         assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
+    });
+
+    QUnit.test('dispose should keep the iOS Safari scrolling lock of other overlays if the overlay is not rendered', function(assert) {
+        const originalDevice = {
+            platform: devices.real().platform,
+            deviceType: devices.real().deviceType,
+        };
+        const originalSafari = browser.safari;
+        this.restoreEnvironment = () => {
+            devices.real(originalDevice);
+            browser.safari = originalSafari;
+        };
+        devices.real({ platform: 'ios', deviceType: 'phone' });
+        browser.safari = true;
+
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+
+        assert.ok($('body').hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the rendered overlay locks page scrolling');
+
+        this.createLockedOverlay({ visible: true, shading: true }).dispose();
+
+        assert.ok($('body').hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked');
     });
 });
 

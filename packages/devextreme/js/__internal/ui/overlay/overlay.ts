@@ -1494,7 +1494,7 @@ class Overlay<
 
   _isAllWindowCovered(): boolean {
     const { shading } = this.option();
-    const element = this._positionController?.$visualContainer?.get(0);
+    const element = this._positionController.$visualContainer?.get(0);
 
     return isWindow(element) && Boolean(shading);
   }
@@ -1632,7 +1632,11 @@ class Overlay<
 
     super._dispose();
 
-    this._toggleSafariScrolling();
+    // The position controller is created on the first render, which a widget wrapper can skip.
+    // An overlay that was not rendered has not locked page scrolling, so it must not unlock it.
+    if (this._positionController) {
+      this._toggleSafariScrolling();
+    }
 
     if (this._isVisible()) {
       zIndexPool.remove(this._zIndex);
@@ -1640,7 +1644,6 @@ class Overlay<
 
     this._destroyTabTerminator();
 
-    // The position controller is created on the first render, which a widget wrapper can skip
     this._positionController?.clean();
 
     this._actions = {};
