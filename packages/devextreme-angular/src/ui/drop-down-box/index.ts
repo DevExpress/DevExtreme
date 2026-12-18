@@ -623,6 +623,17 @@ export class DxDropDownBoxComponent extends DxComponent implements OnDestroy, Co
     }
 
     /**
+     * [descr:dxDropDownBoxOptions.valueTemplate]
+     */
+    @Input()
+    get valueTemplate(): any {
+        return this._getOption('valueTemplate');
+    }
+    set valueTemplate(value: any) {
+        this._setOption('valueTemplate', value);
+    }
+
+    /**
      * [descr:WidgetOptions.visible]
      */
     @Input()
@@ -952,6 +963,11 @@ export class DxDropDownBoxComponent extends DxComponent implements OnDestroy, Co
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() valueTemplateChange: EventEmitter<any>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() visibleChange: EventEmitter<boolean>;
 
     /**
@@ -1037,6 +1053,7 @@ export class DxDropDownBoxComponent extends DxComponent implements OnDestroy, Co
             { emit: 'valueChange' },
             { emit: 'valueChangeEventChange' },
             { emit: 'valueExprChange' },
+            { emit: 'valueTemplateChange' },
             { emit: 'visibleChange' },
             { emit: 'widthChange' },
             { emit: 'onBlur' }

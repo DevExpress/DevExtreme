@@ -150,6 +150,7 @@ type AccessibleOptions = Pick<Properties,
   "value" |
   "valueChangeEvent" |
   "valueExpr" |
+  "valueTemplate" |
   "visible" |
   "width"
 >;
@@ -221,6 +222,7 @@ const componentConfig = {
     value: {},
     valueChangeEvent: String,
     valueExpr: [Function, String] as PropType<(((item: any) => string | number | boolean)) | string>,
+    valueTemplate: {},
     visible: Boolean,
     width: [Number, String]
   },
@@ -288,6 +290,7 @@ const componentConfig = {
     "update:value": null,
     "update:valueChangeEvent": null,
     "update:valueExpr": null,
+    "update:valueTemplate": null,
     "update:visible": null,
     "update:width": null,
   },

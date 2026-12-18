@@ -17236,6 +17236,16 @@ declare module DevExpress.ui {
         ) => string | DevExpress.core.UserDefinedElement)
       | null;
     /**
+     * [descr:dxDropDownBoxOptions.valueTemplate]
+     */
+    valueTemplate?:
+      | template
+      | ((
+          value: any,
+          valueElement: DevExpress.core.DxElement
+        ) => string | DevExpress.core.UserDefinedElement)
+      | null;
+    /**
      * [descr:dxDropDownBoxOptions.items]
      */
     items?: Array<any>;
@@ -28320,6 +28330,16 @@ declare module DevExpress.ui {
         ) => string | DevExpress.core.UserDefinedElement)
       | null;
     /**
+     * [descr:dxSelectBoxOptions.valueTemplate]
+     */
+    valueTemplate?:
+      | template
+      | ((
+          selectedItem: any,
+          valueElement: DevExpress.core.DxElement
+        ) => string | DevExpress.core.UserDefinedElement)
+      | null;
+    /**
      * [descr:dxSelectBoxOptions.fieldAddons]
      */
     fieldAddons?: FieldAddons | null;
@@ -30289,7 +30309,10 @@ declare module DevExpress.ui {
    */
   export interface dxTagBoxOptions extends Pick<
     dxSelectBoxOptions<dxTagBox>,
-    Exclude<keyof dxSelectBoxOptions<dxTagBox>, 'onSelectionChanged'>
+    Exclude<
+      keyof dxSelectBoxOptions<dxTagBox>,
+      'onSelectionChanged' | 'valueTemplate'
+    >
   > {
     /**
      * [descr:dxTagBoxOptions.applyValueMode]

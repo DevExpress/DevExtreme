@@ -779,6 +779,17 @@ export class DxSelectBoxComponent extends DxComponent implements OnDestroy, Cont
     }
 
     /**
+     * [descr:dxSelectBoxOptions.valueTemplate]
+     */
+    @Input()
+    get valueTemplate(): any {
+        return this._getOption('valueTemplate');
+    }
+    set valueTemplate(value: any) {
+        this._setOption('valueTemplate', value);
+    }
+
+    /**
      * [descr:WidgetOptions.visible]
      */
     @Input()
@@ -1209,6 +1220,11 @@ export class DxSelectBoxComponent extends DxComponent implements OnDestroy, Cont
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() valueTemplateChange: EventEmitter<any>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() visibleChange: EventEmitter<boolean>;
 
     /**
@@ -1317,6 +1333,7 @@ export class DxSelectBoxComponent extends DxComponent implements OnDestroy, Cont
             { emit: 'valueChange' },
             { emit: 'valueChangeEventChange' },
             { emit: 'valueExprChange' },
+            { emit: 'valueTemplateChange' },
             { emit: 'visibleChange' },
             { emit: 'widthChange' },
             { emit: 'wrapItemTextChange' },
