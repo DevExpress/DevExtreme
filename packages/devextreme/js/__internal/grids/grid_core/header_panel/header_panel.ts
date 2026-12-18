@@ -5,7 +5,7 @@ import $ from '@js/core/renderer';
 import { getPathParts } from '@js/core/utils/data';
 import type { DeferredObj } from '@js/core/utils/deferred';
 import { Deferred } from '@js/core/utils/deferred';
-import { isDefined, isFunction } from '@js/core/utils/type';
+import { isDefined } from '@js/core/utils/type';
 import type { ToolbarItem as DataGridToolbarItem } from '@js/ui/data_grid';
 import type { Properties as ToolbarProperties } from '@js/ui/toolbar';
 import Toolbar from '@js/ui/toolbar';
@@ -26,7 +26,7 @@ export class HeaderPanel extends ColumnsView {
 
   private _toolbarOptions?: ToolbarProperties;
 
-  private readonly registeredToolbarItems = new Map<string, ToolbarItem | ToolbarItemProvider>();
+  private readonly toolbarItemProviders = new Map<string, ToolbarItemProvider>();
 
   private lastRenderedItemNames = new Set<string>();
 
@@ -44,79 +44,17 @@ export class HeaderPanel extends ColumnsView {
   }
 
   /**
-   * Registers a toolbar item without triggering a render.
-   * Use during initialization (before the first render).
-   * A provider is called on every render and returns nothing while the item is hidden.
+   * Registers the provider of a toolbar item, once, before the first render.
+   * The provider is called on every render and returns nothing while the item is hidden.
    */
-  public registerToolbarItem(name: string, item: ToolbarItem | ToolbarItemProvider): void {
-    this.registeredToolbarItems.set(name, isFunction(item) ? item : { ...item, name });
-  }
-
-  /**
-   * Registers a toolbar item and immediately renders the change:
-   * updates the existing item in-place, or invalidates the entire header panel to add a new one.
-   * Use after the initial render (not during init).
-   */
-  public applyToolbarItem(name: string, item: ToolbarItem): void {
-    const isExisting = this.registeredToolbarItems.has(name);
-    const itemIndex = isExisting ? this.findToolbarItemIndex(name) : -1;
-
-    this.registeredToolbarItems.set(name, { ...item, name });
-
-    if (itemIndex >= 0) {
-      const normalizedItem = this.getNormalizedRegisteredItem(name);
-      this._toolbar?.option(`items[${itemIndex}]`, normalizedItem);
-    } else {
-      this._invalidate();
-    }
-  }
-
-  private findToolbarItemIndex(name: string): number {
-    const items: ToolbarItem[] = this._toolbar?.option('items') ?? [];
-
-    return items.findIndex((i) => i.name === name);
+  public registerToolbarItem(name: string, provider: ToolbarItemProvider): void {
+    this.toolbarItemProviders.set(name, provider);
   }
 
   private resolveToolbarItem(name: string): ToolbarItem | undefined {
-    const source = this.registeredToolbarItems.get(name);
-
-    if (!isFunction(source)) {
-      return source;
-    }
-
-    const item = source();
+    const item = this.toolbarItemProviders.get(name)?.();
 
     return item ? { ...item, name } : undefined;
-  }
-
-  private getNormalizedRegisteredItem(name: string): ToolbarItem | undefined {
-    const registeredItem = this.resolveToolbarItem(name);
-
-    const userToolbarOptions = this.option('toolbar');
-
-    const userItem = userToolbarOptions?.items?.find(
-      (ui) => (typeof ui === 'string' ? ui === name : ui?.name === name),
-    );
-
-    if (!registeredItem || !userItem) {
-      return registeredItem;
-    }
-
-    return normalizeToolbarItems(
-      [registeredItem],
-      [userItem],
-      DEFAULT_TOOLBAR_ITEM_NAMES,
-    )[0];
-  }
-
-  /**
-   * Unregisters a toolbar item and invalidates the header panel to re-render without it.
-   */
-  public removeToolbarItem(name: string): void {
-    if (this.registeredToolbarItems.has(name)) {
-      this.registeredToolbarItems.delete(name);
-      this._invalidate();
-    }
   }
 
   /**
@@ -133,7 +71,7 @@ export class HeaderPanel extends ColumnsView {
   }
 
   protected _getToolbarItems(): ToolbarItem[] {
-    return Array.from(this.registeredToolbarItems.keys(), (name) => this.resolveToolbarItem(name))
+    return Array.from(this.toolbarItemProviders.keys(), (name) => this.resolveToolbarItem(name))
       .filter(isDefined);
   }
 
