@@ -18,7 +18,7 @@ import MessageBubble, {
   CHAT_MESSAGEBUBBLE_CLASS,
   MESSAGE_DATA_KEY,
 } from './messagebubble';
-import type { MessageTemplate } from './messagelist';
+import type { MessageTemplate, ToolCallActionsTemplate } from './messagelist';
 
 export const CHAT_MESSAGEGROUP_CLASS = 'dx-chat-messagegroup';
 export const CHAT_MESSAGEGROUP_ALIGNMENT_START_CLASS = 'dx-chat-messagegroup-alignment-start';
@@ -43,6 +43,7 @@ export interface Properties extends WidgetOptions<MessageGroup> {
   messageTimestampFormat?: Format;
   messageTemplate?: MessageTemplate;
   toolCallOptions?: ToolCallProperties;
+  toolCallActionsTemplate?: ToolCallActionsTemplate;
   onAttachmentDownloadClick?: (e: AttachmentDownloadClickEvent) => void;
 }
 
@@ -124,7 +125,9 @@ class MessageGroup extends Widget<Properties> {
   }
 
   _getMessageBubbleOptions(message: Message): MessageBubbleProperties {
-    const { messageTemplate, toolCallOptions, onAttachmentDownloadClick } = this.option();
+    const {
+      messageTemplate, toolCallOptions, toolCallActionsTemplate, onAttachmentDownloadClick,
+    } = this.option();
 
     const { isDeleted, type, attachments } = message;
 
@@ -143,6 +146,12 @@ class MessageGroup extends Widget<Properties> {
       options.src = (message as ImageMessage).src;
     } else {
       options.text = (message as TextMessage).text;
+    }
+
+    if (toolCallActionsTemplate) {
+      options.toolCallActionsTemplate = (toolCall, container): void => {
+        toolCallActionsTemplate({ message, toolCall }, container);
+      };
     }
 
     if (messageTemplate) {
@@ -317,6 +326,7 @@ class MessageGroup extends Widget<Properties> {
       case 'showMessageTimestamp':
       case 'messageTemplate':
       case 'toolCallOptions':
+      case 'toolCallActionsTemplate':
       case 'messageTimestampFormat':
       case 'onAttachmentDownloadClick':
         this._invalidate();
