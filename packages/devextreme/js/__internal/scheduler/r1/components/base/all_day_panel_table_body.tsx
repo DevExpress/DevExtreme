@@ -1,4 +1,4 @@
-import type { PropsWithClassName } from '__internal/core/r1';
+import type { PropsWithClassName } from '@ts/core/r1';
 import { BaseInfernoComponent } from '@ts/core/r1/runtime/inferno/index';
 import type { JSXTemplate } from '@ts/core/r1/types';
 

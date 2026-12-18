@@ -1,4 +1,4 @@
-import type { RequestParams } from 'devextreme/artifacts/npm/devextreme/common/ai-integration';
+import type { RequestParams } from 'devextreme/common/ai-integration';
 import type { Properties } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../../helpers/const';
