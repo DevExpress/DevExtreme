@@ -770,6 +770,25 @@ QUnit.module('basic', {
             assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504);
         });
 
+        QUnit.test('popup should not update zIndex on focus if a modal popup above it shades the element both are positioned at', function(assert) {
+            const $pane = this.createPane(0);
+            const popup = this.createPopup({ shading: false, position: { of: $pane } });
+            const modalPopup = this.createPopup({ shading: true, position: { of: $pane } });
+            const shadingRect = modalPopup.$wrapper().get(0).getBoundingClientRect();
+            const popupRect = popup.$overlayContent().get(0).getBoundingClientRect();
+
+            popup.focus();
+
+            assert.ok(
+                popupRect.left >= shadingRect.left && popupRect.right <= shadingRect.right
+                    && popupRect.top >= shadingRect.top && popupRect.bottom <= shadingRect.bottom,
+                'modal popup shading covers popup',
+            );
+            assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+            assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+        });
+
         QUnit.test('popup should not update zIndex on focus if a modal popup above it shades its container', function(assert) {
             const $pane = this.createPane(0);
             const popup = this.createPopup({ shading: false, container: $pane, position: { of: $pane } });

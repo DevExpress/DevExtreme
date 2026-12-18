@@ -30,7 +30,7 @@ import {
   getVisibleHeight,
   getWidth,
 } from '@js/core/utils/size';
-import { isDefined, isObject } from '@js/core/utils/type';
+import { isDefined, isObject, isWindow } from '@js/core/utils/type';
 import type { Properties as ButtonProperties } from '@js/ui/button';
 import Button from '@js/ui/button';
 import type dxPopup from '@js/ui/popup';
@@ -1057,13 +1057,16 @@ class Popup<
 
   _isShadedBy(overlay: Overlay): boolean {
     const content = this._$content?.get(0);
+    const visualContainer = this._positionController.$visualContainer?.get(0);
     const shadedElement = overlay._positionController.$visualContainer?.get(0);
 
     if (!content || !shadedElement) {
       return false;
     }
 
-    return contains(shadedElement, content) || contains(content, shadedElement);
+    return contains(shadedElement, content)
+      || contains(content, shadedElement)
+      || (!isWindow(visualContainer) && contains(shadedElement, visualContainer));
   }
 
   _toggleContentScrollClass(): void {
