@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Não selecionado",
         "dxCardView-selectAll": "Selecionar tudo",
         "dxCardView-clearSelection": "Limpar seleção",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Sem imagem",
         "dxCardView-headerItemDropZoneText": "Solte o item de cabeçalho aqui",
         "dxCardView-emptyHeaderPanelText": "Use {0} para exibir colunas",

@@ -109,6 +109,10 @@ export interface CardProps {
 
   allowDeleting?: boolean;
 
+  editCardText?: string;
+
+  deleteCardText?: string;
+
   onEdit?: (key: Key) => void;
 
   onDelete?: (key: Key) => void;
@@ -194,6 +198,8 @@ export class Card extends Component<CardProps> {
                 onDelete={() => { this.props.onDelete?.(this.props.card.key); }}
                 allowUpdating={this.props.allowUpdating}
                 allowDeleting={this.props.allowDeleting}
+                editCardText={this.props.editCardText}
+                deleteCardText={this.props.deleteCardText}
               />
               {hasCover && (
                 <Cover

@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "انتخاب نشده",
         "dxCardView-selectAll": "انتخاب همه",
         "dxCardView-clearSelection": "پاک کردن انتخاب",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "بدون تصویر",
         "dxCardView-headerItemDropZoneText": "مورد سرستون را اینجا رها کنید",
         "dxCardView-emptyHeaderPanelText": "از {0} برای نمایش ستون‌ها استفاده کنید",

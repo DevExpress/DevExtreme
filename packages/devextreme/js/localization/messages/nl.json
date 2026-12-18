@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Niet geselecteerd",
         "dxCardView-selectAll": "Alle selecteren",
         "dxCardView-clearSelection": "Selectie wissen",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Geen afbeelding",
         "dxCardView-headerItemDropZoneText": "Sleep het koptekstitem hier",
         "dxCardView-emptyHeaderPanelText": "Gebruik {0} om kolommen te tonen",

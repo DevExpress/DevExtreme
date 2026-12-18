@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Не выбрано",
         "dxCardView-selectAll": "Выбрать все",
         "dxCardView-clearSelection": "Очистить выделение",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Нет изображения",
         "dxCardView-headerItemDropZoneText": "Перетащите элемент заголовка сюда",
         "dxCardView-emptyHeaderPanelText": "Используйте {0} для отображения столбцов",

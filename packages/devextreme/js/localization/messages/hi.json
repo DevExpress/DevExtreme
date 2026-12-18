@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "चयनित नहीं",
         "dxCardView-selectAll": "सबका चयन करें",
         "dxCardView-clearSelection": "चयन साफ़ करें",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "चित्र उपलब्द नहीं है",
         "dxCardView-headerItemDropZoneText": "हेडर आइटम को यहां छोड़ें",
         "dxCardView-emptyHeaderPanelText": "कॉलम प्रदर्शित करने के लिए {0} का उपयोग करें",
