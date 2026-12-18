@@ -10,9 +10,9 @@ import { rerender } from 'inferno';
 
 const SELECTORS = {
   cardView: '.dx-cardview',
-  addButton: '[aria-label="add"]',
-  editButton: '[aria-label="edit"]',
-  deleteButton: '[aria-label="trash"]',
+  addButton: '[aria-label="Add a card"]',
+  editButton: '[aria-label="Edit"]',
+  deleteButton: '[aria-label="Delete"]',
 };
 
 const setup = (options: GridCoreOptions = {}): CardView => {

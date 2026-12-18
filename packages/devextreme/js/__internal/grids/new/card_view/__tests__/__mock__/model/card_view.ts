@@ -1,6 +1,7 @@
 import $ from '@js/core/renderer';
 import type CardView from '@js/ui/card_view';
 import { GridCoreModel } from '@ts/grids/grid_core/__tests__/__mock__/model/grid_core';
+import { ToolbarButtonModel } from '@ts/grids/grid_core/__tests__/__mock__/model/toolbar_button';
 import { TextBoxModel } from '@ts/ui/__tests__/__mock__/model/textbox';
 
 import { CardModel } from './card';
@@ -10,6 +11,8 @@ const CLASSES = {
   card: 'dx-cardview-card',
   noDataMessage: 'dx-gridcore-nodata-text',
   searchBox: 'dx-searchbox',
+  button: 'dx-button',
+  addIcon: 'dx-icon-add',
 };
 
 export class CardViewModel extends GridCoreModel<CardView> {
@@ -38,6 +41,12 @@ export class CardViewModel extends GridCoreModel<CardView> {
 
   public getHeaderPanel(): HeaderPanelModel {
     return new HeaderPanelModel(this.root);
+  }
+
+  public getAddCardButton(): ToolbarButtonModel {
+    const icon = this.root.querySelector(`.${CLASSES.addIcon}`);
+
+    return new ToolbarButtonModel(icon?.closest<HTMLElement>(`.${CLASSES.button}`) ?? null);
   }
 
   public getSearchEditor(): TextBoxModel {

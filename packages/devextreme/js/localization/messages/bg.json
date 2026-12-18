@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Неизбрана",
         "dxCardView-selectAll": "Избиране на всички",
         "dxCardView-clearSelection": "Изчистване на избора",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Няма изображение",
         "dxCardView-headerItemDropZoneText": "Пуснете елемента заглавие тук",
         "dxCardView-emptyHeaderPanelText": "Използвайте {0} за показване на колони",

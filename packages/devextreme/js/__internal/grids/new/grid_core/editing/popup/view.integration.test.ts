@@ -8,7 +8,7 @@ import type { Options as GridCoreOptions } from '@ts/grids/new/grid_core/options
 import { rerender } from 'inferno';
 
 const SELECTORS = {
-  editButton: '[aria-label="edit"]',
+  editButton: '[aria-label="Edit"]',
   editorInput: '.dx-texteditor-input',
   labelText: '.dx-field-item-label-text',
 };

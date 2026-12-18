@@ -25,6 +25,8 @@ export interface CardHeaderProps {
   items?: (string | dxToolbar.Item)[];
   allowUpdating?: boolean;
   allowDeleting?: boolean;
+  editCardText?: string;
+  deleteCardText?: string;
   visible?: boolean;
   captionExpr?: string;
   template?: ComponentType<{ card: CardInfo }>;
@@ -73,6 +75,8 @@ export class CardHeader extends Component<CardHeaderProps> {
       card,
       allowUpdating,
       allowDeleting,
+      editCardText,
+      deleteCardText,
       onEdit,
       onDelete,
     } = this.props;
@@ -89,14 +93,28 @@ export class CardHeader extends Component<CardHeaderProps> {
       name: 'updateButton',
       location: 'after',
       widget: 'dxButton',
-      options: { icon: 'edit', onClick: onEdit, stylingMode: 'text' },
+      showText: 'inMenu',
+      options: {
+        icon: 'edit',
+        text: editCardText,
+        hint: editCardText,
+        onClick: onEdit,
+        stylingMode: 'text',
+      },
     } satisfies dxToolbar.Item & { name: string };
 
     const deleteButton = allowDeleting && {
       name: 'deleteButton',
       location: 'after',
       widget: 'dxButton',
-      options: { icon: 'trash', onClick: onDelete, stylingMode: 'text' },
+      showText: 'inMenu',
+      options: {
+        icon: 'trash',
+        text: deleteCardText,
+        hint: deleteCardText,
+        onClick: onDelete,
+        stylingMode: 'text',
+      },
     } satisfies dxToolbar.Item & { name: string };
 
     const items = [checkBoxItem, captionItem, updateButton, deleteButton]

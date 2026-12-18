@@ -30,7 +30,7 @@ import './module_not_extended/sticky_columns';
 import './module_not_extended/column_fixing';
 import './adaptivity/adaptivity_module';
 import './module_not_extended/virtual_columns';
-import './export/export';
+import './export/export_module';
 import './focus/focus';
 import './module_not_extended/row_dragging';
 import './module_not_extended/toast';

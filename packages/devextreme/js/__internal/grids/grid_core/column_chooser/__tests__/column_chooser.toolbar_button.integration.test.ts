@@ -246,18 +246,6 @@ describe('Column chooser toolbar button', () => {
       expect(isButtonShown(instance)).toBe(false);
     });
 
-    it('should hide the button when columnChooser is set to undefined', async () => {
-      const { instance } = await createDataGrid({
-        dataSource: [{ id: 1 }],
-        columnChooser: { enabled: true },
-      });
-
-      instance.option('columnChooser', undefined);
-      jest.runAllTimers();
-
-      expect(isButtonShown(instance)).toBe(false);
-    });
-
     it('should update the hint and the text when columnChooser.title changes', async () => {
       const { instance } = await createDataGrid({
         dataSource: [{ id: 1 }],

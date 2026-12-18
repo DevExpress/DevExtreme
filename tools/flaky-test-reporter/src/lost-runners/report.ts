@@ -91,6 +91,7 @@ export function aggregate(input: AggregateInput): LostRunnersReport {
     ),
     runnerLabels: countBy(jobs, (job) => job.labels.join(', ')),
     conclusions: countBy(jobs, (job) => job.conclusion),
+    shutdowns: jobs.filter((job) => job.shutdown).length,
     workflows,
     records,
   };

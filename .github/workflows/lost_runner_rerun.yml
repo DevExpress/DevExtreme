@@ -1,6 +1,6 @@
 name: Lost runner rerun
 
-# A job fails through no fault of the code when its self-hosted runner dies. This workflow
+# A job fails through no fault of the code when its runner dies or is stopped. This workflow
 # finds such jobs in a finished run, reruns them and records what it found for the
 # repository monitor (see repository-check.yml).
 # GitHub takes the file of a workflow_run workflow from the default branch, so this one
@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read # checkout
-      actions: write # list the jobs of the run and rerun them
+      actions: write # list the jobs of the run, read their logs and rerun them
       pull-requests: read # check that the commit of the run is still the pull request head
 
     steps:
@@ -84,6 +84,9 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
           DRY_RUN_INPUT: ${{ inputs.dry_run }}
         with:
+          retries: 3
+          # The defaults and 410, the answer for a log that has expired.
+          retry-exempt-status-codes: 400,401,403,404,410,422
           script: |
             const { rerunLostRunnerJobs } = require('./tools/flaky-test-reporter/src/lost-runners/rerun.js');
             const dryRun = context.eventName === 'workflow_dispatch'
