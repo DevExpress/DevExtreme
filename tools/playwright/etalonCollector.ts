@@ -102,7 +102,7 @@ const escapeWorkflowCommand = (value: string): string => value
   .replace(/\r/g, '%0D')
   .replace(/\n/g, '%0A');
 
-const escapeTableCell = (value: string): string => value.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
+const escapeTableCell = (value: string): string => value.replace(/[\\|]/g, '\\$&').replace(/\s*\n\s*/g, ' ');
 
 // One shell word; inside single quotes only a quote needs care.
 export const shellWord = (value: string): string => (
