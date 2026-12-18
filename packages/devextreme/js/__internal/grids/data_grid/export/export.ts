@@ -3,6 +3,7 @@ import '@js/ui/button';
 import '@js/ui/drop_down_button';
 
 import messageLocalization from '@js/common/core/localization/message';
+import type { DxElement } from '@js/core/element';
 import $ from '@js/core/renderer';
 import type { Callback } from '@js/core/utils/callbacks';
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -11,10 +12,10 @@ import { extend } from '@js/core/utils/extend';
 import { getDefaultAlignment } from '@js/core/utils/position';
 import { format } from '@js/core/utils/string';
 import { isDefined, isFunction } from '@js/core/utils/type';
-import type { Export, ExportTexts } from '@js/ui/data_grid';
+import type { Export } from '@js/ui/data_grid';
 import errors from '@js/ui/widget/ui.errors';
 import type { SummaryDataControllerExtension, SummaryItem } from '@ts/grids/data_grid/summary/types';
-import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column } from '@ts/grids/grid_core/columns_controller/types';
 import { prepareItems } from '@ts/grids/grid_core/export';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
 import List from '@ts/ui/list/list.edit.search';
@@ -30,6 +31,12 @@ import type { ModuleType } from '../../grid_core/types';
 import type { RowsView } from '../../grid_core/views/rows_view';
 import dataGridCore from '../core';
 import { isDataColumn } from '../utils';
+import {
+  CLASSES,
+  EXPORT_BUTTON_NAME,
+  FORMAT_ICONS,
+  ICONS,
+} from './const';
 import type {
   ColumnWidthsByColumnIndex,
   DataProviderOptions,
@@ -45,15 +52,6 @@ import type {
   ExportStyle,
   ExportSummaryItem,
 } from './types';
-
-const DATAGRID_EXPORT_MENU_CLASS = 'dx-datagrid-export-menu';
-const DATAGRID_EXPORT_BUTTON_CLASS = 'dx-datagrid-export-button';
-const DATAGRID_EXPORT_TOOLBAR_BUTTON_NAME = 'exportButton';
-const DATAGRID_EXPORT_ICON = 'export';
-const DATAGRID_EXPORT_EXCEL_ICON = 'xlsxfile';
-const DATAGRID_EXPORT_SELECTED_ICON = 'exportselected';
-
-const DATAGRID_PDF_EXPORT_ICON = 'pdffile';
 
 export class DataProvider {
   private readonly _exportController: ExportController;
@@ -260,8 +258,8 @@ export class DataProvider {
       const columnsRow = this.getColumns(true)[rowIndex];
       const column = columnsRow[cellIndex];
       result.cellSourceData.rowType = 'header';
-      result.cellSourceData.column = column && column.gridColumn;
-      result.value = column && column.caption;
+      result.cellSourceData.column = column?.gridColumn;
+      result.value = column?.caption;
       return result;
     }
 
@@ -274,7 +272,7 @@ export class DataProvider {
 
     const itemValues = item.values;
     result.cellSourceData.rowType = item.rowType;
-    result.cellSourceData.column = columns[cellIndex] && columns[cellIndex].gridColumn;
+    result.cellSourceData.column = columns[cellIndex]?.gridColumn;
 
     switch (item.rowType) {
       case 'groupFooter':
@@ -351,8 +349,7 @@ export class DataProvider {
   private isTotalCell(rowIndex: number, cellIndex: number): boolean | undefined {
     const { items } = this._options;
     const item = items[rowIndex];
-    const isSummaryAlignByColumn = item.summaryCells
-      && item.summaryCells[cellIndex]
+    const isSummaryAlignByColumn = item.summaryCells?.[cellIndex]
       && item.summaryCells[cellIndex].length > 0
       && item.summaryCells[cellIndex][0].alignByColumn;
 
@@ -392,11 +389,115 @@ export class ExportController extends dataGridCore.ViewController {
 
   private _rowsView!: RowsView;
 
+  private editingController!: ExportEditingController;
+
+  private headerPanel?: HeaderPanel;
+
   public _selectionOnly?: boolean;
 
   private _isSelectedRows?: boolean;
 
   private readonly selectionOnlyChanged!: Callback<[]>;
+
+  private getExportToolbarItems(): ExportMenuItem[] {
+    const exportOptions: Export = this.option('export');
+    const { texts = {}, formats = [] } = exportOptions;
+
+    if (!exportOptions.enabled) {
+      return [];
+    }
+
+    return formats.flatMap((formatType) => {
+      const formatName = formatType === 'xlsx' ? 'Excel' : formatType.toUpperCase();
+      const exportAllItem: ExportMenuItem = {
+        text: format(texts.exportAll, formatName),
+        icon: FORMAT_ICONS[formatType] ?? ICONS.export,
+        onClick: () => {
+          this.exportTo(false, formatType);
+        },
+      };
+
+      if (!exportOptions.allowExportSelectedData) {
+        return [exportAllItem];
+      }
+
+      const exportSelectedItem: ExportMenuItem = {
+        text: format(texts.exportSelectedRows, formatName),
+        icon: ICONS.exportSelected,
+        onClick: () => {
+          this.exportTo(true, formatType);
+        },
+      };
+
+      return [exportAllItem, exportSelectedItem];
+    });
+  }
+
+  private needDisableExportButton(): boolean {
+    const isDataColumnsInvisible = !this._columnsController.hasVisibleDataColumns();
+    const hasUnsavedChanges = this.editingController.hasChanges();
+
+    return isDataColumnsInvisible || hasUnsavedChanges;
+  }
+
+  private getExportToolbarButton(): ToolbarItem | undefined {
+    const items = this.getExportToolbarItems();
+
+    if (items.length === 0) {
+      return undefined;
+    }
+
+    const baseToolbarButtonOptions: ToolbarItem = {
+      name: EXPORT_BUTTON_NAME,
+      location: 'after',
+      locateInMenu: 'auto',
+      sortIndex: 30,
+      disabled: this.needDisableExportButton(),
+    };
+
+    if (items.length === 1) {
+      return {
+        ...baseToolbarButtonOptions,
+        widget: 'dxButton',
+        showText: 'inMenu',
+        options: {
+          ...items[0],
+          hint: items[0].text,
+          elementAttr: {
+            class: CLASSES.exportButton,
+          },
+        },
+      };
+    }
+
+    return {
+      ...baseToolbarButtonOptions,
+      widget: 'dxDropDownButton',
+      options: {
+        icon: ICONS.export,
+        displayExpr: 'text',
+        items,
+        hint: this.option('export.texts.exportTo'),
+        elementAttr: {
+          class: CLASSES.exportButton,
+        },
+        dropDownOptions: {
+          width: 'auto',
+          _wrapperClassExternal: CLASSES.exportMenu,
+        },
+      },
+      menuItemTemplate: (_itemData, _itemIndex, itemElement: DxElement): void => {
+        this._createComponent($(itemElement), List, { items });
+      },
+    };
+  }
+
+  private updateExportButtonDisabled(): void {
+    this.headerPanel?.setToolbarItemDisabled(
+      EXPORT_BUTTON_NAME,
+      this.needDisableExportButton(),
+    );
+  }
 
   public init(): void {
     this.throwWarningIfNoOnExportingEvent();
@@ -404,10 +505,27 @@ export class ExportController extends dataGridCore.ViewController {
     this._dataController = this.getController('data') as DataController & SummaryDataControllerExtension;
     this.dataSourceController = this.getController('dataSource');
     this._selectionController = this.getController('selection');
+    this.editingController = this.getController('editing') as ExportEditingController;
     this._rowsView = this.getView('rowsView');
     this._headersView = this.getView('columnHeadersView');
+    this.headerPanel = this.getView('headerPanel');
 
     this.createAction('onExporting', { excludeValidators: ['disabled', 'readOnly'] });
+
+    this.headerPanel?.registerToolbarItem(
+      EXPORT_BUTTON_NAME,
+      () => this.getExportToolbarButton(),
+    );
+
+    this._columnsController.columnsChanged.add((e) => {
+      if (dataGridCore.checkChanges(e.optionNames, ['groupIndex', 'visible', 'all'])) {
+        this.updateExportButtonDisabled();
+      }
+    });
+
+    this.editingController.editingButtonsUpdated.add(() => {
+      this.updateExportButtonDisabled();
+    });
   }
 
   private _getEmptyCell(): { caption: string; colspan: number; rowspan: number } {
@@ -764,7 +882,7 @@ export class ExportController extends dataGridCore.ViewController {
     const onExporting = this.getAction('onExporting');
     const eventArgs = {
       rtlEnabled: this.option('rtlEnabled'),
-      selectedRowsOnly: !!selectedRowsOnly,
+      selectedRowsOnly,
       format: exportFormat,
       fileName: 'DataGrid',
       cancel: false,
@@ -789,11 +907,15 @@ export class ExportController extends dataGridCore.ViewController {
   }
 
   public optionChanged(args: ExportOptionChanged): void {
-    // @ts-expect-error super.optionChanged() is typed without the export option
-    super.optionChanged(args);
     if (args.name === 'export') {
+      this.headerPanel?.refreshToolbarByItem(EXPORT_BUTTON_NAME);
       this.throwWarningIfNoOnExportingEvent();
+      args.handled = true;
+
+      return;
     }
+
+    super.optionChanged(args);
   }
 
   private needLoadItemsOnExportingSelectedItems(): boolean {
@@ -819,170 +941,6 @@ const editing = (
   }
 };
 
-const headerPanel = (
-  Base: ModuleType<HeaderPanel>,
-): ModuleType<HeaderPanel> => class ExportHeaderPanelExtender extends Base {
-  protected declare _editingController: ExportEditingController;
-
-  private _exportController!: ExportController;
-
-  protected _getToolbarItems(): ToolbarItem[] {
-    const items = super._getToolbarItems();
-
-    const exportButton = this._getExportToolbarButton();
-
-    if (exportButton) {
-      items.push(exportButton);
-    }
-
-    return items;
-  }
-
-  private _getExportToolbarButton(): ToolbarItem | null {
-    const items = this._getExportToolbarItems();
-
-    if (items.length === 0) {
-      return null;
-    }
-
-    const disabled = this._needDisableExportButton();
-
-    const toolbarButtonOptions: ToolbarItem = {
-      name: DATAGRID_EXPORT_TOOLBAR_BUTTON_NAME,
-      location: 'after',
-      locateInMenu: 'auto',
-      sortIndex: 30,
-      options: { items },
-      disabled,
-    };
-
-    if (items.length === 1) {
-      const widgetOptions = {
-        ...items[0],
-        hint: items[0].text,
-        elementAttr: {
-          class: DATAGRID_EXPORT_BUTTON_CLASS,
-        },
-      };
-
-      toolbarButtonOptions.widget = 'dxButton';
-      toolbarButtonOptions.showText = 'inMenu';
-      toolbarButtonOptions.options = widgetOptions;
-    } else {
-      const widgetOptions = {
-        icon: DATAGRID_EXPORT_ICON,
-        displayExpr: 'text',
-        items,
-        hint: this.option('export.texts.exportTo'),
-        elementAttr: {
-          class: DATAGRID_EXPORT_BUTTON_CLASS,
-        },
-        dropDownOptions: {
-          width: 'auto',
-          _wrapperClassExternal: DATAGRID_EXPORT_MENU_CLASS,
-        },
-      };
-
-      toolbarButtonOptions.options = widgetOptions;
-      toolbarButtonOptions.widget = 'dxDropDownButton';
-
-      toolbarButtonOptions.menuItemTemplate = (_data, _index, container): void => {
-        this._createComponent($(container), List, { items });
-      };
-    }
-
-    return toolbarButtonOptions;
-  }
-
-  private _getExportToolbarItems(): ExportMenuItem[] {
-    const exportOptions: Export = this.option('export');
-    const texts: ExportTexts = this.option('export.texts');
-    const formats: string[] = this.option('export.formats') ?? [];
-
-    if (!exportOptions.enabled) {
-      return [];
-    }
-
-    const items: ExportMenuItem[] = [];
-
-    formats.forEach((formatType) => {
-      let formatName = formatType.toUpperCase();
-      let exportAllIcon = DATAGRID_EXPORT_ICON;
-      const exportSelectedIcon = DATAGRID_EXPORT_SELECTED_ICON;
-
-      if (formatType === 'xlsx') {
-        formatName = 'Excel';
-        exportAllIcon = DATAGRID_EXPORT_EXCEL_ICON;
-      }
-
-      if (formatType === 'pdf') {
-        exportAllIcon = DATAGRID_PDF_EXPORT_ICON;
-      }
-
-      items.push({
-        text: format(texts.exportAll, formatName),
-        icon: exportAllIcon,
-        onClick: () => {
-          this._exportController.exportTo(false, formatType);
-        },
-      });
-
-      if (exportOptions.allowExportSelectedData) {
-        items.push({
-          text: format(texts.exportSelectedRows, formatName),
-          icon: exportSelectedIcon,
-          onClick: () => {
-            this._exportController.exportTo(true, formatType);
-          },
-        });
-      }
-    });
-
-    return items;
-  }
-
-  public optionChanged(args: ExportOptionChanged): void {
-    if (args.name === 'export') {
-      args.handled = true;
-      this._invalidate();
-      return;
-    }
-
-    super.optionChanged(args);
-  }
-
-  private _needDisableExportButton(): boolean {
-    const isDataColumnsInvisible = !this._columnsController.hasVisibleDataColumns();
-    const hasUnsavedChanges = this._editingController.hasChanges();
-
-    return isDataColumnsInvisible || hasUnsavedChanges;
-  }
-
-  protected _columnOptionChanged(e: ColumnsChanges): void {
-    super._columnOptionChanged(e);
-
-    const isColumnLocationChanged = dataGridCore.checkChanges(e.optionNames, ['groupIndex', 'visible', 'all']);
-
-    if (isColumnLocationChanged) {
-      const disabled = this._needDisableExportButton();
-
-      this.setToolbarItemDisabled('exportButton', disabled);
-    }
-  }
-
-  public init(): void {
-    super.init();
-
-    this._exportController = this.getController('export');
-
-    this._editingController.editingButtonsUpdated.add(() => {
-      const disabled = this._needDisableExportButton();
-
-      this.setToolbarItemDisabled('exportButton', disabled);
-    });
-  }
-};
-
 dataGridCore.registerModule('export', {
   defaultOptions() {
     return {
@@ -1005,9 +963,6 @@ dataGridCore.registerModule('export', {
   extenders: {
     controllers: {
       editing,
-    },
-    views: {
-      headerPanel,
     },
   },
 });
