@@ -11,7 +11,7 @@ import {
     QueryList
 } from '@angular/core';
 import type * as CommonTypes from 'devextreme/common';
-import type { ColumnAIOptions, FilterOperation, FilterType, FixedPosition, ColumnHeaderFilter, SelectedFilterOperation, ColumnLookupDataSourceArg } from 'devextreme/common/grids';
+import type { ColumnAIOptions, FilterOperation, FilterType, FixedPosition, ColumnHeaderFilter, ColumnLookupDataSourceArg, SelectedFilterOperation } from 'devextreme/common/grids';
 import type { HorizontalAlignment, DataType, SortOrder } from 'devextreme/common';
 import type { dxTreeListColumnButton, TreeListPredefinedColumnButton, dxTreeListColumn, TreeListCommandColumnType } from 'devextreme/ui/tree_list';
 import type { Format } from 'devextreme/common/core/localization';
