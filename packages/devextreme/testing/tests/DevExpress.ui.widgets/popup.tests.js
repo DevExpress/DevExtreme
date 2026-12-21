@@ -137,6 +137,7 @@ const POPUP_CONTENT_INHERIT_HEIGHT_CLASS = 'dx-popup-inherit-height';
 const POPUP_BOTTOM_RIGHT_RESIZE_HANDLE_CLASS = 'dx-resizable-handle-corner-bottom-right';
 const POPUP_TOP_LEFT_RESIZE_HANDLE_CLASS = 'dx-resizable-handle-corner-top-left';
 const DISABLED_STATE_CLASS = 'dx-state-disabled';
+const FOCUSED_STATE_CLASS = 'dx-state-focused';
 const TOOLBAR_ITEM_CONTENT_CLASS = 'dx-toolbar-item-content';
 
 const POPUP_DRAGGABLE_CLASS = 'dx-popup-draggable';
@@ -628,8 +629,8 @@ QUnit.module('basic', {
     });
 
     QUnit.test('popup should update zIndex on focus', function(assert) {
-        const firstPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
-        const secondPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+        const firstPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const secondPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
         const baseZIndex = 1501;
 
         firstPopup.focus();
@@ -645,14 +646,185 @@ QUnit.module('basic', {
     });
 
     QUnit.test('popup should not update z-index if it is already a biggest one', function(assert) {
-        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
         const expectedZIndex = 1501;
 
         popup.focus();
 
         const ZIndex = parseInt(popup.$wrapper().css('zIndex'), 10);
 
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
         assert.strictEqual(ZIndex, expectedZIndex);
+    });
+
+    QUnit.test('popup should update zIndex on native focus', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false });
+
+        popup.$overlayContent().get(0).focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1503);
+    });
+
+    QUnit.test('popup should update zIndex on focus if a modal popup is below it', function(assert) {
+        $('<div>').appendTo('#qunit-fixture').dxPopup({ visible: true, focusStateEnabled: true, shading: true });
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: false });
+
+        popup.focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504);
+    });
+
+    const focusMethods = [
+        { name: 'focus()', focus: (popup) => popup.focus() },
+        { name: 'native focus', focus: (popup) => popup.$overlayContent().get(0).focus() },
+    ];
+
+    [
+        { lower: 'popup', lowerShading: false, upper: 'modal popup', upperShading: true },
+        { lower: 'modal popup', lowerShading: true, upper: 'modal popup', upperShading: true },
+        { lower: 'modal popup', lowerShading: true, upper: 'popup', upperShading: false },
+    ].forEach(({ lower, lowerShading, upper, upperShading }) => {
+        focusMethods.forEach(({ name, focus }) => {
+            QUnit.test(`${lower} should not update zIndex on ${name} if a ${upper} is above it`, function(assert) {
+                const lowerPopup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: lowerShading }).dxPopup('instance');
+                const upperPopup = $('#secondPopup').dxPopup({ visible: true, focusStateEnabled: true, shading: upperShading }).dxPopup('instance');
+
+                focus(lowerPopup);
+
+                assert.ok(lowerPopup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), `${lower} is focused`);
+                assert.strictEqual(parseInt(lowerPopup.$wrapper().css('zIndex'), 10), 1501, `${lower} zIndex`);
+                assert.strictEqual(parseInt(upperPopup.$wrapper().css('zIndex'), 10), 1502, `${upper} zIndex`);
+            });
+        });
+    });
+
+    QUnit.test('popup should not update zIndex on focus if a load panel with shading is above it', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('#secondPopup').dxLoadPanel({ visible: true, shading: true }).dxLoadPanel('instance');
+
+        popup.focus();
+
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1502, 'load panel zIndex');
+    });
+
+    QUnit.test('popup should not update zIndex on focus if a load panel shades its content', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const otherPopup = $('#secondPopup').dxPopup({ visible: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('<div>').appendTo('#qunit-fixture').dxLoadPanel({
+            visible: true,
+            shading: true,
+            position: { of: popup.$content() },
+        }).dxLoadPanel('instance');
+
+        popup.focus();
+
+        assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+        assert.strictEqual(parseInt(otherPopup.$wrapper().css('zIndex'), 10), 1502, 'other popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1503, 'load panel zIndex');
+
+        loadPanel.dispose();
+    });
+
+    QUnit.test('popup should update zIndex on focus if a load panel above it shades another popup', function(assert) {
+        const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true, shading: false }).dxPopup('instance');
+        const shadedPopup = $('#secondPopup').dxPopup({ visible: true, shading: false }).dxPopup('instance');
+        const loadPanel = $('<div>').appendTo('#qunit-fixture').dxLoadPanel({
+            visible: true,
+            shading: true,
+            position: { of: shadedPopup.$content() },
+        }).dxLoadPanel('instance');
+
+        popup.focus();
+
+        assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504, 'popup zIndex');
+        assert.strictEqual(parseInt(loadPanel.$wrapper().css('zIndex'), 10), 1503, 'load panel zIndex');
+
+        loadPanel.dispose();
+    });
+
+    QUnit.module('modal popup in a container', {
+        beforeEach: function() {
+            this.createPane = (left) => $('<div>')
+                .css({ position: 'absolute', top: 0, left, width: 300, height: 300 })
+                .appendTo('#qunit-fixture');
+            this.createPopup = (options) => $('<div>')
+                .appendTo('#qunit-fixture')
+                .dxPopup({ visible: true, focusStateEnabled: true, width: 100, height: 100, ...options })
+                .dxPopup('instance');
+        }
+    }, () => {
+        QUnit.test('popup should update zIndex on focus if a modal popup above it shades another container', function(assert) {
+            const $popupPane = this.createPane(0);
+            const $modalPane = this.createPane(400);
+            const popup = this.createPopup({ shading: false, container: $popupPane, position: { of: $popupPane } });
+            this.createPopup({ shading: false, container: $popupPane, position: { of: $popupPane } });
+            this.createPopup({ shading: true, container: $modalPane, position: { of: $modalPane } });
+
+            popup.focus();
+
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1504);
+        });
+
+        QUnit.test('popup should not update zIndex on focus if a modal popup above it shades the element both are positioned at', function(assert) {
+            const $pane = this.createPane(0);
+            const popup = this.createPopup({ shading: false, position: { of: $pane } });
+            const modalPopup = this.createPopup({ shading: true, position: { of: $pane } });
+            const shadingRect = modalPopup.$wrapper().get(0).getBoundingClientRect();
+            const popupRect = popup.$overlayContent().get(0).getBoundingClientRect();
+
+            popup.focus();
+
+            assert.ok(
+                popupRect.left >= shadingRect.left && popupRect.right <= shadingRect.right
+                    && popupRect.top >= shadingRect.top && popupRect.bottom <= shadingRect.bottom,
+                'modal popup shading covers popup',
+            );
+            assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+            assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+        });
+
+        QUnit.test('popup should not update zIndex on focus if a modal popup above it shades its container', function(assert) {
+            const $pane = this.createPane(0);
+            const popup = this.createPopup({ shading: false, container: $pane, position: { of: $pane } });
+            const modalPopup = this.createPopup({ shading: true, container: $pane, position: { of: $pane } });
+
+            popup.focus();
+
+            assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+            assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+            assert.strictEqual(parseInt(modalPopup.$wrapper().css('zIndex'), 10), 1502, 'modal popup zIndex');
+        });
+    });
+
+    QUnit.module('show animation completes under a modal overlay', {
+        beforeEach: function() {
+            this.animateStub = sinon.stub(fx, 'animate');
+        },
+        afterEach: function() {
+            this.animateStub.restore();
+        }
+    }, () => {
+        [
+            { name: 'modal popup', show: () => $('#secondPopup').dxPopup({ visible: true, animation: null }).dxPopup('instance') },
+            { name: 'load panel', show: () => $('#secondPopup').dxLoadPanel({ visible: true, shading: true }).dxLoadPanel('instance') },
+        ].forEach(({ name, show }) => {
+            QUnit.test(`modal popup should not update zIndex if a ${name} is shown during its show animation`, function(assert) {
+                const popup = $('#popup').dxPopup({ visible: true, focusStateEnabled: true }).dxPopup('instance');
+                const upperOverlay = show();
+
+                this.animateStub.firstCall.args[1].complete();
+
+                assert.ok(popup.$overlayContent().hasClass(FOCUSED_STATE_CLASS), 'popup is focused');
+                assert.strictEqual(parseInt(popup.$wrapper().css('zIndex'), 10), 1501, 'popup zIndex');
+                assert.strictEqual(parseInt(upperOverlay.$wrapper().css('zIndex'), 10), 1502, `${name} zIndex`);
+            });
+        });
     });
 
     ['outlined', 'underlined', 'filled'].forEach((stylingMode) => {
