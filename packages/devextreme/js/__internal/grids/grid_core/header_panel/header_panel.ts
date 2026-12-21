@@ -16,7 +16,7 @@ import type { ResizingController } from '../grid_view/grid_view';
 import type { ModuleType, OptionChanged } from '../types';
 import { ColumnsView } from '../views/columns_view';
 import type { ContextMenuItemsOptions, GridContextMenuItem } from '../views/types';
-import { CLASSES, DEFAULT_TOOLBAR_ITEM_NAMES, TOOLBAR_ARIA_LABEL } from './const';
+import { CLASSES, TOOLBAR_ARIA_LABEL } from './const';
 import type { ToolbarItem, ToolbarItemProvider } from './types';
 import { normalizeToolbarItems } from './utils';
 
@@ -108,7 +108,7 @@ export class HeaderPanel extends ColumnsView {
         items: normalizeToolbarItems(
           sortedToolbarItems,
           userToolbarOptions?.items,
-          DEFAULT_TOOLBAR_ITEM_NAMES,
+          this.getPredefinedToolbarItemOrder(),
         ),
         visible: userToolbarOptions?.visible,
         disabled: userToolbarOptions?.disabled,
@@ -225,7 +225,7 @@ export class HeaderPanel extends ColumnsView {
           this.getToolbarItems(),
           // @ts-expect-error OptionChanged has no paths for toolbar items by index
           [args.value],
-          DEFAULT_TOOLBAR_ITEM_NAMES,
+          this.getPredefinedToolbarItemOrder(),
         )[0];
 
         if (this._toolbar) {
