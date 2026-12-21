@@ -102,12 +102,12 @@ export const editingKeyboardNavigationControllerExtender = (
   public init(): void {
     super.init();
 
-    this._rowsView.renderCompleted.remove(this.subscribeToCommandButtonEvents);
-    this._rowsView.renderCompleted.add(this.subscribeToCommandButtonEvents);
+    this._rowsView?.renderCompleted.remove(this.subscribeToCommandButtonEvents);
+    this._rowsView?.renderCompleted.add(this.subscribeToCommandButtonEvents);
   }
 
   public dispose(): void {
     super.dispose();
-    this._rowsView.renderCompleted.remove(this.subscribeToCommandButtonEvents);
+    this._rowsView?.renderCompleted.remove(this.subscribeToCommandButtonEvents);
   }
 };
