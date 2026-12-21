@@ -1,16 +1,18 @@
 import messageLocalization from '@js/common/core/localization/message';
 import type { Properties } from '@js/ui/data_grid';
 import gridCore from '@ts/grids/data_grid/core';
+import dataSourceAdapterProvider from '@ts/grids/data_grid/data_source_adapter';
 
+import { groupingColumnHeadersViewExtender } from './extenders/grouping_column_headers_view';
 import { groupingColumnsControllerExtender } from './extenders/grouping_columns_controller';
 import { groupingDataControllerExtender } from './extenders/grouping_data_controller';
-import { groupingEditingControllerExtender } from './extenders/grouping_editing_controller';
-import { groupingKeyboardNavigationControllerExtender } from './extenders/grouping_keyboard_navigation_controller';
-import {
-  columnHeadersViewExtender,
-  GroupingHeaderPanelExtender,
-  GroupingRowsViewExtender,
-} from './grouping';
+import { groupingDataSourceAdapterExtender } from './extenders/grouping_data_source_adapter';
+import { groupingEditingViewControllerExtender } from './extenders/grouping_editing_view_controller';
+import { groupingHeaderPanelViewExtender } from './extenders/grouping_header_panel_view';
+import { groupingKeyboardNavigationViewControllerExtender } from './extenders/grouping_keyboard_navigation_view_controller';
+import { groupingRowsViewExtender } from './extenders/grouping_rows_view';
+
+dataSourceAdapterProvider.extend(groupingDataSourceAdapterExtender);
 
 gridCore.registerModule('grouping', {
   defaultOptions(): Pick<Properties, 'grouping' | 'groupPanel'> {
@@ -39,13 +41,13 @@ gridCore.registerModule('grouping', {
     controllers: {
       data: groupingDataControllerExtender,
       columns: groupingColumnsControllerExtender,
-      editing: groupingEditingControllerExtender,
-      keyboardNavigation: groupingKeyboardNavigationControllerExtender,
+      editing: groupingEditingViewControllerExtender,
+      keyboardNavigation: groupingKeyboardNavigationViewControllerExtender,
     },
     views: {
-      headerPanel: GroupingHeaderPanelExtender,
-      rowsView: GroupingRowsViewExtender,
-      columnHeadersView: columnHeadersViewExtender,
+      headerPanel: groupingHeaderPanelViewExtender,
+      rowsView: groupingRowsViewExtender,
+      columnHeadersView: groupingColumnHeadersViewExtender,
     },
   },
 });
