@@ -1865,9 +1865,6 @@ importers:
       devextreme:
         specifier: workspace:*
         version: link:../devextreme/artifacts/npm/devextreme
-      prop-types:
-        specifier: ^15.8.1
-        version: 15.8.1
     devDependencies:
       '@babel/eslint-parser':
         specifier: 'catalog:'
