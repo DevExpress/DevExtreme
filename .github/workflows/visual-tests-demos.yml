@@ -1020,6 +1020,7 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job
@@ -1203,6 +1204,7 @@ jobs:
           # The default blob name is built from the test paths only, so jobs that differ by theme or
           # shard alone would write the same zip and overwrite each other once merged.
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+          DISPLAY: ''
         # The changed demos may have no version in this framework.
         run: pnpm run test-playwright --pass-with-no-tests
 
