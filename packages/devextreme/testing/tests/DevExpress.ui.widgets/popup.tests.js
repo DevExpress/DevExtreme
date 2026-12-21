@@ -2035,6 +2035,26 @@ QUnit.module('options changed callbacks', {
             assert.strictEqual(this.$body.get(0).style.top, '');
             assert.strictEqual(this.$body.get(0).style.left, '');
         });
+
+        ['hide', 'dispose'].forEach((method) => {
+            QUnit.test(`popup should remove its PREVENT_SAFARI_SCROLLING_CLASS on ${method} if enableBodyScroll is disabled after the lock is set`, function(assert) {
+                const originalSafari = browser.safari;
+                browser.safari = true;
+
+                try {
+                    this.instance.show();
+
+                    assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the popup locks page scrolling');
+
+                    this.instance.option('enableBodyScroll', false);
+                    this.instance[method]();
+
+                    assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the popup unlocks page scrolling');
+                } finally {
+                    browser.safari = originalSafari;
+                }
+            });
+        });
     });
 
     QUnit.module('prevent safari scrolling on ios devices', {

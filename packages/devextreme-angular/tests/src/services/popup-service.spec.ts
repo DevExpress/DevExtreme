@@ -265,4 +265,17 @@ describe('DxPopupService content bindings', () => {
 
     expect(handleErrorSpy).toHaveBeenCalledExactlyOnceWith(disposingError);
   });
+
+  it('keeps the original error when the ErrorHandler throws while reporting the teardown error', () => {
+    const handleErrorSpy = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {
+      throw new Error('handleError failed');
+    });
+    const disposingError = new Error('onDisposing failed');
+
+    expect(() => popupService.open(RequiredInputContentComponent, {
+      onDisposing: () => { throw disposingError; },
+    })).toThrow(/NG0950/);
+
+    expect(handleErrorSpy).toHaveBeenCalledExactlyOnceWith(disposingError);
+  });
 });
