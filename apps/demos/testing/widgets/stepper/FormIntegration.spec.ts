@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { describeManualTest, testScreenshot } from '../../../utils/visual-tests/playwright/manual-test';
 
 const PREV_BUTTON_ID = 'prevButton';
@@ -52,8 +52,10 @@ describeManualTest('Stepper', 'FormIntegration', { width: 900, height: 800 }, ()
     await additionalRequestInput.click();
     await additionalRequestInput.pressSequentially('No smoking room, please');
     await nextButton.click();
-    await page.locator(`.${MULTIVIEW_ITEM_CLASS}`).nth(4).locator(':scope > *').first()
-      .evaluate((element, [dx, dy]) => element.scrollBy(dx, dy), [0, 500]);
+    const summary = page.locator(`.${MULTIVIEW_ITEM_CLASS}`).nth(4).locator(':scope > *').first();
+    // Right after the click the summary can still be hidden and lack the request: nothing to scroll.
+    await expect(summary.getByText('No smoking room, please')).toBeVisible();
+    await summary.evaluate((element, [dx, dy]) => element.scrollBy(dx, dy), [0, 500]);
     await testScreenshot(page, 'Form Integration-Fifth step summary final.png');
 
     await nextButton.click();
