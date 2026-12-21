@@ -4479,6 +4479,34 @@ QUnit.module('prevent safari scrolling on ios devices', {
             browser.safari = originalSafari;
         }
     });
+
+    QUnit.test('an overlay without shading should keep the lock of another overlay when shown and hidden', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let overlayWithoutShading;
+
+        try {
+            this.instance.show();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the shaded overlay locks page scrolling');
+
+            overlayWithoutShading = $('#overlay2').dxOverlay({ shading: false }).dxOverlay('instance');
+            overlayWithoutShading.show();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked after the overlay without shading is shown');
+
+            overlayWithoutShading.hide();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked after the overlay without shading is hidden');
+
+            this.instance.hide();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the shaded overlay unlocks page scrolling');
+        } finally {
+            overlayWithoutShading?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
 });
 
 // visualContainer -> container -> position.of -> window

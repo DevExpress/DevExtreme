@@ -3406,3 +3406,67 @@ QUnit.module('accessibility', {
     });
 });
 
+
+QUnit.module('Dispose before the first render', {
+    beforeEach: function() {
+        fx.off = true;
+        fixtures.simple.create();
+        this.$element = $('<div>').appendTo('body');
+
+        // Framework wrappers lock updates this way, so the popover is not rendered until they unlock it
+        this.createLockedPopover = (options) => new Popover(this.$element, {
+            ...options,
+            onInitializing() {
+                this.beginUpdate();
+            },
+        });
+    },
+    afterEach: function() {
+        this.renderedPopover?.dispose();
+        this.$element.remove();
+        fixtures.simple.drop();
+        fx.off = false;
+    }
+}, () => {
+    QUnit.test('dispose should keep the Escape handlers of other popovers if the popover is not rendered', function(assert) {
+        this.renderedPopover = new Popover($('#what'), {
+            target: '#where',
+            visible: true,
+        });
+        const keyboard = keyboardMock($('#where').attr('tabindex', 0));
+
+        this.createLockedPopover({ target: '#where', visible: true }).dispose();
+
+        keyboard.keyDown('esc');
+
+        assert.strictEqual(this.renderedPopover.option('visible'), false, 'the rendered popover is hidden on Escape');
+    });
+
+    QUnit.test('dispose should keep the Tab handlers of other popovers if the popover is not rendered', function(assert) {
+        this.renderedPopover = new Popover($('#what'), {
+            target: '#where',
+            visible: true,
+            shading: true,
+        });
+        const tabKeyHandlerSpy = sinon.spy(this.renderedPopover, '_tabKeyHandler');
+
+        this.createLockedPopover({ target: '#where', visible: true }).dispose();
+
+        $(document).trigger($.Event('keydown', { key: 'Tab' }));
+
+        assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered popover still handles Tab');
+    });
+
+    QUnit.test('dispose should keep the show handlers of other popovers with the same target if the popover is not rendered', function(assert) {
+        this.renderedPopover = new Popover($('#what'), {
+            target: '#where',
+            showEvent: 'dxclick',
+        });
+
+        this.createLockedPopover({ target: '#where', showEvent: 'dxclick' }).dispose();
+
+        $('#where').trigger('dxclick');
+
+        assert.strictEqual(this.renderedPopover.option('visible'), true, 'the rendered popover is shown on click');
+    });
+});
