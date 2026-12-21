@@ -71,7 +71,6 @@ export class ColumnChooserViewController extends ViewController {
       location: 'after',
       name: COLUMN_CHOOSER_BUTTON_NAME,
       locateInMenu: 'auto',
-      sortIndex: 40,
     };
   }
 

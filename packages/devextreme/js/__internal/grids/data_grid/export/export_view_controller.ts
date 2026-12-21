@@ -119,7 +119,6 @@ export class ExportController extends dataGridCore.ViewController {
       name: EXPORT_BUTTON_NAME,
       location: 'after',
       locateInMenu: 'auto',
-      sortIndex: 30,
       disabled: this.needDisableExportButton(),
     };
 

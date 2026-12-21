@@ -80,7 +80,6 @@ export class ApplyFilterViewController extends modules.ViewController {
       name: APPLY_FILTER_BUTTON_NAME,
       location: 'after',
       locateInMenu: 'auto',
-      sortIndex: 10,
     };
   }
 

@@ -89,7 +89,6 @@ export class AIAssistantViewController extends ViewController {
       location: 'after',
       name: AI_ASSISTANT_BUTTON_NAME,
       locateInMenu: 'auto',
-      sortIndex: 5,
     };
   }
 }
