@@ -1516,7 +1516,9 @@ class Overlay<
     // The body class is shared, so only the overlay that added it can remove it
     const isScrollingPreventedByThis = this._cachedBodyScrollTop !== undefined;
 
+    // A disposed overlay could never remove the lock, so dispose only releases it
     const shouldPreventScrolling = !isScrollingPrevented
+      && !this._disposed
       && visible
       && isAllWindowCovered;
 

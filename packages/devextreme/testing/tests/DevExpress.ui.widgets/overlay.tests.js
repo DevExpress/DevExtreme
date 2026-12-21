@@ -4507,6 +4507,45 @@ QUnit.module('prevent safari scrolling on ios devices', {
             browser.safari = originalSafari;
         }
     });
+
+    QUnit.test('dispose during the show animation should not lock page scrolling', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        fx.off = false;
+
+        try {
+            this.instance.option('animation', { show: { type: 'fade', from: 0, to: 1, duration: 1000 } });
+            this.instance.show();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is locked only after the show animation');
+
+            this.instance.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the disposed overlay does not lock page scrolling');
+        } finally {
+            browser.safari = originalSafari;
+        }
+    });
+
+    QUnit.test('dispose of a visible overlay that has not locked page scrolling should not lock it', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let secondOverlay;
+
+        try {
+            this.instance.show();
+            secondOverlay = $('#overlay2').dxOverlay({ shading: true }).dxOverlay('instance');
+            secondOverlay.show();
+            this.instance.hide();
+
+            secondOverlay.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the disposed overlay does not lock page scrolling');
+        } finally {
+            secondOverlay?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
 });
 
 // visualContainer -> container -> position.of -> window
