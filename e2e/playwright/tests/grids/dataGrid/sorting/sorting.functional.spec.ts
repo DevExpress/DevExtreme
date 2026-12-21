@@ -1,4 +1,4 @@
-import type { LoadOptions } from 'devextreme/artifacts/npm/devextreme/common/data';
+import type { LoadOptions } from 'devextreme/common/data';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';

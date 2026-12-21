@@ -1,27 +1,26 @@
 {
   "compilerOptions": {
-    "baseUrl": "./packages",
     "paths": {
       "devextreme-angular": [
-        "devextreme-angular/npm/dist"
+        "./packages/devextreme-angular/npm/dist"
       ],
       "devextreme-angular/*": [
-        "devextreme-angular/npm/dist/*"
+        "./packages/devextreme-angular/npm/dist/*"
       ],
       "devextreme-monorepo-tools": [
-        "devextreme-monorepo-tools/src"
+        "./packages/devextreme-monorepo-tools/src"
       ],
       "devextreme-react": [
-        "devextreme-react/npm"
+        "./packages/devextreme-react/npm"
       ],
       "devextreme-react/*": [
-        "devextreme-react/npm/*"
+        "./packages/devextreme-react/npm/*"
       ],
       "devextreme-vue": [
-        "devextreme-vue/src"
+        "./packages/devextreme-vue/src"
       ],
       "devextreme-vue/*": [
-        "devextreme-vue/src/*"
+        "./packages/devextreme-vue/src/*"
       ]
     },
     "esModuleInterop": true,

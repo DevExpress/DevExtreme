@@ -8,12 +8,10 @@
     "allowJs": true,
     "strictNullChecks": false,
     "resolveJsonModule": true,
-    "moduleResolution": "node",
     "outDir": "dist",
-    "baseUrl": ".",
     "paths": {
       "sass": [
-        "node_modules/sass-embedded"
+        "./node_modules/sass-embedded"
       ],
     },
   },
