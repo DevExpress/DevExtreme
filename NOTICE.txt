@@ -4,9 +4,13 @@ The following open source libraries are used and included within this product:
 Copyright (c) .NET Foundation and Contributors
 https://github.com/dotnet/dotnet/blob/main/LICENSE.TXT
 
-AspNetWebStack (Microsoft.AspNet.Mvc, Microsoft.AspNet.WebApi.Core) (Open Source - Apache 2.0)
-Copyright (c) .NET Foundation. All rights reserved.
-https://github.com/aspnet/AspNetWebStack/blob/main/LICENSE.txt
+Angular (@angular/common, @angular/compiler, @angular/core, @angular/forms, @angular-devkit/schematics, @angular/platform-browser, @schematics/angular) (Open Source - MIT License)
+Copyright (c) 2010-2026 Google LLC.
+https://github.com/angular/angular/blob/main/LICENSE
+
+Angular CLI (@angular-devkit/core) (Open Source - MIT License)
+Copyright (c) 2010-2026 Google LLC.
+https://github.com/angular/angular-cli/blob/main/LICENSE
 
 autoprefixer (Open Source - MIT License)
 Copyright (c) 2013 Andrey Sitnik (andrey@sitnik.es)
@@ -60,7 +64,7 @@ immutable-js (Open Source - MIT License)
 Copyright (c) 2014-present, Lee Byron and other contributors.
 https://github.com/immutable-js/immutable-js/blob/main/LICENSE
 
-infernojs/inferno (inferno, inferno-create-element, inferno-hydrate) (Open Source - MIT License)
+infernojs/inferno (inferno, inferno-create-element, inferno-hydrate, inferno-server) (Open Source - MIT License)
 Copyright (c) 2015-2022 Dominic Gannaway
 https://github.com/infernojs/inferno/blob/master/LICENSE.md
 
@@ -81,25 +85,49 @@ Copyright (c) 2015-2021, Jason Chen
 Copyright (c) 2022-2024, Slab, Inc.
 https://github.com/slab/parchment/blob/main/LICENSE
 
+parse5 (Open Source - MIT License)
+Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
+https://github.com/inikulin/parse5/blob/master/LICENSE
+
+picomatch  (Open Source - MIT License)
+Copyright (c) 2017-present, Jon Schlinkert.
+https://github.com/micromatch/picomatch/blob/master/LICENSE
+
 postcss (Open Source - MIT License)
 Copyright 2013 Andrey Sitnik (andrey@sitnik.es)
 https://github.com/postcss/postcss/blob/main/LICENSE
+
+prop-types (Open Source - MIT License)
+Copyright (c) 2013-present, Facebook, Inc.
+https://github.com/meta/prop-types/blob/main/LICENSE
 
 Quill Delta (Open Source - BSD-3-Clause License)
 Copyright (c) 2022, Slab, Inc.
 https://github.com/slab/delta/blob/main/LICENSE
 
+React (react, react-dom) (Open Source - MIT License)
+Copyright (c) Meta Platforms, Inc. and affiliates.
+https://github.com/react/react/blob/main/LICENSE
+
 Roboto Font (Open Source - OFL 1.1 License)
 Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 https://github.com/googlefonts/roboto-3-classic/blob/main/OFL.txt
 
-rrule (Open Source - BSD-3-Clause License)
-Copyright 2010, Jakub Roztocil (jakub@roztocil.name) and Lars Sch&ouml;ning
+rrule.js (Open Source - BSD-3-Clause License)
+Copyright (c) 2010, Jakub Roztocil (jakub@roztocil.name) and Lars Sch&ouml;ning
 https://github.com/jkbrzt/rrule/blob/master/LICENCE
+
+RxJS (rxjs) (Open Source - Apache 2.0)
+Copyright (c) 2015-2018 Google, Inc., Netflix, Inc., Microsoft Corp. and contributors
+https://github.com/ReactiveX/rxjs/blob/master/LICENSE.txt
 
 sass-embedded (Open Source - MIT License)
 Copyright (c) 2019, Google LLC
 https://github.com/sass/embedded-host-node/blob/main/LICENSE
+
+semver (Open Source - ISC License)
+Copyright (c) Isaac Z. Schlueter and Contributors
+https://github.com/npm/node-semver/blob/main/LICENSE
 
 Signals (@preact/signals-core) (Open Source - MIT License)
 Copyright (c) 2022-present Preact Team
@@ -110,8 +138,12 @@ Copyright (c) Microsoft Corporation.
 https://github.com/microsoft/tslib/blob/main/LICENSE.txt
 
 Unicode CLDR (cldr-core, cldr-dates-modern, cldr-numbers-modern) (Open Source - Unicode-DFS-2015 License)
-Copyright (c) 1991-2015 Unicode, Inc.
+Copyright (c) 1991-2019 Unicode, Inc.
 https://github.com/unicode-org/cldr-json/blob/36.0.0/LICENSE
+
+vue (Open Source - MIT License)
+Copyright (c) 2018-present, Yuxi (Evan) You and Vue contributors
+https://github.com/vuejs/core/blob/main/LICENSE
 
 Zod (Open Source - MIT License)
 Copyright (c) 2025 Colin McDonnell

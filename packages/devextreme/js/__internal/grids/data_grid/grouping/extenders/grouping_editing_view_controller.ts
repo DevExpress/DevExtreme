@@ -5,9 +5,9 @@ import type { ModuleType } from '@ts/grids/grid_core/types';
 import type { GroupItem } from '../types';
 import { isGroupRow } from '../utils';
 
-export const groupingEditingControllerExtender = (
+export const groupingEditingViewControllerExtender = (
   Base: ModuleType<EditingController>,
-): ModuleType<EditingController> => class GroupingEditingExtender extends Base {
+): ModuleType<EditingController> => class GroupingEditingViewControllerExtender extends Base {
   protected _isProcessedItem(item: RawItemData | GroupItem): boolean {
     return isGroupRow(item);
   }

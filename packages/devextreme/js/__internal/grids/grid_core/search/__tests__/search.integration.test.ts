@@ -8,7 +8,20 @@ import {
   afterTest,
   beforeTest,
   createDataGrid,
+  type DataGridInstance,
 } from '../../__tests__/__mock__/helpers/utils';
+import type { ToolbarItem } from '../../header_panel/types';
+import { SEARCH_PANEL_ITEM_NAME } from '../const';
+
+const SEARCH_PANEL_SELECTOR = '.dx-datagrid-search-panel';
+
+const findSearchItem = (
+  items: ToolbarItem[] | undefined,
+): ToolbarItem | undefined => items?.find((item) => item.name === SEARCH_PANEL_ITEM_NAME);
+
+const getSearchPanel = (
+  instance: DataGridInstance,
+): HTMLElement | null => instance.element().querySelector(SEARCH_PANEL_SELECTOR);
 
 describe('SearchPanel', () => {
   beforeEach(() => {
@@ -74,6 +87,81 @@ describe('SearchPanel', () => {
 
       $input = $(instance.element()).find('.dx-datagrid-search-panel input');
       expect($input.attr('placeholder')).toBe('updated');
+    });
+
+    it('should keep the onToolbarPreparing changes to the search box when searchPanel.width changes', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        searchPanel: { visible: true, width: 200 },
+        onToolbarPreparing: (e) => {
+          const searchItem = findSearchItem(e.toolbarOptions.items as ToolbarItem[]);
+
+          if (searchItem) {
+            searchItem.location = 'before';
+          }
+        },
+      });
+
+      instance.option('searchPanel.width', 300);
+      jest.runAllTimers();
+
+      const searchPanel = getSearchPanel(instance);
+
+      expect(searchPanel?.closest('.dx-toolbar-before')).not.toBeNull();
+      expect(searchPanel?.style.width).toBe('300px');
+    });
+
+    it('should update the search box text when a searchPanel object with text is assigned', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        searchPanel: { visible: true },
+      });
+
+      instance.option('searchPanel', { text: 'abc' });
+      jest.runAllTimers();
+
+      expect(instance.getController('searchPanel').getSearchTextEditor()?.option('value')).toBe('abc');
+    });
+
+    it('should not re-render the search box when searchPanel.highlightSearchText changes', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        searchPanel: { visible: true },
+      });
+      const editorBeforeChange = instance.getController('searchPanel').getSearchTextEditor();
+
+      instance.option('searchPanel.highlightSearchText', false);
+      jest.runAllTimers();
+
+      expect(instance.getController('searchPanel').getSearchTextEditor()).toBe(editorBeforeChange);
+    });
+  });
+
+  describe('onToolbarPreparing', () => {
+    it('should not pile up the changes made to the search box over header panel re-renders', async () => {
+      const { instance } = await createDataGrid({
+        dataSource: [{ id: 1 }],
+        searchPanel: { visible: true },
+        onToolbarPreparing: (e) => {
+          const searchItem = findSearchItem(e.toolbarOptions.items as ToolbarItem[]);
+
+          if (searchItem) {
+            const renderSearchPanel = searchItem.template as (...args: unknown[]) => void;
+
+            searchItem.template = (...args: unknown[]): void => {
+              $(args[2] as Element).append($('<span>').addClass('caption').text('Find:'));
+              renderSearchPanel(...args);
+            };
+          }
+        },
+      });
+
+      instance.option('editing.allowAdding', true);
+      jest.runAllTimers();
+      instance.option('editing.allowAdding', false);
+      jest.runAllTimers();
+
+      expect(instance.element().querySelectorAll('.caption')).toHaveLength(1);
     });
   });
 
