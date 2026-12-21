@@ -1831,6 +1831,55 @@ test.describe('Remote Scrolling', () => {
 
     await expect.poll(() => getTestLoadOptions(page)).toEqual([{ skip: 1000, take: 100 }]);
   });
+
+  test('New virtual mode. Virtual rows should not be in view port after scrolling while the data source reloads (T1339511)', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', (): Properties => {
+      const data = Array.from({ length: 1000 }, (_, index) => ({ id: index + 1 }));
+
+      return {
+        dataSource: new (window as any).DevExpress.data.CustomStore({
+          key: 'id',
+          async load({ skip = 0, take = data.length }: LoadOptions) {
+            // The test holds the reload until the grid is scrolled.
+            await (window as any).testReloadGate;
+
+            return { data: data.slice(skip, skip + take), totalCount: data.length };
+          },
+        }),
+        height: 400,
+        remoteOperations: true,
+        scrolling: {
+          mode: 'virtual',
+        },
+      };
+    });
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+
+    await waitForScrollRender(dataGrid);
+    await expect.poll(() => dataGrid.apiGetTopVisibleRowKey()).toBe(1);
+
+    // act
+    await page.evaluate(() => {
+      (window as any).testReloadGate = new Promise<void>((resolve) => {
+        (window as any).finishTestReload = resolve;
+      });
+      (window as any).widget.getDataSource().reload();
+    });
+    await dataGrid.scrollTo({ top: 3000 });
+    await waitForScrollHandled(page);
+
+    // assert
+    expect(await dataGrid.isVirtualRowIntersectViewport()).toBe(true);
+
+    // act
+    await page.evaluate(() => (window as any).finishTestReload());
+
+    // assert
+    await expect.poll(() => dataGrid.isVirtualRowIntersectViewport()).toBe(false);
+    expect(await dataGrid.getScrollTop()).toBe(3000);
+    expect(await dataGrid.apiGetTopVisibleRowKey()).toBeGreaterThan(1);
+  });
 });
 
 test.describe('Scrolling - warnings', () => {

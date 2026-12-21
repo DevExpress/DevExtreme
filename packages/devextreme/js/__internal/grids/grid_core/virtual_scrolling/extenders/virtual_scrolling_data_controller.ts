@@ -9,7 +9,7 @@ import type {
   DataChange, PagingOptionName, PagingResult, ProcessedItem, RefreshOptions,
 } from '@ts/grids/grid_core/data_controller/types';
 import type { DataSourceController } from '@ts/grids/grid_core/data_source/data_source_controller';
-import type { RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
+import type { ChangedEvent, RawItemData } from '@ts/grids/grid_core/data_source_adapter/types';
 import type { ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
 import type { ItemSizes, VirtualItemsCount } from '@ts/grids/grid_core/virtual_data_loader/types';
 
@@ -881,6 +881,27 @@ export const virtualScrollingDataControllerExtender = (
     }
   }
 
+  private loadPostponedViewport(): void {
+    if (!this._needUpdateViewportAfterLoading) {
+      return;
+    }
+
+    this._needUpdateViewportAfterLoading = false;
+    this._viewportChanging = true;
+    this.loadViewport({ checkLoadedParamsOnly: true });
+    this._viewportChanging = false;
+  }
+
+  protected dataChangedHandler(e?: ChangedEvent): void {
+    super.dataChangedHandler(e);
+
+    const isLoadOwnedByCaller = this._repaintChangesOnly !== undefined;
+
+    if (!isLoadOwnedByCaller) {
+      this.loadPostponedViewport();
+    }
+  }
+
   private loadViewport(params?: LoadViewportOptions): void {
     const { checkLoadedParamsOnly, checkLoading, viewportIsNotFilled } = params ?? {};
     const virtualPaging = isVirtualPaging(this.option('scrolling'));
@@ -975,7 +996,9 @@ export const virtualScrollingDataControllerExtender = (
       dataSourceAdapter.resetCurrentTotalCount();
     }
 
-    return super.refresh(options);
+    return super.refresh(options).done(() => {
+      this.loadPostponedViewport();
+    });
   }
 
   public virtualItemsCount(): VirtualItemsCount | undefined {
