@@ -34,6 +34,8 @@ import type {
 import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 import type { ScrollPosition } from '@ts/grids/grid_core/views/types';
 import { isPercentWidth } from '@ts/grids/grid_core/views/utils';
+import { LEGACY_SCROLLING_MODE } from '@ts/grids/grid_core/virtual_scrolling/const';
+import { isVirtualRowRendering } from '@ts/grids/grid_core/virtual_scrolling/utils/scrolling_mode';
 import type Scrollable from '@ts/ui/scroll_view/scrollable';
 
 import type { ColumnHeadersView } from '../column_headers/column_headers';
@@ -1845,12 +1847,14 @@ const rowsView = (
   protected _needUpdateRowHeight(itemCount: number): boolean {
     const wordWrapEnabled = this.option('wordWrapEnabled');
     const isResizing = this._columnsResizerController.isResizing();
+    const rendersNewVirtualRows = this.option(LEGACY_SCROLLING_MODE) === false
+      && isVirtualRowRendering(this.option('scrolling'));
 
     return Boolean(super._needUpdateRowHeight(itemCount))
       || (itemCount > 0
         && Boolean(wordWrapEnabled)
         && Boolean(isResizing)
-        && this.canUpdateRowHeightOnColumnResize());
+        && !rendersNewVirtualRows);
   }
 };
 

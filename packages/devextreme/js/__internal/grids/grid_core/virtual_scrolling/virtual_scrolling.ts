@@ -940,13 +940,6 @@ export const rowsView = (
     );
   }
 
-  protected canUpdateRowHeightOnColumnResize(): boolean {
-    const isLegacyScrolling = this.option(LEGACY_SCROLLING_MODE) !== false;
-
-    return super.canUpdateRowHeightOnColumnResize()
-      && (isLegacyScrolling || !isVirtualRowRendering(this.option('scrolling')));
-  }
-
   protected _updateRowHeight(): void {
     super._updateRowHeight();
 
