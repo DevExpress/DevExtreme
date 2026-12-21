@@ -30,7 +30,7 @@ import {
   getVisibleHeight,
   getWidth,
 } from '@js/core/utils/size';
-import { isDefined, isObject } from '@js/core/utils/type';
+import { isDefined, isObject, isWindow } from '@js/core/utils/type';
 import type { Properties as ButtonProperties } from '@js/ui/button';
 import Button from '@js/ui/button';
 import type dxPopup from '@js/ui/popup';
@@ -1013,7 +1013,7 @@ class Popup<
   _toggleFocusClass(isFocused: boolean, $element?: dxElementWrapper): void {
     super._toggleFocusClass(isFocused, $element);
 
-    if (isFocused && !zIndexPool.isLastZIndexInStack(this._zIndex)) {
+    if (isFocused && this._shouldMoveToFrontOnFocus()) {
       const zIndex = zIndexPool.create(this._zIndexInitValue());
 
       zIndexPool.remove(this._zIndex);
@@ -1023,6 +1023,38 @@ class Popup<
       this._$wrapper?.css('zIndex', zIndex);
       this._$content?.css('zIndex', zIndex);
     }
+  }
+
+  _shouldMoveToFrontOnFocus(): boolean {
+    const { shading } = this.option();
+
+    return !shading
+      && !zIndexPool.isLastZIndexInStack(this._zIndex)
+      && !this._isBelowModalOverlay();
+  }
+
+  _isBelowModalOverlay(): boolean {
+    return this._overlayStack().some((overlay) => {
+      const { shading } = overlay.option();
+
+      return Boolean(shading)
+        && overlay._zIndex > this._zIndex
+        && this._isShadedBy(overlay);
+    });
+  }
+
+  _isShadedBy(overlay: Overlay): boolean {
+    const content = this._$content?.get(0);
+    const visualContainer = this._positionController.$visualContainer?.get(0);
+    const shadedElement = overlay._positionController.$visualContainer?.get(0);
+
+    if (!content || !shadedElement) {
+      return false;
+    }
+
+    return contains(shadedElement, content)
+      || contains(content, shadedElement)
+      || (!isWindow(visualContainer) && contains(shadedElement, visualContainer));
   }
 
   _toggleContentScrollClass(): void {
