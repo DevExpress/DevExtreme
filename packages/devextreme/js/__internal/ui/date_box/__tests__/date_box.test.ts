@@ -163,3 +163,45 @@ describe('DateBox commits the input text on focus out when the browser fires no 
     expect(dateBox.getInstance().option('value')).toEqual(pickedValue);
   });
 });
+
+describe('DateBox in mask mode with an empty string value', () => {
+  beforeAll(() => {
+    fx.off = true;
+  });
+
+  afterEach(() => {
+    dateBoxes.forEach((instance) => instance.dispose());
+    dateBoxes.length = 0;
+    document.body.innerHTML = '';
+  });
+
+  it('commits the typed date on focus out (T1339791)', () => {
+    const onValueChanged = jest.fn();
+    const dateBox = createDateBox({
+      value: '',
+      useMaskBehavior: true,
+      displayFormat: 'MM/dd/yyyy',
+      onValueChanged,
+    });
+
+    '11012026'.split('').forEach((key) => { dateBox.pressKey(key); });
+    dateBox.blurInput();
+
+    expect(dateBox.getInstance().option('value')).toEqual(new Date(2026, 10, 1));
+    expect(onValueChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the value on focus out without typing (T1339791)', () => {
+    const onValueChanged = jest.fn();
+    const dateBox = createDateBox({
+      value: '',
+      useMaskBehavior: true,
+      onValueChanged,
+    });
+
+    dateBox.blurInput();
+
+    expect(dateBox.getInstance().option('value')).toBe('');
+    expect(onValueChanged).not.toHaveBeenCalled();
+  });
+});
