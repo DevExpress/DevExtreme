@@ -776,8 +776,9 @@ class DateBoxMask extends DateBoxBase {
 
   _isValueDirty(): boolean {
     const value = this.getDateOption('value');
+    const valueTime = value ? value.getTime() : undefined;
 
-    return this._maskValue?.getTime() !== value?.getTime();
+    return this._maskValue?.getTime() !== valueTime;
   }
 
   _hasEditorSpecificValidationError(): boolean {
