@@ -1847,7 +1847,10 @@ const rowsView = (
     const isResizing = this._columnsResizerController.isResizing();
 
     return Boolean(super._needUpdateRowHeight(itemCount))
-      || (itemCount > 0 && Boolean(wordWrapEnabled) && Boolean(isResizing));
+      || (itemCount > 0
+        && Boolean(wordWrapEnabled)
+        && Boolean(isResizing)
+        && this.canUpdateRowHeightOnColumnResize());
   }
 };
 

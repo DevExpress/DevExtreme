@@ -2490,7 +2490,8 @@ QUnit.module('Virtual Scrolling', baseModuleConfig, () => {
                 mode: 'virtual',
                 rowRenderingMode: 'standard',
                 prerenderedRowCount: 0,
-                useNative: false
+                useNative: false,
+                legacyMode: true
             }
         });
         this.clock.tick(300);

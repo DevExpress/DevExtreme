@@ -766,6 +766,13 @@ export class RowsView extends ColumnsView {
     return itemsCount > 0 && !this._rowHeight;
   }
 
+  /**
+   * @extended: virtual_scrolling
+   */
+  protected canUpdateRowHeightOnColumnResize(): boolean {
+    return true;
+  }
+
   private _getRowsHeight($tableElement: dxElementWrapper): number {
     const $table = $tableElement || this._tableElement;
 
