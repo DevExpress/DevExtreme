@@ -93,7 +93,7 @@ export class AppComponent {
 
   createFile(
     fileExtension,
-    directory = this.fileManager.instance.getCurrentDirectory()
+    directory = this.fileManager.instance.getCurrentDirectory(),
   ) {
     const newItem = {
       __KEY__: Date.now(),

@@ -183,13 +183,11 @@ export default [
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       parser: tsParser,
-      ecmaVersion: 6,
       parserOptions: {
         tsconfigRootDir: __dirname,
         project: [
-          './tsconfig.eslint.json', 
+          './tsconfig.eslint.json',
         ],
-        createDefaultProgram: true,
       }
     },
     rules: {
