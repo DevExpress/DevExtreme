@@ -278,6 +278,9 @@ jobs:
         FLAKY_REPORT_JOB: ${{ matrix.name }}
         FLAKY_REPORT_COMPONENT_FOLDER: ${{ matrix.componentFolder }}
         FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
+        # The agent image sets DISPLAY with no X server behind it, and then Chrome sometimes draws no
+        # frames of the first page it opens.
+        DISPLAY: ''
       run: |
         THEME="--theme ${{ matrix.theme }}"
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
