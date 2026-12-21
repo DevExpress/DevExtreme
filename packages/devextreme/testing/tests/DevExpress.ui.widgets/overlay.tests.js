@@ -4456,6 +4456,29 @@ QUnit.module('prevent safari scrolling on ios devices', {
         this.instance.option('container', undefined);
         assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'class is added when "container" is window');
     });
+
+    QUnit.test('dispose of an overlay that has not locked page scrolling should keep the lock of another overlay', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let lockingOverlay;
+
+        try {
+            lockingOverlay = $('#overlay2').dxOverlay({ visible: true, shading: true }).dxOverlay('instance');
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the visible overlay locks page scrolling');
+
+            this.instance.dispose();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked');
+
+            lockingOverlay.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the overlay that locked page scrolling unlocks it');
+        } finally {
+            lockingOverlay?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
 });
 
 // visualContainer -> container -> position.of -> window
@@ -4649,6 +4672,23 @@ QUnit.module('Dispose before the first render', {
 
         $(document).trigger($.Event('keydown', { key: 'Tab' }));
 
+        assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
+    });
+
+    QUnit.test('dispose should not register a Tab handler if the overlay is not rendered, tabFocusLoopEnabled=true', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+        const tabKeyHandlerSpy = sinon.spy(this.renderedOverlay, '_tabKeyHandler');
+
+        this.createLockedOverlay({ visible: true, tabFocusLoopEnabled: true }).dispose();
+
+        let error;
+        try {
+            $(document).trigger($.Event('keydown', { key: 'Tab' }));
+        } catch(e) {
+            error = e;
+        }
+
+        assert.strictEqual(error, undefined, 'no error is thrown on keydown');
         assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
     });
 

@@ -27,7 +27,6 @@ export class DxPopupService {
     private readonly injector: Injector,
     private readonly applicationRef: ApplicationRef,
     private readonly rendererFactory: RendererFactory2,
-    private readonly errorHandler: ErrorHandler,
   ) {}
 
   open<T>(
@@ -62,7 +61,7 @@ export class DxPopupService {
       try {
         componentRef.destroy();
       } catch (destroyError) {
-        this.errorHandler.handleError(destroyError);
+        this.injector.get(ErrorHandler).handleError(destroyError);
       }
 
       throw error;

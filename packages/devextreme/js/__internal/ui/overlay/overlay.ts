@@ -1063,6 +1063,12 @@ class Overlay<
   }
 
   _toggleTabTerminator(enabled: boolean): void {
+    // The handler is created in _init(). Without it, on() would register an undefined handler
+    // and off() would remove the Tab handlers of every overlay with this NAME
+    if (!this._proxiedTabTerminatorHandler) {
+      return;
+    }
+
     const { tabFocusLoopEnabled } = this.option();
     const eventName = addNamespace('keydown', this.NAME);
 
@@ -1507,12 +1513,15 @@ class Overlay<
     const isIosSafari = devices.real().platform === 'ios' && browser.safari;
     const isAllWindowCovered = this._isAllWindowCovered();
     const isScrollingPrevented = $body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS);
+    // The body class is shared, so only the overlay that added it can remove it
+    const isScrollingPreventedByThis = this._cachedBodyScrollTop !== undefined;
 
     const shouldPreventScrolling = !isScrollingPrevented
       && visible
       && isAllWindowCovered;
 
     const shouldEnableScrolling = isScrollingPrevented
+      && isScrollingPreventedByThis
       && (!visible || !isAllWindowCovered || this._disposed);
 
     if (isIosSafari) {
@@ -1633,8 +1642,7 @@ class Overlay<
 
     super._dispose();
 
-    // The position controller is created on the first render, which a widget wrapper can skip.
-    // An overlay that was not rendered has not locked page scrolling, so it must not unlock it.
+    // The position controller is created on the first render, which a widget wrapper can skip
     if (this._positionController) {
       this._toggleSafariScrolling();
     }
