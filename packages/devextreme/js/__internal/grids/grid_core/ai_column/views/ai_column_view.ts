@@ -3,7 +3,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { Item, ItemClickEvent, Properties as DropDownProperties } from '@js/ui/drop_down_button';
 import DropDownButton from '@js/ui/drop_down_button';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnOptionChange, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 
 import type { ColumnHeadersView } from '../../column_headers/column_headers';
 import type { ColumnsResizerViewController } from '../../columns_resizing_reordering/columns_resizing_reordering';
@@ -14,7 +14,9 @@ import type { AIColumnController } from '../controllers/ai_column_controller';
 import type { AIPromptEditorViewController } from '../controllers/ai_prompt_editor_view_controller';
 import { createAIHeaderContainer, createChatSparkleOutlineIcon } from '../dom';
 import {
+  getAIColumnOptionChanges,
   isAIColumnHeader,
+  isAIOptionChangeWithoutRepaint,
   isHeaderDropDownButtonVisible,
   isPromptOption,
 } from '../utils';
@@ -29,10 +31,6 @@ export const columnHeadersViewExtender = (
   private columnsResizer!: ColumnsResizerViewController;
 
   private activeDropDownButtonInstance!: DropDownButton | null;
-
-  private aiColumnOptionChangedHandler!: (
-    column: Column, optionName: string, value: unknown,
-  ) => void;
 
   private getDropDownButtonItems(column: Column): Item[] {
     return [
@@ -160,10 +158,22 @@ export const columnHeadersViewExtender = (
     return renderingTemplate;
   }
 
-  private aiColumnOptionChanged(column: Column, optionName: string, value: unknown): void {
-    const isPromptOptionName = isPromptOption(optionName, value);
+  protected _columnOptionChanged(e: ColumnsChanges): void {
+    if (!isAIOptionChangeWithoutRepaint(e)) {
+      super._columnOptionChanged(e);
+    }
 
-    if (isPromptOptionName) {
+    getAIColumnOptionChanges(e).forEach((change) => {
+      this.aiColumnOptionChanged(change);
+    });
+  }
+
+  private aiColumnOptionChanged({ column, optionName, value }: ColumnOptionChange): void {
+    const columns: Column[] = this._columnsController.getColumns();
+    const isPromptOptionName = isPromptOption(optionName, value);
+    const isExistingColumn = columns.includes(column);
+
+    if (isPromptOptionName && isExistingColumn) {
       const visibleIndex = this._columnsController.getVisibleIndex(column.index);
       const $headerElement = this.getHeaderElement(visibleIndex);
       const dropDownButtonInstance = this.getDropDownButtonInstance($headerElement);
@@ -190,9 +200,6 @@ export const columnHeadersViewExtender = (
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       this.aiPromptEditorController.hide();
     });
-
-    this.aiColumnOptionChangedHandler = this.aiColumnOptionChanged.bind(this);
-    this._columnsController.aiColumnOptionChanged.add(this.aiColumnOptionChangedHandler);
   }
 
   public renderDragCellContent($dragContainer: dxElementWrapper, column: Column): void {

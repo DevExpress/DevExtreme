@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "未選択",
         "dxCardView-selectAll": "すべて選択",
         "dxCardView-clearSelection": "選択のクリア",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "画像なし",
         "dxCardView-headerItemDropZoneText": "ヘッダー アイテムをここにドロップ",
         "dxCardView-emptyHeaderPanelText": "{0} を使用して列を表示",

@@ -102,6 +102,17 @@ describe('aggregate', () => {
     expect(report.conclusions).toEqual({ failure: 2, cancelled: 1 });
   });
 
+  it('counts the lost jobs whose runner was stopped with a signal', () => {
+    const report = aggregate(
+      input([
+        record(1, { jobs: [job(10), job(11, { shutdown: true })] }),
+        record(2, { jobs: [job(20, { shutdown: false })] }),
+      ]),
+    );
+
+    expect(report.shutdowns).toBe(1);
+  });
+
   it('lists the run attempts newest first', () => {
     const report = aggregate(
       input([

@@ -1,5 +1,6 @@
 import type * as dxForm from '@js/ui/form';
 import type * as dxPopup from '@js/ui/popup';
+import type { LocalizedOptions } from '@ts/grids/new/grid_core/utils/localized_options/index';
 
 import type { DataObject, Key } from '../data_controller/types';
 import type { Action } from '../types';
@@ -86,13 +87,20 @@ export const defaultOptions = {
     popup: {},
 
     texts: {
-      confirmDeleteMessage: undefined,
       confirmDeleteTitle: '',
-      deleteCard: undefined,
-      editCard: undefined,
-      saveCard: undefined,
-      addCard: undefined,
-      cancel: undefined,
     },
   },
 } satisfies Options;
+
+export const localizedOptions = {
+  editing: {
+    texts: {
+      confirmDeleteMessage: 'dxDataGrid-editingConfirmDeleteMessage',
+      deleteCard: 'dxDataGrid-editingDeleteRow',
+      editCard: 'dxDataGrid-editingEditRow',
+      saveCard: 'dxDataGrid-editingSaveRowChanges',
+      addCard: 'dxCardView-editingAddCard',
+      cancel: 'dxDataGrid-editingCancelRowChanges',
+    },
+  },
+} as const satisfies Options & LocalizedOptions;

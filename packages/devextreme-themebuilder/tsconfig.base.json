@@ -4,16 +4,14 @@
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "target": "es6",
-    "noImplicitAny": true,
+    "strict": true,
     "allowJs": true,
     "strictNullChecks": false,
     "resolveJsonModule": true,
-    "moduleResolution": "node",
     "outDir": "dist",
-    "baseUrl": ".",
     "paths": {
       "sass": [
-        "node_modules/sass-embedded"
+        "./node_modules/sass-embedded"
       ],
     },
   },

@@ -4,9 +4,15 @@ import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
 import CardView from '../../../models/cardView';
 
+interface Task {
+  id: number;
+  status: string;
+  title: string;
+}
+
 test.describe('CardView - Editing', () => {
   test('should show default values in popup fields after onInitNewCard', async ({ page }) => {
-    await createWidget(page, 'dxCardView', (): Properties => ({
+    await createWidget(page, 'dxCardView', (): Properties<Task> => ({
       columns: [
         { dataField: 'id', caption: 'ID' },
         { dataField: 'title', caption: 'Task Title' },
@@ -21,7 +27,7 @@ test.describe('CardView - Editing', () => {
           items: ['id', 'title', 'status'],
         },
       },
-      onInitNewCard(e: InitNewCardEvent<{ id: number; status: string; title: string }>) {
+      onInitNewCard(e: InitNewCardEvent<Task>) {
         e.data.id = 10;
         e.data.status = 'Not Started';
         e.data.title = 'New Task';

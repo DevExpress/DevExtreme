@@ -1,10 +1,9 @@
 /* eslint-disable spellcheck/spell-checker */
 import type { DataType } from '@js/common';
 import $ from '@js/core/renderer';
-import messageLocalization from '@js/localization/message';
 import type * as dxForm from '@js/ui/form';
 import type { ReadonlySignal } from '@ts/core/state_manager/index';
-import { computed, signal } from '@ts/core/state_manager/index';
+import { computed } from '@ts/core/state_manager/index';
 import { extend } from '@ts/core/utils/extend';
 import { findInstanceByElement } from '@ts/core/utils/public_component';
 import { forEachFormItems } from '@ts/grids/grid_core/editing/editing_utils';
@@ -17,8 +16,8 @@ import { ItemsController } from '../../items_controller/items_controller';
 import { KeyboardNavigationController } from '../../keyboard_navigation/index';
 import { OptionsController } from '../../options_controller/options_controller';
 import { ToolbarController } from '../../toolbar/controller';
+import type { DefaultToolbarItem } from '../../toolbar/types';
 import { EditingController } from '../controller';
-import type { EditingTexts } from '../options';
 import type { ColumnFormItem } from '../types';
 import { PendingPromises } from '../utils';
 import type { Props } from './component';
@@ -71,19 +70,6 @@ export class EditPopupView extends View<Props> {
 
   private readonly visible = computed(() => !!this.editingController.editingCard.value);
 
-  private readonly editingTexts = computed((): EditingTexts => {
-    const texts = this.editingController.texts.value;
-    return {
-      confirmDeleteMessage: texts.confirmDeleteMessage ?? messageLocalization.format('dxDataGrid-editingConfirmDeleteMessage'),
-      confirmDeleteTitle: texts.confirmDeleteTitle ?? '',
-      deleteCard: texts.deleteCard ?? messageLocalization.format('dxDataGrid-editingDeleteRow'),
-      editCard: texts.editCard ?? messageLocalization.format('dxDataGrid-editingEditRow'),
-      saveCard: texts.saveCard ?? messageLocalization.format('dxDataGrid-editingSaveRowChanges'),
-      addCard: texts.addCard ?? messageLocalization.format('dxDataGrid-editingAddRow'),
-      cancel: texts.cancel ?? messageLocalization.format('dxDataGrid-editingCancelRowChanges'),
-    };
-  });
-
   public static dependencies = [
     OptionsController, ColumnsController,
     ItemsController, EditingController,
@@ -101,11 +87,22 @@ export class EditPopupView extends View<Props> {
     super();
 
     this.toolbar.addDefaultItem(
-      signal({
-        name: 'addCardButton',
-        location: 'after',
-        widget: 'dxButton',
-        options: { icon: 'add', onClick: () => this.editingController.addCard() },
+      computed((): DefaultToolbarItem => {
+        const { addCard } = this.editingController.texts.value;
+
+        return {
+          name: 'addCardButton',
+          location: 'after',
+          widget: 'dxButton',
+          showText: 'inMenu',
+          locateInMenu: 'auto',
+          options: {
+            icon: 'add',
+            text: addCard,
+            hint: addCard,
+            onClick: () => this.editingController.addCard(),
+          },
+        };
       }),
       this.editingController.allowAdding,
     );
@@ -145,7 +142,7 @@ export class EditPopupView extends View<Props> {
       },
       items: this.items.value,
       customizeItem: this.customizeItems,
-      texts: this.editingTexts.value,
+      texts: this.editingController.texts.value,
     }));
   }
 

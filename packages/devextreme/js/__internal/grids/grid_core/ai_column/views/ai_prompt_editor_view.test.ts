@@ -13,7 +13,7 @@ import $ from '@js/core/renderer';
 import Callbacks from '@js/core/utils/callbacks';
 import wrapInstanceWithMocks from '@ts/grids/grid_core/__tests__/__mock__/helpers/wrapInstance';
 import { AIPromptEditorModel } from '@ts/grids/grid_core/__tests__/__mock__/model/ai_prompt_editor';
-import type { Column } from '@ts/grids/grid_core/columns_controller/types';
+import type { Column, ColumnsChanges } from '@ts/grids/grid_core/columns_controller/types';
 import type { InternalGrid } from '@ts/grids/grid_core/types';
 
 import { AIPromptEditor } from '../../ai_prompt_editor/ai_prompt_editor';
@@ -37,7 +37,7 @@ const mockColumnsController = {
   columnOption: jest.fn(),
   getColumnByPath: jest.fn(),
   getVisibleIndex: jest.fn().mockReturnValue(0),
-  aiColumnOptionChanged: Callbacks(),
+  columnsChanged: Callbacks(),
 };
 const mockAIColumnController = {
   abortAIColumnRequest: jest.fn(),
@@ -53,6 +53,19 @@ const mockColumn = {
   name: 'aiColumn',
   index: 0,
 } as Column;
+
+const createColumnsChanges = (
+  column: Column,
+  optionName: string,
+  value: unknown,
+): ColumnsChanges => ({
+  changeTypes: { columns: true, length: 1 },
+  optionNames: { ai: true, length: 1 },
+  columnIndex: column.index,
+  optionChanges: [{
+    column, columnIndex: column.index, optionName, value, prevValue: undefined,
+  }],
+});
 
 const createComponentMock = jest.fn((
   el: dxElementWrapper,
@@ -101,7 +114,7 @@ const afterTest = (): void => {
   jest.useRealTimers();
   mockAIColumnController.aiRequestCompleted.empty();
   mockAIColumnController.aiRequestRejected.empty();
-  mockColumnsController.aiColumnOptionChanged.empty();
+  mockColumnsController.columnsChanged.empty();
 };
 
 describe('AIPromptEditorView', () => {
@@ -333,7 +346,6 @@ describe('AIPromptEditorView', () => {
           2,
           'ai.prompt',
           'test prompt',
-          true,
         );
       });
 
@@ -384,7 +396,6 @@ describe('AIPromptEditorView', () => {
           2,
           'ai.prompt',
           'new prompt',
-          true,
         );
       });
     });
@@ -516,7 +527,7 @@ describe('AIPromptEditorView', () => {
     });
   });
 
-  describe('aiColumnOptionChanged callback', () => {
+  describe('columnsChanged callback', () => {
     it('should handle ai.prompt option change', async () => {
       const {
         cellElement,
@@ -536,7 +547,7 @@ describe('AIPromptEditorView', () => {
 
       (promptEditorInstance.getEditorValue as jest.Mock).mockReturnValue('new prompt value');
 
-      mockColumnsController.aiColumnOptionChanged.fire(mockColumn, 'ai.prompt', 'new prompt value');
+      mockColumnsController.columnsChanged.fire(createColumnsChanges(mockColumn, 'ai.prompt', 'new prompt value'));
 
       expect(promptEditorInstance.updatePrompt).toHaveBeenCalledWith('new prompt value');
       expect(mockAIColumnController.sendRequest).toHaveBeenCalledWith('aiColumn', false, false);
@@ -559,7 +570,7 @@ describe('AIPromptEditorView', () => {
 
       (promptEditorInstance.getEditorValue as jest.Mock).mockReturnValue('new prompt value');
 
-      mockColumnsController.aiColumnOptionChanged.fire(mockColumn, 'ai.prompt', 'new prompt value');
+      mockColumnsController.columnsChanged.fire(createColumnsChanges(mockColumn, 'ai.prompt', 'new prompt value'));
 
       expect(promptEditorInstance.updatePrompt).toHaveBeenCalledWith('new prompt value');
       expect(promptEditorInstance.updateStateOnAction).toHaveBeenCalledTimes(1);
@@ -578,7 +589,7 @@ describe('AIPromptEditorView', () => {
 
       await aiPromptEditorView.show(cellElement, mockColumn);
 
-      mockColumnsController.aiColumnOptionChanged.fire(mockColumn, 'ai.prompt', 'new prompt value');
+      mockColumnsController.columnsChanged.fire(createColumnsChanges(mockColumn, 'ai.prompt', 'new prompt value'));
 
       const promptEditorInstance = aiPromptEditorView.getPromptEditorInstance();
 
@@ -592,7 +603,7 @@ describe('AIPromptEditorView', () => {
         createAIPromptEditorView();
 
         expect(() => {
-          mockColumnsController.aiColumnOptionChanged.fire(mockColumn, 'ai.prompt', 'new prompt value');
+          mockColumnsController.columnsChanged.fire(createColumnsChanges(mockColumn, 'ai.prompt', 'new prompt value'));
         }).not.toThrow();
 
         expect(mockAIColumnController.sendRequest).toHaveBeenCalledWith('aiColumn', false, true);

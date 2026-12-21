@@ -8,11 +8,12 @@ import type {
 } from '@ts/grids/grid_core/filter/types';
 import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
+import { isOptionAffected } from '@ts/grids/grid_core/header_panel/utils';
 import modules from '@ts/grids/grid_core/modules/modules';
 import type { OptionChanged } from '@ts/grids/grid_core/types';
 
-import { APPLY_FILTER_BUTTON_NAME, CLASSES } from './const';
-import { createFilterRowExpressions, isApplyFilterButtonOption, isOnClickApplyFilterMode } from './utils';
+import { APPLY_FILTER_BUTTON_NAME, APPLY_FILTER_BUTTON_OPTION_NAMES, CLASSES } from './const';
+import { createFilterRowExpressions, isOnClickApplyFilterMode } from './utils';
 
 export class ApplyFilterViewController extends modules.ViewController {
   private headerPanel?: HeaderPanel;
@@ -30,7 +31,7 @@ export class ApplyFilterViewController extends modules.ViewController {
   }
 
   public optionChanged(args: OptionChanged): void {
-    if (args.name === 'filterRow' && isApplyFilterButtonOption(args.fullName, args.value)) {
+    if (isOptionAffected(args.fullName, args.value, APPLY_FILTER_BUTTON_OPTION_NAMES)) {
       this.headerPanel?.refreshToolbarByItem(APPLY_FILTER_BUTTON_NAME);
       return;
     }
@@ -79,7 +80,6 @@ export class ApplyFilterViewController extends modules.ViewController {
       name: APPLY_FILTER_BUTTON_NAME,
       location: 'after',
       locateInMenu: 'auto',
-      sortIndex: 10,
     };
   }
 

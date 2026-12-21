@@ -36,6 +36,9 @@ const SELECTORS = {
   headerCellFilter: 'dx-header-filter',
   revertButton: 'dx-revert-button',
   applyFilterButton: 'dx-apply-button',
+  addRowButton: 'addrow-button',
+  saveChangesButton: 'save-button',
+  cancelChangesButton: 'cancel-button',
 };
 
 export abstract class GridCoreModel<TInstance = GridBase | CardView> {
@@ -154,6 +157,24 @@ export abstract class GridCoreModel<TInstance = GridBase | CardView> {
 
   public getApplyFilterButton(): ToolbarButtonModel {
     return new ToolbarButtonModel(this.root.querySelector(`.${SELECTORS.applyFilterButton}`));
+  }
+
+  public getAddRowButton(): ToolbarButtonModel {
+    return new ToolbarButtonModel(
+      this.root.querySelector(`.${this.addWidgetPrefix(SELECTORS.addRowButton)}`),
+    );
+  }
+
+  public getSaveChangesButton(): ToolbarButtonModel {
+    return new ToolbarButtonModel(
+      this.root.querySelector(`.${this.addWidgetPrefix(SELECTORS.saveChangesButton)}`),
+    );
+  }
+
+  public getCancelChangesButton(): ToolbarButtonModel {
+    return new ToolbarButtonModel(
+      this.root.querySelector(`.${this.addWidgetPrefix(SELECTORS.cancelChangesButton)}`),
+    );
   }
 
   public addWidgetPrefix(classNames: string): string {

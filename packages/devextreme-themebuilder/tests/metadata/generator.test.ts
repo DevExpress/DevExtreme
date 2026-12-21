@@ -303,7 +303,9 @@ describe('Metadata generator - generate files content', () => {
 
     const commonBundleContent = '@use "../widgets/common/ui"';
 
-    ['material', 'generic', 'fluent'].forEach((theme: Theme) => expect(MetadataGenerator.getBundleContent(bundleContent(theme)))
+    const themes: Theme[] = ['material', 'generic', 'fluent'];
+
+    themes.forEach((theme) => expect(MetadataGenerator.getBundleContent(bundleContent(theme)))
       .toBe(expectedBundleContent(theme)));
 
     expect(MetadataGenerator.getBundleContent(commonBundleContent))

@@ -1,4 +1,5 @@
 import type { CDPSession, Page } from '@playwright/test';
+import type { Properties } from 'devextreme/ui/scroll_view';
 import { expect, test } from '../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../helpers/const';
 import { createWidget } from '../../../helpers/createWidget';
@@ -153,10 +154,11 @@ test('Pulling a native ScrollView down to refresh by touch does not cancel touch
   const consoleErrors = collectConsoleErrors(page);
 
   await appendScrollViewElement(page);
-  await createWidget(page, 'dxScrollView', (height: number) => ({
+  await createWidget(page, 'dxScrollView', (height: number): Properties => ({
     height,
     useNative: true,
     refreshStrategy: 'swipeDown',
+    // @ts-expect-error the public release() requires the preventScrollBottom argument
     onPullDown: ({ component }: {
       component: { release: (preventScrollBottom?: boolean) => void };
     }) => {

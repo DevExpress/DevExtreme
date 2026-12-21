@@ -129,7 +129,7 @@ export const TemplateManager: FC<TemplateManagerProps> = ({ init, onTemplatesRen
 
         case 'component': return (props) => {
           props = normalizeProps(props);
-          return React.createElement.bind(null, template.content)(props) as JSX.Element;
+          return React.createElement(template.content, props) as JSX.Element;
         };
 
         default: return () => React.createElement(React.Fragment);

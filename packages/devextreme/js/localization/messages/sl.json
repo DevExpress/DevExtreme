@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Ni izbrano",
         "dxCardView-selectAll": "Izberi vse",
         "dxCardView-clearSelection": "Počisti izbor",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Brez slike",
         "dxCardView-headerItemDropZoneText": "Spustite element glave sem",
         "dxCardView-emptyHeaderPanelText": "Uporabite {0} za prikaz stolpcev",

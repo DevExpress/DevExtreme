@@ -287,7 +287,7 @@ export type OptionChanged = OptionChangedFor<InternalGridOptions>;
 export interface Controllers {
   adaptiveColumns: import('./adaptivity/adaptivity').AdaptiveColumnsViewController;
   applyFilter: import('./filter_row/filter_row').ApplyFilterViewController;
-  columnChooser: import('./column_chooser/column_chooser').ColumnChooserController;
+  columnChooser: import('./column_chooser/column_chooser_view_controller').ColumnChooserViewController;
   columns: import('./columns_controller/columns_controller').ColumnsController;
   columnsResizer: import('./columns_resizing_reordering/columns_resizing_reordering').ColumnsResizerViewController;
   contextMenu: import('./context_menu/context_menu').ContextMenuController;
@@ -298,7 +298,7 @@ export interface Controllers {
   editorFactory: import('./editor_factory/editor_factory').EditorFactory;
   errorHandling: import('./error_handling/error_handling_view_controller').ErrorHandlingViewController;
   // todo: export is dataGrid-only controller
-  export: import('../data_grid/export/export').ExportController;
+  export: import('../data_grid/export/export_view_controller').ExportController;
   filter: import('./filter/filter_controller').FilterController;
   filterSync: import('./filter_sync/filter_sync').FilterSyncController;
   filterBuilder: import('./filter_builder/filter_builder').FilterBuilderController;
@@ -326,7 +326,7 @@ type ControllerTypes = {
 };
 
 export interface Views {
-  columnChooserView: import('./column_chooser/column_chooser').ColumnChooserView;
+  columnChooserView: import('./column_chooser/column_chooser_view').ColumnChooserView;
   columnHeadersView: import('./column_headers/column_headers').ColumnHeadersView;
   headerPanel: import('./header_panel/header_panel').HeaderPanel;
   headerFilterView: import('./header_filter/header_filter_core').HeaderFilterView;

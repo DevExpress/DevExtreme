@@ -2,6 +2,7 @@ import {
   afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
 import { formatMessage, loadMessages, locale } from '@js/localization';
+import type { Properties as CardViewProperties } from '@js/ui/card_view';
 
 import { HeaderFilterModel } from '../../../grid_core/__tests__/__mock__/model/header_filter';
 import {
@@ -15,6 +16,7 @@ const testLocale = 'xx';
 const testMessages = {
   [testLocale]: {
     'dxDataGrid-columnChooserTitle': 'xx - Column Chooser',
+    'dxDataGrid-columnChooserEmptyText': 'xx - Drag a column here to hide it',
     'dxDataGrid-filterPanelCreateFilter': 'xx - Create Filter',
     'dxDataGrid-filterPanelClearFilter': 'xx - Clear',
     'dxDataGrid-filterPanelFilterEnabledHint': 'xx - Enable the filter',
@@ -43,7 +45,7 @@ const testMessages = {
     'dxDataGrid-editingDeleteRow': 'xx - Delete',
     'dxDataGrid-editingEditRow': 'xx - Edit',
     'dxDataGrid-editingSaveRowChanges': 'xx - Save',
-    'dxDataGrid-editingAddRow': 'xx - Add a row',
+    'dxCardView-editingAddCard': 'xx - Add a card',
     'dxDataGrid-editingCancelRowChanges': 'xx - Cancel',
     'dxDataGrid-trueText': 'xx - True',
     'dxDataGrid-falseText': 'xx - False',
@@ -62,6 +64,178 @@ describe('CardView', () => {
   describe('Localization', () => {
     afterEach(() => {
       locale('en');
+    });
+
+    describe('Default option values', () => {
+      it.each([
+        ['sorting.ascendingText', 'xx - Sort Ascending'],
+        ['sorting.descendingText', 'xx - Sort Descending'],
+        ['sorting.clearText', 'xx - Clear Sorting'],
+        ['noDataText', 'xx - No data'],
+        ['searchPanel.placeholder', 'xx - Search'],
+        ['pager.label', 'xx - Page navigation'],
+        ['columnChooser.title', 'xx - Column Chooser'],
+        ['columnChooser.emptyPanelText', 'xx - Drag a column here to hide it'],
+        ['editing.texts.confirmDeleteMessage', 'xx - Are you sure you want to delete this record?'],
+        ['editing.texts.deleteCard', 'xx - Delete'],
+        ['editing.texts.editCard', 'xx - Edit'],
+        ['editing.texts.saveCard', 'xx - Save'],
+        ['editing.texts.addCard', 'xx - Add a card'],
+        ['editing.texts.cancel', 'xx - Cancel'],
+        ['headerFilter.texts.emptyValue', 'xx - (Blanks)'],
+        ['headerFilter.texts.ok', 'xx - OK'],
+        ['headerFilter.texts.cancel', 'xx - Cancel'],
+        ['filterPanel.texts.createFilter', 'xx - Create Filter'],
+        ['filterPanel.texts.clearFilter', 'xx - Clear'],
+        ['filterPanel.texts.filterEnabledHint', 'xx - Enable the filter'],
+        ['filterBuilder.groupOperationDescriptions.and', 'xx - And'],
+        ['filterBuilder.groupOperationDescriptions.or', 'xx - Or'],
+        ['filterBuilder.groupOperationDescriptions.notAnd', 'xx - Not And'],
+        ['filterBuilder.groupOperationDescriptions.notOr', 'xx - Not Or'],
+        ['filterBuilder.filterOperationDescriptions.between', 'xx - Between'],
+        ['filterBuilder.filterOperationDescriptions.equal', 'xx - Equals'],
+        ['filterBuilder.filterOperationDescriptions.notEqual', 'xx - Not Equals'],
+        ['filterBuilder.filterOperationDescriptions.lessThan', 'xx - Less'],
+        ['filterBuilder.filterOperationDescriptions.lessThanOrEqual', 'xx - Less Or Equals'],
+        ['filterBuilder.filterOperationDescriptions.greaterThan', 'xx - Greater'],
+        ['filterBuilder.filterOperationDescriptions.greaterThanOrEqual', 'xx - Greater Or Equals'],
+        ['filterBuilder.filterOperationDescriptions.startsWith', 'xx - Starts With'],
+        ['filterBuilder.filterOperationDescriptions.contains', 'xx - Contains'],
+        ['filterBuilder.filterOperationDescriptions.notContains', 'xx - Not Contains'],
+        ['filterBuilder.filterOperationDescriptions.endsWith', 'xx - Ends With'],
+        ['filterBuilder.filterOperationDescriptions.isBlank', 'xx - Is Blank'],
+        ['filterBuilder.filterOperationDescriptions.isNotBlank', 'xx - Is Not Blank'],
+      ])('should return localized %s', async (optionName, expectedText) => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+        });
+
+        expect(instance.option(optionName)).toBe(expectedText);
+      });
+
+      it('should return the text set in options instead of the localized one', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+          sorting: {
+            ascendingText: 'Custom ascending',
+          },
+        });
+
+        expect(instance.option('sorting.ascendingText')).toBe('Custom ascending');
+        expect(instance.option('sorting.descendingText')).toBe('xx - Sort Descending');
+      });
+
+      it('should keep localized texts when a sibling option is changed', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+        });
+
+        instance.option('sorting', { mode: 'multiple' });
+
+        expect(instance.option('sorting.mode')).toBe('multiple');
+        expect(instance.option('sorting.ascendingText')).toBe('xx - Sort Ascending');
+      });
+
+      it('should show an empty column chooser title when it is set to an empty string', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test' },
+          ],
+          columns: ['id', 'name'],
+          columnChooser: {
+            enabled: true,
+            mode: 'select',
+            title: '',
+          },
+        });
+
+        instance.showColumnChooser();
+
+        await flushAsync();
+
+        expect(component.getColumnChooser().isVisible()).toBe(true);
+        expect(component.getColumnChooser().getTitle()).toBe('');
+      });
+
+      it('should show an empty no-data text when it is set to null', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [],
+          columns: ['id', 'name'],
+          noDataText: null,
+        } as unknown as CardViewProperties);
+
+        await flushAsync();
+
+        expect(component.getNoDataElement()?.textContent?.trim()).toBe('');
+      });
+    });
+
+    describe('Locale change after creation', () => {
+      it('should keep no-data text and search placeholder of the creation locale after repaint', async () => {
+        loadMessages(testMessages);
+
+        const { instance, component } = await createCardView({
+          dataSource: [],
+          columns: ['id'],
+          searchPanel: {
+            visible: true,
+          },
+        });
+
+        locale(testLocale);
+        instance.repaint();
+
+        await flushAsync();
+
+        expect(component.getNoDataElement()?.textContent?.trim()).toBe('No data');
+        expect(component.getSearchEditor().getInput().placeholder).toBe('Search...');
+      });
+
+      it('should keep pager label and sorting menu texts of the creation locale after repaint', async () => {
+        loadMessages(testMessages);
+        let menuItems: { text?: string }[] = [];
+
+        const { instance, component } = await createCardView({
+          dataSource: Array.from({ length: 50 }, (_, i) => ({ id: i + 1 })),
+          columns: ['id'],
+          headerPanel: {
+            visible: true,
+          },
+          onContextMenuPreparing: (e) => {
+            menuItems = e.items ?? [];
+          },
+        });
+
+        locale(testLocale);
+        instance.repaint();
+
+        await flushAsync();
+
+        component.getHeaderPanel().getHeaderItemByIndex(0).getElement().dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window }),
+        );
+
+        expect(component.getPager().getElement()?.getAttribute('aria-label')).toBe('Page navigation');
+        expect(menuItems[0].text).toBe('Sort Ascending');
+      });
     });
 
     it('should use formatMessage for column captions', async () => {
@@ -458,6 +632,107 @@ describe('CardView', () => {
       expect(secondCard.getFieldValue(2)).toBe('xx - False');
     });
 
+    it('should find cards by the localized boolean column text', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          { dataField: 'active', dataType: 'boolean' },
+        ],
+        searchPanel: {
+          text: 'xx - False',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([2]);
+    });
+
+    it('should find cards by the boolean column text set in column options', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          {
+            dataField: 'active', dataType: 'boolean', trueText: 'Yes', falseText: 'No',
+          },
+        ],
+        searchPanel: {
+          text: 'Yes',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([1]);
+      expect(component.getCard(0).getFieldValue(1)).toBe('Yes');
+    });
+
+    it('should use the localized boolean column texts when they are set to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+          { id: 2, active: false },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          {
+            dataField: 'active', dataType: 'boolean', trueText: undefined, falseText: undefined,
+          },
+        ],
+        searchPanel: {
+          text: 'xx - False',
+        },
+      });
+
+      await flushAsync();
+
+      expect(instance.getVisibleCards().map(({ key }) => key)).toEqual([2]);
+      expect(component.getCard(0).getFieldValue(1)).toBe('xx - False');
+    });
+
+    it('should restore the localized boolean column text when it is reset to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { instance, component } = await createCardView({
+        dataSource: [
+          { id: 1, active: true },
+        ],
+        keyExpr: 'id',
+        columns: [
+          'id',
+          { dataField: 'active', dataType: 'boolean', trueText: 'Yes' },
+        ],
+      });
+
+      // @ts-expect-error columnOption is not declared in the CardView d.ts
+      instance.columnOption('active', 'trueText', undefined);
+
+      await flushAsync();
+
+      expect(component.getCard(0).getFieldValue(1)).toBe('xx - True');
+    });
+
     it('should localize noDataText', async () => {
       loadMessages(testMessages);
       locale(testLocale);
@@ -473,6 +748,21 @@ describe('CardView', () => {
 
       expect(noDataElement).not.toBeNull();
       expect(noDataElement?.textContent?.trim()).toBe('xx - No data');
+    });
+
+    it('should localize noDataText when it is set to undefined', async () => {
+      loadMessages(testMessages);
+      locale(testLocale);
+
+      const { component } = await createCardView({
+        dataSource: [],
+        columns: ['id', 'name'],
+        noDataText: undefined,
+      });
+
+      await flushAsync();
+
+      expect(component.getNoDataElement()?.textContent?.trim()).toBe('xx - No data');
     });
 
     it('should localize header filter texts', async () => {
@@ -601,6 +891,166 @@ describe('CardView', () => {
         const cancelButton = editForm.getCancelButton();
         expect(cancelButton).not.toBeNull();
         expect(cancelButton?.textContent?.trim()).toBe('xx - Cancel');
+      });
+
+      it('should localize saveCard when it is set to undefined', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowUpdating: true,
+            texts: {
+              saveCard: undefined,
+            },
+          },
+        });
+
+        await flushAsync();
+
+        instance.editCard(0);
+
+        await flushAsync();
+
+        expect(component.getEditForm().getSaveButton()?.textContent?.trim()).toBe('xx - Save');
+      });
+
+      it('should localize saveCard when it is set to undefined by its full path', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowUpdating: true,
+          },
+          'editing.texts.saveCard': undefined,
+        } as CardViewProperties);
+
+        await flushAsync();
+
+        instance.editCard(0);
+
+        await flushAsync();
+
+        expect(component.getEditForm().getSaveButton()?.textContent?.trim()).toBe('xx - Save');
+      });
+
+      it('should use localized editCard and deleteCard as the card button labels', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowDeleting: true,
+            allowUpdating: true,
+          },
+        });
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('xx - Edit');
+        expect(card.getEditButton().getHint()).toBe('xx - Edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('xx - Delete');
+        expect(card.getDeleteButton().getHint()).toBe('xx - Delete');
+      });
+
+      it('should use localized addCard as the add card button label', async () => {
+        loadMessages(testMessages);
+        locale(testLocale);
+
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+          },
+        });
+
+        await flushAsync();
+
+        const addCardButton = component.getAddCardButton();
+        expect(addCardButton.getAriaLabel()).toBe('xx - Add a card');
+        expect(addCardButton.getHint()).toBe('xx - Add a card');
+      });
+
+      it('should use custom editing texts as the button labels', async () => {
+        const { component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+            allowDeleting: true,
+            allowUpdating: true,
+            texts: {
+              editCard: 'Custom edit',
+              deleteCard: 'Custom delete',
+              addCard: 'Custom add',
+            },
+          },
+        });
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('Custom edit');
+        expect(card.getEditButton().getHint()).toBe('Custom edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('Custom delete');
+        expect(card.getDeleteButton().getHint()).toBe('Custom delete');
+        expect(component.getAddCardButton().getAriaLabel()).toBe('Custom add');
+        expect(component.getAddCardButton().getHint()).toBe('Custom add');
+      });
+
+      it('should update the button labels when editing texts change at runtime', async () => {
+        const { instance, component } = await createCardView({
+          dataSource: [
+            { id: 1, name: 'Test 1' },
+          ],
+          columns: ['id', 'name'],
+          keyExpr: 'id',
+          editing: {
+            allowAdding: true,
+            allowDeleting: true,
+            allowUpdating: true,
+          },
+        });
+
+        await flushAsync();
+
+        instance.option('editing.texts.editCard', 'New edit');
+        instance.option('editing.texts.deleteCard', 'New delete');
+        instance.option('editing.texts.addCard', 'New add');
+
+        await flushAsync();
+
+        const card = component.getCard(0);
+        expect(card.getEditButton().getAriaLabel()).toBe('New edit');
+        expect(card.getEditButton().getHint()).toBe('New edit');
+        expect(card.getDeleteButton().getAriaLabel()).toBe('New delete');
+        expect(card.getDeleteButton().getHint()).toBe('New delete');
+        expect(component.getAddCardButton().getAriaLabel()).toBe('New add');
+        expect(component.getAddCardButton().getHint()).toBe('New add');
       });
     });
   });

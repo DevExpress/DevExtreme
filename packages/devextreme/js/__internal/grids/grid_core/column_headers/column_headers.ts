@@ -178,7 +178,7 @@ export class ColumnHeadersView extends ColumnContextMenuMixin(ColumnsView) {
 
   private _getEmptyHeaderText(): string {
     const hasHiddenColumns = this._columnChooserView.hasHiddenColumns();
-    const hasGroupedColumns = Boolean(this._headerPanelView.hasGroupedColumns());
+    const hasGroupedColumns = this._headerPanelView.hasGroupedColumns();
 
     switch (true) {
       case hasHiddenColumns && hasGroupedColumns:

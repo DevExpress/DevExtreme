@@ -34,7 +34,7 @@
       "options": {
         "srcPattern": "./src/**/*.ts",
         "excludePatterns": ["./src/**/__tests__/**/*", "./src/**/__mocks__/**/*"],
-        "tsconfig": "./tsconfig.json",
+        "tsconfig": "./tsconfig.cjs.json",
         "outDir": "./npm/cjs",
         "module": "cjs"
       },
