@@ -8,7 +8,7 @@ import './rows/rows';
 import './module_not_extended/context_menu';
 import './module_not_extended/error_handling';
 import './grid_view';
-import './module_not_extended/header_panel';
+import './header_panel/header_panel';
 
 import registerComponent from '@js/core/component_registrator';
 import type { UserDefinedElement } from '@js/core/element';

@@ -210,7 +210,7 @@ export class EditingController extends modules.ViewController {
     this._headerPanelView = this.getView('headerPanel');
     this._headerPanelView?.registerToolbarItem(
       ADD_ROW_BUTTON_NAME,
-      () => (this.option('editing.allowAdding') ? this.prepareButtonItem('addRow', 'addRow', 20) : undefined),
+      () => (this.option('editing.allowAdding') ? this.prepareButtonItem('addRow', 'addRow') : undefined),
     );
     this._lastOperation = null;
     // a copy of editing.changes, compared in optionChanged
@@ -2644,7 +2644,6 @@ export class EditingController extends modules.ViewController {
   protected prepareButtonItem(
     name: string,
     methodName: string,
-    sortIndex: number,
   ): ToolbarItem {
     const editingTexts = this.option('editing.texts') ?? {};
 
@@ -2689,7 +2688,6 @@ export class EditingController extends modules.ViewController {
       name: `${name}Button`,
       location: 'after',
       locateInMenu: 'auto',
-      sortIndex,
     };
   }
 
