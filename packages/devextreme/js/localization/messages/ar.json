@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "غير محدد",
         "dxCardView-selectAll": "تحديد الكل",
         "dxCardView-clearSelection": "إلغاء التحديد",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "لا توجد صورة",
         "dxCardView-headerItemDropZoneText": "أفلت عنصر الرأس هنا",
         "dxCardView-emptyHeaderPanelText": "استخدم {0} لعرض الأعمدة",

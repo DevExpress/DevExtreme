@@ -8,7 +8,7 @@ import type { ModuleType } from '@ts/grids/grid_core/types';
 
 export const groupingColumnsControllerExtender = (
   Base: ModuleType<ColumnsController>,
-): ModuleType<ColumnsController> => class GroupingColumnsExtender extends Base {
+): ModuleType<ColumnsController> => class GroupingColumnsControllerExtender extends Base {
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
   protected override _getExpandColumnOptions() {
     const options = super._getExpandColumnOptions();

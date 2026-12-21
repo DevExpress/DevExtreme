@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Не вибрано",
         "dxCardView-selectAll": "Вибрати все",
         "dxCardView-clearSelection": "Скасувати вибір",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Зображення відсутнє",
         "dxCardView-headerItemDropZoneText": "Перетягніть заголовок сюди",
         "dxCardView-emptyHeaderPanelText": "Використовуйте {0} для відображення стовпців",

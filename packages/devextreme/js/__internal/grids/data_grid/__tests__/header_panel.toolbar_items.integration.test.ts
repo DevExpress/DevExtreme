@@ -9,6 +9,7 @@ import {
   createDataGrid,
   type DataGridInstance,
 } from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
+import { DEFAULT_TOOLBAR_ITEM_NAMES } from '@ts/grids/grid_core/header_panel/const';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
 
 const EXPECTED_ITEM_NAMES = [
@@ -76,6 +77,12 @@ describe('Header panel predefined toolbar items', () => {
     const { instance } = await createGridWithAllItems();
 
     expect(getRenderedItemNames(instance)).toEqual(EXPECTED_ITEM_NAMES);
+  });
+
+  it('should list every predefined item in the default item names', async () => {
+    const { getPreparedItemNames } = await createGridWithAllItems();
+
+    expect(new Set(getPreparedItemNames())).toEqual(new Set(DEFAULT_TOOLBAR_ITEM_NAMES));
   });
 
   it.each([

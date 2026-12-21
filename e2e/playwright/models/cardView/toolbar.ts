@@ -4,7 +4,7 @@ import TextBox from '../textBox';
 
 export default class Toolbar extends GridElement {
   public getAddButton(): Button {
-    return new Button(this.element.page(), this.element.locator('[aria-label=\'add\']'));
+    return new Button(this.element.page(), this.element.locator('[aria-label=\'Add a card\']'));
   }
 
   public getSelectAllButton(): Button {

@@ -3,7 +3,7 @@ import type { DataType } from '@js/common';
 import $ from '@js/core/renderer';
 import type * as dxForm from '@js/ui/form';
 import type { ReadonlySignal } from '@ts/core/state_manager/index';
-import { computed, signal } from '@ts/core/state_manager/index';
+import { computed } from '@ts/core/state_manager/index';
 import { extend } from '@ts/core/utils/extend';
 import { findInstanceByElement } from '@ts/core/utils/public_component';
 import { forEachFormItems } from '@ts/grids/grid_core/editing/editing_utils';
@@ -16,6 +16,7 @@ import { ItemsController } from '../../items_controller/items_controller';
 import { KeyboardNavigationController } from '../../keyboard_navigation/index';
 import { OptionsController } from '../../options_controller/options_controller';
 import { ToolbarController } from '../../toolbar/controller';
+import type { DefaultToolbarItem } from '../../toolbar/types';
 import { EditingController } from '../controller';
 import type { ColumnFormItem } from '../types';
 import { PendingPromises } from '../utils';
@@ -86,11 +87,22 @@ export class EditPopupView extends View<Props> {
     super();
 
     this.toolbar.addDefaultItem(
-      signal({
-        name: 'addCardButton',
-        location: 'after',
-        widget: 'dxButton',
-        options: { icon: 'add', onClick: () => this.editingController.addCard() },
+      computed((): DefaultToolbarItem => {
+        const { addCard } = this.editingController.texts.value;
+
+        return {
+          name: 'addCardButton',
+          location: 'after',
+          widget: 'dxButton',
+          showText: 'inMenu',
+          locateInMenu: 'auto',
+          options: {
+            icon: 'add',
+            text: addCard,
+            hint: addCard,
+            onClick: () => this.editingController.addCard(),
+          },
+        };
       }),
       this.editingController.allowAdding,
     );

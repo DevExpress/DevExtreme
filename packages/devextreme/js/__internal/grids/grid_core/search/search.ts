@@ -14,11 +14,14 @@ import type { DataFilter, FilterSourceContext } from '@ts/grids/grid_core/filter
 import { CLASSES as HEADER_PANEL_CLASSES } from '@ts/grids/grid_core/header_panel/const';
 import type { HeaderPanel } from '@ts/grids/grid_core/header_panel/header_panel';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
+import { isOptionAffected } from '@ts/grids/grid_core/header_panel/utils';
 import modules from '@ts/grids/grid_core/modules/modules';
 import type { ModuleType, OptionChanged } from '@ts/grids/grid_core/types';
 import type { RowsView } from '@ts/grids/grid_core/views/rows_view';
 
-import { CLASSES, FILTERING_TIMEOUT, SEARCH_PANEL_ITEM_NAME } from './const';
+import {
+  CLASSES, FILTERING_TIMEOUT, SEARCH_PANEL_ITEM_NAME, SEARCH_PANEL_ITEM_OPTION_NAMES,
+} from './const';
 import type {
   SearchCellOptions,
   SearchDataController,
@@ -66,13 +69,10 @@ export class SearchPanelViewController extends modules.ViewController {
     this.headerPanel = this.getView('headerPanel');
     this.dataController = this.getController('data') as SearchDataController;
 
-    const isSearchPanelVisible = this.option('searchPanel.visible');
-
-    if (isSearchPanelVisible) {
-      const searchPanelToolbarItem = this.getSearchPanelToolbarItem();
-
-      this.headerPanel?.registerToolbarItem(SEARCH_PANEL_ITEM_NAME, searchPanelToolbarItem);
-    }
+    this.headerPanel?.registerToolbarItem(
+      SEARCH_PANEL_ITEM_NAME,
+      () => this.getSearchPanelToolbarItem(),
+    );
   }
 
   // Called by FilterController.getAdditionalFilter for each filter source in SOURCE_ORDER
@@ -101,13 +101,10 @@ export class SearchPanelViewController extends modules.ViewController {
 
   public optionChanged(args: OptionChanged): void {
     if (args.name === 'searchPanel') {
-      if (args.fullName === 'searchPanel.text') {
-        const editor = this.getSearchTextEditor();
-        if (editor) {
-          editor.option('value', args.value);
-        }
-      } else {
-        this.syncSearchPanelItem();
+      if (isOptionAffected(args.fullName, args.value, SEARCH_PANEL_ITEM_OPTION_NAMES)) {
+        this.headerPanel?.refreshToolbarByItem(SEARCH_PANEL_ITEM_NAME);
+      } else if (isOptionAffected(args.fullName, args.value, ['searchPanel.text'])) {
+        this.getSearchTextEditor()?.option('value', this.option('searchPanel.text'));
       }
 
       args.handled = true;
@@ -116,19 +113,11 @@ export class SearchPanelViewController extends modules.ViewController {
     }
   }
 
-  private syncSearchPanelItem(): void {
-    const isSearchPanelVisible = this.option('searchPanel.visible');
-
-    if (isSearchPanelVisible) {
-      const searchPanelToolbarItem = this.getSearchPanelToolbarItem();
-
-      this.headerPanel?.applyToolbarItem(SEARCH_PANEL_ITEM_NAME, searchPanelToolbarItem);
-    } else {
-      this.headerPanel?.removeToolbarItem(SEARCH_PANEL_ITEM_NAME);
+  private getSearchPanelToolbarItem(): ToolbarItem | undefined {
+    if (!this.option('searchPanel.visible')) {
+      return undefined;
     }
-  }
 
-  private getSearchPanelToolbarItem(): ToolbarItem {
     const searchPanelOptions = this.option('searchPanel');
 
     return {
@@ -160,7 +149,6 @@ export class SearchPanelViewController extends modules.ViewController {
       name: SEARCH_PANEL_ITEM_NAME,
       location: 'after',
       locateInMenu: 'never',
-      sortIndex: 50,
     };
   }
 

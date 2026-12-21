@@ -418,6 +418,7 @@
         "dxCardView-ariaNotSelectedCardState": "Ikke valgt",
         "dxCardView-selectAll": "Vælg alle",
         "dxCardView-clearSelection": "Ryd valg",
+        "dxCardView-editingAddCard": "Add a card",
         "dxCardView-cardNoImageAriaLabel": "Intet billede",
         "dxCardView-headerItemDropZoneText": "Slip overskriftselementet her",
         "dxCardView-emptyHeaderPanelText": "Brug {0} til at vise kolonner",

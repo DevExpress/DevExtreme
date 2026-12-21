@@ -445,7 +445,10 @@ export class DataController extends modules.Controller {
     this._columnsController.columnsChanged.add(updateItemsHandler);
   }
 
-  private shouldUpdateItemsAfterColumnsChange(optionNames: ColumnsChanges['optionNames']): boolean {
+  /**
+   * @extended: ai_column
+   */
+  protected shouldUpdateItemsAfterColumnsChange({ optionNames }: ColumnsChanges): boolean {
     const excludedOptionNames = [
       'width',
       'visibleWidth',
@@ -528,7 +531,7 @@ export class DataController extends modules.Controller {
         filterApplied = true;
       }
 
-      if (this.shouldUpdateItemsAfterColumnsChange(optionNames)) {
+      if (this.shouldUpdateItemsAfterColumnsChange(e)) {
         this.updateItemsAfterColumnsChanged();
       }
 

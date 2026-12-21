@@ -243,7 +243,7 @@ describe('Options', () => {
         rerender();
 
         const card = rootQuerySelector(SELECTORS.card);
-        expect(card?.innerHTML).toContain('aria-label="edit"');
+        expect(card?.innerHTML).toContain('aria-label="Edit"');
       });
     });
     describe('allowRemoving', () => {
@@ -264,7 +264,7 @@ describe('Options', () => {
         rerender();
 
         const card = rootQuerySelector(SELECTORS.card);
-        expect(card?.innerHTML).toContain('aria-label="trash"');
+        expect(card?.innerHTML).toContain('aria-label="Delete"');
       });
     });
 
