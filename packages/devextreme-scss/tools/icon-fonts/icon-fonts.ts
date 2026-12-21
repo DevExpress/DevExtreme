@@ -26,7 +26,7 @@ export interface IconDrawing {
   paths: string[];
 }
 
-interface IconGlyph {
+export interface IconGlyph {
   code: number;
   name: string;
   d: string;
@@ -81,12 +81,17 @@ export const readVersion = (packageRoot: string): Version => {
 const attribute = (tag: string, name: string): string | undefined => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 
 export const parseIconSvg = (svg: string): IconDrawing => {
+  if (svg.includes('<!--')) {
+    throw new Error('comments are not supported');
+  }
+
   const root = /<svg\b[^>]*>/.exec(svg)?.[0] ?? '';
   const height = Number(attribute(root, 'height'));
   const viewBox = (attribute(root, 'viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
   const tags = [...svg.matchAll(/<([a-zA-Z][\w:-]*)\b[^>]*>/g)];
   const unsupported = tags.map(([, name]) => name).filter((name) => !['svg', 'title', 'path'].includes(name));
   const paths = tags.filter(([, name]) => name === 'path').map(([tag]) => tag);
+  const drawings = paths.map((tag) => attribute(tag, 'd') ?? '');
   const paint = (tag: string, name: string): string | undefined => (
     attribute(tag, name) ?? attribute(root, name)
   );
@@ -97,6 +102,14 @@ export const parseIconSvg = (svg: string): IconDrawing => {
 
   if (unsupported.length) {
     throw new Error(`only <path> elements are supported, found <${unsupported.join('>, <')}>`);
+  }
+
+  if (tags.some(([tag]) => /=\s*'/.test(tag))) {
+    throw new Error('attribute values in single quotes are not supported');
+  }
+
+  if (drawings.includes('')) {
+    throw new Error('a path has no d attribute');
   }
 
   if (paths.some((tag) => attribute(tag, 'transform') !== undefined)) {
@@ -126,7 +139,7 @@ export const parseIconSvg = (svg: string): IconDrawing => {
   return {
     size: height,
     viewBox: viewBox as IconDrawing['viewBox'],
-    paths: paths.map((tag) => attribute(tag, 'd') ?? '').filter((d) => d),
+    paths: drawings,
   };
 };
 
@@ -264,6 +277,22 @@ const readIconGlyphs = (
   return glyphs;
 };
 
+export const buildTrueType = (
+  font: IconFontConfig,
+  glyphs: IconGlyph[],
+  version: Version,
+): Buffer => {
+  const raw = svg2ttf(svgFont(font, glyphs), {
+    familyname: font.family,
+    version: `${version.major}.${version.minor}`,
+    ts: Date.parse(font.created) / 1000,
+  });
+
+  return patchTrueType(Buffer.from(raw.buffer), {
+    family: font.family, copyright: copyright(2000 + version.major), ...ATTRIBUTION,
+  }, version);
+};
+
 export const buildIconFonts = async (
   packageRoot: string,
   version: Version = readVersion(packageRoot),
@@ -274,16 +303,9 @@ export const buildIconFonts = async (
   // wawoff2 returns a view into its wasm memory that the next call overwrites,
   // so the fonts are compressed one at a time and each result is copied at once.
   for (const font of ICON_FONTS) {
-    const svg = svgFont(font, readIconGlyphs(packageRoot, font, codes));
-    const raw = svg2ttf(svg, {
-      familyname: font.family,
-      version: `${version.major}.${version.minor}`,
-      ts: Date.parse(font.created) / 1000,
-    });
     const release = `${version.major}.${version.minor}`;
-    const ttf = stampFontVersion(patchTrueType(Buffer.from(raw.buffer), {
-      family: font.family, copyright: copyright(2000 + version.major), ...ATTRIBUTION,
-    }, version), release);
+    const glyphs = readIconGlyphs(packageRoot, font, codes);
+    const ttf = stampFontVersion(buildTrueType(font, glyphs, version), release);
 
     files.push(
       { fileName: `${font.fileName}.ttf`, data: ttf },

@@ -100,6 +100,70 @@ const buildName = (names: FontNames, version: Version): Buffer => {
   ]);
 };
 
+// The glyph of every character, from the format 12 subtable svg2ttf writes for all Unicode.
+const readCharacterMap = (cmap: Buffer): [number, number][] => {
+  const record = Array.from({ length: cmap.readUInt16BE(2) }, (_, index) => 4 + 8 * index)
+    .find((offset) => cmap.readUInt16BE(offset) === 3 && cmap.readUInt16BE(offset + 2) === 10);
+  const subtable = record === undefined ? undefined : cmap.subarray(cmap.readUInt32BE(record + 4));
+
+  if (subtable?.readUInt16BE(0) !== 12) {
+    throw new Error('svg2ttf wrote no format 12 cmap');
+  }
+
+  return Array.from({ length: subtable.readUInt32BE(12) }, (_, index) => 16 + 12 * index)
+    .flatMap((group) => {
+      const start = subtable.readUInt32BE(group);
+      const count = subtable.readUInt32BE(group + 4) - start + 1;
+      const glyph = subtable.readUInt32BE(group + 8);
+
+      return Array.from(
+        { length: count },
+        (_, index): [number, number] => [start + index, glyph + index],
+      );
+    });
+};
+
+// One format 4 subtable for the Unicode and the Windows platforms. A segment covers a run of
+// characters whose glyphs follow in the same order, so the icons take a few segments.
+const buildCmap = (characters: [number, number][]): Buffer => {
+  const segments: { start: number; end: number; delta: number }[] = [];
+
+  [...characters].sort(([a], [b]) => a - b).forEach(([code, glyph]) => {
+    if (code >= 0xffff) {
+      throw new Error(`\\${code.toString(16)} is outside the Basic Multilingual Plane`);
+    }
+
+    const delta = (glyph - code + 0x10000) % 0x10000;
+    const last = segments[segments.length - 1];
+
+    if (last?.end === code - 1 && last.delta === delta) {
+      last.end = code;
+    } else {
+      segments.push({ start: code, end: code, delta });
+    }
+  });
+  segments.push({ start: 0xffff, end: 0xffff, delta: 1 });
+
+  const entrySelector = Math.floor(Math.log2(segments.length));
+  const searchRange = 2 * 2 ** entrySelector;
+  const subtable = [
+    4, 16 + 8 * segments.length, 0,
+    2 * segments.length, searchRange, entrySelector, 2 * segments.length - searchRange,
+    ...segments.map(({ end }) => end), 0,
+    ...segments.map(({ start }) => start),
+    ...segments.map(({ delta }) => delta),
+    ...segments.map(() => 0),
+  ].map(uint16);
+  const subtableOffset = 4 + 2 * 8;
+
+  return Buffer.concat([
+    uint16(0), uint16(2),
+    uint16(0), uint16(3), uint32(subtableOffset),
+    uint16(3), uint16(1), uint32(subtableOffset),
+    ...subtable,
+  ]);
+};
+
 const readTables = (font: Buffer): Map<string, Buffer> => new Map(
   Array.from({ length: font.readUInt16BE(4) }, (_, index) => {
     const entry = 12 + 16 * index;
@@ -142,13 +206,18 @@ const assembleFont = (tables: Map<string, Buffer>): Buffer => {
 
 // svg2ttf writes neither the license records ILScan requires nor an empty vendor ID, and its
 // line metrics differ from the IcoMoon fonts. These tables keep the fonts as they were.
+// It also spends a cmap entry and a glyph name on every icon, leaves glyph 0 without the .notdef
+// name and adds a ligature table with no ligatures: the fonts get a compact cmap and a post table
+// without glyph names instead, as web fonts do.
 export const patchTrueType = (font: Buffer, names: FontNames, version: Version): Buffer => {
   const tables = readTables(font);
   const head = tables.get('head');
   const os2 = tables.get('OS/2');
+  const cmap = tables.get('cmap');
+  const post = tables.get('post');
 
-  if (!head || !os2) {
-    throw new Error('svg2ttf wrote no head or OS/2 table');
+  if (!head || !os2 || !cmap || !post) {
+    throw new Error('svg2ttf wrote no head, OS/2, cmap or post table');
   }
 
   head.writeUInt32BE(0, 8); // checkSumAdjustment, set by assembleFont
@@ -157,6 +226,9 @@ export const patchTrueType = (font: Buffer, names: FontNames, version: Version):
   os2.writeInt16BE(-DESCENT, 72); // sTypoLineGap
   os2.writeUInt16BE(ASCENT, 74); // usWinAscent
   os2.writeUInt16BE(-DESCENT, 76); // usWinDescent
+  tables.set('cmap', buildCmap(readCharacterMap(cmap)));
+  tables.set('post', Buffer.concat([uint32(0x00030000), post.subarray(4, 32)]));
+  tables.delete('GSUB');
   tables.set('gasp', Buffer.concat([1, 1, 0xffff, 0x000f].map(uint16)));
   tables.set('name', buildName(names, version));
 
