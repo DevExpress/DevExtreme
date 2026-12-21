@@ -43,7 +43,7 @@ export class AppComponent {
 
           const v = Canvg.fromString(
             ctx,
-            new XMLSerializer().serializeToString(svg)
+            new XMLSerializer().serializeToString(svg),
           );
 
           resolve(v.render());

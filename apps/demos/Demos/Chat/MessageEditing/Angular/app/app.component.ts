@@ -44,7 +44,7 @@ export class AppComponent {
       const userId = user.id;
 
       const lastNotDeletedMessage = items.findLast(
-        (item: any) => item.author?.id === userId && !item.isDeleted
+        (item: any) => item.author?.id === userId && !item.isDeleted,
       );
 
       return message.id === lastNotDeletedMessage?.id;

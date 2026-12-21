@@ -41,7 +41,7 @@ const tasks = createStore({
 
 const cellTemplate = (
   container: { textContent: string; title: string; },
-  options: DataGridTypes.ColumnCellTemplateData
+  options: DataGridTypes.ColumnCellTemplateData,
 ) => {
   const noBreakSpace = '\u00A0';
 
@@ -62,7 +62,7 @@ function calculateFilterExpression(
   this: DataGridTypes.Column,
   filterValue: number | string,
   selectedFilterOperation: DataGridTypes.SelectedFilterOperation,
-  target: string
+  target: string,
 ) {
   if (target === 'search' && typeof (filterValue) === 'string') {
     return [this.dataField, 'contains', filterValue];
