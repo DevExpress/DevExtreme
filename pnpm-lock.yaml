@@ -1557,8 +1557,8 @@ importers:
         specifier: 6.1.0
         version: 6.1.0
       svgpath:
-        specifier: 2.6.0
-        version: 2.6.0
+        specifier: 2.7.3
+        version: 2.7.3
       ts-jest:
         specifier: 29.4.12
         version: 29.4.12(@babel/core@7.29.7)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.7))(jest-util@30.4.1)(jest@30.5.2(@types/node@20.19.37)(babel-plugin-macros@3.1.0)(node-notifier@9.0.1)(ts-node@10.9.2(@swc/core@1.15.30(@swc/helpers@0.5.21))(@types/node@20.19.37)(typescript@5.9.3)))(typescript@5.9.3)
@@ -14424,8 +14424,8 @@ packages:
     resolution: {integrity: sha512-EjxgcmhKcBpx/3fR1hPwVtJAbUc/ZsDpwOTF74SI3PbzCg4pDHnxVmoSuqgEqxVJGqqkSCI6+82cucpn2D5aOw==}
     hasBin: true
 
-  svgpath@2.6.0:
-    resolution: {integrity: sha512-OIWR6bKzXvdXYyO4DK/UWa1VA1JeKq8E+0ug2DG98Y/vOmMpfZNj+TIG988HjfYSqtcy/hFOtZq/n/j5GSESNg==}
+  svgpath@2.7.3:
+    resolution: {integrity: sha512-xiPoKMFkmE5MRceyDVEeobQMeilbROcJtGHxVZuHoFSAr3kL7N5MlN2Vmjmdh7qHh8oYCNnIIuNL07RmXx9pBw==}
 
   swc-loader@0.2.7:
     resolution: {integrity: sha512-nwYWw3Fh9ame3Rtm7StS9SBLpHRRnYcK7bnpF3UKZmesAK0gw2/ADvlURFAINmPvKtDLzp+GBiP9yLoEjg6S9w==}
@@ -31903,9 +31903,9 @@ snapshots:
       cubic2quad: 1.2.1
       lodash: 4.18.1
       microbuffer: 1.0.0
-      svgpath: 2.6.0
+      svgpath: 2.7.3
 
-  svgpath@2.6.0: {}
+  svgpath@2.7.3: {}
 
   swc-loader@0.2.7(@swc/core@1.15.30(@swc/helpers@0.5.21))(webpack@5.112.2(@swc/core@1.15.30(@swc/helpers@0.5.21))(postcss@8.5.31)):
     dependencies:

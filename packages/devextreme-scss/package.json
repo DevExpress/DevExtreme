@@ -23,7 +23,7 @@
     "stylelint-config-standard-scss": "14.0.0",
     "stylelint-scss": "6.10.0",
     "svg2ttf": "6.1.0",
-    "svgpath": "2.6.0",
+    "svgpath": "2.7.3",
     "ts-jest": "29.4.12",
     "typescript": "catalog:tools",
     "wawoff2": "2.0.1"
