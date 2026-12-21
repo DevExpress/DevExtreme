@@ -123,6 +123,22 @@ describe('AIAssistantViewController', () => {
 
       expect(button).toBeNull();
     });
+
+    it('should keep a hidden item for the listed name when aiAssistant.enabled is false', async () => {
+      let preparedItems: ToolbarItem[] = [];
+      await createDataGrid({
+        dataSource: [{ id: 1 }],
+        aiAssistant: { enabled: false },
+        toolbar: { items: [AI_ASSISTANT_BUTTON_NAME] },
+        onToolbarPreparing: (e) => {
+          preparedItems = e.toolbarOptions.items as ToolbarItem[];
+        },
+      });
+
+      expect(preparedItems).toEqual([
+        expect.objectContaining({ name: AI_ASSISTANT_BUTTON_NAME, visible: false }),
+      ]);
+    });
   });
 
   describe('optionChanged', () => {
