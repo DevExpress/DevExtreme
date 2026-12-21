@@ -42,7 +42,7 @@ export const groupParam = (url: string): string => param(url, 'group') ?? '';
 
 export const isGroupedBy = (
   url: string,
-  selector: string
+  selector: string,
 ): boolean => groupParam(url).includes(`"selector":"${selector}"`);
 
 const PAGINATION_PARAMS = ['skip', 'take'] as const;

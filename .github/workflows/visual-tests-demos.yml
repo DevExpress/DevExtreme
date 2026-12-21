@@ -375,7 +375,6 @@ jobs:
       continue-on-error: true
       working-directory: apps/demos
       env:
-        DEBUG: 'eslint:cli-engine,stylelint:standalone'
         NODE_OPTIONS: --max-old-space-size=8192
       run: pnpm exec nx lint
 
