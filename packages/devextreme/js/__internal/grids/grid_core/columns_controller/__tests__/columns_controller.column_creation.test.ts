@@ -44,6 +44,7 @@ const getColumns = async (
 
 describe('column creation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('from the columns option', () => {
@@ -281,6 +282,7 @@ describe('column creation', () => {
 
 describe('column generation from the data source', () => {
   beforeEach(beforeTest);
+
   afterEach(() => {
     variableWrapper.resetInjection();
     afterTest();

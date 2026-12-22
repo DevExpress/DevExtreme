@@ -17,8 +17,9 @@
     "noUnusedParameters": false,
     // paths are only for ./license_validation.ts test
     "paths": {
-      "@js/*": ["devextreme/js/*"],
-      "@ts/*": ["devextreme/js/__internal/*"],
+      "devextreme/js/*": ["../../packages/devextreme/js/*"],
+      "@js/*": ["../../packages/devextreme/js/*"],
+      "@ts/*": ["../../packages/devextreme/js/__internal/*"],
     },
     "types": []
   },

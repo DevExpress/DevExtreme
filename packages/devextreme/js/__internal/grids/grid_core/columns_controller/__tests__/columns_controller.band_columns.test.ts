@@ -19,6 +19,7 @@ const getColumnsController = async (options: DataGridProperties): Promise<Column
 
 describe('band column spans', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const getSpans = (
@@ -157,6 +158,7 @@ describe('band column spans', () => {
 
 describe('getColumnByPath', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const getDataField = async (

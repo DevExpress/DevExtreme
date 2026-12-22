@@ -21,9 +21,7 @@ describe('Reactive wrapper', () => {
       const testSignal: Signal<number> = ReactiveModule.signal(42);
       expect(testSignal.value).toBe(42);
 
-      if (name === 'Dev') {
-        expect('stack' in testSignal).toBeTruthy();
-      }
+      expect('stack' in testSignal).toBe(name === 'Dev');
     });
 
     it('computed correctly wrapped', () => {
@@ -33,9 +31,7 @@ describe('Reactive wrapper', () => {
       const testComputed: ReadonlySignal<number> = ReactiveModule.computed(() => testSignal.value * 2);
       expect(testComputed.value).toBe(84);
 
-      if (name === 'Dev') {
-        expect('stack' in testComputed).toBeTruthy();
-      }
+      expect('stack' in testComputed).toBe(name === 'Dev');
     });
 
     it('batch correctly wrapped', () => {

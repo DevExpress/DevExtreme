@@ -1,4 +1,4 @@
-import type { LoadOptions, LoadResult } from 'devextreme/artifacts/npm/devextreme/common/data';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
 import type { FocusedRowChangedEvent, FocusedRowChangingEvent, GridsEditMode } from 'devextreme/ui/data_grid';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';

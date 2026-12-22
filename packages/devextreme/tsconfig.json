@@ -2,7 +2,7 @@
   "compilerOptions": {
     "allowJs": true,
     "module": "es6",
-    "target": "es5",
+    "target": "es2020",
     "jsx": "preserve",
     "declaration": false,
     "strict": true,
@@ -12,11 +12,10 @@
     "noImplicitThis": true,
     "strictNullChecks": true,
     "noUnusedLocals": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noLib": false,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "downlevelIteration": true,
     "sourceMap": false,
     "esModuleInterop": true,
     "lib": [
@@ -28,13 +27,8 @@
     "types": [
       "jest"
     ],
-    "baseUrl": "./",
     "stripInternal": true,
-    "paths": {
-      "*": [
-        "node_modules"
-      ]
-    },
+    "rootDir": "..",
     "outDir": "dist"
   },
   "exclude": [

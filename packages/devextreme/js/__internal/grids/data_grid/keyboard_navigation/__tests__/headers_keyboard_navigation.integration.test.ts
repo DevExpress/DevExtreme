@@ -39,6 +39,7 @@ const focusHeaderCell = (cell: HTMLElement | null): void => {
 
 describe('DataGrid headers keyboard navigation — grouping keys', () => {
   beforeEach(beforeTest);
+
   afterEach(() => {
     afterTest();
     jest.restoreAllMocks();

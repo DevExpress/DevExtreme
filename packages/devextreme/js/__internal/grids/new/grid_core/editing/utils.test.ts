@@ -20,6 +20,7 @@ describe('defaultSetFieldValue', () => {
 
     expect(newData).toEqual({ some_field: 'some_value' });
   });
+
   describe('when column does not have dataField', () => {
     it('should not set change data', async () => {
       const newData = {};

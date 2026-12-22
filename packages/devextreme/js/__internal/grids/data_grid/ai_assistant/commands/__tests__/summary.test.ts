@@ -46,6 +46,7 @@ const createGrid = async (
 
 describe('summaryCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -202,7 +203,7 @@ describe('summaryCommand', () => {
     });
 
     it('accepts null on showInColumn / displayFormat (totalItems) and parses them to undefined', () => {
-      const result = summaryCommand.schema.safeParse({
+      const { totalItems: [item] } = summaryCommand.schema.parse({
         totalItems: [{
           column: 'amount',
           summaryType: 'sum',
@@ -212,15 +213,12 @@ describe('summaryCommand', () => {
         groupItems: [],
       });
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.totalItems[0].showInColumn).toBeUndefined();
-        expect(result.data.totalItems[0].displayFormat).toBeUndefined();
-      }
+      expect(item.showInColumn).toBeUndefined();
+      expect(item.displayFormat).toBeUndefined();
     });
 
     it('accepts null on showInGroupFooter / alignByColumn (groupItems) and parses them to undefined', () => {
-      const result = summaryCommand.schema.safeParse({
+      const { groupItems: [item] } = summaryCommand.schema.parse({
         totalItems: [],
         groupItems: [{
           column: 'amount',
@@ -232,14 +230,10 @@ describe('summaryCommand', () => {
         }],
       });
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        const item = result.data.groupItems[0];
-        expect(item.showInColumn).toBeUndefined();
-        expect(item.displayFormat).toBeUndefined();
-        expect(item.showInGroupFooter).toBeUndefined();
-        expect(item.alignByColumn).toBeUndefined();
-      }
+      expect(item.showInColumn).toBeUndefined();
+      expect(item.displayFormat).toBeUndefined();
+      expect(item.showInGroupFooter).toBeUndefined();
+      expect(item.alignByColumn).toBeUndefined();
     });
   });
 
@@ -470,6 +464,7 @@ describe('summaryCommand', () => {
 
 describe('clearSummaryCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

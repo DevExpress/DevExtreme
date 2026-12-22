@@ -8,7 +8,7 @@ import SelectBox from 'devextreme-react/select-box';
 import { data, resourcesData, priorityData } from './data';
 
 import './timelines.css';
-import { SnapToCellsMode } from 'devextreme/js/ui/scheduler';
+import { SnapToCellsMode } from 'devextreme/ui/scheduler';
 
 const meta: Meta = {
   title: 'Demos/Scheduler/Timelines',

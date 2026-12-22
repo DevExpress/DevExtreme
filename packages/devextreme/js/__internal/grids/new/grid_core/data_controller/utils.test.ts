@@ -30,6 +30,7 @@ describe('normalizeRemoteOption', () => {
         expect(result).toEqual(expectedOperationOptions);
       });
   });
+
   describe('with object arg', () => {
     each`
             remoteOperations                                      | isLocalStore | isCustomStore | expectedOperationOptions

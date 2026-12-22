@@ -68,6 +68,7 @@ const PAGING_CASES: { method: string; args: unknown[] }[] = [
 
 describe('Virtual scrolling data source adapter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it.each(NON_PAGING_CASES)('$method returns the virtual scroll controller value for $args', async ({ method, args }) => {

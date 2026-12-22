@@ -32,6 +32,7 @@ const visibleKeys = (
 
 describe('TreeList focus — navigating to the focused row', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('expands every ancestor of the focused row', async () => {
@@ -100,6 +101,7 @@ describe('TreeList focus — navigating to the focused row', () => {
 
 describe('TreeList focus — partial update of the focused row', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('keeps DOM focus on the focused cell when the focused row is expanded with repaintChangesOnly (T1338023)', async () => {

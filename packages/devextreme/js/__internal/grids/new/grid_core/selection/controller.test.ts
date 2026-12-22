@@ -368,7 +368,7 @@ describe('SelectionController', () => {
       });
     });
 
-    describe('when the selection mode is equal to \'multiple\' and the showCheckBoxesMode is equal to \'none\'', () => {
+    describe('when the selection mode is equal to \'multiple\' and the showCheckBoxesMode is equal to \'always\'', () => {
       it('should not select a first item', () => {
         const {
           selectionController,

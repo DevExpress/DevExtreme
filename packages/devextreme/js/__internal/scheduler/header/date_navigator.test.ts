@@ -27,6 +27,7 @@ describe('getDateNavigator', () => {
       },
     });
   });
+
   it('should return replace items in correct order with custom options', () => {
     expect(getDateNavigator({} as SchedulerHeader, {
       customField: 'customField',
@@ -53,6 +54,7 @@ describe('getDateNavigator', () => {
       },
     });
   });
+
   it('should handle default and custom click callback', () => {
     const customClick = jest.fn();
     const event = { itemData: { clickHandler: jest.fn() } };

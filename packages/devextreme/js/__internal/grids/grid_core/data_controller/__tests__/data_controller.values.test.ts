@@ -44,6 +44,7 @@ const indexOfDataField = (
 
 describe('row values generation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('AI column', () => {

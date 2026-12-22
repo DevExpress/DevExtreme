@@ -33,6 +33,7 @@ const getRowKeys = ($container: dxElementWrapper, selector: string): number[] =>
 
 describe('Selection while new rows wait for async templates', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should highlight the rows selected by the restored state', async () => {

@@ -41,6 +41,7 @@ const typeFilterValue = async (component: GridCoreModel, value: string): Promise
 
 describe('FilterRow apply filter button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when filterRow.applyFilter is onClick', () => {
@@ -277,6 +278,7 @@ describe('FilterRow apply filter button', () => {
 
 describe('TreeList filter row apply filter button', () => {
   beforeEach(beforeTreeListTest);
+
   afterEach(afterTreeListTest);
 
   it('should apply the entered filter value on click', async () => {

@@ -18,6 +18,7 @@ const DATA = [
 
 describe('FilterPanelView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('is not rendered when there is no data source', async () => {

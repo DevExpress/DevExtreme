@@ -2,9 +2,8 @@
   "extends": "../../tsconfig.json",
 
   "compilerOptions": {
-    "baseUrl": "./",
+    "rootDir": "./src",
     "skipLibCheck": true,
-    "downlevelIteration": true,
     "lib": [
       "ES2020",
       "dom"

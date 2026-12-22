@@ -27,6 +27,7 @@ const refreshChange = (useProcessedItemsCache = false): DataChange => ({
 
 describe('DataController updateItems', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should number the rows with their visible indices', async () => {

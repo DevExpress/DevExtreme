@@ -58,6 +58,7 @@ const isRowClickHandled = (onRowClick: jest.Mock): boolean | undefined => {
 
 describe('TreeList selection: row clicks', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should select the row on a click on the cell text', async () => {

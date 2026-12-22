@@ -33,6 +33,7 @@ const click = (element: HTMLElement, detail = 1): void => {
 
 describe('ColumnsView row events', () => {
   beforeEach(beforeTest);
+
   afterEach(() => {
     jest.advanceTimersByTime(600);
     afterTest();
