@@ -16,11 +16,14 @@ import customRules from './eslint_plugins/index.js';
 import spellCheckConfig from 'eslint-config-devextreme/spell-check';
 import typescriptConfig from 'eslint-config-devextreme/typescript';
 import qunitConfig from 'eslint-config-devextreme/qunit';
+import jestConfig from 'eslint-config-devextreme/jest';
 import { schedulerMemberAllowlistRegex } from './eslint-scheduler-allowlist.mjs';
 import jsStyleRules from '../../tools/eslint/js-style-rules.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const jestTests = ['js/__internal/**/*.test.ts?(x)', 'eslint_plugins/**/*.test.js'];
 
 export default [
     {
@@ -519,6 +522,24 @@ export default [
         },
     },
     // Rules for Jest tests
+    ...jestConfig.map(config => ({
+        ...config,
+        files: jestTests,
+    })),
+    {
+        files: jestTests,
+        rules: {
+            'jest/expect-expect': ['error', {
+                assertFunctionNames: ['expect', 'expect*', 'checkError', 'compareCellNodes', 'statusCheckEql'],
+            }],
+            'jest/no-commented-out-tests': 'error',
+            'jest/no-disabled-tests': 'error',
+            'jest/no-standalone-expect': ['error', {
+                additionalTestBlockFunctions: ['each.it', 'beforeAll'],
+            }],
+            'jest/valid-title': ['error', { ignoreTypeOfDescribeName: true }],
+        },
+    },
     {
         files: ['js/__internal/**/*test.ts?(x)'],
         languageOptions: {

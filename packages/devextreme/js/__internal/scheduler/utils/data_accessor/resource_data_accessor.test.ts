@@ -12,6 +12,7 @@ describe('ResourceDataAccessor', () => {
       dataSource: [],
       label: 'Room',
     });
+
     it('should get fields', () => {
       expect(defaultAccessor.get('id', defaultResource)).toBe(defaultResource.id);
       expect(defaultAccessor.get('text', defaultResource)).toBe(defaultResource.text);

@@ -26,6 +26,7 @@ const DATA = [
 
 describe('TreeList cell-based editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should close the cell on a click on the expand icon of the edited row', async () => {

@@ -7,6 +7,12 @@ import {
 
 import { renderTrialPanel } from './trial_panel.client';
 
+const getPanel = (): HTMLElement => document.querySelector('dx-license') as HTMLElement;
+
+const getText = (panel: HTMLElement): string => Array.from(panel.querySelectorAll('span, a'))
+  .map((element) => (element as HTMLElement).innerText)
+  .join('');
+
 describe('trial panel client', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
@@ -23,11 +29,7 @@ describe('trial panel client', () => {
     const triggerElement = document.querySelector('dx-license-trigger');
     expect(triggerElement).not.toBeNull();
 
-    const panelElement = document.querySelector('dx-license');
-    if (panelElement) {
-      const text = panelElement.textContent ?? '';
-      expect(text).not.toContain('Included in Subscriptions:');
-    }
+    expect(getText(getPanel())).not.toContain('Included in Subscriptions:');
   });
 
   it('should set subscriptions attribute when parameter is a valid string', () => {
@@ -62,10 +64,6 @@ describe('trial panel client', () => {
 
     // Ensure the panel element doesn't show "Included in Subscriptions: null"
     // This is the key test - our fix should prevent displaying "null"
-    const panelElement = document.querySelector('dx-license');
-    if (panelElement) {
-      const text = panelElement.textContent ?? '';
-      expect(text).not.toContain('Included in Subscriptions: null');
-    }
+    expect(getText(getPanel())).not.toContain('Included in Subscriptions: null');
   });
 });

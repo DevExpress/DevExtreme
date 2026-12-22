@@ -15,6 +15,7 @@ describe('HeaderPanel', () => {
   beforeEach(() => {
     beforeTest();
   });
+
   afterEach(afterTest);
 
   describe('refreshToolbarByItem', () => {

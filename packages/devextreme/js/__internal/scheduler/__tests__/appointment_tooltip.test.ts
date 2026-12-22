@@ -163,10 +163,10 @@ describe.each([
         POM.getAppointments()[0].click();
         jest.runAllTimers();
 
+        expect(POM.tooltip.getDeleteButtons().length).toBe(0);
+
         if (method === 'delete key') {
           pressDeleteKeyOnTooltipItem(POM, 0);
-        } else {
-          expect(POM.tooltip.getDeleteButtons().length).toBe(0);
         }
 
         expect(POM.tooltip.isVisible()).toBe(true);
@@ -196,11 +196,11 @@ describe.each([
 
         POM.getCollectorButton().click();
 
+        expect(POM.tooltip.getAppointmentItems().length).toBe(2);
+        expect(POM.tooltip.getDeleteButtons().length).toBe(1);
+
         if (method === 'delete key') {
           pressDeleteKeyOnTooltipItem(POM, 1);
-        } else {
-          expect(POM.tooltip.getAppointmentItems().length).toBe(2);
-          expect(POM.tooltip.getDeleteButtons().length).toBe(1);
         }
 
         expect(POM.tooltip.isVisible()).toBe(true);

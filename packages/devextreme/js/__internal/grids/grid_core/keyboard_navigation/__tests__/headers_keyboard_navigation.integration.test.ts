@@ -12,6 +12,7 @@ import { triggerHeadersKeyDown } from './helpers/utils';
 
 describe('Headers keyboard navigation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('Ctrl+Left outside a header cell moves no column', async () => {

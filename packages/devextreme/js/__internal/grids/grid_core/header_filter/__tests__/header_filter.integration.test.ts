@@ -8,6 +8,7 @@ import {
 
 describe('headerFilter.groupInterval as array - tree popup', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('number[] - automatic numeric buckets', () => {

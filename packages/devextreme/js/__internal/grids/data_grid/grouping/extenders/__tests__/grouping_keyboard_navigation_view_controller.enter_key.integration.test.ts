@@ -49,6 +49,7 @@ const pressEnter = async (instance: DataGridInstance): Promise<void> => {
 
 describe('Grouping keyboard navigation — Enter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('collapses and then expands a focused group row', async () => {

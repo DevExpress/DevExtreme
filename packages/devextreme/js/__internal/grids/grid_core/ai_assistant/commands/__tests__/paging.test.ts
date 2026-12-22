@@ -52,6 +52,7 @@ const createGrid = async (
 
 describe('pagingCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -126,6 +127,7 @@ describe('pagingCommand', () => {
 
 describe('pageSizeCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -228,6 +230,7 @@ describe('pageSizeCommand', () => {
 
 describe('pageIndexCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

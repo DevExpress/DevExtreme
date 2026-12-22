@@ -13,6 +13,7 @@ import {
 
 describe('TreeList selection', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('store push', () => {

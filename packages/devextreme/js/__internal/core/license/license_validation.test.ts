@@ -44,49 +44,31 @@ describe('license token', () => {
   ])('old format token is not parsed [%#]', (token) => {
     const license = parseLicenseKey(token);
 
-    expect(license.kind).toBe('corrupted');
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it('old format token with extra fields is not parsed', () => {
     const license = parseLicenseKey('ewogICJmb3JtYXQiOiAxLAogICJjdXN0b21lcklkIjogImIxMTQwYjQ2LWZkZTEtNDFiZC1hMjgwLTRkYjlmOGU3ZDliZCIsCiAgIm1heFZlcnNpb25BbGxvd2VkIjogMjMxLAogICJleHRyYUZpZWxkIjogIkE5OTk5OTkiCn0=.fqm8mVhQ9+x/R7E7MVwUP3nJaYL3KldhYffVXdDqPVyHIQi66Z2XZ2RdygH4J0jvUpjhZ6yzmGPV0J0WoPbKyhtnY4ELhove/IAwpn8WGfRw3wLSxfR+RWuaKcw2yvlUA1JqrQUrIrN23UwNQodbJ/hGm30s0h1bf8zCvQ/d31k=');
 
-    expect(license.kind).toBe('corrupted');
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it('fails if payload is not verified', () => {
     const license = parseLicenseKey('ewogICJmb3JtYXQiOiAxLAogICJjdXN0b21lcklkIjogImIxMTQwYjQ2LWZkZTEtNDFiZC1hMjgwLTRkYjlmOGU3ZDliZCIsCiAgIm1heFZlcnNpb25BbGxvd2VkIjogMjMxCn0=.NVsilC5uWlD5QGS6bocLMlsVVK0VpZXYwU2DstUiLRpEI79/onuR8dGWasCLBo4PORDHPkNA/Ej8XeCHzJ0EkXRRZ7E2LrP/xlEfHRXTruvW4IEbZt3LiwJBt6/isLz+wzXtYtjV7tpE07/Y0TFoy+mWpHoU11GVtwKh6weRxkg=');
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it('old format token with invalid JSON is not parsed', () => {
     const license = parseLicenseKey('YWJj.vjx6wAI9jVkHJAnKcsuYNZ5UvCq3UhypQ+0f+kZ37/Qc1uj4BM6//Kfi4SVsXGOaOTFYWgzesROnHCp3jZRqphJwal4yXHD1sGFi6FEdB4MgdgNZvsZSnxNWLs/7s07CzuHLTpJrAG7sTdHVkQWZNnSCKjzV7909c/Stl9+hkLo=');
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it('old format token with invalid Base64 is not parsed', () => {
     const license = parseLicenseKey('ewogICJmb3JtYXQiOiAxLAogICJjdXN0b21lcklkIjogIjM3Yjg4ZjBmLWQ0MmMtNDJiZS05YjhkLTU1ZGMwYzUzYzAxZiIsCiAgIm1heFZlcnNpb25BbGxvd2VkIjogMjIxCn0-.EnP/RDKg0eSyaPU1eDUFll1lqOdYbhN3u73LhN1op8vjNwA0P1vKiT1DfQRmXudlleGWgDkLA2OmJYUER8j7I3LSFf3hLkBAoWoBErgveTb2zkbz8P1i9lE+XmzIXeYHyZBYUt0IPkNfajF9zzbSDDin1CvW7pnADi0vIeZ5ICQ=');
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it.each([
@@ -96,21 +78,13 @@ describe('license token', () => {
   ])('old format token with missing fields is not parsed [%#]', (token) => {
     const license = parseLicenseKey(token);
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it('old format token with unsupported version is not parsed', () => {
     const license = parseLicenseKey('ewogICJmb3JtYXQiOiAyLAogICJjdXN0b21lcklkIjogImIxMTQwYjQ2LWZkZTEtNDFiZC1hMjgwLTRkYjlmOGU3ZDliZCIsCiAgIm1heFZlcnNpb25BbGxvd2VkIjogMjMxCn0=.tTBymZMROsYyMiP6ldXFqGurbzqjhSQIu/pjyEUJA3v/57VgToomYl7FVzBj1asgHpadvysyTUiX3nFvPxbp166L3+LB3Jybw9ueMnwePu5vQOO0krqKLBqRq+TqHKn7k76uYRbkCIo5UajNfzetHhlkin3dJf3x2K/fcwbPW5A=');
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 
   it.each([
@@ -118,11 +92,7 @@ describe('license token', () => {
   ])('is not parsed from invalid input [%#]', (invalidInput) => {
     const license = parseLicenseKey(invalidInput);
 
-    expect(license.kind).toBe('corrupted');
-
-    if (license.kind === 'corrupted') {
-      expect(license.error).toBe('general');
-    }
+    expect(license).toMatchObject({ kind: 'corrupted', error: 'general' });
   });
 });
 

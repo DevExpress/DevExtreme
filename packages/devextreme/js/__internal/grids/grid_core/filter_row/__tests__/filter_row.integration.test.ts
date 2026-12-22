@@ -17,6 +17,7 @@ import {
 
 describe('FilterRow', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('TagBox in filterRow with lookup column (T1306840)', () => {

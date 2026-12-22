@@ -43,6 +43,7 @@ const getNames = (columns: Column[]): (string | undefined)[] => columns
 
 describe('getVisibleColumns', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('with command columns', () => {
@@ -282,6 +283,7 @@ describe('getVisibleColumns', () => {
 
 describe('moveColumn', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const moveColumn = async (

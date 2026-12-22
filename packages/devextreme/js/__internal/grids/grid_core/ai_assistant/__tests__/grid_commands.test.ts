@@ -373,11 +373,9 @@ describe('GridCommands', () => {
       collectRefs(schema);
 
       for (const ref of allRefs) {
-        const match = /^#\/\$defs\/(.+)$/.exec(ref);
-        expect(match).not.toBeNull();
-        if (match) {
-          expect(defs[match[1]]).toBeDefined();
-        }
+        const [, name] = /^#\/\$defs\/(.+)$/.exec(ref) ?? [];
+        expect(name).toBeDefined();
+        expect(defs[name]).toBeDefined();
       }
     });
 

@@ -112,6 +112,7 @@ describe('ColumnProperties', () => {
       });
     });
   });
+
   describe('editorOptions', () => {
     it('should be passed to form item editorOptions', () => {
       const { getEditor } = setup({
@@ -126,6 +127,7 @@ describe('ColumnProperties', () => {
       expect(getEditor('field1').option('someEditOption')).toBe('someEditOptionValue');
     });
   });
+
   describe('setFieldValue', () => {
     it('should be used as callback for setting editor value', async () => {
       const setFieldValue = jest.fn<Column['setFieldValue']>((newData: any, value) => {
@@ -195,6 +197,7 @@ describe('Options', () => {
       // @ts-expect-error bad typed renderer
       $(cardView ?? undefined as any)?.dxCardView('dispose');
     });
+
     describe('editCardKey', () => {
       it('should open popup with given item', () => {
         const { getEditor } = setup({
@@ -225,6 +228,7 @@ describe('Options', () => {
         expect(toolbarController.items.peek()).toMatchSnapshot();
       });
     });
+
     describe('allowUpdating', () => {
       it('should add "edit" button to card', () => {
         setupCardView({
@@ -246,6 +250,7 @@ describe('Options', () => {
         expect(card?.innerHTML).toContain('aria-label="edit"');
       });
     });
+
     describe('allowRemoving', () => {
       it('should add "remove" button to card', () => {
         setupCardView({
@@ -279,10 +284,12 @@ describe('Options', () => {
           editCardKey: 1,
         },
       };
+
       it('should be empty initially', () => {
         const { editingController } = setup(config);
         expect(editingController.changes.peek()).toEqual([]);
       });
+
       it('should contain unsaved changes', async () => {
         const { editingController, editPopupView, getForm } = setup(config);
 

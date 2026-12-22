@@ -29,6 +29,7 @@ const TOTAL_ITEMS = [
 
 describe('Summary data controller — total summary', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('with a data source', () => {

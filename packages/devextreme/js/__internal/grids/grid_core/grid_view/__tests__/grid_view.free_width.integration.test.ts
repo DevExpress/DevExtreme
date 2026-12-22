@@ -46,6 +46,7 @@ const correctColumnWidths = async (
 
 describe('ResizingController._getAverageColumnsWidth', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('splits the free width between the columns without a width', async () => {
@@ -69,6 +70,7 @@ describe('ResizingController._getAverageColumnsWidth', () => {
 
 describe('ResizingController._correctColumnWidths', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('a column without a width and with minWidth', () => {

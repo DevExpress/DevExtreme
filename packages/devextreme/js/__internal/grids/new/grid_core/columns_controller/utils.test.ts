@@ -38,9 +38,11 @@ describe('normalizeColumn', () => {
     it('should have allowSorting=false by default', () => {
       expect(column.allowSorting).toBe(false);
     });
+
     it('should have allowFiltering=false by default', () => {
       expect(column.allowSorting).toBe(false);
     });
+
     it('should have allowHeaderFiltering=false by default', () => {
       expect(column.allowSorting).toBe(false);
     });

@@ -44,6 +44,7 @@ const createGrid = async (
 
 describe('sortingCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -258,6 +259,7 @@ describe('sortingCommand', () => {
 
 describe('clearSortingCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

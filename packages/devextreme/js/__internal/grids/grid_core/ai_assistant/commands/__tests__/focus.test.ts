@@ -65,6 +65,7 @@ const createCompositeGrid = (
 
 describe('focusRowByKeyCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -237,6 +238,7 @@ describe('focusRowByKeyCommand', () => {
 
 describe('focusRowByIndexCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

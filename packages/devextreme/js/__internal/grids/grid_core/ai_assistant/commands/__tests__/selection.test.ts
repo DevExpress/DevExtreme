@@ -87,6 +87,7 @@ const createRemoteGrid = (
 
 describe('selectByKeysCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -286,6 +287,7 @@ describe('selectByKeysCommand', () => {
 
 describe('selectionByIndexesCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -892,6 +894,7 @@ describe('selectionByIndexesCommand', () => {
 
 describe('selectAllCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -964,6 +967,7 @@ describe('selectAllCommand', () => {
 
 describe('deselectAllCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -1036,6 +1040,7 @@ describe('deselectAllCommand', () => {
 
 describe('clearSelectionCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

@@ -48,6 +48,7 @@ describe('DataGrid editing', () => {
       Address: '4 Westmoreland Pl.',
     }];
   });
+
   afterEach(afterTest);
 
   // T1293181

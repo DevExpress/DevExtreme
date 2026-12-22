@@ -13,6 +13,7 @@ const DATA = [
 
 describe('Adaptivity editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Closing an edit cell in batch mode', () => {

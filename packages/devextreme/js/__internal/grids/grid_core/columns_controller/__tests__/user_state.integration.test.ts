@@ -129,6 +129,7 @@ const restoreColumn = async (
 
 describe('ColumnsController user state', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('accepts persisted entries with initialIndex and restores their order', async () => {
@@ -453,6 +454,7 @@ describe('ColumnsController user state', () => {
 
 describe('TreeList user state restore', () => {
   beforeEach(beforeTreeListTest);
+
   afterEach(afterTreeListTest);
 
   describe('when the state is restored with default grid options', () => {

@@ -49,6 +49,7 @@ const findButtonItem = (
 
 describe('Column chooser toolbar button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('rendering', () => {

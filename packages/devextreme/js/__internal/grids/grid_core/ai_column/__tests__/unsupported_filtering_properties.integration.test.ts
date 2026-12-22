@@ -74,6 +74,7 @@ const afterTest = baseAfterTest;
 
 describe('Unsupported filtering properties', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Filter UI options: headerFilter, allowFiltering, allowHeaderFiltering', () => {

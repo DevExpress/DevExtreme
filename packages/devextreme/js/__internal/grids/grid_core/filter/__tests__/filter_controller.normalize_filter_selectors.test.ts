@@ -46,6 +46,7 @@ const normalizeFilterSelectors = (
 
 describe('FilterController.normalizeFilterSelectors', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when filtering locally', () => {
