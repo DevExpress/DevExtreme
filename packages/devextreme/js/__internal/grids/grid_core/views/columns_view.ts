@@ -52,7 +52,7 @@ import modules from '@ts/grids/grid_core/modules/modules';
 import type { SelectionController } from '@ts/grids/grid_core/selection/selection';
 import type { OptionChanged } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
-import { isVirtualMode } from '@ts/grids/grid_core/virtual_scrolling';
+import { isVirtualMode, isVirtualRowRendering } from '@ts/grids/grid_core/virtual_scrolling';
 import { FIELD_ITEM_CONTENT_CLASS } from '@ts/ui/form/constants';
 
 import { CLASSES, ROW_OPTIONS_KEY } from './const';
@@ -1588,10 +1588,9 @@ export class ColumnsView extends ColumnStateMixin(modules.View) {
     const $rows = rows ?? this._getRowElements();
 
     if ($rows.length > 0 && cellPosition.rowIndex !== undefined && cellPosition.rowIndex >= 0) {
-      if (
-        !isVirtualMode(this.option('scrolling'))
-        && this.option('scrolling.rowRenderingMode') !== 'virtual'
-      ) {
+      const scrolling = this.option('scrolling');
+
+      if (!isVirtualMode(scrolling) && !isVirtualRowRendering(scrolling)) {
         cellPosition.rowIndex = cellPosition.rowIndex < $rows.length
           ? cellPosition.rowIndex
           : $rows.length - 1;
