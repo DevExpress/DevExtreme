@@ -192,3 +192,22 @@
     background-color: transparent;
   }
 }
+
+@include chat-reasoning-view(
+  $color: $chat-tool-call-color,
+  $subtle-color: $chat-tool-call-subtle-color,
+  $content-color: $chat-tool-call-color,
+  $border-color: $chat-tool-call-border-color,
+  $font-size: $chat-tool-call-font-size,
+  $line-height: $chat-tool-call-line-height,
+  $padding: $chat-tool-call-padding,
+  $gap: $chat-tool-call-gap,
+  $icon-size: $chat-tool-call-icon-size,
+  $body-padding-block-end: $chat-tool-call-body-padding-block-end,
+  $body-padding-inline-end: $chat-tool-call-body-padding-inline-end,
+  $body-margin-inline-start: $chat-tool-call-body-margin-inline-start,
+  $body-padding-inline-start: $chat-tool-call-body-padding-inline-start,
+  $body-border-width: $chat-tool-call-body-border-width,
+  $steps-gap: $chat-tool-call-fields-gap,
+  $text-padding: $chat-tool-call-text-padding,
+);

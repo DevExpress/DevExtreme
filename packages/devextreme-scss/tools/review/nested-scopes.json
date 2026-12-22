@@ -91,6 +91,7 @@
     "dx-chat-messagelist-empty-message",
     "dx-chat-messagelist-empty-prompt",
     "dx-chat-messagelist-empty-view",
+    "dx-chat-reasoning-view",
     "dx-chat-suggestions",
     "dx-chat-textarea",
     "dx-chat-textarea-toolbar",

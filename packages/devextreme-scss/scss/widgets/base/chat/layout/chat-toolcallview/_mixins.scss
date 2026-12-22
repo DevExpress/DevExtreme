@@ -34,17 +34,17 @@
   $bubble-border-radius: null,
   $error-border-color: null,
 ) {
-  .dx-chat-messagebubble:has(> .dx-chat-tool-call-view) {
+  .dx-chat-messagebubble:has(> .dx-chat-tool-call-view, > .dx-chat-reasoning-view) {
     gap: $gap;
     padding: $bubble-padding;
   }
 
-  .dx-chat-messagebubble:where(:has(> .dx-chat-tool-call-view)) {
+  .dx-chat-messagebubble:where(:has(> .dx-chat-tool-call-view, > .dx-chat-reasoning-view)) {
     border-radius: $bubble-border-radius;
   }
 
   @if $bubble-border-radius {
-    .dx-chat-messagegroup-alignment-start .dx-chat-messagebubble:has(> .dx-chat-tool-call-view) {
+    .dx-chat-messagegroup-alignment-start .dx-chat-messagebubble:has(> .dx-chat-tool-call-view, > .dx-chat-reasoning-view) {
       &:first-child {
         border-start-start-radius: $bubble-border-radius;
       }
@@ -54,7 +54,7 @@
       }
     }
 
-    .dx-chat-messagegroup-alignment-end .dx-chat-messagebubble:has(> .dx-chat-tool-call-view) {
+    .dx-chat-messagegroup-alignment-end .dx-chat-messagebubble:has(> .dx-chat-tool-call-view, > .dx-chat-reasoning-view) {
       &:first-child {
         border-start-end-radius: $bubble-border-radius;
       }

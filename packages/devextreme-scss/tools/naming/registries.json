@@ -1275,7 +1275,8 @@
       "tool-call-body",
       "tool-call-label",
       "tool-call-field",
-      "tool-call-text"
+      "tool-call-text",
+      "reasoning"
     ],
     "color-view": [
       "palette",

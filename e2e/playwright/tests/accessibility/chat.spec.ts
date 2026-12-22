@@ -108,3 +108,34 @@ const expandedToolCallsConfiguration: Configuration<Properties> = {
 };
 
 testAccessibility(expandedToolCallsConfiguration);
+
+const reasoningMessage: Message = {
+  timestamp: new Date(),
+  text: 'Message text',
+  author: userWithoutAvatar,
+  reasoning: {
+    text: '**Compare the options**\n\nBoth options are valid.\n\n**Choose the best one**\n\nThe first option is shorter.',
+    duration: 9,
+  },
+};
+
+const activeReasoningMessage: Message = {
+  ...reasoningMessage,
+  text: '',
+};
+
+const reasoningConfiguration: Configuration<Properties> = {
+  component: 'dxChat',
+  name: 'reasoning',
+  a11yCheckConfig,
+  options: {
+    items: [[reasoningMessage], [activeReasoningMessage]],
+    user: [userWithAvatar],
+  },
+  created: async (page: Page): Promise<void> => {
+    await page.locator('.dx-chat-reasoning-toggle').click();
+    await expect(page.locator('.dx-chat-reasoning-steps')).toBeVisible();
+  },
+};
+
+testAccessibility(reasoningConfiguration);

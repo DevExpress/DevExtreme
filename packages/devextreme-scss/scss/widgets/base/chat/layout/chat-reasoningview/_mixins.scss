@@ -1,0 +1,80 @@
+@mixin chat-reasoning-plain-title() {
+  background-image: none;
+  color: inherit;
+  animation: none;
+}
+
+@mixin chat-reasoning-shimmer($color, $highlight-color) {
+  background-image: linear-gradient(90deg, $color 35%, $highlight-color 50%, $color 65%);
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: dx-chat-reasoning-shimmer 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    @include chat-reasoning-plain-title();
+  }
+
+  .dx-state-disabled & {
+    @include chat-reasoning-plain-title();
+  }
+}
+
+@mixin chat-reasoning-view(
+  $color,
+  $subtle-color,
+  $content-color,
+  $border-color,
+  $font-size,
+  $line-height,
+  $padding,
+  $gap,
+  $icon-size,
+  $body-padding-block-end,
+  $body-padding-inline-end,
+  $body-margin-inline-start,
+  $body-padding-inline-start,
+  $body-border-width,
+  $steps-gap,
+  $text-padding,
+) {
+  .dx-chat-reasoning-view {
+    font-size: $font-size;
+    line-height: $line-height;
+
+    .dx-chat-reasoning-toggle {
+      gap: $gap;
+      padding: $padding;
+      color: $subtle-color;
+
+      &:hover:not(:disabled) {
+        color: $color;
+      }
+    }
+
+    .dx-chat-reasoning-icon.dx-icon,
+    .dx-chat-reasoning-chevron.dx-icon {
+      width: 1em;
+      height: 1em;
+      font-size: $icon-size;
+      line-height: 1em;
+    }
+
+    &.dx-chat-reasoning-active .dx-chat-reasoning-title {
+      @include chat-reasoning-shimmer($subtle-color, $color);
+    }
+
+    .dx-chat-reasoning-steps {
+      gap: $steps-gap;
+      margin-inline-start: $body-margin-inline-start;
+      margin-block-end: $body-padding-block-end;
+      padding-inline: $body-padding-inline-start $body-padding-inline-end;
+      border-inline-start: $body-border-width solid $border-color;
+      color: $content-color;
+    }
+
+    & + .dx-chat-messagebubble-content {
+      padding: $text-padding;
+    }
+  }
+}
