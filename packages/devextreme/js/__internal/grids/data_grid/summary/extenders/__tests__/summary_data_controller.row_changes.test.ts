@@ -35,6 +35,7 @@ const groupFooterRow = (state?: SummaryRowState): ProcessedItem => summaryRow(
 
 describe('Summary data controller row changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should not report a group footer when nothing changed', async () => {

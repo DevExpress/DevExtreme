@@ -11,6 +11,7 @@ import {
 
 describe('ContextMenu', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should pass the triggering event to onContextMenuPreparing', async () => {

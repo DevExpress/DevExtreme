@@ -70,6 +70,7 @@ describe('Options', () => {
           expect(rootElement).toMatchSnapshot();
         });
       });
+
       describe('when it is true', () => {
         it('should show headerPanel', () => {
           const { rootElement } = setup({
@@ -133,6 +134,7 @@ describe('ColumnProperties', () => {
       expect(rootElement).toMatchSnapshot();
     });
   });
+
   describe('headerItemCssClass', () => {
     it('should override content of headerPanel item', () => {
       const { rootElement } = setup({

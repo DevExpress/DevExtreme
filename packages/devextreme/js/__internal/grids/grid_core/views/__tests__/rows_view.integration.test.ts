@@ -33,6 +33,7 @@ const getRowKeys = ($container: dxElementWrapper): number[] => {
 
 describe('RowsView renderCompleted with async templates', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
@@ -104,6 +105,7 @@ describe('RowsView renderCompleted with async templates', () => {
 
 describe('RowsView row changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const CONTENT_HEIGHT = 500;

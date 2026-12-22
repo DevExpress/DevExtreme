@@ -52,6 +52,7 @@ const getGroupRowTexts = (instance: DataGridInstance): string[] => Array.from(
 
 describe('Grouping rows view — group continuation messages', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('in the standard scrolling mode', () => {

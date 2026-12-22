@@ -41,6 +41,7 @@ const createGrid = async (options: DataGridProperties): Promise<{
 
 describe('DataController reload on an outdated filter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should reload when a filtered column is deleted', async () => {

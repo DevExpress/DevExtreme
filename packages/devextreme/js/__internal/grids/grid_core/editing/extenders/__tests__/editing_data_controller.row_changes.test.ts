@@ -23,6 +23,7 @@ const editFormRow = (partial: Partial<ProcessedItem> = {}): ProcessedItem => dat
 
 describe('Editing data controller row changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should not report a row when no editing state changed', async () => {

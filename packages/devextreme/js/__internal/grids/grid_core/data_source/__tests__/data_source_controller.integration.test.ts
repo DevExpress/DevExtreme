@@ -32,6 +32,7 @@ const getControllerNames = (instance: unknown): string[] => Object
 
 describe('dataSource module registration', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('is reachable from DataGrid', async () => {
@@ -81,6 +82,7 @@ describe('dataSource module registration', () => {
 
 describe('dataSource controller holds the adapter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('holds an adapter once a data source is set', async () => {
@@ -157,6 +159,7 @@ describe('dataSource controller holds the adapter', () => {
 
 describe('dataSource controller reads delegate to the adapter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('delegates key', async () => {
@@ -208,6 +211,7 @@ describe('dataSource controller reads delegate to the adapter', () => {
 
 describe('dataSource controller resolves its own component adapter provider', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('builds a DataGrid adapter in DataGrid', async () => {
@@ -221,6 +225,7 @@ describe('dataSource controller resolves its own component adapter provider', ()
 
 describe('dataSource controller owns the dataSource option reading', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('warns W1011 in DataGrid when keyExpr is combined with a non-array dataSource', async () => {
@@ -256,6 +261,7 @@ describe('dataSource controller owns the dataSource option reading', () => {
 
 describe('dataSource controller owns adapter disposal', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('spares a DataSource the caller still owns when the grid is disposed', async () => {

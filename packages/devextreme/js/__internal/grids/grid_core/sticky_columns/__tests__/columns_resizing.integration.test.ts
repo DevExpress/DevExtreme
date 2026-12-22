@@ -52,6 +52,7 @@ const getSeparatorOffsetX = async (options: DataGridProperties): Promise<number>
 
 describe('ColumnsResizer separator position with sticky columns (T1335911)', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the next cell is fixed to the right', () => {

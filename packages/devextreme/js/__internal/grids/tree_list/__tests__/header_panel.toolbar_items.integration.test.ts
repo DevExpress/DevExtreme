@@ -17,6 +17,7 @@ const getRenderedItems = (instance: TreeListInstance): ToolbarItem[] => {
 
 describe('TreeList header panel predefined toolbar items', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should pass the predefined items to onToolbarPreparing in a fixed order', async () => {

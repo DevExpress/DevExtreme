@@ -157,6 +157,7 @@ const afterTest = (): void => {
 
 describe('AIChat', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('initialization', () => {

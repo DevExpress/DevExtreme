@@ -17,6 +17,7 @@ const DATA = Array.from({ length: 12 }, (_, i) => ({
 
 describe('Focus — navigating to the focused row', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('flat data', () => {

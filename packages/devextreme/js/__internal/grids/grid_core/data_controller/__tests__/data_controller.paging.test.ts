@@ -44,6 +44,7 @@ const getAdapter = (instance: DataGridInstance): PagingAdapter => instance
 
 describe('DataController paging', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('applyPagingOptions', () => {

@@ -33,6 +33,7 @@ const isRowClickHandled = (onRowClick: jest.Mock): boolean | undefined => {
 
 describe('DataGrid selection: row clicks', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should select the row on a click on a data cell', async () => {

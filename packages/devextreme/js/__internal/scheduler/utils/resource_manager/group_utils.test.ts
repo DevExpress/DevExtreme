@@ -491,6 +491,7 @@ describe('groups utils', () => {
     it('should return {} if nothing has found', () => {
       expect(getLeafGroupValues(groupsLeafs, 10)).toEqual({});
     });
+
     it('should return group values of passed index', () => {
       expect(getLeafGroupValues(groupsLeafs, 1)).toEqual({ assigneeId: 3, roomId: 4 });
     });

@@ -45,6 +45,7 @@ const createDataGridWithAIAndPopup = async (
 
 describe('AIAssistantView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('popup height', () => {

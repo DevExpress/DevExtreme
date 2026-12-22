@@ -33,8 +33,10 @@ const beforeTest = (): void => {
   jest.spyOn(errors, 'log').mockImplementation(jest.fn());
   jest.spyOn(errors, 'Error').mockImplementation(() => ({}) as ReturnType<typeof errors.Error>);
 };
+
 describe('AI data', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const store = new ArrayStore(items);

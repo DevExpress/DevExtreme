@@ -31,6 +31,7 @@ const groupRowKeys = (
 
 describe('Grouping data controller — expanding', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('with a data source', () => {

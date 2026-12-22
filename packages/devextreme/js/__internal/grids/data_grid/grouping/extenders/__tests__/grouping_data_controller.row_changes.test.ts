@@ -47,6 +47,7 @@ const dataRow = (partial: Partial<ProcessedItem> = {}): ProcessedItem => ({
 
 describe('Grouping data controller row changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should not report a group row when nothing changed', async () => {

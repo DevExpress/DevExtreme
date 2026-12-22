@@ -64,9 +64,11 @@ describe('basic', () => {
         return 1;
       }
     }
+
     it('should throw', () => {
       expect(() => ctx.get(MyClass)).toThrow();
     });
+
     it('should not throw if tryGet', () => {
       expect(ctx.tryGet(MyClass)).toBe(null);
     });

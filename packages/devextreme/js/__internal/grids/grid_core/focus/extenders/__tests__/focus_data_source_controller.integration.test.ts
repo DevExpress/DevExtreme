@@ -7,6 +7,7 @@ import {
 
 describe('Focus data source controller', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe("when a push empties the grid and a pushed subscriber's own change cycle runs first", () => {

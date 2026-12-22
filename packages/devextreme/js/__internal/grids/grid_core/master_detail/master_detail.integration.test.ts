@@ -15,6 +15,7 @@ const SELECTORS = {
 
 describe('GridCore master_detail', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('master detail container', () => {

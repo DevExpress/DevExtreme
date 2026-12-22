@@ -59,6 +59,7 @@ const testMessages = {
 
 describe('CardView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Localization', () => {

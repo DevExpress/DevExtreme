@@ -44,6 +44,7 @@ const getRowShapes = (instance: GridInstance): RowShape[] => getRows(instance)
 
 describe('EditingController _getInsertRowIndex', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('without an anchor key', () => {
