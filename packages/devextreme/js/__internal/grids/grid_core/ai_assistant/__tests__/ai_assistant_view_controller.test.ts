@@ -86,6 +86,7 @@ describe('AIAssistantViewController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
   afterEach(() => {
     jest.clearAllMocks();
   });

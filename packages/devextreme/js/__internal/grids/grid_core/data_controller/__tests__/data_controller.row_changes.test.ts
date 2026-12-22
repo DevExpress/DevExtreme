@@ -98,6 +98,7 @@ const createUpdateChange = (items: ProcessedItem[]): UpdateChange => ({
 
 describe('DataController row changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('applyChangesOnly', () => {

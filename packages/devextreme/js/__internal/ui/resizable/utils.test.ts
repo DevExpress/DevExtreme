@@ -125,7 +125,7 @@ describe('Utils', () => {
           .toEqual({ width: 101, height: 102, offset: { left: 0, top: 0 } });
       });
 
-      it('should get area from element innerWidth/innerHeight/offset ', () => {
+      it('should get area from element innerWidth/innerHeight/offset', () => {
         const areaEl: any = {
           innerWidth: 101,
           innerHeight: 102,

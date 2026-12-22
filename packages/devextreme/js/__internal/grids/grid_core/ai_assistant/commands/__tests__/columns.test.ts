@@ -53,6 +53,7 @@ const createGrid = async (
 
 describe('columnsVisibilityCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -238,6 +239,7 @@ describe('columnsVisibilityCommand', () => {
 
 describe('columnsReorderCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -397,6 +399,7 @@ describe('columnsReorderCommand', () => {
 
 describe('columnsPinningCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -431,16 +434,13 @@ describe('columnsPinningCommand', () => {
     });
 
     it('accepts fixedPosition=null and parses it to undefined', () => {
-      const result = columnsPinningCommand.schema.safeParse({
+      const result = columnsPinningCommand.schema.parse({
         dataField: 'name',
         fixed: true,
         fixedPosition: null,
       });
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.fixedPosition).toBeUndefined();
-      }
+      expect(result.fixedPosition).toBeUndefined();
     });
 
     it('rejects when dataField is missing', () => {
@@ -657,6 +657,7 @@ describe('columnsPinningCommand', () => {
 
 describe('columnsResizeCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

@@ -176,11 +176,8 @@ describe('HtmlEditor image dialog, the file tab', () => {
           || config.imageUpload.fileUploadMode === 'both';
 
         expect(serverUpload).toHaveBeenCalledTimes(isServerUpload ? 1 : 0);
-        expect(base64Upload).toHaveBeenCalledTimes(isServerUpload ? 0 : 1);
-
-        if (!isServerUpload) {
-          expect(base64Upload.mock.calls[0][1]).toEqual([file]);
-        }
+        expect(base64Upload.mock.calls.map(([, files]) => files))
+          .toEqual(isServerUpload ? [] : [[file]]);
 
         expect(isDialogShown(editor)).toBe(false);
       });

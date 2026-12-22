@@ -10,6 +10,7 @@ import {
 
 describe('Search data controller user state', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should include the search panel text', async () => {

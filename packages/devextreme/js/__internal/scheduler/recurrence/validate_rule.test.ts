@@ -100,7 +100,7 @@ describe('validateRRule', () => {
     expect(isValid).toBe(true);
   });
 
-  it('should return true if byDay has frequence for day', () => {
+  it('should return true if byDay has frequence for several days', () => {
     const rule = 'FREQ=MONTHLY;BYDAY=1TU,3FR';
     const isValid = validateRRule(rule);
 

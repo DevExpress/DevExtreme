@@ -57,6 +57,7 @@ describe('Options', () => {
           expect(itemsController.items).toMatchSnapshot();
         });
       });
+
       describe('when it is \'none\' and the selectedCardKeys is specified', () => {
         it('selection should not apply', () => {
           const {

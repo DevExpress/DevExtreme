@@ -38,6 +38,7 @@ describe('date localization - dateTimeFormatPresets', () => {
   const { save, restore } = saveAndRestore();
 
   beforeEach(() => { save(); });
+
   afterEach(() => { restore(); });
 
   describe('string preset override', () => {
@@ -249,6 +250,7 @@ describe('date localization - global *Format precedence', () => {
   const { save, restore } = saveAndRestore();
 
   beforeEach(() => { save(); });
+
   afterEach(() => { restore(); });
 
   it('should apply dateFormat for direct calls with the resolved format', () => {

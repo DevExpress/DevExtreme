@@ -8,6 +8,12 @@ import {
 import { showTrialPanel } from './trial_panel';
 import { registerCustomComponents, renderTrialPanel } from './trial_panel.client';
 
+const getPanel = (): HTMLElement => document.querySelector('dx-license') as HTMLElement;
+
+const getText = (panel: HTMLElement): string => Array.from(panel.querySelectorAll('span, a'))
+  .map((element) => (element as HTMLElement).innerText)
+  .join('');
+
 describe('trial panel client', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
@@ -24,11 +30,7 @@ describe('trial panel client', () => {
     const triggerElement = document.querySelector('dx-license-trigger');
     expect(triggerElement).not.toBeNull();
 
-    const panelElement = document.querySelector('dx-license');
-    if (panelElement) {
-      const text = panelElement.textContent ?? '';
-      expect(text).not.toContain('Included in Subscriptions:');
-    }
+    expect(getText(getPanel())).not.toContain('Included in Subscriptions:');
   });
 
   it('should set subscriptions attribute when parameter is a valid string', () => {
@@ -63,11 +65,7 @@ describe('trial panel client', () => {
 
     // Ensure the panel element doesn't show "Included in Subscriptions: null"
     // This is the key test - our fix should prevent displaying "null"
-    const panelElement = document.querySelector('dx-license');
-    if (panelElement) {
-      const text = panelElement.textContent ?? '';
-      expect(text).not.toContain('Included in Subscriptions: null');
-    }
+    expect(getText(getPanel())).not.toContain('Included in Subscriptions: null');
   });
 });
 
@@ -77,15 +75,9 @@ describe('trial panel client: options (trialExpired, libraries)', () => {
   const version = '26.2.0';
   const closeButtonSelector = 'svg#Layer_1';
 
-  const getPanel = (): HTMLElement => document.querySelector('dx-license') as HTMLElement;
-
   const hasCloseButton = (panel: HTMLElement): boolean => (
     panel.querySelector(closeButtonSelector) != null
   );
-
-  const getText = (panel: HTMLElement): string => Array.from(panel.querySelectorAll('span, a'))
-    .map((element) => (element as HTMLElement).innerText)
-    .join('');
 
   const flushObserver = async (): Promise<void> => {
     await Promise.resolve();
@@ -408,6 +400,7 @@ describe('trial panel client: options (trialExpired, libraries)', () => {
       expect(getText(getPanel())).toContain('libraries: First - Included in Subscriptions: Universal, DXperience.');
     });
   });
+
   describe('banner text', () => {
     it('should show the title, the links and the end of the text', () => {
       addTrigger({ libraries: 'DevExtreme', subscriptions: 'Universal, DXperience' });
@@ -445,6 +438,7 @@ describe('trial panel client: options (trialExpired, libraries)', () => {
       expect(getText(getPanel())).not.toContain('Second');
     });
   });
+
   describe('license id and license source', () => {
     it('should pass them to the trigger and the panel and not set them when they are not passed', () => {
       showTrialPanel(buyNow, licensingDoc, version, 'Universal', undefined, {

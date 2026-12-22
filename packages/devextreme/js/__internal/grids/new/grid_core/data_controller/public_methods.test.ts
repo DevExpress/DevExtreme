@@ -41,6 +41,7 @@ describe('PublicMethods', () => {
       );
     });
   });
+
   describe('byKey', () => {
     it('should return item by key', async () => {
       const { gridCore } = setup({
@@ -76,6 +77,7 @@ describe('PublicMethods', () => {
         expect(item).toEqual({ id: 1, value: 'value 1' });
       });
     });
+
     describe('when needed item is not already loaded', () => {
       it('should make request to get item by given key', async () => {
         const store = new ArrayStore({

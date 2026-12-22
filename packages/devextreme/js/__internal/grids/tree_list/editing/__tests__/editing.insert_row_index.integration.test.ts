@@ -17,6 +17,7 @@ const DATA = [
 
 describe('TreeList adds a child row in form edit mode', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   // In form mode the edited row is typed 'detail', so the parent row is followed by a detail row

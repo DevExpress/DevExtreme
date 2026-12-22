@@ -131,6 +131,7 @@ const afterTest = (): void => {
 
 describe('AIAssistantView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('isVisible', () => {

@@ -56,6 +56,7 @@ const pressKey = async (element: HTMLElement, key: string): Promise<void> => {
 
 describe('Group panel toolbar item', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('rendering', () => {

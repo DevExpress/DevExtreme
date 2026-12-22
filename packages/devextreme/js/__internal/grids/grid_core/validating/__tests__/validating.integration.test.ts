@@ -15,6 +15,7 @@ import type InternalValidator from '@ts/ui/validator';
 
 describe('DataGrid Cell Editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   // T1308327
@@ -206,6 +207,7 @@ describe('DataGrid Cell Editing', () => {
 
 describe('DataGrid Form Editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it.each(['form', 'popup'] as const)('should not save a value that breaks a form item rule in the %s edit mode', async (mode) => {
@@ -246,6 +248,7 @@ describe('DataGrid Form Editing', () => {
 
 describe('DataGrid Batch Editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should move an invalid row from another page to the current page with its data after a failed save', async () => {
