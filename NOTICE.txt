@@ -97,10 +97,6 @@ postcss (Open Source - MIT License)
 Copyright 2013 Andrey Sitnik (andrey@sitnik.es)
 https://github.com/postcss/postcss/blob/main/LICENSE
 
-prop-types (Open Source - MIT License)
-Copyright (c) 2013-present, Facebook, Inc.
-https://github.com/meta/prop-types/blob/main/LICENSE
-
 Quill Delta (Open Source - BSD-3-Clause License)
 Copyright (c) 2022, Slab, Inc.
 https://github.com/slab/delta/blob/main/LICENSE
