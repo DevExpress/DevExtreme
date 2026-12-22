@@ -40,6 +40,8 @@ overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   "terser@>=5.0.0 <5.51.3": ^5.51.3
   "tar@>=7.0.0 <8.0.2": 8.0.2
+  "parse5@>=7.0.0 <8.1.1": ^8.1.1
+  "probe-image-size@<=7.4.0": ^7.5.0
 catalog:
   axe-core: 4.13.0
   "@axe-core/playwright": 4.13.0
