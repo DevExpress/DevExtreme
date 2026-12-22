@@ -17,6 +17,7 @@ const DATA = [
 
 describe('TreeList dataSource controller', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('is the TreeList subclass', async () => {
@@ -60,6 +61,7 @@ describe('TreeList dataSource controller', () => {
 
 describe('TreeList answers key and keyOf from the key expression', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   // The base controller answers both from the store, which has no key in either case here.

@@ -18,6 +18,7 @@ const isPagerVisible = (instance: DataGridInstance): boolean => instance
 
 describe('PagerView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('without a data source', () => {

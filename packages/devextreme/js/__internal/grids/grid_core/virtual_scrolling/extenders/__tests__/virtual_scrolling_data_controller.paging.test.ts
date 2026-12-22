@@ -23,6 +23,7 @@ const withScrollingMode = async (mode: DataGridScrollMode): Promise<ExposedDataC
 
 describe('Virtual scrolling data controller paging', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('resolvePaginate', () => {

@@ -78,17 +78,17 @@ describe('Appointments', () => {
     });
 
     const appointment = POM.getAppointment();
-    if (appointment.element) {
-      jest.useFakeTimers();
-      appointment.click();
-      jest.advanceTimersByTime(1000);
+    expect(appointment.element).not.toBeNull();
 
-      const tooltipAppointment = POM.tooltip.getAppointmentItem();
-      expect(tooltipAppointment).not.toBeNull();
+    jest.useFakeTimers();
+    appointment.click();
+    jest.advanceTimersByTime(1000);
 
-      const tooltipTitleElement = tooltipAppointment?.querySelector('.dx-tooltip-appointment-item-content-subject');
-      expect(tooltipTitleElement?.textContent?.trim()).toBe('(No subject)');
-    }
+    const tooltipAppointment = POM.tooltip.getAppointmentItem();
+    expect(tooltipAppointment).not.toBeNull();
+
+    const tooltipTitleElement = tooltipAppointment?.querySelector('.dx-tooltip-appointment-item-content-subject');
+    expect(tooltipTitleElement?.textContent?.trim()).toBe('(No subject)');
   });
 
   describe('Disabled appointment', () => {

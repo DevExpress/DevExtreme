@@ -37,6 +37,7 @@ type GridWithPendingTemplates = Awaited<ReturnType<typeof createDataGrid>> & {
 
 describe('Keyboard Navigation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const DATA_SOURCE = [
@@ -108,14 +109,14 @@ describe('Keyboard Navigation', () => {
     // Row 6: Group "C" (expanded)
     // Row 7: Data (Item 5)
 
-    it.each<{ mode: SelectionMode; key: KeyboardNavKey }>([
-      { mode: 'multiple', key: 'upArrow' },
-      { mode: 'multiple', key: 'downArrow' },
-      { mode: 'single', key: 'upArrow' },
-      { mode: 'single', key: 'downArrow' },
+    it.each<{ mode: SelectionMode; key: KeyboardNavKey; direction: number }>([
+      { mode: 'multiple', key: 'upArrow', direction: -1 },
+      { mode: 'multiple', key: 'downArrow', direction: 1 },
+      { mode: 'single', key: 'upArrow', direction: -1 },
+      { mode: 'single', key: 'downArrow', direction: 1 },
     ])(
       'should not throw an error, while pressing $key (selection.mode: $mode)',
-      async ({ key, mode }) => {
+      async ({ key, mode, direction }) => {
         const { instance, component } = await createGridWithGrouping(mode);
 
         const groupRow = component.getGroupRow(1);
@@ -134,16 +135,7 @@ describe('Keyboard Navigation', () => {
 
         const currentRowIndex = keyboardNavController._focusedCellPosition.rowIndex;
 
-        switch (key) {
-          case 'upArrow':
-            expect(currentRowIndex).toBeLessThan(prevRowIndex);
-            break;
-          case 'downArrow':
-            expect(currentRowIndex).toBeGreaterThan(prevRowIndex);
-            break;
-          default:
-            throw new Error(`Unsupported key: ${key}`);
-        }
+        expect(Math.sign(currentRowIndex - prevRowIndex)).toBe(direction);
       },
     );
 

@@ -65,6 +65,7 @@ const createGridWithAllItems = async (): Promise<{
 
 describe('Header panel predefined toolbar items', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should pass the predefined items to onToolbarPreparing in a fixed order', async () => {

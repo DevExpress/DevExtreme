@@ -46,6 +46,7 @@ describe('format locale integration', () => {
   const { save, restore } = saveAndRestore();
 
   beforeEach(() => { save(); });
+
   afterEach(() => { restore(); });
 
   describe('numbers', () => {

@@ -33,6 +33,7 @@ const createGrid = async (): Promise<DataGridInstance> => {
 
 describe('FilterSyncController.withColumnOptionsSync', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a callback runs', () => {

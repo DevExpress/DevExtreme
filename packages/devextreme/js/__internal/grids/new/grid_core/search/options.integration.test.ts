@@ -39,6 +39,7 @@ describe('Options', () => {
   afterEach(() => {
     jest.spyOn(Guid.prototype, 'toString').mockRestore();
   });
+
   it('searchPanel.text (card contains match)', async () => {
     const { container, cardView } = setup({
       dataSource: [

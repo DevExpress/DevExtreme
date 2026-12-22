@@ -23,6 +23,7 @@ const beforeTest = (): void => {
   jest.spyOn(errors, 'log').mockImplementation(jest.fn());
   jest.spyOn(errors, 'Error').mockImplementation(() => ({}) as ReturnType<typeof errors.Error>);
 };
+
 describe('API Handlers', () => {
   const columnSendRequestStarted = jest.fn();
   const columnSendRequestResolved = jest.fn();
@@ -62,6 +63,7 @@ describe('API Handlers', () => {
         return aiIntegrationResult();
       },
     });
+
     it('should be called by default', async () => {
       const onAIColumnRequestCreating = jest.fn();
       const { instance } = await createDataGrid({

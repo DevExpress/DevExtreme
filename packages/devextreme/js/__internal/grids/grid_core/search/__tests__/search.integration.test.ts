@@ -27,6 +27,7 @@ describe('SearchPanel', () => {
   beforeEach(() => {
     beforeTest();
   });
+
   afterEach(afterTest);
 
   describe('searchPanel options change', () => {

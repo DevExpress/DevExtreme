@@ -110,15 +110,13 @@ describe('scheduler', () => {
       dataSource,
     });
 
-    if (result.hasCellContent) {
-      expect(POM.getDateTableContent()).toMatchSnapshot();
-    }
-    if (result.hasHeaderPanel) {
-      expect(POM.getHeaderPanelContent()).toMatchSnapshot();
-    }
-    if (result.hasTimePanel) {
-      expect(POM.getTimePanelContent()).toMatchSnapshot();
-    }
+    [
+      { isShown: result.hasCellContent, getContent: () => POM.getDateTableContent() },
+      { isShown: result.hasHeaderPanel, getContent: () => POM.getHeaderPanelContent() },
+      { isShown: result.hasTimePanel, getContent: () => POM.getTimePanelContent() },
+    ].filter(({ isShown }) => isShown).forEach(({ getContent }) => {
+      expect(getContent()).toMatchSnapshot();
+    });
 
     expect(POM.getAppointments()).toHaveLength(result.appointmentAmount);
   });

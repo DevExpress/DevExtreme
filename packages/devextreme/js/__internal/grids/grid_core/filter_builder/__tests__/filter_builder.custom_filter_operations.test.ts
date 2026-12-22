@@ -40,6 +40,7 @@ const getOperationNames = (operations: { name?: string }[]): (string | undefined
 
 describe('FilterBuilderController.getCustomFilterOperations', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when no custom operation is specified', () => {

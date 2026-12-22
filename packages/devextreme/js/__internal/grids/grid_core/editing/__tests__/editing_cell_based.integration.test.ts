@@ -31,6 +31,7 @@ describe('DataGrid cell-based editing', () => {
   };
 
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Document handlers after dispose', () => {

@@ -48,6 +48,7 @@ const getFilterExpressions = (
 
 describe('FilterBuilderController.getFilterExpressions', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the filter value is set', () => {

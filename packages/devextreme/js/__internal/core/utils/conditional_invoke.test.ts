@@ -22,13 +22,8 @@ describe('invokeConditionally', () => {
 
         await new Promise(process.nextTick);
 
-        if (expectedCallback === 'callback') {
-          expect(callback).toHaveBeenCalled();
-          expect(cancelCallback).not.toHaveBeenCalled();
-        } else {
-          expect(cancelCallback).toHaveBeenCalled();
-          expect(callback).not.toHaveBeenCalled();
-        }
+        expect(callback).toHaveBeenCalledTimes(cancelResult ? 0 : 1);
+        expect(cancelCallback).toHaveBeenCalledTimes(cancelResult ? 1 : 0);
       });
     });
   });

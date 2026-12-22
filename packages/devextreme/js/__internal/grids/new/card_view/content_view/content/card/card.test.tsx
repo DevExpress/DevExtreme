@@ -69,6 +69,7 @@ describe('Rendering', () => {
   afterEach(() => {
     jest.spyOn(Guid.prototype, 'toString').mockRestore();
   });
+
   it('should be rendered correctly', () => {
     const container = document.createElement('div');
     // @ts-expect-error

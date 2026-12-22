@@ -16,6 +16,7 @@ import {
 
 describe('columnOption', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   interface Grid {

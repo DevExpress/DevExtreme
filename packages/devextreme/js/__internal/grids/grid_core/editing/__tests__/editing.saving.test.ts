@@ -130,6 +130,7 @@ const processChanges = (instance: GridInstance, changes: EditingChange[]): Proce
 
 describe('EditingController saving', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('saveEditData', () => {

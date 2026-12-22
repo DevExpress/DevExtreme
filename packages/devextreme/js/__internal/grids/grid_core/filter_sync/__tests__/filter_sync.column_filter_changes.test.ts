@@ -56,6 +56,7 @@ const changeFilterRowValue = (columnIndex: number, value: string): void => {
 
 describe('Filter sync when a filter row value changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a value is entered', () => {
