@@ -361,12 +361,12 @@ describe('Ajax request using DxHttpModule', () => {
       done();
     });
 
-    const reqs = httpTestingControllerMock.match(() => true);
-    const { request } = reqs[0];
+    const requests = httpTestingControllerMock.match(() => true);
+    const { request } = requests[0];
 
     const callbackName = /callback=([^&]+)/.exec(request.urlWithParams)?.[1];
 
-    reqs[0].flush([{ id: 0, text: 'TEST' }]);
+    requests[0].flush([{ id: 0, text: 'TEST' }]);
 
     expect(request.method).toBe('JSONP');
     expect(callbackName).toBe('JSONP_CALLBACK');
