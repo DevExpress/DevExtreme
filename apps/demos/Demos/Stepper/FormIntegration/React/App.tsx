@@ -118,27 +118,27 @@ export default function App() {
 
   const renderDatesForm = useCallback(
     () => <DatesForm formData={formData} validationGroup={validationGroups[0]} />,
-    [formData]
+    [formData],
   );
 
   const renderGuestsForm = useCallback(
     () => <GuestsForm formData={formData} validationGroup={validationGroups[1]} />,
-    [formData]
+    [formData],
   );
 
   const renderRoomMealPlanForm = useCallback(
     () => <RoomMealPlanForm formData={formData} validationGroup={validationGroups[2]} />,
-    [formData]
+    [formData],
   );
 
   const renderAdditionalForm = useCallback(
     () => <AdditionalForm formData={formData} />,
-    [formData]
+    [formData],
   );
 
   const renderConfirmation = useCallback(
     () => <Confirmation formData={formData} isConfirmed={isConfirmed} />,
-    [formData, isConfirmed]
+    [formData, isConfirmed],
   );
 
   return (
