@@ -12,7 +12,11 @@ import {
   TOOLBAR_COMPONENTS_SELECTOR,
 } from '@ts/ui/toolbar/constants';
 import type { RovingTabIndexHost } from '@ts/ui/toolbar/internal/keyboard.navigation';
-import { getItemComponentInstance, getItemFocusTarget } from '@ts/ui/toolbar/toolbar.utils';
+import {
+  getItemComponentInstance,
+  getItemFocusTarget,
+  isItemContentHidden,
+} from '@ts/ui/toolbar/toolbar.utils';
 
 function getChildComponentOpened(instance: Widget | undefined): boolean {
   return !!instance?.option('opened');
@@ -33,7 +37,7 @@ function isTextEditingElement(target: HTMLElement): boolean {
   return false;
 }
 
-function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
+export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
   if (hostDisabledState) {
     return true;
   }
@@ -42,6 +46,10 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
   }
   const $component = $item.find(`.${WIDGET_CLASS}`).first();
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
+}
+
+export function isItemTurnedOff($item: dxElementWrapper, hostDisabledState: boolean): boolean {
+  return isItemDisabled($item, hostDisabledState) || isItemContentHidden($item);
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
@@ -153,7 +161,7 @@ export function getAvailableItems(
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
-    (item) => !isItemDisabled($(item), hostDisabledState)
+    (item) => !isItemTurnedOff($(item), hostDisabledState)
       && !!resolveFocusTarget($(item))?.length,
   );
 

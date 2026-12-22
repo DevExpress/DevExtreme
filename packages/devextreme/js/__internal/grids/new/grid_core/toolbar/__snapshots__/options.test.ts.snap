@@ -82,7 +82,7 @@ exports[`Options items when these are set Toolbar should be visible 1`] = `
               aria-label="button1"
               class="dx-widget dx-button dx-button-mode-contained dx-button-normal dx-button-has-text"
               role="button"
-              tabindex="-1"
+              tabindex="0"
             >
               <div
                 class="dx-button-content"

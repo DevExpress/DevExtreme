@@ -3,13 +3,16 @@ import $ from '@js/core/renderer';
 import type { Item } from '@js/ui/toolbar';
 import { getComponentInstance } from '@ts/core/utils/public_component';
 import type Widget from '@ts/core/widget/widget';
+import { WIDGET_CLASS } from '@ts/core/widget/widget';
 import { BUTTON_GROUP_CLASS } from '@ts/ui/button_group';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
+  INVISIBLE_STATE_CLASS,
   MENU_CLASS,
   NATIVE_FOCUSABLE_SELECTOR,
   TEXTEDITOR_CLASS,
   TOOLBAR_COMPONENTS_SELECTOR,
+  TOOLBAR_HIDDEN_ITEM,
   TOOLBAR_ITEMS,
 } from '@ts/ui/toolbar/constants';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
@@ -24,8 +27,61 @@ function resolveFocusTarget(
   return $buttonGroup.length ? $buttonGroup : $focusTarget;
 }
 
+// The content of a hidden container has no layout, so its visibility is determined by classes.
+export function filterVisible(
+  $elements: dxElementWrapper,
+  $container: dxElementWrapper,
+): dxElementWrapper {
+  if ($container.is(':visible')) {
+    return $elements.filter(':visible');
+  }
+
+  const hiddenElements = $container.find(`.${INVISIBLE_STATE_CLASS}, .${TOOLBAR_HIDDEN_ITEM}`).toArray();
+  const visibleElements = $elements.toArray().filter(
+    (element) => !hiddenElements.some((hiddenElement) => hiddenElement.contains(element)),
+  );
+
+  return $(visibleElements);
+}
+
+function getFirstVisible(
+  $elements: dxElementWrapper,
+  $item: dxElementWrapper,
+): dxElementWrapper {
+  const $visibleElements = filterVisible($elements, $item);
+
+  return ($visibleElements.length ? $visibleElements : $elements).first();
+}
+
+export function isItemContentHidden($item: dxElementWrapper): boolean {
+  if ($item.hasClass(DROP_DOWN_MENU_BUTTON_CLASS)) {
+    return false;
+  }
+
+  const $components = $item.find(TOOLBAR_COMPONENTS_SELECTOR);
+  const $content = $components.length ? $components : $item.find(NATIVE_FOCUSABLE_SELECTOR);
+
+  return $content.length > 0 && !filterVisible($content, $item).length;
+}
+
+export function getOuterComponents($container: dxElementWrapper): Widget[] {
+  const outerElements: Element[] = [];
+
+  $container.find(`.${WIDGET_CLASS}`).toArray().forEach((element) => {
+    const lastOuterElement = outerElements[outerElements.length - 1];
+
+    if (!lastOuterElement?.contains(element)) {
+      outerElements.push(element);
+    }
+  });
+
+  return outerElements
+    .map((element) => getComponentInstance<Widget>($(element)))
+    .filter((component) => component !== undefined);
+}
+
 export function getItemComponentInstance($item: dxElementWrapper): Widget | undefined {
-  const $component = $item.find(TOOLBAR_COMPONENTS_SELECTOR).first();
+  const $component = getFirstVisible($item.find(TOOLBAR_COMPONENTS_SELECTOR), $item);
   return $component.length ? getComponentInstance<Widget>($component) : undefined;
 }
 
@@ -37,11 +93,11 @@ export function getItemFocusTarget($item: dxElementWrapper): dxElementWrapper | 
   const $components = $item.find(TOOLBAR_COMPONENTS_SELECTOR);
 
   if (!$components.length) {
-    const $nativeFocusable = $item.find(NATIVE_FOCUSABLE_SELECTOR).first();
+    const $nativeFocusable = getFirstVisible($item.find(NATIVE_FOCUSABLE_SELECTOR), $item);
     return $nativeFocusable.length ? $nativeFocusable : undefined;
   }
 
-  const $component = $components.first();
+  const $component = getFirstVisible($components, $item);
   const itemInstance = getComponentInstance<Widget>($component);
 
   if (!itemInstance) {
