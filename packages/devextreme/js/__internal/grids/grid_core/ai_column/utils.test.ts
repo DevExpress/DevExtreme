@@ -174,6 +174,7 @@ describe('getDataFromRowItems', () => {
       { id: 3, value: 'three' },
     ]);
   });
+
   it('should ignore non-data rows', () => {
     const items = [
       {

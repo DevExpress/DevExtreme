@@ -25,6 +25,7 @@ describe('getNextSortOrder', () => {
         expect(result).toEqual(expectedResult);
       });
   });
+
   describe('without pressed ctrl (meta) key', () => {
     each`
             currentOrder | ctrlKey | expectedResult
@@ -64,6 +65,7 @@ describe('sortOrderDelegate', () => {
         expect(result).toEqual(expectedResult);
       });
   });
+
   describe('when sortIndex is not defined for one of columns', () => {
     each`
             columnA                                        | columnB                                      | expectedResult
@@ -82,6 +84,7 @@ describe('sortOrderDelegate', () => {
         expect(result).toEqual(expectedResult);
       });
   });
+
   describe('when sortIndex is defined for both columns', () => {
     each`
             columnA                                | columnB                              | expectedResult

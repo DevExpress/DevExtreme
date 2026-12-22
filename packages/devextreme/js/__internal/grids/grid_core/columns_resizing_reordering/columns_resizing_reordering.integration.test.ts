@@ -27,6 +27,7 @@ const afterTest = baseAfterTest;
 
 describe('Performance optimization', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const createGridWith200Columns = (): Promise<{

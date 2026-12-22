@@ -43,6 +43,7 @@ const addRowAndReadNewData = async (
 
 describe('TreeList adds a generated key to a new row the store cannot identify', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   // TreeList answers key() from its key expression, which always resolves — to 'id' by default.
@@ -62,6 +63,7 @@ describe('TreeList adds a generated key to a new row the store cannot identify',
 
 describe('TreeList leaves a new row alone when the store can identify it', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('does not generate __KEY__ for a keyed store', async () => {

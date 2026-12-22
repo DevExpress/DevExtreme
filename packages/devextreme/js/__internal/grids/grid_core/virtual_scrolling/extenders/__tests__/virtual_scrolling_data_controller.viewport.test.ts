@@ -35,6 +35,7 @@ const createVirtualGrid = async (
 
 describe('Virtual scrolling data controller — viewport reads', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('virtual mode', () => {

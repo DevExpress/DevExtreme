@@ -13,6 +13,7 @@ const ITEMS = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }];
 
 describe('StateStoringController', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the state with a page size is applied', () => {

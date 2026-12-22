@@ -36,6 +36,7 @@ const setup = async (options: DataGridProperties) => {
 
 describe('Focus columns extender', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('getSortDataSourceParameters', () => {
@@ -121,6 +122,7 @@ describe('Focus columns extender', () => {
 
 describe('FocusController', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('isRowFocused', () => {
@@ -229,6 +231,7 @@ describe('FocusController', () => {
 
 describe('Focus rows view extender', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('an undefined focusedColumnIndex', () => {

@@ -52,6 +52,7 @@ describe('ItemsController', () => {
       const CardInfo = itemsController.createCardInfo(dataObject, columns, 0, [1]);
       expect(CardInfo).toMatchSnapshot();
     });
+
     it('should parse number value correctly', () => {
       const { columnsController, itemsController } = setup({
         columns: [{ dataField: 'a', dataType: 'number' }],

@@ -17,6 +17,7 @@ const getRowKeys = ($container: dxElementWrapper, selector: string): number[] =>
 
 describe('Focused row while new rows wait for async templates', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should highlight the row focused with focusedRowKey', async () => {

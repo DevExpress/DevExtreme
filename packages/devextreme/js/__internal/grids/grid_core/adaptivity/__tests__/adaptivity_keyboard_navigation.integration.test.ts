@@ -73,6 +73,7 @@ const pressShiftTab = (instance: DataGridInstance): KeyDownEventSpies => {
 
 describe('Adaptivity keyboard navigation', () => {
   beforeEach(beforeTest);
+
   afterEach(() => {
     afterTest();
     jest.restoreAllMocks();

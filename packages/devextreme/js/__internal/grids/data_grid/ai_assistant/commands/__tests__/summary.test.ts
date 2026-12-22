@@ -46,6 +46,7 @@ const createGrid = async (
 
 describe('summaryCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -463,6 +464,7 @@ describe('summaryCommand', () => {
 
 describe('clearSummaryCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

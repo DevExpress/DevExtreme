@@ -303,6 +303,7 @@ describe('SmartPasteCommand', () => {
       }
 
       const field = 'testField';
+
       it('should throw error for invalid color', () => {
         const value = ['invalid-color'];
         expect(() => callToTyped(value, 'color', field))

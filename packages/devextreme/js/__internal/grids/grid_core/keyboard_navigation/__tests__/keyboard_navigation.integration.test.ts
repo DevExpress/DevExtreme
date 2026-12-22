@@ -37,6 +37,7 @@ type GridWithPendingTemplates = Awaited<ReturnType<typeof createDataGrid>> & {
 
 describe('Keyboard Navigation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const DATA_SOURCE = [

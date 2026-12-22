@@ -60,6 +60,7 @@ const createGrid = async (
 
 describe('Sticky columns: group row with aligned group summaries', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when no data column is fixed', () => {

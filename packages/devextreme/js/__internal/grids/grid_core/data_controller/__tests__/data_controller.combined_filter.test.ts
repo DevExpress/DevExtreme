@@ -62,6 +62,7 @@ const getFilterWithoutColumn = (
 
 describe('DataController combined filter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when only the filter row has values', () => {

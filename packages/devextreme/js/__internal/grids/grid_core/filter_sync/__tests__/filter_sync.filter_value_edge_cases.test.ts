@@ -36,6 +36,7 @@ const createGrid = (options: DataGridProperties): Promise<{
 
 describe('Filter sync filterValue', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a condition has only two elements', () => {

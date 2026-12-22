@@ -11,6 +11,7 @@ import type { ColumnsController } from '@ts/grids/grid_core/columns_controller/c
 
 describe('moveColumn', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const getColumnsController = async (

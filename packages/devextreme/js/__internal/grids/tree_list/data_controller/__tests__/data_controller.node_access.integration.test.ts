@@ -33,6 +33,7 @@ const visibleKeys = (instance: Instance): unknown[] => instance
 
 describe('TreeList data controller — node access', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('with a data source', () => {

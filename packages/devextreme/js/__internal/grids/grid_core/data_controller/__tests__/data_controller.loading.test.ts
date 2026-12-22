@@ -21,6 +21,7 @@ const dataControllerOf = (instance: Instance): DataController => instance.getCon
 
 describe('DataController — loading state', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('with a data source', () => {

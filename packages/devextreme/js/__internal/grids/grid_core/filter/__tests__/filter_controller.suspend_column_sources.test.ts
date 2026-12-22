@@ -41,6 +41,7 @@ const createGridWithFilterRowValue = async (): Promise<DataGridInstance> => {
 
 describe('FilterController.suspendColumnSources', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a callback runs', () => {

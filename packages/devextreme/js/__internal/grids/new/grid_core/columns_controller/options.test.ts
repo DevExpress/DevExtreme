@@ -27,6 +27,7 @@ describe('Options', () => {
 
         expect(columns).toMatchSnapshot();
       });
+
       it('should use given string as dataField', () => {
         const { columnsController } = setup({ columns: ['a', 'b', 'c'] });
         const columns = columnsController.columns.peek();
@@ -35,6 +36,7 @@ describe('Options', () => {
         expect(columns[1].dataField).toBe('b');
         expect(columns[2].dataField).toBe('c');
       });
+
       it('should be the same as if we passed objects with dataField only', () => {
         const { columnsController: columnsController1 } = setup({
           columns: ['a', 'b', 'c'],
@@ -56,6 +58,7 @@ describe('Options', () => {
         expect(columns1.map(removeSelector)).toStrictEqual(columns2.map(removeSelector));
       });
     });
+
     describe('when given as object', () => {
       it('should be normalized', () => {
         const { columnsController } = setup({

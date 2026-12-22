@@ -11,6 +11,7 @@ import {
 
 describe('Summary', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('alignByColumn with virtual column rendering (T1324988)', () => {

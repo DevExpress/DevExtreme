@@ -13,6 +13,7 @@ import {
 
 describe('GridCore focus', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   const testCases: [boolean, 'insert' | 'remove' | 'update', number][] = [

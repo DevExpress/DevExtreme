@@ -16,6 +16,7 @@ const DATA = [
 
 describe('TreeList selection: loadDescendants', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should not throw without a data source when selection is recursive', async () => {

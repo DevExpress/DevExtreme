@@ -22,6 +22,7 @@ const getVirtualRowCount = (): number => document
 
 describe('VirtualScrolling rows view', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the data becomes empty and repaintChangesOnly is enabled (T1338951)', () => {

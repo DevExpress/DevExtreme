@@ -44,6 +44,7 @@ const getBatchButtons = (component: GridCoreModel): ToolbarButtonModel[] => [
 
 describe('Editing toolbar buttons', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('add row button', () => {
@@ -466,6 +467,7 @@ describe('Editing toolbar buttons', () => {
 
 describe('TreeList editing toolbar buttons', () => {
   beforeEach(beforeTreeListTest);
+
   afterEach(afterTreeListTest);
 
   it('should show the add row, save and cancel buttons in batch mode', async () => {

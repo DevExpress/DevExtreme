@@ -167,7 +167,7 @@ describe('mustBeInRange', () => {
     expect(result).toBe(true);
   });
 
-  it('should return error (string) if invalid ', () => {
+  it('should return error (string) if invalid', () => {
     mock?.mockImplementation(() => false);
 
     const func = mustBeInRange([0, 10]);
@@ -210,7 +210,7 @@ describe('mustBeDivisibleBy', () => {
     expect(result).toBe(true);
   });
 
-  it('should return error (string) if invalid ', () => {
+  it('should return error (string) if invalid', () => {
     mock?.mockImplementation(() => false);
 
     const func = mustBeDivisibleBy(5);

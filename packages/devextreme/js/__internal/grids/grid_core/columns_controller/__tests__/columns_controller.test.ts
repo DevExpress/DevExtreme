@@ -19,6 +19,7 @@ const dataSource = [
 
 describe('Column Controller', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Grouping for unsupported column types', () => {

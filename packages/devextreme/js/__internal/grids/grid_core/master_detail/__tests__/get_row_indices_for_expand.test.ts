@@ -19,6 +19,7 @@ const DATA = [{ id: 1 }, { id: 2 }, { id: 3 }];
 describe('DataController getRowIndicesForExpand', () => {
   describe('DataGrid', () => {
     beforeEach(beforeTest);
+
     afterEach(afterTest);
 
     it('should reach master_detail through the adaptivity chain', async () => {
@@ -33,6 +34,7 @@ describe('DataController getRowIndicesForExpand', () => {
 
   describe('TreeList', () => {
     beforeEach(beforeTreeListTest);
+
     afterEach(afterTreeListTest);
 
     it('should reach master_detail through the adaptivity chain', async () => {

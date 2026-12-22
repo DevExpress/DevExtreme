@@ -42,6 +42,7 @@ const isFilterSourceActive = (instance: DataGridInstance): boolean => {
 
 describe('FilterBuilderController.isFilterSourceActive', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the columns allow filtering', () => {

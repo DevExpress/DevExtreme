@@ -48,6 +48,7 @@ const setup = async (options: DataGridProperties) => {
 
 describe('ExportController', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('_getSelectedItems', () => {

@@ -143,7 +143,7 @@ describe('BaseCommand', () => {
     });
 
     describe('if request fails', () => {
-      it('should call onError ', async () => {
+      it('should call onError', async () => {
         const originalSendRequest = requestManager.sendRequest;
 
         requestManager.sendRequest = (_, callbacks) => {

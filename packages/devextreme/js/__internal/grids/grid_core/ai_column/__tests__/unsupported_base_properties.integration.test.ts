@@ -33,6 +33,7 @@ const beforeTest = (): void => {
 
 describe('Unsupported properties', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('Sorting properties', () => {
@@ -59,6 +60,7 @@ describe('Unsupported properties', () => {
       (aiTestHeader.get<HTMLElement>(0)).click();
       expect(aiTestHeader.attr('aria-sort')).toBeUndefined();
     });
+
     it('should have no sorting state in the header after a click (dynamic update)', async () => {
       const { instance, component } = await createDataGrid({
         dataSource,
@@ -80,6 +82,7 @@ describe('Unsupported properties', () => {
       (aiTestHeader.get<HTMLElement>(0)).click();
       expect(aiTestHeader.attr('aria-sort')).toBeUndefined();
     });
+
     it('should have no sorting state in the header with sortOrder and sortIndex options (first load)', async () => {
       const { component } = await createDataGrid({
         dataSource,
@@ -106,6 +109,7 @@ describe('Unsupported properties', () => {
       expect(aiTestHeader.attr('aria-sort')).toBeUndefined();
       expect(aiTestHeader.attr('aria-roledescription')).toBeUndefined();
     });
+
     it('should have no sorting state in the header with sortOrder and sortIndex options (dynamic update)', async () => {
       const { instance, component } = await createDataGrid({
         dataSource,
@@ -131,6 +135,7 @@ describe('Unsupported properties', () => {
       expect(aiTestHeader.attr('aria-sort')).toBeUndefined();
       expect(aiTestHeader.attr('aria-roledescription')).toBeUndefined();
     });
+
     it('should have no sorting state in the header with calculateSortValue (first load)', async () => {
       const { component } = await createDataGrid({
         dataSource,
@@ -153,6 +158,7 @@ describe('Unsupported properties', () => {
       expect(aiTestHeader.attr('aria-colindex')).toEqual('2');
       expect(aiTestHeader.attr('aria-sort')).toBeUndefined();
     });
+
     it('should have no sorting state in the header with calculateSortValue (dynamic update)', async () => {
       const { instance, component } = await createDataGrid({
         dataSource,
@@ -675,6 +681,7 @@ describe('Unsupported properties', () => {
         };
       },
     });
+
     it('Should not bind AI column to dataField (first load)', async () => {
       const { component } = await createDataGrid({
         dataSource,

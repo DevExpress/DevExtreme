@@ -20,6 +20,7 @@ const NESTED_DATA = DATA.map((row) => ({
 
 describe('DataGrid focus', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('navigateToRow', () => {
