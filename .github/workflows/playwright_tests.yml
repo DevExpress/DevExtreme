@@ -252,6 +252,9 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # timezone alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.JOB_NAME }}.zip
+        # The agent image sets DISPLAY with no X server behind it, and then Chrome sometimes draws no
+        # frames of the first page it opens.
+        DISPLAY: ''
       run: |
         THEME="--theme ${{ matrix.theme || 'fluent.blue.light' }}"
         [ "${{ matrix.componentFolder }}" != "" ] && COMPONENT_FOLDER="--componentFolder ${{ matrix.componentFolder }}"
