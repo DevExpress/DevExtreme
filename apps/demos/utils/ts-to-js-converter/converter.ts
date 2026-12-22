@@ -1,16 +1,18 @@
 /* eslint-disable import/no-extraneous-dependencies */
-import cps from 'child_process';
 import path from 'path';
 import fs from 'fs';
 import { glob } from 'glob';
 // @ts-ignore
 import { readFile, writeFile } from 'fs/promises';
 import { copy, emptyDir, remove } from 'fs-extra';
-import { promisify } from 'util';
 import _ from 'lodash';
 import os from 'os';
+import ts from 'typescript';
+import { ESLint } from 'eslint';
+import * as prettier from 'prettier';
 
 import {
+  Conversion,
   Logger,
   PathResolver,
   PathResolvers,
@@ -25,10 +27,6 @@ function isWindows() {
   return os.platform() === 'win32';
 }
 
-const exec = promisify(cps.exec);
-
-const tsConfigFileName = 'converter.tsconfig.json';
-
 const bundleAssets = [
   'static/**/*',
   './**/*.md',
@@ -37,9 +35,7 @@ const bundleAssets = [
   './**/*.html',
 ];
 
-const redundantAssets = ['*tsconfig*', 'types.js'];
-
-const quoteShellArg = (value: string) => `"${value.replace(/(["\\$`])/g, '\\$1')}"`;
+const redundantAssets = ['types.js'];
 
 const toPosixPath = (value: string) => value.split(path.sep).join(path.posix.sep);
 
@@ -54,19 +50,17 @@ export function splitArrayIntoSubarrays<T>(array: T[], subarrayLength: number): 
 }
 
 const makeConfig = (
-  resolve: PathResolvers,
+  rootDir: string,
+  outDir: string,
   include: string[],
   exclude: string[],
-  types: string[],
-  module = 'ES2015',
-  extraIncludes: string[] = [],
 ) => ({
-  include: makePathArrayPosix([...include, ...extraIncludes]),
+  include: makePathArrayPosix(include),
   exclude: makePathArrayPosix(exclude),
   compilerOptions: {
-    outDir: resolve.out('./'),
-    rootDir: resolve.source('./'),
-    module,
+    outDir,
+    rootDir,
+    module: 'ES2015',
     moduleResolution: 'node',
     ignoreDeprecations: '6.0',
     esModuleInterop: true,
@@ -75,7 +69,7 @@ const makeConfig = (
     allowJs: true,
     target: 'ES2020',
     lib: ['ES2023', 'dom'],
-    types,
+    types: ['node', 'jest'],
     noEmit: false,
     skipLibCheck: true,
     allowSyntheticDefaultImports: true,
@@ -100,56 +94,84 @@ const pipeSource = async (
   }));
 };
 
-const execTsc = async (directory: string, args: string[]): Promise<string> => {
-  const tscScript = require.resolve('typescript/bin/tsc');
-  try {
-    const { stdout } = await promisify(cps.execFile)(
-      process.execPath,
-      [tscScript, ...args],
-      { cwd: directory },
-    );
-    return stdout;
-  } catch (error) {
-    const { stdout, stderr } = error as { stdout?: string; stderr?: string };
-
-    if (stdout) {
-      console.error(stdout);
-    }
-
-    if (stderr) {
-      console.error(stderr);
-    }
-
-    throw error;
-  }
+const diagnosticsFormatHost: ts.FormatDiagnosticsHost = {
+  getCanonicalFileName: (fileName) => fileName,
+  getCurrentDirectory: ts.sys.getCurrentDirectory,
+  getNewLine: () => ts.sys.newLine,
 };
 
-const compile = async (resolve: PathResolvers, log: Logger, demosAppRoot: string) => {
-  log.debug('compiling sources and unit tests');
+// Compiles all demos in one program. Returns the conversions that have compile errors.
+export const compileConversions = (
+  conversions: Conversion[],
+  demosRootDir: string,
+  log: Logger,
+): Set<Conversion> => {
+  log.debug('compiling sources');
 
-  const tsconfigFile = resolve.out(tsConfigFileName);
-  const antiForgeryTypes = path.join(demosAppRoot, 'shared/anti-forgery/index.d.ts');
+  // The program emits into this directory, and the writeFile callback redirects every file
+  // to the JS folder of its demo, so the directory is never created.
+  const emitDir = path.join(demosRootDir, '_ts-to-js-emit');
+  const antiForgeryTypes = path.join(demosRootDir, 'shared/anti-forgery/index.d.ts');
   const extraIncludes = fs.existsSync(antiForgeryTypes) ? [antiForgeryTypes] : [];
 
-  log.debug(`writing ${tsconfigFile}`);
-
-  await writeFile(
-    tsconfigFile,
-    JSON.stringify(
-      makeConfig(
-        resolve,
-        [resolve.source('./**/*')],
-        [resolve.source('./test/e2e*'), resolve.source('./jest.config.ts')],
-        ['node', 'jest'],
-        'ES2015',
-        extraIncludes,
-      ),
-      null,
-      2,
+  const config = ts.parseJsonConfigFileContent(
+    makeConfig(
+      demosRootDir,
+      emitDir,
+      [...conversions.map(({ temp }) => path.join(temp, '**/*')), ...extraIncludes],
+      conversions.flatMap(({ temp }) => [
+        path.join(temp, 'test/e2e*'),
+        path.join(temp, 'jest.config.ts'),
+      ]),
     ),
+    ts.sys,
+    demosRootDir,
   );
+  const program = ts.createProgram(config.fileNames, config.options);
 
-  await execTsc(resolve.source('./'), ['--build', tsconfigFile]);
+  const conversionsByTemp = new Map(
+    conversions.map((conversion) => [path.resolve(conversion.temp), conversion]),
+  );
+  const findConversion = (fileName: string): Conversion | undefined => {
+    for (let dir = path.dirname(path.resolve(fileName)); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+      const conversion = conversionsByTemp.get(dir);
+      if (conversion) {
+        return conversion;
+      }
+    }
+    return undefined;
+  };
+
+  const emitResult = program.emit(undefined, (fileName, text, writeByteOrderMark, onError) => {
+    const compiledFile = path.resolve(demosRootDir, path.relative(emitDir, fileName));
+    const conversion = findConversion(compiledFile);
+
+    if (!conversion) {
+      onError?.(`${compiledFile} is outside the converted demos`);
+      return;
+    }
+
+    const target = path.join(conversion.out, path.relative(conversion.temp, compiledFile));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    ts.sys.writeFile(target, text, writeByteOrderMark);
+  });
+
+  const diagnostics = [
+    ...config.errors,
+    ...ts.getPreEmitDiagnostics(program),
+    ...emitResult.diagnostics,
+  ];
+
+  if (diagnostics.length > 0) {
+    console.error(ts.formatDiagnostics(diagnostics, diagnosticsFormatHost));
+  }
+
+  const failed = new Set<Conversion>();
+  diagnostics.forEach(({ file }) => {
+    const conversion = file && findConversion(file.fileName);
+    (conversion ? [conversion] : conversions).forEach((item) => failed.add(item));
+  });
+  return failed;
 };
 
 const copyAssets = async (resolve: PathResolvers, log: Logger) => {
@@ -171,13 +193,13 @@ const copyEverything = async (resolve: PathResolvers, log: Logger) => {
 const strip = async (resolve: PathResolvers, log: Logger) => {
   log.debug('stripping JS example');
 
-  await redundantAssets.map(async (asset) => {
+  await Promise.all(redundantAssets.map(async (asset) => {
     const files = await platformGlob(resolve.out(asset));
-    await files.map(async (file) => {
+    await Promise.all(files.map(async (file) => {
       log.debug(`! ${file}`);
       await remove(file);
-    });
-  });
+    }));
+  }));
 };
 
 // eslint-disable-next-line require-await
@@ -222,45 +244,46 @@ const patchImports = async (resolve: PathResolvers, log: Logger) => {
   log.debug('imports patching done');
 };
 
-const PRETTIFY_CHUNK_SIZE = 50;
-
-const formatOutputs = async (
-  outDirs: string[],
-  demosRootDir: string,
-  prettierCwd: string,
-  prettierConfig: string,
-  eslintConfig: string,
-) => {
+const formatWithPrettier = async (outDirs: string[], demosRootDir: string) => {
+  const config = path.join(demosRootDir, '.prettierrc.json');
   // index.html is excluded — it's generated by the demo builder, not authored here.
-  const prettierPatterns = outDirs
-    .map((outDir) => quoteShellArg(`${path.resolve(outDir)}${path.sep}*.{js,jsx}`))
-    .join(' ');
-  const eslintPatterns = outDirs
-    .map((outDir) => quoteShellArg(
-      toPosixPath(path.relative(demosRootDir, outDir)),
-    ))
-    .join(' ');
+  const files = outDirs.flatMap((outDir) => fs.readdirSync(outDir)
+    .filter((name) => /\.jsx?$/.test(name))
+    .map((name) => path.join(outDir, name)));
 
-  const prettierCommand = [
-    'prettier',
-    '--write',
-    prettierPatterns,
-    '--config',
-    prettierConfig,
-    '--single-attribute-per-line',
-    '--print-width 100',
-  ].join(' ');
-  const eslintCommand = [
-    'eslint',
-    '--fix',
-    eslintPatterns,
-    '--config',
-    eslintConfig,
-    '--ignore-pattern "*.tsbuildinfo"',
-  ].join(' ');
+  for (const file of files) {
+    const source = await readFile(file, 'utf8');
+    const options = await prettier.resolveConfig(file, { config });
+    const formatted = await prettier.format(source, {
+      ...options,
+      filepath: file,
+      printWidth: 100,
+      singleAttributePerLine: true,
+    });
 
-  await exec(prettierCommand, { cwd: prettierCwd });
-  await exec(eslintCommand, { cwd: demosRootDir });
+    if (formatted !== source) {
+      await writeFile(file, formatted);
+    }
+  }
+};
+
+const fixWithEslint = async (outDirs: string[], demosRootDir: string) => {
+  const eslint = new ESLint({
+    cwd: demosRootDir,
+    fix: true,
+    overrideConfigFile: path.join(demosRootDir, 'eslint.config.mjs'),
+  });
+  const results = await eslint.lintFiles(
+    outDirs.map((outDir) => toPosixPath(path.relative(demosRootDir, outDir))),
+  );
+
+  await ESLint.outputFixes(results);
+
+  if (results.some(({ errorCount }) => errorCount > 0)) {
+    const formatter = await eslint.loadFormatter('stylish');
+
+    throw new Error(await formatter.format(results));
+  }
 };
 
 export const prettifyOutputs = async (
@@ -275,15 +298,10 @@ export const prettifyOutputs = async (
   }
 
   log.debug('running Prettier');
+  await formatWithPrettier(uniqueOutDirs, demosRootDir);
 
-  const prettierConfig = quoteShellArg(path.join(demosRootDir, '.prettierrc.json'));
-  const eslintConfig = quoteShellArg(path.join(demosRootDir, 'eslint.config.mjs'));
-
-  const prettierCwd = uniqueOutDirs[0];
-
-  for (const chunk of splitArrayIntoSubarrays(uniqueOutDirs, PRETTIFY_CHUNK_SIZE)) {
-    await formatOutputs(chunk, demosRootDir, prettierCwd, prettierConfig, eslintConfig);
-  }
+  log.debug('running ESLint');
+  await fixWithEslint(uniqueOutDirs, demosRootDir);
 };
 
 const hasTypescriptFiles = async (resolve: PathResolver) => {
@@ -293,11 +311,23 @@ const hasTypescriptFiles = async (resolve: PathResolver) => {
   return files.length > 0;
 };
 
-export const converter = async (
+const getResolvers = ({ temp, out }: Conversion): PathResolvers => ({
+  source: _.partial(path.resolve, temp),
+  out: _.partial(path.resolve, out),
+});
+
+export const removeTempDir = async ({ temp }: Conversion, log: Logger) => {
+  log.debug(`removing temp directory: ${temp}`);
+  await remove(temp);
+};
+
+// Copies the demo sources to a temporary directory for compileConversions.
+// Returns null if the demo has no TypeScript files.
+export const prepareConversion = async (
   sourceDir: string,
   outDir: string,
   log: Logger,
-): Promise<boolean> => {
+): Promise<Conversion | null> => {
   log.debug('TS to JS example converter starting');
   log.debug(`sourceDir: ${sourceDir}`);
   log.debug(`outDir: ${outDir}`);
@@ -306,37 +336,40 @@ export const converter = async (
     platformGlob = _.partial(glob, _, { windowsPathsNoEscape: true }) as any;
   }
 
-  const tempDir = path.join(sourceDir, '../_temp');
   const sourceDirResolver = _.partial(path.resolve, sourceDir);
-  const tempDirResolver = _.partial(path.resolve, tempDir);
 
   if (!await hasTypescriptFiles(sourceDirResolver)) {
     log.info(`No TypeScript files found in ${sourceDir}. Skipping...`);
-    return false;
+    return null;
   }
+
+  const conversion: Conversion = {
+    source: sourceDir,
+    out: outDir,
+    temp: path.join(sourceDir, '../_temp'),
+  };
+  const resolve = getResolvers(conversion);
 
   log.debug(`touching ${outDir}`);
   await emptyDir(outDir);
-  log.debug(`touching ${tempDir}`);
-  await emptyDir(tempDir);
-
-  await copyEverything({ source: sourceDirResolver, out: tempDirResolver }, log);
-
-  const demosAppRoot = path.resolve(sourceDir, '..', '..', '..', '..');
-  const resolve = {
-    source: tempDirResolver,
-    out: _.partial(path.resolve, outDir),
-  };
+  log.debug(`touching ${conversion.temp}`);
+  await emptyDir(conversion.temp);
 
   try {
+    await copyEverything({ source: sourceDirResolver, out: resolve.source }, log);
     await patchImportsPreCompile(resolve, log);
-    await compile(resolve, log, demosAppRoot);
-    await copyAssets(resolve, log);
-    await patchImports(resolve, log);
-    await strip(resolve, log);
-    return true;
-  } finally {
-    log.debug(`removing temp directory: ${tempDir}`);
-    await remove(tempDir);
+  } catch (error) {
+    await removeTempDir(conversion, log);
+    throw error;
   }
+
+  return conversion;
+};
+
+export const completeConversion = async (conversion: Conversion, log: Logger) => {
+  const resolve = getResolvers(conversion);
+
+  await copyAssets(resolve, log);
+  await patchImports(resolve, log);
+  await strip(resolve, log);
 };
