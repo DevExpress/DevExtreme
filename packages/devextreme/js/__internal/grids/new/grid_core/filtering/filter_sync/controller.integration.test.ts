@@ -119,6 +119,7 @@ const TEST_CASES_GROUPS: TestCasesGroup[] = [
 ];
 
 // NOTE: Skip tests because FilterSync feature disabled
+// eslint-disable-next-line jest/no-disabled-tests
 describe.skip('FilterSync', () => {
   TEST_CASES_GROUPS.forEach(({
     groupName,

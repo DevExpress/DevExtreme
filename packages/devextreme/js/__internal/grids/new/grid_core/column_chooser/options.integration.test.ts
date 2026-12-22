@@ -243,23 +243,19 @@ describe('Options', () => {
     });
 
     it.each<{
-      mode?: ColumnChooserMode;
+      mode?: ColumnChooserMode; result: string[];
     }>([
-      { mode: undefined },
-      { mode: 'select' },
-      { mode: 'dragAndDrop' },
-    ])('mode: $value', ({ mode }) => {
+      { mode: undefined, result: ['none'] },
+      { mode: 'select', result: ['selectAll', 'normal'] },
+      { mode: 'dragAndDrop', result: ['none'] },
+    ])('mode: $mode', ({ mode, result }) => {
       setupOpened({
         columnChooser: { enabled: true, mode },
       });
 
       const treeView = getTreeViewInstance();
 
-      if (mode === 'select') {
-        expect(['selectAll', 'normal']).toContain(treeView.option('showCheckBoxesMode'));
-      } else {
-        expect(['none']).toContain(treeView.option('showCheckBoxesMode'));
-      }
+      expect(result).toContain(treeView.option('showCheckBoxesMode'));
     });
 
     it.each<{

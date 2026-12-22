@@ -431,16 +431,13 @@ describe('columnsPinningCommand', () => {
     });
 
     it('accepts fixedPosition=null and parses it to undefined', () => {
-      const result = columnsPinningCommand.schema.safeParse({
+      const result = columnsPinningCommand.schema.parse({
         dataField: 'name',
         fixed: true,
         fixedPosition: null,
       });
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.fixedPosition).toBeUndefined();
-      }
+      expect(result.fixedPosition).toBeUndefined();
     });
 
     it('rejects when dataField is missing', () => {

@@ -103,11 +103,7 @@ describe('render utils tests', () => {
           it(`should return correct classes if isFirstGroupCell: ${isFirstGroupCell}, isLastGroupCell: ${isLastGroupCell}, className: ${className}`, () => {
             const result = getGroupCellClasses(isFirstGroupCell, isLastGroupCell, className).trim();
             const assert = (value: string, not: boolean): void => {
-              if (not) {
-                expect(result).not.toContain(value);
-              } else {
-                expect(result).toContain(value);
-              }
+              expect(result.includes(value)).toBe(!not);
             };
 
             assert('dx-scheduler-first-group-cell', !isFirstGroupCell);
