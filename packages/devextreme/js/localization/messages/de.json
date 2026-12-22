@@ -453,6 +453,9 @@
         "dxChat-toolCallResultLabel": "Ergebnis",
         "dxChat-toolCallsTitle": "Tools: {0}",
         "dxChat-toolCallError": "Fehler",
+        "dxChat-reasoningActiveTitle": "Thinking...",
+        "dxChat-reasoningTitle": "Reasoning",
+        "dxChat-reasoningDurationTitle": "Thought for {0} sec",
 
         "dxColorView-ariaRed": "Rot",
         "dxColorView-ariaGreen": "Grün",

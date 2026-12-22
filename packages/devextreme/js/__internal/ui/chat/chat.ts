@@ -137,6 +137,9 @@ class Chat extends Widget<Properties> {
         showInMessageTemplate: false,
         expandAll: false,
       },
+      reasoningOptions: {
+        showInMessageTemplate: false,
+      },
       onMessageDeleted: undefined,
       onMessageDeleting: undefined,
       onMessageEditCanceled: undefined,
@@ -235,6 +238,7 @@ class Chat extends Widget<Properties> {
       dayHeaderFormat,
       messageTimestampFormat,
       toolCallOptions,
+      reasoningOptions,
       typingUsers = [],
     } = this.option();
 
@@ -257,6 +261,7 @@ class Chat extends Widget<Properties> {
       dayHeaderFormat,
       messageTimestampFormat,
       toolCallOptions,
+      reasoningOptions,
       typingUsers,
       isLoading,
       onMessageEditingStart: (e) => {
@@ -827,6 +832,7 @@ class Chat extends Widget<Properties> {
         this._messageList.option(name, this._getEmptyViewTemplate());
         break;
       case 'toolCallOptions':
+      case 'reasoningOptions':
         this._messageList.option(name, this.option(name));
         break;
       case 'reloadOnChange':

@@ -3,13 +3,14 @@ import { getPublicElement } from '@js/core/element';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type {
-  Attachment, AttachmentDownloadClickEvent, Message, ToolCall,
+  Attachment, AttachmentDownloadClickEvent, Message, Reasoning, ToolCall,
 } from '@js/ui/chat';
 import type { WidgetOptions } from '@js/ui/widget/ui.widget';
 import { ICON_CLASS } from '@ts/core/utils/icon';
 import type { OptionChanged } from '@ts/core/widget/types';
 import Widget from '@ts/core/widget/widget';
 import FileView from '@ts/ui/chat/file_view/file_view';
+import ReasoningView from '@ts/ui/chat/reasoning_view/reasoning_view';
 import ToolCallView from '@ts/ui/chat/tool_call_view/tool_call_view';
 
 export const CHAT_MESSAGEBUBBLE_CLASS = 'dx-chat-messagebubble';
@@ -32,12 +33,16 @@ export interface Properties extends WidgetOptions<MessageBubble> {
   toolCalls?: ToolCall[];
   showToolCalls?: boolean;
   expandAllToolCalls?: boolean;
+  reasoning?: Reasoning;
+  showReasoning?: boolean;
   onAttachmentDownloadClick?: (e: AttachmentDownloadClickEvent) => void;
   template?: ((message: Message, container: Element) => void) | null;
 }
 
 class MessageBubble extends Widget<Properties> {
   _$content!: dxElementWrapper;
+
+  _reasoningView?: ReasoningView;
 
   _$toolCalls?: dxElementWrapper;
 
@@ -51,6 +56,7 @@ class MessageBubble extends Widget<Properties> {
       text: '',
       template: null,
       showToolCalls: true,
+      showReasoning: true,
     };
   }
 
@@ -65,9 +71,38 @@ class MessageBubble extends Widget<Properties> {
     this._renderContentContainer();
     this._renderAttachmentsElement();
 
+    this._renderReasoning();
     this._renderToolCalls();
     this._updateContent();
     this._renderAttachments();
+  }
+
+  _renderReasoning(): void {
+    const {
+      reasoning, showReasoning, text: answer, isDeleted, type,
+    } = this.option();
+    const isActive = !answer && !reasoning?.isCompleted;
+    const isVisible = showReasoning && !isDeleted && type !== 'image'
+      && !!reasoning && (isActive || !!reasoning.text);
+
+    if (!isVisible) {
+      this._reasoningView?.$element().remove();
+      this._reasoningView = undefined;
+
+      return;
+    }
+
+    const { text, duration } = reasoning;
+
+    if (this._reasoningView) {
+      this._reasoningView.option({ text, duration, isActive });
+    } else {
+      this._reasoningView = this._createComponent(
+        $('<div>').prependTo(this.$element()),
+        ReasoningView,
+        { text, duration, isActive },
+      );
+    }
   }
 
   _renderToolCallsElement(): void {
@@ -79,7 +114,13 @@ class MessageBubble extends Widget<Properties> {
     this._$toolCalls = undefined;
 
     if (toolCalls?.length && !isDeleted && showToolCalls && type !== 'image') {
-      this._$toolCalls = $('<div>').prependTo(this.$element());
+      this._$toolCalls = $('<div>');
+
+      if (this._reasoningView) {
+        this._$toolCalls.insertAfter(this._reasoningView.$element());
+      } else {
+        this._$toolCalls.prependTo(this.$element());
+      }
     }
   }
 
@@ -189,7 +230,7 @@ class MessageBubble extends Widget<Properties> {
     }
   }
 
-  _updateMessageData(property: string, value: string | boolean | undefined): void {
+  _updateMessageData(property: string, value: string | boolean | Reasoning | undefined): void {
     const messageData = this.$element().data(MESSAGE_DATA_KEY) || {};
 
     messageData[property] = value;
@@ -211,11 +252,13 @@ class MessageBubble extends Widget<Properties> {
           this._renderToolCalls();
         }
 
+        this._renderReasoning();
         this._updateContent();
         this._renderAttachmentsElement();
         this._renderAttachments();
         break;
       case 'type':
+        this._renderReasoning();
         this._renderToolCallsElement();
         this._renderToolCalls();
         this._updateContent();
@@ -229,6 +272,14 @@ class MessageBubble extends Widget<Properties> {
         this._renderToolCallsElement();
         this._renderToolCalls();
         this._updateContent();
+        break;
+      case 'reasoning':
+        this._updateMessageData(name, this.option().reasoning);
+        this._renderReasoning();
+
+        if (this.option().template) {
+          this._updateContent();
+        }
         break;
       case 'isEdited':
         this._updateMessageData(name, value);

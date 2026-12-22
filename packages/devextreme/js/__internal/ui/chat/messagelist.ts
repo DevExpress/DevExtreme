@@ -14,7 +14,7 @@ import { getHeight } from '@js/core/utils/size';
 import { isDate, isDefined } from '@js/core/utils/type';
 import type { DxEvent } from '@js/events';
 import type {
-  AttachmentDownloadClickEvent, Message, TextMessage, ToolCallProperties, User,
+  AttachmentDownloadClickEvent, Message, ReasoningProperties, TextMessage, ToolCallProperties, User,
 } from '@js/ui/chat';
 import type dxContextMenu from '@js/ui/context_menu';
 import type { Item as ContextMenuItem } from '@js/ui/context_menu';
@@ -97,6 +97,7 @@ export interface Properties extends WidgetOptions<MessageList> {
   showDayHeaders: boolean;
   messageTemplate?: MessageTemplate;
   toolCallOptions?: ToolCallProperties;
+  reasoningOptions?: ReasoningProperties;
   emptyViewTemplate?: EmptyViewTemplate;
   dayHeaderFormat?: Format;
   messageTimestampFormat?: Format;
@@ -280,6 +281,7 @@ class MessageList extends Widget<Properties> {
       messageTimestampFormat,
       messageTemplate,
       toolCallOptions,
+      reasoningOptions,
       onAttachmentDownloadClick,
     } = this.option();
 
@@ -294,6 +296,7 @@ class MessageList extends Widget<Properties> {
       messageTimestampFormat,
       messageTemplate,
       toolCallOptions,
+      reasoningOptions,
       onAttachmentDownloadClick,
     });
   }
@@ -851,6 +854,7 @@ class MessageList extends Widget<Properties> {
       case 'showMessageTimestamp':
       case 'messageTemplate':
       case 'toolCallOptions':
+      case 'reasoningOptions':
       case 'emptyViewTemplate':
       case 'dayHeaderFormat':
       case 'messageTimestampFormat':

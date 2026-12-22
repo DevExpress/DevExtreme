@@ -6,7 +6,12 @@ import $ from '@js/core/renderer';
 import dateSerialization from '@js/core/utils/date_serialization';
 import { isDate, isDefined } from '@js/core/utils/type';
 import type {
-  AttachmentDownloadClickEvent, ImageMessage, Message, TextMessage, ToolCallProperties,
+  AttachmentDownloadClickEvent,
+  ImageMessage,
+  Message,
+  ReasoningProperties,
+  TextMessage,
+  ToolCallProperties,
 } from '@js/ui/chat';
 import type { WidgetOptions } from '@js/ui/widget/ui.widget';
 import type { OptionChanged } from '@ts/core/widget/types';
@@ -43,6 +48,7 @@ export interface Properties extends WidgetOptions<MessageGroup> {
   messageTimestampFormat?: Format;
   messageTemplate?: MessageTemplate;
   toolCallOptions?: ToolCallProperties;
+  reasoningOptions?: ReasoningProperties;
   onAttachmentDownloadClick?: (e: AttachmentDownloadClickEvent) => void;
 }
 
@@ -124,7 +130,9 @@ class MessageGroup extends Widget<Properties> {
   }
 
   _getMessageBubbleOptions(message: Message): MessageBubbleProperties {
-    const { messageTemplate, toolCallOptions, onAttachmentDownloadClick } = this.option();
+    const {
+      messageTemplate, toolCallOptions, reasoningOptions, onAttachmentDownloadClick,
+    } = this.option();
 
     const { isDeleted, type, attachments } = message;
 
@@ -136,6 +144,8 @@ class MessageGroup extends Widget<Properties> {
       toolCalls: (message as TextMessage).toolCalls,
       showToolCalls: !messageTemplate || !!toolCallOptions?.showInMessageTemplate,
       expandAllToolCalls: toolCallOptions?.expandAll,
+      reasoning: (message as TextMessage).reasoning,
+      showReasoning: !messageTemplate || !!reasoningOptions?.showInMessageTemplate,
     };
 
     if (type === 'image') {
@@ -317,6 +327,7 @@ class MessageGroup extends Widget<Properties> {
       case 'showMessageTimestamp':
       case 'messageTemplate':
       case 'toolCallOptions':
+      case 'reasoningOptions':
       case 'messageTimestampFormat':
       case 'onAttachmentDownloadClick':
         this._invalidate();

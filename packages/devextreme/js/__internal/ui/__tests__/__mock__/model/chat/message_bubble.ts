@@ -4,8 +4,10 @@ import {
   CHAT_MESSAGEBUBBLE_DELETED_CLASS,
   CHAT_MESSAGEBUBBLE_HAS_IMAGE_CLASS,
 } from '@ts/ui/chat/messagebubble';
+import { CHAT_REASONING_CLASSES } from '@ts/ui/chat/reasoning_view/reasoning_view';
 import { CHAT_TOOL_CALL_CLASSES } from '@ts/ui/chat/tool_call_view/tool_call_view';
 
+import { ReasoningModel } from './reasoning';
 import { ToolCallModel } from './tool_call';
 
 export class MessageBubbleModel {
@@ -33,6 +35,12 @@ export class MessageBubbleModel {
 
   public getChildClassNames(): string[] {
     return Array.from(this.root.children).map((child) => child.classList[0]);
+  }
+
+  public getReasoning(): ReasoningModel | null {
+    const element = this.root.querySelector<HTMLElement>(`.${CHAT_REASONING_CLASSES.view}`);
+
+    return element ? new ReasoningModel(element) : null;
   }
 
   public getToolCallsElement(): HTMLElement | null {
