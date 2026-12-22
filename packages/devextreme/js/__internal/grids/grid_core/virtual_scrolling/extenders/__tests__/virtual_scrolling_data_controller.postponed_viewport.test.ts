@@ -92,6 +92,20 @@ const trackChanges = (instance: GridInstance): DataChange[] => {
   return changes;
 };
 
+const failNextLoad = (instance: GridInstance, loads: LoadOptions[]): void => {
+  const store = instance.getDataSource().store() as CustomStore;
+
+  jest.spyOn(store, 'load').mockImplementationOnce((loadOptions) => {
+    const result = Deferred<LoadResult>();
+
+    loads.push(loadOptions as LoadOptions);
+    // eslint-disable-next-line no-restricted-globals
+    setTimeout(() => { result.reject(new Error('The load failed')); }, LOAD_DELAY);
+
+    return result.promise() as ReturnType<CustomStore['load']>;
+  });
+};
+
 const expectViewportRowsLoaded = (instance: GridInstance, loads: LoadOptions[]): void => {
   expect(loads).toHaveLength(2);
   expect(loads[1].skip).toBeGreaterThan(0);
@@ -182,18 +196,8 @@ describe('Virtual scrolling data controller — viewport scrolled during a load 
   it('loads the viewport rows after a failed reload', async () => {
     const loads: LoadOptions[] = [];
     const { instance } = await createGrid(loads);
-    const store = instance.getDataSource().store() as CustomStore;
 
-    jest.spyOn(store, 'load').mockImplementationOnce(() => {
-      const result = Deferred<LoadResult>();
-
-      loads.push({ skip: 0 });
-      // eslint-disable-next-line no-restricted-globals
-      setTimeout(() => { result.reject(new Error('The load failed')); }, LOAD_DELAY);
-
-      return result.promise() as ReturnType<CustomStore['load']>;
-    });
-
+    failNextLoad(instance, loads);
     instance.getDataSource().reload().catch(() => {});
     await scrollDuringLoad(instance);
 
@@ -215,5 +219,62 @@ describe('Virtual scrolling data controller — viewport scrolled during a load 
     expect(loads).toHaveLength(2);
     expect(refreshChanges).toHaveLength(2);
     expect(refreshChanges.every((change) => change.repaintChangesOnly === true)).toBe(true);
+  });
+
+  it('loads the viewport rows after a failed refresh()', async () => {
+    const loads: LoadOptions[] = [];
+    const { instance } = await createGrid(loads);
+
+    failNextLoad(instance, loads);
+    instance.refresh().catch(() => {});
+    await scrollDuringLoad(instance);
+
+    expectViewportRowsLoaded(instance, loads);
+  });
+
+  it('loads the viewport rows after its own load fails', async () => {
+    const loads: LoadOptions[] = [];
+    const { instance } = await createGrid(loads);
+
+    failNextLoad(instance, loads);
+    scrollTo(instance, SCROLL_POSITION * 2);
+    await scrollDuringLoad(instance);
+
+    expectViewportRowsLoaded(instance, loads);
+  });
+
+  it('handles the postponed load as a scroll load', async () => {
+    const loads: LoadOptions[] = [];
+    const { instance } = await createGrid(loads);
+    const dataController = instance.getController('data');
+    const viewportChangingStates: boolean[] = [];
+
+    dataController.loadingChanged.add((isLoading: boolean) => {
+      if (isLoading) {
+        viewportChangingStates.push(dataController.isViewportChanging());
+      }
+    });
+
+    scrollTo(instance, SCROLL_POSITION);
+    jest.advanceTimersByTime(SCROLL_DELAY);
+    scrollTo(instance, SCROLL_POSITION * 2);
+    await settle();
+
+    expect(viewportChangingStates).toEqual([true, true]);
+  });
+
+  it('does not load the old data source when it is replaced during a scroll load', async () => {
+    const loads: LoadOptions[] = [];
+    const newLoads: LoadOptions[] = [];
+    const { instance } = await createGrid(loads);
+
+    scrollTo(instance, SCROLL_POSITION);
+    jest.advanceTimersByTime(SCROLL_DELAY);
+    scrollTo(instance, SCROLL_POSITION * 2);
+    instance.option('dataSource', createStore(newLoads));
+    await settle();
+
+    expect(loads).toHaveLength(1);
+    expect(newLoads.length).toBeGreaterThan(0);
   });
 });

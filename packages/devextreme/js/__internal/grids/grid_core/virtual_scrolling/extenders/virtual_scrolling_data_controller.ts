@@ -1,3 +1,4 @@
+import { CANCELED_TOKEN } from '@js/common/data/data_source/utils';
 import $ from '@js/core/renderer';
 import browser from '@js/core/utils/browser';
 import type { DeferredObj } from '@js/core/utils/deferred';
@@ -864,6 +865,10 @@ export const virtualScrollingDataControllerExtender = (
       this._needUpdateDimensions = undefined;
     }).done(() => {
       this.handlePagesLoaded(viewportChanging);
+    }).fail((error: unknown) => {
+      if (error !== CANCELED_TOKEN) {
+        this.loadPostponedViewport();
+      }
     });
   }
 
@@ -875,10 +880,7 @@ export const virtualScrollingDataControllerExtender = (
       this._updateVisiblePageIndex();
     }
 
-    if (this._needUpdateViewportAfterLoading) {
-      this._needUpdateViewportAfterLoading = false;
-      this.loadViewport({ checkLoadedParamsOnly: true });
-    }
+    this.loadPostponedViewport();
   }
 
   private loadPostponedViewport(): void {
