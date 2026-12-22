@@ -15,12 +15,17 @@ import {
   waitWebFont,
 } from '@js/ui/themes';
 import type { Item, Properties } from '@js/ui/toolbar';
+import { getPublicElement } from '@ts/core/element';
 import { BindableTemplate } from '@ts/core/templates/bindable_template';
 import type { TemplateBase } from '@ts/core/templates/template_base';
 import type { OptionChanged } from '@ts/core/widget/types';
 import type { SupportedKeys } from '@ts/core/widget/widget';
 import CollectionWidgetAsync from '@ts/ui/collection/collection_widget.async';
-import type { CollectionItemKey, CollectionWidgetBaseProperties } from '@ts/ui/collection/collection_widget.base';
+import type {
+  CollectionItemKey,
+  CollectionWidgetBaseProperties,
+  PostprocessRenderItemInfo,
+} from '@ts/ui/collection/collection_widget.base';
 import type { FocusRestoreTarget, RovingTabIndexController } from '@ts/ui/toolbar/internal/keyboard.navigation';
 import {
   setupRovingKeyboard,
@@ -34,8 +39,11 @@ import {
   releaseNavigationKeys,
   wrapSpaceKey,
 } from '@ts/ui/toolbar/internal/roving.utils';
+import ToolbarItem from '@ts/ui/toolbar/internal/toolbar.item';
 import {
+  filterVisible,
   getItemFocusTarget,
+  getOuterComponents,
 } from '@ts/ui/toolbar/toolbar.utils';
 
 import {
@@ -85,6 +93,8 @@ export interface ToolbarBaseProperties<
 class ToolbarBase<
   TProperties extends ToolbarBaseProperties = ToolbarBaseProperties,
 > extends CollectionWidgetAsync<TProperties, Item> {
+  static ItemClass = ToolbarItem;
+
   _$toolbarItemsContainer!: dxElementWrapper;
 
   _$beforeSection!: dxElementWrapper;
@@ -98,6 +108,15 @@ class ToolbarBase<
   _navigator?: RovingTabIndexController;
 
   _pendingFocusTarget?: FocusRestoreTarget;
+
+  _isItemStateUpdating?: boolean;
+
+  _isTabIndexUpdateScheduled?: boolean;
+
+  _itemComponentHandlers!: {
+    optionChanged: (e: { name: string }) => void;
+    disposing: () => void;
+  };
 
   _getSynchronizableOptionsForCreateComponent(): string[] {
     return super._getSynchronizableOptionsForCreateComponent().filter((item) => item !== 'disabled');
@@ -150,6 +169,8 @@ class ToolbarBase<
         model: rawModel,
         parent: this,
       });
+
+      this._processItemContent($container);
     }, ['text', 'html', 'widget', 'options'], integrationOptions?.watchMethod);
 
     this._templateManager.addDefaultTemplates({
@@ -160,6 +181,17 @@ class ToolbarBase<
 
   _init(): void {
     super._init();
+
+    this._itemComponentHandlers = {
+      optionChanged: ({ name }): void => {
+        if (name === 'visible' || name === 'disabled') {
+          this._scheduleTabIndexUpdate();
+        }
+      },
+      disposing: (): void => {
+        this._scheduleTabIndexUpdate();
+      },
+    };
 
     if (!this.option('allowKeyboardNavigation')) {
       this.option('focusStateEnabled', false);
@@ -293,11 +325,62 @@ class ToolbarBase<
 
   _getVisibleItems($itemElements?: dxElementWrapper): dxElementWrapper {
     const $items = $itemElements ?? this._itemContainer().find(`${this._itemSelector()}, .${DROP_DOWN_MENU_BUTTON_CLASS}`);
-    return $items.filter(':visible');
+    return filterVisible($items, this.$element());
   }
 
   _resetRovingTabIndex(): void {
+    if (this._isItemStateUpdating) {
+      return;
+    }
+
     this._navigator?.resetRovingTabIndex(this._itemContainer());
+  }
+
+  _updateItemState(update: () => void): void {
+    if (!this._navigator || this._isItemStateUpdating) {
+      update();
+      return;
+    }
+
+    const target = this._navigator.captureFocusedItem();
+
+    this._isItemStateUpdating = true;
+    try {
+      update();
+    } finally {
+      this._isItemStateUpdating = false;
+    }
+
+    this._resetRovingTabIndex();
+    this._navigator?.restoreFocusFromTurnedOffItem(target);
+  }
+
+  _processItemContent($content: dxElementWrapper): void {
+    getOuterComponents($content).forEach((component) => {
+      Object.entries(this._itemComponentHandlers).forEach(([eventName, handler]) => {
+        component.off(eventName, handler);
+        component.on(eventName, handler);
+      });
+    });
+
+    this._resetRovingTabIndex();
+  }
+
+  // A component raises the events before it applies the new value or leaves the DOM.
+  _scheduleTabIndexUpdate(): void {
+    if (!this._navigator || this._isItemStateUpdating || this._isTabIndexUpdateScheduled) {
+      return;
+    }
+
+    const target = this._navigator.captureFocusedItem();
+
+    this._isTabIndexUpdateScheduled = true;
+    // eslint-disable-next-line @typescript-eslint/no-floating-promises
+    Promise.resolve().then(() => {
+      this._isTabIndexUpdateScheduled = false;
+      this._resetRovingTabIndex();
+      this._navigator?.restoreFocusFromTurnedOffItem(target);
+    });
   }
 
   _handleActivationAtNavLevel($focused: dxElementWrapper, e: KeyboardEvent): void {
@@ -609,6 +692,23 @@ class ToolbarBase<
     return $itemElement;
   }
 
+  _postprocessRenderItem(args: PostprocessRenderItemInfo<Item>): void {
+    super._postprocessRenderItem(args);
+
+    this._processItemContent($(args.itemElement));
+  }
+
+  _refreshItem($item: dxElementWrapper, item: Item): void {
+    const { focusedElement } = this.option();
+    const isFocusedElement = $item.is(focusedElement);
+
+    super._refreshItem($item, item);
+
+    if (isFocusedElement) {
+      this.option('focusedElement', getPublicElement(this._findItemElementByItem(item)));
+    }
+  }
+
   _renderGroupedItems(): void {
     const { items: groups = [] } = this.option();
     each(groups, (groupIndex, group: ToolbarGroup) => {
@@ -680,6 +780,7 @@ class ToolbarBase<
   _visibilityChanged(visible: boolean): void {
     if (visible) {
       this._arrangeItems();
+      this._resetRovingTabIndex();
     }
   }
 

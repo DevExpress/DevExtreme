@@ -41,7 +41,7 @@ exports[`Rendering should be rendered correctly 1`] = `
                     aria-readonly="false"
                     class="dx-widget dx-checkbox"
                     role="checkbox"
-                    tabindex="-1"
+                    tabindex="0"
                   >
                     <input
                       type="hidden"
