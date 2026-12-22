@@ -94,7 +94,7 @@
   ],
   "dependencies": {
     "@angular-devkit/schematics": "catalog:angular",
-    "devextreme-schematics": "^2.0.0",
+    "devextreme-schematics": "^2.1.0",
     "inferno-server": "catalog:"
   },
   "schematics": "./schematics/collection.json",
