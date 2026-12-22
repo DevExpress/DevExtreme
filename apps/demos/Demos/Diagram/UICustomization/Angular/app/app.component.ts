@@ -2,7 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   Component, enableProdMode, inject, viewChild,
 } from '@angular/core';
-import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 
 import { DxDiagramModule, DxDiagramComponent } from 'devextreme-angular';
 import type { DxDiagramTypes } from 'devextreme-angular/ui/diagram';
@@ -47,6 +47,6 @@ export class AppComponent {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
   ],
 });
