@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "baseUrl": "./",
+    "rootDir": "./src",
     "skipLibCheck": true,
     "lib": [
       "ES2020",

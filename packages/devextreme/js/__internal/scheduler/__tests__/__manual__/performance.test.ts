@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-disabled-tests, jest/expect-expect */
 import {
   describe, it,
 } from '@jest/globals';

@@ -68,6 +68,7 @@ const afterTest = (): void => {
 
 describe('AI data', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when prompt is set', () => {

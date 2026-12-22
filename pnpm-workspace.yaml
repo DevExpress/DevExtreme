@@ -22,8 +22,6 @@ minimumReleaseAgeExclude:
   - "devexpress-gantt"
   - "@devexpress/utils"
   - "eslint-config-devextreme@2.0.2"
-  - "devextreme-exceljs-fork@6.0.0"
-  - "devextreme-schematics@2.0.0"
 
 overrides:
   "flat-cache@3>rimraf": ^6.1.4
@@ -63,6 +61,8 @@ overrides:
   "terser@>=5.0.0 <5.51.3": ^5.51.3
   "tar@>=7.0.0 <8.0.2": 8.0.2
   "semver@>=7.0.0 <7.8.6": ^7.8.6
+  "parse5@>=7.0.0 <8.1.1": ^8.1.1
+  "probe-image-size@<=7.4.0": ^7.5.0
 catalog:
   axe-core: 4.13.0
   "@axe-core/playwright": 4.13.0
@@ -71,8 +71,8 @@ catalog:
   inferno-server: ^8.2.3
   devexpress-diagram: 2.2.33
   devexpress-gantt: 4.1.73
-  devextreme-exceljs-fork: 6.0.0
-  devextreme-quill: 1.8.0
+  devextreme-exceljs-fork: 6.0.1
+  devextreme-quill: 1.8.1
   "@eslint/js": 10.0.1
   eslint: 10.14.0
   eslint-config-devextreme: 2.0.2

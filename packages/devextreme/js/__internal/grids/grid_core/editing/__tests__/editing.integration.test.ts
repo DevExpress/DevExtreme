@@ -65,6 +65,7 @@ describe('DataGrid editing', () => {
       Address: '4 Westmoreland Pl.',
     }];
   });
+
   afterEach(afterTest);
 
   describe('Command buttons', () => {
@@ -121,6 +122,36 @@ describe('DataGrid editing', () => {
       await flushAsync();
 
       // assert
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not trigger onClick when onKeyDown prevents Space', async () => {
+      const onClick = jest.fn();
+      let preventSpaceOnce = true;
+      await createDataGrid({
+        dataSource: [{ id: 1 }],
+        columns: ['id', { type: 'buttons', buttons: [{ text: 'custom', onClick }] }],
+        onKeyDown: (e) => {
+          if (preventSpaceOnce) {
+            e.event?.preventDefault();
+            preventSpaceOnce = false;
+          }
+        },
+      });
+
+      const button = document.querySelector(`#${GRID_CONTAINER_ID} .dx-command-edit .dx-link`) as HTMLElement;
+      button.focus();
+      dispatchSpace(button, 'keydown');
+      dispatchSpace(button, 'keydown', true);
+      dispatchSpace(button, 'keyup');
+      await flushAsync();
+
+      expect(onClick).not.toHaveBeenCalled();
+
+      dispatchSpace(button, 'keydown');
+      dispatchSpace(button, 'keyup');
+      await flushAsync();
+
       expect(onClick).toHaveBeenCalledTimes(1);
     });
   });

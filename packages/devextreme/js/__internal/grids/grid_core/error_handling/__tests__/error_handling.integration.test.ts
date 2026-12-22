@@ -54,6 +54,7 @@ const reload = async (instance: DataGridInstance): Promise<void> => {
 
 describe('DataGrid error handling', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('error row rendering on a data error', () => {

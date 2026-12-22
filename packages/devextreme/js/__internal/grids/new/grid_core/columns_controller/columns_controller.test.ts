@@ -138,6 +138,7 @@ describe('ColumnsController', () => {
       expect(columns.find((col) => col.name === 'extra')).toBeUndefined();
     });
   });
+
   describe('visibleColumns', () => {
     it('should contain visible columns', () => {
       const { columnsController } = setup({
@@ -171,6 +172,7 @@ describe('ColumnsController', () => {
       ]);
     });
   });
+
   describe('nonVisibleColumns', () => {
     it('should contain non visible columns', () => {
       const { columnsController } = setup({
@@ -316,7 +318,7 @@ describe('ColumnsController', () => {
       });
     });
 
-    it('should not be overridden by another column public option change', () => {
+    it('should not be overridden by another public option change of the same column', () => {
       const { options, columnsController } = setup(
         {
           columns: [{

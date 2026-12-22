@@ -16,6 +16,7 @@ import { DataController } from './data_controller';
 beforeAll(() => {
   jest.spyOn(logger, 'error').mockImplementation(() => {});
 });
+
 afterAll(() => {
   jest.restoreAllMocks();
 });
@@ -70,8 +71,9 @@ describe('Options', () => {
     });
 
     describe('when it is true', () => {
-      it.skip('should cache previously loaded pages', () => {});
-      it.skip('should clear cache if not only pageIndex changed', () => {});
+      it.todo('should cache previously loaded pages');
+
+      it.todo('should clear cache if not only pageIndex changed');
     });
   });
 
@@ -87,6 +89,7 @@ describe('Options', () => {
         expect(dataController.dataSource.peek()).toBe(dataSource);
       });
     });
+
     describe('when it is array', () => {
       it('should normalize to DataSource with given items', () => {
         const data = [{ a: 1 }, { b: 2 }];
@@ -98,6 +101,7 @@ describe('Options', () => {
         expect(dataSource.items()).toEqual(data);
       });
     });
+
     describe('when it is empty', () => {
       it('should should normalize to empty DataSource', () => {
         const { dataController } = setup({});
@@ -122,6 +126,7 @@ describe('Options', () => {
         expect(dataSource.key()).toBe('myKeyExpr');
       });
     });
+
     describe('when dataSource is DataSource instance', () => {
       it('should be ignored', () => {
         const { dataController } = setup({
@@ -175,6 +180,7 @@ describe('Options', () => {
         expect(items).toHaveLength(2);
       });
     });
+
     describe('when it is false', () => {
       it('should turn on pagination', () => {
         const { dataController } = setup({

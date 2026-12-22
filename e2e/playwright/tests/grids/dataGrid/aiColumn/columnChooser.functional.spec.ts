@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { ColumnChooserMode } from 'devextreme/artifacts/npm/devextreme/common/grids';
+import type { ColumnChooserMode } from 'devextreme/common/grids';
 import { expect, test } from '../../../../fixtures';
 import { DEFAULT_SELECTOR } from '../../../../helpers/const';
 import { createWidget } from '../../../../helpers/createWidget';

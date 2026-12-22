@@ -3,13 +3,13 @@ import {
 } from '@jest/globals';
 import type { Properties as DataGridProperties } from '@js/ui/data_grid';
 import Toolbar from '@js/ui/toolbar';
+import { PREDEFINED_TOOLBAR_ITEM_ORDER } from '@ts/grids/data_grid/header_panel/const';
 import {
   afterTest,
   beforeTest,
   createDataGrid,
   type DataGridInstance,
 } from '@ts/grids/grid_core/__tests__/__mock__/helpers/utils';
-import { DEFAULT_TOOLBAR_ITEM_NAMES } from '@ts/grids/grid_core/header_panel/const';
 import type { ToolbarItem } from '@ts/grids/grid_core/header_panel/types';
 
 const EXPECTED_ITEM_NAMES = [
@@ -65,6 +65,7 @@ const createGridWithAllItems = async (): Promise<{
 
 describe('Header panel predefined toolbar items', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should pass the predefined items to onToolbarPreparing in a fixed order', async () => {
@@ -79,10 +80,10 @@ describe('Header panel predefined toolbar items', () => {
     expect(getRenderedItemNames(instance)).toEqual(EXPECTED_ITEM_NAMES);
   });
 
-  it('should list every predefined item in the default item names', async () => {
+  it('should list every predefined item, and only those, in the predefined toolbar item order', async () => {
     const { getPreparedItemNames } = await createGridWithAllItems();
 
-    expect(new Set(getPreparedItemNames())).toEqual(new Set(DEFAULT_TOOLBAR_ITEM_NAMES));
+    expect(new Set(getPreparedItemNames())).toEqual(new Set(PREDEFINED_TOOLBAR_ITEM_ORDER));
   });
 
   it.each([

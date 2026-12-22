@@ -10,6 +10,7 @@ import {
 
 describe('TreeList Batch Editing', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should not move an invalid row from another page to the current page after a failed save', async () => {

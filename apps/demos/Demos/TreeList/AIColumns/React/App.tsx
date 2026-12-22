@@ -15,7 +15,7 @@ import Employee from './Employee.tsx';
 import Status from './Status.tsx';
 
 const onAIColumnRequestCreating = (
-  e: TreeListTypes.AIColumnRequestCreatingEvent<EmployeeType>
+  e: TreeListTypes.AIColumnRequestCreatingEvent<EmployeeType>,
 ) => {
   e.data = e.data.map((item: EmployeeType) => ({
     ID: item.ID,

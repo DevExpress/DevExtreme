@@ -10,6 +10,7 @@ import {
 
 describe('Grid', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when column caption has a newline character', () => {

@@ -18,6 +18,7 @@ describe('normalizeFilterWithSelectors', () => {
       expect(res).toStrictEqual(filter);
     });
   });
+
   describe('when remoteOperations=false', () => {
     it('should return replace column dataField with selector', () => {
       const res = normalizeFilterWithSelectors(filter, columns, false);

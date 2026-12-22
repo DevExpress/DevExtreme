@@ -20,7 +20,11 @@
 #
 # Current GitHub Actions workflow runs in mode #1 (native, no Docker)
 
-trap "echo 'Interrupted!' && kill -9 0" TERM INT
+# Not on a GitHub runner: the runner is in the same process group,
+# and `kill -9 0` would kill it before it can report that the job stopped.
+if [ "$GITHUBACTION" != "true" ]; then
+    trap "echo 'Interrupted!' && kill -9 0" TERM INT
+fi
 
 export DEVEXTREME_TEST_CI=true
 
@@ -131,8 +135,6 @@ function run_test_impl {
         --disable-checker-imaging
         --disable-image-animation-resync
         --use-gl="swiftshader"
-        --disable-features=PaintHolding
-        --disable-features=ScriptStreaming
         --disable-features=LazyFrameLoading
         --font-render-hinting=none
         --disable-font-subpixel-positioning

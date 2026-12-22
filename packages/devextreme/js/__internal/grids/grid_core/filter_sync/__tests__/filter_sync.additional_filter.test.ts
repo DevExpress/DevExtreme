@@ -44,6 +44,7 @@ const getAdditionalFilter = (
 
 describe('Filter sync additional filter', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when filter sync is active and a column is excluded', () => {

@@ -273,6 +273,7 @@ describe('Options', () => {
     });
 
     // NOTE: Skip test because FilterSync feature disabled
+    // eslint-disable-next-line jest/no-disabled-tests
     it.skip.each<{
       filterValue: FilterValue; result: number;
     }>([
@@ -536,8 +537,9 @@ describe('Options', () => {
     }>([
       { value: ['B'], result: ['B'] },
       { value: ['B', 'C', 'D'], result: ['B', 'C', 'D'] },
-      { value: [() => {}], result: [() => {}] },
-      { value: ['B', () => {}, 'D'], result: ['B', () => {}, 'D'] },
+      // NOTE: We cannot test custom selector fn here.
+      { value: [() => {}], result: [expect.any(Function)] },
+      { value: ['B', () => {}, 'D'], result: ['B', expect.any(Function), 'D'] },
     ])('search.searchExpr: $value', ({ value, result }) => {
       const cardView = setup({
         dataSource: [
@@ -563,14 +565,7 @@ describe('Options', () => {
 
       const searchExpr = instance.option('searchExpr');
 
-      searchExpr.forEach((expr, idx) => {
-        if (typeof result[idx] === 'function') {
-          // NOTE: We cannot test custom selector fn here.
-          expect(typeof expr).toBe('function');
-        } else {
-          expect(expr).toEqual(result[idx]);
-        }
-      });
+      expect(searchExpr).toEqual(result);
     });
 
     it.each<{

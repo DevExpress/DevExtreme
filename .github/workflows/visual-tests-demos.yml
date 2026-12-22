@@ -379,7 +379,6 @@ jobs:
       continue-on-error: true
       working-directory: apps/demos
       env:
-        DEBUG: 'eslint:cli-engine,stylelint:standalone'
         NODE_OPTIONS: --max-old-space-size=8192
       run: pnpm exec nx lint
 
@@ -780,6 +779,7 @@ jobs:
         # tools/playwright/flakyReporter.ts stamps every flaky test it records with the job it ran in.
         FLAKY_REPORT_JOB: ${{ matrix.CONSTEL }}-screenshots-${{ matrix.THEME }}
         FLAKY_REPORT_BASE_BRANCH: ${{ github.base_ref || github.event.merge_group.base_ref || github.ref_name }}
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job

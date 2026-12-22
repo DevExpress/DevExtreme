@@ -10,7 +10,7 @@ interface EmployeeProps {
 const EmployeeComponent = ({ employeeID }: EmployeeProps) => {
   const employee = useMemo<Employee | undefined>(
     () => employees.find((e: Employee) => e.ID === employeeID),
-    [employeeID]
+    [employeeID],
   );
 
   return <button className='task__link-button'>{ employee?.Name }</button>;

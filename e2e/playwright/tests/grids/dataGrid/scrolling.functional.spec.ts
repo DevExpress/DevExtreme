@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import type { Scrollable } from 'devextreme/common';
-import type { LoadOptions, LoadResult } from 'devextreme/artifacts/npm/devextreme/common/data';
+import type { LoadOptions, LoadResult } from 'devextreme/common/data';
 import type { Properties } from 'devextreme/ui/data_grid';
-import type { ScrollEventInfo } from 'devextreme/artifacts/npm/devextreme/ui/scroll_view/ui.scrollable';
+import type { ScrollEventInfo } from 'devextreme/ui/scroll_view/ui.scrollable';
 import { expect, test } from '../../../fixtures';
 import { mockApi } from '../../../helpers/apiMock';
 import { DEFAULT_SELECTOR, OTHER_CONTAINER_SELECTOR } from '../../../helpers/const';

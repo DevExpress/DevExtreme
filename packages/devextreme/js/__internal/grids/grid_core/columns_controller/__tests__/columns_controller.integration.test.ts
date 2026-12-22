@@ -18,6 +18,7 @@ import {
 
 describe('getFilteringColumns', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should include data columns that allow filtering', async () => {
@@ -57,6 +58,7 @@ describe('getFilteringColumns', () => {
 
 describe('column fixing enablement', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it.each([
@@ -81,6 +83,7 @@ describe('column fixing enablement', () => {
 
 describe('column generation', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should generate columns when an empty data source receives data', async () => {
@@ -105,6 +108,7 @@ describe('observable column customization', () => {
       },
     });
   });
+
   afterEach(() => {
     afterTest();
     variableWrapper.resetInjection();
@@ -130,6 +134,7 @@ describe('observable column customization', () => {
 
 describe('fixed column layout', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should preserve band colspan across fixed header rows without changing source columns', async () => {
@@ -167,6 +172,7 @@ describe('fixed column layout', () => {
 
 describe('getVisibleColumns', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should keep null row indexes equivalent to omitted indexes', async () => {
@@ -185,6 +191,7 @@ describe('getVisibleColumns', () => {
 
 describe('sort and group selectors', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should skip empty sort and group selectors', async () => {
@@ -205,6 +212,7 @@ describe('sort and group selectors', () => {
 
 describe('column filter expressions', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should forward filter target and preserve column callback context', async () => {
@@ -241,6 +249,7 @@ describe('column filter expressions', () => {
 
 describe('column data type inference', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should finish type inference before reading raw values for serialization', async () => {
@@ -294,6 +303,7 @@ describe('Bugs', () => {
     jest.spyOn(errors, 'log').mockImplementation(jest.fn());
     jest.spyOn(errors, 'Error').mockImplementation(() => ({}) as ReturnType<typeof errors.Error>);
   });
+
   afterEach(afterTest);
 
   describe('T1319739 - DataGrid - Columns are misaligned after adding a column at runtime', () => {

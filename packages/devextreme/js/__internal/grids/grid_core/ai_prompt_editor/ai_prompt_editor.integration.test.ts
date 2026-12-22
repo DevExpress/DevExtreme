@@ -51,6 +51,7 @@ const afterTest = (): void => {
 
 describe('AIPromptEditor', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when creating an instance', () => {
@@ -132,9 +133,7 @@ describe('AIPromptEditor', () => {
         },
       ]);
     });
-  });
 
-  describe('when creating an instance', () => {
     it('should create TextArea using createComponent', () => {
       const { POM } = createAIPromptEditor({ popupOptions: { visible: true } });
 
@@ -151,9 +150,7 @@ describe('AIPromptEditor', () => {
         },
       ]);
     });
-  });
 
-  describe('when creating an instance', () => {
     it('should create ProgressBar using createComponent', () => {
       const { POM } = createAIPromptEditor({ popupOptions: { visible: true } });
 
@@ -228,6 +225,7 @@ describe('AIPromptEditor', () => {
 
 describe('Regenerate Data button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when no initial value is provided', () => {
@@ -284,6 +282,7 @@ describe('Regenerate Data button', () => {
 
 describe('Apply button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when no initial value is provided', () => {
@@ -376,6 +375,7 @@ describe('Apply button', () => {
 
 describe('Stop button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when editor is created', () => {
@@ -391,6 +391,7 @@ describe('Stop button', () => {
 
 describe('TextArea', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when editor is created', () => {
@@ -406,6 +407,7 @@ describe('TextArea', () => {
 
 describe('Public Methods', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when toggleApplyButtonVisibility is called', () => {

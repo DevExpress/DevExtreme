@@ -40,6 +40,7 @@ const createLegacyVirtualRowsGrid = async (
 
 describe('Virtual scrolling data controller — rows loader changes', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should fire a refresh with the visible items when the loader passes no change', async () => {
