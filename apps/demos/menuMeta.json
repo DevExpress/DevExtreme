@@ -192,6 +192,21 @@
                 "DemoType": "Web"
               }
             ]
+          },
+          {
+            "Name": "Reasoning Visualization",
+            "Equivalents": "Reasoning, Thinking, Chain of Thought, Thought Process, Reasoning Summary, AI Reasoning, Reasoning Steps",
+            "Demos": [
+              {
+                "Title": "Reasoning Visualization",
+                "Name": "ReasoningVisualization",
+                "Widget": "Chat",
+                "Badge": "AI",
+                "TopLevel": true,
+                "Modules": "html-react-parser,openai,unified",
+                "DemoType": "Web"
+              }
+            ]
           }
         ]
       },
@@ -4573,6 +4588,20 @@
                 "Widget": "Chat",
                 "Badge": "AI",
                 "Modules": "openai",
+                "DemoType": "Web"
+              }
+            ]
+          },
+          {
+            "Name": "Reasoning Visualization",
+            "Equivalents": "Reasoning, Thinking, Chain of Thought, Thought Process, Reasoning Summary, AI Reasoning, Reasoning Steps",
+            "Demos": [
+              {
+                "Title": "Reasoning Visualization",
+                "Name": "ReasoningVisualization",
+                "Widget": "Chat",
+                "Badge": "AI",
+                "Modules": "html-react-parser,openai,unified",
                 "DemoType": "Web"
               }
             ]

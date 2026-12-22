@@ -166,6 +166,9 @@ const CSP_DEMO_ALLOWLIST = {
   'Chat/ToolCallVisualization': {
     'connect-src': DEMO_OPENAI_CONNECT_SRC,
   },
+  'Chat/ReasoningVisualization': {
+    'connect-src': DEMO_OPENAI_CONNECT_SRC,
+  },
   'Scheduler/CellTemplates': {
     'img-src': ['data:'],
   },
@@ -249,6 +252,9 @@ const CSP_FRAMEWORK_ALLOWLIST = {
       'script-src': ["'unsafe-inline'"],
     },
     'Chat/ToolCallVisualization': {
+      'script-src': ["'unsafe-inline'"],
+    },
+    'Chat/ReasoningVisualization': {
       'script-src': ["'unsafe-inline'"],
     },
     'TreeList/AIColumns': {
