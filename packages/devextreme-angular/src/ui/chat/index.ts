@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 
 
-import type { default as dxChat, Alert, Message, AttachmentDownloadClickEvent, DisposingEvent, InitializedEvent, InputFieldTextChangedEvent, MessageDeletedEvent, MessageDeletingEvent, MessageEditCanceledEvent, MessageEditingStartEvent, MessageEnteredEvent, MessageUpdatedEvent, MessageUpdatingEvent, OptionChangedEvent, TypingEndEvent, TypingStartEvent, SendButtonProperties, ToolCallProperties, User } from 'devextreme/ui/chat';
+import type { default as dxChat, Alert, Message, AttachmentDownloadClickEvent, DisposingEvent, InitializedEvent, InputFieldTextChangedEvent, MessageDeletedEvent, MessageDeletingEvent, MessageEditCanceledEvent, MessageEditingStartEvent, MessageEnteredEvent, MessageUpdatedEvent, MessageUpdatingEvent, OptionChangedEvent, TypingEndEvent, TypingStartEvent, ReasoningProperties, SendButtonProperties, ToolCallProperties, User } from 'devextreme/ui/chat';
 import type { default as DataSource, DataSourceOptions } from 'devextreme/data/data_source';
 import type { Store } from 'devextreme/data/store';
 import type { Format } from 'devextreme/common/core/localization';
@@ -59,6 +59,8 @@ import { DxoChatEditingModule } from 'devextreme-angular/ui/chat/nested';
 import { DxoChatFileUploaderOptionsModule } from 'devextreme-angular/ui/chat/nested';
 import { DxiChatItemModule } from 'devextreme-angular/ui/chat/nested';
 import { DxoChatMessageTimestampFormatModule } from 'devextreme-angular/ui/chat/nested';
+import { DxoChatReasoningModule } from 'devextreme-angular/ui/chat/nested';
+import { DxoChatReasoningOptionsModule } from 'devextreme-angular/ui/chat/nested';
 import { DxoChatSendButtonOptionsModule } from 'devextreme-angular/ui/chat/nested';
 import { DxoChatSpeechRecognitionConfigModule } from 'devextreme-angular/ui/chat/nested';
 import { DxoChatSpeechToTextOptionsModule } from 'devextreme-angular/ui/chat/nested';
@@ -313,6 +315,17 @@ export class DxChatComponent extends DxComponent implements OnDestroy, OnChanges
     }
     set messageTimestampFormat(value: Format) {
         this._setOption('messageTimestampFormat', value);
+    }
+
+    /**
+     * [descr:dxChatOptions.reasoningOptions]
+     */
+    @Input()
+    get reasoningOptions(): ReasoningProperties {
+        return this._getOption('reasoningOptions');
+    }
+    set reasoningOptions(value: ReasoningProperties) {
+        this._setOption('reasoningOptions', value);
     }
 
     /**
@@ -635,6 +648,11 @@ export class DxChatComponent extends DxComponent implements OnDestroy, OnChanges
     /**
      * This member supports the internal infrastructure and is not intended to be used directly from your code.
      */
+    @Output() reasoningOptionsChange: EventEmitter<ReasoningProperties>;
+
+    /**
+     * This member supports the internal infrastructure and is not intended to be used directly from your code.
+     */
     @Output() reloadOnChangeChange: EventEmitter<boolean>;
 
     /**
@@ -749,6 +767,7 @@ export class DxChatComponent extends DxComponent implements OnDestroy, OnChanges
             { emit: 'itemsChange' },
             { emit: 'messageTemplateChange' },
             { emit: 'messageTimestampFormatChange' },
+            { emit: 'reasoningOptionsChange' },
             { emit: 'reloadOnChangeChange' },
             { emit: 'rtlEnabledChange' },
             { emit: 'sendButtonOptionsChange' },
@@ -835,6 +854,8 @@ export class DxChatComponent extends DxComponent implements OnDestroy, OnChanges
     DxoChatFileUploaderOptionsModule,
     DxiChatItemModule,
     DxoChatMessageTimestampFormatModule,
+    DxoChatReasoningModule,
+    DxoChatReasoningOptionsModule,
     DxoChatSendButtonOptionsModule,
     DxoChatSpeechRecognitionConfigModule,
     DxoChatSpeechToTextOptionsModule,
@@ -867,6 +888,8 @@ export class DxChatComponent extends DxComponent implements OnDestroy, OnChanges
     DxoChatFileUploaderOptionsModule,
     DxiChatItemModule,
     DxoChatMessageTimestampFormatModule,
+    DxoChatReasoningModule,
+    DxoChatReasoningOptionsModule,
     DxoChatSendButtonOptionsModule,
     DxoChatSpeechRecognitionConfigModule,
     DxoChatSpeechToTextOptionsModule,

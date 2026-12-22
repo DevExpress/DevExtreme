@@ -8,7 +8,7 @@ import dxChat, {
 import { Component as BaseComponent, IHtmlOptions, ComponentRef, NestedComponentMeta } from "./core/component";
 import NestedOption from "./core/nested-option";
 
-import type { Message, AttachmentDownloadClickEvent, DisposingEvent, InitializedEvent, MessageDeletedEvent, MessageDeletingEvent, MessageEditCanceledEvent, MessageEditingStartEvent, MessageEnteredEvent, MessageUpdatedEvent, MessageUpdatingEvent, TypingEndEvent, TypingStartEvent, Attachment as ChatAttachment, User as ChatUser, ToolCall as ChatToolCall, MessageType, SendButtonAction, SendButtonClickEvent, ToolCallStatus } from "devextreme/ui/chat";
+import type { Message, AttachmentDownloadClickEvent, DisposingEvent, InitializedEvent, MessageDeletedEvent, MessageDeletingEvent, MessageEditCanceledEvent, MessageEditingStartEvent, MessageEnteredEvent, MessageUpdatedEvent, MessageUpdatingEvent, TypingEndEvent, TypingStartEvent, Attachment as ChatAttachment, User as ChatUser, Reasoning as ChatReasoning, ToolCall as ChatToolCall, MessageType, SendButtonAction, SendButtonClickEvent, ToolCallStatus } from "devextreme/ui/chat";
 import type { DisposingEvent as FileUploaderDisposingEvent, InitializedEvent as FileUploaderInitializedEvent, BeforeSendEvent, ContentReadyEvent, DropZoneEnterEvent, DropZoneLeaveEvent, FilesUploadedEvent, OptionChangedEvent, ProgressEvent, UploadAbortedEvent, UploadedEvent, UploadErrorEvent, UploadStartedEvent, ValueChangedEvent, UploadHttpMethod, FileUploadMode } from "devextreme/ui/file_uploader";
 import type { DisposingEvent as SpeechToTextDisposingEvent, InitializedEvent as SpeechToTextInitializedEvent, ContentReadyEvent as SpeechToTextContentReadyEvent, OptionChangedEvent as SpeechToTextOptionChangedEvent, CustomSpeechRecognizer as SpeechToTextCustomSpeechRecognizer, EndEvent, ErrorEvent, ResultEvent, StartClickEvent, StopClickEvent, SpeechRecognitionConfig as SpeechToTextSpeechRecognitionConfig } from "devextreme/ui/speech_to_text";
 import type { DisposingEvent as ButtonGroupDisposingEvent, InitializedEvent as ButtonGroupInitializedEvent, ContentReadyEvent as ButtonGroupContentReadyEvent, OptionChangedEvent as ButtonGroupOptionChangedEvent, dxButtonGroupItem, ItemClickEvent, SelectionChangedEvent } from "devextreme/ui/button_group";
@@ -78,6 +78,7 @@ const Chat = memo(
         fileUploaderOptions: { optionName: "fileUploaderOptions", isCollectionItem: false },
         item: { optionName: "items", isCollectionItem: true },
         messageTimestampFormat: { optionName: "messageTimestampFormat", isCollectionItem: false },
+        reasoningOptions: { optionName: "reasoningOptions", isCollectionItem: false },
         sendButtonOptions: { optionName: "sendButtonOptions", isCollectionItem: false },
         speechToTextOptions: { optionName: "speechToTextOptions", isCollectionItem: false },
         suggestions: { optionName: "suggestions", isCollectionItem: false },
@@ -186,6 +187,7 @@ type IChatItemProps = React.PropsWithChildren<{
   id?: number | string;
   isDeleted?: boolean;
   isEdited?: boolean;
+  reasoning?: ChatReasoning;
   src?: string;
   text?: string;
   timestamp?: Date | number | string;
@@ -201,6 +203,7 @@ const _componentChatItem = (props: IChatItemProps) => {
       ExpectedChildren: {
         attachment: { optionName: "attachments", isCollectionItem: true },
         author: { optionName: "author", isCollectionItem: false },
+        reasoning: { optionName: "reasoning", isCollectionItem: false },
         toolCall: { optionName: "toolCalls", isCollectionItem: true }
       },
     },
@@ -369,6 +372,7 @@ type IItemProps = React.PropsWithChildren<{
   id?: number | string;
   isDeleted?: boolean;
   isEdited?: boolean;
+  reasoning?: ChatReasoning;
   src?: string;
   text?: string;
   timestamp?: Date | number | string;
@@ -392,6 +396,7 @@ const _componentItem = (props: IItemProps) => {
       ExpectedChildren: {
         attachment: { optionName: "attachments", isCollectionItem: true },
         author: { optionName: "author", isCollectionItem: false },
+        reasoning: { optionName: "reasoning", isCollectionItem: false },
         toolCall: { optionName: "toolCalls", isCollectionItem: true }
       },
       TemplateProps: [{
@@ -428,6 +433,44 @@ const _componentMessageTimestampFormat = (props: IMessageTimestampFormatProps) =
 };
 
 const MessageTimestampFormat = Object.assign<typeof _componentMessageTimestampFormat, NestedComponentMeta>(_componentMessageTimestampFormat, {
+  componentType: "option",
+});
+
+// owners:
+// ChatItem
+type IReasoningProps = React.PropsWithChildren<{
+  duration?: number;
+  isCompleted?: boolean;
+  text?: string;
+}>
+const _componentReasoning = (props: IReasoningProps) => {
+  return React.createElement(NestedOption<IReasoningProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "reasoning",
+    },
+  });
+};
+
+const Reasoning = Object.assign<typeof _componentReasoning, NestedComponentMeta>(_componentReasoning, {
+  componentType: "option",
+});
+
+// owners:
+// Chat
+type IReasoningOptionsProps = React.PropsWithChildren<{
+  showInMessageTemplate?: boolean;
+}>
+const _componentReasoningOptions = (props: IReasoningOptionsProps) => {
+  return React.createElement(NestedOption<IReasoningOptionsProps>, {
+    ...props,
+    elementDescriptor: {
+      OptionName: "reasoningOptions",
+    },
+  });
+};
+
+const ReasoningOptions = Object.assign<typeof _componentReasoningOptions, NestedComponentMeta>(_componentReasoningOptions, {
   componentType: "option",
 });
 
@@ -727,6 +770,10 @@ export {
   IItemProps,
   MessageTimestampFormat,
   IMessageTimestampFormatProps,
+  Reasoning,
+  IReasoningProps,
+  ReasoningOptions,
+  IReasoningOptionsProps,
   SendButtonOptions,
   ISendButtonOptionsProps,
   SpeechRecognitionConfig,

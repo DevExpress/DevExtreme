@@ -20,6 +20,8 @@ export {
   ToolCallStatus,
   ToolCall,
   ToolCallProperties,
+  Reasoning,
+  ReasoningProperties,
   MessageType,
   TextMessage,
   ImageMessage,

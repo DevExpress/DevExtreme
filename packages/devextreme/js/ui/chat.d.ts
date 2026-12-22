@@ -317,6 +317,43 @@ export type ToolCallProperties = {
  * @namespace DevExpress.ui.dxChat
  * @public
  */
+export type Reasoning = {
+    /**
+     * @docid
+     * @public
+     */
+    text?: string;
+    /**
+     * @docid
+     * @public
+     */
+    duration?: number;
+    /**
+     * @docid
+     * @public
+     */
+    isCompleted?: boolean;
+};
+
+/**
+ * @docid
+ * @namespace DevExpress.ui.dxChat
+ * @public
+ */
+export type ReasoningProperties = {
+    /**
+     * @docid
+     * @default false
+     * @public
+     */
+    showInMessageTemplate?: boolean;
+};
+
+/**
+ * @docid
+ * @namespace DevExpress.ui.dxChat
+ * @public
+ */
 export type MessageType = 'text' | 'image';
 
 /**
@@ -383,6 +420,11 @@ export type TextMessage = MessageBase & {
      * @public
      */
     toolCalls?: ToolCall[];
+    /**
+     * @docid
+     * @public
+     */
+    reasoning?: Reasoning;
 
     [key: string]: any;
 };
@@ -617,6 +659,11 @@ export interface dxChatOptions extends WidgetOptions<dxChat> {
      * @public
      */
     toolCallOptions?: ToolCallProperties;
+    /**
+     * @docid
+     * @public
+     */
+    reasoningOptions?: ReasoningProperties;
     /**
      * @docid
      * @default []

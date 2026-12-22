@@ -12037,6 +12037,10 @@ declare module DevExpress.ui {
      */
     toolCallOptions?: DevExpress.ui.dxChat.ToolCallProperties;
     /**
+     * [descr:dxChatOptions.reasoningOptions]
+     */
+    reasoningOptions?: DevExpress.ui.dxChat.ReasoningProperties;
+    /**
      * [descr:dxChatOptions.typingUsers]
      */
     typingUsers?: Array<DevExpress.ui.dxChat.User>;
@@ -35206,6 +35210,32 @@ declare module DevExpress.ui.dxChat {
    */
   export type MessageType = 'text' | 'image';
   /**
+   * [descr:Reasoning]
+   */
+  export type Reasoning = {
+    /**
+     * [descr:Reasoning.text]
+     */
+    text?: string;
+    /**
+     * [descr:Reasoning.duration]
+     */
+    duration?: number;
+    /**
+     * [descr:Reasoning.isCompleted]
+     */
+    isCompleted?: boolean;
+  };
+  /**
+   * [descr:ReasoningProperties]
+   */
+  export type ReasoningProperties = {
+    /**
+     * [descr:ReasoningProperties.showInMessageTemplate]
+     */
+    showInMessageTemplate?: boolean;
+  };
+  /**
    * [descr:SendButtonProperties]
    */
   export type SendButtonProperties = {
@@ -35242,6 +35272,10 @@ declare module DevExpress.ui.dxChat {
      * [descr:TextMessage.toolCalls]
      */
     toolCalls?: ToolCall[];
+    /**
+     * [descr:TextMessage.reasoning]
+     */
+    reasoning?: Reasoning;
 
     [key: string]: any;
   };

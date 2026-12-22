@@ -13,7 +13,7 @@ import {
     QueryList
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import type { Attachment, User, ToolCall, MessageType } from 'devextreme/ui/chat';
+import type { Attachment, User, Reasoning, ToolCall, MessageType } from 'devextreme/ui/chat';
 import type { ButtonType } from 'devextreme/common';
 
 import {
@@ -105,6 +105,14 @@ export class DxiChatItemComponent extends CollectionNestedOption implements Afte
     }
     set isEdited(value: boolean) {
         this._setOption('isEdited', value);
+    }
+
+    @Input()
+    get reasoning(): Reasoning {
+        return this._getOption('reasoning');
+    }
+    set reasoning(value: Reasoning) {
+        this._setOption('reasoning', value);
     }
 
     @Input()

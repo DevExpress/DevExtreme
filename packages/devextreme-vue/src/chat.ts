@@ -22,10 +22,12 @@ import {
  OptionChangedEvent,
  TypingEndEvent,
  TypingStartEvent,
+ ReasoningProperties,
  SendButtonProperties,
  ToolCallProperties,
  User,
  Attachment,
+ Reasoning,
  ToolCall,
  MessageType,
  SendButtonAction,
@@ -127,6 +129,7 @@ type AccessibleOptions = Pick<Properties,
   "onOptionChanged" |
   "onTypingEnd" |
   "onTypingStart" |
+  "reasoningOptions" |
   "reloadOnChange" |
   "rtlEnabled" |
   "sendButtonOptions" |
@@ -182,6 +185,7 @@ const componentConfig = {
     onOptionChanged: Function as PropType<((e: OptionChangedEvent) => void)>,
     onTypingEnd: Function as PropType<((e: TypingEndEvent) => void)>,
     onTypingStart: Function as PropType<((e: TypingStartEvent) => void)>,
+    reasoningOptions: Object as PropType<ReasoningProperties | Record<string, any>>,
     reloadOnChange: Boolean,
     rtlEnabled: Boolean,
     sendButtonOptions: Object as PropType<SendButtonProperties | Record<string, any>>,
@@ -233,6 +237,7 @@ const componentConfig = {
     "update:onOptionChanged": null,
     "update:onTypingEnd": null,
     "update:onTypingStart": null,
+    "update:reasoningOptions": null,
     "update:reloadOnChange": null,
     "update:rtlEnabled": null,
     "update:sendButtonOptions": null,
@@ -265,6 +270,7 @@ const componentConfig = {
       fileUploaderOptions: { isCollectionItem: false, optionName: "fileUploaderOptions" },
       item: { isCollectionItem: true, optionName: "items" },
       messageTimestampFormat: { isCollectionItem: false, optionName: "messageTimestampFormat" },
+      reasoningOptions: { isCollectionItem: false, optionName: "reasoningOptions" },
       sendButtonOptions: { isCollectionItem: false, optionName: "sendButtonOptions" },
       speechToTextOptions: { isCollectionItem: false, optionName: "speechToTextOptions" },
       suggestions: { isCollectionItem: false, optionName: "suggestions" },
@@ -353,6 +359,7 @@ const DxChatItemConfig = {
     "update:id": null,
     "update:isDeleted": null,
     "update:isEdited": null,
+    "update:reasoning": null,
     "update:src": null,
     "update:text": null,
     "update:timestamp": null,
@@ -366,6 +373,7 @@ const DxChatItemConfig = {
     id: [Number, String],
     isDeleted: Boolean,
     isEdited: Boolean,
+    reasoning: Object as PropType<Reasoning | Record<string, any>>,
     src: String,
     text: String,
     timestamp: [Date, Number, String],
@@ -383,6 +391,7 @@ const DxChatItem = defineComponent(DxChatItemConfig);
 (DxChatItem as any).$_expectedChildren = {
   attachment: { isCollectionItem: true, optionName: "attachments" },
   author: { isCollectionItem: false, optionName: "author" },
+  reasoning: { isCollectionItem: false, optionName: "reasoning" },
   toolCall: { isCollectionItem: true, optionName: "toolCalls" }
 };
 
@@ -610,6 +619,7 @@ const DxItemConfig = {
     "update:id": null,
     "update:isDeleted": null,
     "update:isEdited": null,
+    "update:reasoning": null,
     "update:src": null,
     "update:template": null,
     "update:text": null,
@@ -629,6 +639,7 @@ const DxItemConfig = {
     id: [Number, String],
     isDeleted: Boolean,
     isEdited: Boolean,
+    reasoning: Object as PropType<Reasoning | Record<string, any>>,
     src: String,
     template: {},
     text: String,
@@ -648,6 +659,7 @@ const DxItem = defineComponent(DxItemConfig);
 (DxItem as any).$_expectedChildren = {
   attachment: { isCollectionItem: true, optionName: "attachments" },
   author: { isCollectionItem: false, optionName: "author" },
+  reasoning: { isCollectionItem: false, optionName: "reasoning" },
   toolCall: { isCollectionItem: true, optionName: "toolCalls" }
 };
 
@@ -679,6 +691,44 @@ prepareConfigurationComponentConfig(DxMessageTimestampFormatConfig);
 const DxMessageTimestampFormat = defineComponent(DxMessageTimestampFormatConfig);
 
 (DxMessageTimestampFormat as any).$_optionName = "messageTimestampFormat";
+
+const DxReasoningConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:duration": null,
+    "update:isCompleted": null,
+    "update:text": null,
+  },
+  props: {
+    duration: Number,
+    isCompleted: Boolean,
+    text: String
+  }
+};
+
+prepareConfigurationComponentConfig(DxReasoningConfig);
+
+const DxReasoning = defineComponent(DxReasoningConfig);
+
+(DxReasoning as any).$_optionName = "reasoning";
+
+const DxReasoningOptionsConfig = {
+  emits: {
+    "update:isActive": null,
+    "update:hoveredElement": null,
+    "update:showInMessageTemplate": null,
+  },
+  props: {
+    showInMessageTemplate: Boolean
+  }
+};
+
+prepareConfigurationComponentConfig(DxReasoningOptionsConfig);
+
+const DxReasoningOptions = defineComponent(DxReasoningOptionsConfig);
+
+(DxReasoningOptions as any).$_optionName = "reasoningOptions";
 
 const DxSendButtonOptionsConfig = {
   emits: {
@@ -1009,6 +1059,8 @@ export {
   DxFileUploaderOptions,
   DxItem,
   DxMessageTimestampFormat,
+  DxReasoning,
+  DxReasoningOptions,
   DxSendButtonOptions,
   DxSpeechRecognitionConfig,
   DxSpeechToTextOptions,

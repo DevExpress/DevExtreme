@@ -8,7 +8,7 @@ import {
     ContentChildren,
     QueryList
 } from '@angular/core';
-import type { Attachment, User, ToolCall, MessageType } from 'devextreme/ui/chat';
+import type { Attachment, User, Reasoning, ToolCall, MessageType } from 'devextreme/ui/chat';
 
 import {
     DxIntegrationModule,
@@ -93,6 +93,14 @@ export class DxiChatChatItemComponent extends CollectionNestedOption {
     }
     set isEdited(value: boolean) {
         this._setOption('isEdited', value);
+    }
+
+    @Input()
+    get reasoning(): Reasoning {
+        return this._getOption('reasoning');
+    }
+    set reasoning(value: Reasoning) {
+        this._setOption('reasoning', value);
     }
 
     @Input()
