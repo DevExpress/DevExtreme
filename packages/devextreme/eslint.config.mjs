@@ -100,7 +100,6 @@ export default [
         },
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 6,
             sourceType: 'module',
             parserOptions: {
                 project: './tsconfig.json',
@@ -142,7 +141,6 @@ export default [
         },
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 6,
             sourceType: 'module',
             parserOptions: {
                 project: './tsconfig.json',
@@ -347,7 +345,6 @@ export default [
         files: ['js/__internal/**/*.ts?(x)'],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',
@@ -401,7 +398,6 @@ export default [
         files: ['js/__internal/**/*.ts?(x)'],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',
@@ -418,7 +414,6 @@ export default [
         files: ['js/__internal/scheduler/**/*.ts?(x)'],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',
@@ -482,7 +477,6 @@ export default [
         files: ['js/__internal/scheduler/header/**/*.ts?(x)'],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',
@@ -505,7 +499,6 @@ export default [
         ],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',
@@ -565,7 +558,6 @@ export default [
         files: ['js/__internal/**/*test.ts?(x)'],
         languageOptions: {
             parser: tsParser,
-            ecmaVersion: 5,
             sourceType: 'script',
             parserOptions: {
                 project: './tsconfig.json',

@@ -89,7 +89,6 @@ export default [
     ignores: ['**/*.d.ts'],
     languageOptions: {
       parser: tsParser,
-      ecmaVersion: 6,
       sourceType: 'module',
       parserOptions: {
         project: './tsconfig.json',
@@ -127,7 +126,6 @@ export default [
     files: ['**/*.d.ts'],
     languageOptions: {
       parser: tsParser,
-      ecmaVersion: 6,
       sourceType: 'module',
       parserOptions: {
         project: './tsconfig.json',

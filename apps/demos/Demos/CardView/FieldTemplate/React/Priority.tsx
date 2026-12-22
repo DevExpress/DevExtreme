@@ -9,7 +9,7 @@ interface PriorityProps {
 const PriorityComponent = ({ priorityID }: PriorityProps) => {
   const priority = useMemo<Priority | undefined>(
     () => priorities.find((p: Priority) => p.id === priorityID),
-    [priorityID]
+    [priorityID],
   );
 
   return (
