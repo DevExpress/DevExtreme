@@ -103,6 +103,7 @@ describe('week hiddenWeekDays support in header utils', () => {
       endDate: new Date(2026, 3, 11, 23, 59, 59, 999),
     });
   });
+
   it('should use first and last visible day for week caption', () => {
     expect(getCaptionInterval({
       date: new Date(2026, 3, 8), // Wednesday

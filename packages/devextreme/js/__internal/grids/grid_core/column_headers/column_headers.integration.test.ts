@@ -15,6 +15,7 @@ import {
 
 describe('Column Headers', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('headerCellTemplate', () => {

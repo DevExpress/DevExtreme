@@ -119,6 +119,7 @@ const trackDisabledOnPreparing = (): {
 
 describe('Export button (T1337649)', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should be named after export.texts.exportTo when several formats are offered', async () => {
@@ -137,6 +138,7 @@ describe('Export button (T1337649)', () => {
 
 describe('Export toolbar button', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('rendering', () => {

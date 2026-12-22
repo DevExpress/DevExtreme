@@ -65,6 +65,7 @@ describe('DataGrid editing', () => {
       Address: '4 Westmoreland Pl.',
     }];
   });
+
   afterEach(afterTest);
 
   describe('Command buttons', () => {

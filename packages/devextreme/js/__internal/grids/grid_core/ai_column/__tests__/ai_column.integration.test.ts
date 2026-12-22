@@ -33,6 +33,7 @@ const beforeTest = (): void => {
 
 describe('Options', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when alignment is left', () => {
@@ -829,6 +830,7 @@ describe('Options', () => {
 
 describe('columnOption', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should return a column by name', async () => {
@@ -1709,6 +1711,7 @@ describe('API Methods', () => {
         return aiIntegrationResult();
       },
     });
+
     it('should have no effect after the promise is resolved', async () => {
       const { instance } = await createDataGrid({
         dataSource: [
@@ -1745,6 +1748,7 @@ describe('API Methods', () => {
       expect(columnSendRequestResolved).toHaveBeenCalledTimes(1);
       expect(abortSpy).toHaveBeenCalledTimes(1);
     });
+
     it('should interrupt a promise and call abortSpy', async () => {
       const { instance } = await createDataGrid({
         dataSource: [
@@ -2627,6 +2631,7 @@ describe('API Methods', () => {
 
 describe('Popup', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should be visible when the ai.popup.visible is true (dynamic update)', async () => {
@@ -2941,6 +2946,7 @@ describe('Popup', () => {
 
 describe('Editor', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should pass editor options to the AI column prompt editor (initial rendering)', async () => {
@@ -3141,6 +3147,7 @@ describe('Editor', () => {
 
 describe('DropDownButton', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when prompt isn\'t set', () => {
@@ -3549,6 +3556,7 @@ describe('DropDownButton', () => {
 
 describe('Load panel', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when requesting an API service', () => {

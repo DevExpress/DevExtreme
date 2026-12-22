@@ -89,6 +89,7 @@ const getMessageStatusClass = ($message: dxElementWrapper): string => {
 
 describe('AIAssistantViewController', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('init', () => {

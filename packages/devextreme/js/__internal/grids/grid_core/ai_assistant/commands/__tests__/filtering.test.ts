@@ -96,6 +96,7 @@ const createGrid = async (
 
 describe('filterValueCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -636,6 +637,7 @@ describe('filterValueCommand', () => {
 
 describe('clearFilterCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

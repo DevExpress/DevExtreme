@@ -38,6 +38,7 @@ const withVisibleRows = async (
 
 describe('Grouping data controller data row index', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should count the group rows along with the data rows', async () => {

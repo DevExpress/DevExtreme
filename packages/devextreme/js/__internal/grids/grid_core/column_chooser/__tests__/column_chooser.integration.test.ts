@@ -15,6 +15,7 @@ describe('Bugs', () => {
     jest.spyOn(errors, 'log').mockImplementation(jest.fn());
     jest.spyOn(errors, 'Error').mockImplementation(() => ({}) as ReturnType<typeof errors.Error>);
   });
+
   afterEach(afterTest);
 
   describe('T1311329 - DataGrid - Column chooser hides a banded column on using search and recursive selection', () => {
@@ -267,6 +268,7 @@ describe('ColumnChooserViewController', () => {
     jest.spyOn(errors, 'log').mockImplementation(jest.fn());
     jest.spyOn(errors, 'Error').mockImplementation(() => ({}) as ReturnType<typeof errors.Error>);
   });
+
   afterEach(afterTest);
 
   describe('getPosition', () => {

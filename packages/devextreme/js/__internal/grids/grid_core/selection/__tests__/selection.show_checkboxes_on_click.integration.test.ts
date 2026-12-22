@@ -17,6 +17,7 @@ const SELECTION: DataGridProperties['selection'] = {
 
 describe('Deferred selection with showCheckBoxesMode: onClick', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('simple key', () => {
@@ -114,6 +115,7 @@ describe('Deferred selection with showCheckBoxesMode: onClick', () => {
 
 describe('showCheckBoxesMode: onClick while new rows wait for async templates', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should hide the row checkboxes once the rows are rendered', async () => {

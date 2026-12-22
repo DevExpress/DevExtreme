@@ -674,6 +674,7 @@ describe('Appointment Form', () => {
         .toBe((scheduler as any).resourceManager);
     });
   });
+
   describe('firstDayOfWeek', () => {
     beforeEach(() => {
       jest.spyOn(dateLocalization, 'firstDayOfWeekIndex').mockReturnValue(3);
@@ -953,6 +954,7 @@ describe('Appointment Form', () => {
         endDateTimeZone: undefined,
       });
     });
+
     it('should open appointment popup with correct data', async () => {
       const { scheduler, POM } = await createScheduler(getDefaultConfig());
 
@@ -1238,21 +1240,34 @@ describe('Appointment Popup', () => {
 
 describe('Appointment Popup Content', () => {
   it.todo('appointmentPopup should not prevent mouse/touch events by default (T968188)');
+
   it.todo('showAppointmentPopup should render a popup only once');
+
   it.todo('showAppointmentPopup should work correctly after scheduler repainting');
+
   it.todo('changing editing should work correctly after showing popup');
+
   it.todo('showAppointmentPopup should render a popup form only once');
+
   it.todo('showAppointmentPopup should render a popup content only once');
+
   it.todo('Recurrence editor should has right startDate after form items change');
+
   it.todo('There are no exceptions when select date on the appointment popup,if dates are undefined');
+
   it.todo('Validate works always before done click');
+
   it.todo('Load panel should not be shown if validation is fail');
+
   it.todo('Load panel should be hidden if event validation fail');
+
   it.todo('Load panel should be hidden at the second appointment form opening');
 });
 
 describe('Timezone Editors', () => {
   it.todo('timeZone editors should have correct options');
+
   it.todo('timeZone editor should have correct display value for timezones with different offsets');
+
   it.todo('dataSource of timezoneEditor should be filtered');
 });

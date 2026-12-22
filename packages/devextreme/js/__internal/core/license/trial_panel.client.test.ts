@@ -400,6 +400,7 @@ describe('trial panel client: options (trialExpired, libraries)', () => {
       expect(getText(getPanel())).toContain('libraries: First - Included in Subscriptions: Universal, DXperience.');
     });
   });
+
   describe('banner text', () => {
     it('should show the title, the links and the end of the text', () => {
       addTrigger({ libraries: 'DevExtreme', subscriptions: 'Universal, DXperience' });
@@ -437,6 +438,7 @@ describe('trial panel client: options (trialExpired, libraries)', () => {
       expect(getText(getPanel())).not.toContain('Second');
     });
   });
+
   describe('license id and license source', () => {
     it('should pass them to the trigger and the panel and not set them when they are not passed', () => {
       showTrialPanel(buyNow, licensingDoc, version, 'Universal', undefined, {

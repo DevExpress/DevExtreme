@@ -73,6 +73,7 @@ const isEventMarkedWith = (handler: jest.Mock, component: unknown): boolean => {
 
 describe('TreeList editing: row clicks', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('click (startEditAction: click)', () => {

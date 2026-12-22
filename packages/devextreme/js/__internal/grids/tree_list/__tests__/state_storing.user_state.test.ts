@@ -10,6 +10,7 @@ import {
 
 describe('TreeList user state', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should include the expandedRowKeys', async () => {

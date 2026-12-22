@@ -53,6 +53,7 @@ const createGrid = async (
 
 describe('columnsVisibilityCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -238,6 +239,7 @@ describe('columnsVisibilityCommand', () => {
 
 describe('columnsReorderCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -397,6 +399,7 @@ describe('columnsReorderCommand', () => {
 
 describe('columnsPinningCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {
@@ -654,6 +657,7 @@ describe('columnsPinningCommand', () => {
 
 describe('columnsResizeCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

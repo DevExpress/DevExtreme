@@ -35,6 +35,7 @@ const createGrid = async (
 
 describe('FilterSyncController.syncColumnOption', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a filter row option changes', () => {

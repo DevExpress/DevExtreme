@@ -37,6 +37,7 @@ describe('timezone utils', () => {
         'Etc/GMT+11',
       ];
     });
+
     afterAll(() => {
       timeZoneList.value = defaultTimeZones;
     });

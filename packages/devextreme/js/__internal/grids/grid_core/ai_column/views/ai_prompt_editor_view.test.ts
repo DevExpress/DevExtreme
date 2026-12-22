@@ -119,6 +119,7 @@ const afterTest = (): void => {
 
 describe('AIPromptEditorView', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('initialization', () => {

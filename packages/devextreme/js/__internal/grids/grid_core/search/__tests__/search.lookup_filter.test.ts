@@ -46,6 +46,7 @@ const getDataFieldFilter = (
 
 describe('Search over a lookup column', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the text matches a single lookup item', () => {

@@ -24,6 +24,7 @@ const createGrid = (rtlEnabled: boolean): ReturnType<typeof createDataGrid> => c
 
 describe('ColumnHeadersView horizontal scroll position', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when the headers are scrolled to a negative position in RTL', () => {

@@ -84,6 +84,7 @@ const emulateVisibilityByInvisibleClass = (): void => {
 
 describe('RowsView content update with repaintChangesOnly', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   describe('when a row is updated', () => {

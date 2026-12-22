@@ -46,6 +46,7 @@ const createGrid = async (
 
 describe('searchingCommand', () => {
   beforeEach(() => beforeTest());
+
   afterEach(() => afterTest());
 
   describe('schema', () => {

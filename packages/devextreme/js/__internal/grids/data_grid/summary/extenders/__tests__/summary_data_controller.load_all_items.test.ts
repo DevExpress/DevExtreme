@@ -28,6 +28,7 @@ const loadAllSummary = async (
 
 describe('Summary data controller loadAllItems', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('should resolve the total summary as the second argument', async () => {
