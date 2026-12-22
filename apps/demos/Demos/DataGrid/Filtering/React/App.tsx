@@ -67,7 +67,7 @@ function calculateFilterExpression(
   this: DataGridTypes.Column,
   value: string,
   selectedFilterOperations: string | null,
-  target: string
+  target: string,
 ) {
   const column = this;
 

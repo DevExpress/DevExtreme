@@ -34,10 +34,8 @@ export default [
         languageOptions: {
             parser: tsParser,
             parserOptions: {
-                createDefaultProgram: true,
                 project: "./tsconfig.json",
                 tsconfigRootDir: __dirname,
-                ecmaVersion: 6,
                 sourceType: "module",
             },
         },
@@ -78,10 +76,8 @@ export default [
         languageOptions: {
             parser: tsParser,
             parserOptions: {
-                createDefaultProgram: true,
                 project: "./tsconfig.json",
                 tsconfigRootDir: __dirname,
-                ecmaVersion: 6,
                 sourceType: "module",
                 ecmaFeatures: { globalReturn: true, jsx: true },
             },

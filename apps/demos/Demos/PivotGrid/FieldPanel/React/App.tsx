@@ -23,7 +23,7 @@ type ContextMenuItem = ContextMenuTypes.Item & {
 
 const setSummaryType = (
   args: ContextMenuTypes.ItemClickEvent,
-  sourceField: FieldWithIndex
+  sourceField: FieldWithIndex,
 ) => {
   dataSource.field(sourceField.index, {
     summaryType: args.itemData.value,

@@ -100,19 +100,14 @@ jobs:
       working-directory: ./packages/devextreme
       env:
         NODE_OPTIONS: --max-old-space-size=4096
-        DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-ts
 
     - name: Lint .d.ts
       working-directory: ./packages/devextreme
-      env:
-        DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-dts
 
     - name: Lint Playwright tests
       working-directory: ./e2e/playwright
-      env:
-        DEBUG: eslint:cli-engine
       run: pnpm exec nx lint
 
     - name: Type-check Playwright tests
@@ -216,8 +211,6 @@ jobs:
 
     - name: Lint JS
       working-directory: ./packages/devextreme
-      env:
-        DEBUG: eslint:cli-engine
       run: pnpm exec nx lint-js
 
     - name: Save nx cache

@@ -35,7 +35,6 @@ export default [
       parserOptions: {
         project: './tsconfig.json',
         tsconfigRootDir: dirname,
-        ecmaVersion: 6,
         sourceType: 'module',
       },
     },

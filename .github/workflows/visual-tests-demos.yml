@@ -504,7 +504,6 @@ jobs:
       continue-on-error: true
       working-directory: apps/demos
       env:
-        DEBUG: 'eslint:cli-engine,stylelint:standalone'
         NODE_OPTIONS: --max-old-space-size=8192
       run: pnpm exec nx lint
 
@@ -513,8 +512,6 @@ jobs:
       if: needs.determine-framework-tests-scope.outputs.framework-tests-scope == 'changed'
       continue-on-error: true
       working-directory: apps/demos
-      env:
-        DEBUG: 'eslint:cli-engine,stylelint:standalone'
       run: |
         pnpm exec nx lint-non-demos
 
