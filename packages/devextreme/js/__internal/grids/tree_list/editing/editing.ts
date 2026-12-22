@@ -294,6 +294,7 @@ treeListCore.registerModule('editing', {
   extenders: {
     controllers: {
       data,
+      keyboardNavigation: editingModule.extenders.controllers.keyboardNavigation,
     },
     views: {
       rowsView,

@@ -375,7 +375,6 @@ jobs:
       continue-on-error: true
       working-directory: apps/demos
       env:
-        DEBUG: 'eslint:cli-engine,stylelint:standalone'
         NODE_OPTIONS: --max-old-space-size=8192
       run: pnpm exec nx lint
 
@@ -761,6 +760,7 @@ jobs:
         # The default blob name is built from the test paths only, so jobs that differ by theme or
         # shard alone would write the same zip and overwrite each other once merged.
         PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ env.PLAYWRIGHT_JOB_NAME }}.zip
+        DISPLAY: ''
       run: pnpm run test-playwright
 
     # A test that writes a missing etalon passes (updateSnapshots: 'missing'), so this step fails the job

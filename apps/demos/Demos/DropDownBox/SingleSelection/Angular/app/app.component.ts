@@ -2,7 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   enableProdMode, ChangeDetectionStrategy, Component, inject, signal, viewChild,
 } from '@angular/core';
-import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 import { CustomStore } from 'devextreme-angular/common/data';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -88,6 +88,6 @@ export class AppComponent {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
   ],
 });

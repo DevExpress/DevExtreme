@@ -15,7 +15,7 @@ function calculateOrderDateFilterExpression(
   this: CardViewTypes.Column,
   value: string,
   selectedFilterOperations: string | null,
-  target: string
+  target: string,
 ) {
   if (value === 'weekends') {
     return [[getOrderDay, '=', 0], 'or', [getOrderDay, '=', 6]];
