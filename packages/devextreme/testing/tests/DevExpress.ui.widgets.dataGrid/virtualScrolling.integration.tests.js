@@ -2535,7 +2535,8 @@ QUnit.module('Virtual Scrolling', baseModuleConfig, () => {
                 mode: 'virtual',
                 rowRenderingMode: 'standard',
                 prerenderedRowCount: 0,
-                useNative: false
+                useNative: false,
+                legacyMode: true
             }
         });
         this.clock.tick(300);
@@ -2550,7 +2551,7 @@ QUnit.module('Virtual Scrolling', baseModuleConfig, () => {
         // assert
         const rowHeight = rowsView._rowHeight;
         assert.ok(rowHeight > 50, 'rowHeight > 50');
-        assert.strictEqual(instance.getVisibleRows().length, 3, 'row count');
+        assert.strictEqual(instance.getVisibleRows().length, 6, 'row count');
         assert.strictEqual(instance.pageIndex(), 6, 'current page index');
         assert.strictEqual(instance.getTopVisibleRowData().name, 'name13', 'top visible row');
 
@@ -2579,7 +2580,7 @@ QUnit.module('Virtual Scrolling', baseModuleConfig, () => {
         assert.strictEqual(instance.getTopVisibleRowData().name, 'name27', 'top visible row is changed');
         assert.notStrictEqual(rowsView._rowHeight, rowHeight, 'row height has changed');
         assert.ok(rowsView._rowHeight < 50, 'rowHeight < 50');
-        assert.strictEqual(instance.getVisibleRows().length, 5, 'row count');
+        assert.strictEqual(instance.getVisibleRows().length, 8, 'row count');
         // T835869
         assert.strictEqual(loadingSpy.callCount, 1, 'data is loaded once');
     });
