@@ -11,6 +11,7 @@ import jsStyleRules from '../../tools/eslint/js-style-rules.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const [, spellCheckOptions] = spellCheckConfig[0].rules['spellcheck/spell-checker'];
 
 export default [
   {
@@ -19,36 +20,21 @@ export default [
       '**/__tests__/**',
     ],
   },
-  ...spellCheckConfig.map(config => {
-
-    const newConfig = {
-      ...config
-    }
-
-    if (config.rules) {
-      newConfig.rules = {
-        ...config.rules,
-        "spellcheck/spell-checker": [1, {
-        "skipWords": [
-          "unschedule",
-          "subscribable",
-          "renderer",
-          "rerender",
-          "dx",
-          "descr",
-          "params",
-          "typings",
-          "wildcard",
-          "metadata",
-          "namespace",
-          "namespaces"
-        ]
-      }]
-      };
-    }
-
-    return newConfig
-  }),
+  ...spellCheckConfig,
+  {
+    rules: {
+      'spellcheck/spell-checker': ['error', {
+        ...spellCheckOptions,
+        skipWords: [
+          ...spellCheckOptions.skipWords,
+          'accum',
+          'subscribable',
+          'unmounting',
+          'unschedule',
+        ],
+      }],
+    },
+  },
   {
     plugins: {
       i18n: i18N,

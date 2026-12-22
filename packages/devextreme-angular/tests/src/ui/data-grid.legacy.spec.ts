@@ -44,7 +44,7 @@ class TestContainerComponent {
 
   dataSourceWithUndefined = [{ obj: { field: undefined } }];
 
-  columsChanged = 0;
+  columnsChanged = 0;
 
   @ViewChildren(DxDataGridComponent) innerWidgets: QueryList<DxDataGridComponent>;
 
@@ -58,7 +58,7 @@ class TestContainerComponent {
 
   onOptionChanged(e) {
     if (e.name === 'columns') {
-      this.columsChanged++;
+      this.columnsChanged++;
     }
   }
 
@@ -346,8 +346,8 @@ describe('Nested DxDataGrid', () => {
       setTimeout(() => {
         fixture.detectChanges();
 
-        expect(testComponent.columsChanged).toBe(0);
-        testComponent.columsChanged = 0;
+        expect(testComponent.columnsChanged).toBe(0);
+        testComponent.columnsChanged = 0;
 
         done();
       }, 1000);
@@ -408,12 +408,12 @@ describe('Nested DxDataGrid', () => {
       fixture.detectChanges();
       const { instance } = fixture.componentInstance.innerWidgets.first;
       const element = instance.element().querySelector('.my-template');
-      expect(fixture.componentInstance.columsChanged).toBe(0);
+      expect(fixture.componentInstance.columnsChanged).toBe(0);
       instance.focus(element);
 
       setTimeout(() => {
-        expect(fixture.componentInstance.columsChanged).toBe(0);
-        fixture.componentInstance.columsChanged = 0;
+        expect(fixture.componentInstance.columnsChanged).toBe(0);
+        fixture.componentInstance.columnsChanged = 0;
 
         done();
       }, 1000);

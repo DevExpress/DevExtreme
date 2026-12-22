@@ -218,7 +218,7 @@ export class DxTestWidgetComponent extends DxComponent {
   }
 
   @ContentChildren(DxiTestCollectionOptionWithTemplateComponent)
-  testCollectionOptionWithTemplateChildrens: QueryList<DxiTestCollectionOptionWithTemplateComponent>;
+  testCollectionOptionWithTemplateComponents: QueryList<DxiTestCollectionOptionWithTemplateComponent>;
 
   @Output() onOptionChanged = new EventEmitter<any>();
 
@@ -406,7 +406,7 @@ describe('DevExtreme Angular widget', () => {
     fixture.detectChanges();
 
     const { innerWidget } = fixture.componentInstance;
-    const nestedOption = innerWidget.testCollectionOptionWithTemplateChildrens.first;
+    const nestedOption = innerWidget.testCollectionOptionWithTemplateComponents.first;
 
     expect(nestedOption.shownEventFired).toBe(true);
   });

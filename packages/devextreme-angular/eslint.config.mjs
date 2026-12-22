@@ -10,6 +10,7 @@ import typescriptConfig from 'eslint-config-devextreme/typescript';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+const [, spellCheckOptions] = spellCheckConfig[0].rules['spellcheck/spell-checker'];
 
 export default [
   {
@@ -56,28 +57,28 @@ export default [
       'import/no-cycle': 'warn',
       'no-param-reassign': 'warn',
       'no-underscore-dangle': 'warn',
-      'spellcheck/spell-checker': [1, {
-        lang: 'en_US',
-        comments: false,
-        strings: false,
-        identifiers: true,
-        templates: false,
-        skipIfMatch: ['^\\$?..$'],
+      'spellcheck/spell-checker': ['error', {
+        ...spellCheckOptions,
         skipWords: [
-          'unschedule',
-          'subscribable',
-          'renderer',
-          'rerender',
-          'dx',
-          'descr',
-          'params',
-          'typings',
-          'wildcard',
-          'metadata',
-          'namespace',
-          'namespaces',
+          ...spellCheckOptions.skipWords,
+          'cdr',
+          'destroyable',
+          'devextreme',
+          'dxi',
+          'dxo',
+          'jsx',
+          'noh',
+          'pnoh',
+          'ssr',
+          'zoneless',
         ],
       }],
+    },
+  },
+  {
+    files: ['src/core/events-strategy.ts'],
+    rules: {
+      'spellcheck/spell-checker': 'off',
     },
   },
   {
