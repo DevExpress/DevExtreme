@@ -780,9 +780,7 @@ describe('Options', () => {
       expect(onDataErrorOccurredMock).toHaveBeenCalledTimes(1);
       expect(errors.Error).toHaveBeenCalledWith('E1042', 'AI Column');
     });
-  });
 
-  describe('when the keyExpr is not set', () => {
     it('should throw E1042 when sending the request', async () => {
       const onDataErrorOccurredMock = jest.fn();
       const sendRequestMock = jest.fn((): RequestResult => ({

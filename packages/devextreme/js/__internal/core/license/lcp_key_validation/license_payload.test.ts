@@ -226,9 +226,8 @@ describe('Smoke tests per ProductKind (dxvcs-style)', () => {
 
     // Docs should NOT be present when only 'kind' is specified
     // (unless kind itself is Docs or encompasses Docs)
-    if ((kind & ProductKind.Docs) !== ProductKind.Docs) {
-      expect(isProduct(specificLic.products[0], ProductKind.Docs)).toBe(false);
-    }
+    const includesDocs = (kind & ProductKind.Docs) === ProductKind.Docs;
+    expect(isProduct(specificLic.products[0], ProductKind.Docs)).toBe(includesDocs);
 
     // 4. No license
     const noLicense = { products: [] };

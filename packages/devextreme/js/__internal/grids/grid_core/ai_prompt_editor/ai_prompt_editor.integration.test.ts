@@ -132,9 +132,7 @@ describe('AIPromptEditor', () => {
         },
       ]);
     });
-  });
 
-  describe('when creating an instance', () => {
     it('should create TextArea using createComponent', () => {
       const { POM } = createAIPromptEditor({ popupOptions: { visible: true } });
 
@@ -151,9 +149,7 @@ describe('AIPromptEditor', () => {
         },
       ]);
     });
-  });
 
-  describe('when creating an instance', () => {
     it('should create ProgressBar using createComponent', () => {
       const { POM } = createAIPromptEditor({ popupOptions: { visible: true } });
 

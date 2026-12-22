@@ -22,7 +22,7 @@ const CLASS = {
   treeViewItem: 'dx-treeview-item-content',
 };
 
-export const renderColumnChooser = (options: Options = {}, open = true): {
+const renderColumnChooser = (options: Options = {}, open = true): {
   element: HTMLDivElement;
   columnChooserView: ColumnChooserView;
   columnsController: ColumnsController;
@@ -54,7 +54,7 @@ export const renderColumnChooser = (options: Options = {}, open = true): {
   };
 };
 
-export const renderColumnChooserWithToolbar = (options: Options = {}): {
+const renderColumnChooserWithToolbar = (options: Options = {}): {
   element: HTMLDivElement;
   toolbarController: ToolbarController;
   optionsController: OptionsControllerMock;

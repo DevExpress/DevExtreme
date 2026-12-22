@@ -593,7 +593,7 @@ describe('AIAssistantViewController', () => {
         },
       });
 
-      try {
+      const pushMessage = async (): Promise<void> => {
         chatStore.push([{
           type: 'insert',
           data: {
@@ -606,11 +606,9 @@ describe('AIAssistantViewController', () => {
 
         await flushAsync();
         await flushAsync();
-      } catch (error) {
-        expect(error).toBeUndefined(); // Force fail if error is thrown
-      }
+      };
 
-      expect(true).toBe(true);
+      await expect(pushMessage()).resolves.toBeUndefined();
     });
   });
 });

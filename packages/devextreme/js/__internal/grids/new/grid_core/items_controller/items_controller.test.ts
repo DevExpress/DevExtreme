@@ -37,7 +37,7 @@ describe('ItemsController', () => {
       expect(CardInfo).toMatchSnapshot();
     });
 
-    it('should process data object to cardInfo using column configuration', () => {
+    it('should process data object to cardInfo using column configuration and selected keys', () => {
       const dataObject = { id: 1, a: 'my a value', b: 'my b value' };
       const { columnsController, itemsController } = setup({
         keyExpr: 'id',

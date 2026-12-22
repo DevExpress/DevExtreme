@@ -70,8 +70,8 @@ describe('Options', () => {
     });
 
     describe('when it is true', () => {
-      it.skip('should cache previously loaded pages', () => {});
-      it.skip('should clear cache if not only pageIndex changed', () => {});
+      it.todo('should cache previously loaded pages');
+      it.todo('should clear cache if not only pageIndex changed');
     });
   });
 
