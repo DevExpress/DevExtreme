@@ -2,7 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
   ChangeDetectorRef, Component, enableProdMode, provideZoneChangeDetection,
 } from '@angular/core';
-import { HttpClient, HttpParams, provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpClient, HttpParams, provideHttpClient } from '@angular/common/http';
 import { lastValueFrom, Observable } from 'rxjs';
 import { DxDataGridModule, DxSelectBoxModule, DxButtonModule } from 'devextreme-angular';
 import { CustomStore } from 'devextreme-angular/common/data';
@@ -118,6 +118,6 @@ export class AppComponent {
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true, runCoalescing: true }),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
   ],
 });
