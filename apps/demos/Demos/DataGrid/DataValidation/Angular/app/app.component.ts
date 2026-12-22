@@ -1,6 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, enableProdMode, inject } from '@angular/core';
-import { HttpClient, provideHttpClient, withFetch } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { DxDataGridModule } from 'devextreme-angular';
 import type { ValidationCallbackData, ValidationRule } from 'devextreme-angular/common';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -61,6 +61,6 @@ export class AppComponent {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
   ],
 });
