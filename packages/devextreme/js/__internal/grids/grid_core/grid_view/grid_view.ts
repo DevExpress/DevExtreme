@@ -336,7 +336,7 @@ export class ResizingController extends modules.ViewController {
 
   private enableTemporaryBestFitMode(): () => void {
     const $element = this.component.$element();
-    const focusedElement = domAdapter.getActiveElement($element.get(0) as HTMLElement | null);
+    const focusedElement = domAdapter.getActiveElement($element.get(0));
     const selectionRange = gridCoreUtils.getSelectionRange(focusedElement);
 
     this._toggleBestFitMode(true);
@@ -627,7 +627,7 @@ export class ResizingController extends modules.ViewController {
   }
 
   private _getGroupElement(): HTMLElement | undefined {
-    return this.component.$element().children().get(0) as HTMLElement | undefined;
+    return this.component.$element().children().get(0);
   }
 
   public updateSize(rootElement: dxElementWrapper): void {

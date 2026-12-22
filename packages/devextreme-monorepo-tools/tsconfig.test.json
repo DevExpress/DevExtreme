@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "npm",
     "module": "commonjs",
+    "moduleResolution": "bundler",
     "types": ["jest", "node"]
   },
   "include": [

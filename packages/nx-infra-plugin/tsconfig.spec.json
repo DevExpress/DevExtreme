@@ -3,6 +3,8 @@
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
     "module": "commonjs",
+    "moduleResolution": "bundler",
+    "noEmitOnError": false,
     "types": ["jest", "node"]
   },
   "include": [
