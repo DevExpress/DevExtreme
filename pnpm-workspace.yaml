@@ -23,7 +23,6 @@ minimumReleaseAgeExclude:
   - "@devexpress/utils"
   - "eslint-config-devextreme@2.0.2"
   - "devextreme-exceljs-fork@6.0.0"
-  - "devextreme-schematics@2.0.0"
 
 overrides:
   "flat-cache@3>rimraf": ^6.1.4
@@ -72,7 +71,7 @@ catalog:
   devexpress-diagram: 2.2.33
   devexpress-gantt: 4.1.73
   devextreme-exceljs-fork: 6.0.0
-  devextreme-quill: 1.8.0
+  devextreme-quill: 1.8.1
   "@eslint/js": 10.0.1
   eslint: 10.14.0
   eslint-config-devextreme: 2.0.2
