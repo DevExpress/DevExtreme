@@ -730,6 +730,42 @@ test.describe('Focused row', () => {
     await dataGrid.getDataRow(0).expectFocusedRow();
   });
 
+  test('Focused row should not change on scrolling up after cell navigation if scrolling.mode is infinite (T1339673)', async ({ page }) => {
+    await createWidget(page, 'dxDataGrid', {
+      height: 440,
+      keyExpr: 'id',
+      dataSource: new Array(1000).fill(null).map((_, index) => ({
+        id: index + 1,
+        name: `Name ${index + 1}`,
+      })),
+      columns: ['id', 'name'],
+      focusedRowEnabled: true,
+      selection: { mode: 'single' },
+      scrolling: { mode: 'infinite' },
+    });
+
+    const dataGrid = new DataGrid(page, DEFAULT_SELECTOR);
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await dataGrid.apiNavigateToRow(65);
+    await dataGrid.getDataCell(64, 0).element.click();
+    await page.keyboard.press('ArrowRight');
+
+    await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(65);
+    await expect.poll(() => dataGrid.option('selectedRowKeys')).toEqual([65]);
+
+    await dataGrid.apiNavigateToRow(130);
+    await expect(dataGrid.getDataRow(64).element).not.toBeAttached();
+    await dataGrid.scrollTo({ top: 0 });
+    await expect(dataGrid.getDataRow(0).element).toBeAttached();
+    await dataGrid.apiNavigateToRow(65);
+    await expect.poll(() => dataGrid.isReady()).toBe(true);
+
+    await dataGrid.getDataRow(64).expectFocusedRow();
+    await expect.poll(() => dataGrid.option('focusedRowKey')).toBe(65);
+    await expect.poll(() => dataGrid.option('selectedRowKeys')).toEqual([65]);
+  });
+
   test('Focused row should be shown after reloading the page (T1058983)', async ({ page }) => {
     const createDataGrid = (): Promise<void> => createWidget(page, 'dxDataGrid', () => ({
       dataSource: new Array(100).fill(null).map((_, index) => ({
