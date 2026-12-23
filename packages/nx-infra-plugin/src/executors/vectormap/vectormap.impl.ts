@@ -39,7 +39,8 @@ type ParseFn = (
   options: { precision: number },
 ) => unknown;
 
-const USE_STRICT_HEADER = '"use strict";\n\n';
+const USE_STRICT_DIRECTIVE = '"use strict";\n';
+const USE_STRICT_HEADER = `${USE_STRICT_DIRECTIVE}\n`;
 const DEBUG_SUFFIX = '.debug';
 const DEFAULT_PRECISION = 4;
 
@@ -47,7 +48,6 @@ const FRAGMENT_COMPILER_OPTIONS: ts.CompilerOptions = {
   target: ts.ScriptTarget.ESNext,
   module: ts.ModuleKind.ESNext,
   moduleDetection: ts.ModuleDetectionKind.Legacy,
-  alwaysStrict: false,
   newLine: ts.NewLineKind.LineFeed,
 };
 
@@ -103,7 +103,9 @@ function transpileFragment(source: string, filePath: string): string {
     );
   }
 
-  return outputText;
+  return outputText.startsWith(USE_STRICT_DIRECTIVE)
+    ? outputText.slice(USE_STRICT_DIRECTIVE.length)
+    : outputText;
 }
 
 async function readFragment(sourceDir: string, name: string): Promise<string> {

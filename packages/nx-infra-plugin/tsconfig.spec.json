@@ -3,10 +3,11 @@
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
     "module": "commonjs",
+    "moduleResolution": "bundler",
+    "noEmitOnError": false,
     "types": ["jest", "node"]
   },
   "include": [
-    "jest.config.ts",
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "src/**/*.d.ts"

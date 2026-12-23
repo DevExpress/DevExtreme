@@ -3,7 +3,7 @@ import {
   Component, enableProdMode, inject, signal,
 } from '@angular/core';
 import {
-  HttpClient, HttpParams, provideHttpClient, withFetch,
+  HttpClient, HttpParams, provideHttpClient,
 } from '@angular/common/http';
 import type { HttpErrorResponse } from '@angular/common/http';
 import { lastValueFrom, Observable } from 'rxjs';
@@ -122,6 +122,6 @@ export class AppComponent {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
   ],
 });

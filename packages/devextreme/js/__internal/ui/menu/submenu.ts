@@ -116,14 +116,14 @@ class Submenu extends ContextMenu<SubmenuProperties> {
 
   _drawSubmenu($rootItem: dxElementWrapper): void {
     this._actions.onShowing?.({
-      // @ts-expect-error ts-error
       rootItem: getPublicElement($rootItem),
+      // @ts-expect-error ts-error
       submenu: this,
     });
     super._drawSubmenu($rootItem);
     this._actions.onShown?.({
-      // @ts-expect-error ts-error
       rootItem: getPublicElement($rootItem),
+      // @ts-expect-error ts-error
       submenu: this,
     });
   }
@@ -131,14 +131,14 @@ class Submenu extends ContextMenu<SubmenuProperties> {
   _hideSubmenu($rootItem: dxElementWrapper): void {
     this._actions.onHiding?.({
       cancel: true,
-      // @ts-expect-error ts-error
       rootItem: getPublicElement($rootItem),
+      // @ts-expect-error ts-error
       submenu: this,
     });
     super._hideSubmenu($rootItem);
     this._actions.onHidden?.({
-      // @ts-expect-error ts-error
       rootItem: getPublicElement($rootItem),
+      // @ts-expect-error ts-error
       submenu: this,
     });
   }

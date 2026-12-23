@@ -984,7 +984,6 @@ export class SimulatedStrategy<
         });
       }
     });
-    // @ts-expect-error ts-error
     if (!this._$container.is(domAdapter.getActiveElement(this._$container.get(0)))) {
       return;
     }

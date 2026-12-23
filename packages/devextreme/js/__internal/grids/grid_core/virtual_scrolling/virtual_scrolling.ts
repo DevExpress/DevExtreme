@@ -678,6 +678,16 @@ export const rowsView = (
     return $rows?.not(`.${CLASSES.virtualRow}`);
   }
 
+  protected getCellElementsAtRow(rowIndex: number, rowCount: number): dxElementWrapper | undefined {
+    const scrolling = this.option('scrolling');
+
+    if (isVirtualMode(scrolling) || isVirtualRowRendering(scrolling)) {
+      return this.getCellElements(rowIndex);
+    }
+
+    return super.getCellElementsAtRow(rowIndex, rowCount);
+  }
+
   private _removeRowsElements(
     contentTable: dxElementWrapper,
     removeCount: number,

@@ -1,4 +1,4 @@
-export default {
+module.exports = {
   displayName: 'nx-infra-plugin',
   preset: '../../jest.config.base.js',
   testEnvironment: 'node',
