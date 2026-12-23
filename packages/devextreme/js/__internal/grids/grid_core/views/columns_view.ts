@@ -52,7 +52,6 @@ import modules from '@ts/grids/grid_core/modules/modules';
 import type { SelectionController } from '@ts/grids/grid_core/selection/selection';
 import type { OptionChanged } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
-import { isVirtualMode } from '@ts/grids/grid_core/virtual_scrolling';
 import { FIELD_ITEM_CONTENT_CLASS } from '@ts/ui/form/constants';
 
 import { CLASSES, ROW_OPTIONS_KEY } from './const';
@@ -1588,15 +1587,7 @@ export class ColumnsView extends ColumnStateMixin(modules.View) {
     const $rows = rows ?? this._getRowElements();
 
     if ($rows.length > 0 && cellPosition.rowIndex !== undefined && cellPosition.rowIndex >= 0) {
-      if (
-        !isVirtualMode(this.option('scrolling'))
-        && this.option('scrolling.rowRenderingMode') !== 'virtual'
-      ) {
-        cellPosition.rowIndex = cellPosition.rowIndex < $rows.length
-          ? cellPosition.rowIndex
-          : $rows.length - 1;
-      }
-      const $cells = cells ?? this.getCellElements(cellPosition.rowIndex);
+      const $cells = cells ?? this.getCellElementsAtRow(cellPosition.rowIndex, $rows.length);
       if ($cells && $cells.length > 0) {
         const { columnIndex } = cellPosition;
 
@@ -1609,6 +1600,13 @@ export class ColumnsView extends ColumnStateMixin(modules.View) {
     }
 
     return undefined;
+  }
+
+  /**
+   * @extended: virtual_scrolling
+   */
+  protected getCellElementsAtRow(rowIndex: number, rowCount: number): dxElementWrapper | undefined {
+    return this.getCellElements(Math.min(rowIndex, rowCount - 1));
   }
 
   public getRowsCount(): number {

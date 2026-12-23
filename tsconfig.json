@@ -33,7 +33,6 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "strict": true,
-    "alwaysStrict": false,
     "noImplicitAny": false,
     "noImplicitReturns": true,
     "noUnusedLocals": true,

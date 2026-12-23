@@ -5,8 +5,15 @@ import { glob } from 'glob';
 import { consola } from 'consola';
 import fs from 'fs';
 
-import { converter, prettifyOutputs, splitArrayIntoSubarrays } from './converter';
-import { ActionConverterEntry } from './types';
+import {
+  compileConversions,
+  completeConversion,
+  prepareConversion,
+  prettifyOutputs,
+  removeTempDir,
+  splitArrayIntoSubarrays,
+} from './converter';
+import { ActionConverterEntry, Conversion } from './types';
 
 const defaultConversionConcurrency = 8;
 
@@ -84,36 +91,66 @@ const performConversion = async (patterns, conversionConcurrency) => {
   // @ts-ignore
   )).flat(1);
 
-  const outDirs: (string | null)[] = [];
   let failedCount = 0;
-  const entryBatches = splitArrayIntoSubarrays<ActionConverterEntry>(
-    entries,
-    conversionConcurrency,
-  );
-
-  for (const entryBatch of entryBatches) {
-    outDirs.push(...await Promise.all(
-      entryBatch.map(async ({ source, out }) => {
-        logger.start(`converting ${source}`);
-        try {
-          const converted = await converter(source, out, logger);
-          if (converted) {
-            logger.success(`${source} complete`);
-          }
-          return converted ? out : null;
-        } catch {
-          logger.error(`failed converting ${source}`);
-          failedCount += 1;
-          return null;
-        }
-      }),
-    ));
-  }
-
-  return {
-    outDirs: outDirs.filter((outDir): outDir is string => outDir != null),
-    failedCount,
+  const reportFailure = (source: string) => {
+    logger.error(`failed converting ${source}`);
+    failedCount += 1;
   };
+
+  const conversions: Conversion[] = [];
+
+  try {
+    for (const entryBatch of splitArrayIntoSubarrays<ActionConverterEntry>(
+      entries,
+      conversionConcurrency,
+    )) {
+      const prepared = await Promise.all(
+        entryBatch.map(async ({ source, out }) => {
+          logger.start(`converting ${source}`);
+          try {
+            return await prepareConversion(source, out, logger);
+          } catch {
+            reportFailure(source);
+            return null;
+          }
+        }),
+      );
+      conversions.push(...prepared.filter((conversion): conversion is Conversion => conversion != null));
+    }
+
+    const failed = conversions.length > 0
+      ? compileConversions(conversions, process.cwd(), logger)
+      : new Set<Conversion>();
+    const outDirs: (string | null)[] = [];
+
+    for (const conversionBatch of splitArrayIntoSubarrays(conversions, conversionConcurrency)) {
+      outDirs.push(...await Promise.all(
+        conversionBatch.map(async (conversion) => {
+          if (failed.has(conversion)) {
+            reportFailure(conversion.source);
+            return null;
+          }
+          try {
+            await completeConversion(conversion, logger);
+            logger.success(`${conversion.source} complete`);
+            return conversion.out;
+          } catch {
+            reportFailure(conversion.source);
+            return null;
+          }
+        }),
+      ));
+    }
+
+    return {
+      outDirs: outDirs.filter((outDir): outDir is string => outDir != null),
+      failedCount,
+    };
+  } finally {
+    for (const conversionBatch of splitArrayIntoSubarrays(conversions, conversionConcurrency)) {
+      await Promise.all(conversionBatch.map((conversion) => removeTempDir(conversion, logger)));
+    }
+  }
 };
 
 function getConversionConcurrency() {
