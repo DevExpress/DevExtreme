@@ -116,6 +116,7 @@ const expectViewportRowsLoaded = (instance: GridInstance, loads: LoadOptions[]):
 
 describe('Virtual scrolling data controller — viewport scrolled during a load (T1339511)', () => {
   beforeEach(beforeTest);
+
   afterEach(afterTest);
 
   it('loads the viewport rows after dataSource.reload()', async () => {
