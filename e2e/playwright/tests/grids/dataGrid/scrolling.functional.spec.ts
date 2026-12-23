@@ -16,7 +16,7 @@ import { collectWarnings } from '../helpers/consoleWarnings';
 import { getData } from '../helpers/generateDataSourceData';
 import { getFirstDataRow } from '../helpers/getFirstDataRow';
 import { typeText } from '../../../helpers/typeText';
-import { waitForScrollHandled } from '../helpers/waitForQueuedTimers';
+import { waitForQueuedTimers, waitForScrollHandled } from '../helpers/waitForQueuedTimers';
 import { waitForScrollRender } from '../helpers/waitForScrollRender';
 import { salesApiMock } from './apiMocks/salesApiMock';
 
@@ -1233,7 +1233,7 @@ test.describe('Remote Scrolling', () => {
 
     const scrollToBottom = async (): Promise<void> => {
       await dataGrid.scrollTo({ top: 100000 });
-      await expect.poll(() => dataGrid.isReady()).toBe(true);
+      await waitForScrollRender(dataGrid);
     };
 
     // act
@@ -1243,15 +1243,15 @@ test.describe('Remote Scrolling', () => {
     await dataGrid.apiExpandRow(['Contoso York Store', 'Audio']);
     await scrollToBottom();
     await dataGrid.scrollBy({ top: -1 });
-    await expect.poll(() => dataGrid.isReady()).toBe(true);
+    await waitForScrollRender(dataGrid);
 
     // assert
     const visibleRows = await dataGrid.apiGetVisibleRows();
+    const lastDataRow = visibleRows.filter(({ rowType }) => rowType === 'data').at(-1);
+    const lastGroupRow = visibleRows.filter(({ rowType }) => rowType === 'group').at(-1);
 
-    if (!visibleRows.length) {
-      expect(visibleRows[0].key).toBeGreaterThanOrEqual(897075);
-      expect(visibleRows[0].key).toBeLessThanOrEqual(932043);
-    }
+    expect(lastDataRow?.key).toBe(989968);
+    expect(lastGroupRow?.key).toEqual(['Contoso York Store', 'TV and Video']);
   });
 
   test('New virtual mode. Virtual rows should not be in view port after scrolling large data (T1043156)', async ({ page }) => {
@@ -1348,6 +1348,8 @@ test.describe('Remote Scrolling', () => {
     // The row is inserted and its editor focused after the click returns; Tab before that
     // moves focus from the toolbar instead of from the new row.
     await expect(getFirstDataRow(dataGrid).getDataCell(0).getEditor().element).toBeFocused();
+    // The grid focuses the editor once more a moment later: a Tab before that is undone.
+    await waitForQueuedTimers(page);
 
     await page.keyboard.press('Tab');
     await new DataRow(dataGrid.getDataRow(0).element.last()).getDataCell(0).expectFocusVisible();
