@@ -554,7 +554,7 @@ export class DataController extends modules.Controller {
   }
 
   /**
-   * @extended: selection
+   * @extended: virtual_scrolling, selection
    */
   protected dataChangedHandler(e?: ChangedEvent): void {
     const dataSourceAdapter = this.dataSourceController.getAdapter();
