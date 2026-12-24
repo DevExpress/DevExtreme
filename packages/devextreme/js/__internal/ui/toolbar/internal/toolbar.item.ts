@@ -9,11 +9,13 @@ class ToolbarItem extends CollectionItem<Item> {
   };
 
   _renderDisabled(value: boolean | undefined, oldValue?: boolean): void {
-    this._options.owner._updateItemState(() => super._renderDisabled(value, oldValue));
+    super._renderDisabled(value, oldValue);
+    this._options.owner._resetRovingTabIndex();
   }
 
   _renderVisible(value: boolean | undefined, oldValue?: boolean): void {
-    this._options.owner._updateItemState(() => super._renderVisible(value, oldValue));
+    super._renderVisible(value, oldValue);
+    this._options.owner._resetRovingTabIndex();
   }
 }
 

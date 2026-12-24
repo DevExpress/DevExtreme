@@ -15,7 +15,6 @@ import {
   waitWebFont,
 } from '@js/ui/themes';
 import type { Item, Properties } from '@js/ui/toolbar';
-import { getPublicElement } from '@ts/core/element';
 import { BindableTemplate } from '@ts/core/templates/bindable_template';
 import type { TemplateBase } from '@ts/core/templates/template_base';
 import type { OptionChanged } from '@ts/core/widget/types';
@@ -108,8 +107,6 @@ class ToolbarBase<
   _navigator?: RovingTabIndexController;
 
   _pendingFocusTarget?: FocusRestoreTarget;
-
-  _isItemStateUpdating?: boolean;
 
   _isTabIndexUpdateScheduled?: boolean;
 
@@ -329,30 +326,7 @@ class ToolbarBase<
   }
 
   _resetRovingTabIndex(): void {
-    if (this._isItemStateUpdating) {
-      return;
-    }
-
     this._navigator?.resetRovingTabIndex(this._itemContainer());
-  }
-
-  _updateItemState(update: () => void): void {
-    if (!this._navigator || this._isItemStateUpdating) {
-      update();
-      return;
-    }
-
-    const target = this._navigator.captureFocusedItem();
-
-    this._isItemStateUpdating = true;
-    try {
-      update();
-    } finally {
-      this._isItemStateUpdating = false;
-    }
-
-    this._resetRovingTabIndex();
-    this._navigator?.restoreFocusFromTurnedOffItem(target);
   }
 
   _processItemContent($content: dxElementWrapper): void {
@@ -368,18 +342,15 @@ class ToolbarBase<
 
   // A component raises the events before it applies the new value or leaves the DOM.
   _scheduleTabIndexUpdate(): void {
-    if (!this._navigator || this._isItemStateUpdating || this._isTabIndexUpdateScheduled) {
+    if (this._isTabIndexUpdateScheduled) {
       return;
     }
-
-    const target = this._navigator.captureFocusedItem();
 
     this._isTabIndexUpdateScheduled = true;
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     Promise.resolve().then(() => {
       this._isTabIndexUpdateScheduled = false;
       this._resetRovingTabIndex();
-      this._navigator?.restoreFocusFromTurnedOffItem(target);
     });
   }
 
@@ -696,17 +667,6 @@ class ToolbarBase<
     super._postprocessRenderItem(args);
 
     this._processItemContent($(args.itemElement));
-  }
-
-  _refreshItem($item: dxElementWrapper, item: Item): void {
-    const { focusedElement } = this.option();
-    const isFocusedElement = $item.is(focusedElement);
-
-    super._refreshItem($item, item);
-
-    if (isFocusedElement) {
-      this.option('focusedElement', getPublicElement(this._findItemElementByItem(item)));
-    }
   }
 
   _renderGroupedItems(): void {

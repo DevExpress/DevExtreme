@@ -48,10 +48,6 @@ export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boole
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
 }
 
-export function isItemTurnedOff($item: dxElementWrapper, hostDisabledState: boolean): boolean {
-  return isItemDisabled($item, hostDisabledState) || isItemContentHidden($item);
-}
-
 export function focusElement($el: dxElementWrapper | undefined): void {
   const element = $el?.get(0);
   if (element instanceof HTMLElement) {
@@ -161,7 +157,8 @@ export function getAvailableItems(
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
-    (item) => !isItemTurnedOff($(item), hostDisabledState)
+    (item) => !isItemDisabled($(item), hostDisabledState)
+      && !isItemContentHidden($(item))
       && !!resolveFocusTarget($(item))?.length,
   );
 
