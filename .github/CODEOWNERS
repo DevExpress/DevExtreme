@@ -10,6 +10,7 @@
 /packages/devextreme-scss/**                                            @DevExpress/devextreme-components
 /packages/devextreme-themebuilder/**                                    @DevExpress/devextreme-components
 /apps/demos/Demos/**                                                    @DevExpress/devextreme-components
+/apps/demos/testing/widgets/**                                          @DevExpress/devextreme-components
 /e2e/playwright/tests/*/**                                              @DevExpress/devextreme-components
 /e2e/playwright/models/**                                               @DevExpress/devextreme-components
 
@@ -37,6 +38,8 @@
 /packages/devextreme/js/__internal/core/di/**
 /packages/devextreme/js/__internal/core/state_manager/**
 /packages/devextreme/js/__internal/grids/**
+/apps/demos/testing/widgets/sortable/**
+/apps/demos/testing/widgets/treelist/**
 
 # Localization strings
 
