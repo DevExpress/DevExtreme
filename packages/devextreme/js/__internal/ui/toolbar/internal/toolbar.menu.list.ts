@@ -24,6 +24,7 @@ import {
   wrapSpaceKey,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import {
+  filterVisible,
   getItemFocusTarget,
 } from '@ts/ui/toolbar/toolbar.utils';
 
@@ -221,6 +222,10 @@ export default class ToolbarMenuList extends ListBase {
     if (!this._navigator || this._navigator.shouldDelegateFocusOut(e)) {
       super._focusOutHandler(e);
     }
+  }
+
+  _getVisibleItems($itemElements?: dxElementWrapper): dxElementWrapper {
+    return filterVisible(super._getVisibleItems($itemElements), this.$element());
   }
 
   _getAvailableItems($itemElements?: dxElementWrapper): dxElementWrapper {

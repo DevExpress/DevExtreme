@@ -1,7 +1,6 @@
 export const TOOLBAR_CLASS = 'dx-toolbar';
 export const TOOLBAR_FOCUS_MODE_CLASS = 'dx-toolbar-focus-mode';
 
-export const INVISIBLE_STATE_CLASS = 'dx-state-invisible';
 export const TOOLBAR_HIDDEN_ITEM = 'dx-toolbar-item-invisible';
 
 export const DROP_DOWN_MENU_BUTTON_CLASS = 'dx-dropdownmenu-button';

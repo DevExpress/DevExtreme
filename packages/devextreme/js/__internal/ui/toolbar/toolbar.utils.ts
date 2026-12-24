@@ -2,12 +2,12 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { Item } from '@js/ui/toolbar';
 import { getComponentInstance } from '@ts/core/utils/public_component';
+import { isElementVisible } from '@ts/core/utils/selectors';
 import type Widget from '@ts/core/widget/widget';
-import { WIDGET_CLASS } from '@ts/core/widget/widget';
+import { INVISIBLE_STATE_CLASS, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { BUTTON_GROUP_CLASS } from '@ts/ui/button_group';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
-  INVISIBLE_STATE_CLASS,
   LOOKUP_CLASS,
   MENU_CLASS,
   NATIVE_FOCUSABLE_SELECTOR,
@@ -33,8 +33,8 @@ export function filterVisible(
   $elements: dxElementWrapper,
   $container: dxElementWrapper,
 ): dxElementWrapper {
-  if ($container.is(':visible')) {
-    return $elements.filter(':visible');
+  if (isElementVisible($container.get(0))) {
+    return $elements.filter((_index, element) => isElementVisible(element));
   }
 
   const hiddenElements = $container.find(`.${INVISIBLE_STATE_CLASS}, .${TOOLBAR_HIDDEN_ITEM}`).toArray();
