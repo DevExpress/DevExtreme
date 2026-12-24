@@ -190,7 +190,6 @@ overrides:
   follow-redirects@>=1.16.0 <1.16.2: ^1.16.2
   glob@>=9.0.0 <14.0.6: ^14.0.6
   piscina@>=5.0.0 <5.3.2: ^5.3.2
-  postcss-selector-parser@<7.1.6: ^7.1.6
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   smol-toml@<=1.8.0: ^1.8.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
@@ -4060,7 +4059,7 @@ packages:
     resolution: {integrity: sha512-PCqQV3c4CoVm3kdPhyeZ07VmBRdH2EpMFA/pd9OASpOEC3aXNGoqPDAZ80D0cLpMBxnmk0+yNhGsEx31hq7Gtw==}
     engines: {node: '>=18'}
     peerDependencies:
-      postcss-selector-parser: ^7.1.6
+      postcss-selector-parser: ^7.0.0
 
   '@dabh/diagnostics@2.0.8':
     resolution: {integrity: sha512-R4MSXTVnuMzGD7bzHdW2ZhhdPC/igELENcq5IjEverBvq5hn1SXCWcsi6eSsdWP0/Ur+SItRRjAktmdoX/8R/Q==}
@@ -13170,6 +13169,10 @@ packages:
     peerDependencies:
       postcss: ^8.4.29
 
+  postcss-selector-parser@6.1.6:
+    resolution: {integrity: sha512-BK87/Qgti3DIcgS2PaCVoteFIkjIFvCJBizZDIVSjdlFNg4Jv+SRqbN2JONb/qQUH4ZFqfXYF+izg15W2HVRvA==}
+    engines: {node: '>=4'}
+
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
@@ -22100,7 +22103,7 @@ snapshots:
       '@csstools/media-query-list-parser': 3.0.1(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
       is-plain-object: 5.0.0
       postcss: 8.5.23
-      postcss-selector-parser: 7.2.1
+      postcss-selector-parser: 6.1.6
       postcss-value-parser: 4.2.0
       style-search: 0.1.0
       stylelint: 16.22.0(supports-color@7.2.0)(typescript@6.0.3)
@@ -30378,6 +30381,10 @@ snapshots:
   postcss-scss@4.0.9(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
+
+  postcss-selector-parser@6.1.6:
+    dependencies:
+      util-deprecate: 1.0.2
 
   postcss-selector-parser@7.2.1:
     dependencies:
