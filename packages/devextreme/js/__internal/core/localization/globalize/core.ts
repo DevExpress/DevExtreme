@@ -6,7 +6,7 @@ import coreLocalization from '@ts/core/localization/core';
 import Globalize from 'globalize';
 
 if (Globalize?.load) {
-  errors.log('W0026');
+  errors.log('W0000', 'Globalize', '27.1', 'Use Intl instead');
 
   if (!Globalize.locale()) {
     Globalize.load(enCldr, supplementalCldr);
