@@ -134,6 +134,4 @@ export default errorUtils({
   W0024: 'Invalid accent color: \'{0}\'. The previous accent color remains in effect.',
 
   W0025: 'The \'{0}\' theme does not support custom accent colors. Apply a Fluent Next theme to use the \'customAccentColor\' method.',
-
-  W0026: 'Globalize is deprecated. Use Intl instead',
 });
