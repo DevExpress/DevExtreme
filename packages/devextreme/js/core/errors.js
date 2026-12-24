@@ -177,5 +177,8 @@
 /**
     * @name ErrorsCore.W0025
     */
+/**
+    * @name ErrorsCore.W0026
+    */
 import errors from '../__internal/core/errors';
 export default errors;

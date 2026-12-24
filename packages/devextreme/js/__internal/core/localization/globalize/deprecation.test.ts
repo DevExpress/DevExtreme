@@ -6,7 +6,7 @@ interface ErrorsModule {
   default: { log: (...args: unknown[]) => void };
 }
 
-const DEPRECATION_WARNING = ['W0000', 'Globalize', '27.1', 'Use Intl instead'];
+const DEPRECATION_WARNING = ['W0026'];
 
 const GLOBALIZE_SUBMODULES = ['globalize/message', 'globalize/number', 'globalize/date', 'globalize/currency'];
 
@@ -37,7 +37,7 @@ const getDeprecationWarnings = (
     jest.requireActual(modulePath);
   });
 
-  return logSpy.mock.calls.filter(([id]) => id === 'W0000');
+  return logSpy.mock.calls.filter(([id]) => id === 'W0026');
 };
 
 describe('Globalize deprecation warning', () => {
