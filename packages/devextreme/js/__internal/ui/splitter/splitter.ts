@@ -283,6 +283,8 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
       this._setPanesCacheSize();
 
       this._updateItemSizes();
+
+      this._shouldRecalculateLayout = false;
     } else {
       this._shouldRecalculateLayout = true;
     }

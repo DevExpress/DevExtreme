@@ -2417,6 +2417,27 @@ QUnit.module('Pane visibility', moduleConfig, () => {
             }, resizeObserverTimeout);
         });
     });
+
+    QUnit.test('Pane visibility change should resize panes if the splitter was rerendered right after its hidden container was shown (T1339900)', function(assert) {
+        const done = assert.async();
+        $('#splitterParentContainer').css('display', 'none');
+
+        this.reinit({ items: [{ }] }, '#splitterInContainer');
+
+        $('#splitterParentContainer').css('display', 'block');
+
+        this.instance.option('items', [{ }, { visible: false }, { }]);
+        this.instance.option('items[1].visible', true);
+
+        this.assertLayout(['50', '25', '25']);
+
+        const resizeObserverTimeout = 50;
+        setTimeout(() => {
+            this.assertLayout(['50', '25', '25']);
+
+            done();
+        }, resizeObserverTimeout);
+    });
 });
 
 QUnit.module('Pane.template', moduleConfig, () => {
