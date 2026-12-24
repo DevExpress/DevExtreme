@@ -8,6 +8,7 @@ import { BUTTON_GROUP_CLASS } from '@ts/ui/button_group';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
   INVISIBLE_STATE_CLASS,
+  LOOKUP_CLASS,
   MENU_CLASS,
   NATIVE_FOCUSABLE_SELECTOR,
   TEXTEDITOR_CLASS,
@@ -107,7 +108,7 @@ export function getItemFocusTarget($item: dxElementWrapper): dxElementWrapper | 
   if ($component.hasClass(MENU_CLASS)) {
     return $item;
   }
-  if ($component.hasClass(TEXTEDITOR_CLASS)) {
+  if ($component.hasClass(TEXTEDITOR_CLASS) && !$component.hasClass(LOOKUP_CLASS)) {
     return $(itemInstance.element());
   }
 
