@@ -78,6 +78,14 @@ export class RovingTabIndexController {
     return tabIndex ?? 0;
   }
 
+  private isItemTabbable($item: dxElementWrapper): boolean {
+    return this.getItemTabIndex($item) >= 0;
+  }
+
+  private filterTabbable($items: dxElementWrapper): dxElementWrapper {
+    return $items.filter((_index, item) => this.isItemTabbable($(item)));
+  }
+
   private getItemIndex($item: dxElementWrapper): number {
     const index = $item.data<number>(this.host._itemIndexKey());
     return index;
@@ -346,6 +354,10 @@ export class RovingTabIndexController {
   }
 
   updateRovingTabIndex($activeItem?: dxElementWrapper): void {
+    if ($activeItem?.length && !this.isItemTabbable($activeItem)) {
+      return;
+    }
+
     const $prev = this.$prevActiveItem;
     const prev = $prev?.get(0);
     const next = $activeItem?.get(0);
@@ -360,7 +372,7 @@ export class RovingTabIndexController {
       return;
     }
 
-    const $first = this.host._getAvailableItems().first();
+    const $first = this.filterTabbable(this.host._getAvailableItems()).first();
     if ($first.length) {
       applyItemTabIndex($first, this.getItemTabIndex($first));
       this.$prevActiveItem = $first;
@@ -389,7 +401,7 @@ export class RovingTabIndexController {
 
   private findTabStop($allItems: dxElementWrapper): dxElementWrapper {
     const { focusedElement, disabled } = this.host.option();
-    const $available = this.host._getAvailableItems();
+    const $available = this.filterTabbable(this.host._getAvailableItems());
     const $focused = $available.filter((_index, item) => item === $(focusedElement).get(0));
 
     if ($focused.length) {
@@ -400,7 +412,7 @@ export class RovingTabIndexController {
       return $available.first();
     }
 
-    return $allItems.filter((_index, item) => {
+    return this.filterTabbable($allItems).filter((_index, item) => {
       const $item = $(item);
       const $focusTarget = this.host._getItemFocusTarget($item);
 
