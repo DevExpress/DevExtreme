@@ -115,6 +115,16 @@ export function getItemFocusTarget($item: dxElementWrapper): dxElementWrapper | 
   return resolveFocusTarget(itemInstance);
 }
 
+export function restoreLookupTabIndex($container: dxElementWrapper): void {
+  $container.find(`.${LOOKUP_CLASS}`).toArray().forEach((element) => {
+    const lookup = getComponentInstance<Widget>($(element));
+
+    if (lookup?._isFocusable()) {
+      lookup._renderFocusTarget();
+    }
+  });
+}
+
 export function toggleItemFocusableElementTabIndex(
   context: Toolbar | ToolbarMenuList | undefined,
   item: Item,

@@ -5042,6 +5042,45 @@ QUnit.module('Enter/Exit: dxLookup', moduleConfig, function() {
         helpers.assertTabStops(assert, this.$element, ['B']);
     });
 
+    [
+        { name: 'first item', getItems: () => [lookupItem(), buttonItem('B')], expected: ['L1', 'B'] },
+        { name: 'second item', getItems: () => [buttonItem('A'), lookupItem()], expected: ['A', 'L1'] },
+        { name: 'item with a template', getItems: () => [buttonItem('A'), { template: () => $('<div>').dxLookup({ items: ['L1'], value: 'L1' }) }], expected: ['A', 'L1'] },
+        { name: 'disabled dxLookup', getItems: () => [buttonItem('A'), lookupItem({ disabled: true })], expected: ['A'] },
+        { name: 'dxLookup with tabIndex: -1', getItems: () => [buttonItem('A'), lookupItem({ tabIndex: -1 })], expected: ['A'] },
+    ].forEach(({ name, getItems, expected }) => {
+        QUnit.test(`dxLookup gets its own tab stop back when keyboard navigation is turned off at runtime (${name})`, function(assert) {
+            const toolbar = helpers.createToolbar(getItems());
+
+            toolbar.option('allowKeyboardNavigation', false);
+
+            helpers.assertTabStops(assert, this.$element, expected);
+        });
+    });
+
+    QUnit.test('dxLookup gets its own tabIndex back when keyboard navigation is turned off at runtime', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), lookupItem({ tabIndex: 5 })]);
+
+        toolbar.option('allowKeyboardNavigation', false);
+
+        assert.strictEqual(getField(this.$element).tabIndex, 5);
+    });
+
+    QUnit.test('dxLookup in the opened overflow menu gets its own tab stop back when keyboard navigation is turned off at runtime', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('M', { locateInMenu: 'always' }),
+            lookupItem({}, { locateInMenu: 'always' }),
+        ]);
+        const menu = helpers.getOverflowMenu(toolbar);
+        menu.option('opened', true);
+        const $list = helpers.getOverflowList(menu).$element();
+        helpers.assertTabStops(assert, $list, ['M'], 'one tab stop while the navigation is on');
+
+        toolbar.option('allowKeyboardNavigation', false);
+
+        assert.strictEqual(getField($list).tabIndex, 0);
+    });
+
     QUnit.test('dxLookup keeps its own tab stop when keyboard navigation is off', function(assert) {
         helpers.createToolbar([lookupItem(), buttonItem('B')], { allowKeyboardNavigation: false });
 
