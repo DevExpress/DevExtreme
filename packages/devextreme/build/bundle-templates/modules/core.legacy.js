@@ -20,8 +20,8 @@ require('../../animation/fx');
 require('../../animation/presets');
 require('../../animation/transition_executor');
 
-require('../../localization/globalize/core');
-require('../../localization/globalize/message');
-require('../../localization/globalize/number');
-require('../../localization/globalize/date');
-require('../../localization/globalize/currency');
+require('../../common/core/localization/globalize/core');
+require('../../common/core/localization/globalize/message');
+require('../../common/core/localization/globalize/number');
+require('../../common/core/localization/globalize/date');
+require('../../common/core/localization/globalize/currency');
