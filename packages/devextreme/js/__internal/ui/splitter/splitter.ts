@@ -791,6 +791,8 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
 
     if (paneIndex && paneIndex < 0) { return; }
 
+    if (this._shouldRecalculateLayout) { return; }
+
     this._updateItemsRestrictions();
 
     const collapsedDelta = this._getCollapseDelta(
@@ -932,16 +934,18 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
       }
     }
 
-    this._updateItemsRestrictions();
+    if (!this._shouldRecalculateLayout) {
+      this._updateItemsRestrictions();
 
-    const collapsedDelta = this._getCollapseDelta(
-      item,
-      value,
-      this._panesCacheSize,
-      this._collapseDirection,
-    );
+      const collapsedDelta = this._getCollapseDelta(
+        item,
+        value,
+        this._panesCacheSize,
+        this._collapseDirection,
+      );
 
-    this._recalculateLayout(collapsedDelta, this._activeResizeHandleIndex);
+      this._recalculateLayout(collapsedDelta, this._activeResizeHandleIndex);
+    }
 
     this._updateResizeHandlesResizableState();
     this._updateResizeHandlesCollapsibleState();
