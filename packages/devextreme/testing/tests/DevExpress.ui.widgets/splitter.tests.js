@@ -2371,6 +2371,52 @@ QUnit.module('Pane visibility', moduleConfig, () => {
             assert.strictEqual(initialPaneId, this.getPanes().eq(0).attr('id'), 'neighbour pane was not rerendered');
         });
     });
+
+    [{
+        items: [{ }, { visible: false }],
+        option: 'items[1].visible',
+        value: true,
+        expectedLayout: ['50', '50'],
+        expectedHandlesCount: 1,
+    }, {
+        items: [{ }, { }, { }],
+        option: 'items[1].visible',
+        value: false,
+        expectedLayout: ['50', '0', '50'],
+        expectedHandlesCount: 1,
+    }, {
+        items: [{ collapsible: true }, { collapsible: true }],
+        option: 'items[0].collapsed',
+        value: true,
+        expectedLayout: ['0', '100'],
+        expectedHandlesCount: 1,
+    }, {
+        items: [{ collapsible: true, collapsed: true }, { collapsible: true }],
+        option: 'items[0].collapsed',
+        value: false,
+        expectedLayout: ['50', '50'],
+        expectedHandlesCount: 1,
+    }].forEach(({ items, option, value, expectedLayout, expectedHandlesCount }) => {
+        QUnit.test(`Splitter in a hidden container should apply ${option}=${value} when the container is shown, items: ${JSON.stringify(items)} (T1339900)`, function(assert) {
+            const done = assert.async();
+            $('#splitterParentContainer').css('display', 'none');
+
+            this.reinit({ items }, '#splitterInContainer');
+
+            this.instance.option(option, value);
+
+            assert.strictEqual(this.getResizeHandles().length, expectedHandlesCount, 'resize handles count');
+
+            $('#splitterParentContainer').css('display', 'block');
+
+            const resizeObserverTimeout = 50;
+            setTimeout(() => {
+                this.assertLayout(expectedLayout);
+
+                done();
+            }, resizeObserverTimeout);
+        });
+    });
 });
 
 QUnit.module('Pane.template', moduleConfig, () => {
