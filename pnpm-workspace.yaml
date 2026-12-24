@@ -67,7 +67,7 @@ overrides:
   launch-editor@<2.14.2: ^2.14.2
   pbkdf2@<=3.1.6: ^3.1.7
   piscina@>=5.0.0 <5.3.2: ^5.3.2
-  postcss-selector-parser@<7.1.6: ^7.1.6
+  postcss-selector-parser@<7.1.8: ^7.1.8
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   probe-image-size@<=7.4.0: ^7.5.0
   proxy-addr@>=1.1.0 <2.0.8: ^2.0.8
@@ -82,6 +82,8 @@ overrides:
   "tar@>=7.0.0 <8.0.2": 8.0.2
   "semver@>=7.0.0 <7.8.6": ^7.8.6
   "parse5@>=7.0.0 <8.1.1": ^8.1.1
+  domutils@>=1.0.0 <=4.0.2: ^4.0.3
+  css-select@>=4.0.0 <7.0.0: ^7.0.0
 catalog:
   axe-core: 4.13.0
   "@axe-core/playwright": 4.13.0

@@ -6,6 +6,6 @@
   "dependencies": {
     "devextreme": "workspace:*",
     "terser-webpack-plugin": "5.3.17",
-    "webpack": "^5.105.0"
+    "webpack": "^5.105.4"
   }
 }
