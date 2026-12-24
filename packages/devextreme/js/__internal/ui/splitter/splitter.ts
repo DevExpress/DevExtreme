@@ -387,6 +387,13 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
     return $itemFrame;
   }
 
+  _refreshItem($item: dxElementWrapper, item: Item): void {
+    super._refreshItem($item, item);
+
+    this._applyStylesFromLayout(this.getLayout());
+    this._updateResizeHandles();
+  }
+
   _getItemInstance($item: dxElementWrapper): SplitterItem {
     return SplitterItem.getInstance<SplitterItem>($item);
   }
@@ -769,12 +776,6 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
         this._itemVisibleOptionChanged(item, value as PropertyType, prevValue as PropertyType);
         break;
       }
-      case 'template':
-        super._itemOptionChanged(item, property, value, prevValue);
-
-        this._applyStylesFromLayout(this.getLayout());
-        this._updateResizeHandles();
-        break;
       default:
         super._itemOptionChanged(item, property, value, prevValue);
     }
