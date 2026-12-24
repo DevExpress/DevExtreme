@@ -1,37 +1,46 @@
-# Localization strings
-
-/packages/devextreme/js/localization/messages/**           @DevExpress/devextreme-techwriters
-
 # The last matching pattern wins. The Components section comes first: it assigns whole
 # directories to Components, and the rules after it, including the Grids and Scheduler
 # sections, override those defaults.
 
 # Components
 
-/packages/devextreme-scss/scss/widgets/**                               @DevExpress/devextreme-components
+/packages/devextreme/js/**                                              @DevExpress/devextreme-components
+/packages/devextreme/testing/tests/DevExpress*/**                       @DevExpress/devextreme-components
+/packages/devextreme/testing/tests/Memory\ Leaks/vizWidgets.tests.js    @DevExpress/devextreme-components
+/packages/devextreme-scss/**                                            @DevExpress/devextreme-components
+/packages/devextreme-themebuilder/**                                    @DevExpress/devextreme-components
 /apps/demos/Demos/**                                                    @DevExpress/devextreme-components
 /e2e/playwright/tests/*/**                                              @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/DevExpress.serverSide*/**            @DevExpress/devextreme-components
-
-## ui
-/packages/devextreme/js/ui/**                                           @DevExpress/devextreme-components
-/packages/devextreme/js/__internal/ui/**                                @DevExpress/devextreme-components
-/packages/devextreme/js/__internal/pagination/**                        @DevExpress/devextreme-components
-
 /e2e/playwright/models/**                                               @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/DevExpress.ui/**                     @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/DevExpress.ui.widgets*/**            @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/DevExpress.knockout/**               @DevExpress/devextreme-components
 
-## viz
-/packages/devextreme/js/viz/**                                          @DevExpress/devextreme-components
+# Components do not own these files. They have no owner unless a section below sets one.
 
-/packages/devextreme/js/__internal/common/charts.ts                     @DevExpress/devextreme-components
-/packages/devextreme/js/__internal/viz/**                               @DevExpress/devextreme-components
+## exporter
+/packages/devextreme/js/exporter/**
+/packages/devextreme/js/*exporter.*
+/packages/devextreme/js/common/export/**
+/packages/devextreme/js/__internal/exporter/**
+/packages/devextreme/testing/tests/DevExpress.exporter/**
 
-/packages/devextreme/testing/tests/DevExpress.common/charts.tests.js    @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/Memory\ Leaks/vizWidgets.tests.js    @DevExpress/devextreme-components
-/packages/devextreme/testing/tests/DevExpress.viz.*/**                  @DevExpress/devextreme-components
+## integration
+/packages/devextreme/js/aspnet.js
+/packages/devextreme/js/integration/**
+/packages/devextreme/js/__internal/integration/**
+/packages/devextreme/testing/tests/DevExpress.aspnet/**
+/packages/devextreme/testing/tests/DevExpress.jquery/**
+
+## licensing
+/packages/devextreme/js/__internal/core/license/**
+
+## used only by grids, or by grids and the scheduler
+/packages/devextreme/js/__internal/__tests__/**
+/packages/devextreme/js/__internal/core/di/**
+/packages/devextreme/js/__internal/core/state_manager/**
+/packages/devextreme/js/__internal/grids/**
+
+# Localization strings
+
+/packages/devextreme/js/localization/messages/**           @DevExpress/devextreme-techwriters
 
 # Grids
 /e2e/playwright/tests/grids/**                                  @DevExpress/devextreme-grids
