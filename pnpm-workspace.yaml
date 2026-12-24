@@ -36,12 +36,14 @@ overrides:
   glob@>=9.0.0 <14.0.6: ^14.0.6
   "browserify>glob": ^14.0.6
   "flat-cache@3>rimraf": ^6.1.4
-  postcss-selector-parser@<7.1.6: ^7.1.6
+  postcss-selector-parser@<7.1.8: ^7.1.8
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   "terser@>=5.0.0 <5.51.3": ^5.51.3
   "tar@>=7.0.0 <8.0.2": 8.0.2
   "parse5@>=7.0.0 <8.1.1": ^8.1.1
   "probe-image-size@<=7.4.0": ^7.5.0
+  domutils@>=1.0.0 <=4.0.2: ^4.0.3
+  css-select@>=4.0.0 <7.0.0: ^7.0.0
 catalog:
   axe-core: 4.13.0
   "@axe-core/playwright": 4.13.0
@@ -90,8 +92,8 @@ catalogs:
     "@angular/platform-browser-dynamic": ~20.3.34
     "@angular/platform-server": ~20.3.34
     "@angular/router": ~20.3.34
-    "ng-packagr": ~20.3.0
-    "typescript": ~5.8.0
+    "ng-packagr": ~20.3.2
+    "typescript": ~5.8.3
     "zone.js": ~0.15.1
   tools:
     "devextreme-internal-tools": 22.2.0
