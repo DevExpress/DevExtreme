@@ -4,7 +4,6 @@ import { isCommandKeyPressed } from '@js/common/core/events/utils';
 import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import { isDefined } from '@js/core/utils/type';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
 import eventsEngine from '@ts/events/core/events_engine';
@@ -22,7 +21,6 @@ import {
   isFocusOnItemAnchor,
   isItemComponentOpened,
   isItemDisabled,
-  isItemTurnedOff,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
@@ -61,6 +59,8 @@ export class RovingTabIndexController {
   private captureHandler?: (e: KeyboardEvent) => void;
 
   private $prevActiveItem?: dxElementWrapper;
+
+  private lastFocusedPosition = 0;
 
   constructor(
     private readonly host: RovingTabIndexHost,
@@ -369,6 +369,7 @@ export class RovingTabIndexController {
     if ($activeItem?.length) {
       applyItemTabIndex($activeItem, this.getItemTabIndex($activeItem));
       this.$prevActiveItem = $activeItem;
+      this.lastFocusedPosition = this.getAllItems().index($activeItem);
       return;
     }
 
@@ -390,7 +391,7 @@ export class RovingTabIndexController {
 
     this.$prevActiveItem = undefined;
 
-    const $newActive = this.findTabStop($allItems);
+    const $newActive = this.findTabStop();
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
@@ -399,25 +400,42 @@ export class RovingTabIndexController {
     }
   }
 
-  private findTabStop($allItems: dxElementWrapper): dxElementWrapper {
-    const { focusedElement, disabled } = this.host.option();
-    const $available = this.filterTabbable(this.host._getAvailableItems());
-    const $focused = $available.filter((_index, item) => item === $(focusedElement).get(0));
+  private findTabStop(): dxElementWrapper {
+    const { focusedElement } = this.host.option();
+    const $candidates = this.getTabStopCandidates();
+    const $focused = $candidates.filter((_index, item) => item === $(focusedElement).get(0));
 
     if ($focused.length) {
       return $focused;
     }
 
+    const $allItems = this.getAllItems();
+    const $next = $candidates.filter(
+      (_index, item) => $allItems.index(item) >= this.lastFocusedPosition,
+    );
+
+    return $next.length ? $next.first() : $candidates.last();
+  }
+
+  private getTabStopCandidates(): dxElementWrapper {
+    const $available = this.filterTabbable(this.host._getAvailableItems());
+
     if ($available.length || !$(this.root).is(':visible')) {
-      return $available.first();
+      return $available;
     }
 
-    return this.filterTabbable($allItems).filter((_index, item) => {
+    const { disabled } = this.host.option();
+
+    return this.filterTabbable(this.getAllItems()).filter((_index, item) => {
       const $item = $(item);
       const $focusTarget = this.host._getItemFocusTarget($item);
 
       return !isItemDisabled($item, !!disabled) && !!$focusTarget?.length;
-    }).first();
+    });
+  }
+
+  private getAllItems(): dxElementWrapper {
+    return $(this.root).find(this.options.itemsSelector);
   }
 
   private keepTabIndexOnActivePlainTarget($item: dxElementWrapper): void {
@@ -450,6 +468,19 @@ export class RovingTabIndexController {
     return index ?? 'overflow';
   }
 
+  captureItemIfFocused($item: dxElementWrapper): FocusRestoreTarget | undefined {
+    if (!$item?.length) {
+      return undefined;
+    }
+
+    const active = domAdapter.getActiveElement(this.root);
+    if (!active || !$item.get(0)?.contains(active)) {
+      return undefined;
+    }
+
+    return this.captureFocusedItem() ?? undefined;
+  }
+
   restoreFocus(target: FocusRestoreTarget): void {
     const $available = this.host._getAvailableItems();
     if (!$available.length) {
@@ -463,28 +494,6 @@ export class RovingTabIndexController {
 
     this.updateRovingTabIndex($target);
     this.focusItem($target);
-  }
-
-  restoreFocusFromTurnedOffItem(target: FocusRestoreTarget | null | undefined): void {
-    const currentTarget = this.captureFocusedItem();
-    const isFocusMoved = currentTarget !== undefined && currentTarget !== target;
-
-    if (!isDefined(target) || isFocusMoved) {
-      return;
-    }
-
-    const isTurnedOn = this.host._getVisibleItems().toArray().some((item) => {
-      const $item = $(item);
-      const isTarget = target === 'overflow'
-        ? $item.hasClass(DROP_DOWN_MENU_BUTTON_CLASS)
-        : this.getItemIndex($item) === target;
-
-      return isTarget && !isItemTurnedOff($item, !!this.host.option().disabled);
-    });
-
-    if (!isTurnedOn) {
-      this.restoreFocus(target);
-    }
   }
 
   private resolveRestoreTarget(

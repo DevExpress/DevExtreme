@@ -151,21 +151,28 @@ class Toolbar extends ToolbarBase<Properties> {
     const isDisabledChange = property === 'disabled' || property === 'options.disabled';
     const isMenuItem = this._isMenuItem(item);
 
-    this._updateItemState(() => {
-      if (!isMenuItem) {
-        super._itemOptionChanged(item, property, value, prevValue);
-      }
+    const captured = isDisabledChange && value && !isMenuItem
+      ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
+      : undefined;
 
-      this._layoutStrategy._itemOptionChanged(item, property, value);
+    if (!isMenuItem) {
+      super._itemOptionChanged(item, property, value, prevValue);
+    }
 
-      if (isDisabledChange) {
-        if (isMenuItem) {
-          toggleItemFocusableElementTabIndex(this, item);
-        } else {
-          this._updateFocusableItemsTabIndex();
+    this._layoutStrategy._itemOptionChanged(item, property, value);
+
+    if (isDisabledChange) {
+      if (isMenuItem) {
+        toggleItemFocusableElementTabIndex(this, item);
+      } else {
+        this._updateFocusableItemsTabIndex();
+        if (captured !== undefined) {
+          this._navigator?.restoreFocus(captured);
         }
       }
-    });
+    } else {
+      this._resetRovingTabIndex();
+    }
 
     if (property === 'location') {
       this.repaint();
