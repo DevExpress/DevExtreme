@@ -5681,6 +5681,103 @@ QUnit.module('Roving tabindex — items shown and hidden in place (T1339832)', m
     });
 });
 
+QUnit.module('Roving tabindex — items hidden with visibility: hidden (T1339832)', moduleConfig, function() {
+    const makeInvisible = ({ element }) => {
+        $(element).css('visibility', 'hidden');
+    };
+    const invisibleButtonItem = (text, extra) => buttonItem(text, { ...extra, options: { onContentReady: makeInvisible } });
+
+    [false, true].forEach((multiline) => {
+        QUnit.test(`invisible item does not get the tab stop on creation (multiline: ${multiline})`, function(assert) {
+            helpers.createToolbar([invisibleButtonItem('A'), buttonItem('B')], { multiline });
+
+            helpers.assertTabStops(assert, this.$element, ['B']);
+        });
+
+        QUnit.test(`item that becomes invisible passes the tab stop to the next item (multiline: ${multiline})`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')], { multiline });
+
+            toolbar.option('items[0].options.onContentReady', makeInvisible);
+
+            helpers.assertTabStops(assert, this.$element, ['B']);
+        });
+    });
+
+    QUnit.test('focus moves from the item that becomes invisible to the next one', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 1);
+
+        toolbar.option('items[1].options.onContentReady', makeInvisible);
+
+        assert.strictEqual(getActiveElement(), helpers.getItemElement(toolbar, 2).find(`.${BUTTON_CLASS}`).get(0), 'C is focused');
+        helpers.assertTabStops(assert, this.$element, ['C']);
+    });
+
+    QUnit.test('arrow navigation skips the invisible item', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), invisibleButtonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 0);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        assert.strictEqual(getActiveElement(), helpers.getItemElement(toolbar, 2).find(`.${BUTTON_CLASS}`).get(0), 'C is focused');
+    });
+
+    QUnit.test('invisible button of a template does not take the tab stop from the visible one', function(assert) {
+        const template = () => $('<div>').append(
+            $('<button type="button">H</button>').css('visibility', 'hidden'),
+            $('<button type="button">T</button>'),
+        );
+        helpers.createToolbar([{ template, locateInMenu: 'never' }, buttonItem('B')]);
+
+        helpers.assertTabStops(assert, this.$element, ['T']);
+    });
+
+    QUnit.test('toolbar created in an invisible container has a tab stop on the first item that is not hidden', function(assert) {
+        this.$element.css('visibility', 'hidden');
+        helpers.createToolbar([buttonItem('A', { visible: false }), buttonItem('B')]);
+
+        this.$element.css('visibility', '');
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    QUnit.test('item hidden while the toolbar is invisible does not keep the tab stop', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+        this.$element.css('visibility', 'hidden');
+
+        toolbar.option('items[0].visible', false);
+        this.$element.css('visibility', '');
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    QUnit.test('opened overflow menu focuses the first item that is not invisible', function(assert) {
+        const toolbar = helpers.createToolbar([
+            invisibleButtonItem('M1', { locateInMenu: 'always' }),
+            buttonItem('M2', { locateInMenu: 'always' }),
+        ]);
+
+        helpers.getOverflowMenu(toolbar).openWithFocus('first');
+
+        assert.strictEqual($(getActiveElement()).text(), 'M2', 'M2 is focused');
+    });
+
+    QUnit.test('arrow navigation skips the invisible item of the overflow menu', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('M1', { locateInMenu: 'always' }),
+            buttonItem('M2', { locateInMenu: 'always' }),
+            buttonItem('M3', { locateInMenu: 'always' }),
+        ]);
+        const menu = helpers.getOverflowMenu(toolbar);
+        menu.openWithFocus('first');
+        helpers.getOverflowListItems(menu).eq(1).css('visibility', 'hidden');
+
+        helpers.press('ArrowDown', getActiveElement());
+
+        assert.strictEqual($(getActiveElement()).text(), 'M3', 'M3 is focused');
+    });
+});
+
 QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', moduleConfig, function() {
     ['options.text', 'options.hint', 'cssClass'].forEach((property) => {
         QUnit.test(`${property}: re-rendered item does not add the second tab stop`, function(assert) {
