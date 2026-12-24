@@ -2414,6 +2414,40 @@ QUnit.module('Pane.template', moduleConfig, () => {
     });
 });
 
+QUnit.module('Pane field change at runtime', moduleConfig, () => {
+    [
+        { option: 'text', value: 'New text' },
+        { option: 'html', value: '<b>New text</b>' },
+        { option: 'tag', value: 'New tag' },
+    ].forEach(({ option, value }) => {
+        [0, 1, 2].forEach((index) => {
+            QUnit.test(`Layout and resize handles should be kept when changing items[${index}].${option} at runtime`, function(assert) {
+                this.reinit({
+                    items: [{ size: '200px' }, { }, { }],
+                });
+
+                this.instance.option(`items[${index}].${option}`, value);
+
+                this.assertLayout(['20.3252', '39.8374', '39.8374']);
+                assert.strictEqual(this.getResizeHandles().length, 2, 'resize handles count');
+            });
+        });
+    });
+
+    QUnit.test('Layout should be kept when changing the text option at runtime after a resize handle was dragged', function(assert) {
+        this.reinit({
+            items: [{ }, { }],
+        });
+
+        const pointer = pointerMock(this.getResizeHandles().eq(0));
+        pointer.start().dragStart().drag(-100, 0).dragEnd();
+
+        this.instance.option('items[0].text', 'New text');
+
+        this.assertLayout(['39.9194', '60.0806']);
+    });
+});
+
 QUnit.module('Resizing', moduleConfig, () => {
     ['horizontal', 'vertical'].forEach(orientation => {
         QUnit.test(`collapsed pane should move its neighboring pane on expansion to left, orientation ${orientation}`, function(assert) {
@@ -4472,6 +4506,21 @@ QUnit.module('Visibility of control elements', {
         });
 
         this.instance.option('items[0].template', secondPaneTemplate);
+
+        this.checkIconsVisibility([{ prev: false, resize: true, next: true }]);
+    });
+
+    QUnit.test('ResizeHandle control elements visibility should be kept when changing the text option at runtime', function(assert) {
+        this.reinit({
+            dataSource: [{
+                text: 'Pane 1',
+            }, {
+                text: 'Pane 2',
+                collapsible: true,
+            }]
+        });
+
+        this.instance.option('items[0].text', 'New text');
 
         this.checkIconsVisibility([{ prev: false, resize: true, next: true }]);
     });

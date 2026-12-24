@@ -769,14 +769,11 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
         this._itemVisibleOptionChanged(item, value as PropertyType, prevValue as PropertyType);
         break;
       }
-      case 'template':
+      default:
         super._itemOptionChanged(item, property, value, prevValue);
 
         this._applyStylesFromLayout(this.getLayout());
         this._updateResizeHandles();
-        break;
-      default:
-        super._itemOptionChanged(item, property, value, prevValue);
     }
   }
 
