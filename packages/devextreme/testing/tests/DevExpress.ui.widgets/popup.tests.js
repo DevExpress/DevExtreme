@@ -2207,6 +2207,26 @@ QUnit.module('options changed callbacks', {
             assert.strictEqual(this.$body.get(0).style.top, '');
             assert.strictEqual(this.$body.get(0).style.left, '');
         });
+
+        ['hide', 'dispose'].forEach((method) => {
+            QUnit.test(`popup should remove its PREVENT_SAFARI_SCROLLING_CLASS on ${method} if enableBodyScroll is disabled after the lock is set`, function(assert) {
+                const originalSafari = browser.safari;
+                browser.safari = true;
+
+                try {
+                    this.instance.show();
+
+                    assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the popup locks page scrolling');
+
+                    this.instance.option('enableBodyScroll', false);
+                    this.instance[method]();
+
+                    assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the popup unlocks page scrolling');
+                } finally {
+                    browser.safari = originalSafari;
+                }
+            });
+        });
     });
 
     QUnit.module('prevent safari scrolling on ios devices', {
@@ -4284,5 +4304,35 @@ QUnit.module('Memory Leaks', {
         assert.strictEqual(positionController._$content, undefined, 'PositionController._$content is undefined after dispose');
         assert.strictEqual(positionController._$wrapper, undefined, 'PositionController._$wrapper is undefined after dispose');
         assert.strictEqual(positionController._$root, undefined, 'PositionController._$root is undefined after dispose');
+    });
+});
+
+QUnit.module('Dispose before the first render', {
+    beforeEach: function() {
+        this.$element = $('#popup');
+    },
+    afterEach: function() {
+        this.$element.remove();
+    }
+}, () => {
+    QUnit.test('dispose should not throw if the popup is not rendered', function(assert) {
+        // Framework wrappers lock updates this way, so the popup is not rendered until they unlock it
+        const instance = this.$element.dxPopup({
+            visible: true,
+            onInitializing() {
+                this.beginUpdate();
+            },
+        }).dxPopup('instance');
+
+        assert.notOk(instance.$wrapper(), 'popup is not rendered');
+
+        let error;
+        try {
+            instance.dispose();
+        } catch(e) {
+            error = e;
+        }
+
+        assert.strictEqual(error, undefined, 'no error is thrown');
     });
 });

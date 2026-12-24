@@ -4456,6 +4456,96 @@ QUnit.module('prevent safari scrolling on ios devices', {
         this.instance.option('container', undefined);
         assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'class is added when "container" is window');
     });
+
+    QUnit.test('dispose of an overlay that has not locked page scrolling should keep the lock of another overlay', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let lockingOverlay;
+
+        try {
+            lockingOverlay = $('#overlay2').dxOverlay({ visible: true, shading: true }).dxOverlay('instance');
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the visible overlay locks page scrolling');
+
+            this.instance.dispose();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked');
+
+            lockingOverlay.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the overlay that locked page scrolling unlocks it');
+        } finally {
+            lockingOverlay?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
+
+    QUnit.test('an overlay without shading should keep the lock of another overlay when shown and hidden', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let overlayWithoutShading;
+
+        try {
+            this.instance.show();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the shaded overlay locks page scrolling');
+
+            overlayWithoutShading = $('#overlay2').dxOverlay({ shading: false }).dxOverlay('instance');
+            overlayWithoutShading.show();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked after the overlay without shading is shown');
+
+            overlayWithoutShading.hide();
+
+            assert.ok(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked after the overlay without shading is hidden');
+
+            this.instance.hide();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the shaded overlay unlocks page scrolling');
+        } finally {
+            overlayWithoutShading?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
+
+    QUnit.test('dispose during the show animation should not lock page scrolling', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        fx.off = false;
+
+        try {
+            this.instance.option('animation', { show: { type: 'fade', from: 0, to: 1, duration: 1000 } });
+            this.instance.show();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is locked only after the show animation');
+
+            this.instance.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the disposed overlay does not lock page scrolling');
+        } finally {
+            browser.safari = originalSafari;
+        }
+    });
+
+    QUnit.test('dispose of a visible overlay that has not locked page scrolling should not lock it', function(assert) {
+        const originalSafari = browser.safari;
+        browser.safari = true;
+        let secondOverlay;
+
+        try {
+            this.instance.show();
+            secondOverlay = $('#overlay2').dxOverlay({ shading: true }).dxOverlay('instance');
+            secondOverlay.show();
+            this.instance.hide();
+
+            secondOverlay.dispose();
+
+            assert.notOk(this.$body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the disposed overlay does not lock page scrolling');
+        } finally {
+            secondOverlay?.dispose();
+            browser.safari = originalSafari;
+        }
+    });
 });
 
 // visualContainer -> container -> position.of -> window
@@ -4590,6 +4680,105 @@ QUnit.module('Memory Leaks', {
         assert.strictEqual(positionController._$root, undefined, 'PositionController._$root is undefined after dispose');
         assert.strictEqual(positionController._$markupContainer, undefined, 'PositionController._$markupContainer is undefined after dispose');
         assert.strictEqual(positionController._$visualContainer, undefined, 'PositionController._$visualContainer is undefined after dispose');
+    });
+});
+
+QUnit.module('Dispose before the first render', {
+    beforeEach: function() {
+        fx.off = true;
+        this.$element = $('#overlay');
+
+        // Framework wrappers lock updates this way, so the overlay is not rendered until they unlock it
+        this.createLockedOverlay = (options) => new Overlay(this.$element, {
+            ...options,
+            onInitializing() {
+                this.beginUpdate();
+            },
+        });
+    },
+    afterEach: function() {
+        this.renderedOverlay?.dispose();
+        this.restoreEnvironment?.();
+        this.$element.remove();
+        fx.off = false;
+    }
+}, () => {
+    [false, true].forEach((visible) => {
+        QUnit.test(`dispose should not throw if the overlay is not rendered, visible=${visible}`, function(assert) {
+            const instance = this.createLockedOverlay({ visible, shading: true });
+
+            assert.notOk(instance.$wrapper(), 'overlay is not rendered');
+
+            let error;
+            try {
+                instance.dispose();
+            } catch(e) {
+                error = e;
+            }
+
+            assert.strictEqual(error, undefined, 'no error is thrown');
+        });
+    });
+
+    QUnit.test('dispose should not hide other overlays if the overlay is not rendered', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true });
+        const $content = $(this.renderedOverlay.$content());
+
+        assert.notOk($content.hasClass('dx-state-invisible'), 'the rendered overlay is shown');
+
+        this.createLockedOverlay({ visible: true }).dispose();
+
+        assert.notOk($content.hasClass('dx-state-invisible'), 'the rendered overlay is still shown');
+    });
+
+    QUnit.test('dispose should keep the Tab handlers of other overlays if the overlay is not rendered', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+        const tabKeyHandlerSpy = sinon.spy(this.renderedOverlay, '_tabKeyHandler');
+
+        this.createLockedOverlay({ visible: true, shading: true }).dispose();
+
+        $(document).trigger($.Event('keydown', { key: 'Tab' }));
+
+        assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
+    });
+
+    QUnit.test('dispose should not register a Tab handler if the overlay is not rendered, tabFocusLoopEnabled=true', function(assert) {
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+        const tabKeyHandlerSpy = sinon.spy(this.renderedOverlay, '_tabKeyHandler');
+
+        this.createLockedOverlay({ visible: true, tabFocusLoopEnabled: true }).dispose();
+
+        let error;
+        try {
+            $(document).trigger($.Event('keydown', { key: 'Tab' }));
+        } catch(e) {
+            error = e;
+        }
+
+        assert.strictEqual(error, undefined, 'no error is thrown on keydown');
+        assert.strictEqual(tabKeyHandlerSpy.callCount, 1, 'the rendered overlay still handles Tab');
+    });
+
+    QUnit.test('dispose should keep the iOS Safari scrolling lock of other overlays if the overlay is not rendered', function(assert) {
+        const originalDevice = {
+            platform: devices.real().platform,
+            deviceType: devices.real().deviceType,
+        };
+        const originalSafari = browser.safari;
+        this.restoreEnvironment = () => {
+            devices.real(originalDevice);
+            browser.safari = originalSafari;
+        };
+        devices.real({ platform: 'ios', deviceType: 'phone' });
+        browser.safari = true;
+
+        this.renderedOverlay = new Overlay($('#overlay2'), { visible: true, shading: true });
+
+        assert.ok($('body').hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'the rendered overlay locks page scrolling');
+
+        this.createLockedOverlay({ visible: true, shading: true }).dispose();
+
+        assert.ok($('body').hasClass(PREVENT_SAFARI_SCROLLING_CLASS), 'page scrolling is still locked');
     });
 });
 
