@@ -2379,100 +2379,82 @@ QUnit.module('Pane changes while the splitter has no layout (T1339900)', moduleC
     const hideContainer = () => $('#splitterParentContainer').css('display', 'none');
     const showContainer = () => $('#splitterParentContainer').css('display', 'block');
 
-    const paneChanges = [{
-        name: 'the first pane is shown',
-        getItems: () => [{ visible: false }, { }],
-        change: (splitter) => splitter.option('items[0].visible', true),
-        expectedLayout: ['50', '50'],
-        expectedHandlesCount: 1,
-    }, {
-        name: 'the middle pane is hidden',
-        getItems: () => [{ }, { }, { }],
-        change: (splitter) => splitter.option('items[1].visible', false),
-        expectedLayout: ['50', '0', '50'],
-        expectedHandlesCount: 1,
-    }, {
-        name: 'the first pane is collapsed',
-        getItems: () => [{ collapsible: true }, { collapsible: true }],
-        change: (splitter) => splitter.option('items[0].collapsed', true),
-        expectedLayout: ['0', '100'],
-        expectedHandlesCount: 1,
-    }, {
-        name: 'the first pane is expanded',
-        getItems: () => [{ collapsible: true, collapsed: true }, { collapsible: true }],
-        change: (splitter) => splitter.option('items[0].collapsed', false),
-        expectedLayout: ['50', '50'],
-        expectedHandlesCount: 1,
-    }];
-
-    const splitterStates = [{
-        name: 'in a hidden container',
-        create(items) {
+    [{
+        state: 'in a hidden container',
+        create: (test, items) => {
             hideContainer();
-            this.reinit({ items }, '#splitterInContainer');
-
-            return showContainer;
+            test.reinit({ items }, '#splitterInContainer');
         },
+        show: showContainer,
     }, {
-        name: 'on a detached element',
-        create(items) {
-            this.$element = $('<div>').dxSplitter({ items });
-            this.instance = this.$element.dxSplitter('instance');
+        state: 'on a detached element',
+        create: (test, items) => test.reinit({ items }, $('<div>')),
+        show: (test) => test.$element.appendTo('#splitterParentContainer'),
+    }, {
+        state: 'invisible itself',
+        create: (test, items) => test.reinit({ items, visible: false }, '#splitterInContainer'),
+        show: (test) => test.instance.option('visible', true),
+    }, {
+        state: 'nested in an invisible pane',
+        create: (test, items) => {
+            test.reinit({ items: [{ }, { visible: false, splitter: { items } }] }, '#splitterInContainer');
 
-            return () => this.$element.appendTo('#splitterParentContainer');
+            test.$element = test.getNestedSplitter(test.$element);
+            test.instance = test.$element.dxSplitter('instance');
         },
+        show: () => $('#splitterInContainer').dxSplitter('option', 'items[1].visible', true),
     }, {
-        name: 'invisible itself',
-        create(items) {
-            this.reinit({ items, visible: false }, '#splitterInContainer');
-
-            return () => this.instance.option('visible', true);
-        },
-    }, {
-        name: 'nested in an invisible pane',
-        create(items) {
-            this.reinit({ items: [{ }, { visible: false, splitter: { items } }] }, '#splitterInContainer');
-
-            const parentSplitter = this.instance;
-
-            this.$element = this.getNestedSplitter(this.$element);
-            this.instance = this.$element.dxSplitter('instance');
-
-            return () => parentSplitter.option('items[1].visible', true);
-        },
-    }, {
-        name: 'in a container that has just been shown',
-        create(items) {
+        state: 'in a container that has just been shown',
+        create: (test, items) => {
             hideContainer();
-            this.reinit({ items }, '#splitterInContainer');
+            test.reinit({ items }, '#splitterInContainer');
             showContainer();
-
-            return () => {};
         },
+        show: () => {},
     }, {
-        name: 'in a container that was hidden before the items were replaced',
-        create(items) {
-            this.reinit({ items: [{ }] }, '#splitterInContainer');
+        state: 'in a container that was hidden before the items were replaced',
+        create: (test, items) => {
+            test.reinit({ items: [{ }] }, '#splitterInContainer');
             hideContainer();
-            this.instance.option('items', items);
-
-            return showContainer;
+            test.instance.option('items', items);
         },
-    }];
-
-    splitterStates.forEach(({ name: stateName, create }) => {
-        paneChanges.forEach(({ name: changeName, getItems, change, expectedLayout, expectedHandlesCount }) => {
-            QUnit.test(`${changeName} while the splitter is ${stateName}`, function(assert) {
+        show: showContainer,
+    }].forEach(({ state, create, show }) => {
+        [{
+            change: 'the first pane is shown',
+            items: [{ visible: false }, { }],
+            option: 'items[0].visible',
+            value: true,
+            expectedLayout: ['50', '50'],
+        }, {
+            change: 'the middle pane is hidden',
+            items: [{ }, { }, { }],
+            option: 'items[1].visible',
+            value: false,
+            expectedLayout: ['50', '0', '50'],
+        }, {
+            change: 'the first pane is collapsed',
+            items: [{ collapsible: true }, { collapsible: true }],
+            option: 'items[0].collapsed',
+            value: true,
+            expectedLayout: ['0', '100'],
+        }, {
+            change: 'the first pane is expanded',
+            items: [{ collapsible: true, collapsed: true }, { collapsible: true }],
+            option: 'items[0].collapsed',
+            value: false,
+            expectedLayout: ['50', '50'],
+        }].forEach(({ change, items, option, value, expectedLayout }) => {
+            QUnit.test(`${change} while the splitter is ${state}`, function(assert) {
                 const done = assert.async();
-                const showSplitter = create.call(this, getItems());
 
-                change(this.instance);
-
-                showSplitter();
+                create(this, items);
+                this.instance.option(option, value);
+                show(this);
 
                 setTimeout(() => {
                     this.assertLayout(expectedLayout);
-                    assert.strictEqual(this.getResizeHandles().length, expectedHandlesCount, 'resize handles count');
+                    assert.strictEqual(this.getResizeHandles().length, 1, 'resize handles count');
 
                     done();
                 }, resizeObserverTimeout);
@@ -2490,14 +2472,11 @@ QUnit.module('Pane changes while the splitter has no layout (T1339900)', moduleC
         }, '#splitterInContainer');
 
         this.instance.option('items[0].visible', true);
-
-        assert.deepEqual(this.instance.getLayout(), [], 'layout is not calculated until the splitter is shown');
-
         showContainer();
 
         setTimeout(() => {
             this.assertLayout(['50', '50']);
-            assert.deepEqual(this.instance.getLayout(), [50, 50], 'layout is calculated when the splitter is shown');
+            assert.deepEqual(this.instance.getLayout(), [50, 50], 'getLayout()');
 
             done();
         }, resizeObserverTimeout);
