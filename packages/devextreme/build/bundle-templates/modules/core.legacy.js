@@ -19,9 +19,3 @@ require('../../animation/frame');
 require('../../animation/fx');
 require('../../animation/presets');
 require('../../animation/transition_executor');
-
-require('../../localization/globalize/core');
-require('../../localization/globalize/message');
-require('../../localization/globalize/number');
-require('../../localization/globalize/date');
-require('../../localization/globalize/currency');
