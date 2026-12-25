@@ -13,6 +13,7 @@ import {
 } from '@ts/ui/toolbar/constants';
 import type { RovingTabIndexHost } from '@ts/ui/toolbar/internal/keyboard.navigation';
 import {
+  getFirstVisible,
   getItemComponentInstance,
   getItemFocusTarget,
   isItemContentHidden,
@@ -44,7 +45,7 @@ export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boole
   if ($item.hasClass(DISABLED_STATE_CLASS)) {
     return true;
   }
-  const $component = $item.find(`.${WIDGET_CLASS}`).first();
+  const $component = getFirstVisible($item.find(`.${WIDGET_CLASS}`), $item);
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
 }
 

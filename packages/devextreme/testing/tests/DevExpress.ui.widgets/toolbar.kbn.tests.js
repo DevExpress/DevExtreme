@@ -5884,6 +5884,38 @@ QUnit.module('Roving tabindex — items hidden with visibility: hidden (T1339832
 });
 
 QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', moduleConfig, function() {
+    [
+        { property: 'options.text', value: 'updated' },
+        { property: 'visible', value: false },
+        { property: 'disabled', value: true },
+        { property: 'options.disabled', value: true },
+    ].forEach(({ property, value }) => {
+        QUnit.test(`${property}: item change updates the tab stop one time`, async function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+            const resetSpy = sinon.spy(toolbar._navigator, 'resetRovingTabIndex');
+
+            toolbar.option(`items[0].${property}`, value);
+            await Promise.resolve();
+
+            assert.strictEqual(resetSpy.callCount, 1, 'tab stop is updated once');
+        });
+    });
+
+    QUnit.test('tab stop is updated after an item template threw an error', async function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+
+        assert.throws(() => {
+            toolbar.option('items[2].template', () => {
+                throw new Error('template error');
+            });
+        }, /template error/, 'error reaches the application');
+
+        this.$element.find(`.${BUTTON_CLASS}`).eq(0).dxButton('instance').option('visible', false);
+        await Promise.resolve();
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
     ['options.text', 'options.hint', 'cssClass'].forEach((property) => {
         QUnit.test(`${property}: re-rendered item does not add the second tab stop`, function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
@@ -6475,6 +6507,37 @@ QUnit.module('Roving tabindex — template with hidden content (T1339832)', modu
             { template: () => $('<div>').html('<button type="button" hidden>T</button>'), locateInMenu: 'never' },
             buttonItem('B'),
         ]);
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    QUnit.test('item is skipped when its visible component is disabled', function(assert) {
+        helpers.createToolbar([
+            {
+                template: () => $('<div>')
+                    .append($('<div>').dxButton({ text: 'H', visible: false }))
+                    .append($('<div>').dxButton({ text: 'T', disabled: true })),
+                locateInMenu: 'never',
+            },
+            buttonItem('B'),
+        ]);
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    QUnit.test('item is skipped once its visible component is disabled directly', async function(assert) {
+        helpers.createToolbar([
+            {
+                template: () => $('<div>')
+                    .append($('<div>').dxButton({ text: 'H', visible: false }))
+                    .append($('<div>').dxButton({ text: 'T' })),
+                locateInMenu: 'never',
+            },
+            buttonItem('B'),
+        ]);
+
+        this.$element.find(`.${BUTTON_CLASS}`).eq(1).dxButton('instance').option('disabled', true);
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['B']);
     });

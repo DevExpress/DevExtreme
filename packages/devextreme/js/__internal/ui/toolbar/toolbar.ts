@@ -155,11 +155,17 @@ class Toolbar extends ToolbarBase<Properties> {
       ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
       : undefined;
 
-    if (!isMenuItem) {
-      super._itemOptionChanged(item, property, value, prevValue);
-    }
+    this._isTabIndexUpdateSuspended = true;
 
-    this._layoutStrategy._itemOptionChanged(item, property, value);
+    try {
+      if (!isMenuItem) {
+        super._itemOptionChanged(item, property, value, prevValue);
+      }
+
+      this._layoutStrategy._itemOptionChanged(item, property, value);
+    } finally {
+      this._isTabIndexUpdateSuspended = false;
+    }
 
     if (isDisabledChange) {
       if (isMenuItem) {

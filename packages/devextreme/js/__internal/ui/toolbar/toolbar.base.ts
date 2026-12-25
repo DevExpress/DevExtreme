@@ -111,6 +111,8 @@ class ToolbarBase<
 
   _isTabIndexUpdateScheduled?: boolean;
 
+  _isTabIndexUpdateSuspended?: boolean;
+
   _itemComponentHandlers!: {
     optionChanged: (e: { name: string }) => void;
     disposing: () => void;
@@ -327,6 +329,10 @@ class ToolbarBase<
   }
 
   _resetRovingTabIndex(): void {
+    if (this._isTabIndexUpdateSuspended) {
+      return;
+    }
+
     this._navigator?.resetRovingTabIndex(this._itemContainer());
   }
 
@@ -343,7 +349,7 @@ class ToolbarBase<
 
   // A component raises the events before it applies the new value or leaves the DOM.
   _scheduleTabIndexUpdate(): void {
-    if (this._isTabIndexUpdateScheduled) {
+    if (this._isTabIndexUpdateScheduled || this._isTabIndexUpdateSuspended) {
       return;
     }
 
