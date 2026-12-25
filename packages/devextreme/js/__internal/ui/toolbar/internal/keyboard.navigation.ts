@@ -382,9 +382,8 @@ export class RovingTabIndexController {
     }
   }
 
-  resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
-    const $allItems = itemsContainer.find(this.options.itemsSelector);
-    $allItems.each((_index: number, item: Element): boolean => {
+  resetRovingTabIndex(): void {
+    this.getAllItems().each((_index: number, item: Element): boolean => {
       applyItemTabIndex($(item), -1);
       return true;
     });
