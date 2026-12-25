@@ -33,8 +33,10 @@ export function filterVisible(
   $elements: dxElementWrapper,
   $container: dxElementWrapper,
 ): dxElementWrapper {
-  if (isElementVisible($container.get(0))) {
-    return $elements.filter((_index, element) => isElementVisible(element));
+  const $visibleElements = $elements.filter((_index, element) => isElementVisible(element));
+
+  if ($visibleElements.length || isElementVisible($container.get(0))) {
+    return $visibleElements;
   }
 
   const hiddenElements = $container.find(`.${INVISIBLE_STATE_CLASS}, .${TOOLBAR_HIDDEN_ITEM}`).toArray();
