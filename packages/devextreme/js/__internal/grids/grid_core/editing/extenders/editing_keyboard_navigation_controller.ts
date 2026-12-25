@@ -63,6 +63,18 @@ export const editingKeyboardNavigationControllerExtender = (
     return $(event.target).is(COMMAND_BUTTON_SELECTOR) && this.isEventInCurrentGrid(event);
   }
 
+  private prepareCommandCellFocus(target: EventTarget | null): void {
+    const $cell = this.getCellElementFromTarget(target);
+
+    if (!this.isKeyboardEnabled() || !$cell.hasClass(CLASSES.commandEdit)) {
+      return;
+    }
+
+    this.setupFocusedView();
+    this._updateFocusedCellPosition($cell);
+    this.refocusAfterRender();
+  }
+
   private commandButtonSpaceKeyDown(event: DxEvent<KeyboardEvent>): void {
     const isPrevented = event.isDefaultPrevented();
     const isDisabled = $(event.target).hasClass(DISABLED_STATE_CLASS);
