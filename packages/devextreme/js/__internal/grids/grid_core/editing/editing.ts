@@ -28,7 +28,7 @@ import type Form from '@js/ui/form';
 import type { HidingEvent as PopupHidingEvent } from '@js/ui/popup';
 import { current, isFluent } from '@js/ui/themes';
 import { Deferred, fromPromise, when } from '@ts/core/utils/deferred';
-import domUtils from '@ts/core/utils/dom';
+import { getDeepActiveElement, resetActiveElement } from '@ts/core/utils/dom';
 import { getImageAriaLabel, getImageContainer, getImageSourceType } from '@ts/core/utils/icon';
 import type Store from '@ts/data/abstract_store';
 import eventsEngine from '@ts/events/core/events_engine';
@@ -129,6 +129,7 @@ import type {
   EditingChangesOptionChanged,
   EditingColumn,
   EditingDefaultOptions,
+  EditingKeyboardNavigationControllerExtension,
   EditingModuleOptionChanged,
   EditingRowsViewExtension,
   EditingStartOptions,
@@ -163,7 +164,8 @@ export class EditingController extends modules.ViewController {
 
   protected _columnsResizerController!: ColumnsResizerViewController;
 
-  protected _keyboardNavigationController!: KeyboardNavigationController;
+  protected _keyboardNavigationController!: KeyboardNavigationController
+    & EditingKeyboardNavigationControllerExtension;
 
   protected _rowsView!: RowsView;
 
@@ -205,7 +207,8 @@ export class EditingController extends modules.ViewController {
     this._validatingController = this.getController('validating');
     this._editorFactoryController = this.getController('editorFactory');
     this._focusController = this.getController('focus');
-    this._keyboardNavigationController = this.getController('keyboardNavigation');
+    this._keyboardNavigationController = this.getController('keyboardNavigation') as KeyboardNavigationController
+      & EditingKeyboardNavigationControllerExtension;
     this._columnsResizerController = this.getController('columnsResizer');
     this._rowsView = this.getView('rowsView');
     this._headerPanelView = this.getView('headerPanel');
@@ -1621,6 +1624,29 @@ export class EditingController extends modules.ViewController {
     this._checkAndDeleteRow(rowIndex);
   }
 
+  private getDeleteButton(rowKey: RowKey): HTMLElement | undefined {
+    const rowIndex = this._dataController.getRowIndexByKey(rowKey);
+
+    if (rowIndex < 0) {
+      return undefined;
+    }
+
+    // With legacy fixed columns, the main table comes first and holds a hidden copy of the button
+    return $(this._rowsView.getRowElement(rowIndex))
+      .find(`.${EDIT_LINK_CLASS.delete}`)
+      .last()
+      .get<HTMLElement>(0);
+  }
+
+  private restoreFocusAfterCanceledDelete(element: HTMLElement, rowKey: RowKey): void {
+    const isElementFocusable = element.isConnected && element !== domAdapter.getBody();
+    const target = isElementFocusable ? element : this.getDeleteButton(rowKey);
+
+    if (target) {
+      this._keyboardNavigationController.restoreElementFocus(target);
+    }
+  }
+
   protected _checkAndDeleteRow(rowIndex: number): void {
     const { texts, confirmDelete } = this.option('editing') ?? {};
     const { confirmDeleteMessage, confirmDeleteTitle } = texts ?? {};
@@ -1635,13 +1661,20 @@ export class EditingController extends modules.ViewController {
       this._deleteRowCore(rowIndex);
     } else {
       const showDialogTitle = isDefined(confirmDeleteTitle) && confirmDeleteTitle.length > 0;
+      const focusedElement = getDeepActiveElement();
+
       // @ts-expect-error confirm() is typed with 2 required params
       confirm(confirmDeleteMessage, confirmDeleteTitle, showDialogTitle)
         // @ts-expect-error confirm() is typed as returning a Promise, not a Deferred
         .done((confirmResult: boolean) => {
           if (confirmResult) {
             this._deleteRowCore(rowIndex);
+          } else {
+            this.restoreFocusAfterCanceledDelete(focusedElement, item.key);
           }
+        })
+        .fail(() => {
+          this.restoreFocusAfterCanceledDelete(focusedElement, item.key);
         });
     }
   }
@@ -2893,7 +2926,7 @@ const rowsView = <TBase extends ModuleType<RowsView>>(
 
     if (eventName === 'down') {
       if (devices.real().ios || devices.real().android) {
-        domUtils.resetActiveElement();
+        resetActiveElement();
       }
 
       return isShowEditorAlways && allowEditing && isDefined(columnIndex)

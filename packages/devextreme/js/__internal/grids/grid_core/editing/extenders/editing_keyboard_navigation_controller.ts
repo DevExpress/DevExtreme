@@ -8,6 +8,7 @@ import type { ModuleType } from '@ts/grids/grid_core/types';
 import gridCoreUtils from '@ts/grids/grid_core/utils';
 
 import { CLASSES } from '../const';
+import type { EditingKeyboardNavigationControllerExtension } from '../types';
 
 const COMMAND_BUTTON_NAMESPACE = 'dxDataGridCommandButton';
 const COMMAND_BUTTON_SELECTOR = `.${CLASSES.commandEdit} a.${CLASSES.link}`;
@@ -21,7 +22,7 @@ interface PressedCommandButton {
 export const editingKeyboardNavigationControllerExtender = (
   Base: ModuleType<KeyboardNavigationController>,
 ): ModuleType<
-  KeyboardNavigationController
+  KeyboardNavigationController & EditingKeyboardNavigationControllerExtension
 > => class EditingKeyboardNavigationControllerExtender extends Base {
   private pressedCommandButton?: PressedCommandButton;
 
@@ -97,6 +98,12 @@ export const editingKeyboardNavigationControllerExtender = (
     }
 
     return isHandled;
+  }
+
+  public restoreElementFocus(element: HTMLElement): void {
+    // Without a focused cell, focusinHandler redirects focus from the button to the first cell
+    this.prepareCommandCellFocus(element);
+    eventsEngine.trigger($(element), 'focus');
   }
 
   public init(): void {
