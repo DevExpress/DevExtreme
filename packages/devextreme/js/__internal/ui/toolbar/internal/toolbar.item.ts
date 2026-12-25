@@ -10,12 +10,12 @@ class ToolbarItem extends CollectionItem<Item> {
 
   _renderDisabled(value: boolean | undefined, oldValue?: boolean): void {
     super._renderDisabled(value, oldValue);
-    this._options.owner._resetRovingTabIndex();
+    this._options.owner._scheduleTabIndexUpdate();
   }
 
   _renderVisible(value: boolean | undefined, oldValue?: boolean): void {
     super._renderVisible(value, oldValue);
-    this._options.owner._resetRovingTabIndex();
+    this._options.owner._scheduleTabIndexUpdate();
   }
 }
 

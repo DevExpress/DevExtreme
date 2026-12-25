@@ -4836,18 +4836,20 @@ QUnit.module('Item-level tabIndex option', moduleConfig, function() {
         helpers.assertTabStops(assert, this.$element, []);
     });
 
-    QUnit.test('the tab stop moves to the next item when tabIndex: -1 is set at runtime', function(assert) {
+    QUnit.test('the tab stop moves to the next item when tabIndex: -1 is set at runtime', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
         toolbar.option('items[0].options.tabIndex', -1);
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['B']);
     });
 
-    QUnit.test('the tab stop returns to the item when its tabIndex: -1 is reset at runtime', function(assert) {
+    QUnit.test('the tab stop returns to the item when its tabIndex: -1 is reset at runtime', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A', notTabbable), buttonItem('B')]);
 
         toolbar.option('items[0].options.tabIndex', 0);
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
@@ -5558,10 +5560,11 @@ QUnit.module('Roving tabindex — items shown and hidden in place (T1339832)', m
         { property: 'options.visible', hidden: false, shown: true },
     ].forEach(({ property, hidden, shown }) => {
         [false, true].forEach((multiline) => {
-            QUnit.test(`${property}: hiding the item with the tab stop moves the stop to the first visible item (multiline: ${multiline})`, function(assert) {
+            QUnit.test(`${property}: hiding the item with the tab stop moves the stop to the first visible item (multiline: ${multiline})`, async function(assert) {
                 const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')], { multiline });
 
                 toolbar.option(`items[0].${property}`, hidden);
+                await Promise.resolve();
 
                 helpers.assertTabStops(assert, this.$element, ['B']);
             });
@@ -5571,12 +5574,13 @@ QUnit.module('Roving tabindex — items shown and hidden in place (T1339832)', m
             { index: 1, expected: 'C', name: 'the next item' },
             { index: 2, expected: 'B', name: 'the previous item if there is no next one' },
         ].forEach(({ index, expected, name }) => {
-            QUnit.test(`${property}: hiding the last visited item moves the stop to ${name}`, function(assert) {
+            QUnit.test(`${property}: hiding the last visited item moves the stop to ${name}`, async function(assert) {
                 const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
                 helpers.focusItemAt(toolbar, index);
                 getActiveElement().blur();
 
                 toolbar.option(`items[${index}].${property}`, hidden);
+                await Promise.resolve();
 
                 helpers.assertTabStops(assert, this.$element, [expected]);
             });
@@ -5603,13 +5607,14 @@ QUnit.module('Roving tabindex — items shown and hidden in place (T1339832)', m
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
 
-        QUnit.test(`${property}: showing an item does not move the tab stop`, function(assert) {
+        QUnit.test(`${property}: showing an item does not move the tab stop`, async function(assert) {
             const toolbar = helpers.createToolbar([
                 buttonItem('A'),
                 buttonItem('B', property === 'visible' ? { visible: false } : { options: { visible: false } }),
             ]);
 
             toolbar.option(`items[1].${property}`, shown);
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['A']);
         });
@@ -5742,10 +5747,11 @@ QUnit.module('Roving tabindex — items shown and hidden in place (T1339832)', m
 
     TOOLBAR_WIDGETS.forEach(([widget, options]) => {
         ['visible', 'options.visible'].forEach((property) => {
-            QUnit.test(`${widget}: ${property}: false passes the tab stop to the next item`, function(assert) {
+            QUnit.test(`${widget}: ${property}: false passes the tab stop to the next item`, async function(assert) {
                 const toolbar = helpers.createToolbar([editorItem(widget, { ...options }), buttonItem('B')]);
 
                 toolbar.option(`items[0].${property}`, false);
+                await Promise.resolve();
 
                 helpers.assertTabStops(assert, this.$element, ['B']);
             });
@@ -5799,20 +5805,22 @@ QUnit.module('Roving tabindex — items hidden with visibility: hidden (T1339832
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
 
-        QUnit.test(`item that becomes invisible passes the tab stop to the next item (multiline: ${multiline})`, function(assert) {
+        QUnit.test(`item that becomes invisible passes the tab stop to the next item (multiline: ${multiline})`, async function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')], { multiline });
 
             toolbar.option('items[0].options.onContentReady', makeInvisible);
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
     });
 
-    QUnit.test('focused item that becomes invisible passes the tab stop, but not focus, to the next item', function(assert) {
+    QUnit.test('focused item that becomes invisible passes the tab stop, but not focus, to the next item', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
         helpers.focusItemAt(toolbar, 1);
 
         toolbar.option('items[1].options.onContentReady', makeInvisible);
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['C']);
         helpers.assertNotFocused(assert, toolbar, 2);
@@ -5916,11 +5924,25 @@ QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', module
         helpers.assertTabStops(assert, this.$element, ['B']);
     });
 
+    QUnit.test('several item changes in a row update the tab stop one time', async function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        const resetSpy = sinon.spy(toolbar._navigator, 'resetRovingTabIndex');
+
+        toolbar.option('items[0].options.text', 'A2');
+        toolbar.option('items[1].options.hint', 'updated');
+        toolbar.option('items[2].cssClass', 'custom');
+        await Promise.resolve();
+
+        assert.strictEqual(resetSpy.callCount, 1, 'tab stop is updated once');
+        helpers.assertTabStops(assert, this.$element, ['A2']);
+    });
+
     ['options.text', 'options.hint', 'cssClass'].forEach((property) => {
-        QUnit.test(`${property}: re-rendered item does not add the second tab stop`, function(assert) {
+        QUnit.test(`${property}: re-rendered item does not add the second tab stop`, async function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
             toolbar.option(`items[1].${property}`, 'updated');
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['A']);
         });
@@ -5937,35 +5959,39 @@ QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', module
     });
 
     TOOLBAR_WIDGETS.forEach(([widget, options]) => {
-        QUnit.test(`${widget}: re-rendered item does not add the second tab stop`, function(assert) {
+        QUnit.test(`${widget}: re-rendered item does not add the second tab stop`, async function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), editorItem(widget, { ...options })]);
 
             toolbar.option('items[1].options.hint', 'updated');
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['A']);
         });
     });
 
-    QUnit.test('item re-rendered in a multiline toolbar does not add the second tab stop', function(assert) {
+    QUnit.test('item re-rendered in a multiline toolbar does not add the second tab stop', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')], { multiline: true });
 
         toolbar.option('items[1].options.text', 'updated');
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
 
-    QUnit.test('item with a new options object does not add the second tab stop', function(assert) {
+    QUnit.test('item with a new options object does not add the second tab stop', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
         toolbar.option('items[1].options', { text: 'updated' });
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
 
-    QUnit.test('changing locateInMenu does not add the second tab stop', function(assert) {
+    QUnit.test('changing locateInMenu does not add the second tab stop', async function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
         toolbar.option('items[0].locateInMenu', 'always');
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
@@ -5980,7 +6006,7 @@ QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', module
         helpers.assertTabStops(assert, this.$element, ['B2']);
     });
 
-    QUnit.test('item with an asynchronous template does not add the second tab stop', function(assert) {
+    QUnit.test('item with an asynchronous template does not add the second tab stop', async function(assert) {
         const renderQueue = [];
         const flush = () => renderQueue.splice(0).forEach((render) => render());
         const toolbar = helpers.createToolbar([buttonItem('A'), { template: 'async', locateInMenu: 'never' }], {
@@ -5999,10 +6025,12 @@ QUnit.module('Roving tabindex — items re-rendered in place (T1339832)', module
             },
         });
         flush();
+        await Promise.resolve();
         helpers.assertTabStops(assert, this.$element, ['A']);
 
         toolbar.option('items[1].cssClass', 'custom');
         flush();
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
@@ -6044,47 +6072,62 @@ QUnit.module('Roving tabindex — item data changed by a framework (T1339832)', 
         ['options with visible: false', (item) => { item.options = { text: 'A', visible: false }; }],
         ['options with disabled: true', (item) => { item.options = { text: 'A', disabled: true }; }],
     ].forEach(([name, change]) => {
-        QUnit.test(`${name} passes the tab stop to the next item`, function(assert) {
+        QUnit.test(`${name} passes the tab stop to the next item`, async function(assert) {
             const items = [buttonItem('A'), buttonItem('B')];
             helpers.createToolbar(items, { integrationOptions: this.integrationOptions });
 
             change(items[0]);
             this.checkWatchers();
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
     });
 
     ['visible', 'disabled'].forEach((property) => {
-        QUnit.test(`${property}: focused item that is turned off passes the tab stop, but not focus, to the next item`, function(assert) {
+        QUnit.test(`${property}: focused item that is turned off passes the tab stop, but not focus, to the next item`, async function(assert) {
             const items = [buttonItem('A'), buttonItem('B')];
             const toolbar = helpers.createToolbar(items, { integrationOptions: this.integrationOptions });
             helpers.focusItemAt(toolbar, 0);
 
             items[0][property] = property === 'disabled';
             this.checkWatchers();
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['B']);
             helpers.assertNotFocused(assert, toolbar, 1);
         });
     });
 
-    QUnit.test('the item shown in a toolbar without visible items gets the tab stop', function(assert) {
+    QUnit.test('the item shown in a toolbar without visible items gets the tab stop', async function(assert) {
         const items = [buttonItem('A', { visible: false }), buttonItem('B', { visible: false })];
         helpers.createToolbar(items, { integrationOptions: this.integrationOptions });
 
         items[1].visible = true;
         this.checkWatchers();
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['B']);
     });
 
-    QUnit.test('re-rendered content does not add the second tab stop', function(assert) {
+    QUnit.test('re-rendered content does not add the second tab stop', async function(assert) {
         const items = [buttonItem('A'), buttonItem('B')];
         helpers.createToolbar(items, { integrationOptions: this.integrationOptions });
 
         items[1].options = { text: 'B2' };
         this.checkWatchers();
+        await Promise.resolve();
+
+        helpers.assertTabStops(assert, this.$element, ['A']);
+    });
+
+    QUnit.test('native button added to the content does not add the second tab stop', async function(assert) {
+        const items = [buttonItem('A'), { html: '<span>N</span>' }];
+        helpers.createToolbar(items, { integrationOptions: this.integrationOptions });
+
+        items[1].html = '<button type="button">N</button>';
+        this.checkWatchers();
+        await Promise.resolve();
 
         helpers.assertTabStops(assert, this.$element, ['A']);
     });
@@ -6274,12 +6317,13 @@ QUnit.module('Roving tabindex — toolbar rendered while hidden (T1339832)', {
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
 
-        QUnit.test(`item hidden while the toolbar is hidden does not keep the tab stop (${property})`, function(assert) {
+        QUnit.test(`item hidden while the toolbar is hidden does not keep the tab stop (${property})`, async function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
             this.hide();
 
             toolbar.option(`items[0].${property}`, false);
             this.show();
+            await Promise.resolve();
 
             helpers.assertTabStops(assert, this.$element, ['B']);
         });
@@ -6559,11 +6603,12 @@ QUnit.module('Focused item hidden in place (T1339832)', moduleConfig, function()
             { index: 1, expected: 2, name: 'the next item' },
             { index: 2, expected: 1, name: 'the previous item if there is no next one' },
         ].forEach(({ index, expected, name }) => {
-            QUnit.test(`${property}: the hidden item passes the tab stop, but not focus, to ${name}`, function(assert) {
+            QUnit.test(`${property}: the hidden item passes the tab stop, but not focus, to ${name}`, async function(assert) {
                 const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
                 helpers.focusItemAt(toolbar, index);
 
                 toolbar.option(`items[${index}].${property}`, false);
+                await Promise.resolve();
 
                 helpers.assertTabStops(assert, this.$element, [['A', 'B', 'C'][expected]]);
                 helpers.assertNotFocused(assert, toolbar, expected);
@@ -6591,13 +6636,14 @@ QUnit.module('Focused item hidden in place (T1339832)', moduleConfig, function()
             assert.strictEqual(getActiveElement(), activeElement, 'B is focused');
         });
 
-        QUnit.test(`${property}: hiding an item does not take focus from an element outside the toolbar`, function(assert) {
+        QUnit.test(`${property}: hiding an item does not take focus from an element outside the toolbar`, async function(assert) {
             const outside = $('<button type="button">').appendTo('#qunit-fixture').get(0);
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
             helpers.focusItemAt(toolbar, 0);
             outside.focus();
 
             toolbar.option(`items[0].${property}`, false);
+            await Promise.resolve();
 
             assert.strictEqual(getActiveElement(), outside, 'outside element is focused');
             helpers.assertTabStops(assert, this.$element, ['B']);
