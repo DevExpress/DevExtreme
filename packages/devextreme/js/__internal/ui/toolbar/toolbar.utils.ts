@@ -45,7 +45,7 @@ export function filterVisible(
   return $(visibleElements);
 }
 
-function getFirstVisible(
+export function getFirstVisible(
   $elements: dxElementWrapper,
   $item: dxElementWrapper,
 ): dxElementWrapper {
