@@ -55,6 +55,8 @@ const BACKGROUND_FORMAT_CLASS = 'dx-background-format';
 const ORDEREDLIST_FORMAT_CLASS = 'dx-orderedlist-format';
 const BULLETLIST_FORMAT_CLASS = 'dx-bulletlist-format';
 const CLEAR_FORMAT_CLASS = 'dx-clear-format';
+const UNDO_FORMAT_CLASS = 'dx-undo-format';
+const REDO_FORMAT_CLASS = 'dx-redo-format';
 const IMAGE_FORMAT_CLASS = 'dx-image-format';
 const INSERT_TABLE_FORMAT_CLASS = 'dx-inserttable-format';
 const TOOLBAR_MULTILINE_CLASS = 'dx-toolbar-multiline';
@@ -708,7 +710,7 @@ testModule('Active formats', simpleModuleConfig, () => {
         assert.notOk($clearFormat.hasClass(DISABLED_STATE_CLASS), 'Clear formats button is active because long range can contain formats');
     });
 
-    test('toolbar button should not steal the roving tabIndex just by becoming enabled', function(assert) {
+    test('toolbar button should not steal the roving tabIndex just by becoming enabled', async function(assert) {
         this.quillMock.getFormat = () => { return {}; };
         this.options.items = ['bold', 'clear'];
 
@@ -721,10 +723,55 @@ testModule('Active formats', simpleModuleConfig, () => {
 
         this.quillMock.getFormat = () => { return { bold: true }; };
         toolbar.updateFormatWidgets();
+        await Promise.resolve();
 
         assert.strictEqual($clear.hasClass(DISABLED_STATE_CLASS), false, 'clear button became enabled');
         assert.strictEqual($bold.attr('tabIndex'), '0', 'bold remains the roving tab stop');
         assert.strictEqual($clear.attr('tabIndex'), '-1', 'clear button does not steal the roving tab stop');
+    });
+
+    test('toolbar should keep the tab stop while the history buttons change their state (T1339832)', async function(assert) {
+        this.quillMock.history = { stack: { undo: [], redo: [] } };
+        this.options.items = ['undo', 'redo', 'bold'];
+
+        const toolbar = new Toolbar(this.quillMock, this.options);
+        const $undo = this.$element.find(`.${UNDO_FORMAT_CLASS}`);
+        const $redo = this.$element.find(`.${REDO_FORMAT_CLASS}`);
+        const $bold = this.$element.find(`.${BOLD_FORMAT_CLASS}`);
+
+        toolbar.updateHistoryWidgets();
+        await Promise.resolve();
+
+        assert.strictEqual($bold.attr('tabIndex'), '0', 'bold is the tab stop while the history buttons are disabled');
+
+        this.quillMock.history.stack.undo.push('test');
+        toolbar.updateHistoryWidgets();
+        await Promise.resolve();
+        toolbar.updateHistoryWidgets();
+        await Promise.resolve();
+
+        assert.strictEqual($undo.attr('tabIndex'), '0', 'undo is the tab stop after the first change');
+        assert.strictEqual($bold.attr('tabIndex'), '-1', 'bold is not the second tab stop');
+
+        this.quillMock.history.stack = { undo: [], redo: ['test'] };
+        toolbar.updateHistoryWidgets();
+        await Promise.resolve();
+        toolbar.updateHistoryWidgets();
+        await Promise.resolve();
+
+        assert.strictEqual($redo.attr('tabIndex'), '0', 'redo is the tab stop after all changes are undone');
+        assert.strictEqual($bold.attr('tabIndex'), '-1', 'bold is not the second tab stop');
+    });
+
+    test('insertTable button should keep the tab stop after the selection changes (T1339832)', function(assert) {
+        this.options.items = ['insertTable', 'bold'];
+
+        const toolbar = new Toolbar(this.quillMock, this.options);
+        const $insertTable = this.$element.find(`.${INSERT_TABLE_FORMAT_CLASS}`);
+
+        toolbar.updateTableWidgets();
+
+        assert.strictEqual($insertTable.attr('tabIndex'), '0', 'insertTable button is the tab stop');
     });
 
     test('clear formatting with a selected range 1 character long', function(assert) {

@@ -24,6 +24,7 @@ import {
   wrapSpaceKey,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import {
+  filterVisible,
   getItemFocusTarget,
 } from '@ts/ui/toolbar/toolbar.utils';
 
@@ -223,6 +224,10 @@ export default class ToolbarMenuList extends ListBase {
     }
   }
 
+  _getVisibleItems($itemElements?: dxElementWrapper): dxElementWrapper {
+    return filterVisible(super._getVisibleItems($itemElements), this.$element());
+  }
+
   _getAvailableItems($itemElements?: dxElementWrapper): dxElementWrapper {
     return getAvailableItems(
       this._getVisibleItems($itemElements),
@@ -237,7 +242,7 @@ export default class ToolbarMenuList extends ListBase {
   }
 
   _resetRovingTabIndex(): void {
-    this._navigator?.resetRovingTabIndex(this.$element());
+    this._navigator?.resetRovingTabIndex();
   }
 
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type

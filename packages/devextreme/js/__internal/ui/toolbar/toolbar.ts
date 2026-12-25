@@ -170,6 +170,10 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
+    } else if (property === 'visible') {
+      this._resetRovingTabIndex();
+    } else {
+      this._scheduleTabIndexUpdate();
     }
 
     if (property === 'location') {

@@ -7,17 +7,17 @@ import { compileGetter } from '@js/core/utils/data';
 import { each } from '@js/core/utils/iterator';
 import { getWidth } from '@js/core/utils/size';
 import type { Item } from '@js/ui/toolbar';
+import { INVISIBLE_STATE_CLASS } from '@ts/core/widget/widget';
+import { TOOLBAR_HIDDEN_ITEM } from '@ts/ui/toolbar/constants';
 import DropDownMenu from '@ts/ui/toolbar/internal/toolbar.menu';
 import type Toolbar from '@ts/ui/toolbar/toolbar';
 import type { Properties } from '@ts/ui/toolbar/toolbar';
 
-const INVISIBLE_STATE_CLASS = 'dx-state-invisible';
 export const TOOLBAR_DROP_DOWN_MENU_CONTAINER_CLASS = 'dx-toolbar-menu-container';
 
 const TOOLBAR_BUTTON_CLASS = 'dx-toolbar-button';
 
 const TOOLBAR_AUTO_HIDE_ITEM_CLASS = 'dx-toolbar-item-auto-hide';
-const TOOLBAR_HIDDEN_ITEM = 'dx-toolbar-item-invisible';
 
 export class SingleLineStrategy {
   _toolbar: Toolbar;
