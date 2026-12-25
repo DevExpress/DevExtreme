@@ -2373,6 +2373,135 @@ QUnit.module('Pane visibility', moduleConfig, () => {
     });
 });
 
+QUnit.module('Pane changes while the splitter has no layout (T1339900)', moduleConfig, () => {
+    const resizeObserverTimeout = 50;
+
+    const hideContainer = () => $('#splitterParentContainer').css('display', 'none');
+    const showContainer = () => $('#splitterParentContainer').css('display', 'block');
+
+    [{
+        state: 'in a hidden container',
+        create: (test, items) => {
+            hideContainer();
+            test.reinit({ items }, '#splitterInContainer');
+        },
+        show: showContainer,
+    }, {
+        state: 'on a detached element',
+        create: (test, items) => test.reinit({ items }, $('<div>')),
+        show: (test) => test.$element.appendTo('#splitterParentContainer'),
+    }, {
+        state: 'invisible itself',
+        create: (test, items) => test.reinit({ items, visible: false }, '#splitterInContainer'),
+        show: (test) => test.instance.option('visible', true),
+    }, {
+        state: 'nested in an invisible pane',
+        create: (test, items) => {
+            test.reinit({ items: [{ }, { visible: false, splitter: { items } }] }, '#splitterInContainer');
+
+            test.$element = test.getNestedSplitter(test.$element);
+            test.instance = test.$element.dxSplitter('instance');
+        },
+        show: () => $('#splitterInContainer').dxSplitter('option', 'items[1].visible', true),
+    }, {
+        state: 'in a container that has just been shown',
+        create: (test, items) => {
+            hideContainer();
+            test.reinit({ items }, '#splitterInContainer');
+            showContainer();
+        },
+        show: () => {},
+    }, {
+        state: 'in a container that was hidden before the items were replaced',
+        create: (test, items) => {
+            test.reinit({ items: [{ }] }, '#splitterInContainer');
+            hideContainer();
+            test.instance.option('items', items);
+        },
+        show: showContainer,
+    }].forEach(({ state, create, show }) => {
+        [{
+            change: 'the first pane is shown',
+            items: [{ visible: false }, { }],
+            option: 'items[0].visible',
+            value: true,
+            expectedLayout: ['50', '50'],
+        }, {
+            change: 'the middle pane is hidden',
+            items: [{ }, { }, { }],
+            option: 'items[1].visible',
+            value: false,
+            expectedLayout: ['50', '0', '50'],
+        }, {
+            change: 'the first pane is collapsed',
+            items: [{ collapsible: true }, { collapsible: true }],
+            option: 'items[0].collapsed',
+            value: true,
+            expectedLayout: ['0', '100'],
+        }, {
+            change: 'the first pane is expanded',
+            items: [{ collapsible: true, collapsed: true }, { collapsible: true }],
+            option: 'items[0].collapsed',
+            value: false,
+            expectedLayout: ['50', '50'],
+        }].forEach(({ change, items, option, value, expectedLayout }) => {
+            QUnit.test(`${change} while the splitter is ${state}`, function(assert) {
+                const done = assert.async();
+
+                create(this, items);
+                this.instance.option(option, value);
+                show(this);
+
+                setTimeout(() => {
+                    this.assertLayout(expectedLayout);
+                    assert.strictEqual(this.getResizeHandles().length, 1, 'resize handles count');
+
+                    done();
+                }, resizeObserverTimeout);
+            });
+        });
+    });
+
+    QUnit.test('the first pane of a vertical splitter is shown while the splitter is in a hidden container', function(assert) {
+        const done = assert.async();
+
+        hideContainer();
+        this.reinit({
+            orientation: 'vertical',
+            items: [{ text: 'Pane 1', visible: false }, { text: 'Pane 2' }],
+        }, '#splitterInContainer');
+
+        this.instance.option('items[0].visible', true);
+        showContainer();
+
+        setTimeout(() => {
+            this.assertLayout(['50', '50']);
+            assert.deepEqual(this.instance.getLayout(), [50, 50], 'getLayout()');
+
+            done();
+        }, resizeObserverTimeout);
+    });
+
+    QUnit.test('a pane is shown right after the splitter was rerendered in a container that has just been shown', function(assert) {
+        const done = assert.async();
+
+        hideContainer();
+        this.reinit({ items: [{ }] }, '#splitterInContainer');
+        showContainer();
+
+        this.instance.option('items', [{ }, { visible: false }, { }]);
+        this.instance.option('items[1].visible', true);
+
+        this.assertLayout(['50', '25', '25']);
+
+        setTimeout(() => {
+            this.assertLayout(['50', '25', '25']);
+
+            done();
+        }, resizeObserverTimeout);
+    });
+});
+
 QUnit.module('Pane.template', moduleConfig, () => {
     QUnit.test('ResizeHandle should not be duplicated when changing the template option at runtime (T1279224)', function(assert) {
         const firstPaneTemplate = () => $('<div>').text('Pane 1');
