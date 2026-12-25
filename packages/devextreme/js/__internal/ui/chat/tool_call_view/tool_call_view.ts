@@ -11,9 +11,13 @@ import DOMComponent from '@ts/core/widget/dom_component';
 import type { OptionChanged } from '@ts/core/widget/types';
 import ToolCallTextArea from '@ts/ui/chat/tool_call_view/tool_call_text_area';
 
+type ToolCallId = ToolCall['id'];
+
 export interface ToolCallViewProperties extends DOMComponentProperties<ToolCallView> {
   toolCalls?: ToolCall[];
   expandAll?: boolean;
+  expandedState?: Map<ToolCallId, boolean>;
+  actionsTemplate?: (toolCall: ToolCall, container: Element) => void;
 }
 
 export const CHAT_TOOL_CALL_CLASSES = {
@@ -22,6 +26,10 @@ export const CHAT_TOOL_CALL_CLASSES = {
   icon: 'dx-chat-tool-call-icon',
   name: 'dx-chat-tool-call-name',
   errorTag: 'dx-chat-tool-call-error-tag',
+  statusTag: 'dx-chat-tool-call-status-tag',
+  pendingTag: 'dx-chat-tool-call-pending-tag',
+  rejectedTag: 'dx-chat-tool-call-rejected-tag',
+  actions: 'dx-chat-tool-call-actions',
   field: 'dx-chat-tool-call-field',
   fieldLabel: 'dx-chat-tool-call-field-label',
   arguments: 'dx-chat-tool-call-arguments',
@@ -42,6 +50,8 @@ const getValueDirection = (value: unknown): string => (
 );
 
 class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
+  _accordion?: Accordion;
+
   _getDefaultOptions(): ToolCallViewProperties {
     return {
       ...super._getDefaultOptions(),
@@ -59,7 +69,7 @@ class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
   }
 
   _renderToolCalls(): void {
-    const { toolCalls = [], expandAll } = this.option();
+    const { toolCalls = [], expandAll, expandedState } = this.option();
 
     if (toolCalls.length > 1) {
       this._renderHeader(toolCalls);
@@ -67,12 +77,16 @@ class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
 
     const items = toolCalls.map((call) => ({ title: call.name, call }));
 
-    this._createComponent($('<div>').appendTo(this.$element()), Accordion, {
+    const isExpanded = (call: ToolCall): boolean => call.expanded
+      ?? expandedState?.get(call.id)
+      ?? (call.status === 'pending' || !!expandAll);
+
+    this._accordion = this._createComponent($('<div>').appendTo(this.$element()), Accordion, {
       dataSource: items,
       collapsible: true,
       multiple: true,
       focusStateEnabled: false,
-      selectedItems: items.filter(({ call }) => call.expanded ?? expandAll),
+      selectedItems: items.filter(({ call }) => isExpanded(call)),
       itemTitleTemplate: ({ call }: { call: ToolCall }, _: number, element: Element): void => {
         this._renderTitle(call, element);
       },
@@ -103,9 +117,41 @@ class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
       .text(call.name)
       .appendTo($container);
 
-    if (call.status === 'error') {
-      this._renderErrorTag(messageLocalization.format('dxChat-toolCallError'), $container);
+    switch (call.status) {
+      case 'error':
+        this._renderErrorTag(messageLocalization.format('dxChat-toolCallError'), $container);
+        break;
+      case 'pending':
+        this._renderStatusTag(messageLocalization.format('dxChat-toolCallPending'), CHAT_TOOL_CALL_CLASSES.pendingTag, $container);
+        break;
+      case 'rejected':
+        this._renderStatusTag(messageLocalization.format('dxChat-toolCallRejected'), CHAT_TOOL_CALL_CLASSES.rejectedTag, $container);
+        break;
+      default:
+        break;
     }
+  }
+
+  _renderStatusTag(text: string, tagClass: string, $container: dxElementWrapper): void {
+    $('<span>')
+      .addClass(CHAT_TOOL_CALL_CLASSES.statusTag)
+      .addClass(tagClass)
+      .text(text)
+      .appendTo($container);
+  }
+
+  getExpandedState(): Map<ToolCallId, boolean> {
+    const state = new Map<ToolCallId, boolean>();
+    const { toolCalls = [] } = this.option();
+    const selected = (this._accordion?.option('selectedItems') ?? []) as { call: ToolCall }[];
+
+    toolCalls.forEach((call) => {
+      if (call.id !== undefined) {
+        state.set(call.id, selected.some((item) => item.call === call));
+      }
+    });
+
+    return state;
   }
 
   _renderErrorTag(text: string, $container: dxElementWrapper): void {
@@ -139,6 +185,22 @@ class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
         call.status === 'error',
       );
     }
+
+    this._renderActions(call, container);
+  }
+
+  _renderActions(call: ToolCall, container: Element): void {
+    const { actionsTemplate } = this.option();
+
+    if (!actionsTemplate) {
+      return;
+    }
+
+    const $actions = $('<div>')
+      .addClass(CHAT_TOOL_CALL_CLASSES.actions)
+      .appendTo(container);
+
+    actionsTemplate(call, $actions.get(0));
   }
 
   _renderField(
@@ -185,6 +247,8 @@ class ToolCallView extends DOMComponent<ToolCallView, ToolCallViewProperties> {
     switch (name) {
       case 'toolCalls':
       case 'expandAll':
+      case 'expandedState':
+      case 'actionsTemplate':
         this._invalidate();
         break;
       default:

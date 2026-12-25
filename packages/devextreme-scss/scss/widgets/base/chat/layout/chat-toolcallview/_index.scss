@@ -70,9 +70,16 @@
     white-space: nowrap;
   }
 
-  .dx-chat-tool-call-error-tag {
+  .dx-chat-tool-call-error-tag,
+  .dx-chat-tool-call-status-tag {
     flex: none;
     white-space: nowrap;
+  }
+
+  .dx-chat-tool-call-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .dx-chat-tool-call-field {

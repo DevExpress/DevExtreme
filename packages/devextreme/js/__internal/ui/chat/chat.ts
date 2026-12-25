@@ -41,6 +41,7 @@ import type {
   MessageEditingEvent,
   MessageTemplate,
   Properties as MessageListProperties,
+  ToolCallActionsTemplate,
 } from '@ts/ui/chat/messagelist';
 import MessageList from '@ts/ui/chat/messagelist';
 import Suggestions, { type SuggestionsOptions } from '@ts/ui/chat/suggestions';
@@ -137,6 +138,7 @@ class Chat extends Widget<Properties> {
         showInMessageTemplate: false,
         expandAll: false,
       },
+      toolCallActionsTemplate: null,
       onMessageDeleted: undefined,
       onMessageDeleting: undefined,
       onMessageEditCanceled: undefined,
@@ -249,6 +251,7 @@ class Chat extends Widget<Properties> {
       allowDeleting: (message: Message): boolean => this._allowDeleteAction(message),
       isEditActionDisabled: (message) => this._messageToEdit === message,
       messageTemplate: this._getMessageTemplate(),
+      toolCallActionsTemplate: this._getToolCallActionsTemplate(),
       emptyViewTemplate: this._getEmptyViewTemplate(),
       showDayHeaders,
       showAvatar,
@@ -373,6 +376,23 @@ class Chat extends Widget<Properties> {
 
   _getMessageTemplate(): MessageTemplate {
     return this._getRenderTemplateFunction('messageTemplate');
+  }
+
+  _getToolCallActionsTemplate(): ToolCallActionsTemplate {
+    const { toolCallActionsTemplate } = this.option();
+
+    if (!toolCallActionsTemplate) {
+      return null;
+    }
+
+    return ({ message, toolCall }, container): void => {
+      const template = this._getTemplateByOption('toolCallActionsTemplate');
+
+      template.render({
+        container,
+        model: { component: this, message, toolCall },
+      });
+    };
   }
 
   _getEmptyViewTemplate(): EmptyViewTemplate {
@@ -825,6 +845,9 @@ class Chat extends Widget<Properties> {
         break;
       case 'emptyViewTemplate':
         this._messageList.option(name, this._getEmptyViewTemplate());
+        break;
+      case 'toolCallActionsTemplate':
+        this._messageList.option(name, this._getToolCallActionsTemplate());
         break;
       case 'toolCallOptions':
         this._messageList.option(name, this.option(name));
