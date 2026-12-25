@@ -155,17 +155,11 @@ class Toolbar extends ToolbarBase<Properties> {
       ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
       : undefined;
 
-    this._isTabIndexUpdateSuspended = true;
-
-    try {
-      if (!isMenuItem) {
-        super._itemOptionChanged(item, property, value, prevValue);
-      }
-
-      this._layoutStrategy._itemOptionChanged(item, property, value);
-    } finally {
-      this._isTabIndexUpdateSuspended = false;
+    if (!isMenuItem) {
+      super._itemOptionChanged(item, property, value, prevValue);
     }
+
+    this._layoutStrategy._itemOptionChanged(item, property, value);
 
     if (isDisabledChange) {
       if (isMenuItem) {
@@ -176,8 +170,10 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else {
+    } else if (property === 'visible') {
       this._resetRovingTabIndex();
+    } else {
+      this._scheduleTabIndexUpdate();
     }
 
     if (property === 'location') {

@@ -111,8 +111,6 @@ class ToolbarBase<
 
   _isTabIndexUpdateScheduled?: boolean;
 
-  _isTabIndexUpdateSuspended?: boolean;
-
   _itemComponentHandlers!: {
     optionChanged: (e: { name: string }) => void;
     disposing: () => void;
@@ -329,10 +327,7 @@ class ToolbarBase<
   }
 
   _resetRovingTabIndex(): void {
-    if (this._isTabIndexUpdateSuspended) {
-      return;
-    }
-
+    this._isTabIndexUpdateScheduled = false;
     this._navigator?.resetRovingTabIndex();
   }
 
@@ -344,20 +339,21 @@ class ToolbarBase<
       });
     });
 
-    this._resetRovingTabIndex();
+    this._scheduleTabIndexUpdate();
   }
 
   // A component raises the events before it applies the new value or leaves the DOM.
   _scheduleTabIndexUpdate(): void {
-    if (this._isTabIndexUpdateScheduled || this._isTabIndexUpdateSuspended) {
+    if (this._isTabIndexUpdateScheduled) {
       return;
     }
 
     this._isTabIndexUpdateScheduled = true;
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     Promise.resolve().then(() => {
-      this._isTabIndexUpdateScheduled = false;
-      this._resetRovingTabIndex();
+      if (this._isTabIndexUpdateScheduled) {
+        this._resetRovingTabIndex();
+      }
     });
   }
 
