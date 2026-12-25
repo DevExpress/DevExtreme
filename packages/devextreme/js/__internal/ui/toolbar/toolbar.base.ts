@@ -333,7 +333,7 @@ class ToolbarBase<
       return;
     }
 
-    this._navigator?.resetRovingTabIndex(this._itemContainer());
+    this._navigator?.resetRovingTabIndex();
   }
 
   _processItemContent($content: dxElementWrapper): void {
