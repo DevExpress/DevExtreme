@@ -119,13 +119,13 @@ interface PaneCache {
 class Splitter extends CollectionWidgetLiveUpdate<Properties> {
   static ItemClass = SplitterItem;
 
+  static _startsAfterFields = true;
+
   private _renderQueue!: RenderQueueItem[];
 
-  // @ts-expect-error ts-error
-  private _panesCacheSize: (PaneCache | undefined)[];
+  private _panesCacheSize: (PaneCache | undefined)[] = [];
 
-  // @ts-expect-error ts-error
-  private _panesCacheSizeVisible: (PaneCache | undefined)[];
+  private _panesCacheSizeVisible: (PaneCache | undefined)[] = [];
 
   private _savedCollapsingEvent?: DxEvent<InteractionEvent>;
 
@@ -141,13 +141,18 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
 
   private _collapseDirection?: CollapseExpandDirection;
 
-  private _initialPaneSizes!: (string | number | undefined)[];
+  private _initialPaneSizes: (string | number | undefined)[] = [];
 
-  private _itemRestrictions!: PaneRestrictions[];
+  private _itemRestrictions: PaneRestrictions[] = [];
 
   private _currentOnePxRatio?: number;
 
   private _feedbackDeferred?: DeferredObj<unknown>;
+
+  constructor(element: Element, options?: Record<string, unknown>) {
+    super(element, options);
+    this._startAfterFields(Splitter, new.target);
+  }
 
   _getDefaultOptions(): Properties {
     const defaultOptions = super._getDefaultOptions();
@@ -183,8 +188,6 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
   _init(): void {
     super._init();
 
-    this._initialPaneSizes = [];
-    this._itemRestrictions = [];
     this._initializeRenderQueue();
   }
 
