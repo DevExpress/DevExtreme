@@ -20,10 +20,12 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
+  isItemDisabled,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
 import {
+  filterVisible,
   getItemFocusTarget as defaultGetItemFocusTarget,
 } from '@ts/ui/toolbar/toolbar.utils';
 
@@ -58,6 +60,8 @@ export class RovingTabIndexController {
 
   private $prevActiveItem?: dxElementWrapper;
 
+  private lastFocusedPosition = 0;
+
   constructor(
     private readonly host: RovingTabIndexHost,
     private readonly options: RovingTabIndexOptions,
@@ -72,6 +76,14 @@ export class RovingTabIndexController {
     const tabIndex: number | undefined = data?.options?.tabIndex;
 
     return tabIndex ?? 0;
+  }
+
+  private isItemTabbable($item: dxElementWrapper): boolean {
+    return this.getItemTabIndex($item) >= 0;
+  }
+
+  private filterTabbable($items: dxElementWrapper): dxElementWrapper {
+    return $items.filter((_index, item) => this.isItemTabbable($(item)));
   }
 
   private getItemIndex($item: dxElementWrapper): number {
@@ -191,7 +203,7 @@ export class RovingTabIndexController {
       return false;
     }
 
-    const $targets = getPlainItemFocusTargets($focused);
+    const $targets = filterVisible(getPlainItemFocusTargets($focused), $focused);
     if ($targets.length <= 1) {
       return false;
     }
@@ -223,7 +235,7 @@ export class RovingTabIndexController {
     }
 
     const $focused = $(this.host.option().focusedElement);
-    const $targets = getPlainItemFocusTargets($focused);
+    const $targets = filterVisible(getPlainItemFocusTargets($focused), $focused);
 
     if ($targets.length <= 1) {
       return;
@@ -342,6 +354,10 @@ export class RovingTabIndexController {
   }
 
   updateRovingTabIndex($activeItem?: dxElementWrapper): void {
+    if ($activeItem?.length && !this.isItemTabbable($activeItem)) {
+      return;
+    }
+
     const $prev = this.$prevActiveItem;
     const prev = $prev?.get(0);
     const next = $activeItem?.get(0);
@@ -353,10 +369,11 @@ export class RovingTabIndexController {
     if ($activeItem?.length) {
       applyItemTabIndex($activeItem, this.getItemTabIndex($activeItem));
       this.$prevActiveItem = $activeItem;
+      this.lastFocusedPosition = this.getAllItems().index($activeItem);
       return;
     }
 
-    const $first = this.host._getAvailableItems().first();
+    const $first = this.filterTabbable(this.host._getAvailableItems()).first();
     if ($first.length) {
       applyItemTabIndex($first, this.getItemTabIndex($first));
       this.$prevActiveItem = $first;
@@ -365,24 +382,69 @@ export class RovingTabIndexController {
     }
   }
 
-  resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
-    const $allItems = itemsContainer.find(this.options.itemsSelector);
-    $allItems.each((_index: number, item: Element): boolean => {
+  resetRovingTabIndex(): void {
+    this.getAllItems().each((_index: number, item: Element): boolean => {
       applyItemTabIndex($(item), -1);
       return true;
     });
 
     this.$prevActiveItem = undefined;
 
-    const $focused = $(this.host.option().focusedElement);
-    const $available = this.host._getAvailableItems();
-    const focusedEl = $focused.get(0);
-    const isFocusedAvailable = !!focusedEl && $available.toArray().includes(focusedEl);
-    const $newActive = isFocusedAvailable ? $focused : $available.first();
+    const $newActive = this.findTabStop();
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
+      this.keepTabIndexOnActivePlainTarget($newActive);
       this.$prevActiveItem = $newActive;
+    }
+  }
+
+  private findTabStop(): dxElementWrapper {
+    const { focusedElement } = this.host.option();
+    const $candidates = this.getTabStopCandidates();
+    const $focused = $candidates.filter((_index, item) => item === $(focusedElement).get(0));
+
+    if ($focused.length) {
+      return $focused;
+    }
+
+    const $allItems = this.getAllItems();
+    const $next = $candidates.filter(
+      (_index, item) => $allItems.index(item) >= this.lastFocusedPosition,
+    );
+
+    return $next.length ? $next.first() : $candidates.last();
+  }
+
+  private getTabStopCandidates(): dxElementWrapper {
+    const $available = this.filterTabbable(this.host._getAvailableItems());
+
+    if ($available.length || !$(this.root).is(':visible')) {
+      return $available;
+    }
+
+    const { disabled } = this.host.option();
+
+    return this.filterTabbable(this.getAllItems()).filter((_index, item) => {
+      const $item = $(item);
+      const $focusTarget = this.host._getItemFocusTarget($item);
+
+      return !isItemDisabled($item, !!disabled) && !!$focusTarget?.length;
+    });
+  }
+
+  private getAllItems(): dxElementWrapper {
+    return $(this.root).find(this.options.itemsSelector);
+  }
+
+  private keepTabIndexOnActivePlainTarget($item: dxElementWrapper): void {
+    const active = domAdapter.getActiveElement(this.root);
+    const $targets = getPlainItemFocusTargets($item);
+    const $activeTarget = $targets.filter((_index, element) => element === active);
+
+    if ($activeTarget.length) {
+      $targets.attr('tabIndex', -1);
+      $activeTarget.attr('tabIndex', this.getItemTabIndex($item));
     }
   }
 

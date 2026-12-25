@@ -33,7 +33,6 @@ import { capitalize } from '@ts/core/utils/capitalize';
 import eventsEngine from '@ts/events/core/events_engine';
 import { DX_MENU_ITEM_CLASS } from '@ts/ui/menu/menu';
 import { DROP_DOWN_MENU_BUTTON_CLASS } from '@ts/ui/toolbar/constants';
-import { applyItemTabIndex } from '@ts/ui/toolbar/internal/roving.utils';
 import type DropDownMenu from '@ts/ui/toolbar/internal/toolbar.menu';
 import type { Properties as ToolbarProperties } from '@ts/ui/toolbar/toolbar';
 import Toolbar from '@ts/ui/toolbar/toolbar';
@@ -787,22 +786,6 @@ if (Quill) {
       }
 
       widget.option('disabled', !isOperationEnabled);
-      if (isOperationEnabled) {
-        this._syncItemTabIndex(widget);
-      }
-    }
-
-    _syncItemTabIndex(widget: ToolbarItemWidget): void {
-      const $item = widget?.$element().closest(`.${TOOLBAR_ITEM_CLASS}`);
-      if (!$item?.length) {
-        return;
-      }
-
-      // @ts-expect-error toolbarInstance is set by _renderToolbar, which precedes this call
-      const { focusedElement } = this.toolbarInstance.option();
-      const isFocused = $item.get(0) === $(focusedElement).get(0);
-
-      applyItemTabIndex($item, isFocused ? 0 : -1);
     }
 
     updateFormatWidgets(isResetRequired?: boolean): void {
@@ -870,9 +853,6 @@ if (Quill) {
       const clearWidget = this._toolbarWidgets.getByName('clear');
       if (clearWidget) {
         clearWidget.option('disabled', !hasFormats);
-        if (hasFormats) {
-          this._syncItemTabIndex(clearWidget);
-        }
       }
     }
 
