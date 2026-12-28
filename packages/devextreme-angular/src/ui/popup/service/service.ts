@@ -7,11 +7,17 @@ import {
   ComponentRef,
   Type,
   RendererFactory2,
+  type Binding,
+  ErrorHandler,
 } from '@angular/core';
 import { DxPopupComponent, DxPopupTypes } from '../component';
 import { PopupServiceComponent } from './service.component';
 
 export type DxPopupServiceComponent<T = any> = DxPopupComponent & { contentRef: ComponentRef<T> }
+
+export interface DxPopupServiceContentOptions {
+  bindings?: Binding[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,11 +29,16 @@ export class DxPopupService {
     private readonly rendererFactory: RendererFactory2,
   ) {}
 
-  open<T>(contentComponent: Type<T>, popupOptions?: DxPopupTypes.Properties): DxPopupServiceComponent<T> {
+  open<T>(
+    contentComponent: Type<T>,
+    popupOptions?: DxPopupTypes.Properties,
+    contentOptions?: DxPopupServiceContentOptions,
+  ): DxPopupServiceComponent<T> {
     const serviceInjector = Injector.create({
       providers: [
         { provide: 'popupServiceContentComponent', useValue: contentComponent },
         { provide: 'popupServiceOptions', useValue: popupOptions },
+        { provide: 'popupServiceContentOptions', useValue: contentOptions },
       ],
       parent: this.injector
     });
@@ -43,7 +54,13 @@ export class DxPopupService {
       componentRef.destroy();
     });
 
-    componentRef.changeDetectorRef.detectChanges();
+    try {
+      componentRef.changeDetectorRef.detectChanges();
+    } catch (error) {
+      this.destroyAfterFailedOpen(componentRef);
+
+      throw error;
+    }
 
     this.applicationRef.attachView(componentRef.hostView);
 
@@ -55,5 +72,18 @@ export class DxPopupService {
     cmpInstance.visible = true;
 
     return componentRef.instance;
+  }
+
+  // The caller of open() gets the error that made it fail; a teardown error is only reported
+  private destroyAfterFailedOpen(componentRef: ComponentRef<unknown>): void {
+    try {
+      componentRef.destroy();
+    } catch (destroyError) {
+      try {
+        this.injector.get(ErrorHandler).handleError(destroyError);
+      } catch {
+        // An application ErrorHandler can throw too; that error must not replace the original one
+      }
+    }
   }
 }

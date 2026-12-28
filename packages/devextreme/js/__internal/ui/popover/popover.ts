@@ -238,6 +238,12 @@ class Popover<
   }
 
   _detachEscapeKeyHandler(): void {
+    // The handler is created in _init(). Without it, off() would remove the keydown handlers
+    // of every popover with this NAME, including their Tab handlers
+    if (!this._documentEscapeKeyHandler) {
+      return;
+    }
+
     const eventName = addNamespace('keydown', this.NAME);
 
     eventsEngine.off(domAdapter.getDocument(), eventName, this._documentEscapeKeyHandler);
@@ -579,9 +585,16 @@ class Popover<
       return;
     }
 
+    const EVENT_HANDLER_NAME = this._getEventHandlerName(name);
+
+    // The handler is created when the event is attached. Without it, off() would remove
+    // the handlers of every popover with this NAME on the same target
+    if (!this[EVENT_HANDLER_NAME]) {
+      return;
+    }
+
     eventName = addNamespace(eventName, this.NAME);
 
-    const EVENT_HANDLER_NAME = this._getEventHandlerName(name);
     const isSelector = isString(target);
 
     if (isSelector) {

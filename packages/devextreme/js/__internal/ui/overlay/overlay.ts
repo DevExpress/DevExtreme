@@ -989,7 +989,8 @@ class Overlay<
     this._currentVisible = visible;
     this._stopAnimation();
 
-    if (!visible) {
+    // Without content (the overlay is not rendered), the event would reach every widget on the page
+    if (!visible && this._$content) {
       triggerHidingEvent(this._$content);
     }
 
@@ -1062,6 +1063,12 @@ class Overlay<
   }
 
   _toggleTabTerminator(enabled: boolean): void {
+    // The handler is created in _init(). Without it, on() would register an undefined handler
+    // and off() would remove the Tab handlers of every overlay with this NAME
+    if (!this._proxiedTabTerminatorHandler) {
+      return;
+    }
+
     const { tabFocusLoopEnabled } = this.option();
     const eventName = addNamespace('keydown', this.NAME);
 
@@ -1073,6 +1080,11 @@ class Overlay<
   }
 
   _destroyTabTerminator(): void {
+    // Without a handler, off() would remove the Tab handlers of every overlay with this NAME
+    if (!this._proxiedTabTerminatorHandler) {
+      return;
+    }
+
     const eventName = addNamespace('keydown', this.NAME);
     eventsEngine.off(domAdapter.getDocument(), eventName, this._proxiedTabTerminatorHandler);
   }
@@ -1501,12 +1513,17 @@ class Overlay<
     const isIosSafari = devices.real().platform === 'ios' && browser.safari;
     const isAllWindowCovered = this._isAllWindowCovered();
     const isScrollingPrevented = $body.hasClass(PREVENT_SAFARI_SCROLLING_CLASS);
+    // The body class is shared, so only the overlay that added it can remove it
+    const isScrollingPreventedByThis = this._cachedBodyScrollTop !== undefined;
 
+    // A disposed overlay could never remove the lock, so dispose only releases it
     const shouldPreventScrolling = !isScrollingPrevented
+      && !this._disposed
       && visible
       && isAllWindowCovered;
 
     const shouldEnableScrolling = isScrollingPrevented
+      && isScrollingPreventedByThis
       && (!visible || !isAllWindowCovered || this._disposed);
 
     if (isIosSafari) {
@@ -1627,7 +1644,10 @@ class Overlay<
 
     super._dispose();
 
-    this._toggleSafariScrolling();
+    // The position controller is created on the first render, which a widget wrapper can skip
+    if (this._positionController) {
+      this._toggleSafariScrolling();
+    }
 
     if (this._isVisible()) {
       zIndexPool.remove(this._zIndex);
@@ -1635,7 +1655,7 @@ class Overlay<
 
     this._destroyTabTerminator();
 
-    this._positionController.clean();
+    this._positionController?.clean();
 
     this._actions = {};
     this._parentsScrollSubscriptionInfo = undefined;

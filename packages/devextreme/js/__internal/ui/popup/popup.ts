@@ -1426,8 +1426,11 @@ class Popup<
 
   _toggleSafariScrolling(): void {
     const { enableBodyScroll } = this.option();
+    // The popup that locked page scrolling must unlock it,
+    // even if enableBodyScroll was disabled after the lock was set
+    const isScrollingPreventedByThis = this._cachedBodyScrollTop !== undefined;
 
-    if (!enableBodyScroll) {
+    if (!enableBodyScroll && !isScrollingPreventedByThis) {
       return;
     }
 
