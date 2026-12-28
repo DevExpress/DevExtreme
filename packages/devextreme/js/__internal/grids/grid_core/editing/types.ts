@@ -258,6 +258,10 @@ export interface EditingDataControllerExtension {
   isRowAffectedBySave(item: ProcessedItem, isSavedKey: (key: RowKey) => boolean): boolean;
 }
 
+export interface EditingKeyboardNavigationControllerExtension {
+  restoreElementFocus: (element: HTMLElement) => void;
+}
+
 export type EditingDataChange = DataControllerChange & {
   savedRowKeys?: RowKey[];
 };

@@ -2,7 +2,7 @@ import {
   afterEach, beforeEach, describe, expect, it,
 } from '@jest/globals';
 import $ from '@js/core/renderer';
-import { isElementInDom } from '@ts/core/utils/dom';
+import { getDeepActiveElement, isElementInDom } from '@ts/core/utils/dom';
 
 describe('DOM utils', () => {
   let element = document.createElement('div');
@@ -84,6 +84,47 @@ describe('DOM utils', () => {
       host.attachShadow({ mode: 'open' }).appendChild(element);
 
       expect(isElementInDom($(element))).toBe(false);
+    });
+  });
+
+  describe('getDeepActiveElement', () => {
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('should return the focused element of the document', () => {
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement()).toBe(input);
+    });
+
+    it('should return the focused element inside nested shadow roots', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      const innerHost = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'));
+      const input = innerHost.attachShadow({ mode: 'open' }).appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement()).toBe(input);
+    });
+
+    it('should return the focused element inside a shadow root nested in the root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.attachShadow({ mode: 'open' }).appendChild(element);
+      const innerHost = element.appendChild(document.createElement('div'));
+      const input = innerHost.attachShadow({ mode: 'open' }).appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement(element)).toBe(input);
+    });
+
+    it('should return null when the focused element is outside the shadow root of the passed element', () => {
+      const host = document.body.appendChild(document.createElement('div'));
+      host.attachShadow({ mode: 'open' }).appendChild(element);
+      const input = document.body.appendChild(document.createElement('input'));
+      input.focus();
+
+      expect(getDeepActiveElement(element)).toBe(null);
     });
   });
 });
