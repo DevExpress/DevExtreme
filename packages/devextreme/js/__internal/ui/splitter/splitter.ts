@@ -283,6 +283,8 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
       this._setPanesCacheSize();
 
       this._updateItemSizes();
+
+      this._shouldRecalculateLayout = false;
     } else {
       this._shouldRecalculateLayout = true;
     }
@@ -385,6 +387,13 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
     this._getItemInstance($itemFrame)._renderResizeHandle();
 
     return $itemFrame;
+  }
+
+  _refreshItem($item: dxElementWrapper, item: Item): void {
+    super._refreshItem($item, item);
+
+    this._applyStylesFromLayout(this.getLayout());
+    this._updateResizeHandles();
   }
 
   _getItemInstance($item: dxElementWrapper): SplitterItem {
@@ -769,12 +778,6 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
         this._itemVisibleOptionChanged(item, value as PropertyType, prevValue as PropertyType);
         break;
       }
-      case 'template':
-        super._itemOptionChanged(item, property, value, prevValue);
-
-        this._applyStylesFromLayout(this.getLayout());
-        this._updateResizeHandles();
-        break;
       default:
         super._itemOptionChanged(item, property, value, prevValue);
     }
@@ -790,6 +793,8 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
     this._updateResizeHandles();
 
     if (paneIndex && paneIndex < 0) { return; }
+
+    if (this._shouldRecalculateLayout) { return; }
 
     this._updateItemsRestrictions();
 
@@ -932,16 +937,18 @@ class Splitter extends CollectionWidgetLiveUpdate<Properties> {
       }
     }
 
-    this._updateItemsRestrictions();
+    if (!this._shouldRecalculateLayout) {
+      this._updateItemsRestrictions();
 
-    const collapsedDelta = this._getCollapseDelta(
-      item,
-      value,
-      this._panesCacheSize,
-      this._collapseDirection,
-    );
+      const collapsedDelta = this._getCollapseDelta(
+        item,
+        value,
+        this._panesCacheSize,
+        this._collapseDirection,
+      );
 
-    this._recalculateLayout(collapsedDelta, this._activeResizeHandleIndex);
+      this._recalculateLayout(collapsedDelta, this._activeResizeHandleIndex);
+    }
 
     this._updateResizeHandlesResizableState();
     this._updateResizeHandlesCollapsibleState();
