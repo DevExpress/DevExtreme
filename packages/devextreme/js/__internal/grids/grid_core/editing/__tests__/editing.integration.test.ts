@@ -3,7 +3,9 @@ import {
 } from '@jest/globals';
 import messageLocalization from '@js/common/core/localization/message';
 import CustomStore from '@js/data/custom_store';
+import type { Properties as DataGridProperties } from '@js/ui/data_grid';
 import { Deferred } from '@ts/core/utils/deferred';
+import eventsEngine from '@ts/events/core/events_engine';
 
 import {
   afterTest,
@@ -218,6 +220,160 @@ describe('DataGrid editing', () => {
       expect(links[0].getAttribute('aria-disabled')).toBe(null);
       expect(links[1].getAttribute('aria-disabled')).toBe('true');
       expect(links[1].classList.contains('dx-state-disabled')).toBe(true);
+    });
+  });
+
+  // T1339933
+  describe('Focus after the delete confirmation dialog is closed', () => {
+    const createGridWithDeleting = (
+      options: DataGridProperties = {},
+    ): ReturnType<typeof createDataGrid> => createDataGrid({
+      keyExpr: 'ID',
+      dataSource,
+      columns: ['FirstName', 'LastName'],
+      editing: { allowDeleting: true },
+      ...options,
+    });
+
+    const openDialogByDeleteButton = async (button: HTMLElement): Promise<void> => {
+      eventsEngine.trigger(button, 'dxpointerdown');
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      button.click();
+      await flushAsync();
+    };
+
+    it('should return to the delete button on No', async () => {
+      const { component } = await createGridWithDeleting();
+      const deleteButton = component.getDataRow(1).getDeleteButton();
+
+      await openDialogByDeleteButton(deleteButton);
+      const cancelButton = component.getConfirmationDialog().getCancelButton();
+      cancelButton.focus();
+      cancelButton.click();
+      await flushAsync();
+
+      expect(component.getDataRows()).toHaveLength(dataSource.length);
+      expect(document.activeElement).toBe(deleteButton);
+    });
+
+    it('should return to the delete button on No pressed with a pointer', async () => {
+      const { component } = await createGridWithDeleting();
+      const deleteButton = component.getDataRow(1).getDeleteButton();
+
+      await openDialogByDeleteButton(deleteButton);
+      const cancelButton = component.getConfirmationDialog().getCancelButton();
+      eventsEngine.trigger(cancelButton, 'dxpointerdown');
+      cancelButton.focus();
+      cancelButton.click();
+      await flushAsync();
+
+      expect(document.activeElement).toBe(deleteButton);
+    });
+
+    it('should return to the delete button on Escape', async () => {
+      const { component } = await createGridWithDeleting();
+      const deleteButton = component.getDataRow(1).getDeleteButton();
+
+      await openDialogByDeleteButton(deleteButton);
+      (document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      await flushAsync();
+
+      expect(document.querySelector('.dx-dialog')).toBeNull();
+      expect(document.activeElement).toBe(deleteButton);
+    });
+
+    it('should return to the external element that called deleteRow() on No', async () => {
+      const { component, instance } = await createGridWithDeleting();
+      const externalButton = document.createElement('button');
+      document.body.append(externalButton);
+
+      try {
+        externalButton.focus();
+        instance.deleteRow(1);
+        await flushAsync();
+        component.getConfirmationDialog().getCancelButton().click();
+        await flushAsync();
+
+        expect(document.activeElement).toBe(externalButton);
+      } finally {
+        externalButton.remove();
+      }
+    });
+
+    it('should return to the external element inside nested shadow roots on No', async () => {
+      const { component, instance } = await createGridWithDeleting();
+      const outerHost = document.createElement('div');
+      const innerHost = document.createElement('div');
+      const externalButton = document.createElement('button');
+      document.body.append(outerHost);
+      outerHost.attachShadow({ mode: 'open' }).append(innerHost);
+      const innerRoot = innerHost.attachShadow({ mode: 'open' });
+      innerRoot.append(externalButton);
+
+      try {
+        externalButton.focus();
+        instance.deleteRow(1);
+        await flushAsync();
+        component.getConfirmationDialog().getCancelButton().click();
+        await flushAsync();
+
+        expect(innerRoot.activeElement).toBe(externalButton);
+      } finally {
+        outerHost.remove();
+      }
+    });
+
+    it('should move to the visible delete button on No when the button column is fixed in legacy mode', async () => {
+      const { component, instance } = await createGridWithDeleting({
+        columnFixing: { enabled: true, legacyMode: true },
+        columns: ['FirstName', {
+          type: 'buttons', fixed: true, fixedPosition: 'right', buttons: ['delete'],
+        }],
+      } as DataGridProperties);
+      const getFixedButton = (): HTMLElement => document
+        .querySelectorAll<HTMLElement>('.dx-datagrid-content-fixed .dx-link-delete')[1];
+
+      await openDialogByDeleteButton(getFixedButton());
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises -- awaited via flushAsync
+      instance.refresh();
+      await flushAsync();
+      component.getConfirmationDialog().getCancelButton().click();
+      await flushAsync();
+
+      expect(getFixedButton()).toBeDefined();
+      expect(document.activeElement).toBe(getFixedButton());
+    });
+
+    it('should move to the delete button of the same row on No when the row has moved', async () => {
+      const { component, instance } = await createGridWithDeleting();
+
+      await openDialogByDeleteButton(component.getDataRow(1).getDeleteButton());
+      instance.option('dataSource', [{ ID: 10, FirstName: 'New' }, ...dataSource]);
+      await flushAsync();
+      component.getConfirmationDialog().getCancelButton().click();
+      await flushAsync();
+
+      expect(instance.getKeyByRowIndex(2)).toBe(2);
+      expect(document.activeElement).toBe(component.getDataRow(2).getDeleteButton());
+    });
+
+    it('should move to the new delete button on No in cell mode when the row is being edited', async () => {
+      const { component, instance } = await createGridWithDeleting({
+        editing: { mode: 'cell', allowUpdating: true, allowDeleting: true },
+      });
+      instance.editCell(1, 'FirstName');
+      await flushAsync();
+      const deleteButton = component.getDataRow(1).getDeleteButton();
+
+      await openDialogByDeleteButton(deleteButton);
+      component.getConfirmationDialog().getCancelButton().click();
+      await flushAsync();
+
+      expect(deleteButton.isConnected).toBe(false);
+      expect(document.activeElement).toBe(component.getDataRow(1).getDeleteButton());
     });
   });
 

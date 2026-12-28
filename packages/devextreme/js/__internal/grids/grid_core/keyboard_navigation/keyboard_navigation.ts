@@ -578,9 +578,13 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     }
   }
 
-  protected keyDownHandler(e: KeyboardKeyDownEvent): void {
+  protected refocusAfterRender(): void {
     this._isNeedFocus = true;
     this._isNeedScroll = true;
+  }
+
+  protected keyDownHandler(e: KeyboardKeyDownEvent): void {
+    this.refocusAfterRender();
     let isHandled = this.processOnKeyDown(e);
     const isEditing = this._editingController?.isEditing();
 
@@ -1802,8 +1806,7 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     }
 
     this._focusView();
-    this._isNeedFocus = true;
-    this._isNeedScroll = true;
+    this.refocusAfterRender();
 
     if (this.isCellElement($element) || isGroupRow($element)) {
       this.setCellFocusType();
@@ -3075,18 +3078,6 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
 
   public getRowIndex(): number | undefined {
     return this._focusedCellPosition ? this._focusedCellPosition.rowIndex : -1;
-  }
-
-  public prepareCommandCellFocus(target: EventTarget | null): void {
-    const $cell = this.getCellElementFromTarget(target);
-    if (!this.isKeyboardEnabled() || !$cell.hasClass(EDITING_CLASSES.commandEdit)) {
-      return;
-    }
-
-    this.setupFocusedView();
-    this._updateFocusedCellPosition($cell);
-    this._isNeedFocus = true;
-    this._isNeedScroll = true;
   }
 }
 
