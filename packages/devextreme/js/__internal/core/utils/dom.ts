@@ -38,6 +38,18 @@ export const getParentNode = (
   node: Node,
 ): Node | null => node.parentNode ?? getRootNodeHost(node) ?? null;
 
+export function getDeepActiveElement(): HTMLElement;
+export function getDeepActiveElement(element?: HTMLElement): HTMLElement | null;
+export function getDeepActiveElement(element?: HTMLElement): HTMLElement | null {
+  let activeElement = domAdapter.getActiveElement(element);
+
+  while (activeElement?.shadowRoot?.activeElement) {
+    activeElement = activeElement.shadowRoot.activeElement as HTMLElement;
+  }
+
+  return activeElement;
+}
+
 export const resetActiveElement = (): void => {
   const activeElement = domAdapter.getActiveElement();
 

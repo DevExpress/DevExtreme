@@ -578,9 +578,13 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     }
   }
 
-  protected keyDownHandler(e: KeyboardKeyDownEvent): void {
+  protected refocusAfterRender(): void {
     this._isNeedFocus = true;
     this._isNeedScroll = true;
+  }
+
+  protected keyDownHandler(e: KeyboardKeyDownEvent): void {
+    this.refocusAfterRender();
     let isHandled = this.processOnKeyDown(e);
     const isEditing = this._editingController?.isEditing();
 
@@ -1802,8 +1806,7 @@ export class KeyboardNavigationController extends KeyboardNavigationControllerCo
     }
 
     this._focusView();
-    this._isNeedFocus = true;
-    this._isNeedScroll = true;
+    this.refocusAfterRender();
 
     if (this.isCellElement($element) || isGroupRow($element)) {
       this.setCellFocusType();
