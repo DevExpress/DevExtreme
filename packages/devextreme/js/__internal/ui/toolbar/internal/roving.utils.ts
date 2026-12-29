@@ -1,5 +1,6 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import { isElementVisible } from '@ts/core/utils/selectors';
 import type Widget from '@ts/core/widget/widget';
 import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
@@ -147,6 +148,12 @@ export function releaseNavigationKeys(keys: SupportedKeys): void {
   });
 }
 
+export function isTargetVisible($target: dxElementWrapper | undefined): boolean {
+  const element = $target?.get(0);
+
+  return !!element && isElementVisible(element);
+}
+
 // The focus target of dxMenu is the item, which stays visible when the menu is hidden.
 function isMenuHidden($item: dxElementWrapper): boolean {
   const $component = $item.find(TOOLBAR_COMPONENTS_SELECTOR).first();
@@ -161,7 +168,7 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && !!resolveFocusTarget($(item))?.is(':visible')
+      && isTargetVisible(resolveFocusTarget($(item)))
       && !isMenuHidden($(item)),
   );
 
