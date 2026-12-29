@@ -1,5 +1,8 @@
 /* istanbul ignore file */
 
+// The helper only needs ClientFunction at import time; the real testcafe pulls in ESM-only parse5, which Jest cannot load.
+jest.mock('testcafe', () => ({ ClientFunction: (fn) => fn }));
+
 const fs = require('fs');
 const helper = require('../../visual-tests/matrix-test-helper.ts');
 
