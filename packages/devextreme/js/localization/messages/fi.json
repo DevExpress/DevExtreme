@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Solu, jossa on lisätietoja",
         "dxDataGrid-moveColumnToTheRight": "Siirrä oikealle",
         "dxDataGrid-moveColumnToTheLeft": "Siirrä vasemmalle",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Puulista, jossa on {0} riviä ja {1} saraketta",
         "dxTreeList-ariaExpandableInstruction": "Laajenna kohdistettu solmu painamalla Ctrl + oikea nuoli ja pienennä painamalla Ctrl + vasen nuoli",

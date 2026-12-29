@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cel met details",
         "dxDataGrid-moveColumnToTheRight": "Naar rechts verplaatsen",
         "dxDataGrid-moveColumnToTheLeft": "Naar links verplaatsen",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Boomlijst met {0} rijen en {1} kolommen",
         "dxTreeList-ariaExpandableInstruction": "Druk op Ctrl + rechterpijl om het geselecteerde knooppunt uit te klappen en Ctrl + linkerpijl om het in te klappen",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Buňka s podrobnostmi",
         "dxDataGrid-moveColumnToTheRight": "Přesunout doprava",
         "dxDataGrid-moveColumnToTheLeft": "Přesunout doleva",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Stromový seznam s {0} řádky a {1} sloupci",
         "dxTreeList-ariaExpandableInstruction": "Stiskněte Ctrl + pravá šipka pro rozbalení vybraného uzlu a Ctrl + levá šipka pro sbalení",

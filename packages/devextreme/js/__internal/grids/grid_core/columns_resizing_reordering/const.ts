@@ -7,4 +7,7 @@ export const CLASSES = {
   tracker: 'tracker',
   dropHighlight: 'drop-highlight',
   blockSeparator: 'dx-block-separator',
+  columnWidthPopup: 'column-width-popup',
 };
+
+export const COLUMN_WIDTH_MENU_ITEM_NAME = 'columnWidth';

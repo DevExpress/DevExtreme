@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cell med detaljer",
         "dxDataGrid-moveColumnToTheRight": "Flytta till höger",
         "dxDataGrid-moveColumnToTheLeft": "Flytta till vänster",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Trädlista med {0} rader och {1} kolumner",
         "dxTreeList-ariaExpandableInstruction": "Tryck Ctrl + högerpil för att expandera den fokuserade noden och Ctrl + vänsterpil för att kollapsa den",

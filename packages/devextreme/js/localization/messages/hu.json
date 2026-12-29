@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cella részletekkel",
         "dxDataGrid-moveColumnToTheRight": "Mozgatás jobbra",
         "dxDataGrid-moveColumnToTheLeft": "Mozgatás balra",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Falista: {0} sorral és {1} oszloppal",
         "dxTreeList-ariaExpandableInstruction": "Nyomja meg a Ctrl + jobbra nyíl billentyűkombinációt a fókuszált csomópont kibontásához, és a Ctrl + balra nyíl billentyűkombinációt az összecsukáshoz",

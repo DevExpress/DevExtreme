@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Celda con detalles",
         "dxDataGrid-moveColumnToTheRight": "Mover a la derecha",
         "dxDataGrid-moveColumnToTheLeft": "Mover a la izquierda",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Lista de árbol con {0} filas y {1} columnas",
         "dxTreeList-ariaExpandableInstruction": "Presione Ctrl + flecha derecha para expandir el nodo enfocado y Ctrl + flecha izquierda para contraerlo",

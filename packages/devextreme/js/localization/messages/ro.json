@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Celulă cu detalii",
         "dxDataGrid-moveColumnToTheRight": "Mută la dreapta",
         "dxDataGrid-moveColumnToTheLeft": "Mută la stânga",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Listă arborescentă cu {0} rânduri şi {1} coloane",
         "dxTreeList-ariaExpandableInstruction": "Apăsaţi Ctrl + săgeată dreapta pentru a extinde nodul focalizat şi Ctrl + săgeată stânga pentru a-l restrânge",

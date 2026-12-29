@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Celica s podrobnostmi",
         "dxDataGrid-moveColumnToTheRight": "Premakni v desno",
         "dxDataGrid-moveColumnToTheLeft": "Premakni v levo",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Drevesni seznam z {0} vrsticami in {1} stolpci",
         "dxTreeList-ariaExpandableInstruction": "Pritisnite Ctrl + puščica desno za razširitev izbranega vozlišča in Ctrl + puščica levo za skrčitev",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cella con dettagli",
         "dxDataGrid-moveColumnToTheRight": "Sposta a destra",
         "dxDataGrid-moveColumnToTheLeft": "Sposta a sinistra",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Lista ad albero con {0} righe e {1} colonne",
         "dxTreeList-ariaExpandableInstruction": "Premere Ctrl + freccia destra per espandere il nodo selezionato e Ctrl + freccia sinistra per comprimerlo",

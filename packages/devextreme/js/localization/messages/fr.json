@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cellule avec détails",
         "dxDataGrid-moveColumnToTheRight": "Déplacer vers la droite",
         "dxDataGrid-moveColumnToTheLeft": "Déplacer vers la gauche",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Liste arborescente avec {0} lignes et {1} colonnes",
         "dxTreeList-ariaExpandableInstruction": "Appuyez sur Ctrl + flèche droite pour développer le noeud ciblé et sur Ctrl + flèche gauche pour le réduire",

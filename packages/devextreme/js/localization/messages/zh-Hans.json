@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "包含详细信息的单元格",
         "dxDataGrid-moveColumnToTheRight": "移到右侧",
         "dxDataGrid-moveColumnToTheLeft": "移到左侧",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "树形列表，共 {0} 行 {1} 列",
         "dxTreeList-ariaExpandableInstruction": "按 Ctrl + 右箭头展开聚焦节点，按 Ctrl + 左箭头折叠它",

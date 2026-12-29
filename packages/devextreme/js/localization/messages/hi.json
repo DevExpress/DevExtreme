@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "विवरण सहित सेल",
         "dxDataGrid-moveColumnToTheRight": "दाईं ओर जाएँ",
         "dxDataGrid-moveColumnToTheLeft": "बाईं ओर जाएँ",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "{0} पंक्तियों और {1} स्तंभों के साथ वृक्ष सूची",
         "dxTreeList-ariaExpandableInstruction": "फ़ोकस किए गए नोड का विस्तार करने के लिए Ctrl + दायाँ तीर दबाएँ और इसे संक्षिप्त करने के लिए Ctrl + बायाँ तीर दबाएँ",

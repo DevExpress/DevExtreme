@@ -336,6 +336,7 @@ export interface Views {
   blockSeparatorView: import('./columns_resizing_reordering/columns_resizing_reordering').BlockSeparatorView;
   draggingHeaderView: import('./columns_resizing_reordering/columns_resizing_reordering').DraggingHeaderView;
   trackerView: import('./columns_resizing_reordering/columns_resizing_reordering').TrackerView;
+  columnWidthPopupView: import('./columns_resizing_reordering/column_width_popup_view').ColumnWidthPopupView;
   contextMenuView: import('./context_menu/context_menu').ContextMenuView;
   footerView: import('../data_grid/summary/summary').FooterView;
   gridView: import('./grid_view/grid_view').GridView;

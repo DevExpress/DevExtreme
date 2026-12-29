@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Ячейка с подробностями",
         "dxDataGrid-moveColumnToTheRight": "Переместить вправо",
         "dxDataGrid-moveColumnToTheLeft": "Переместить влево",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Иерархическая таблица данных с {0} строками и {1} колонками",
         "dxTreeList-ariaExpandableInstruction": "Нажмите Ctrl + стрелка вправо, чтобы развернуть узел, и Ctrl + стрелка влево, чтобы свернуть его",

@@ -23,6 +23,7 @@ export const VIEW_NAMES = [
   'draggingHeaderView',
   'contextMenuView',
   'headerFilterView',
+  'columnWidthPopupView',
   'filterBuilderView',
   'toastView',
   'aiPromptEditorView',
