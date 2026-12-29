@@ -5402,6 +5402,50 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is focused');
     });
 
+    QUnit.test('template with a visible button and hidden dxMenu is available', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('A'),
+            {
+                locateInMenu: 'never',
+                template: () => {
+                    const $content = $('<div>');
+                    $('<div>').appendTo($content).dxButton({ text: 'B' });
+                    $('<div>').appendTo($content).dxMenu({ items: [{ text: 'Menu' }], visible: false });
+                    return $content;
+                },
+            },
+            buttonItem('C'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(1)).get(0), 'B is focused');
+        this.assertTabStop(assert, 1, 'B is the tab stop');
+    });
+
+    ['visible', 'options.visible', 'disabled'].forEach((property) => {
+        QUnit.test(`focused link of a template keeps the tab stop when ${property} of another item is changed`, function(assert) {
+            const toolbar = helpers.createToolbar([
+                {
+                    locateInMenu: 'never',
+                    template: () => $('<div><a href="#">1</a><a href="#">2</a></div>'),
+                },
+                buttonItem('B'),
+            ]);
+            const $links = this.getItem(0).find('a');
+            helpers.focusItemAt(toolbar, 0);
+            helpers.press('ArrowRight', getActiveElement());
+            assert.strictEqual(getActiveElement(), $links.get(1), 'precondition: the second link is focused');
+
+            toolbar.option(`items[1].${property}`, property === 'disabled');
+
+            assert.strictEqual(getActiveElement(), $links.get(1), 'the second link is still focused');
+            assert.strictEqual($links.eq(1).attr('tabindex'), '0', 'the second link is the tab stop');
+            helpers.assertOneTabStop(assert, this.$element);
+        });
+    });
+
     QUnit.module('hidden toolbar', {
         beforeEach: function() {
             this.$container = $('<div>').appendTo('#qunit-fixture').append(this.$element);
@@ -5450,6 +5494,19 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
             this.$container.hide();
             toolbar.option('items[1].visible', false);
             this.$container.show();
+
+            this.assertTabStop(assert, 0, 'A is the tab stop');
+        });
+
+        QUnit.test('toolbar shown in a hidden container keeps the tab stop', function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+            toolbar.option('visible', false);
+            triggerHidingEvent(this.$container);
+            this.$container.hide();
+            toolbar.option('visible', true);
+            this.$container.show();
+            triggerShownEvent(this.$container);
 
             this.assertTabStop(assert, 0, 'A is the tab stop');
         });
