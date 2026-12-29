@@ -154,7 +154,8 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && !!resolveFocusTarget($(item))?.is(':visible'),
+      && !!resolveFocusTarget($(item))?.is(':visible')
+      && !$(item).find(`.${MENU_CLASS}`).first().is(':hidden'),
   );
 
   return $(elements);
