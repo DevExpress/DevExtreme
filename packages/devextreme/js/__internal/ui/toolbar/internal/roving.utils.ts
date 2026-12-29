@@ -154,7 +154,7 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && !!resolveFocusTarget($(item))?.length,
+      && !!resolveFocusTarget($(item))?.is(':visible'),
   );
 
   return $(elements);
