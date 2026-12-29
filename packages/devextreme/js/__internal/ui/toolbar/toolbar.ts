@@ -226,10 +226,16 @@ class Toolbar extends ToolbarBase<Properties> {
         break;
       case 'allowKeyboardNavigation':
       case 'disabled':
-      case 'visible':
         super._optionChanged(args);
 
         this._updateFocusableItemsTabIndex();
+        break;
+      case 'visible':
+        super._optionChanged(args);
+
+        if (this.$element().is(':visible')) {
+          this._updateFocusableItemsTabIndex();
+        }
         break;
       default:
         super._optionChanged(args);

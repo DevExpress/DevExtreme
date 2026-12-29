@@ -147,6 +147,13 @@ export function releaseNavigationKeys(keys: SupportedKeys): void {
   });
 }
 
+// The focus target of dxMenu is the item, which stays visible when the menu is hidden.
+function isMenuHidden($item: dxElementWrapper): boolean {
+  const $component = $item.find(TOOLBAR_COMPONENTS_SELECTOR).first();
+
+  return $component.hasClass(MENU_CLASS) && $component.is(':hidden');
+}
+
 export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
@@ -155,7 +162,7 @@ export function getAvailableItems(
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
       && !!resolveFocusTarget($(item))?.is(':visible')
-      && !$(item).find(`.${MENU_CLASS}`).first().is(':hidden'),
+      && !isMenuHidden($(item)),
   );
 
   return $(elements);
