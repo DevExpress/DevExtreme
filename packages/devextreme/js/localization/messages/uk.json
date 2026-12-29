@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Комірка з деталями",
         "dxDataGrid-moveColumnToTheRight": "Перемістити вправо",
         "dxDataGrid-moveColumnToTheLeft": "Перемістити вліво",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Деревоподібний список з {0} рядками і {1} стовпцями",
         "dxTreeList-ariaExpandableInstruction": "Натисніть Ctrl + стрілку вправо, щоб розгорнути вузол, або Ctrl + стрілку вліво, щоб згорнути його",

@@ -659,7 +659,7 @@ export class ColumnHeadersView extends ColumnContextMenuMixin(ColumnsView) {
   }
 
   /**
-   * @extended: column_fixing
+   * @extended: columns_resizing_reordering, sticky_columns, DataGrid's grouping
    */
   public getContextMenuItems(
     options: ContextMenuItemsOptions,

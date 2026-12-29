@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Šūna ar detaļām",
         "dxDataGrid-moveColumnToTheRight": "Pārvietot pa labi",
         "dxDataGrid-moveColumnToTheLeft": "Pārvietot pa kreisi",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Koka saraksts ar {0} rindām un {1} kolonnām",
         "dxTreeList-ariaExpandableInstruction": "Spiediet Ctrl + labo bultiņu, lai izvērstu fokusēto mezglu, un Ctrl + kreiso bultiņu, lai to savērstu",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "세부 정보가 있는 셀",
         "dxDataGrid-moveColumnToTheRight": "오른쪽으로 이동",
         "dxDataGrid-moveColumnToTheLeft": "왼쪽으로 이동",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "{0}개 행과 {1}개 열이 있는 트리 목록",
         "dxTreeList-ariaExpandableInstruction": "Ctrl + 오른쪽 화살표를 눌러 포커스된 노드를 펼치고, Ctrl + 왼쪽 화살표를 눌러 접으세요",

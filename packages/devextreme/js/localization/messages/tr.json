@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Ayrıntılı hücre",
         "dxDataGrid-moveColumnToTheRight": "Sağa taşı",
         "dxDataGrid-moveColumnToTheLeft": "Sola taşı",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "{0} satır ve {1} sütun içeren ağaç liste",
         "dxTreeList-ariaExpandableInstruction": "Odaklanmış düğümü genişletmek için Ctrl + sağ ok tuşuna, daraltmak için Ctrl + sol ok tuşuna basın",

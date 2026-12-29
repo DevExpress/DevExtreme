@@ -45,7 +45,9 @@ import type { HeaderPanel } from '../header_panel/header_panel';
 import type { ModuleItem } from '../modules/modules';
 import modules from '../modules/modules';
 import gridCoreUtils from '../utils';
+import { ColumnWidthPopupView } from './column_width_popup_view';
 import { CLASSES } from './const';
+import { columnsResizingReorderingColumnHeadersViewExtender } from './extenders/columns_resizing_reordering_column_headers_view';
 import type {
   CallbackSubscription,
   CellWidths,
@@ -1876,6 +1878,7 @@ export const columnsResizingReorderingModule = {
     blockSeparatorView: BlockSeparatorView,
     draggingHeaderView: DraggingHeaderView,
     trackerView: TrackerView,
+    columnWidthPopupView: ColumnWidthPopupView,
   },
   controllers: {
     draggingHeader: DraggingHeaderViewController,
@@ -1884,6 +1887,7 @@ export const columnsResizingReorderingModule = {
   },
   extenders: {
     views: {
+      columnHeadersView: columnsResizingReorderingColumnHeadersViewExtender,
       rowsView,
     },
     controllers: {

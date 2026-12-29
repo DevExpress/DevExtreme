@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Zelle mit Details",
         "dxDataGrid-moveColumnToTheRight": "Nach rechts verschieben",
         "dxDataGrid-moveColumnToTheLeft": "Nach links verschieben",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Strukturliste mit {0} Zeilen und {1} Spalten",
         "dxTreeList-ariaExpandableInstruction": "Drücken Sie Strg + Pfeil nach rechts, um den fokussierten Knoten aufzuklappen, und Strg + Pfeil nach links, um ihn zuzuklappen",

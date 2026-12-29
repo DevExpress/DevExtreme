@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Celle med detaljer",
         "dxDataGrid-moveColumnToTheRight": "Flyt til højre",
         "dxDataGrid-moveColumnToTheLeft": "Flyt til venstre",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Træliste med {0} rækker og {1} kolonner",
         "dxTreeList-ariaExpandableInstruction": "Tryk på Ctrl + højre pil for at udvide den fokuserede node og Ctrl + venstre pil for at sammenklappe den",

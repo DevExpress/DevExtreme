@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "خلية مع التفاصيل",
         "dxDataGrid-moveColumnToTheRight": "نقل إلى اليمين",
         "dxDataGrid-moveColumnToTheLeft": "نقل إلى اليسار",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "قائمة شجرية تحتوي على {0} صفوف و{1} أعمدة",
         "dxTreeList-ariaExpandableInstruction": "اضغط Ctrl + سهم لليمين لتوسيع العقدة المحددة وCtrl + سهم لليسار لطيها",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Komórka ze szczegółami",
         "dxDataGrid-moveColumnToTheRight": "Przenieś w prawo",
         "dxDataGrid-moveColumnToTheLeft": "Przenieś w lewo",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Lista strukturalna. Liczba wierszy: {0}. Liczba kolumn: {1}",
         "dxTreeList-ariaExpandableInstruction": "Naciśnij Ctrl + strzałka w prawo, aby rozwinąć fokusowany węzeł, i Ctrl + strzałka w lewo, aby go zwinąć",

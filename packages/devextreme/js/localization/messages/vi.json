@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Ô có chi tiết",
         "dxDataGrid-moveColumnToTheRight": "Di chuyển sang phải",
         "dxDataGrid-moveColumnToTheLeft": "Di chuyển sang trái",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Danh sách cây với {0} hàng và {1} cột",
         "dxTreeList-ariaExpandableInstruction": "Nhấn Ctrl + mũi tên phải để mở rộng nút đang chọn và Ctrl + mũi tên trái để thu gọn nó",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Langelis su išsamia informacija",
         "dxDataGrid-moveColumnToTheRight": "Perkelti į dešinę",
         "dxDataGrid-moveColumnToTheLeft": "Perkelti į kairę",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Medžio sąrašas su {0} eilučių ir {1} stulpelių",
         "dxTreeList-ariaExpandableInstruction": "Paspauskite Ctrl + dešinė rodyklė, kad išskleistumėte pasirinktą elementą, ir Ctrl + kairė rodyklė, kad sutrauktumėte jį",

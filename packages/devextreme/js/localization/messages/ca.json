@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Cel·la amb detalls",
         "dxDataGrid-moveColumnToTheRight": "Mou cap a la dreta",
         "dxDataGrid-moveColumnToTheLeft": "Mou cap a l'esquerra",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Llista en arbre amb {0} files i {1} columnes",
         "dxTreeList-ariaExpandableInstruction": "Premeu Ctrl + fletxa dreta per expandir el node enfocat i Ctrl + fletxa esquerra per contraure'l",

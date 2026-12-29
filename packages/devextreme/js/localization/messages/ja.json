@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "詳細を含むセル",
         "dxDataGrid-moveColumnToTheRight": "右に移動",
         "dxDataGrid-moveColumnToTheLeft": "左に移動",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "{0} 行と {1} 列のツリー リスト",
         "dxTreeList-ariaExpandableInstruction": "Ctrl + 右矢印でフォーカスされたノードを展開し、Ctrl + 左矢印で折りたたみます",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "سلول با جزئیات",
         "dxDataGrid-moveColumnToTheRight": "انتقال به راست",
         "dxDataGrid-moveColumnToTheLeft": "انتقال به چپ",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "لیست درختی با {0} سطر و {1} ستون",
         "dxTreeList-ariaExpandableInstruction": "Ctrl + فلش راست را فشار دهید تا گره انتخاب شده باز شود و Ctrl + فلش چپ را برای جمع کردن آن",

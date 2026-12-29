@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Κελί με λεπτομέρειες",
         "dxDataGrid-moveColumnToTheRight": "Μετακίνηση δεξιά",
         "dxDataGrid-moveColumnToTheLeft": "Μετακίνηση αριστερά",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Δενδρική λίστα με {0} γραμμές και {1} στήλες",
         "dxTreeList-ariaExpandableInstruction": "Πατήστε Ctrl + βέλος δεξιά για επέκταση και Ctrl + βέλος αριστερά για σύμπτυξη",

@@ -236,6 +236,8 @@
         "dxDataGrid-masterDetail": "Клетка с подробности",
         "dxDataGrid-moveColumnToTheRight": "Преместване надясно",
         "dxDataGrid-moveColumnToTheLeft": "Преместване наляво",
+        "dxDataGrid-columnWidthMenuItem": "Column width...",
+        "dxDataGrid-columnWidthPopupTitle": "Column width",
 
         "dxTreeList-ariaTreeList": "Списък с дървовидна структура с {0} реда и {1} колони",
         "dxTreeList-ariaExpandableInstruction": "Натиснете Ctrl + стрелка надясно за разгъване на фокусирания възел и Ctrl + стрелка наляво за да го свиете",
