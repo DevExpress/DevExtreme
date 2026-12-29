@@ -382,7 +382,19 @@ export class RovingTabIndexController {
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
+      this.keepTabIndexOnActivePlainTarget($newActive);
       this.$prevActiveItem = $newActive;
+    }
+  }
+
+  private keepTabIndexOnActivePlainTarget($item: dxElementWrapper): void {
+    const active = domAdapter.getActiveElement(this.root);
+    const $targets = getPlainItemFocusTargets($item);
+    const $activeTarget = $targets.filter((_index, element) => element === active);
+
+    if ($activeTarget.length) {
+      $targets.attr('tabIndex', -1);
+      $activeTarget.attr('tabIndex', this.getItemTabIndex($item));
     }
   }
 
