@@ -49,6 +49,7 @@ import { CLASSES } from './const';
 import type {
   CallbackSubscription,
   CellWidths,
+  ColumnWidthRange,
   Coordinates,
   DraggingHeaderEventArgs,
   DraggingPanel,
@@ -743,6 +744,17 @@ export class ColumnsResizerViewController extends modules.ViewController {
   }
 
   public init(): void {
+    this._columnsSeparatorView = this.getView('columnsSeparatorView');
+    this._columnHeadersView = this.getView('columnHeadersView');
+    this._trackerView = this.getView('trackerView');
+    this._rowsView = this.getView('rowsView');
+    this._columnsController = this.getController('columns');
+    this._tablePositionController = this.getController('tablePosition');
+    this._editorFactoryController = this.getController('editorFactory');
+    this._draggingHeaderView = this.component.getView('draggingHeaderView');
+
+    this._$parentContainer = this.component.$element();
+
     super.init();
 
     this._subscribesToCallbacks = [];
@@ -755,6 +767,67 @@ export class ColumnsResizerViewController extends modules.ViewController {
   public dispose(): void {
     this._unsubscribes();
     super.dispose();
+  }
+
+  /**
+   * @extended: adaptivity
+   */
+  public canResizeColumn(column: Column): boolean {
+    const columnIndex = this._columnsController.getVisibleIndexByColumn(column);
+
+    if (!this.option('showColumnHeaders') || columnIndex < 0 || !column.allowResizing) {
+      return false;
+    }
+
+    if (!isNextColumnResizingMode(this)) {
+      return true;
+    }
+
+    const visibleColumns = this._columnsController.getVisibleColumns();
+    const nextColumn: Column | undefined = visibleColumns[this._getNextColumnIndex(columnIndex)];
+
+    return Boolean(nextColumn?.allowResizing);
+  }
+
+  public getColumnWidthRange(column: Column): ColumnWidthRange {
+    const min = this.getColumnMinWidth(column);
+
+    if (!isNextColumnResizingMode(this)) {
+      return { min };
+    }
+
+    const visibleColumns = this._columnsController.getVisibleColumns();
+    const columnIndex = this._columnsController.getVisibleIndexByColumn(column);
+    const nextColumnIndex = this._getNextColumnIndex(columnIndex);
+    const nextColumn: Column | undefined = visibleColumns[nextColumnIndex];
+
+    if (columnIndex < 0 || !nextColumn) {
+      return { min };
+    }
+
+    const max = this.getHeaderWidth(columnIndex)
+      + this.getHeaderWidth(nextColumnIndex)
+      - this.getColumnMinWidth(nextColumn);
+
+    return { min, max: Math.floor(max) };
+  }
+
+  private getColumnMinWidth(column: Column): number {
+    /* eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+      -- a zero minWidth falls back to the separator width */
+    return column.minWidth || this.getColumnsSeparatorWidth();
+  }
+
+  private getHeaderWidth(columnIndex: number): number {
+    const $header = this._columnHeadersView.getHeaderElement(columnIndex);
+
+    if (!$header?.length) {
+      return 0;
+    }
+
+    const { width }: { width: number } = getBoundingRect($header[0]);
+
+    return width;
   }
 
   public optionChanged(args: OptionChanged): void {
@@ -1357,18 +1430,6 @@ export class ColumnsResizerViewController extends modules.ViewController {
         this.pointsByColumns(null);
       }
     };
-
-    // TODO: Move this controllers/views initialization to public init() method.
-    this._columnsSeparatorView = this.getView('columnsSeparatorView');
-    this._columnHeadersView = this.getView('columnHeadersView');
-    this._trackerView = this.getView('trackerView');
-    this._rowsView = this.getView('rowsView');
-    this._columnsController = this.getController('columns');
-    this._tablePositionController = this.getController('tablePosition');
-    this._editorFactoryController = this.getController('editorFactory');
-    this._draggingHeaderView = this.component.getView('draggingHeaderView');
-
-    this._$parentContainer = this.component.$element();
 
     this._subscribeToCallback(
       this._columnHeadersView.renderCompleted,
