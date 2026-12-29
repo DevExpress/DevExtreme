@@ -231,6 +231,10 @@ class Toolbar extends ToolbarBase<Properties> {
         this._updateFocusableItemsTabIndex();
         break;
       case 'visible':
+        if (!value) {
+          this._checkVisibilityChanged('hiding');
+        }
+
         super._optionChanged(args);
 
         if (this.$element().is(':visible')) {
