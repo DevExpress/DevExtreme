@@ -5467,6 +5467,22 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         });
     });
 
+    QUnit.test('link added to a template at runtime does not become the second tab stop after another item is hidden', function(assert) {
+        const toolbar = helpers.createToolbar([
+            {
+                locateInMenu: 'never',
+                template: () => $('<div><a href="#">1</a><a href="#">2</a></div>'),
+            },
+            buttonItem('B'),
+        ]);
+        $('<a href="#">3</a>').insertAfter(this.getItem(0).find('a').last());
+
+        toolbar.option('items[1].visible', false);
+
+        const tabIndexes = this.getItem(0).find('a').toArray().map((link) => link.tabIndex);
+        assert.deepEqual(tabIndexes, [0, -1, -1], 'only the first link is the tab stop');
+    });
+
     QUnit.test('hidden link of a template does not keep the tab stop', function(assert) {
         const toolbar = helpers.createToolbar([
             {
