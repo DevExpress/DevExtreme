@@ -390,7 +390,7 @@ export class RovingTabIndexController {
 
   private getPlainTabStop($item: dxElementWrapper | undefined): dxElementWrapper {
     return $item
-      ? getPlainItemFocusTargets($item).filter(':not([tabindex^="-"])')
+      ? getPlainItemFocusTargets($item).filter('[tabindex]:not([tabindex^="-"])').first()
       : $();
   }
 
