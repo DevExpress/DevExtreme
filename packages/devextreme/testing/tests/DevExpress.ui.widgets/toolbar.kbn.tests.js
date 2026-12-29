@@ -5501,6 +5501,46 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         this.assertTabStop(assert, 0, 'the first link is the tab stop');
     });
 
+    QUnit.module('visibility: hidden', () => {
+        const linksItem = () => ({
+            locateInMenu: 'never',
+            template: () => $('<div><a href="#">1</a><a href="#">2</a></div>'),
+        });
+
+        QUnit.test('native button hidden on creation is not the tab stop', function(assert) {
+            helpers.createToolbar([
+                {
+                    locateInMenu: 'never',
+                    template: () => $('<button>').text('hidden').css('visibility', 'hidden'),
+                },
+                buttonItem('B'),
+            ]);
+
+            this.assertTabStop(assert, 1, 'B is the tab stop');
+        });
+
+        QUnit.test('hidden link loses the tab stop after another item is re-rendered', function(assert) {
+            const toolbar = helpers.createToolbar([linksItem(), buttonItem('B')]);
+
+            this.getItem(0).find('a').eq(0).css('visibility', 'hidden');
+            toolbar.option('items[1].options.text', 'B2');
+
+            this.assertTabStop(assert, 1, 'B is the tab stop');
+        });
+
+        QUnit.test('last visited link does not keep the tab stop if it is hidden', function(assert) {
+            const toolbar = helpers.createToolbar([linksItem(), buttonItem('B')]);
+            const $links = this.getItem(0).find('a');
+            helpers.focusItemAt(toolbar, 0);
+            helpers.press('ArrowRight', getActiveElement());
+
+            $links.eq(1).css('visibility', 'hidden');
+            toolbar.option('items[1].visible', false);
+
+            assert.deepEqual($links.toArray().map((link) => link.tabIndex), [0, -1], 'the first link is the tab stop');
+        });
+    });
+
     QUnit.module('hidden toolbar', {
         beforeEach: function() {
             this.$container = $('<div>').appendTo('#qunit-fixture').append(this.$element);

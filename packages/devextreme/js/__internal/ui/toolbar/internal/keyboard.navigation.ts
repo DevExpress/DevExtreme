@@ -20,6 +20,7 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
+  isTargetVisible,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
@@ -397,7 +398,7 @@ export class RovingTabIndexController {
   private restorePlainTabStop($item: dxElementWrapper, $tabStop: dxElementWrapper): void {
     const $targets = getPlainItemFocusTargets($item);
 
-    if ($tabStop.is(':visible') && $targets.toArray().includes($tabStop.get(0))) {
+    if (isTargetVisible($tabStop) && $targets.toArray().includes($tabStop.get(0))) {
       $targets.attr('tabIndex', -1);
       $tabStop.attr('tabIndex', this.getItemTabIndex($item));
     }
