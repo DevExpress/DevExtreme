@@ -11,17 +11,35 @@ export const adaptivityColumnsResizerViewControllerExtender = (
   Base: ModuleType<ColumnsResizerViewController>,
 ): ModuleType<ColumnsResizerViewController> => class AdaptivityColumnsResizerViewControllerExtender
   extends Base {
+  public canResizeColumn(column: Column): boolean {
+    if (!super.canResizeColumn(column)) {
+      return false;
+    }
+
+    const visibleColumns = this._columnsController.getVisibleColumns();
+    const columnIndex = this._columnsController.getVisibleIndexByColumn(column);
+
+    return !hasHiddenWidth(visibleColumns[columnIndex])
+      && !this.hasHiddenColumnsOnly(columnIndex, visibleColumns);
+  }
+
   protected _pointCreated(
     point: ColumnPointProps,
     columns: Column[],
     cells?: dxElementWrapper,
   ): boolean {
     const result = super._pointCreated(point, columns, cells);
-    const nextColumnIndex = this._getNextColumnIndex(point.columnIndex);
-    const nextColumn: Column | undefined = columns[nextColumnIndex];
-    const hasHiddenColumnsOnly = nextColumnIndex !== point.columnIndex + 1 && !!nextColumn?.command;
 
-    return result || hasHiddenWidth(columns[point.columnIndex]) || hasHiddenColumnsOnly;
+    return result
+      || hasHiddenWidth(columns[point.columnIndex])
+      || this.hasHiddenColumnsOnly(point.columnIndex, columns);
+  }
+
+  private hasHiddenColumnsOnly(columnIndex: number, columns: Column[]): boolean {
+    const nextColumnIndex = this._getNextColumnIndex(columnIndex);
+    const nextColumn: Column | undefined = columns[nextColumnIndex];
+
+    return nextColumnIndex !== columnIndex + 1 && Boolean(nextColumn?.command);
   }
 
   protected _getNextColumnIndex(currentColumnIndex: number): number {

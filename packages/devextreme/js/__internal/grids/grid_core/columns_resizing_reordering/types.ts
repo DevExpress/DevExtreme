@@ -53,6 +53,11 @@ export interface ResizingInfo {
   needToInvertResizing: boolean;
 }
 
+export interface ColumnWidthRange {
+  min: number;
+  max?: number;
+}
+
 export interface CellWidths {
   cellWidth: number;
   nextCellWidth?: number;
