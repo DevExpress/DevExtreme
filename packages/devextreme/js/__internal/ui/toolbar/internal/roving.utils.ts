@@ -12,7 +12,12 @@ import {
   TOOLBAR_COMPONENTS_SELECTOR,
 } from '@ts/ui/toolbar/constants';
 import type { RovingTabIndexHost } from '@ts/ui/toolbar/internal/keyboard.navigation';
-import { getItemComponentInstance, getItemFocusTarget, isReachable } from '@ts/ui/toolbar/toolbar.utils';
+import {
+  getFirstReachable,
+  getItemComponentInstance,
+  getItemFocusTarget,
+  isReachable,
+} from '@ts/ui/toolbar/toolbar.utils';
 
 function getChildComponentOpened(instance: Widget | undefined): boolean {
   return !!instance?.option('opened');
@@ -40,7 +45,7 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
   if ($item.hasClass(DISABLED_STATE_CLASS)) {
     return true;
   }
-  const $component = $item.find(`.${WIDGET_CLASS}`).first();
+  const $component = getFirstReachable($item.find(`.${WIDGET_CLASS}`));
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
 }
 
