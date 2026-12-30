@@ -167,13 +167,15 @@ export function getAvailableItems(
       && !!resolveFocusTarget($(item))?.length,
   );
   const shownElements = elements.filter((item) => !isItemComponentHidden($(item)));
-
-  const candidates = shownElements.length ? shownElements : elements;
-  const reachableElements = candidates.filter(
+  const reachableElements = shownElements.filter(
     (item) => isReachable(resolveFocusTarget($(item))?.get(0)),
   );
 
-  return $(reachableElements.length ? reachableElements : candidates);
+  if (reachableElements.length) {
+    return $(reachableElements);
+  }
+
+  return $(shownElements.length ? shownElements : elements);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {
