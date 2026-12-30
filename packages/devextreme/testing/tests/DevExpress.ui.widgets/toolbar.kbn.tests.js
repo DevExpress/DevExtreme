@@ -5471,6 +5471,31 @@ QUnit.module('Escape semantics (consolidated)', moduleConfig, function() {
 
         helpers.assertFocusedItemAt(assert, toolbar, 1, 'focus unchanged on plain item Escape');
     });
+
+    [
+        { name: 'dxDropDownButton', item: { widget: 'dxDropDownButton', options: { items: ['1', '2'], text: 'Actions' } } },
+        { name: 'dxDropDownButton in a template', item: { template: () => $('<div>').dxDropDownButton({ items: ['1', '2'], text: 'Actions' }) } },
+    ].forEach(({ name, item }) => {
+        QUnit.test(`Escape closes the list of ${name} in the overflow menu, second Escape closes the menu`, function(assert) {
+            const toolbar = helpers.createToolbar([{ locateInMenu: 'always', ...item }]);
+            const menu = helpers.getOverflowMenu(toolbar);
+            menu.openWithFocus('first');
+            const $menuItem = helpers.getOverflowListItems(menu).first();
+            const dropDownButton = $menuItem.find(`.${DROP_DOWN_BUTTON_CLASS}`).dxDropDownButton('instance');
+            dropDownButton.open();
+
+            helpers.press('Escape', getActiveElement());
+
+            assert.strictEqual(dropDownButton.option('opened'), false, 'the list is closed');
+            assert.strictEqual(menu.option('opened'), true, 'the menu is still opened');
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget($menuItem).get(0), 'the menu item has focus');
+
+            helpers.press('Escape', getActiveElement());
+
+            assert.strictEqual(menu.option('opened'), false, 'the menu is closed');
+            assert.strictEqual(getActiveElement(), this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0), 'the overflow button has focus');
+        });
+    });
 });
 
 QUnit.module('allowKeyboardNavigation:false — fallback delegation to base', moduleConfig, function() {
