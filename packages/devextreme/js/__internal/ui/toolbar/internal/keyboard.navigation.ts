@@ -227,7 +227,7 @@ export class RovingTabIndexController {
     const $targets = getPlainItemFocusTargets($focused);
     const targets = $targets.filter(focusable).toArray();
 
-    if (targets.length <= 1) {
+    if ($targets.length <= 1 || !targets.length) {
       return;
     }
 
