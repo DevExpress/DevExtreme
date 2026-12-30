@@ -17,6 +17,7 @@ import {
   applyItemTabIndex,
   closeItemComponent,
   getPlainItemFocusTargets,
+  hasItemDropDown,
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
@@ -150,6 +151,10 @@ export class RovingTabIndexController {
 
     const $focused = $(this.host.option().focusedElement);
     if ($focused.length && isItemComponentOpened($focused)) {
+      return;
+    }
+
+    if (location === 'down' && e.altKey && hasItemDropDown($focused)) {
       return;
     }
 
