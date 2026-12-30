@@ -1,6 +1,5 @@
 import type { ToolbarItemComponent } from '@js/common';
 import type { DataSourceOptions } from '@js/common/data';
-import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { each } from '@js/core/utils/iterator';
@@ -13,7 +12,6 @@ import type { SupportedKeys } from '@ts/core/widget/widget';
 import type { ItemRenderInfo, ItemTemplate } from '@ts/ui/collection/collection_widget.base';
 import { ListBase } from '@ts/ui/list/list.base';
 import {
-  type FocusRestoreTarget,
   type RovingTabIndexController,
   setupRovingKeyboard,
 } from '@ts/ui/toolbar/internal/keyboard.navigation';
@@ -45,8 +43,6 @@ export default class ToolbarMenuList extends ListBase {
   _onEscapePress?: () => void;
 
   _onTabPress?: () => void;
-
-  _pendingFocusTarget?: FocusRestoreTarget;
 
   _pendingFocusedItem?: Item;
 
@@ -293,11 +289,9 @@ export default class ToolbarMenuList extends ListBase {
   }
 
   _invalidate(): void {
-    const captured = this._navigator?.captureFocusedItem();
-    if (captured !== undefined) {
-      const activeElement = domAdapter.getActiveElement(this.$element().get(0));
-      this._pendingFocusTarget = captured ?? undefined;
-      this._pendingFocusedItem = this._getItemData($(activeElement).closest(this._itemSelector()));
+    const { focusedElement } = this.option();
+    if (focusedElement) {
+      this._pendingFocusedItem = this._getItemData(focusedElement);
     }
 
     super._invalidate();
@@ -311,15 +305,11 @@ export default class ToolbarMenuList extends ListBase {
 
   _restorePendingFocus(): void {
     const { items = [] } = this.option();
-    const target = this._pendingFocusTarget;
-    // The item can change its position when other items enter or leave the menu
-    const itemIndex = items.findIndex((item) => item === this._pendingFocusedItem);
-
-    this._pendingFocusTarget = undefined;
+    const index = items.findIndex((item) => item === this._pendingFocusedItem);
     this._pendingFocusedItem = undefined;
 
-    if (target !== undefined && this._navigator?.isFocusLost()) {
-      this._navigator.restoreFocus(itemIndex >= 0 ? itemIndex : target);
+    if (index >= 0 && this._navigator?.isFocusLost()) {
+      this._navigator.restoreFocus(index);
     }
   }
 
