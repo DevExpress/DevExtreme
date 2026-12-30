@@ -181,7 +181,6 @@ overrides:
   postcss-selector-parser@<7.1.8: ^7.1.8
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   terser@>=5.0.0 <5.51.3: ^5.51.3
-  tar@>=7.0.0 <8.2.2: ^8.2.2
   parse5@>=7.0.0 <8.1.1: ^8.1.1
   probe-image-size@<=7.4.0: ^7.5.0
   domutils@>=1.0.0 <=4.0.2: ^4.0.3
@@ -813,9 +812,6 @@ importers:
       css-loader:
         specifier: 6.11.0
         version: 6.11.0(webpack@5.105.4)
-      minimatch:
-        specifier: ^11.0.25
-        version: 11.0.25
       source-map-loader:
         specifier: 4.0.2
         version: 4.0.2(webpack@5.105.4)
