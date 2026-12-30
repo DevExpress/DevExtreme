@@ -2813,7 +2813,7 @@ QUnit.module('Filter Row with real dataController and columnsController', {
         this.columnHeadersView.render($testElement);
 
         // assert
-        assert.equal(this.columnHeadersView.element().find('.dx-menu-item').first().attr('aria-label'), 'Name, filter operation: Contains');
+        assert.equal(this.columnHeadersView.element().find('.dx-menu-item').first().attr('aria-label'), 'Column Name, filter operation: Contains');
     });
 
     // T1192700

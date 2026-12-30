@@ -137,7 +137,7 @@ test.describe('FilterRow', () => {
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Field 0, filter operation: Contains');
+    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Column Field 0, filter operation: Contains');
 
     await filterCell.menuButton.click();
 
@@ -149,7 +149,7 @@ test.describe('FilterRow', () => {
     }
 
     await filterCell.menu.getItemByText('Equals').click();
-    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Field 0, filter operation: Equals');
+    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Column Field 0, filter operation: Equals');
   });
 
   // T1312521

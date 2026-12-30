@@ -378,15 +378,15 @@ describe('FilterRow', () => {
     });
 
     it.each<{ column: Column; expected: string }>([
-      { column: { dataField: 'amount', dataType: 'number' }, expected: 'Amount, filter operation: Equals' },
-      { column: { dataField: 'city', dataType: 'string' }, expected: 'City, filter operation: Contains' },
+      { column: { dataField: 'amount', dataType: 'number' }, expected: 'Column Amount, filter operation: Equals' },
+      { column: { dataField: 'city', dataType: 'string' }, expected: 'Column City, filter operation: Contains' },
       {
         column: { dataField: 'city', caption: 'Town', selectedFilterOperation: 'startswith' },
-        expected: 'Town, filter operation: Starts with',
+        expected: 'Column Town, filter operation: Starts with',
       },
       {
         column: { dataField: 'city', filterOperations: ['endswith', 'contains'] },
-        expected: 'City, filter operation: Ends with',
+        expected: 'Column City, filter operation: Ends with',
       },
     ])('should be "$expected"', async ({ column, expected }) => {
       const { component } = await createGrid(column);
@@ -412,7 +412,7 @@ describe('FilterRow', () => {
 
       await flushAsync();
 
-      expect(filterCell.getMenuButton().getAttribute('aria-label')).toBe('City, filter operation: Ends with');
+      expect(filterCell.getMenuButton().getAttribute('aria-label')).toBe('Column City, filter operation: Ends with');
     });
 
     it('should use custom operation descriptions', async () => {
@@ -425,7 +425,7 @@ describe('FilterRow', () => {
 
       const button = component.getFilterRow().getFilterCell(0).getMenuButton();
 
-      expect(button.getAttribute('aria-label')).toBe('City, filter operation: Includes');
+      expect(button.getAttribute('aria-label')).toBe('Column City, filter operation: Includes');
     });
   });
 });
