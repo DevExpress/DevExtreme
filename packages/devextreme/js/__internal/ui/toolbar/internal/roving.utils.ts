@@ -161,18 +161,37 @@ function isMenuHidden($item: dxElementWrapper): boolean {
   return $component.hasClass(MENU_CLASS) && $component.is(':hidden');
 }
 
+export function isItemAvailable(
+  $item: dxElementWrapper,
+  hostDisabledState: boolean,
+  resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
+): boolean {
+  return !isItemDisabled($item, hostDisabledState)
+    && isTargetVisible(resolveFocusTarget($item))
+    && !isMenuHidden($item);
+}
+
 export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
 ): dxElementWrapper {
-  const elements = $visibleItems.toArray().filter(
-    (item) => !isItemDisabled($(item), hostDisabledState)
-      && isTargetVisible(resolveFocusTarget($(item)))
-      && !isMenuHidden($(item)),
+  const items = $visibleItems.toArray();
+  const availableItems = items.filter(
+    (item) => isItemAvailable($(item), hostDisabledState, resolveFocusTarget),
   );
 
-  return $(elements);
+  if (availableItems.length) {
+    return $(availableItems);
+  }
+
+  // Nothing is on screen, for example, the toolbar is in a container with visibility: hidden.
+  // The items the application can show later without notifying the toolbar stay available.
+  return $(items.filter(
+    (item) => !isItemDisabled($(item), hostDisabledState)
+      && !!resolveFocusTarget($(item))?.length
+      && !isMenuHidden($(item)),
+  ));
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {

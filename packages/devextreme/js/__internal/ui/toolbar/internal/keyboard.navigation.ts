@@ -19,6 +19,7 @@ import {
   getPlainItemFocusTargets,
   isElementInOverlayContent,
   isFocusOnItemAnchor,
+  isItemAvailable,
   isItemComponentOpened,
   isTargetVisible,
 } from '@ts/ui/toolbar/internal/roving.utils';
@@ -387,6 +388,39 @@ export class RovingTabIndexController {
       this.restorePlainTabStop($newActive, $plainTabStop);
       this.$prevActiveItem = $newActive;
     }
+  }
+
+  isItemAvailable($item: dxElementWrapper): boolean {
+    const $visibleItem = this.host._getVisibleItems($item);
+
+    return $visibleItem.length > 0 && isItemAvailable(
+      $visibleItem,
+      !!this.host.option().disabled,
+      ($element) => this.host._getItemFocusTarget($element),
+    );
+  }
+
+  restoreRovingTabIndex(itemsContainer: dxElementWrapper): void {
+    const availableItems = this.host._getAvailableItems().toArray();
+
+    if (!availableItems.length) {
+      return;
+    }
+
+    itemsContainer.find(this.options.itemsSelector).toArray()
+      .filter((item) => !availableItems.includes(item))
+      .forEach((item) => applyItemTabIndex($(item), -1));
+
+    if (!availableItems.some((item) => this.hasTabStop($(item)))) {
+      this.resetRovingTabIndex(itemsContainer);
+    }
+  }
+
+  hasTabStop($item: dxElementWrapper): boolean {
+    const $plainTargets = getPlainItemFocusTargets($item);
+    const $targets = $plainTargets.length ? $plainTargets : this.host._getItemFocusTarget($item);
+
+    return !!$targets?.filter(':not([tabindex^="-"])').length;
   }
 
   private getPlainTabStop($item: dxElementWrapper | undefined): dxElementWrapper {

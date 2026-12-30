@@ -300,6 +300,10 @@ class ToolbarBase<
     this._navigator?.resetRovingTabIndex(this._itemContainer());
   }
 
+  _restoreRovingTabIndex(): void {
+    this._navigator?.restoreRovingTabIndex(this._itemContainer());
+  }
+
   _handleActivationAtNavLevel($focused: dxElementWrapper, e: KeyboardEvent): void {
     if ($focused.length && !isItemComponentOpened($focused) && this._isOverflowItem($focused)) {
       e.preventDefault();
@@ -680,7 +684,7 @@ class ToolbarBase<
   _visibilityChanged(visible: boolean): void {
     if (visible) {
       this._arrangeItems();
-      this._updateFocusableItemsTabIndex();
+      this._restoreRovingTabIndex();
     }
   }
 

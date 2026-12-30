@@ -150,6 +150,7 @@ class Toolbar extends ToolbarBase<Properties> {
     // @ts-expect-error ts-error
     const isDisabledChange = property === 'disabled' || property === 'options.disabled';
     const isMenuItem = this._isMenuItem(item);
+    const wasAvailable = !isDisabledChange && this._isItemAvailable(item);
 
     const captured = isDisabledChange && value && !isMenuItem
       ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
@@ -170,13 +171,19 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else if (this.$element().is(':visible')) {
-      this._updateFocusableItemsTabIndex();
+    } else if (this._isItemAvailable(item) !== wasAvailable) {
+      this._resetRovingTabIndex();
+    } else if (!wasAvailable || !this._navigator?.hasTabStop(this._findItemElementByItem(item))) {
+      this._restoreRovingTabIndex();
     }
 
     if (property === 'location') {
       this.repaint();
     }
+  }
+
+  _isItemAvailable(item: Item): boolean {
+    return !!this._navigator?.isItemAvailable(this._findItemElementByItem(item));
   }
 
   _updateFocusableItemsTabIndex(): void {
@@ -236,10 +243,6 @@ class Toolbar extends ToolbarBase<Properties> {
         }
 
         super._optionChanged(args);
-
-        if (this.$element().is(':visible')) {
-          this._updateFocusableItemsTabIndex();
-        }
         break;
       default:
         super._optionChanged(args);
