@@ -243,6 +243,7 @@ class ToolbarBase<
       this._getVisibleItems($itemElements),
       !!this.option().disabled,
       ($item) => this._getItemFocusTarget($item),
+      ($item) => this._getItemData($item),
     );
   }
 
@@ -300,8 +301,8 @@ class ToolbarBase<
     this._navigator?.resetRovingTabIndex(this._itemContainer());
   }
 
-  _restoreRovingTabIndex(keepOnlyActiveItem: boolean): void {
-    this._navigator?.restoreRovingTabIndex(this._itemContainer(), keepOnlyActiveItem);
+  _restoreRovingTabIndex(): void {
+    this._navigator?.restoreRovingTabIndex();
   }
 
   _handleActivationAtNavLevel($focused: dxElementWrapper, e: KeyboardEvent): void {
@@ -684,7 +685,7 @@ class ToolbarBase<
   _visibilityChanged(visible: boolean): void {
     if (visible) {
       this._arrangeItems();
-      this._restoreRovingTabIndex(false);
+      this._restoreRovingTabIndex();
     }
   }
 
@@ -733,7 +734,7 @@ class ToolbarBase<
         super._optionChanged(args);
 
         if (value) {
-          this._restoreRovingTabIndex(false);
+          this._restoreRovingTabIndex();
         }
         break;
       default:
