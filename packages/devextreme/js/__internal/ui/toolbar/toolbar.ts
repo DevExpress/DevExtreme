@@ -161,8 +161,12 @@ class Toolbar extends ToolbarBase<Properties> {
 
     this._layoutStrategy._itemOptionChanged(item, property, value);
 
-    if (isDisabledChange && (isMenuItem || !this.option('allowKeyboardNavigation'))) {
-      toggleItemFocusableElementTabIndex(this, item);
+    if (isDisabledChange) {
+      if (isMenuItem) {
+        toggleItemFocusableElementTabIndex(this, item);
+      } else if (!this.option('allowKeyboardNavigation')) {
+        this._updateFocusableItemsTabIndex();
+      }
     }
 
     this._restoreRovingTabIndex();
