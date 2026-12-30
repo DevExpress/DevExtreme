@@ -6066,6 +6066,18 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         });
     });
 
+    QUnit.test('dxMenu is hidden directly', function(assert) {
+        helpers.createToolbar([
+            editorItem('dxMenu', { items: [{ text: 'Menu' }] }),
+            buttonItem('B'),
+        ]);
+
+        this.$element.find(`.${DX_MENU_CLASS}`).dxMenu('instance').option('visible', false);
+        this.pressTab();
+
+        assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+    });
+
     QUnit.test('first button of a template is hidden, the second one gets the tab stop', function(assert) {
         helpers.createToolbar([{
             locateInMenu: 'never',
