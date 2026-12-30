@@ -1,10 +1,7 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import type { Item } from '@js/ui/toolbar';
 import type Widget from '@ts/core/widget/widget';
-import {
-  DISABLED_STATE_CLASS, INVISIBLE_STATE_CLASS, type SupportedKeys, WIDGET_CLASS,
-} from '@ts/core/widget/widget';
+import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
@@ -47,10 +44,9 @@ export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boole
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
 }
 
-function isItemWidgetHidden($item: dxElementWrapper, itemData: Item | undefined): boolean {
-  return !!itemData?.widget
-    && !itemData.template
-    && $item.find(`.${WIDGET_CLASS}`).first().hasClass(INVISIBLE_STATE_CLASS);
+function isItemComponentHidden($item: dxElementWrapper): boolean {
+  return !$item.hasClass(DROP_DOWN_MENU_BUTTON_CLASS)
+    && getItemComponentInstance($item)?.option('visible') === false;
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
@@ -160,15 +156,12 @@ export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
-  getItemData: ($item: dxElementWrapper) => Item | undefined,
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
       && !!resolveFocusTarget($(item))?.length,
   );
-  const shownElements = elements.filter(
-    (item) => !isItemWidgetHidden($(item), getItemData($(item))),
-  );
+  const shownElements = elements.filter((item) => !isItemComponentHidden($(item)));
 
   const candidates = shownElements.length ? shownElements : elements;
   const reachableElements = candidates.filter(
