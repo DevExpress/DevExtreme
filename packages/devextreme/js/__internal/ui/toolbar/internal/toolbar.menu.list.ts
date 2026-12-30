@@ -228,7 +228,6 @@ export default class ToolbarMenuList extends ListBase {
       this._getVisibleItems($itemElements),
       !!this.option().disabled,
       ($item) => this._getItemFocusTarget($item),
-      ($item) => this._getItemData($item),
     );
   }
 

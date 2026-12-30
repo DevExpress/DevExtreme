@@ -7,6 +7,7 @@ import $ from '@js/core/renderer';
 import readyCallbacks from '@js/core/utils/ready_callbacks';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
+import { tabbable } from '@ts/core/utils/selectors';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -27,7 +28,6 @@ import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
 import {
   getItemFocusTarget as defaultGetItemFocusTarget,
-  isReachable,
 } from '@ts/ui/toolbar/toolbar.utils';
 
 const HORIZONTAL_KEY_LOCATION: Record<string, string> = {
@@ -471,7 +471,7 @@ export class RovingTabIndexController {
     const $plainTargets = getPlainItemFocusTargets($item);
     const $targets = $plainTargets.length ? $plainTargets : this.host._getItemFocusTarget($item);
 
-    return !!$targets?.filter(':not([tabindex^="-"])').toArray().some((target) => isReachable(target));
+    return !!$targets?.is(tabbable);
   }
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {
