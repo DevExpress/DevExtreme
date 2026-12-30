@@ -4,9 +4,9 @@ import { isCommandKeyPressed } from '@js/common/core/events/utils';
 import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import readyCallbacks from '@js/core/utils/ready_callbacks';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
-import { hasWindow } from '@ts/core/utils/window';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -56,10 +56,20 @@ export interface RovingTabIndexOptions {
 
 export type FocusRestoreTarget = number | 'overflow';
 
+const attachedControllers = new Set<RovingTabIndexController>();
+
+const handleTab = (e: KeyboardEvent): void => {
+  if (e.key === 'Tab') {
+    attachedControllers.forEach((controller) => controller.restoreRovingTabIndex());
+  }
+};
+
+readyCallbacks.add(() => {
+  domAdapter.listen(domAdapter.getDocument(), 'keydown', handleTab, true);
+});
+
 export class RovingTabIndexController {
   private captureHandler?: (e: KeyboardEvent) => void;
-
-  private tabHandler?: (e: KeyboardEvent) => void;
 
   private $prevActiveItem?: dxElementWrapper;
 
@@ -93,12 +103,12 @@ export class RovingTabIndexController {
   attach(): void {
     this.detach();
     this.attachCaptureHandler();
-    this.attachTabHandler();
+    attachedControllers.add(this);
   }
 
   detach(): void {
     this.detachCaptureHandler();
-    this.detachTabHandler();
+    attachedControllers.delete(this);
     this.$prevActiveItem = undefined;
   }
 
@@ -181,27 +191,6 @@ export class RovingTabIndexController {
     if (this.captureHandler) {
       this.root.removeEventListener('keydown', this.captureHandler, true);
       this.captureHandler = undefined;
-    }
-  }
-
-  private attachTabHandler(): void {
-    if (!hasWindow()) {
-      return;
-    }
-
-    this.tabHandler = (e: KeyboardEvent): void => {
-      if (e.key === 'Tab') {
-        this.restoreRovingTabIndex();
-      }
-    };
-
-    domAdapter.getDocument().addEventListener('keydown', this.tabHandler, true);
-  }
-
-  private detachTabHandler(): void {
-    if (this.tabHandler) {
-      domAdapter.getDocument().removeEventListener('keydown', this.tabHandler, true);
-      this.tabHandler = undefined;
     }
   }
 
