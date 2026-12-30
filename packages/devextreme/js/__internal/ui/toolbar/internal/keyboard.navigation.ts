@@ -7,7 +7,6 @@ import $ from '@js/core/renderer';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
 import { hasWindow } from '@ts/core/utils/window';
-import { DISABLED_STATE_CLASS } from '@ts/core/widget/widget';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -191,7 +190,7 @@ export class RovingTabIndexController {
     }
 
     this.tabHandler = (e: KeyboardEvent): void => {
-      if (e.key === 'Tab' && !this.isTabStopActual()) {
+      if (e.key === 'Tab') {
         this.restoreRovingTabIndex();
       }
     };
@@ -462,15 +461,6 @@ export class RovingTabIndexController {
     this.host._getVisibleItems().toArray()
       .filter((item) => isItemDisabled($(item), !!disabled))
       .forEach((item) => { applyItemTabIndex($(item), -1); });
-  }
-
-  private isTabStopActual(): boolean {
-    const isSubstitute = !!this.$initialActiveItem && this.isInitialItemSubstitute;
-    const tabStops = [...this.root.querySelectorAll('[tabindex="0"]')].filter(isReachable);
-
-    return !isSubstitute
-      && tabStops.length > 0
-      && tabStops.every((tabStop) => !tabStop.closest(`.${DISABLED_STATE_CLASS}`));
   }
 
   private resetInitialActiveItem(): void {
