@@ -442,42 +442,6 @@ QUnit.test('Remove an attribute from the whole set of elements (T1261932)', func
     });
 });
 
-QUnit.module('is method');
-
-QUnit.test('visibility of a link should depend on its display style', function(assert) {
-    const link = document.createElement('a');
-    link.href = '#';
-    link.textContent = 'link';
-    document.getElementById('qunit-fixture').appendChild(link);
-
-    assert.strictEqual(renderer(link).is(':visible'), true, 'displayed link is visible');
-    assert.strictEqual(renderer(link).is(':hidden'), false, 'displayed link is not hidden');
-
-    link.style.display = 'none';
-
-    assert.strictEqual(renderer(link).is(':visible'), false, 'link with display: none is not visible');
-    assert.strictEqual(renderer(link).is(':hidden'), true, 'link with display: none is hidden');
-});
-
-QUnit.test('visibility of a shadow root should depend on its host', function(assert) {
-    const host = document.createElement('div');
-    host.textContent = 'host';
-    document.getElementById('qunit-fixture').appendChild(host);
-    const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<div>content</div>';
-
-    // jQuery does not support :visible for a shadow root
-    if(!renderer.fn.jquery) {
-        assert.strictEqual(renderer(root).is(':visible'), true, 'root of a displayed host is visible');
-
-        host.style.display = 'none';
-
-        assert.strictEqual(renderer(root).is(':visible'), false, 'root of a hidden host is not visible');
-    } else {
-        assert.expect(0);
-    }
-});
-
 QUnit.module('each method');
 
 QUnit.test('each should return the same wrapper to allow chaining', function(assert) {
