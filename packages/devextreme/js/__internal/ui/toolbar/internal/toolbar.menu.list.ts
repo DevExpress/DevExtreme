@@ -4,6 +4,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { each } from '@js/core/utils/iterator';
 import type { DxEvent } from '@js/events';
+import type { Item as ListItem } from '@js/ui/list';
 import type { Item } from '@js/ui/toolbar';
 import { getPublicElement } from '@ts/core/element';
 import type { ActionConfig } from '@ts/core/widget/component';
@@ -42,6 +43,8 @@ export default class ToolbarMenuList extends ListBase {
   _onEscapePress?: () => void;
 
   _onTabPress?: () => void;
+
+  _pendingFocusedItem?: Item;
 
   protected _activeStateUnit(): string {
     return `.${TOOLBAR_MENU_ACTION_CLASS}:not(.${TOOLBAR_HIDDEN_BUTTON_GROUP_CLASS})`;
@@ -268,9 +271,46 @@ export default class ToolbarMenuList extends ListBase {
     }
   }
 
+  _itemOptionChanged(
+    item: Item,
+    property: keyof ListItem,
+    value: unknown,
+    prevValue?: unknown,
+  ): void {
+    const captured = property === 'disabled' && value
+      ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
+      : undefined;
+
+    super._itemOptionChanged(item, property, value, prevValue);
+
+    if (captured !== undefined) {
+      this._navigator?.restoreFocus(captured);
+    }
+  }
+
+  _invalidate(): void {
+    const { focusedElement } = this.option();
+    if (focusedElement) {
+      this._pendingFocusedItem = this._getItemData(focusedElement);
+    }
+
+    super._invalidate();
+  }
+
   _postProcessRenderItems(): void {
     super._postProcessRenderItems();
     this._resetRovingTabIndex();
+    this._restorePendingFocus();
+  }
+
+  _restorePendingFocus(): void {
+    const { items = [] } = this.option();
+    const index = items.findIndex((item) => item === this._pendingFocusedItem);
+    this._pendingFocusedItem = undefined;
+
+    if (index >= 0 && this._navigator?.isFocusLost()) {
+      this._navigator.restoreFocus(index);
+    }
   }
 
   _itemClickHandler(
