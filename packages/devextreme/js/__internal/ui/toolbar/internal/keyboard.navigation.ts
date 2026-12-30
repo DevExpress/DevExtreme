@@ -6,6 +6,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
+import { hasWindow } from '@ts/core/utils/window';
 import { DISABLED_STATE_CLASS } from '@ts/core/widget/widget';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
@@ -185,6 +186,10 @@ export class RovingTabIndexController {
   }
 
   private attachTabHandler(): void {
+    if (!hasWindow()) {
+      return;
+    }
+
     this.tabHandler = (e: KeyboardEvent): void => {
       if (e.key === 'Tab' && !this.isTabStopActual()) {
         this.restoreRovingTabIndex();
