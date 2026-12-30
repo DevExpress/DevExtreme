@@ -6478,6 +6478,21 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         assert.deepEqual(popupButtons.map((element) => $(element).attr('tabindex')), ['0', '0', '0'], 'buttons can be reached by Tab');
     });
 
+    QUnit.test('fields of a popup opened inside an item stay in the tab sequence', function(assert) {
+        helpers.createToolbar([
+            buttonItem('A'),
+            editorItem('dxDateBox', { type: 'datetime', pickerType: 'calendar' }),
+        ]);
+        const dateBox = this.$element.find('.dx-datebox').dxDateBox('instance');
+        dateBox.option('dropDownOptions.container', dateBox.element());
+        dateBox.open();
+
+        this.pressTab();
+
+        const timeFields = this.$element.find(`.dx-timeview .${NUMBERBOX_CLASS} .${TEXTEDITOR_INPUT_CLASS}`).toArray();
+        assert.deepEqual(timeFields.map((element) => $(element).attr('tabindex')), ['0', '0'], 'hours and minutes can be reached by Tab');
+    });
+
     QUnit.test('disabled toolbar does not get the tab stop', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')], { disabled: true });
         toolbar.option('items[0].options', { text: 'A2' });
