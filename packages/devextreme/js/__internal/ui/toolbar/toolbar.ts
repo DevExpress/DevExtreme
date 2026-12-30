@@ -198,6 +198,8 @@ class Toolbar extends ToolbarBase<Properties> {
       return false;
     }
 
+    this._restoreRovingTabIndex();
+
     const target = getFirstFocusableElement(this.$element().get<HTMLElement>(0));
 
     target?.focus();
