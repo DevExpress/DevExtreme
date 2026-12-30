@@ -5795,6 +5795,15 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         });
     });
 
+    QUnit.test('item keeps its own tab stop after its options are replaced with a new object', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+        toolbar.option('items[1].options', { text: 'B2' });
+
+        helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A keeps its tab stop');
+        helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop');
+    });
+
     [
         { name: 'options.visible', change: { 'items[0].options.visible': true } },
         { name: 'new options object', change: { 'items[0].options': { text: 'A', visible: true } } },
