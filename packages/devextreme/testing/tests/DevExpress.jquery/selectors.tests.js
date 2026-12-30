@@ -5,7 +5,7 @@ if(!QUnit.urlParams['nojquery']) {
     QUnit.testStart(function() {
         const markup =
             `<div class="focusable tabbable" tabindex="0"></div>
-			<input class="focusable tabbable" type="text" value=" />
+			<input class="focusable tabbable" type="text" value="" />
 			<select class="focusable tabbable"></select>
 			<textarea class="focusable tabbable"></textarea>
 			<button class="focusable tabbable"></button>
@@ -33,7 +33,7 @@ if(!QUnit.urlParams['nojquery']) {
 			<input class="hidden-display" type="text" value="" />
 			<object class="hidden-display"></object>
 
-			<style nonce="qunit-test>
+			<style nonce="qunit-test">
 				.hidden-visibility {
 					visibility: hidden;
 				}

@@ -23,7 +23,7 @@ export const ALL_FOCUSABLE_ELEMENTS_SELECTOR = [
 
 function visible(element: Element): boolean {
   const $element = $(element);
-  return $element.is(':visible') && $element.css('visibility') !== 'hidden' && $element.parents().css('visibility') !== 'hidden';
+  return $element.is(':visible') && $element.css('visibility') !== 'hidden' && $(element.parentElement).css('visibility') !== 'hidden';
 }
 
 const focusableFn = (element, tabIndex): boolean | string => {
