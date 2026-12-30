@@ -57,7 +57,6 @@ import 'ui/menu';
 import 'ui/tabs';
 import 'ui/popup';
 import 'ui/drawer';
-import 'ui/load_indicator';
 import 'ui/drop_down_editor/ui.drop_down_editor';
 
 import 'fluent_blue_light.css!';
@@ -5264,216 +5263,57 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         moduleConfig.afterEach.apply(this, arguments);
     },
 }, function() {
-    const hiddenButtonItem = (text, property) => buttonItem(
-        text,
-        property === 'visible' ? { visible: false } : { options: { visible: false } },
-    );
-
-    ['visible', 'options.visible'].forEach((property) => {
-        [false, true].forEach((multiline) => {
-            QUnit.test(`${property}: hiding the item with the tab stop moves the stop to the next item (multiline: ${multiline})`, function(assert) {
-                const toolbar = helpers.createToolbar(
-                    [buttonItem('A'), buttonItem('B'), buttonItem('C')],
-                    { multiline },
-                );
-                this.assertTabStop(assert, 0, 'precondition: A is the tab stop');
-
-                toolbar.option(`items[0].${property}`, false);
-
-                this.assertTabStop(assert, 1, 'B is the tab stop');
-            });
-        });
-
-        QUnit.test(`${property}: item hidden on creation is not the tab stop`, function(assert) {
-            helpers.createToolbar([hiddenButtonItem('A', property), buttonItem('B')]);
-
-            this.assertTabStop(assert, 1, 'B is the tab stop');
-        });
-
-        QUnit.test(`${property}: showing the first item again leaves one tab stop`, function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
-
-            toolbar.option(`items[0].${property}`, false);
-            toolbar.option(`items[0].${property}`, true);
-
-            this.assertTabStop(assert, 0, 'A is the tab stop');
-        });
-
-        QUnit.test(`${property}: item shown in a toolbar without visible items gets the tab stop`, function(assert) {
-            const toolbar = helpers.createToolbar([
-                hiddenButtonItem('A', property),
-                hiddenButtonItem('B', property),
-            ]);
-
-            toolbar.option(`items[1].${property}`, true);
-
-            this.assertTabStop(assert, 1, 'B is the tab stop');
-        });
-
-        QUnit.test(`${property}: hiding the focused item leaves the tab stop on a visible item`, function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
-            helpers.focusItemAt(toolbar, 1);
-
-            toolbar.option(`items[1].${property}`, false);
-
-            this.assertTabStop(assert, 0, 'A is the tab stop');
-        });
-
-        QUnit.test(`${property}: hiding another item does not move focus and the tab stop`, function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
-            helpers.focusItemAt(toolbar, 2);
-
-            toolbar.option(`items[0].${property}`, false);
-
-            this.assertTabStop(assert, 2, 'C is still the tab stop');
-            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is still focused');
-        });
-
-        QUnit.test(`${property}: arrow navigation skips the hidden item`, function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
-            toolbar.option(`items[1].${property}`, false);
-            helpers.focusItemAt(toolbar, 0);
-
-            helpers.press('ArrowRight', getActiveElement());
-
-            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is focused');
-            this.assertTabStop(assert, 2, 'C is the tab stop');
-        });
-
-        QUnit.test(`${property}: opened overflow menu focuses the first visible item`, function(assert) {
-            const toolbar = helpers.createToolbar([
-                { ...hiddenButtonItem('A', property), locateInMenu: 'always' },
-                { ...buttonItem('B'), locateInMenu: 'always' },
-            ]);
-            const menu = helpers.getOverflowMenu(toolbar);
-
-            menu.openWithFocus('first');
-
-            const $menuItems = helpers.getOverflowListItems(menu);
-            assert.strictEqual($menuItems.length, 1, 'one menu item is available');
-            assert.strictEqual($menuItems.text(), 'B', 'the available item is B');
-            assert.strictEqual(getActiveElement(), helpers.findFocusTarget($menuItems).get(0), 'B is focused');
-        });
-
-        QUnit.test(`${property}: hiding an item does not change tabindex of the others if allowKeyboardNavigation is false`, function(assert) {
+    [false, true].forEach((multiline) => {
+        QUnit.test(`hiding the item with the tab stop moves the stop to the next item (multiline: ${multiline})`, function(assert) {
             const toolbar = helpers.createToolbar(
                 [buttonItem('A'), buttonItem('B'), buttonItem('C')],
-                { allowKeyboardNavigation: false },
+                { multiline },
             );
+            this.assertTabStop(assert, 0, 'precondition: A is the tab stop');
 
-            toolbar.option(`items[0].${property}`, false);
+            toolbar.option('items[0].visible', false);
 
-            helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop');
-            helpers.assertActiveTabIndex(assert, this.getItem(2), 0, 'C keeps its tab stop');
+            this.assertTabStop(assert, 1, 'B is the tab stop');
         });
     });
 
-    QUnit.test('hidden dxMenu is not the tab stop', function(assert) {
+    QUnit.test('showing the first item again leaves one tab stop', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+        toolbar.option('items[0].visible', false);
+        toolbar.option('items[0].visible', true);
+
+        this.assertTabStop(assert, 0, 'A is the tab stop');
+    });
+
+    QUnit.test('item shown in a toolbar without visible items gets the tab stop', function(assert) {
         const toolbar = helpers.createToolbar([
-            editorItem('dxMenu', { items: [{ text: 'Menu' }] }),
-            buttonItem('B'),
+            buttonItem('A', { visible: false }),
+            buttonItem('B', { visible: false }),
         ]);
 
-        toolbar.option('items[0].options.visible', false);
+        toolbar.option('items[1].visible', true);
 
         this.assertTabStop(assert, 1, 'B is the tab stop');
     });
 
-    QUnit.test('arrow navigation skips hidden dxMenu', function(assert) {
-        const toolbar = helpers.createToolbar([
-            buttonItem('A'),
-            editorItem('dxMenu', { items: [{ text: 'Menu' }] }),
-            buttonItem('C'),
-        ]);
-        toolbar.option('items[1].options.visible', false);
-        helpers.focusItemAt(toolbar, 0);
+    QUnit.test('hiding the focused item leaves the tab stop on a visible item', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 1);
 
-        helpers.press('ArrowRight', getActiveElement());
+        toolbar.option('items[1].visible', false);
 
-        assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is focused');
-        this.assertTabStop(assert, 2, 'C is the tab stop');
+        this.assertTabStop(assert, 0, 'A is the tab stop');
     });
 
-    QUnit.test('template with a hidden dxLoadIndicator before a link is available', function(assert) {
-        const toolbar = helpers.createToolbar([
-            buttonItem('A'),
-            {
-                locateInMenu: 'never',
-                template: () => {
-                    const $content = $('<div>');
-                    $('<div>').appendTo($content).dxLoadIndicator({ visible: false });
-                    $('<a>').attr('href', '#').text('link').appendTo($content);
-                    return $content;
-                },
-            },
-            buttonItem('C'),
-        ]);
-        helpers.focusItemAt(toolbar, 0);
+    QUnit.test('hiding another item does not move focus and the tab stop', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 2);
 
-        helpers.press('ArrowRight', getActiveElement());
+        toolbar.option('items[0].visible', false);
 
-        assert.strictEqual(getActiveElement(), this.getItem(1).find('a').get(0), 'the link is focused');
-        this.assertTabStop(assert, 1, 'the link is the tab stop');
-    });
-
-    QUnit.module('overflow menu with a hidden first item', {
-        beforeEach: function() {
-            this.menuItems = [
-                { ...hiddenButtonItem('M1', 'options.visible'), locateInMenu: 'always' },
-                { ...buttonItem('M2'), locateInMenu: 'always' },
-            ];
-            this.reopenMenu = (toolbar) => {
-                toolbar.option('overflowMenuVisible', true);
-                toolbar.option('overflowMenuVisible', false);
-            };
-            this.getMenuButton = () => this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`);
-        },
-    }, function() {
-        QUnit.test('overflow button is available for arrow navigation after the menu is closed', function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), ...this.menuItems]);
-            this.reopenMenu(toolbar);
-            helpers.focusItemAt(toolbar, 0);
-
-            helpers.press('ArrowRight', getActiveElement());
-
-            assert.strictEqual(getActiveElement(), this.getMenuButton().get(0), 'overflow button is focused');
-        });
-
-        QUnit.test('overflow button keeps the tab stop after the menu is closed and dimensions are updated', function(assert) {
-            const toolbar = helpers.createToolbar(this.menuItems);
-            this.reopenMenu(toolbar);
-
-            toolbar.updateDimensions();
-
-            assert.strictEqual(this.getMenuButton().attr('tabindex'), '0', 'overflow button is the tab stop');
-        });
-    });
-
-    [
-        { key: 'ArrowRight', expectedIndex: 2 },
-        { key: 'ArrowLeft', expectedIndex: 0 },
-    ].forEach(({ key, expectedIndex }) => {
-        QUnit.test(`${key} from a visible button after a hidden one in a template focuses the adjacent item`, function(assert) {
-            helpers.createToolbar([
-                buttonItem('A'),
-                {
-                    locateInMenu: 'never',
-                    template: () => {
-                        const $content = $('<div>');
-                        $('<div>').appendTo($content).dxButton({ text: 'X', visible: false });
-                        $('<div>').appendTo($content).dxButton({ text: 'Y' });
-                        return $content;
-                    },
-                },
-                buttonItem('C'),
-                buttonItem('D'),
-            ]);
-            this.getItem(1).find(`.${BUTTON_CLASS}`).get(1).focus();
-
-            helpers.press(key, getActiveElement());
-
-            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(expectedIndex)).get(0), 'the adjacent item is focused');
-        });
+        this.assertTabStop(assert, 2, 'C is still the tab stop');
+        assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is still focused');
     });
 
     QUnit.test('hiding an item does not return a disabled button to the tab sequence if allowKeyboardNavigation is false', function(assert) {
@@ -5484,82 +5324,10 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         const $button = this.getItem(1).find(`.${BUTTON_CLASS}`);
         $button.dxButton('instance').option('disabled', true);
 
-        toolbar.option('items[0].options.visible', false);
+        toolbar.option('items[0].visible', false);
 
         assert.notStrictEqual($button.attr('tabindex'), '0', 'disabled button is not in the tab sequence');
-    });
-
-    [{ visible: false }, { disabled: true }].forEach((options) => {
-        QUnit.test(`new options object with ${JSON.stringify(options)} moves the tab stop to the next item`, function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
-
-            toolbar.option('items[0].options', { text: 'A', ...options });
-
-            this.assertTabStop(assert, 1, 'B is the tab stop');
-        });
-    });
-
-    QUnit.test('new options object that shows the first item leaves one tab stop', function(assert) {
-        const toolbar = helpers.createToolbar([hiddenButtonItem('A', 'options.visible'), buttonItem('B')]);
-
-        toolbar.option('items[0].options', { text: 'A', visible: true });
-
-        this.assertTabStop(assert, 0, 'A is the tab stop');
-    });
-
-    QUnit.module('button is shown or hidden through its instance', {
-        beforeEach: function() {
-            this.getButton = (index) => this.getItem(index).find(`.${BUTTON_CLASS}`).dxButton('instance');
-        },
-    }, function() {
-        QUnit.test('shown button is available for arrow navigation', function(assert) {
-            const toolbar = helpers.createToolbar([
-                buttonItem('A'),
-                hiddenButtonItem('B', 'options.visible'),
-                buttonItem('C'),
-            ]);
-            this.getButton(1).option('visible', true);
-            helpers.focusItemAt(toolbar, 0);
-
-            helpers.press('ArrowRight', getActiveElement());
-
-            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(1)).get(0), 'B is focused');
-            this.assertTabStop(assert, 1, 'B is the tab stop');
-        });
-
-        QUnit.test('the only button has the tab stop after it is shown', function(assert) {
-            helpers.createToolbar([hiddenButtonItem('A', 'options.visible')]);
-
-            this.getButton(0).option('visible', true);
-
-            this.assertTabStop(assert, 0, 'A is the tab stop');
-        });
-
-        QUnit.test('hidden button loses the tab stop after another item is changed', function(assert) {
-            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
-
-            this.getButton(0).option('visible', false);
-            toolbar.option('items[2].visible', false);
-
-            this.assertTabStop(assert, 1, 'B is the tab stop');
-        });
-    });
-
-    QUnit.test('options.visible of an item with a template is ignored', function(assert) {
-        const toolbar = helpers.createToolbar([
-            buttonItem('A'),
-            {
-                locateInMenu: 'never',
-                options: { visible: false },
-                template: () => $('<a>').attr('href', '#').text('link'),
-            },
-            buttonItem('C'),
-        ]);
-        helpers.focusItemAt(toolbar, 0);
-
-        helpers.press('ArrowRight', getActiveElement());
-
-        assert.strictEqual(getActiveElement(), this.getItem(1).find('a').get(0), 'the link is focused');
+        helpers.assertActiveTabIndex(assert, this.getItem(2), 0, 'C keeps its tab stop');
     });
 
     QUnit.test('hiding another item in a hidden container keeps the tab stop', function(assert) {
@@ -5574,34 +5342,19 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
     });
 
     ['shrink', 'push', 'overlap'].forEach((openedStateMode) => {
-        QUnit.module(`toolbar in a closed drawer (${openedStateMode})`, {
-            beforeEach: function() {
-                this.drawer = $('<div>').appendTo('#qunit-fixture').dxDrawer({
-                    opened: false,
-                    animationEnabled: false,
-                    openedStateMode,
-                    template: (element) => { this.$element.appendTo(element); },
-                }).dxDrawer('instance');
-            },
-        }, function() {
-            QUnit.test('has the tab stop after the drawer is opened', function(assert) {
-                helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+        QUnit.test(`hiding an item in a closed drawer moves the tab stop (${openedStateMode})`, function(assert) {
+            const drawer = $('<div>').appendTo('#qunit-fixture').dxDrawer({
+                opened: false,
+                animationEnabled: false,
+                openedStateMode,
+                template: (element) => { this.$element.appendTo(element); },
+            }).dxDrawer('instance');
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
-                this.drawer.option('opened', true);
+            toolbar.option('items[0].visible', false);
+            drawer.option('opened', true);
 
-                this.assertTabStop(assert, 0, 'A is the tab stop');
-            });
-
-            ['visible', 'options.visible'].forEach((property) => {
-                QUnit.test(`${property}: moves the tab stop if the item is hidden before the drawer is opened`, function(assert) {
-                    const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
-
-                    toolbar.option(`items[0].${property}`, false);
-                    this.drawer.option('opened', true);
-
-                    this.assertTabStop(assert, 1, 'B is the tab stop');
-                });
-            });
+            this.assertTabStop(assert, 1, 'B is the tab stop');
         });
     });
 });

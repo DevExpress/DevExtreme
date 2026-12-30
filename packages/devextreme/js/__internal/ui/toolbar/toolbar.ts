@@ -149,10 +149,6 @@ class Toolbar extends ToolbarBase<Properties> {
   ): void {
     // @ts-expect-error ts-error
     const isDisabledChange = property === 'disabled' || property === 'options.disabled';
-    const isVisibleChange = property === 'visible'
-      || property === 'options'
-      // @ts-expect-error ts-error
-      || property === 'options.visible';
     const { allowKeyboardNavigation } = this.option();
     const isMenuItem = this._isMenuItem(item);
 
@@ -175,7 +171,7 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else if (isVisibleChange && allowKeyboardNavigation && this.$element().is(':visible')) {
+    } else if (property === 'visible' && allowKeyboardNavigation && this.$element().is(':visible')) {
       this._updateFocusableItemsTabIndex();
     }
 

@@ -1,6 +1,5 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import type { Item } from '@js/ui/toolbar';
 import type Widget from '@ts/core/widget/widget';
 import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
@@ -148,29 +147,17 @@ export function releaseNavigationKeys(keys: SupportedKeys): void {
   });
 }
 
-function isItemWidgetHidden($item: dxElementWrapper, itemData: Item | undefined): boolean {
-  return !!itemData?.widget
-    && !itemData.template
-    && getItemComponentInstance($item)?.option('visible') === false;
-}
-
 export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
-  getItemData: ($item: dxElementWrapper) => Item | undefined,
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
       && !!resolveFocusTarget($(item))?.length,
   );
-  const shownElements = elements.filter(
-    (item) => !isItemWidgetHidden($(item), getItemData($(item))),
-  );
 
-  // If all widgets are hidden, the first one keeps the tab stop:
-  // the toolbar is not notified when a widget is shown through its own instance.
-  return $(shownElements.length ? shownElements : elements);
+  return $(elements);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {
