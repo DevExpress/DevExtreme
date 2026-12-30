@@ -1,0 +1,29 @@
+name: Repository Check (scheduler)
+
+# GitHub runs cron schedules only on the default branch, which repository-check.yml covers itself.
+# This workflow starts the check on the other maintained branches.
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Run Repository Check
+    runs-on: ubuntu-slim
+    permissions:
+      actions: write # start workflow runs
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ['25_2','26_1', '26_2']
+
+    steps:
+      - name: Run Repository Check (${{ matrix.branch }})
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ matrix.branch }}
+        run: gh workflow run repository-check.yml --ref "$BRANCH"
