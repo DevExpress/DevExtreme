@@ -179,6 +179,22 @@ const EDITOR_FIXTURES = {
     ],
 };
 
+const asyncTemplateOptions = {
+    templatesRenderAsynchronously: true,
+    integrationOptions: {
+        templates: {
+            asyncTemplate: {
+                render({ container, onRendered }) {
+                    setTimeout(() => {
+                        $('<div>').appendTo(container).dxButton({ text: 'B' });
+                        onRendered();
+                    });
+                },
+            },
+        },
+    },
+};
+
 const moduleConfig = {
     beforeEach: function() {
         fx.off = true;
@@ -5142,6 +5158,74 @@ QUnit.module('Focus restore on full re-render — edge cases', moduleConfig, fun
     });
 });
 
+QUnit.module('Focus restore — focus is moved before the items are rendered (T1339832)', {
+    beforeEach: function() {
+        moduleConfig.beforeEach.apply(this, arguments);
+
+        this.clock = sinon.useFakeTimers();
+        this.createItems = () => [
+            buttonItem('A'),
+            { locateInMenu: 'never', template: 'asyncTemplate' },
+            buttonItem('C'),
+        ];
+        this.toolbar = helpers.createToolbar(this.createItems(), asyncTemplateOptions);
+        this.clock.tick(10);
+        helpers.focusItemAt(this.toolbar, 1);
+    },
+    afterEach: function() {
+        this.clock.restore();
+        moduleConfig.afterEach.apply(this, arguments);
+    },
+}, function() {
+    QUnit.test('focus is restored after asynchronous templates are rendered', function(assert) {
+        this.toolbar.option('items', this.createItems());
+        this.clock.tick(10);
+
+        helpers.assertFocusedItemAt(assert, this.toolbar, 1, 'B is focused');
+        helpers.assertOneTabStop(assert, this.$element);
+    });
+
+    // In the Shadow DOM mode, the fixture is inside the shadow root and the body is outside it
+    ['#qunit-fixture', 'body'].forEach((container) => {
+        QUnit.test(`toolbar does not take focus from an element of ${container}`, function(assert) {
+            const $outsideButton = $('<button>').appendTo(container);
+
+            this.toolbar.option('items', this.createItems());
+            $outsideButton.get(0).focus();
+            this.clock.tick(10);
+
+            assert.strictEqual(getActiveElement(), $outsideButton.get(0), 'outside button is focused');
+            helpers.assertOneTabStop(assert, this.$element);
+
+            $outsideButton.remove();
+        });
+
+        QUnit.test(`toolbar does not take focus from an element of ${container} focused between beginUpdate and endUpdate`, function(assert) {
+            const $outsideButton = $('<button>').appendTo(container);
+
+            this.toolbar.beginUpdate();
+            this.toolbar.option('items', [buttonItem('A'), buttonItem('B')]);
+            $outsideButton.get(0).focus();
+            this.toolbar.endUpdate();
+
+            assert.strictEqual(getActiveElement(), $outsideButton.get(0), 'outside button is focused');
+
+            $outsideButton.remove();
+        });
+    });
+
+    QUnit.test('toolbar does not take focus from its item that is already rendered', function(assert) {
+        this.toolbar.option('items', this.createItems());
+        const buttonC = this.$element.find(`.${BUTTON_CLASS}`).last().get(0);
+        buttonC.focus();
+        this.clock.tick(10);
+
+        assert.strictEqual(getActiveElement(), buttonC, 'C is focused');
+        helpers.assertActiveTabIndex(assert, helpers.getAvailableItems(this.toolbar).eq(2), 0, 'C has the tab stop');
+        helpers.assertOneTabStop(assert, this.$element);
+    });
+});
+
 QUnit.module('Focus restore — nearest item by array index (mixed locations)', moduleConfig, function() {
     const focusedItemIndex = (toolbar) => {
         const active = getActiveElement();
@@ -5278,21 +5362,6 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
 }, function() {
     const menuButtonItem = (text, options) => buttonItem(text, { locateInMenu: 'always', options });
     const createMenuButtons = () => ['A', 'B', 'C'].map((text) => menuButtonItem(text));
-    const asyncTemplateOptions = {
-        templatesRenderAsynchronously: true,
-        integrationOptions: {
-            templates: {
-                asyncTemplate: {
-                    render({ container, onRendered }) {
-                        setTimeout(() => {
-                            $('<div>').appendTo(container).dxButton({ text: 'B' });
-                            onRendered();
-                        });
-                    },
-                },
-            },
-        },
-    };
 
     [
         { name: 'disabled', value: true },
@@ -5450,22 +5519,47 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
         }
     });
 
-    QUnit.test('menu does not take focus from an element focused before asynchronous templates are rendered', function(assert) {
+    ['#qunit-fixture', 'body'].forEach((container) => {
+        QUnit.test(`menu does not take focus from an element of ${container} focused before asynchronous templates are rendered`, function(assert) {
+            const clock = sinon.useFakeTimers();
+            const $outsideButton = $('<button>').appendTo(container);
+
+            try {
+                this.openMenu([
+                    menuButtonItem('A'),
+                    { locateInMenu: 'always', template: 'asyncTemplate' },
+                ], 0, { ...asyncTemplateOptions, menuContainer: this.$element.parent() });
+                clock.tick(10);
+
+                this.toolbar.option('items[0].options.text', 'New text');
+                $outsideButton.get(0).focus();
+                clock.tick(10);
+
+                assert.strictEqual(getActiveElement(), $outsideButton.get(0), 'outside button is focused');
+            } finally {
+                $outsideButton.remove();
+                clock.restore();
+            }
+        });
+    });
+
+    QUnit.test('menu does not take focus from its item focused before asynchronous templates are rendered', function(assert) {
         const clock = sinon.useFakeTimers();
 
         try {
             this.openMenu([
                 menuButtonItem('A'),
                 { locateInMenu: 'always', template: 'asyncTemplate' },
+                menuButtonItem('C'),
             ], 0, asyncTemplateOptions);
             clock.tick(10);
-            const outsideButton = $('<button>').appendTo('#qunit-fixture').get(0);
 
             this.toolbar.option('items[0].options.text', 'New text');
-            outsideButton.focus();
+            helpers.findFocusTarget(this.getMenuItem(2)).get(0).focus();
             clock.tick(10);
 
-            assert.strictEqual(getActiveElement(), outsideButton, 'outside button is focused');
+            this.assertFocusedMenuItem(assert, 2, 'C is focused');
+            this.assertMenuTabStop(assert, 2);
         } finally {
             clock.restore();
         }
