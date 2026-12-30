@@ -141,6 +141,10 @@ class Toolbar extends ToolbarBase<Properties> {
     }
   }
 
+  _hasVisibleTabStop(): boolean {
+    return this.$element().find('[tabindex]:not([tabindex^="-"])').is(':visible');
+  }
+
   _itemOptionChanged(
     item: Item,
     property: keyof Item,
@@ -171,7 +175,12 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else if (property === 'visible' && allowKeyboardNavigation && this.$element().is(':visible')) {
+    } else if (
+      property === 'visible'
+      && allowKeyboardNavigation
+      && this.$element().is(':visible')
+      && !this._hasVisibleTabStop()
+    ) {
       this._updateFocusableItemsTabIndex();
     }
 

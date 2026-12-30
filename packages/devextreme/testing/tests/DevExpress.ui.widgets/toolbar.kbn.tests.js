@@ -5283,7 +5283,43 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         toolbar.option('items[0].visible', false);
         toolbar.option('items[0].visible', true);
 
-        this.assertTabStop(assert, 0, 'A is the tab stop');
+        this.assertTabStop(assert, 1, 'B is still the tab stop');
+    });
+
+    QUnit.test('showing an item keeps the tab stop on a visible button if the first button is hidden by options.visible', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('Edit'),
+            { ...buttonItem('Save'), options: { text: 'Save', visible: false } },
+            buttonItem('Delete', { visible: false }),
+        ]);
+
+        toolbar.option('items[0].options.visible', false);
+        toolbar.option('items[1].options.visible', true);
+        toolbar.option('items[2].visible', true);
+
+        helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'Save is the tab stop');
+    });
+
+    QUnit.test('hiding another item keeps the tab stop on the current link of a template', function(assert) {
+        const toolbar = helpers.createToolbar([
+            {
+                locateInMenu: 'never',
+                template: () => $('<div>').append(
+                    $('<a>').attr('href', '#').text('first'),
+                    $('<a>').attr('href', '#').text('second'),
+                ),
+            },
+            buttonItem('B'),
+        ]);
+        const $links = this.getItem(0).find('a');
+        helpers.focusItemAt(toolbar, 0);
+        helpers.press('ArrowRight', getActiveElement());
+        assert.strictEqual(getActiveElement(), $links.get(1), 'precondition: the second link is focused');
+
+        toolbar.option('items[1].visible', false);
+
+        assert.strictEqual($links.get(0).tabIndex, -1, 'the first link is not a tab stop');
+        assert.strictEqual($links.get(1).tabIndex, 0, 'the second link is the tab stop');
     });
 
     QUnit.test('item shown in a toolbar without visible items gets the tab stop', function(assert) {
