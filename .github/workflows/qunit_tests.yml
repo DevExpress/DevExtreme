@@ -35,14 +35,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -51,7 +51,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -61,7 +61,7 @@ jobs:
 
     - name: Lookup nx cache
       id: lookup-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -95,7 +95,7 @@ jobs:
 
     - name: Restore nx cache
       id: restore-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -109,7 +109,7 @@ jobs:
           ${{ runner.os }}-nx-v2-
 
     - name: Use the restored nx database on this runner
-      uses: ./.github/actions/use-restored-nx-database
+      uses: $/.github/actions/use-restored-nx-database
 
     - name: Build
       working-directory: ./packages/devextreme
@@ -124,7 +124,7 @@ jobs:
         7z a -tzip -mx3 -mmt2 artifacts.zip artifacts ../devextreme-scss/scss/bundles
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: devextreme-artifacts
         path: packages/devextreme/artifacts.zip
@@ -132,7 +132,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -177,15 +177,15 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '157.0.8103.78'
 
     - name: Run QUnit tests
-      uses: ./.github/actions/run-qunit-tests
+      uses: $/.github/actions/run-qunit-tests
       with:
         name: Constel ${{ matrix.CONSTEL }}${{ matrix.TIMEZONE != '' && format('-{0}', matrix.TIMEZONE) || '' }}${{ matrix.CSP == 'false' && '-no-csp' || '' }}
         constel: ${{ matrix.CONSTEL }}
@@ -217,15 +217,15 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Setup Chrome
-        uses: ./.github/actions/setup-chrome
+        uses: $/.github/actions/setup-chrome
         with:
           chrome-version: '157.0.8103.78'
 
       - name: Run QUnit tests
-        uses: ./.github/actions/run-qunit-tests
+        uses: $/.github/actions/run-qunit-tests
         with:
           name: ${{ matrix.constel }}-${{ matrix.mode }}
           constel: ${{ matrix.constel }}
@@ -245,7 +245,7 @@ jobs:
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}

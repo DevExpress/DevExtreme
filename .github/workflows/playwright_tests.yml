@@ -25,12 +25,12 @@ jobs:
       should-run: ${{ steps.check.outputs.should-run }}
       styles-changed: ${{ steps.changes.outputs.styles }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - name: Check RUN_TESTS flag
         id: check
         run: echo "should-run=${{ env.RUN_TESTS }}" >> $GITHUB_OUTPUT
 
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@v4.0.3
         id: changes
         with:
           filters: |
@@ -52,14 +52,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -68,7 +68,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -79,7 +79,7 @@ jobs:
     - name: Install dependencies
       run: pnpm install --frozen-lockfile
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore nx cache
       with:
         path: |
@@ -94,7 +94,7 @@ jobs:
           ${{ runner.os }}-nx-v2-
 
     - name: Use the restored nx database on this runner
-      uses: ./.github/actions/use-restored-nx-database
+      uses: $/.github/actions/use-restored-nx-database
 
     - name: Build
       shell: bash
@@ -110,7 +110,7 @@ jobs:
         7z a -tzip -mx3 -mmt2 artifacts.zip artifacts ../devextreme-scss/scss/bundles
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: devextreme-artifacts-playwright
         path: ./packages/devextreme/artifacts.zip
@@ -118,7 +118,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -221,10 +221,10 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-artifacts-playwright
         path: ./packages/devextreme
@@ -234,16 +234,16 @@ jobs:
       run: 7z x artifacts.zip -aoa
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '157.0.8103.78'
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -252,7 +252,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -307,7 +307,7 @@ jobs:
 
     - name: Upload blob report
       if: ${{ failure() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: playwright-blob-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/playwright/artifacts/blob-report
@@ -315,7 +315,7 @@ jobs:
 
     - name: Upload test traces and screenshot diffs
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: playwright-traces-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/playwright/artifacts/test-results
@@ -323,7 +323,7 @@ jobs:
 
     - name: Upload flaky test report
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: playwright-flaky-report-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/playwright/artifacts/flaky-report.json
@@ -344,7 +344,7 @@ jobs:
 
     - name: Upload etalons
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: playwright-etalons-${{ env.JOB_NAME }}
         path: ${{ runner.temp }}/etalons
@@ -372,7 +372,7 @@ jobs:
     steps:
     - name: Detect mergeable artifacts
       id: mergeable-artifacts
-      uses: actions/github-script@v9
+      uses: actions/github-script@v9.0.0
       with:
         script: |
           const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
@@ -400,15 +400,15 @@ jobs:
 
     - name: Get sources
       if: steps.mergeable-artifacts.outputs.blobs == 'true'
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
       if: steps.mergeable-artifacts.outputs.blobs == 'true'
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       if: steps.mergeable-artifacts.outputs.blobs == 'true'
       with:
         run_install: false
@@ -419,7 +419,7 @@ jobs:
 
     - name: Download blob reports
       if: steps.mergeable-artifacts.outputs.blobs == 'true'
-      uses: actions/download-artifact@v7
+      uses: actions/download-artifact@v7.0.0
       with:
         pattern: playwright-blob-*
         path: ${{ github.workspace }}/blob-reports
@@ -434,7 +434,7 @@ jobs:
 
     - name: Upload merged report
       if: steps.mergeable-artifacts.outputs.blobs == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: playwright-report
         path: ${{ github.workspace }}/playwright-report
@@ -444,7 +444,7 @@ jobs:
     # without a status function such as !cancelled() gets an implicit success().
     - name: Merge test traces
       if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.traces == 'true' }}
-      uses: actions/upload-artifact/merge@v7
+      uses: actions/upload-artifact/merge@v7.0.2
       continue-on-error: true
       with:
         name: playwright-traces
@@ -454,7 +454,7 @@ jobs:
 
     - name: Merge etalons
       if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.etalons == 'true' }}
-      uses: actions/upload-artifact/merge@v7
+      uses: actions/upload-artifact/merge@v7.0.2
       continue-on-error: true
       with:
         name: playwright-etalons
@@ -464,7 +464,7 @@ jobs:
     - name: Download flaky test reports
       id: download-flaky-reports
       if: ${{ !cancelled() && steps.mergeable-artifacts.outputs.flaky == 'true' }}
-      uses: actions/download-artifact@v7
+      uses: actions/download-artifact@v7.0.0
       with:
         pattern: playwright-flaky-report-*
         path: ${{ github.workspace }}/flaky-reports
@@ -494,7 +494,7 @@ jobs:
 
     - name: Upload flaky candidates report
       if: ${{ !cancelled() && steps.build-flaky-candidates.outcome == 'success' }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: flaky-candidates
         path: ${{ github.workspace }}/artifacts/flaky-candidates.json

@@ -24,14 +24,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@v7.1.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+    - uses: pnpm/action-setup@v6.0.10
       with:
         run_install: false
 
@@ -121,7 +121,7 @@ jobs:
 
     - name: Upload flaky test report
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: flaky-tests-report
         path: |
@@ -140,7 +140,7 @@ jobs:
     permissions:
       contents: read # the reusable workflow checks this repository out
     if: ${{ !cancelled() }}
-    uses: DevExpress/github-actions/.github/workflows/repository-check.yml@repository-check
+    uses: DevExpress/github-actions/.github/workflows/repository-check.yml@3d8b7080f9fc0be8e6a932b55f938b87eab21982 # repository-check
     with:
       config: |
         {
