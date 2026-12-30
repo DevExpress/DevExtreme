@@ -160,11 +160,11 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && !isItemComponentHidden($(item))
       && !!resolveFocusTarget($(item))?.length,
   );
+  const shownElements = elements.filter((item) => !isItemComponentHidden($(item)));
 
-  return $(elements);
+  return $(shownElements.length ? shownElements : elements);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {
