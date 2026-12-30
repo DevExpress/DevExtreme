@@ -135,7 +135,10 @@ export class RovingTabIndexController {
     if (this.options.onEscape) {
       e.preventDefault();
       e.stopPropagation();
-      this.options.onEscape();
+
+      if (!closeItemComponent($item)) {
+        this.options.onEscape();
+      }
     }
   }
 
