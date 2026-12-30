@@ -6215,24 +6215,31 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         assert.deepEqual(this.getTabStops(), [], 'no tab stops');
     });
 
-    QUnit.test('document has no Tab handler after the toolbar is disposed', function(assert) {
+    QUnit.test('toolbar does not add its own Tab handler to the document', function(assert) {
         const addListener = sinon.spy(document, 'addEventListener');
-        const removeListener = sinon.spy(document, 'removeEventListener');
 
         try {
-            const toolbar = helpers.createToolbar([buttonItem('A')]);
-            const isCapturedKeydown = ({ args }) => args[0] === 'keydown' && args[2] === true;
-            const added = addListener.getCalls().filter(isCapturedKeydown).map(({ args }) => args[1]);
+            helpers.createToolbar([buttonItem('A')]);
 
-            toolbar.dispose();
-
-            const removed = removeListener.getCalls().filter(isCapturedKeydown).map(({ args }) => args[1]);
-            assert.ok(added.length > 0, 'the handler is attached');
-            assert.deepEqual(added.filter((handler) => !removed.includes(handler)), [], 'all handlers are detached');
+            const keydownCalls = addListener.getCalls().filter(({ args }) => args[0] === 'keydown');
+            assert.strictEqual(keydownCalls.length, 0, 'no keydown handlers are added');
         } finally {
             addListener.restore();
-            removeListener.restore();
         }
+    });
+
+    QUnit.test('disposed toolbar is not checked when Tab is pressed', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A')]);
+        const getAvailableItems = sinon.spy(toolbar, '_getAvailableItems');
+
+        this.pressTab();
+        assert.ok(getAvailableItems.called, 'toolbar is checked before it is disposed');
+
+        toolbar.dispose();
+        getAvailableItems.resetHistory();
+        this.pressTab();
+
+        assert.ok(getAvailableItems.notCalled, 'toolbar is not checked after it is disposed');
     });
 });
 
