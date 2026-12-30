@@ -34,6 +34,7 @@ import {
  HeaderFilterGroupInterval,
  ColumnHeaderFilterSearchConfig,
  HeaderFilterSearchConfig,
+ ColumnLookupDataSourceArg,
  HeaderFilterTexts,
  SelectionColumnDisplayMode,
  DataChange,
@@ -50,7 +51,6 @@ import {
  PagerPageSize,
  DataRenderMode,
  StateStoreType,
- ColumnLookupDataSourceArg,
 } from "devextreme/common/grids";
 import {
  AIIntegration,
