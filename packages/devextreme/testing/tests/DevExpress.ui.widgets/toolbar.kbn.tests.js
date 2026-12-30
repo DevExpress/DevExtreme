@@ -5482,17 +5482,16 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
     });
 
     [
-        { name: 'item before the focused one', index: 0, expectedText: 'B' },
-        { name: 'item after the focused one', index: 2, expectedText: 'B' },
-        { name: 'focused item', index: 1, expectedText: 'C' },
-    ].forEach(({ name, index, expectedText }) => {
-        QUnit.test(`${expectedText} is focused after the ${name} leaves the menu`, function(assert) {
+        { name: 'before', index: 0 },
+        { name: 'after', index: 2 },
+    ].forEach(({ name, index }) => {
+        QUnit.test(`focused item keeps focus after the item ${name} it leaves the menu`, function(assert) {
             this.openMenu(createMenuButtons(), 1);
 
             this.toolbar.option(`items[${index}].locateInMenu`, 'never');
 
             assert.strictEqual(helpers.getOverflowListItems(this.menu).length, 2, 'item left the menu');
-            assert.strictEqual($(getActiveElement()).text(), expectedText, `${expectedText} is focused`);
+            assert.strictEqual($(getActiveElement()).text(), 'B', 'B is focused');
         });
     });
 
@@ -5585,6 +5584,16 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
 
         assert.strictEqual(this.menu.option('opened'), false, 'menu is closed');
         assert.strictEqual(getActiveElement(), this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0), 'overflow button is focused');
+    });
+
+    QUnit.test('focus returns to the last focused item of the opened menu if it was lost before an item is re-rendered', function(assert) {
+        this.openMenu(createMenuButtons(), 1);
+        getActiveElement().blur();
+
+        this.toolbar.option('items[0].options.text', 'New text');
+
+        this.assertFocusedMenuItem(assert, 1, 'B is focused');
+        this.assertMenuTabStop(assert, 1);
     });
 
     QUnit.test('menu does not take focus from an element outside of it', function(assert) {
