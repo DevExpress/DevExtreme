@@ -6600,6 +6600,79 @@ QUnit.module('Roving tabindex — template with hidden content (T1339832)', modu
     });
 });
 
+QUnit.module('Roving tabindex — last visited element of a template (T1339832)', moduleConfig, function() {
+    const LINKS = '<a href="#">L1</a><a href="#">L2</a>';
+
+    [
+        { property: 'visible', value: false },
+        { property: 'options.visible', value: false },
+        { property: 'disabled', value: true },
+        { property: 'options.text', value: 'B2' },
+    ].forEach(({ property, value }) => {
+        QUnit.test(`${property}: the last visited link keeps the tab stop when another item is changed`, async function(assert) {
+            const toolbar = helpers.createToolbar([
+                { template: () => $('<div>').html(LINKS), locateInMenu: 'never' },
+                buttonItem('B'),
+                buttonItem('C'),
+            ]);
+            helpers.focusItemAt(toolbar, 0);
+            helpers.press('ArrowRight', getActiveElement());
+            getActiveElement().blur();
+
+            toolbar.option(`items[1].${property}`, value);
+            await Promise.resolve();
+
+            helpers.assertTabStops(assert, this.$element, ['L2']);
+        });
+
+        QUnit.test(`${property}: the focused link keeps focus and the tab stop when another item is changed`, async function(assert) {
+            const toolbar = helpers.createToolbar([
+                { template: () => $('<div>').html(LINKS), locateInMenu: 'never' },
+                buttonItem('B'),
+                buttonItem('C'),
+            ]);
+            helpers.focusItemAt(toolbar, 0);
+            helpers.press('ArrowRight', getActiveElement());
+
+            toolbar.option(`items[1].${property}`, value);
+            await Promise.resolve();
+
+            assert.strictEqual(getActiveElement().textContent, 'L2', 'L2 is focused');
+            helpers.assertTabStops(assert, this.$element, ['L2']);
+        });
+    });
+
+    QUnit.test('the last visited link that is hidden passes the tab stop to the visible link', function(assert) {
+        const toolbar = helpers.createToolbar([
+            { template: () => $('<div>').html(LINKS), locateInMenu: 'never' },
+            buttonItem('B'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+        helpers.press('ArrowRight', getActiveElement());
+        getActiveElement().blur();
+
+        this.$element.find('a').eq(1).prop('hidden', true);
+        toolbar.option('items[1].visible', false);
+
+        helpers.assertTabStops(assert, this.$element, ['L1']);
+    });
+
+    QUnit.test('link added by the application does not take the tab stop from the last visited link', function(assert) {
+        const toolbar = helpers.createToolbar([
+            { template: () => $('<div>').html(LINKS), locateInMenu: 'never' },
+            buttonItem('B'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+        helpers.press('ArrowRight', getActiveElement());
+        getActiveElement().blur();
+
+        $('<a href="#">L0</a>').insertBefore(this.$element.find('a').first());
+        toolbar.option('items[1].visible', false);
+
+        helpers.assertTabStops(assert, this.$element, ['L2']);
+    });
+});
+
 QUnit.module('Focused item hidden in place (T1339832)', moduleConfig, function() {
     ['visible', 'options.visible'].forEach((property) => {
         [
