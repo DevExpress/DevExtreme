@@ -58,6 +58,9 @@ export class RovingTabIndexController {
 
   private $prevActiveItem?: dxElementWrapper;
 
+  // Has the tab stop although the user has not focused it yet
+  private $initialActiveItem?: dxElementWrapper;
+
   constructor(
     private readonly host: RovingTabIndexHost,
     private readonly options: RovingTabIndexOptions,
@@ -346,6 +349,8 @@ export class RovingTabIndexController {
     const prev = $prev?.get(0);
     const next = $activeItem?.get(0);
 
+    this.resetInitialActiveItem();
+
     if ($prev && prev && prev !== next && prev.isConnected) {
       applyItemTabIndex($prev, -1);
     }
@@ -373,37 +378,49 @@ export class RovingTabIndexController {
     });
 
     this.$prevActiveItem = undefined;
+    this.$initialActiveItem = undefined;
 
     const $newActive = this.getDefaultActiveItem();
 
-    if ($newActive.length) {
-      applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
+    if (!$newActive.length) {
+      return;
+    }
+
+    applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
+
+    if ($newActive.is($(this.host.option().focusedElement))) {
       this.$prevActiveItem = $newActive;
+    } else {
+      this.$initialActiveItem = $newActive;
     }
   }
 
-  restoreRovingTabIndex(itemsContainer: dxElementWrapper, keepOnlyActiveItem: boolean): void {
-    const $candidates = keepOnlyActiveItem
-      ? this.getDefaultActiveItem()
-      : this.host._getAvailableItems();
+  // The hidden item keeps its tabindex: Chrome blurs a hidden focused element
+  // as soon as its tabindex becomes -1, and focus cannot be restored after that.
+  restoreRovingTabIndex(): void {
+    const available = this.host._getAvailableItems().toArray();
+    const $active = this.getDefaultActiveItem();
 
-    if (!$candidates.length) {
+    if (!available.length || this.$initialActiveItem?.is($active)) {
       return;
     }
 
-    const tabStops = $candidates.toArray().filter((item) => this.hasTabStop($(item)));
+    this.resetInitialActiveItem();
+
+    const tabStops = available.filter((item) => this.hasTabStop($(item)));
 
     if (!tabStops.length) {
-      this.resetRovingTabIndex(itemsContainer);
-      return;
+      applyItemTabIndex($active, this.getItemTabIndex($active));
+      this.$initialActiveItem = $active;
+    } else if (tabStops.length === 1 && !this.$prevActiveItem?.get(0)?.isConnected) {
+      this.$prevActiveItem = $(tabStops);
     }
+  }
 
-    itemsContainer.find(this.options.itemsSelector).toArray()
-      .filter((item) => !tabStops.includes(item))
-      .forEach((item) => applyItemTabIndex($(item), -1));
-
-    if (keepOnlyActiveItem) {
-      this.$prevActiveItem = $candidates;
+  private resetInitialActiveItem(): void {
+    if (this.$initialActiveItem) {
+      applyItemTabIndex(this.$initialActiveItem, -1);
+      this.$initialActiveItem = undefined;
     }
   }
 
