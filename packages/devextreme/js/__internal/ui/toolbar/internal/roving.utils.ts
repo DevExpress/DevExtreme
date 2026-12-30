@@ -15,7 +15,7 @@ import {
   TOOLBAR_COMPONENTS_SELECTOR,
 } from '@ts/ui/toolbar/constants';
 import type { RovingTabIndexHost } from '@ts/ui/toolbar/internal/keyboard.navigation';
-import { getItemComponentInstance, getItemFocusTarget } from '@ts/ui/toolbar/toolbar.utils';
+import { getItemComponentInstance, getItemFocusTarget, isReachable } from '@ts/ui/toolbar/toolbar.utils';
 
 function getChildComponentOpened(instance: Widget | undefined): boolean {
   return !!instance?.option('opened');
@@ -36,7 +36,7 @@ function isTextEditingElement(target: HTMLElement): boolean {
   return false;
 }
 
-function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
+export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
   if (hostDisabledState) {
     return true;
   }
@@ -170,7 +170,12 @@ export function getAvailableItems(
     (item) => !isItemWidgetHidden($(item), getItemData($(item))),
   );
 
-  return $(shownElements.length ? shownElements : elements);
+  const candidates = shownElements.length ? shownElements : elements;
+  const reachableElements = candidates.filter(
+    (item) => isReachable(resolveFocusTarget($(item))?.get(0)),
+  );
+
+  return $(reachableElements.length ? reachableElements : candidates);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {

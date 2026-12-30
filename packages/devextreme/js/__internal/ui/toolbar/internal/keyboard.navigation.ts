@@ -6,6 +6,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
+import { DISABLED_STATE_CLASS } from '@ts/core/widget/widget';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -20,11 +21,13 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
+  isItemDisabled,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
 import {
   getItemFocusTarget as defaultGetItemFocusTarget,
+  isReachable,
 } from '@ts/ui/toolbar/toolbar.utils';
 
 const HORIZONTAL_KEY_LOCATION: Record<string, string> = {
@@ -55,6 +58,8 @@ export type FocusRestoreTarget = number | 'overflow';
 
 export class RovingTabIndexController {
   private captureHandler?: (e: KeyboardEvent) => void;
+
+  private tabHandler?: (e: KeyboardEvent) => void;
 
   private $prevActiveItem?: dxElementWrapper;
 
@@ -88,10 +93,12 @@ export class RovingTabIndexController {
   attach(): void {
     this.detach();
     this.attachCaptureHandler();
+    this.attachTabHandler();
   }
 
   detach(): void {
     this.detachCaptureHandler();
+    this.detachTabHandler();
     this.$prevActiveItem = undefined;
   }
 
@@ -174,6 +181,23 @@ export class RovingTabIndexController {
     if (this.captureHandler) {
       this.root.removeEventListener('keydown', this.captureHandler, true);
       this.captureHandler = undefined;
+    }
+  }
+
+  private attachTabHandler(): void {
+    this.tabHandler = (e: KeyboardEvent): void => {
+      if (e.key === 'Tab' && !this.isTabStopActual()) {
+        this.restoreRovingTabIndex();
+      }
+    };
+
+    domAdapter.getDocument().addEventListener('keydown', this.tabHandler, true);
+  }
+
+  private detachTabHandler(): void {
+    if (this.tabHandler) {
+      domAdapter.getDocument().removeEventListener('keydown', this.tabHandler, true);
+      this.tabHandler = undefined;
     }
   }
 
@@ -402,12 +426,15 @@ export class RovingTabIndexController {
   // The hidden item keeps its tabindex: Chrome blurs a hidden focused element
   // as soon as its tabindex becomes -1, and focus cannot be restored after that.
   restoreRovingTabIndex(): void {
+    this.removeDisabledItemsTabStops();
+
     const available = this.host._getAvailableItems().toArray();
     const $active = this.getDefaultActiveItem();
     const isInitialItemActual = !this.isInitialItemSubstitute
-      && this.$initialActiveItem?.is($active);
+      && this.$initialActiveItem?.is($active)
+      && this.hasTabStop($active);
 
-    if (!available.length || isInitialItemActual) {
+    if (!$active.length || isInitialItemActual) {
       return;
     }
 
@@ -424,6 +451,23 @@ export class RovingTabIndexController {
     }
   }
 
+  private removeDisabledItemsTabStops(): void {
+    const { disabled } = this.host.option();
+
+    this.host._getVisibleItems().toArray()
+      .filter((item) => isItemDisabled($(item), !!disabled))
+      .forEach((item) => { applyItemTabIndex($(item), -1); });
+  }
+
+  private isTabStopActual(): boolean {
+    const isSubstitute = !!this.$initialActiveItem && this.isInitialItemSubstitute;
+    const tabStops = [...this.root.querySelectorAll('[tabindex="0"]')].filter(isReachable);
+
+    return !isSubstitute
+      && tabStops.length > 0
+      && tabStops.every((tabStop) => !tabStop.closest(`.${DISABLED_STATE_CLASS}`));
+  }
+
   private resetInitialActiveItem(): void {
     if (this.$initialActiveItem) {
       applyItemTabIndex(this.$initialActiveItem, -1);
@@ -432,19 +476,18 @@ export class RovingTabIndexController {
   }
 
   private getDefaultActiveItem(): dxElementWrapper {
-    const $focused = $(this.host.option().focusedElement);
-    const $available = this.host._getAvailableItems();
-    const focusedEl = $focused.get(0);
-    const isFocusedAvailable = !!focusedEl && $available.toArray().includes(focusedEl);
+    const focused = $(this.host.option().focusedElement).get(0);
+    const candidates = this.host._getAvailableItems().toArray()
+      .filter((item) => this.getItemTabIndex($(item)) >= 0);
 
-    return isFocusedAvailable ? $focused : $available.first();
+    return $(candidates.includes(focused) ? focused : candidates[0]);
   }
 
   private hasTabStop($item: dxElementWrapper): boolean {
     const $plainTargets = getPlainItemFocusTargets($item);
     const $targets = $plainTargets.length ? $plainTargets : this.host._getItemFocusTarget($item);
 
-    return !!$targets?.filter(':not([tabindex^="-"])').length;
+    return !!$targets?.filter(':not([tabindex^="-"])').toArray().some((target) => isReachable(target));
   }
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {
