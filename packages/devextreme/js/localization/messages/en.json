@@ -216,6 +216,7 @@
         "dxDataGrid-ariaError": "Error",
         "dxDataGrid-ariaRevertButton": "Press Escape to discard the changes",
         "dxDataGrid-ariaFilterCell": "Filter cell",
+        "dxDataGrid-ariaFilterOperation": "{0}, filter operation: {1}",
         "dxDataGrid-ariaCollapse": "Collapse",
         "dxDataGrid-ariaModifiedCell": "Modified",
         "dxDataGrid-ariaDeletedCell": "Deleted",

@@ -2802,7 +2802,7 @@ QUnit.module('Filter Row with real dataController and columnsController', {
     });
 
     // T1047481
-    QUnit.test('Search box should render aria-label attribute', function(assert) {
+    QUnit.test('Filter operation button should render aria-label attribute', function(assert) {
         // arrange
         const $testElement = $('#container');
         this.options.filterRow.visible = true;
@@ -2813,7 +2813,7 @@ QUnit.module('Filter Row with real dataController and columnsController', {
         this.columnHeadersView.render($testElement);
 
         // assert
-        assert.equal(this.columnHeadersView.element().find('.dx-menu-item').first().attr('aria-label'), 'Search box');
+        assert.equal(this.columnHeadersView.element().find('.dx-menu-item').first().attr('aria-label'), 'Name, filter operation: Contains');
     });
 
     // T1192700

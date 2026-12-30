@@ -96,11 +96,11 @@ test.describe('FilterRow', () => {
   });
 
   // T1290381
-  test('DataGrid - filter row\'s search-box\'s aria-label should be customizable via localization', async ({ page }) => {
+  test('DataGrid - filter row\'s operation button\'s aria-label should be customizable via localization', async ({ page }) => {
     await page.evaluate(() => {
       (window as any).DevExpress.localization.loadMessages({
         en: {
-          'dxDataGrid-ariaSearchBox': 'custom text',
+          'dxDataGrid-ariaFilterOperation': 'custom text',
         },
       });
     });
@@ -123,7 +123,7 @@ test.describe('FilterRow', () => {
     await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'custom text');
   });
 
-  test('DataGrid - NVDA reads filter menu items as "Search box 1 of 8" (T1290386)', async ({ page }) => {
+  test('DataGrid - filter menu items should not have the operation button\'s aria-label (T1290386)', async ({ page }) => {
     await createWidget(page, 'dxDataGrid', {
       dataSource: getData(5, 1),
       keyExpr: 'field_0',
@@ -137,7 +137,7 @@ test.describe('FilterRow', () => {
 
     await expect.poll(() => dataGrid.isReady()).toBe(true);
 
-    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Search box');
+    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Field 0, filter operation: Contains');
 
     await filterCell.menuButton.click();
 
@@ -149,7 +149,7 @@ test.describe('FilterRow', () => {
     }
 
     await filterCell.menu.getItemByText('Equals').click();
-    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Equals');
+    await expect(filterCell.menuButton).toHaveAttribute('aria-label', 'Field 0, filter operation: Equals');
   });
 
   // T1312521

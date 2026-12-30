@@ -38,6 +38,7 @@ export interface FilterRowColumnHeadersViewExtension {
 export type FilterRowColumnHeadersView = ColumnHeadersView & FilterRowColumnHeadersViewExtension;
 
 export interface FilterOperationMenuItem extends MenuItem {
+  ariaLabel?: string;
   name?: string | null;
   items?: FilterOperationMenuItem[];
 }

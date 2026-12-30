@@ -365,4 +365,67 @@ describe('FilterRow', () => {
       expect(input.getAttribute('aria-describedby')).toBe(headerId);
     });
   });
+
+  describe('operation button aria-label', () => {
+    const createGrid = (
+      column: Column,
+      options: DataGridProperties = {},
+    ): ReturnType<typeof createDataGrid> => createDataGrid({
+      dataSource: [{ id: 1, amount: 10, city: 'Las Vegas' }],
+      filterRow: { visible: true },
+      columns: [column],
+      ...options,
+    });
+
+    it.each<{ column: Column; expected: string }>([
+      { column: { dataField: 'amount', dataType: 'number' }, expected: 'Amount, filter operation: Equals' },
+      { column: { dataField: 'city', dataType: 'string' }, expected: 'City, filter operation: Contains' },
+      {
+        column: { dataField: 'city', caption: 'Town', selectedFilterOperation: 'startswith' },
+        expected: 'Town, filter operation: Starts with',
+      },
+      {
+        column: { dataField: 'city', filterOperations: ['endswith', 'contains'] },
+        expected: 'City, filter operation: Ends with',
+      },
+    ])('should be "$expected"', async ({ column, expected }) => {
+      const { component } = await createGrid(column);
+
+      await flushAsync();
+
+      const button = component.getFilterRow().getFilterCell(0).getMenuButton();
+
+      expect(button.getAttribute('aria-label')).toBe(expected);
+    });
+
+    it.each<'auto' | 'onClick'>(['auto', 'onClick'])('should be updated when another operation is selected and applyFilter is %s', async (applyFilter) => {
+      const { component } = await createGrid(
+        { dataField: 'city' },
+        { filterRow: { visible: true, applyFilter } },
+      );
+
+      await flushAsync();
+
+      const filterCell = component.getFilterRow().getFilterCell(0);
+      filterCell.getMenuButton().click();
+      filterCell.getMenuItemByText('Ends with').click();
+
+      await flushAsync();
+
+      expect(filterCell.getMenuButton().getAttribute('aria-label')).toBe('City, filter operation: Ends with');
+    });
+
+    it('should use custom operation descriptions', async () => {
+      const { component } = await createGrid(
+        { dataField: 'city' },
+        { filterRow: { visible: true, operationDescriptions: { contains: 'Includes' } } },
+      );
+
+      await flushAsync();
+
+      const button = component.getFilterRow().getFilterCell(0).getMenuButton();
+
+      expect(button.getAttribute('aria-label')).toBe('City, filter operation: Includes');
+    });
+  });
 });

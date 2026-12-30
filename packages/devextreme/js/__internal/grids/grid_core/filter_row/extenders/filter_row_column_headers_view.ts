@@ -136,6 +136,10 @@ export const filterRowColumnHeadersViewExtender = (
       : column.selectedFilterOperation;
   }
 
+  private getColumnCurrentFilterOperation(column: Column): string {
+    return this.getColumnSelectedFilterOperation(column) || column.defaultFilterOperation || '=';
+  }
+
   private getFilterValue(
     columnIndex: number | undefined,
     $editorContainer: dxElementWrapper,
@@ -615,7 +619,6 @@ export const filterRowColumnHeadersViewExtender = (
     };
 
     const editorFactoryController = this._editorFactoryController;
-    const ariaSearchBox = messageLocalization.format('dxDataGrid-ariaSearchBox');
 
     this._createComponent($menu, Menu, {
       integrationOptions: {},
@@ -625,17 +628,15 @@ export const filterRowColumnHeadersViewExtender = (
       showFirstSubmenuMode: 'onHover',
       hideSubmenuOnMouseLeave: true,
       items: [{
-        name: this.getColumnSelectedFilterOperation(column) || ariaSearchBox,
+        ariaLabel: this._getFilterOperationAriaLabel(column),
         disabled: !column.filterOperations?.length,
         icon: OPERATION_ICONS[this.getColumnSelectedFilterOperation(column) || 'default'],
         selectable: false,
         items: this._getFilterOperationMenuItems(column),
       }],
       onItemRendered: ({ itemElement, itemData }: ItemRenderedEvent<FilterOperationMenuItem>) => {
-        if (itemData?.items && itemData?.name) {
-          const labelText = this._getOperationDescriptionFromDescriptor(itemData.name)
-            || ariaSearchBox;
-          this.setAria('label', labelText, $(itemElement));
+        if (itemData?.ariaLabel) {
+          this.setAria('label', itemData.ariaLabel, $(itemElement));
         }
       },
       onItemClick: ({ itemData }: ItemClickEvent<FilterOperationMenuItem>): void => {
@@ -733,12 +734,11 @@ export const filterRowColumnHeadersViewExtender = (
       const availableFilterOperations = column.filterOperations.filter(
         (value) => isDefined(OPERATION_DESCRIPTORS[value]),
       );
-      const selectedFilterOperation = this.getColumnSelectedFilterOperation(column)
-        || column.defaultFilterOperation;
+      const currentFilterOperation = this.getColumnCurrentFilterOperation(column);
 
       result = map(availableFilterOperations, (value) => ({
         name: value,
-        selected: selectedFilterOperation === value,
+        selected: currentFilterOperation === value,
         text: this._getOperationDescriptionFromDescriptor(value),
         icon: OPERATION_ICONS[value],
       }));
@@ -751,6 +751,17 @@ export const filterRowColumnHeadersViewExtender = (
     }
 
     return result;
+  }
+
+  private _getFilterOperationAriaLabel(column: Column): string {
+    const operation = this.getColumnCurrentFilterOperation(column);
+    const description = this._getOperationDescriptionFromDescriptor(operation) ?? operation;
+
+    return messageLocalization.format(
+      'dxDataGrid-ariaFilterOperation',
+      column.caption ?? '',
+      description,
+    );
   }
 
   private _getOperationDescriptionFromDescriptor(value: string): string | undefined {
