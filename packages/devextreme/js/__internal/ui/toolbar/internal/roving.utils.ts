@@ -2,7 +2,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type Widget from '@ts/core/widget/widget';
 import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
-import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
+import { OVERLAY_CONTENT_CLASS, OVERLAY_STACK } from '@ts/ui/overlay/overlay';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
   MENU_CLASS,
@@ -117,7 +117,9 @@ export function applyItemTabIndex($item: dxElementWrapper, tabIndex: number): vo
   $focusTarget.attr('tabIndex', tabIndex);
 
   if ($focusTarget.hasClass(TEXTEDITOR_CLASS)) {
-    $focusTarget.find(`.${TEXTEDITOR_INPUT_CLASS}`).attr('tabIndex', -1);
+    // Fields of a popup opened inside the editor stay in the tab sequence
+    const $popupInputs = $focusTarget.find(`.${OVERLAY_CONTENT_CLASS} .${TEXTEDITOR_INPUT_CLASS}`);
+    $focusTarget.find(`.${TEXTEDITOR_INPUT_CLASS}`).not($popupInputs).attr('tabIndex', -1);
   }
 
   const $menu = $item.find(`.${MENU_CLASS}`);
