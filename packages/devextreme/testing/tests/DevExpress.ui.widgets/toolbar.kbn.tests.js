@@ -6212,6 +6212,56 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         assert.deepEqual(this.getTabStops(), ['A2'], 'A2 is the only tab stop');
     });
 
+    QUnit.test('template with a hidden disabled dxButton before an enabled one has the tab stop', function(assert) {
+        helpers.createToolbar([{
+            locateInMenu: 'never',
+            template: () => $('<div>').append(
+                $('<div>').dxButton({ text: 'A1', visible: false, disabled: true }),
+                $('<div>').dxButton({ text: 'A2' }),
+            ),
+        }]);
+
+        this.pressTab();
+
+        assert.deepEqual(this.getTabStops(), ['A2'], 'A2 is the only tab stop');
+    });
+
+    QUnit.test('arrow navigation reaches an enabled dxButton after a hidden disabled one in a template', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('A'),
+            {
+                locateInMenu: 'never',
+                template: () => $('<div>').append(
+                    $('<div>').dxButton({ text: 'B1', visible: false, disabled: true }),
+                    $('<div>').dxButton({ text: 'B2' }),
+                ),
+            },
+            buttonItem('C'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        assert.strictEqual($(getActiveElement()).text(), 'B2', 'B2 is focused');
+    });
+
+    QUnit.test('template with a hidden enabled dxButton before a disabled one does not have the tab stop', function(assert) {
+        helpers.createToolbar([
+            {
+                locateInMenu: 'never',
+                template: () => $('<div>').append(
+                    $('<div>').dxButton({ text: 'A1', visible: false }),
+                    $('<div>').dxButton({ text: 'A2', disabled: true }),
+                ),
+            },
+            buttonItem('B'),
+        ]);
+
+        this.pressTab();
+
+        assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+    });
+
     QUnit.test('arrow navigation does not leave an opened dxDropDownButton that follows a hidden button in a template', function(assert) {
         const toolbar = helpers.createToolbar([{
             locateInMenu: 'never',

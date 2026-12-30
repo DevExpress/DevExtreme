@@ -29,7 +29,7 @@ export function isReachable(element: Element | undefined): boolean {
   return !!element && isElementVisible(element) && !element.matches(':disabled');
 }
 
-function getFirstReachable($elements: dxElementWrapper): dxElementWrapper {
+export function getFirstReachable($elements: dxElementWrapper): dxElementWrapper {
   return $($elements.toArray().find((element) => isReachable(element)) ?? $elements.get(0));
 }
 
