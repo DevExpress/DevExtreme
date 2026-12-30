@@ -5915,6 +5915,210 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
     });
 });
 
+QUnit.module('Roving tabindex — item data changed by a framework (T1339832)', {
+    beforeEach: function() {
+        moduleConfig.beforeEach.apply(this, arguments);
+
+        this.watchers = [];
+        this.watchMethod = (getValue, onChange, { skipImmediate } = {}) => {
+            const watcher = { getValue, onChange, value: getValue() };
+
+            this.watchers.push(watcher);
+
+            if(!skipImmediate) {
+                onChange(watcher.value);
+            }
+
+            return () => {
+                this.watchers = this.watchers.filter((item) => item !== watcher);
+            };
+        };
+        this.checkWatchers = () => {
+            this.watchers.forEach((watcher) => {
+                const value = watcher.getValue();
+
+                if(value !== watcher.value) {
+                    watcher.value = value;
+                    watcher.onChange(value);
+                }
+            });
+        };
+
+        this.createToolbar = (items, options) => helpers.createToolbar(items, {
+            integrationOptions: { watchMethod: this.watchMethod },
+            ...options,
+        });
+        this.getItem = (index) => this.$element.find(`.${TOOLBAR_ITEM_CLASS}`).eq(index);
+        this.getTabStops = () => this.$element
+            .find(`.${BUTTON_CLASS}`)
+            .filter(':visible')
+            .toArray()
+            .filter((button) => button.tabIndex === 0)
+            .map((button) => $(button).text());
+    },
+    afterEach: function() {
+        moduleConfig.afterEach.apply(this, arguments);
+    },
+}, function() {
+    [
+        { name: 'visible', change: { visible: false } },
+        { name: 'disabled', change: { disabled: true } },
+        { name: 'options with visible: false', change: { options: { text: 'A', visible: false } } },
+        { name: 'options with disabled: true', change: { options: { text: 'A', disabled: true } } },
+    ].forEach(({ name, change }) => {
+        QUnit.test(`${name}: tab stop moves to the next item`, function(assert) {
+            const items = [buttonItem('A'), buttonItem('B'), buttonItem('C')];
+            this.createToolbar(items);
+            assert.deepEqual(this.getTabStops(), ['A'], 'precondition: A is the tab stop');
+
+            Object.assign(items[0], change);
+            this.checkWatchers();
+
+            assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+        });
+
+        QUnit.test(`${name}: tab stop leaves the last visited item`, function(assert) {
+            const items = [buttonItem('A'), buttonItem('B'), buttonItem('C')];
+            const toolbar = this.createToolbar(items);
+            helpers.focusItemAt(toolbar, 2);
+            getActiveElement().blur();
+
+            Object.assign(items[2], change);
+            this.checkWatchers();
+
+            assert.deepEqual(this.getTabStops(), ['A'], 'A is the only tab stop');
+        });
+
+        QUnit.test(`${name}: focus and the tab stop stay on the focused item when another one is changed`, function(assert) {
+            const items = [buttonItem('A'), buttonItem('B'), buttonItem('C')];
+            const toolbar = this.createToolbar(items);
+            helpers.focusItemAt(toolbar, 2);
+
+            Object.assign(items[0], change);
+            this.checkWatchers();
+
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is still focused');
+            assert.deepEqual(this.getTabStops(), ['C'], 'C is the only tab stop');
+        });
+    });
+
+    [
+        { name: 'visible', hidden: { visible: false }, shown: { visible: true } },
+        { name: 'disabled', hidden: { disabled: true }, shown: { disabled: false } },
+        { name: 'options.visible', hidden: { options: { text: 'A', visible: false } }, shown: { options: { text: 'A', visible: true } } },
+        { name: 'options.disabled', hidden: { options: { text: 'A', disabled: true } }, shown: { options: { text: 'A', disabled: false } } },
+    ].forEach(({ name, hidden, shown }) => {
+        QUnit.test(`${name}: the only item gets the tab stop when it becomes available`, function(assert) {
+            const items = [{ ...buttonItem('A'), ...hidden }];
+            this.createToolbar(items);
+            assert.deepEqual(this.getTabStops(), [], 'precondition: no tab stops');
+
+            Object.assign(items[0], shown);
+            this.checkWatchers();
+
+            assert.deepEqual(this.getTabStops(), ['A'], 'A is the tab stop');
+        });
+
+        QUnit.test(`${name}: first item is the only tab stop after it becomes available again`, function(assert) {
+            const items = [buttonItem('A'), buttonItem('B')];
+            this.createToolbar(items);
+
+            Object.assign(items[0], hidden);
+            this.checkWatchers();
+            Object.assign(items[0], shown);
+            this.checkWatchers();
+
+            assert.deepEqual(this.getTabStops(), ['A'], 'A is the only tab stop');
+        });
+    });
+
+    QUnit.test('tab stop does not change when an item without it is hidden', function(assert) {
+        const items = [buttonItem('A'), buttonItem('B')];
+        this.createToolbar(items);
+
+        items[1].visible = false;
+        this.checkWatchers();
+
+        assert.deepEqual(this.getTabStops(), ['A'], 'A is the only tab stop');
+    });
+
+    QUnit.test('item change does not add tab stops if allowKeyboardNavigation is false', function(assert) {
+        const items = [buttonItem('A'), buttonItem('B')];
+        this.createToolbar(items, { allowKeyboardNavigation: false });
+
+        items[0].visible = false;
+        this.checkWatchers();
+
+        assert.deepEqual(this.getTabStops(), ['B'], 'B keeps its tab stop');
+    });
+});
+
+QUnit.module('Roving tabindex — disabled item with a new options object (T1339832)', {
+    beforeEach: function() {
+        moduleConfig.beforeEach.apply(this, arguments);
+
+        this.getTabStops = () => this.$element
+            .find(`.${BUTTON_CLASS}`)
+            .toArray()
+            .filter((button) => button.tabIndex === 0)
+            .map((button) => $(button).text());
+    },
+    afterEach: function() {
+        moduleConfig.afterEach.apply(this, arguments);
+    },
+}, function() {
+    [
+        { name: 'disabled, options', changes: [{ 'items[0].disabled': true }, { 'items[0].options': { text: 'A' } }] },
+        { name: 'options, disabled', changes: [{ 'items[0].options': { text: 'A' } }, { 'items[0].disabled': true }] },
+    ].forEach(({ name, changes }) => {
+        QUnit.test(`disabled item is not a tab stop (${name})`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+            changes.forEach((options) => {
+                toolbar.option(options);
+            });
+
+            assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+        });
+    });
+
+    QUnit.test('disabled item is not a tab stop when options of all items are replaced', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+        toolbar.option('items[0].disabled', true);
+        toolbar.option('items[0].options', { text: 'A' });
+        toolbar.option('items[1].options', { text: 'B' });
+
+        assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+    });
+
+    QUnit.test('the only item is not a tab stop if it is disabled', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A', { disabled: true })]);
+
+        toolbar.option('items[0].options', { text: 'A2' });
+
+        assert.deepEqual(this.getTabStops(), [], 'no tab stops');
+    });
+
+    QUnit.test('items of a disabled toolbar are not tab stops', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')], { disabled: true });
+
+        toolbar.option('items[0].options', { text: 'A2' });
+
+        assert.deepEqual(this.getTabStops(), [], 'no tab stops');
+    });
+
+    QUnit.test('item gets the tab stop back when it is enabled', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+
+        toolbar.option('items[0].disabled', true);
+        toolbar.option('items[0].options', { text: 'A2' });
+        toolbar.option('items[0].disabled', false);
+
+        assert.deepEqual(this.getTabStops(), ['A2'], 'A2 is the only tab stop');
+    });
+});
+
 QUnit.module('Tab key — toolbar does not intercept', moduleConfig, function() {
     QUnit.test('Tab does not invoke roving navigation and is not preventDefaulted', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);

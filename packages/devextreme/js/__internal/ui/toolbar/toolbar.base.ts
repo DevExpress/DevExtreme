@@ -34,6 +34,7 @@ import {
   releaseNavigationKeys,
   wrapSpaceKey,
 } from '@ts/ui/toolbar/internal/roving.utils';
+import ToolbarItem from '@ts/ui/toolbar/internal/toolbar.item';
 import {
   getItemFocusTarget,
 } from '@ts/ui/toolbar/toolbar.utils';
@@ -85,6 +86,8 @@ export interface ToolbarBaseProperties<
 class ToolbarBase<
   TProperties extends ToolbarBaseProperties = ToolbarBaseProperties,
 > extends CollectionWidgetAsync<TProperties, Item> {
+  static ItemClass = ToolbarItem;
+
   _$toolbarItemsContainer!: dxElementWrapper;
 
   _$beforeSection!: dxElementWrapper;
@@ -107,6 +110,7 @@ class ToolbarBase<
     super._initTemplates();
 
     const { integrationOptions } = this.option();
+    const renderedContainers = new WeakSet<Element>();
     const template = new BindableTemplate(($container, data, rawModel) => {
       if (isPlainObject(data)) {
         const { text, html, widget } = data;
@@ -150,6 +154,15 @@ class ToolbarBase<
         model: rawModel,
         parent: this,
       });
+
+      const container = $container.get(0);
+
+      // Frameworks re-render the content in place when the item data is changed
+      if (renderedContainers.has(container)) {
+        this._restoreRovingTabIndex();
+      }
+
+      renderedContainers.add(container);
     }, ['text', 'html', 'widget', 'options'], integrationOptions?.watchMethod);
 
     this._templateManager.addDefaultTemplates({

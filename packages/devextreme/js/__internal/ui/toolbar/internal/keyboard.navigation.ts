@@ -20,6 +20,7 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
+  isItemDisabled,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
@@ -402,6 +403,8 @@ export class RovingTabIndexController {
   // The hidden item keeps its tabindex: Chrome blurs a hidden focused element
   // as soon as its tabindex becomes -1, and focus cannot be restored after that.
   restoreRovingTabIndex(): void {
+    this.removeDisabledItemsTabStops();
+
     const available = this.host._getAvailableItems().toArray();
     const $active = this.getDefaultActiveItem();
     const isInitialItemActual = !this.isInitialItemSubstitute
@@ -422,6 +425,14 @@ export class RovingTabIndexController {
     } else if (tabStops.length === 1 && !this.$prevActiveItem?.get(0)?.isConnected) {
       this.$prevActiveItem = $(tabStops);
     }
+  }
+
+  private removeDisabledItemsTabStops(): void {
+    const { disabled } = this.host.option();
+
+    this.host._getVisibleItems().toArray()
+      .filter((item) => isItemDisabled($(item), !!disabled))
+      .forEach((item) => { applyItemTabIndex($(item), -1); });
   }
 
   private resetInitialActiveItem(): void {

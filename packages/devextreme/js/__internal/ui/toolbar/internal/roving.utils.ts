@@ -36,7 +36,7 @@ function isTextEditingElement(target: HTMLElement): boolean {
   return false;
 }
 
-function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
+export function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): boolean {
   if (hostDisabledState) {
     return true;
   }
