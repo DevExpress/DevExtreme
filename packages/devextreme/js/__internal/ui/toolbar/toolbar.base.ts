@@ -387,8 +387,8 @@ class ToolbarBase<
 
     const target = this._pendingFocusTarget;
     this._pendingFocusTarget = undefined;
-    if (target !== undefined) {
-      this._navigator?.restoreFocus(target);
+    if (target !== undefined && this._navigator?.isFocusLost()) {
+      this._navigator.restoreFocus(target);
     }
   }
 

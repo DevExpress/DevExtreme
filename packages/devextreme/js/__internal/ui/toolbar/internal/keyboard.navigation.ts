@@ -414,7 +414,8 @@ export class RovingTabIndexController {
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {
     const { root } = this;
-    const active = domAdapter.getActiveElement(root);
+    // A shadow root has no active element when focus is outside it
+    const active = domAdapter.getActiveElement(root) ?? domAdapter.getActiveElement();
     const insideToolbar = !!active && active !== root && root.contains(active);
 
     if (!insideToolbar) {
@@ -442,6 +443,11 @@ export class RovingTabIndexController {
     }
 
     return this.captureFocusedItem() ?? undefined;
+  }
+
+  // Async templates are rendered later, the user can move focus before that
+  isFocusLost(): boolean {
+    return this.captureFocusedItem() === undefined;
   }
 
   restoreFocus(target: FocusRestoreTarget): void {

@@ -314,13 +314,12 @@ export default class ToolbarMenuList extends ListBase {
     const target = this._pendingFocusTarget;
     // The item can change its position when other items enter or leave the menu
     const itemIndex = items.findIndex((item) => item === this._pendingFocusedItem);
-    const isFocusOutside = this._navigator?.captureFocusedItem() === null;
 
     this._pendingFocusTarget = undefined;
     this._pendingFocusedItem = undefined;
 
-    if (target !== undefined && !isFocusOutside) {
-      this._navigator?.restoreFocus(itemIndex >= 0 ? itemIndex : target);
+    if (target !== undefined && this._navigator?.isFocusLost()) {
+      this._navigator.restoreFocus(itemIndex >= 0 ? itemIndex : target);
     }
   }
 
