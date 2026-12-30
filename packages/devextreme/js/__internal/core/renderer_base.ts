@@ -733,7 +733,8 @@ InitRender.prototype.find = function (this: Renderer, selector: FindSelector): R
 };
 
 const isVisible = (_: number, element: RendererElement): boolean => {
-  const target = element.host ?? element;
+  // The host of a link is a string, the host of its URL.
+  const target = element.host?.nodeType ? element.host : element;
 
   if (!target.nodeType) return true;
   return !!(target.offsetWidth || target.offsetHeight || target.getClientRects?.().length);

@@ -495,3 +495,34 @@ QUnit.test('data setter and getter should store the value on an element', functi
     assert.strictEqual(result, $element, 'the setter returns the wrapper');
     assert.strictEqual($element.data('key'), 'value', 'the getter returns the stored value');
 });
+
+QUnit.module(':visible selector');
+
+QUnit.test('link is not visible when it is not displayed', function(assert) {
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'link';
+    document.getElementById('qunit-fixture').appendChild(link);
+
+    assert.strictEqual(renderer(link).is(':visible'), true, 'displayed link is visible');
+
+    link.style.display = 'none';
+
+    assert.strictEqual(renderer(link).is(':visible'), false, 'link with display: none is not visible');
+    assert.strictEqual(renderer(link).is(':hidden'), true, 'link with display: none is hidden');
+});
+
+const testWithoutJQuery = renderer.fn.jquery ? QUnit.skip : QUnit.test;
+
+testWithoutJQuery('shadow root is visible when its host is displayed', function(assert) {
+    const host = document.createElement('div');
+    host.textContent = 'host';
+    document.getElementById('qunit-fixture').appendChild(host);
+    const root = host.attachShadow({ mode: 'open' });
+
+    assert.strictEqual(renderer(root).is(':visible'), true, 'root of a displayed host is visible');
+
+    host.style.display = 'none';
+
+    assert.strictEqual(renderer(root).is(':visible'), false, 'root of a host with display: none is not visible');
+});
