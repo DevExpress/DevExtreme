@@ -374,16 +374,53 @@ export class RovingTabIndexController {
 
     this.$prevActiveItem = undefined;
 
-    const $focused = $(this.host.option().focusedElement);
-    const $available = this.host._getAvailableItems();
-    const focusedEl = $focused.get(0);
-    const isFocusedAvailable = !!focusedEl && $available.toArray().includes(focusedEl);
-    const $newActive = isFocusedAvailable ? $focused : $available.first();
+    const $newActive = this.getDefaultActiveItem();
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
       this.$prevActiveItem = $newActive;
     }
+  }
+
+  restoreRovingTabIndex(itemsContainer: dxElementWrapper, keepOnlyActiveItem: boolean): void {
+    const $candidates = keepOnlyActiveItem
+      ? this.getDefaultActiveItem()
+      : this.host._getAvailableItems();
+
+    if (!$candidates.length) {
+      return;
+    }
+
+    const tabStops = $candidates.toArray().filter((item) => this.hasTabStop($(item)));
+
+    if (!tabStops.length) {
+      this.resetRovingTabIndex(itemsContainer);
+      return;
+    }
+
+    itemsContainer.find(this.options.itemsSelector).toArray()
+      .filter((item) => !tabStops.includes(item))
+      .forEach((item) => applyItemTabIndex($(item), -1));
+
+    if (keepOnlyActiveItem) {
+      this.$prevActiveItem = $candidates;
+    }
+  }
+
+  private getDefaultActiveItem(): dxElementWrapper {
+    const $focused = $(this.host.option().focusedElement);
+    const $available = this.host._getAvailableItems();
+    const focusedEl = $focused.get(0);
+    const isFocusedAvailable = !!focusedEl && $available.toArray().includes(focusedEl);
+
+    return isFocusedAvailable ? $focused : $available.first();
+  }
+
+  private hasTabStop($item: dxElementWrapper): boolean {
+    const $plainTargets = getPlainItemFocusTargets($item);
+    const $targets = $plainTargets.length ? $plainTargets : this.host._getItemFocusTarget($item);
+
+    return !!$targets?.filter(':not([tabindex^="-"])').length;
   }
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {

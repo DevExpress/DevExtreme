@@ -173,7 +173,9 @@ class Toolbar extends ToolbarBase<Properties> {
         }
       }
     } else if (isVisibleChange && this.$element().is(':visible')) {
-      this._updateFocusableItemsTabIndex();
+      this._restoreRovingTabIndex(true);
+    } else if (property === 'options') {
+      this._restoreRovingTabIndex(false);
     }
 
     if (property === 'location') {
