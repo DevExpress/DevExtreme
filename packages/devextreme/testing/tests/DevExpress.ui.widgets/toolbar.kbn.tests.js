@@ -5277,6 +5277,21 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         });
     });
 
+    QUnit.test('hiding the item with a link moves the tab stop to the next item', function(assert) {
+        const toolbar = helpers.createToolbar([
+            {
+                locateInMenu: 'never',
+                template: () => $('<a>').attr('href', '#').text('link'),
+            },
+            buttonItem('B'),
+        ]);
+        assert.strictEqual(this.getItem(0).find('a').get(0).tabIndex, 0, 'precondition: the link is the tab stop');
+
+        toolbar.option('items[0].visible', false);
+
+        helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B is the tab stop');
+    });
+
     QUnit.test('showing the first item again leaves one tab stop', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
