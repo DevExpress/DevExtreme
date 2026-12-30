@@ -148,6 +148,12 @@ export function releaseNavigationKeys(keys: SupportedKeys): void {
   });
 }
 
+function isItemWidgetHidden($item: dxElementWrapper, itemData: Item | undefined): boolean {
+  return !!itemData?.widget
+    && !itemData.template
+    && getItemComponentInstance($item)?.option('visible') === false;
+}
+
 export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
@@ -156,11 +162,15 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && getItemData($(item))?.options?.visible !== false
       && !!resolveFocusTarget($(item))?.length,
   );
+  const shownElements = elements.filter(
+    (item) => !isItemWidgetHidden($(item), getItemData($(item))),
+  );
 
-  return $(elements);
+  // If all widgets are hidden, the first one keeps the tab stop:
+  // the toolbar is not notified when a widget is shown through its own instance.
+  return $(shownElements.length ? shownElements : elements);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {
