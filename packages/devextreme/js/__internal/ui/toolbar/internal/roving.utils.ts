@@ -1,8 +1,9 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import { isElementVisible } from '@ts/core/utils/selectors';
 import type Widget from '@ts/core/widget/widget';
-import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
+import {
+  DISABLED_STATE_CLASS, INVISIBLE_STATE_CLASS, type SupportedKeys, WIDGET_CLASS,
+} from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
@@ -43,6 +44,10 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
   }
   const $component = $item.find(`.${WIDGET_CLASS}`).first();
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
+}
+
+function isItemComponentHidden($item: dxElementWrapper): boolean {
+  return $item.find(`.${WIDGET_CLASS}`).first().hasClass(INVISIBLE_STATE_CLASS);
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
@@ -148,19 +153,6 @@ export function releaseNavigationKeys(keys: SupportedKeys): void {
   });
 }
 
-export function isTargetVisible($target: dxElementWrapper | undefined): boolean {
-  const element = $target?.get(0);
-
-  return !!element && isElementVisible(element);
-}
-
-// The focus target of dxMenu is the item, which stays visible when the menu is hidden.
-function isMenuHidden($item: dxElementWrapper): boolean {
-  const $component = $item.find(TOOLBAR_COMPONENTS_SELECTOR).first();
-
-  return $component.hasClass(MENU_CLASS) && $component.is(':hidden');
-}
-
 export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
@@ -168,8 +160,8 @@ export function getAvailableItems(
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && isTargetVisible(resolveFocusTarget($(item)))
-      && !isMenuHidden($(item)),
+      && !isItemComponentHidden($(item))
+      && !!resolveFocusTarget($(item))?.length,
   );
 
   return $(elements);

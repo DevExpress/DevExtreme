@@ -20,7 +20,6 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
-  isTargetVisible,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
@@ -367,7 +366,6 @@ export class RovingTabIndexController {
   }
 
   resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
-    const $plainTabStop = this.getPlainTabStop(this.$prevActiveItem);
     const $allItems = itemsContainer.find(this.options.itemsSelector);
     $allItems.each((_index: number, item: Element): boolean => {
       applyItemTabIndex($(item), -1);
@@ -384,23 +382,7 @@ export class RovingTabIndexController {
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
-      this.restorePlainTabStop($newActive, $plainTabStop);
       this.$prevActiveItem = $newActive;
-    }
-  }
-
-  private getPlainTabStop($item: dxElementWrapper | undefined): dxElementWrapper {
-    return $item
-      ? getPlainItemFocusTargets($item).filter('[tabindex]:not([tabindex^="-"])').first()
-      : $();
-  }
-
-  private restorePlainTabStop($item: dxElementWrapper, $tabStop: dxElementWrapper): void {
-    const $targets = getPlainItemFocusTargets($item);
-
-    if (isTargetVisible($tabStop) && $targets.toArray().includes($tabStop.get(0))) {
-      $targets.attr('tabIndex', -1);
-      $tabStop.attr('tabIndex', this.getItemTabIndex($item));
     }
   }
 
