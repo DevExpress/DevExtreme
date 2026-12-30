@@ -149,6 +149,8 @@ class Toolbar extends ToolbarBase<Properties> {
   ): void {
     // @ts-expect-error ts-error
     const isDisabledChange = property === 'disabled' || property === 'options.disabled';
+    // @ts-expect-error ts-error
+    const isVisibleChange = property === 'visible' || property === 'options.visible';
     const isMenuItem = this._isMenuItem(item);
 
     const captured = isDisabledChange && value && !isMenuItem
@@ -170,7 +172,7 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else if (this.$element().is(':visible')) {
+    } else if (isVisibleChange && this.$element().is(':visible')) {
       this._updateFocusableItemsTabIndex();
     }
 
@@ -229,17 +231,6 @@ class Toolbar extends ToolbarBase<Properties> {
         super._optionChanged(args);
 
         this._updateFocusableItemsTabIndex();
-        break;
-      case 'visible':
-        if (!value) {
-          this._checkVisibilityChanged('hiding');
-        }
-
-        super._optionChanged(args);
-
-        if (this.$element().is(':visible')) {
-          this._updateFocusableItemsTabIndex();
-        }
         break;
       default:
         super._optionChanged(args);
