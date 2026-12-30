@@ -5251,6 +5251,179 @@ QUnit.module('Focus restore — focused item disabled in place (incremental)', m
     });
 });
 
+QUnit.module('Focus restore — item of the opened overflow menu is changed (T1339832)', {
+    beforeEach: function() {
+        moduleConfig.beforeEach.apply(this, arguments);
+
+        this.openMenu = (items, focusedIndex, options) => {
+            this.toolbar = helpers.createToolbar(items, options);
+            this.menu = helpers.getOverflowMenu(this.toolbar);
+            this.menu.openWithFocus('first');
+            for(let i = 0; i < focusedIndex; i += 1) {
+                helpers.press('ArrowDown', getActiveElement());
+            }
+        };
+        this.getMenuItem = (index) => helpers.getOverflowList(this.menu)._itemElements().eq(index);
+        this.assertFocusedMenuItem = (assert, index, message) => {
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getMenuItem(index)).get(0), message);
+        };
+        this.assertMenuTabStop = (assert, index) => {
+            helpers.assertOneTabStop(assert, helpers.getOverflowList(this.menu).$element(), 'menu has one tab stop');
+            helpers.assertActiveTabIndex(assert, this.getMenuItem(index), 0, `item #${index} has the tab stop`);
+        };
+    },
+    afterEach: function() {
+        moduleConfig.afterEach.apply(this, arguments);
+    },
+}, function() {
+    const menuButtonItem = (text, options) => buttonItem(text, { locateInMenu: 'always', options });
+    const createMenuButtons = () => ['A', 'B', 'C'].map((text) => menuButtonItem(text));
+
+    [
+        { name: 'disabled', value: true },
+        { name: 'options.disabled', value: true },
+        { name: 'visible', value: false },
+        { name: 'options.visible', value: false },
+    ].forEach(({ name, value }) => {
+        QUnit.test(`focus moves to the next item after ${name} of the focused item is changed`, function(assert) {
+            this.openMenu(createMenuButtons(), 1);
+            this.assertFocusedMenuItem(assert, 1, 'B is focused initially');
+
+            this.toolbar.option(`items[1].${name}`, value);
+
+            this.assertFocusedMenuItem(assert, 2, 'C is focused');
+            this.assertMenuTabStop(assert, 2);
+
+            helpers.press('ArrowUp', getActiveElement());
+            this.assertFocusedMenuItem(assert, 0, 'ArrowUp skips B');
+        });
+
+        QUnit.test(`focus moves to the previous item after ${name} of the focused last item is changed`, function(assert) {
+            this.openMenu(createMenuButtons(), 2);
+
+            this.toolbar.option(`items[2].${name}`, value);
+
+            this.assertFocusedMenuItem(assert, 1, 'B is focused');
+            this.assertMenuTabStop(assert, 1);
+        });
+
+        QUnit.test(`focused item keeps focus after ${name} of another item is changed`, function(assert) {
+            this.openMenu(createMenuButtons(), 1);
+
+            this.toolbar.option(`items[0].${name}`, value);
+
+            this.assertFocusedMenuItem(assert, 1, 'B is focused');
+            this.assertMenuTabStop(assert, 1);
+
+            helpers.press('ArrowDown', getActiveElement());
+            this.assertFocusedMenuItem(assert, 2, 'ArrowDown moves focus to C');
+        });
+    });
+
+    [0, 1].forEach((index) => {
+        QUnit.test(`focused item #1 keeps focus after item #${index} is re-rendered`, function(assert) {
+            this.openMenu(createMenuButtons(), 1);
+
+            this.toolbar.option(`items[${index}].options`, { text: 'New text' });
+
+            this.assertFocusedMenuItem(assert, 1, 'B is focused');
+            this.assertMenuTabStop(assert, 1);
+        });
+    });
+
+    [
+        ...EDITOR_FIXTURES.textInput,
+        ...EDITOR_FIXTURES.toggle,
+        ...EDITOR_FIXTURES.collection,
+    ].forEach(({ widget, options }) => {
+        QUnit.test(`${widget} keeps focus after another item is re-rendered`, function(assert) {
+            this.openMenu([
+                menuButtonItem('A'),
+                editorItem(widget, options, { locateInMenu: 'always' }),
+                menuButtonItem('C'),
+            ], 1);
+
+            this.toolbar.option('items[0].options.text', 'New text');
+
+            this.assertFocusedMenuItem(assert, 1, `${widget} is focused`);
+            this.assertMenuTabStop(assert, 1);
+
+            helpers.press('ArrowDown', getActiveElement());
+            this.assertFocusedMenuItem(assert, 2, 'ArrowDown moves focus to C');
+        });
+    });
+
+    QUnit.test('focus is restored after asynchronous templates are rendered', function(assert) {
+        const clock = sinon.useFakeTimers();
+
+        try {
+            this.openMenu([
+                menuButtonItem('A'),
+                { locateInMenu: 'always', template: 'asyncTemplate' },
+                menuButtonItem('C'),
+            ], 0, {
+                templatesRenderAsynchronously: true,
+                integrationOptions: {
+                    templates: {
+                        asyncTemplate: {
+                            render({ container, onRendered }) {
+                                setTimeout(() => {
+                                    $('<div>').appendTo(container).dxButton({ text: 'B' });
+                                    onRendered();
+                                });
+                            },
+                        },
+                    },
+                },
+            });
+            clock.tick(10);
+            helpers.press('ArrowDown', getActiveElement());
+            this.assertFocusedMenuItem(assert, 1, 'B is focused initially');
+
+            this.toolbar.option('items[0].options.text', 'New text');
+            clock.tick(10);
+
+            this.assertFocusedMenuItem(assert, 1, 'B is focused');
+            this.assertMenuTabStop(assert, 1);
+        } finally {
+            clock.restore();
+        }
+    });
+
+    QUnit.test('Escape closes the menu after the focused item is re-rendered', function(assert) {
+        this.openMenu(createMenuButtons(), 1);
+
+        this.toolbar.option('items[1].options.text', 'New text');
+        helpers.press('Escape', getActiveElement());
+
+        assert.strictEqual(this.menu.option('opened'), false, 'menu is closed');
+        assert.strictEqual(getActiveElement(), this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0), 'overflow button is focused');
+    });
+
+    QUnit.test('focus returns to the overflow button if the pressed item is re-rendered in its onClick', function(assert) {
+        const onClick = () => {
+            this.toolbar.option('items[1].options.text', 'New text');
+        };
+        this.openMenu([menuButtonItem('A'), menuButtonItem('B', { onClick }), menuButtonItem('C')], 1);
+
+        helpers.press('Enter', getActiveElement());
+
+        assert.strictEqual(this.menu.option('opened'), false, 'menu is closed');
+        assert.strictEqual(getActiveElement(), this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0), 'overflow button is focused');
+    });
+
+    QUnit.test('menu does not take focus from an element outside of it', function(assert) {
+        this.openMenu(createMenuButtons(), 1);
+        const outsideButton = $('<button>').appendTo('#qunit-fixture').get(0);
+        outsideButton.focus();
+
+        this.toolbar.option('items[1].options.text', 'New text');
+        this.toolbar.option('items[1].disabled', true);
+
+        assert.strictEqual(getActiveElement(), outsideButton, 'outside button is focused');
+    });
+});
+
 QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)', {
     beforeEach: function() {
         moduleConfig.beforeEach.apply(this, arguments);
@@ -6064,6 +6237,22 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
 
                 assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
             });
+        });
+
+        QUnit.test(`button in the opened overflow menu: ${name} is changed directly`, function(assert) {
+            const toolbar = helpers.createToolbar([
+                buttonItem('A', { locateInMenu: 'always' }),
+                buttonItem('B', { locateInMenu: 'always' }),
+            ]);
+            const menu = helpers.getOverflowMenu(toolbar);
+            menu.openWithFocus('first');
+            const $items = helpers.getOverflowListItems(menu);
+
+            $items.eq(0).find(`.${BUTTON_CLASS}`).dxButton('instance').option(name, value);
+            this.pressTab();
+
+            helpers.assertOneTabStop(assert, helpers.getOverflowList(menu).$element(), 'menu has one tab stop');
+            helpers.assertActiveTabIndex(assert, $items.eq(1), 0, 'B has the tab stop');
         });
 
         QUnit.test(`last visited button gets the tab stop back after its ${name} is restored`, function(assert) {
