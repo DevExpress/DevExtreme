@@ -181,7 +181,7 @@ class Toolbar extends ToolbarBase<Properties> {
       && this.$element().is(':visible')
       && !this._hasVisibleTabStop()
     ) {
-      this._updateFocusableItemsTabIndex();
+      this._navigator?.resetRovingTabIndex(this._itemContainer(), true);
     }
 
     if (property === 'location') {

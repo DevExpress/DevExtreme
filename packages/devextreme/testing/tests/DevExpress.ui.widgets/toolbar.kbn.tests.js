@@ -5339,7 +5339,59 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
 
         toolbar.option('items[1].visible', false);
 
-        this.assertTabStop(assert, 0, 'A is the tab stop');
+        helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A is the tab stop');
+        helpers.assertActiveTabIndex(assert, this.getItem(2), -1, 'C is not a tab stop');
+    });
+
+    [
+        { name: 'visible, then disabled', change: (toolbar) => {
+            toolbar.option('items[1].visible', false);
+            toolbar.option('items[1].disabled', true);
+        } },
+        { name: 'visible and disabled in one call', change: (toolbar) => {
+            toolbar.option({ 'items[1].visible': false, 'items[1].disabled': true });
+        } },
+        { name: 'visible, then multiline', change: (toolbar) => {
+            toolbar.option('items[1].visible', false);
+            toolbar.option('multiline', true);
+        } },
+    ].forEach(({ name, change }) => {
+        QUnit.test(`focus moves to the next item if the focused item is hidden and the toolbar is changed again (${name})`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+            helpers.focusItemAt(toolbar, 1);
+
+            change(toolbar);
+
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is focused');
+            this.assertTabStop(assert, 2, 'C is the tab stop');
+        });
+    });
+
+    QUnit.test('focus stays in the toolbar if the focused item is hidden and items are replaced', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 1);
+
+        toolbar.option('items[1].visible', false);
+        toolbar.option('items', [buttonItem('X'), buttonItem('Y'), buttonItem('Z')]);
+
+        assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(1)).get(0), 'Y is focused');
+        this.assertTabStop(assert, 1, 'Y is the tab stop');
+    });
+
+    QUnit.test('overflow button keeps focus if all menu items are hidden and another one is shown', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('Edit', { locateInMenu: 'always' }),
+            buttonItem('Save', { locateInMenu: 'always', visible: false }),
+        ]);
+        const overflowButton = this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0);
+        overflowButton.focus();
+        assert.strictEqual(getActiveElement(), overflowButton, 'precondition: the overflow button is focused');
+
+        toolbar.option('items[0].visible', false);
+        toolbar.option('items[1].visible', true);
+
+        assert.strictEqual(getActiveElement(), overflowButton, 'the overflow button is still focused');
+        assert.strictEqual(overflowButton.tabIndex, 0, 'the overflow button is the tab stop');
     });
 
     QUnit.test('hiding another item does not move focus and the tab stop', function(assert) {
