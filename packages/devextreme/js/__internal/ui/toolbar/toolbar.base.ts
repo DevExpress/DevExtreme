@@ -36,6 +36,7 @@ import {
 } from '@ts/ui/toolbar/internal/roving.utils';
 import {
   getItemFocusTarget,
+  restoreLookupTabIndex,
 } from '@ts/ui/toolbar/toolbar.utils';
 
 import {
@@ -721,6 +722,9 @@ class ToolbarBase<
         this.$element().toggleClass(TOOLBAR_FOCUS_MODE_CLASS, !!value);
         this.option('focusStateEnabled', !!value);
         this._updateFocusableItemsTabIndex();
+        if (!value) {
+          restoreLookupTabIndex(this.$element());
+        }
         break;
       case 'grouped':
         break;

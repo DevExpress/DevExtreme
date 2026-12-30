@@ -24,7 +24,7 @@ import Popup from '@ts/ui/popup/popup';
 import { DROP_DOWN_MENU_BUTTON_CLASS } from '@ts/ui/toolbar/constants';
 import { focusElement } from '@ts/ui/toolbar/internal/roving.utils';
 import ToolbarMenuList, { TOOLBAR_MENU_ACTION_CLASS } from '@ts/ui/toolbar/internal/toolbar.menu.list';
-import { toggleItemFocusableElementTabIndex } from '@ts/ui/toolbar/toolbar.utils';
+import { restoreLookupTabIndex, toggleItemFocusableElementTabIndex } from '@ts/ui/toolbar/toolbar.utils';
 
 const DROP_DOWN_MENU_CLASS = 'dx-dropdownmenu';
 const DROP_DOWN_MENU_POPUP_CLASS = 'dx-dropdownmenu-popup';
@@ -487,6 +487,9 @@ export default class DropDownMenu extends Widget<DropDownMenuProperties> {
         this._list?.option('focusStateEnabled', value);
         this._popup?.option('focusStateEnabled', !value);
         this._popup?.$wrapper()?.toggleClass(DROP_DOWN_MENU_LIST_FOCUS_MODE_CLASS, !!value);
+        if (this._list && !value) {
+          restoreLookupTabIndex(this._list.$element());
+        }
         break;
       case 'onItemRendered':
         this._list?.option(name, value);

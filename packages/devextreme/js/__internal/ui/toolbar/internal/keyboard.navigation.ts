@@ -6,6 +6,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
+import { focusable } from '@ts/core/utils/selectors';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -192,11 +193,11 @@ export class RovingTabIndexController {
     }
 
     const $targets = getPlainItemFocusTargets($focused);
-    if ($targets.length <= 1) {
+    const targets = $targets.filter(focusable).toArray();
+    if (targets.length <= 1) {
       return false;
     }
 
-    const targets = $targets.toArray();
     const currentIndex = targets.findIndex((
       element,
     ) => element === target || element.contains(target));
@@ -224,12 +225,12 @@ export class RovingTabIndexController {
 
     const $focused = $(this.host.option().focusedElement);
     const $targets = getPlainItemFocusTargets($focused);
+    const targets = $targets.filter(focusable).toArray();
 
-    if ($targets.length <= 1) {
+    if (targets.length <= 1) {
       return;
     }
 
-    const targets = $targets.toArray();
     const edgeTarget = location === 'left' ? targets[targets.length - 1] : targets[0];
 
     this.focusPlainItemTarget($targets, $(edgeTarget), $focused);
