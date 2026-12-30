@@ -57,6 +57,7 @@ import 'ui/menu';
 import 'ui/tabs';
 import 'ui/popup';
 import 'ui/drawer';
+import 'ui/load_indicator';
 import 'ui/drop_down_editor/ui.drop_down_editor';
 
 import 'fluent_blue_light.css!';
@@ -5391,6 +5392,28 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
 
         assert.strictEqual(getActiveElement(), helpers.findFocusTarget(this.getItem(2)).get(0), 'C is focused');
         this.assertTabStop(assert, 2, 'C is the tab stop');
+    });
+
+    QUnit.test('template with a hidden dxLoadIndicator before a link is available', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('A'),
+            {
+                locateInMenu: 'never',
+                template: () => {
+                    const $content = $('<div>');
+                    $('<div>').appendTo($content).dxLoadIndicator({ visible: false });
+                    $('<a>').attr('href', '#').text('link').appendTo($content);
+                    return $content;
+                },
+            },
+            buttonItem('C'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        assert.strictEqual(getActiveElement(), this.getItem(1).find('a').get(0), 'the link is focused');
+        this.assertTabStop(assert, 1, 'the link is the tab stop');
     });
 
     QUnit.test('hiding another item in a hidden container keeps the tab stop', function(assert) {

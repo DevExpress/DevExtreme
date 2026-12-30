@@ -1,9 +1,7 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type Widget from '@ts/core/widget/widget';
-import {
-  DISABLED_STATE_CLASS, INVISIBLE_STATE_CLASS, type SupportedKeys, WIDGET_CLASS,
-} from '@ts/core/widget/widget';
+import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
@@ -47,7 +45,7 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
 }
 
 function isItemComponentHidden($item: dxElementWrapper): boolean {
-  return $item.find(`.${WIDGET_CLASS}`).first().hasClass(INVISIBLE_STATE_CLASS);
+  return getItemComponentInstance($item)?.option('visible') === false;
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
