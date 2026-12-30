@@ -5278,6 +5278,21 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
 }, function() {
     const menuButtonItem = (text, options) => buttonItem(text, { locateInMenu: 'always', options });
     const createMenuButtons = () => ['A', 'B', 'C'].map((text) => menuButtonItem(text));
+    const asyncTemplateOptions = {
+        templatesRenderAsynchronously: true,
+        integrationOptions: {
+            templates: {
+                asyncTemplate: {
+                    render({ container, onRendered }) {
+                        setTimeout(() => {
+                            $('<div>').appendTo(container).dxButton({ text: 'B' });
+                            onRendered();
+                        });
+                    },
+                },
+            },
+        },
+    };
 
     [
         { name: 'disabled', value: true },
@@ -5353,6 +5368,65 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
         });
     });
 
+    [
+        {
+            change: 'the toolbar gets narrower',
+            width: 600,
+            focusedIndex: 0,
+            optionName: 'width',
+            value: 350,
+        },
+        {
+            change: 'the toolbar gets wider',
+            width: 350,
+            focusedIndex: 1,
+            optionName: 'width',
+            value: 600,
+        },
+        {
+            change: 'a toolbar item gets wider',
+            width: 600,
+            focusedIndex: 0,
+            optionName: 'items[0].options.width',
+            value: 450,
+        },
+    ].forEach(({ change, width, focusedIndex, optionName, value }) => {
+        QUnit.test(`focused item keeps focus when ${change} and an auto item enters or leaves the menu`, function(assert) {
+            const onClick = sinon.spy();
+            this.openMenu([
+                buttonItem('A', { locateInMenu: 'auto', options: { width: 200 } }),
+                buttonItem('B', { locateInMenu: 'auto', options: { width: 200 } }),
+                menuButtonItem('C', { onClick }),
+                menuButtonItem('D'),
+            ], focusedIndex, { width });
+            const itemCount = helpers.getOverflowListItems(this.menu).length;
+            assert.strictEqual($(getActiveElement()).text(), 'C', 'C is focused initially');
+
+            this.toolbar.option(optionName, value);
+
+            assert.notStrictEqual(helpers.getOverflowListItems(this.menu).length, itemCount, 'number of menu items is changed');
+            assert.strictEqual($(getActiveElement()).text(), 'C', 'C is focused');
+
+            helpers.press('Enter', getActiveElement());
+            assert.strictEqual(onClick.callCount, 1, 'Enter clicks C');
+        });
+    });
+
+    [
+        { name: 'item before the focused one', index: 0, expectedText: 'B' },
+        { name: 'item after the focused one', index: 2, expectedText: 'B' },
+        { name: 'focused item', index: 1, expectedText: 'C' },
+    ].forEach(({ name, index, expectedText }) => {
+        QUnit.test(`${expectedText} is focused after the ${name} leaves the menu`, function(assert) {
+            this.openMenu(createMenuButtons(), 1);
+
+            this.toolbar.option(`items[${index}].locateInMenu`, 'never');
+
+            assert.strictEqual(helpers.getOverflowListItems(this.menu).length, 2, 'item left the menu');
+            assert.strictEqual($(getActiveElement()).text(), expectedText, `${expectedText} is focused`);
+        });
+    });
+
     QUnit.test('focus is restored after asynchronous templates are rendered', function(assert) {
         const clock = sinon.useFakeTimers();
 
@@ -5361,21 +5435,7 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
                 menuButtonItem('A'),
                 { locateInMenu: 'always', template: 'asyncTemplate' },
                 menuButtonItem('C'),
-            ], 0, {
-                templatesRenderAsynchronously: true,
-                integrationOptions: {
-                    templates: {
-                        asyncTemplate: {
-                            render({ container, onRendered }) {
-                                setTimeout(() => {
-                                    $('<div>').appendTo(container).dxButton({ text: 'B' });
-                                    onRendered();
-                                });
-                            },
-                        },
-                    },
-                },
-            });
+            ], 0, asyncTemplateOptions);
             clock.tick(10);
             helpers.press('ArrowDown', getActiveElement());
             this.assertFocusedMenuItem(assert, 1, 'B is focused initially');
@@ -5385,6 +5445,27 @@ QUnit.module('Focus restore — item of the opened overflow menu is changed (T13
 
             this.assertFocusedMenuItem(assert, 1, 'B is focused');
             this.assertMenuTabStop(assert, 1);
+        } finally {
+            clock.restore();
+        }
+    });
+
+    QUnit.test('menu does not take focus from an element focused before asynchronous templates are rendered', function(assert) {
+        const clock = sinon.useFakeTimers();
+
+        try {
+            this.openMenu([
+                menuButtonItem('A'),
+                { locateInMenu: 'always', template: 'asyncTemplate' },
+            ], 0, asyncTemplateOptions);
+            clock.tick(10);
+            const outsideButton = $('<button>').appendTo('#qunit-fixture').get(0);
+
+            this.toolbar.option('items[0].options.text', 'New text');
+            outsideButton.focus();
+            clock.tick(10);
+
+            assert.strictEqual(getActiveElement(), outsideButton, 'outside button is focused');
         } finally {
             clock.restore();
         }

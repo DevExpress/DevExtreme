@@ -1,5 +1,6 @@
 import type { ToolbarItemComponent } from '@js/common';
 import type { DataSourceOptions } from '@js/common/data';
+import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { each } from '@js/core/utils/iterator';
@@ -46,6 +47,8 @@ export default class ToolbarMenuList extends ListBase {
   _onTabPress?: () => void;
 
   _pendingFocusTarget?: FocusRestoreTarget;
+
+  _pendingFocusedItem?: Item;
 
   protected _activeStateUnit(): string {
     return `.${TOOLBAR_MENU_ACTION_CLASS}:not(.${TOOLBAR_HIDDEN_BUTTON_GROUP_CLASS})`;
@@ -292,7 +295,9 @@ export default class ToolbarMenuList extends ListBase {
   _invalidate(): void {
     const captured = this._navigator?.captureFocusedItem();
     if (captured !== undefined) {
+      const activeElement = domAdapter.getActiveElement(this.$element().get(0));
       this._pendingFocusTarget = captured ?? undefined;
+      this._pendingFocusedItem = this._getItemData($(activeElement).closest(this._itemSelector()));
     }
 
     super._invalidate();
@@ -301,11 +306,21 @@ export default class ToolbarMenuList extends ListBase {
   _postProcessRenderItems(): void {
     super._postProcessRenderItems();
     this._resetRovingTabIndex();
+    this._restorePendingFocus();
+  }
 
+  _restorePendingFocus(): void {
+    const { items = [] } = this.option();
     const target = this._pendingFocusTarget;
+    // The item can change its position when other items enter or leave the menu
+    const itemIndex = items.findIndex((item) => item === this._pendingFocusedItem);
+    const isFocusOutside = this._navigator?.captureFocusedItem() === null;
+
     this._pendingFocusTarget = undefined;
-    if (target !== undefined) {
-      this._navigator?.restoreFocus(target);
+    this._pendingFocusedItem = undefined;
+
+    if (target !== undefined && !isFocusOutside) {
+      this._navigator?.restoreFocus(itemIndex >= 0 ? itemIndex : target);
     }
   }
 
