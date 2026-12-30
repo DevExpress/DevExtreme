@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: ['25_2','26_1', '26_2']
+        branch: ['25_2', '26_1', '26_2']
 
     steps:
       - name: Run Repository Check (${{ matrix.branch }})
