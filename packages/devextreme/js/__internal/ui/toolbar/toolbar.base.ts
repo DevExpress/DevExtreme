@@ -300,6 +300,10 @@ class ToolbarBase<
     this._navigator?.resetRovingTabIndex(this._itemContainer());
   }
 
+  _restoreRovingTabIndex(keepOnlyActiveItem: boolean): void {
+    this._navigator?.restoreRovingTabIndex(this._itemContainer(), keepOnlyActiveItem);
+  }
+
   _handleActivationAtNavLevel($focused: dxElementWrapper, e: KeyboardEvent): void {
     if ($focused.length && !isItemComponentOpened($focused) && this._isOverflowItem($focused)) {
       e.preventDefault();
@@ -680,6 +684,7 @@ class ToolbarBase<
   _visibilityChanged(visible: boolean): void {
     if (visible) {
       this._arrangeItems();
+      this._restoreRovingTabIndex(false);
     }
   }
 
@@ -723,6 +728,13 @@ class ToolbarBase<
         this._updateFocusableItemsTabIndex();
         break;
       case 'grouped':
+        break;
+      case 'visible':
+        super._optionChanged(args);
+
+        if (value) {
+          this._restoreRovingTabIndex(false);
+        }
         break;
       default:
         super._optionChanged(args);
