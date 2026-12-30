@@ -33,7 +33,7 @@ const inProgress = ref(false);
 const progressValue = computed(() => maxValue - seconds.value);
 const statusFormat = (ratio: number) => `Loading: ${ratio * 100}%`;
 const time = (value: number) => `00:00:${(`0${value}`).slice(-2)}`;
-let intervalId: number;
+let intervalId: ReturnType<typeof setInterval>;
 
 function onButtonClick() {
   if (inProgress.value) {
