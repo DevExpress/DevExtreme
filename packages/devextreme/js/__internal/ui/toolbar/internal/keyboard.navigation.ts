@@ -98,6 +98,9 @@ export class RovingTabIndexController {
     this.detach();
     this.attachCaptureHandler();
     attachedControllers.add(this);
+
+    const focused = $(this.host.option().focusedElement).get(0);
+    this.activePosition = Math.max(0, this.getAllItems().indexOf(focused));
   }
 
   detach(): void {

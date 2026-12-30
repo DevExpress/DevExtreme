@@ -6641,6 +6641,22 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         assert.deepEqual(this.getTabStops(), [], 'no tab stops');
     });
 
+    [
+        { name: 'tabIndex', changes: [{ tabIndex: 1 }] },
+        { name: 'focusStateEnabled', changes: [{ focusStateEnabled: false }, { focusStateEnabled: true }] },
+    ].forEach(({ name, changes }) => {
+        QUnit.test(`last visited button keeps the tab stop after ${name} of the toolbar is changed`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+            helpers.focusItemAt(toolbar, 1);
+            getActiveElement().blur();
+
+            changes.forEach((change) => toolbar.option(change));
+            this.pressTab();
+
+            assert.deepEqual(this.getTabStops(), ['B'], 'B is the only tab stop');
+        });
+    });
+
     QUnit.test('toolbar does not add its own Tab handler to the document', function(assert) {
         const addListener = sinon.spy(document, 'addEventListener');
 
