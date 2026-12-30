@@ -34,7 +34,7 @@ export const ACTIVE_STATE_CLASS = 'dx-state-active';
 export const FOCUSED_STATE_CLASS = 'dx-state-focused';
 export const HOVER_STATE_CLASS = 'dx-state-hover';
 export const SCREEN_READER_ONLY_CLASS = 'dx-screen-reader-only';
-const INVISIBLE_STATE_CLASS = 'dx-state-invisible';
+export const INVISIBLE_STATE_CLASS = 'dx-state-invisible';
 
 export const EMPTY_ACTIVE_STATE_UNIT = '';
 const DEFAULT_FEEDBACK_HIDE_TIMEOUT = 400;

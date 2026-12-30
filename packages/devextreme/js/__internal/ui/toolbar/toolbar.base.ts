@@ -680,7 +680,6 @@ class ToolbarBase<
   _visibilityChanged(visible: boolean): void {
     if (visible) {
       this._arrangeItems();
-      this._updateFocusableItemsTabIndex();
     }
   }
 
