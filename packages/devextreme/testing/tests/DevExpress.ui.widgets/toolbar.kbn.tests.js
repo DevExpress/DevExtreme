@@ -5859,6 +5859,31 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         this.assertTabStop(assert, 2, 'C is still the tab stop');
     });
 
+    ['disabled', 'options.disabled'].forEach((property) => {
+        QUnit.test(`${property}: disabling the last visited item moves the tab stop to the next item`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+            helpers.focusItemAt(toolbar, 1);
+            getActiveElement().blur();
+
+            toolbar.option(`items[1].${property}`, true);
+            this.assertTabStop(assert, 2, 'C is the tab stop when B is disabled');
+
+            toolbar.option(`items[1].${property}`, false);
+            this.assertTabStop(assert, 1, 'B is the tab stop when B is enabled');
+        });
+
+        QUnit.test(`${property}: last visited re-rendered item keeps the tab stop when another item is disabled`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+            helpers.focusItemAt(toolbar, 1);
+            getActiveElement().blur();
+            toolbar.option('items[1].options.text', 'B2');
+
+            toolbar.option(`items[2].${property}`, true);
+
+            this.assertTabStop(assert, 1, 'B is still the tab stop');
+        });
+    });
+
     QUnit.test('last visited item of the second group keeps the tab stop when it is re-rendered', function(assert) {
         const toolbar = helpers.createToolbar([
             { items: [buttonItem('A'), buttonItem('B')] },
