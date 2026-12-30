@@ -141,7 +141,7 @@ const helpers = {
 
     assertTabStops(assert, $toolbar, expected, message) {
         const stops = $toolbar
-            .find('[tabindex], button, input')
+            .find('[tabindex], button, input, a')
             .filter((_, element) => element.tabIndex >= 0 && element.getClientRects().length > 0)
             .toArray()
             .map((element) => element.classList.contains(DROP_DOWN_MENU_BUTTON_CLASS) ? 'overflow' : $(element).text());
@@ -6478,8 +6478,11 @@ QUnit.module('Roving tabindex — template with hidden content (T1339832)', modu
     [
         ['hidden button', '<button type="button" hidden>H</button><button type="button">T</button>'],
         ['hidden input', '<input type="hidden"><button type="button">T</button>'],
+        ['hidden link', '<a href="#" hidden>H</a><a href="#">T</a>'],
+        ['hidden button after the visible one', '<button type="button">T</button><button type="button" hidden>H</button>'],
+        ['hidden link after the visible one', '<a href="#">T</a><a href="#" hidden>H</a>'],
     ].forEach(([name, markup]) => {
-        QUnit.test(`${name} does not take the tab stop from the visible button`, function(assert) {
+        QUnit.test(`${name} does not take the tab stop from the visible element`, function(assert) {
             helpers.createToolbar([{ template: () => $('<div>').html(markup), locateInMenu: 'never' }]);
 
             helpers.assertTabStops(assert, this.$element, ['T']);
@@ -6494,14 +6497,14 @@ QUnit.module('Roving tabindex — template with hidden content (T1339832)', modu
             helpers.focusItemAt(toolbar, 0);
 
             helpers.press('ArrowRight', getActiveElement());
-            assert.strictEqual(getActiveElement().textContent, 'T', 'visible button of the template is focused');
+            assert.strictEqual(getActiveElement().textContent, 'T', 'visible element of the template is focused');
             helpers.assertTabStops(assert, this.$element, ['T']);
 
             helpers.press('ArrowRight', getActiveElement());
             assert.strictEqual(getActiveElement(), helpers.getItemElement(toolbar, 2).find(`.${BUTTON_CLASS}`).get(0), 'B is focused');
 
             helpers.press('ArrowLeft', getActiveElement());
-            assert.strictEqual(getActiveElement().textContent, 'T', 'visible button of the template is focused again');
+            assert.strictEqual(getActiveElement().textContent, 'T', 'visible element of the template is focused again');
 
             helpers.press('ArrowLeft', getActiveElement());
             assert.strictEqual(getActiveElement(), helpers.getItemElement(toolbar, 0).find(`.${BUTTON_CLASS}`).get(0), 'A is focused');
