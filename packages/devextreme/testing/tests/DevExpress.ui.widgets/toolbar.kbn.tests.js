@@ -5320,13 +5320,22 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
             this.assertTabStop(assert, 1, 'B is the tab stop');
         });
 
-        QUnit.test(`${property}: hiding the focused item leaves the tab stop on a visible item`, function(assert) {
+        QUnit.test(`${property}: hiding the focused item moves the tab stop to the next item`, function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
             helpers.focusItemAt(toolbar, 1);
 
             toolbar.option(`items[1].${property}`, false);
 
-            this.assertTabStop(assert, 0, 'A is the tab stop');
+            this.assertTabStop(assert, 2, 'C is the tab stop');
+        });
+
+        QUnit.test(`${property}: hiding the last focused item moves the tab stop to the previous item`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+            helpers.focusItemAt(toolbar, 2);
+
+            toolbar.option(`items[2].${property}`, false);
+
+            this.assertTabStop(assert, 1, 'B is the tab stop');
         });
 
         QUnit.test(`${property}: last visited item is the only tab stop after it is hidden and shown again`, function(assert) {
@@ -5390,21 +5399,16 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
             helpers.assertActiveTabIndex(assert, this.getItem(2), 0, 'C keeps its tab stop');
         });
 
-        QUnit.test(`${property}: re-rendered items keep their own tab stops when another item is hidden and shown`, function(assert) {
+        QUnit.test(`${property}: re-rendered items do not add tab stops when another item is hidden and shown`, function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
             toolbar.option('items[1].options.text', 'B2');
             toolbar.option('items[2].options.text', 'C2');
 
             toolbar.option(`items[2].${property}`, false);
-
-            helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A keeps its tab stop when C is hidden');
-            helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop when C is hidden');
+            this.assertTabStop(assert, 0, 'A is the tab stop when C is hidden');
 
             toolbar.option(`items[2].${property}`, true);
-
-            helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A keeps its tab stop when C is shown');
-            helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop when C is shown');
-            helpers.assertActiveTabIndex(assert, this.getItem(2), 0, 'C keeps its tab stop when it is shown');
+            this.assertTabStop(assert, 0, 'A is the tab stop when C is shown');
         });
 
         QUnit.test(`${property}: tab stop follows focus after the first item is shown again`, function(assert) {
@@ -5581,7 +5585,7 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         this.assertTabStop(assert, 1, 'B is the tab stop');
     });
 
-    QUnit.test('focusing a re-rendered item after another item is hidden keeps the tab stop of the third one', function(assert) {
+    QUnit.test('focused re-rendered item is the only tab stop after another item is hidden', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
         toolbar.option('items[0].options.text', 'A2');
         toolbar.option('items[1].options.text', 'B2');
@@ -5589,8 +5593,7 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
 
         this.getButtonElement(1).focus();
 
-        helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A keeps its tab stop');
-        helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop');
+        this.assertTabStop(assert, 1, 'B is the tab stop');
     });
 
     QUnit.test('hiding the item with the tab stop skips the next item with options.visible: false', function(assert) {
@@ -5831,13 +5834,42 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         });
     });
 
-    QUnit.test('item keeps its own tab stop after its options are replaced with a new object', function(assert) {
-        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+    [
+        { name: 'options.text', change: { 'items[1].options.text': 'B2' } },
+        { name: 'new options object', change: { 'items[1].options': { text: 'B2' } } },
+        { name: 'new item object', change: { 'items[1]': buttonItem('B2') } },
+        { name: 'new options objects of all items', change: { 'items[0].options': { text: 'A' }, 'items[1].options': { text: 'B' } } },
+    ].forEach(({ name, change }) => {
+        QUnit.test(`re-rendered item does not add a tab stop (${name})`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
 
-        toolbar.option('items[1].options', { text: 'B2' });
+            toolbar.option(change);
 
-        helpers.assertActiveTabIndex(assert, this.getItem(0), 0, 'A keeps its tab stop');
-        helpers.assertActiveTabIndex(assert, this.getItem(1), 0, 'B keeps its tab stop');
+            this.assertTabStop(assert, 0, 'A is the tab stop');
+        });
+    });
+
+    QUnit.test('last visited item keeps the tab stop when another item is re-rendered', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 2);
+        getActiveElement().blur();
+
+        toolbar.option('items[1].options.text', 'B2');
+
+        this.assertTabStop(assert, 2, 'C is still the tab stop');
+    });
+
+    QUnit.test('last visited item of the second group keeps the tab stop when it is re-rendered', function(assert) {
+        const toolbar = helpers.createToolbar([
+            { items: [buttonItem('A'), buttonItem('B')] },
+            { items: [buttonItem('C'), buttonItem('D')] },
+        ], { grouped: true });
+        helpers.focusItemAt(toolbar, 2);
+        getActiveElement().blur();
+
+        toolbar.option('items[1].items[0].options.text', 'C2');
+
+        this.assertTabStop(assert, 2, 'C is still the tab stop');
     });
 
     [
@@ -5912,6 +5944,41 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
                 });
             });
         });
+    });
+});
+
+QUnit.module('Roving tabindex — editor is re-rendered (T1339832)', moduleConfig, function() {
+    [
+        ...EDITOR_FIXTURES.textInput,
+        ...EDITOR_FIXTURES.toggle,
+        ...EDITOR_FIXTURES.collection,
+        { widget: 'dxMenu', options: { items: [{ text: 'A' }] } },
+    ].forEach(({ widget, options }) => {
+        QUnit.test(`${widget}: last visited editor is the only tab stop and arrow navigation leaves it`, function(assert) {
+            const toolbar = helpers.createToolbarWithEditorBetweenButtons(widget, options);
+            helpers.focusItemAt(toolbar, 1);
+            getActiveElement().blur();
+
+            toolbar.option('items[1].options', { ...options });
+
+            const $items = helpers.getAvailableItems(toolbar);
+            const focusTarget = helpers.findFocusTarget($items.eq(1)).get(0);
+            assert.deepEqual(this.$element.find('[tabindex="0"]').toArray(), [focusTarget], 'the editor is the only tab stop');
+
+            focusTarget.focus();
+            helpers.press('ArrowRight', focusTarget);
+
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget($items.eq(2)).get(0), 'the next item is focused');
+        });
+    });
+
+    QUnit.test('input of the first editor is not a tab stop after the value is changed', function(assert) {
+        const toolbar = helpers.createToolbar([editorItem('dxTextBox', { value: 'A' }), buttonItem('B')]);
+
+        toolbar.option('items[0].options.value', 'A2');
+
+        const editor = this.$element.find(`.${TEXTBOX_CLASS}`).get(0);
+        assert.deepEqual(this.$element.find('[tabindex="0"]').toArray(), [editor], 'the editor is the only tab stop');
     });
 });
 
@@ -6178,13 +6245,13 @@ QUnit.module('Roving tabindex — tab stop is checked when Tab is pressed (T1339
         assert.deepEqual(this.getTabStops(), ['A'], 'A is the only tab stop');
     });
 
-    QUnit.test('re-rendered items keep their own tab stops', function(assert) {
+    QUnit.test('re-rendered item does not add a tab stop', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
         toolbar.option('items[1].options.text', 'B2');
 
         this.pressTab();
 
-        assert.deepEqual(this.getTabStops(), ['A', 'B2'], 'tab stops are not changed');
+        assert.deepEqual(this.getTabStops(), ['A'], 'A is the only tab stop');
     });
 
     QUnit.test('tab stop is not changed by other keys', function(assert) {

@@ -4,7 +4,7 @@ import { isCommandKeyPressed } from '@js/common/core/events/utils';
 import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
-import readyCallbacks from '@js/core/utils/ready_callbacks';
+import { hasWindow } from '@js/core/utils/window';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
 import { tabbable } from '@ts/core/utils/selectors';
@@ -22,7 +22,6 @@ import {
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
-  isItemDisabled,
 } from '@ts/ui/toolbar/internal/roving.utils';
 import type ToolbarMenuList from '@ts/ui/toolbar/internal/toolbar.menu.list';
 import type ToolbarBase from '@ts/ui/toolbar/toolbar.base';
@@ -64,20 +63,15 @@ const handleTab = (e: KeyboardEvent): void => {
   }
 };
 
-readyCallbacks.add(() => {
+if (hasWindow()) {
   domAdapter.listen(domAdapter.getDocument(), 'keydown', handleTab, true);
-});
+}
 
 export class RovingTabIndexController {
   private captureHandler?: (e: KeyboardEvent) => void;
 
-  private $prevActiveItem?: dxElementWrapper;
-
-  // Has the tab stop although the user has not focused it yet
-  private $initialActiveItem?: dxElementWrapper;
-
-  // The initial item has the tab stop only because no other item had one
-  private isInitialItemSubstitute = false;
+  // Position of the last visited item among all the items, including hidden ones
+  private activePosition = 0;
 
   constructor(
     private readonly host: RovingTabIndexHost,
@@ -109,7 +103,7 @@ export class RovingTabIndexController {
   detach(): void {
     this.detachCaptureHandler();
     attachedControllers.delete(this);
-    this.$prevActiveItem = undefined;
+    this.activePosition = 0;
   }
 
   private getKeyToLocation(): Record<string, string> {
@@ -365,29 +359,11 @@ export class RovingTabIndexController {
   }
 
   updateRovingTabIndex($activeItem?: dxElementWrapper): void {
-    const $prev = this.$prevActiveItem;
-    const prev = $prev?.get(0);
-    const next = $activeItem?.get(0);
-
-    this.resetInitialActiveItem();
-
-    if ($prev && prev && prev !== next && prev.isConnected) {
-      applyItemTabIndex($prev, -1);
-    }
-
     if ($activeItem?.length) {
-      applyItemTabIndex($activeItem, this.getItemTabIndex($activeItem));
-      this.$prevActiveItem = $activeItem;
-      return;
+      this.activePosition = this.getAllItems().indexOf($activeItem.get(0));
     }
 
-    const $first = this.host._getAvailableItems().first();
-    if ($first.length) {
-      applyItemTabIndex($first, this.getItemTabIndex($first));
-      this.$prevActiveItem = $first;
-    } else {
-      this.$prevActiveItem = undefined;
-    }
+    this.restoreRovingTabIndex();
   }
 
   resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
@@ -397,81 +373,40 @@ export class RovingTabIndexController {
       return true;
     });
 
-    this.$prevActiveItem = undefined;
-    this.$initialActiveItem = undefined;
+    const $focused = $(this.host.option().focusedElement);
+    const focusedEl = $focused.get(0);
+    const isFocusedAvailable = !!focusedEl
+      && this.host._getAvailableItems().toArray().includes(focusedEl);
 
-    const $newActive = this.getDefaultActiveItem();
-
-    if (!$newActive.length) {
-      return;
-    }
-
-    applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
-
-    if ($newActive.is($(this.host.option().focusedElement))) {
-      this.$prevActiveItem = $newActive;
-    } else {
-      this.$initialActiveItem = $newActive;
-      this.isInitialItemSubstitute = false;
-    }
+    this.activePosition = 0;
+    this.updateRovingTabIndex(isFocusedAvailable ? $focused : undefined);
   }
 
   // The hidden item keeps its tabindex: Chrome blurs a hidden focused element
   // as soon as its tabindex becomes -1, and focus cannot be restored after that.
   restoreRovingTabIndex(): void {
-    this.removeDisabledItemsTabStops();
-
-    const available = this.host._getAvailableItems().toArray();
-    const $active = this.getDefaultActiveItem();
-    const isInitialItemActual = !this.isInitialItemSubstitute
-      && this.$initialActiveItem?.is($active)
-      && this.hasTabStop($active);
-
-    if (!$active.length || isInitialItemActual) {
-      return;
-    }
-
-    this.resetInitialActiveItem();
-
-    const tabStops = available.filter((item) => this.hasTabStop($(item)));
-
-    if (!tabStops.length) {
-      applyItemTabIndex($active, this.getItemTabIndex($active));
-      this.$initialActiveItem = $active;
-      this.isInitialItemSubstitute = true;
-    } else if (tabStops.length === 1 && !this.$prevActiveItem?.get(0)?.isConnected) {
-      this.$prevActiveItem = $(tabStops);
-    }
-  }
-
-  private removeDisabledItemsTabStops(): void {
-    const { disabled } = this.host.option();
-
-    this.host._getVisibleItems().toArray()
-      .filter((item) => isItemDisabled($(item), !!disabled))
-      .forEach((item) => { applyItemTabIndex($(item), -1); });
-  }
-
-  private resetInitialActiveItem(): void {
-    if (this.$initialActiveItem) {
-      applyItemTabIndex(this.$initialActiveItem, -1);
-      this.$initialActiveItem = undefined;
-    }
-  }
-
-  private getDefaultActiveItem(): dxElementWrapper {
-    const focused = $(this.host.option().focusedElement).get(0);
+    const allItems = this.getAllItems();
     const candidates = this.host._getAvailableItems().toArray()
       .filter((item) => this.getItemTabIndex($(item)) >= 0);
+    const active = candidates.find((item) => allItems.indexOf(item) >= this.activePosition)
+      ?? candidates[candidates.length - 1];
 
-    return $(candidates.includes(focused) ? focused : candidates[0]);
+    this.host._getVisibleItems().toArray()
+      .filter((item) => item !== active)
+      .forEach((item) => { applyItemTabIndex($(item), -1); });
+
+    if (active && !this.hasOneInnerTabStop($(active))) {
+      applyItemTabIndex($(active), this.getItemTabIndex($(active)));
+    }
   }
 
-  private hasTabStop($item: dxElementWrapper): boolean {
-    const $plainTargets = getPlainItemFocusTargets($item);
-    const $targets = $plainTargets.length ? $plainTargets : this.host._getItemFocusTarget($item);
+  private getAllItems(): Element[] {
+    return this.host._itemContainer().find(this.options.itemsSelector).toArray();
+  }
 
-    return !!$targets?.is(tabbable);
+  // The user can leave the toolbar from any link of a template, not only from the first one
+  private hasOneInnerTabStop($item: dxElementWrapper): boolean {
+    return getPlainItemFocusTargets($item).filter(tabbable).length === 1;
   }
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {

@@ -149,8 +149,6 @@ class Toolbar extends ToolbarBase<Properties> {
   ): void {
     // @ts-expect-error ts-error
     const isDisabledChange = property === 'disabled' || property === 'options.disabled';
-    // @ts-expect-error ts-error
-    const isVisibleChange = property === 'visible' || property === 'options' || property === 'options.visible';
     const isMenuItem = this._isMenuItem(item);
 
     const captured = isDisabledChange && value && !isMenuItem
@@ -172,7 +170,7 @@ class Toolbar extends ToolbarBase<Properties> {
           this._navigator?.restoreFocus(captured);
         }
       }
-    } else if (isVisibleChange) {
+    } else {
       this._restoreRovingTabIndex();
     }
 
