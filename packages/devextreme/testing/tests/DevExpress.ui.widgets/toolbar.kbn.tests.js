@@ -5533,6 +5533,25 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         this.assertTabStop(assert, 1, 'B is still the tab stop');
     });
 
+    QUnit.test('button created hidden is the tab stop after the application shows it', function(assert) {
+        helpers.createToolbar([buttonItem('A', { options: { visible: false } })]);
+
+        this.$element.find(`.${BUTTON_CLASS}`).dxButton('instance').option('visible', true);
+
+        this.assertTabStop(assert, 0, 'A is the tab stop');
+    });
+
+    QUnit.test('button of a template created hidden is the tab stop after the application shows it', function(assert) {
+        helpers.createToolbar([{
+            locateInMenu: 'never',
+            template: () => $('<div>').dxButton({ text: 'A', visible: false }),
+        }]);
+
+        this.$element.find(`.${BUTTON_CLASS}`).dxButton('instance').option('visible', true);
+
+        this.assertTabStop(assert, 0, 'A is the tab stop');
+    });
+
     ['shrink', 'push', 'overlap'].forEach((openedStateMode) => {
         QUnit.module(`toolbar in a closed drawer (${openedStateMode})`, {
             beforeEach: function() {
