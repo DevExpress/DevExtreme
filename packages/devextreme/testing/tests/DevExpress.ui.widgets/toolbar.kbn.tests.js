@@ -3393,10 +3393,15 @@ QUnit.module('Template items: elements that cannot be focused', moduleConfig, fu
             });
         });
 
-        QUnit.test(`arrow keys skip the ${name} after the only visible button`, function(assert) {
-            createTemplateToolbar(['<button type="button">T</button>', element]);
+        [
+            { position: 'before', elements: [element, '<button type="button">T</button>'] },
+            { position: 'after', elements: ['<button type="button">T</button>', element] },
+        ].forEach(({ position, elements }) => {
+            QUnit.test(`arrow keys skip the ${name} ${position} the only visible button`, function(assert) {
+                createTemplateToolbar(elements);
 
-            assert.deepEqual(pressAndGetFocused(['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']), ['T', 'B', 'T', 'A']);
+                assert.deepEqual(pressAndGetFocused(['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']), ['T', 'B', 'T', 'A']);
+            });
         });
     });
 
