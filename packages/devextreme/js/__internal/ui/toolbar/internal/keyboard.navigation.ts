@@ -394,12 +394,19 @@ export class RovingTabIndexController {
       ?? candidates[candidates.length - 1];
 
     this.host._getVisibleItems().toArray()
-      .filter((item) => item !== active)
+      .filter((item) => item !== active && !this.isNestedItem(item))
       .forEach((item) => { applyItemTabIndex($(item), -1); });
 
     if (active && !this.hasOneInnerTabStop($(active))) {
       applyItemTabIndex($(active), this.getItemTabIndex($(active)));
     }
+  }
+
+  // Items of another toolbar, for example of a popup opened inside an item
+  private isNestedItem(item: Element): boolean {
+    const parentItem = $(item).parent().closest(this.options.itemsSelector).get(0);
+
+    return this.root.contains(parentItem);
   }
 
   private getAllItems(): Element[] {
