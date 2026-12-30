@@ -297,7 +297,7 @@ class ToolbarBase<
   }
 
   _resetRovingTabIndex(): void {
-    this._navigator?.resetRovingTabIndex(this._itemContainer());
+    this._navigator?.resetRovingTabIndex();
   }
 
   _restoreRovingTabIndex(): void {

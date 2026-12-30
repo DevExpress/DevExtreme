@@ -368,12 +368,8 @@ export class RovingTabIndexController {
     this.restoreRovingTabIndex();
   }
 
-  resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
-    const $allItems = itemsContainer.find(this.options.itemsSelector);
-    $allItems.each((_index: number, item: Element): boolean => {
-      applyItemTabIndex($(item), -1);
-      return true;
-    });
+  resetRovingTabIndex(): void {
+    this.getAllItems().forEach((item) => { applyItemTabIndex($(item), -1); });
 
     const $focused = $(this.host.option().focusedElement);
     const focusedEl = $focused.get(0);
