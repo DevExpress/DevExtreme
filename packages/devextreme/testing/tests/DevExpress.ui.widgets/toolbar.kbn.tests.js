@@ -5884,6 +5884,20 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         });
     });
 
+    QUnit.test('re-rendered disabled item leaves the tab sequence when another item is disabled if allowKeyboardNavigation is false', function(assert) {
+        const toolbar = helpers.createToolbar(
+            [buttonItem('A', { disabled: true }), buttonItem('B'), buttonItem('C')],
+            { allowKeyboardNavigation: false },
+        );
+        toolbar.option('items[0].options.text', 'A2');
+
+        toolbar.option('items[1].disabled', true);
+
+        helpers.assertActiveTabIndex(assert, this.getItem(0), -1, 'A is not in the tab sequence');
+        helpers.assertActiveTabIndex(assert, this.getItem(1), -1, 'B is not in the tab sequence');
+        helpers.assertActiveTabIndex(assert, this.getItem(2), 0, 'C keeps its tab stop');
+    });
+
     QUnit.test('last visited item of the second group keeps the tab stop when it is re-rendered', function(assert) {
         const toolbar = helpers.createToolbar([
             { items: [buttonItem('A'), buttonItem('B')] },
