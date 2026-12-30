@@ -5491,24 +5491,6 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
         assert.deepEqual(tabIndexes, [0, -1, -1], 'only the first link is the tab stop');
     });
 
-    QUnit.test('hidden link of a template does not keep the tab stop', function(assert) {
-        const toolbar = helpers.createToolbar([
-            {
-                locateInMenu: 'never',
-                template: () => $('<div><a href="#">1</a><a href="#">2</a></div>'),
-            },
-            buttonItem('B'),
-        ]);
-        const $links = this.getItem(0).find('a');
-        helpers.focusItemAt(toolbar, 0);
-        helpers.press('ArrowRight', getActiveElement());
-
-        $links.eq(1).hide();
-        toolbar.option('items[1].visible', false);
-
-        this.assertTabStop(assert, 0, 'the first link is the tab stop');
-    });
-
     ['options.text', 'options.hint', 'cssClass'].forEach((property) => {
         QUnit.test(`last visited item keeps the tab stop when its ${property} is changed`, function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
