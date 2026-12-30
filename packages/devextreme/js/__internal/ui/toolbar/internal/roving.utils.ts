@@ -1,5 +1,6 @@
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import type { Item } from '@js/ui/toolbar';
 import type Widget from '@ts/core/widget/widget';
 import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
 import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
@@ -42,10 +43,6 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
   }
   const $component = $item.find(`.${WIDGET_CLASS}`).first();
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
-}
-
-function isItemComponentHidden($item: dxElementWrapper): boolean {
-  return getItemComponentInstance($item)?.option('visible') === false;
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
@@ -155,10 +152,11 @@ export function getAvailableItems(
   $visibleItems: dxElementWrapper,
   hostDisabledState: boolean,
   resolveFocusTarget: ($item: dxElementWrapper) => dxElementWrapper | undefined,
+  getItemData: ($item: dxElementWrapper) => Item | undefined,
 ): dxElementWrapper {
   const elements = $visibleItems.toArray().filter(
     (item) => !isItemDisabled($(item), hostDisabledState)
-      && !isItemComponentHidden($(item))
+      && getItemData($(item))?.options?.visible !== false
       && !!resolveFocusTarget($(item))?.length,
   );
 

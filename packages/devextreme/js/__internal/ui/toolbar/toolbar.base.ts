@@ -243,6 +243,7 @@ class ToolbarBase<
       this._getVisibleItems($itemElements),
       !!this.option().disabled,
       ($item) => this._getItemFocusTarget($item),
+      ($item) => this._getItemData($item),
     );
   }
 
