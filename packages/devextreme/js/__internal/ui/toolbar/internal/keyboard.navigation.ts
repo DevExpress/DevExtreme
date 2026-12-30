@@ -383,6 +383,8 @@ export class RovingTabIndexController {
   }
 
   resetRovingTabIndex(): void {
+    const lastPlainTarget = this.getLastPlainTarget();
+
     this.getAllItems().each((_index: number, item: Element): boolean => {
       applyItemTabIndex($(item), -1);
       return true;
@@ -394,7 +396,7 @@ export class RovingTabIndexController {
 
     if ($newActive.length) {
       applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
-      this.keepTabIndexOnActivePlainTarget($newActive);
+      this.keepTabIndexOnPlainTarget($newActive, lastPlainTarget);
       this.$prevActiveItem = $newActive;
     }
   }
@@ -437,14 +439,32 @@ export class RovingTabIndexController {
     return $(this.root).find(this.options.itemsSelector);
   }
 
-  private keepTabIndexOnActivePlainTarget($item: dxElementWrapper): void {
-    const active = domAdapter.getActiveElement(this.root);
-    const $targets = getPlainItemFocusTargets($item);
-    const $activeTarget = $targets.filter((_index, element) => element === active);
+  private getLastPlainTarget(): Element | undefined {
+    if (!this.$prevActiveItem) {
+      return undefined;
+    }
 
-    if ($activeTarget.length) {
+    return getPlainItemFocusTargets(this.$prevActiveItem)
+      .filter('[tabindex]:not([tabindex^="-"])')
+      .get(0);
+  }
+
+  private keepTabIndexOnPlainTarget($item: dxElementWrapper, lastTarget?: Element): void {
+    const $targets = getPlainItemFocusTargets($item);
+
+    if ($targets.length < 2) {
+      return;
+    }
+
+    const visibleTargets = filterVisible($targets, $item).toArray();
+    const active = domAdapter.getActiveElement(this.root);
+    const target = [active, lastTarget].find(
+      (element) => !!element && visibleTargets.includes(element),
+    );
+
+    if (target) {
       $targets.attr('tabIndex', -1);
-      $activeTarget.attr('tabIndex', this.getItemTabIndex($item));
+      $(target).attr('tabIndex', this.getItemTabIndex($item));
     }
   }
 
