@@ -51,6 +51,8 @@ import 'ui/date_range_box';
 import 'ui/color_box';
 import 'ui/tag_box';
 import 'ui/autocomplete';
+import 'ui/lookup';
+import 'ui/radio_group';
 import 'ui/switch';
 import 'ui/check_box';
 import 'ui/menu';
@@ -66,6 +68,7 @@ function getActiveElement() {
 }
 
 const TOOLBAR_SELECTOR = '#toolbar';
+const LOOKUP_FIELD_CLASS = 'dx-lookup-field';
 
 QUnit.testStart(function() {
     const markup = `
@@ -129,6 +132,16 @@ const helpers = {
             $items.eq(expectedIndex).get(0),
             message || `focusedElement is item #${expectedIndex}`,
         );
+    },
+
+    assertTabStops(assert, $container, expected, message) {
+        const stops = $container
+            .find('[tabindex], button, input, a')
+            .toArray()
+            .filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0)
+            .map((element) => $(element).text());
+
+        assert.deepEqual(stops, expected, message || 'visible tab stops');
     },
 
     assertOneTabStop(assert, $toolbar, message) {
@@ -550,6 +563,142 @@ QUnit.module('Enter/Exit: dxTabs in toolbar', moduleConfig, function() {
         helpers.assertFocusedItemAt(assert, toolbar, 1, 'ArrowUp keeps toolbar focus on tabs item');
         assert.strictEqual(tabs.option('selectedIndex'), selectedBefore - 1,
             'ArrowUp selects the previous tab');
+    });
+});
+
+QUnit.module('Enter/Exit: dxLookup', moduleConfig, function() {
+    const lookupItem = (options = {}, extra = {}) => editorItem('dxLookup', { items: ['L1', 'L2'], value: 'L1', ...options }, extra);
+    const lookupTemplateItem = () => ({
+        locateInMenu: 'never',
+        template: () => $('<div>').dxLookup({ items: ['L1', 'L2'], value: 'L1' }),
+    });
+    const getField = ($container) => $container.find(`.${LOOKUP_FIELD_CLASS}`).get(0);
+    const isOpened = ($container) => $container.find('.dx-lookup').dxLookup('option', 'opened');
+
+    [
+        { name: 'widget', item: lookupItem() },
+        { name: 'template', item: lookupTemplateItem() },
+    ].forEach(({ name, item }) => {
+        QUnit.test(`the field is the only tab stop (${name})`, function(assert) {
+            helpers.createToolbar([item, buttonItem('B')]);
+
+            helpers.assertTabStops(assert, this.$element, ['L1']);
+            assert.strictEqual(getField(this.$element).tabIndex, 0, 'the field is the tab stop');
+        });
+    });
+
+    QUnit.test('dxLookup is not a tab stop when another item is active', function(assert) {
+        helpers.createToolbar([buttonItem('A'), lookupItem()]);
+
+        helpers.assertTabStops(assert, this.$element, ['A']);
+    });
+
+    QUnit.test('arrow keys move focus to the field and away from it', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), lookupItem(), buttonItem('B')]);
+        helpers.focusItemAt(toolbar, 0);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        assert.strictEqual(getActiveElement(), getField(this.$element), 'the field has DOM focus');
+        helpers.assertTabStops(assert, this.$element, ['L1']);
+
+        helpers.press('ArrowRight', getActiveElement());
+
+        helpers.assertFocusedItemAt(assert, toolbar, 2);
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    [
+        { name: 'Enter', key: 'Enter' },
+        { name: 'Space', key: ' ' },
+        { name: 'Alt+ArrowDown', key: 'ArrowDown', modifiers: { altKey: true } },
+    ].forEach(({ name, key, modifiers }) => {
+        QUnit.test(`${name} opens dxLookup reached with an arrow key`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), lookupItem()]);
+            helpers.focusItemAt(toolbar, 0);
+            helpers.press('ArrowRight', getActiveElement());
+
+            helpers.press(key, getActiveElement(), modifiers);
+
+            assert.strictEqual(isOpened(this.$element), true);
+        });
+    });
+
+    QUnit.test('dxLookup in the overflow menu has one tab stop and is opened with Enter', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), lookupItem({}, { locateInMenu: 'always' })]);
+        const menu = helpers.getOverflowMenu(toolbar);
+        menu.option('opened', true);
+        const $list = helpers.getOverflowList(menu).$element();
+
+        helpers.assertTabStops(assert, $list, ['L1']);
+
+        getField($list).focus();
+        helpers.press('Enter', getActiveElement());
+
+        assert.strictEqual(isOpened($list), true);
+    });
+
+    QUnit.test('the tab stop stays on the active item when dxLookup is enabled', function(assert) {
+        const toolbar = helpers.createToolbar([lookupItem({ disabled: true }), buttonItem('B')]);
+        helpers.focusItemAt(toolbar, 0);
+
+        toolbar.option('items[0].options.disabled', false);
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    QUnit.test('the tab stop moves to the next item when the focused dxLookup is disabled', function(assert) {
+        const toolbar = helpers.createToolbar([lookupItem(), buttonItem('B')]);
+        helpers.focusItemAt(toolbar, 0);
+
+        toolbar.option('items[0].disabled', true);
+
+        helpers.assertTabStops(assert, this.$element, ['B']);
+    });
+
+    [
+        { name: 'first item', items: [lookupItem(), buttonItem('B')], expected: ['L1', 'B'] },
+        { name: 'second item', items: [buttonItem('A'), lookupItem()], expected: ['A', 'L1'] },
+        { name: 'item with a template', items: [buttonItem('A'), lookupTemplateItem()], expected: ['A', 'L1'] },
+        { name: 'disabled', items: [buttonItem('A'), lookupItem({ disabled: true })], expected: ['A'] },
+        { name: 'tabIndex: -1', items: [buttonItem('A'), lookupItem({ tabIndex: -1 })], expected: ['A'] },
+    ].forEach(({ name, items, expected }) => {
+        QUnit.test(`dxLookup has its own tab stop after allowKeyboardNavigation is turned off (${name})`, function(assert) {
+            const toolbar = helpers.createToolbar(items);
+
+            toolbar.option('allowKeyboardNavigation', false);
+
+            helpers.assertTabStops(assert, this.$element, expected);
+        });
+    });
+
+    QUnit.test('dxLookup has its own tabIndex after allowKeyboardNavigation is turned off', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), lookupItem({ tabIndex: 5 })]);
+
+        toolbar.option('allowKeyboardNavigation', false);
+
+        assert.strictEqual(getField(this.$element).tabIndex, 5);
+    });
+
+    QUnit.test('dxLookup in the opened overflow menu has its own tab stop after allowKeyboardNavigation is turned off', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('M', { locateInMenu: 'always' }),
+            lookupItem({}, { locateInMenu: 'always' }),
+        ]);
+        const menu = helpers.getOverflowMenu(toolbar);
+        menu.option('opened', true);
+        const $list = helpers.getOverflowList(menu).$element();
+        helpers.assertTabStops(assert, $list, ['M'], 'one tab stop while the navigation is on');
+
+        toolbar.option('allowKeyboardNavigation', false);
+
+        assert.strictEqual(getField($list).tabIndex, 0);
+    });
+
+    QUnit.test('dxLookup has its own tab stop when allowKeyboardNavigation is false', function(assert) {
+        helpers.createToolbar([lookupItem(), buttonItem('B')], { allowKeyboardNavigation: false });
+
+        helpers.assertTabStops(assert, this.$element, ['L1', 'B']);
     });
 });
 
@@ -3211,6 +3360,78 @@ QUnit.module('Template items', moduleConfig, function() {
             'keydown with Ctrl+Arrow reaches the nested group panel item');
         assert.strictEqual($(toolbar.option('focusedElement')).get(0), $templateItem.get(0),
             'toolbar does not navigate away on Ctrl+Arrow');
+    });
+});
+
+QUnit.module('Template items: elements that cannot be focused', moduleConfig, function() {
+    const createTemplateToolbar = (elements) => {
+        const toolbar = helpers.createToolbar([
+            buttonItem('A'),
+            { locateInMenu: 'never', template: () => $('<div>').html(elements.join('')) },
+            buttonItem('B'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+    };
+    const pressAndGetFocused = (keys) => keys.map((key) => {
+        helpers.press(key, getActiveElement());
+        return $(getActiveElement()).text();
+    });
+    const THERE_AND_BACK = ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft'];
+
+    [
+        { name: 'hidden button', element: '<button type="button" hidden>H</button>' },
+        { name: 'hidden link', element: '<a href="#" hidden>H</a>' },
+        { name: 'hidden input', element: '<input type="hidden">' },
+    ].forEach(({ name, element }) => {
+        ['first', 'second', 'last'].forEach((position, index) => {
+            QUnit.test(`arrow keys skip the ${name} (${position} in the template)`, function(assert) {
+                const elements = ['<button type="button">T1</button>', '<button type="button">T2</button>'];
+                elements.splice(index, 0, element);
+                createTemplateToolbar(elements);
+
+                assert.deepEqual(pressAndGetFocused(THERE_AND_BACK), ['T1', 'T2', 'B', 'T2', 'T1', 'A']);
+            });
+        });
+
+        QUnit.test(`arrow keys skip the ${name} after the only visible button`, function(assert) {
+            createTemplateToolbar(['<button type="button">T</button>', element]);
+
+            assert.deepEqual(pressAndGetFocused(['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']), ['T', 'B', 'T', 'A']);
+        });
+    });
+
+    [
+        { name: 'display: none', change: ($button) => $button.css('display', 'none') },
+        { name: 'visibility: hidden', change: ($button) => $button.css('visibility', 'hidden') },
+        { name: 'disabled', change: ($button) => $button.prop('disabled', true) },
+    ].forEach(({ name, change }) => {
+        QUnit.test(`arrow keys skip a button that becomes ${name}`, function(assert) {
+            createTemplateToolbar(['T1', 'T2', 'T3'].map((text) => `<button type="button">${text}</button>`));
+
+            change(this.$element.find('button').eq(1));
+
+            assert.deepEqual(pressAndGetFocused(THERE_AND_BACK), ['T1', 'T3', 'B', 'T3', 'T1', 'A']);
+        });
+    });
+
+    QUnit.test('hidden button that is shown later is not the second tab stop', function(assert) {
+        createTemplateToolbar(['<button type="button" hidden>H</button>', '<button type="button">T1</button>', '<button type="button">T2</button>']);
+        helpers.press('ArrowRight', getActiveElement());
+
+        this.$element.find('button').eq(0).prop('hidden', false);
+
+        helpers.assertTabStops(assert, this.$element, ['T1']);
+    });
+
+    QUnit.test('arrow keys leave dxRadioGroup in both directions', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('A'),
+            editorItem('dxRadioGroup', { items: ['1', '2'] }),
+            buttonItem('B'),
+        ]);
+        helpers.focusItemAt(toolbar, 0);
+
+        assert.deepEqual(pressAndGetFocused(['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']), ['12', 'B', '12', 'A']);
     });
 });
 
