@@ -106,7 +106,6 @@ export class RovingTabIndexController {
   detach(): void {
     this.detachCaptureHandler();
     attachedControllers.delete(this);
-    this.activePosition = 0;
   }
 
   private getKeyToLocation(): Record<string, string> {
