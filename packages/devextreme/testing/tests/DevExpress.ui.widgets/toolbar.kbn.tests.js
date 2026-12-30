@@ -5915,6 +5915,73 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
     });
 });
 
+QUnit.module('focusFirstItem — first item is not available', {
+    beforeEach: function() {
+        moduleConfig.beforeEach.apply(this, arguments);
+
+        this.getButton = (index) => this.$element.find(`.${BUTTON_CLASS}`).eq(index).dxButton('instance');
+    },
+    afterEach: function() {
+        moduleConfig.afterEach.apply(this, arguments);
+    },
+}, function() {
+    [
+        { name: 'visible', value: false },
+        { name: 'disabled', value: true },
+    ].forEach(({ name, value }) => {
+        QUnit.test(`${name} of the first button is changed directly`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+            this.getButton(0).option(name, value);
+
+            const isFocused = toolbar.focusFirstItem();
+
+            assert.strictEqual(isFocused, true, 'the toolbar has an item to focus');
+            assert.strictEqual($(getActiveElement()).text(), 'B', 'B is focused');
+        });
+
+        QUnit.test(`${name} of all buttons is changed directly`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+            this.getButton(0).option(name, value);
+            this.getButton(1).option(name, value);
+
+            const isFocused = toolbar.focusFirstItem();
+
+            assert.strictEqual(isFocused, false, 'the toolbar has no items to focus');
+        });
+    });
+
+    QUnit.test('first item is hidden by a style', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+        this.$element.find(`.${TOOLBAR_ITEM_CLASS}`).eq(0).hide();
+
+        toolbar.focusFirstItem();
+
+        assert.strictEqual($(getActiveElement()).text(), 'B', 'B is focused');
+    });
+
+    QUnit.test('first dxMenu is hidden directly', function(assert) {
+        const toolbar = helpers.createToolbar([
+            editorItem('dxMenu', { items: [{ text: 'Menu' }] }),
+            buttonItem('B'),
+        ]);
+        this.$element.find(`.${DX_MENU_CLASS}`).dxMenu('instance').option('visible', false);
+
+        toolbar.focusFirstItem();
+
+        assert.strictEqual($(getActiveElement()).text(), 'B', 'B is focused');
+    });
+
+    QUnit.test('last visited button is focused if it is available', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B')]);
+        helpers.focusItemAt(toolbar, 1);
+        getActiveElement().blur();
+
+        toolbar.focusFirstItem();
+
+        assert.strictEqual($(getActiveElement()).text(), 'B', 'B is focused');
+    });
+});
+
 QUnit.module('Tab key — toolbar does not intercept', moduleConfig, function() {
     QUnit.test('Tab does not invoke roving navigation and is not preventDefaulted', function(assert) {
         const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
