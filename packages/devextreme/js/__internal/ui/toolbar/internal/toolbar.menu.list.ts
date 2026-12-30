@@ -4,6 +4,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import { each } from '@js/core/utils/iterator';
 import type { DxEvent } from '@js/events';
+import type { Item as ListItem } from '@js/ui/list';
 import type { Item } from '@js/ui/toolbar';
 import { getPublicElement } from '@ts/core/element';
 import type { ActionConfig } from '@ts/core/widget/component';
@@ -11,6 +12,7 @@ import type { SupportedKeys } from '@ts/core/widget/widget';
 import type { ItemRenderInfo, ItemTemplate } from '@ts/ui/collection/collection_widget.base';
 import { ListBase } from '@ts/ui/list/list.base';
 import {
+  type FocusRestoreTarget,
   type RovingTabIndexController,
   setupRovingKeyboard,
 } from '@ts/ui/toolbar/internal/keyboard.navigation';
@@ -42,6 +44,8 @@ export default class ToolbarMenuList extends ListBase {
   _onEscapePress?: () => void;
 
   _onTabPress?: () => void;
+
+  _pendingFocusTarget?: FocusRestoreTarget;
 
   protected _activeStateUnit(): string {
     return `.${TOOLBAR_MENU_ACTION_CLASS}:not(.${TOOLBAR_HIDDEN_BUTTON_GROUP_CLASS})`;
@@ -268,9 +272,41 @@ export default class ToolbarMenuList extends ListBase {
     }
   }
 
+  _itemOptionChanged(
+    item: Item,
+    property: keyof ListItem,
+    value: unknown,
+    prevValue?: unknown,
+  ): void {
+    const captured = property === 'disabled' && value
+      ? this._navigator?.captureItemIfFocused(this._findItemElementByItem(item))
+      : undefined;
+
+    super._itemOptionChanged(item, property, value, prevValue);
+
+    if (captured !== undefined) {
+      this._navigator?.restoreFocus(captured);
+    }
+  }
+
+  _invalidate(): void {
+    const captured = this._navigator?.captureFocusedItem();
+    if (captured !== undefined) {
+      this._pendingFocusTarget = captured ?? undefined;
+    }
+
+    super._invalidate();
+  }
+
   _postProcessRenderItems(): void {
     super._postProcessRenderItems();
     this._resetRovingTabIndex();
+
+    const target = this._pendingFocusTarget;
+    this._pendingFocusTarget = undefined;
+    if (target !== undefined) {
+      this._navigator?.restoreFocus(target);
+    }
   }
 
   _itemClickHandler(
