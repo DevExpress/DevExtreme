@@ -61,6 +61,9 @@ export class RovingTabIndexController {
   // Has the tab stop although the user has not focused it yet
   private $initialActiveItem?: dxElementWrapper;
 
+  // The initial item has the tab stop only because no other item had one
+  private isInitialItemSubstitute = false;
+
   constructor(
     private readonly host: RovingTabIndexHost,
     private readonly options: RovingTabIndexOptions,
@@ -392,6 +395,7 @@ export class RovingTabIndexController {
       this.$prevActiveItem = $newActive;
     } else {
       this.$initialActiveItem = $newActive;
+      this.isInitialItemSubstitute = false;
     }
   }
 
@@ -400,8 +404,10 @@ export class RovingTabIndexController {
   restoreRovingTabIndex(): void {
     const available = this.host._getAvailableItems().toArray();
     const $active = this.getDefaultActiveItem();
+    const isInitialItemActual = !this.isInitialItemSubstitute
+      && this.$initialActiveItem?.is($active);
 
-    if (!available.length || this.$initialActiveItem?.is($active)) {
+    if (!available.length || isInitialItemActual) {
       return;
     }
 
@@ -412,6 +418,7 @@ export class RovingTabIndexController {
     if (!tabStops.length) {
       applyItemTabIndex($active, this.getItemTabIndex($active));
       this.$initialActiveItem = $active;
+      this.isInitialItemSubstitute = true;
     } else if (tabStops.length === 1 && !this.$prevActiveItem?.get(0)?.isConnected) {
       this.$prevActiveItem = $(tabStops);
     }

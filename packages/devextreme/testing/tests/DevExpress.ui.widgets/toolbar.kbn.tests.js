@@ -5329,6 +5329,17 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
             this.assertTabStop(assert, 0, 'A is the tab stop');
         });
 
+        QUnit.test(`${property}: last visited item is the only tab stop after it is hidden and shown again`, function(assert) {
+            const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+            helpers.focusItemAt(toolbar, 1);
+            getActiveElement().blur();
+
+            toolbar.option(`items[1].${property}`, false);
+            toolbar.option(`items[1].${property}`, true);
+
+            this.assertTabStop(assert, 1, 'B is the tab stop');
+        });
+
         QUnit.test(`${property}: hiding another item does not move focus and the tab stop`, function(assert) {
             const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
             helpers.focusItemAt(toolbar, 2);
@@ -5520,6 +5531,31 @@ QUnit.module('Roving tabindex — item visibility changed at runtime (T1339832)'
 
         assert.strictEqual(getActiveElement(), this.getButtonElement(1), 'B is still focused');
         this.assertTabStop(assert, 1, 'B is the tab stop');
+    });
+
+    QUnit.test('last visited item is the only tab stop after it is hidden and shown with new options objects', function(assert) {
+        const toolbar = helpers.createToolbar([buttonItem('A'), buttonItem('B'), buttonItem('C')]);
+        helpers.focusItemAt(toolbar, 1);
+        getActiveElement().blur();
+
+        toolbar.option('items[1].options', { text: 'B', visible: false });
+        toolbar.option('items[1].options', { text: 'B', visible: true });
+
+        this.assertTabStop(assert, 1, 'B is the tab stop');
+    });
+
+    QUnit.test('button shown instead of the focused one is the only tab stop', function(assert) {
+        const toolbar = helpers.createToolbar([
+            buttonItem('Add'),
+            buttonItem('Edit'),
+            hiddenButtonItem('Save', 'options.visible'),
+        ]);
+        helpers.focusItemAt(toolbar, 1);
+
+        toolbar.option('items[1].options.visible', false);
+        toolbar.option('items[2].options.visible', true);
+
+        this.assertTabStop(assert, 2, 'Save is the tab stop');
     });
 
     QUnit.test('shown item does not add a tab stop if another item was focused while it was hidden', function(assert) {
