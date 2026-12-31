@@ -21,14 +21,14 @@ jobs:
     timeout-minutes: 16
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -37,7 +37,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -47,7 +47,7 @@ jobs:
 
     - name: Lookup nx cache
       id: lookup-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -80,7 +80,7 @@ jobs:
 
     - name: Restore nx cache
       id: restore-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -120,7 +120,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -134,14 +134,14 @@ jobs:
     timeout-minutes: 12
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -150,7 +150,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -160,7 +160,7 @@ jobs:
 
     - name: Lookup nx cache
       id: lookup-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -193,7 +193,7 @@ jobs:
 
     - name: Restore nx cache
       id: restore-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -215,7 +215,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -229,14 +229,14 @@ jobs:
     timeout-minutes: 7
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -245,7 +245,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -255,7 +255,7 @@ jobs:
 
     - name: Lookup nx cache
       id: lookup-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -288,7 +288,7 @@ jobs:
 
     - name: Restore nx cache
       id: restore-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -306,7 +306,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -320,14 +320,14 @@ jobs:
     timeout-minutes: 7
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -336,7 +336,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -367,14 +367,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -383,7 +383,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -393,7 +393,7 @@ jobs:
 
     - name: Lookup nx cache
       id: lookup-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -426,7 +426,7 @@ jobs:
 
     - name: Restore nx cache
       id: restore-nx-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v5.1.0
       with:
         path: |
           .nx/cache
@@ -443,7 +443,7 @@ jobs:
 
     - name: Save nx cache
       if: github.event_name != 'pull_request'
-      uses: actions/cache/save@v5
+      uses: actions/cache/save@v5.1.0
       with:
         path: |
           .nx/cache
@@ -459,7 +459,7 @@ jobs:
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
