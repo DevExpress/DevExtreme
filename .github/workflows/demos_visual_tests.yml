@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Get changed files
         uses: DevExpress/github-actions/get-changed-files@get-changed-files
@@ -65,7 +65,7 @@ jobs:
           echo "has-changed-demos=${HAS_CHANGED}" >> $GITHUB_OUTPUT
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: changed-demos
           path: apps/demos/changed-files.json
@@ -111,14 +111,14 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache@v5
+      - uses: actions/cache@v5.1.0
         name: Setup pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -156,7 +156,7 @@ jobs:
           7z a -tzip -mx3 -mmt2 artifacts.zip artifacts ../devextreme-scss/scss/bundles
 
       - name: Upload build artifacts (for jQuery tests)
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: devextreme-artifacts-jquery
           path: ./packages/devextreme/artifacts.zip
@@ -173,7 +173,7 @@ jobs:
 
       - name: Copy build artifacts
         if: needs.determine-framework-tests-scope.outputs.framework-tests-scope != 'none'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: devextreme-sources
           path: |
@@ -200,22 +200,22 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
       - name: Download devextreme sources
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: devextreme-sources
 
       - name: Unpack npm packages
-        uses: ./.github/actions/unpack-npm-packages
+        uses: $/.github/actions/unpack-npm-packages
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -224,7 +224,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -244,7 +244,7 @@ jobs:
         run: pnpm exec tsc --noEmit
 
       - name: Copy build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: devextreme-bundles
           path: |
@@ -265,22 +265,22 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Download devextreme packages
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: devextreme-sources
 
       - name: Unpack npm packages
-        uses: ./.github/actions/unpack-npm-packages
+        uses: $/.github/actions/unpack-npm-packages
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -289,7 +289,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -327,30 +327,30 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
       if: github.event_name == 'pull_request'
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: changed-demos
         path: apps/demos
       continue-on-error: true
 
     - name: Download devextreme sources
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-sources
 
     - name: Unpack npm packages
-      uses: ./.github/actions/unpack-npm-packages
+      uses: $/.github/actions/unpack-npm-packages
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -359,7 +359,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -386,39 +386,39 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
       if: github.event_name == 'pull_request'
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: changed-demos
         path: apps/demos
       continue-on-error: true
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
     - name: Download devextreme sources
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-sources
 
     - name: Unpack npm packages
-      uses: ./.github/actions/unpack-npm-packages
+      uses: $/.github/actions/unpack-npm-packages
 
     - name: Get pnpm store directory
       shell: bash
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -496,10 +496,10 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-artifacts-jquery
         path: ./packages/devextreme
@@ -509,17 +509,17 @@ jobs:
       run: 7z x artifacts.zip -aoa
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '145.0.7632.67'
         runner-type: 'github-hosted'
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -528,7 +528,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -546,7 +546,7 @@ jobs:
     - name: Cache Roboto font
       if: contains(matrix.THEME, 'material')
       id: cache-roboto
-      uses: actions/cache@v5
+      uses: actions/cache@v5.1.0
       with:
         path: ${{ env.ROBOTO_FONT_DIR }}
         key: roboto-font-${{ runner.os }}-8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5
@@ -618,7 +618,7 @@ jobs:
 
     - name: Copy screenshots artifacts
       if: failure() && matrix.STRATEGY == 'screenshots'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: screenshots-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
@@ -626,7 +626,7 @@ jobs:
 
     - name: Copy accessibility report
       if: matrix.STRATEGY == 'accessibility'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: accessibility-reports-${{ env.JOB_NAME }}-${{ matrix.THEME }}
         path: apps/demos/testing/artifacts/axe-reports/*
@@ -671,28 +671,28 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '145.0.7632.67'
         runner-type: 'github-hosted'
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
     - name: Download devextreme sources
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-sources
 
     - name: Unpack npm packages
-      uses: ./.github/actions/unpack-npm-packages
+      uses: $/.github/actions/unpack-npm-packages
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -701,7 +701,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -724,7 +724,7 @@ jobs:
       run: mkdir -p apps/demos/bundles
 
     - name: Download bundles artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-bundles
         path: apps/demos/bundles
@@ -775,7 +775,7 @@ jobs:
 
     - name: Copy screenshots artifacts
       if: ${{ failure() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: screenshots-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
@@ -801,35 +801,35 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Setup Chrome
-        uses: ./.github/actions/setup-chrome
+        uses: $/.github/actions/setup-chrome
         with:
           chrome-version: '145.0.7632.67'
           runner-type: 'github-hosted'
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
       - name: Download devextreme sources
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: devextreme-sources
 
       - name: Unpack npm packages
-        uses: ./.github/actions/unpack-npm-packages
+        uses: $/.github/actions/unpack-npm-packages
 
       - name: Download changed demos
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: changed-demos
           path: apps/demos
         continue-on-error: true
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -838,7 +838,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -861,13 +861,13 @@ jobs:
         run: mkdir -p apps/demos/bundles
 
       - name: Download bundles artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: devextreme-bundles
           path: apps/demos/bundles
 
       - name: Download changes artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: changed-demos
           path: apps/demos
@@ -902,7 +902,7 @@ jobs:
 
       - name: Copy screenshots artifacts
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: screenshots-${{ env.JOB_NAME }}
           path: ${{ github.workspace }}/apps/demos/testing/artifacts/compared-screenshots/**/*
@@ -916,7 +916,7 @@ jobs:
     steps:
       - name: Merge jQuery screenshot artifacts
         if: needs.testcafe-jquery.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
+        uses: actions/upload-artifact/merge@v7.0.2
         continue-on-error: true
         with:
           name: screenshots-jquery
@@ -925,7 +925,7 @@ jobs:
 
       - name: Merge React screenshot artifacts
         if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
+        uses: actions/upload-artifact/merge@v7.0.2
         continue-on-error: true
         with:
           name: screenshots-react
@@ -934,7 +934,7 @@ jobs:
 
       - name: Merge Vue screenshot artifacts
         if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
+        uses: actions/upload-artifact/merge@v7.0.2
         continue-on-error: true
         with:
           name: screenshots-vue
@@ -943,7 +943,7 @@ jobs:
 
       - name: Merge Angular screenshot artifacts
         if: needs.testcafe-frameworks-all.result == 'failure' || needs.testcafe-frameworks-changed.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
+        uses: actions/upload-artifact/merge@v7.0.2
         continue-on-error: true
         with:
           name: screenshots-angular
@@ -952,7 +952,7 @@ jobs:
 
       - name: Merge jQuery accessibility reports
         if: needs.testcafe-jquery.result == 'failure'
-        uses: actions/upload-artifact/merge@v7
+        uses: actions/upload-artifact/merge@v7.0.2
         continue-on-error: true
         with:
           name: accessibility-reports-jquery

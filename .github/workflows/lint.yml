@@ -19,14 +19,14 @@ jobs:
     timeout-minutes: 60
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -35,7 +35,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: |
@@ -76,14 +76,14 @@ jobs:
     timeout-minutes: 60
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -92,7 +92,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: |
@@ -120,14 +120,14 @@ jobs:
     timeout-minutes: 60
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -136,7 +136,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: |
@@ -158,14 +158,14 @@ jobs:
     timeout-minutes: 10
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -174,7 +174,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: |
@@ -207,14 +207,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -223,7 +223,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: |
@@ -246,7 +246,7 @@ jobs:
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
