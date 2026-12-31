@@ -177,7 +177,9 @@ overrides:
   cookie@<0.7.0: ^0.7.0
   esbuild@<0.28.1: ^0.28.1
   http-proxy-middleware@>=0.16.0 <3.0.11: ^3.0.11
-  js-yaml@<4.3.2: ^4.3.2
+  js-yaml@<4.3.3: ^4.3.3
+  ws@>=7.0.0 <7.5.16: ^7.5.16
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   json5@<1.0.2: ^2.2.3
   micromatch@<4.0.8: ^4.0.8
   minimatch@>=7.0.0 <11.0.1: file:./tools/minimatch-v7-v10-patch
@@ -200,7 +202,7 @@ overrides:
   '@vue/server-renderer@<3.5.42': ^3.5.42
   axios@>=1.0.0 <1.22.0: ^1.22.0
   follow-redirects@>=1.16.0 <1.16.2: ^1.16.2
-  glob: 14.0.7
+  glob: 15.0.20
   nx@>=14.0.0 <22.7.10: ^22.7.10
   postcss-selector-parser@<7.1.6: ^7.1.6
   css-what@>=2.0.0 <8.1.0: ^8.1.0
@@ -216,7 +218,7 @@ overrides:
 
 patchedDependencies:
   babel-core@6.26.3: c0f53059bb7026b811209ee3af7fd4c700c900c615d0a0b14981ce911fcf3392
-  glob@14.0.7: abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9
+  glob@15.0.20: df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b
   systemjs-builder@0.16.15: c78b3d7eb812436aa2d80299b3d3f2738f0366b53f710a25956a3762edf73014
   testcafe-hammerhead@31.7.8: c10994572bb1743e8dc67d03f283d4a48e1b4468d467be55e011c613c3604d88
 
@@ -485,7 +487,7 @@ importers:
         version: 4.2.0
       openai:
         specifier: 7.5.0
-        version: 7.5.0(ws@8.23.1)(zod@4.6.6)
+        version: 7.5.0(ws@8.23.4)(zod@4.6.6)
       plugin-typescript:
         specifier: 8.0.0
         version: 8.0.0(typescript@5.9.3)
@@ -692,8 +694,8 @@ importers:
         specifier: 4.21.2
         version: 4.21.2
       glob:
-        specifier: 14.0.7
-        version: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+        specifier: 15.0.20
+        version: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       globals:
         specifier: 'catalog:'
         version: 15.14.0
@@ -823,7 +825,7 @@ importers:
         version: 8.2.3
       openai:
         specifier: 7.5.0
-        version: 7.5.0(ws@8.23.1)(zod@4.6.6)
+        version: 7.5.0(ws@8.23.4)(zod@4.6.6)
     devDependencies:
       '@storybook/addon-docs':
         specifier: 10.6.3
@@ -1130,8 +1132,8 @@ importers:
         specifier: 'catalog:'
         version: 3.3.0
       glob:
-        specifier: 14.0.7
-        version: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+        specifier: 15.0.20
+        version: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       minimist:
         specifier: 1.2.8
         version: 1.2.8
@@ -1483,8 +1485,8 @@ importers:
         specifier: 2.0.5
         version: 2.0.5
       glob:
-        specifier: 14.0.7
-        version: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+        specifier: 15.0.20
+        version: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       globalize:
         specifier: 1.7.1
         version: 1.7.1
@@ -2197,8 +2199,8 @@ importers:
         specifier: ^11.2.0
         version: 11.2.0
       glob:
-        specifier: 14.0.7
-        version: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+        specifier: 15.0.20
+        version: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       karma:
         specifier: '>=6.0.0'
         version: 6.4.4
@@ -9949,9 +9951,9 @@ packages:
     resolution: {integrity: sha512-zOZgGGEHPklZNjZQaZ9f41i7F2YwE+tS5ZHrDhbBCk3stwahn5vQxnFmBJZHoYdusR6R1bLSXeGUy/BhctwKzw==}
     engines: {node: '>= 0.10'}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
-    engines: {node: 18 || 20 || >=22}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
+    engines: {node: 20 || >=22}
 
   global-modules@1.0.0:
     resolution: {integrity: sha512-sKzpEkf11GpOFuw0Zzjzmt4B4UZwjOcG757PPvrfhxcLFbq0wpsgpOqxpxtxFiCG4DtG93M6XRVbF2oGdev7bg==}
@@ -11354,8 +11356,8 @@ packages:
   js-tokens@9.0.1:
     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   jsdom@20.0.3:
@@ -12175,8 +12177,8 @@ packages:
   minimatch-v7-v10-patch@file:tools/minimatch-v7-v10-patch:
     resolution: {directory: tools/minimatch-v7-v10-patch, type: directory}
 
-  minimatch@11.0.25:
-    resolution: {integrity: sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -12677,7 +12679,7 @@ packages:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
       '@smithy/hash-node': '>=4.3.0 <5'
       '@smithy/signature-v4': '>=5.4.0 <6'
-      ws: ^8.18.0
+      ws: ^8.23.4
       zod: ^3.25 || ^4.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
@@ -12941,9 +12943,9 @@ packages:
     resolution: {integrity: sha512-QLcPegTHF11axjfojBIoDygmS2E3Lf+8+jI6wOVmNVenrKSo3mFdSGiIgdSHenczw3wPtlVMQaFVwGmM7BJdtg==}
     engines: {node: '>=0.10.0'}
 
-  path-scurry@3.0.0:
-    resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
-    engines: {node: 18 || 20 || >=22}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
+    engines: {node: 20 || >=22}
 
   path-to-regexp@0.1.13:
     resolution: {integrity: sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==}
@@ -16146,8 +16148,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@7.5.14:
-    resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
+  ws@7.5.16:
+    resolution: {integrity: sha512-8CbXTtQSYrAg8TnuSFQ6ZDRN/hNd5hgzFIaB5M+qintUkMQdDJZ0tfKFUP7J4ZMpv4QKhSohzr+DJvxOJx75PQ==}
     engines: {node: '>=8.3.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -16158,8 +16160,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -18073,7 +18075,7 @@ snapshots:
   '@electron/asar@3.4.1':
     dependencies:
       commander: 5.1.0
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       minimatch: 3.1.5
 
   '@emnapi/core@1.10.0':
@@ -18266,7 +18268,7 @@ snapshots:
       globals: 14.0.0
       ignore: 5.3.2
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       minimatch: 3.1.5
       strip-json-comments: 3.1.1
     transitivePeerDependencies:
@@ -18591,7 +18593,7 @@ snapshots:
       camelcase: 5.3.1
       find-up: 4.1.0
       get-package-type: 0.1.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       resolve-from: 5.0.0
 
   '@istanbuljs/schema@0.1.6': {}
@@ -18821,7 +18823,7 @@ snapshots:
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit: 0.1.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-instrument: 6.0.3
@@ -18852,7 +18854,7 @@ snapshots:
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit-x: 0.2.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-instrument: 6.0.3
@@ -19436,7 +19438,7 @@ snapshots:
   '@npmcli/package-json@7.0.5':
     dependencies:
       '@npmcli/git': 7.0.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       hosted-git-info: 9.0.3
       json-parse-even-better-errors: 5.0.0
       proc-log: 6.1.0
@@ -20552,7 +20554,7 @@ snapshots:
       '@rollup/pluginutils': 3.1.0(rollup@4.59.0)
       commondir: 1.0.1
       estree-walker: 2.0.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       is-reference: 1.2.1
       magic-string: 0.25.9
       resolve: 1.22.12
@@ -21409,7 +21411,7 @@ snapshots:
   '@types/shelljs@0.8.17':
     dependencies:
       '@types/node': 20.19.43
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
 
   '@types/sizzle@2.3.10': {}
 
@@ -23130,7 +23132,7 @@ snapshots:
   babel-plugin-module-resolver@5.0.0:
     dependencies:
       find-babel-config: 2.1.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       pkg-up: 3.1.0
       reselect: 4.1.8
       resolve: 1.22.12
@@ -23514,7 +23516,7 @@ snapshots:
       domain-browser: 1.2.0
       duplexer2: 0.1.4
       events: 3.3.0
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       hasown: 2.0.4
       htmlescape: 1.1.1
       https-browserify: 1.0.0
@@ -23607,7 +23609,7 @@ snapshots:
     dependencies:
       '@npmcli/fs': 5.0.0
       fs-minipass: 3.0.3
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       lru-cache: 11.5.2
       minipass: 7.1.3
       minipass-collect: 2.0.1
@@ -23795,7 +23797,7 @@ snapshots:
   chrome-remote-interface@0.32.2:
     dependencies:
       commander: 2.11.0
-      ws: 7.5.14
+      ws: 7.5.16
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -24162,7 +24164,7 @@ snapshots:
   cosmiconfig@8.3.6(typescript@5.9.3):
     dependencies:
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
       path-type: 4.0.0
     optionalDependencies:
@@ -24172,7 +24174,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 4.9.5
@@ -24181,7 +24183,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.8.3
@@ -24190,7 +24192,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.9.3
@@ -24956,7 +24958,7 @@ snapshots:
       cors: 2.8.6
       debug: 4.4.3(supports-color@7.2.0)
       engine.io-parser: 5.2.3
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -26789,7 +26791,7 @@ snapshots:
   glob-stream@6.1.0:
     dependencies:
       extend: 3.0.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       glob-parent: 3.1.0
       is-negated-glob: 1.0.0
       ordered-read-streams: 1.0.1
@@ -26829,11 +26831,10 @@ snapshots:
       normalize-path: 3.0.0
       object.defaults: 1.1.0
 
-  glob@14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9):
+  glob@15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b):
     dependencies:
-      minimatch: 11.0.25
-      minipass: 7.1.3
-      path-scurry: 3.0.0
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   global-modules@1.0.0:
     dependencies:
@@ -26892,7 +26893,7 @@ snapshots:
       array-union: 2.1.0
       dir-glob: 3.0.1
       fast-glob: 3.3.3
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       ignore: 5.3.2
       merge2: 1.4.1
       slash: 3.0.0
@@ -26910,7 +26911,7 @@ snapshots:
     dependencies:
       array-union: 1.0.2
       arrify: 1.0.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       object-assign: 4.1.1
       pify: 2.3.0
       pinkie-promise: 2.0.1
@@ -26918,7 +26919,7 @@ snapshots:
   globby@6.1.0:
     dependencies:
       array-union: 1.0.2
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       object-assign: 4.1.1
       pify: 2.3.0
       pinkie-promise: 2.0.1
@@ -28162,7 +28163,7 @@ snapshots:
 
   jasmine@5.12.0:
     dependencies:
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       jasmine-core: 5.12.1
 
   jest-changed-files@29.7.0:
@@ -28338,7 +28339,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28369,7 +28370,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28400,7 +28401,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28432,7 +28433,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28463,7 +28464,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28494,7 +28495,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28526,7 +28527,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 3.9.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 29.7.0(babel-plugin-macros@3.1.0)
       jest-environment-node: 29.7.0
@@ -28559,7 +28560,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-circus: 30.4.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.4.0
@@ -28854,7 +28855,7 @@ snapshots:
       chalk: 4.1.2
       cjs-module-lexer: 1.4.3
       collect-v8-coverage: 1.0.3
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-haste-map: 29.7.0
       jest-message-util: 29.7.0
@@ -28881,7 +28882,7 @@ snapshots:
       chalk: 4.1.2
       cjs-module-lexer: 2.2.0
       collect-v8-coverage: 1.0.3
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       jest-haste-map: 30.4.1
       jest-message-util: 30.4.1
@@ -29109,7 +29110,7 @@ snapshots:
     dependencies:
       config-chain: 1.1.13
       editorconfig: 1.0.7
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       js-cookie: 3.0.8
       nopt: 7.2.1
 
@@ -29125,7 +29126,7 @@ snapshots:
 
   js-tokens@9.0.1: {}
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
@@ -29155,7 +29156,7 @@ snapshots:
       whatwg-encoding: 2.0.0
       whatwg-mimetype: 3.0.0
       whatwg-url: 11.0.0
-      ws: 8.23.1
+      ws: 8.23.4
       xml-name-validator: 4.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -29281,7 +29282,7 @@ snapshots:
 
   karma-webpack@5.0.1(webpack@5.105.4(@swc/core@1.15.46(@swc/helpers@0.5.23))):
     dependencies:
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       minimatch: minimatch-v7-v10-patch@file:tools/minimatch-v7-v10-patch
       webpack: 5.105.4(@swc/core@1.15.46(@swc/helpers@0.5.23))
       webpack-merge: 4.2.2
@@ -29295,7 +29296,7 @@ snapshots:
       connect: 3.7.0
       di: 0.0.1
       dom-serialize: 2.2.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       graceful-fs: 4.2.11
       http-proxy: 1.18.1(debug@4.4.3)
       isbinaryfile: 4.0.10
@@ -30126,10 +30127,10 @@ snapshots:
 
   minimatch-v7-v10-patch@file:tools/minimatch-v7-v10-patch:
     dependencies:
-      minimatch: 11.0.25
+      minimatch: 11.0.31
       picomatch: 4.0.7
 
-  minimatch@11.0.25:
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
@@ -30214,7 +30215,7 @@ snapshots:
   module-lookup-amd@8.0.5:
     dependencies:
       commander: 10.0.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       requirejs: 2.3.8
       requirejs-config-file: 4.0.0
 
@@ -30821,9 +30822,9 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@7.5.0(ws@8.23.1)(zod@4.6.6):
+  openai@7.5.0(ws@8.23.4)(zod@4.6.6):
     optionalDependencies:
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.6
 
   opencollective-postinstall@2.0.3: {}
@@ -31158,10 +31159,7 @@ snapshots:
     dependencies:
       path-root-regex: 0.1.2
 
-  path-scurry@3.0.0:
-    dependencies:
-      lru-cache: 11.5.2
-      minipass: 7.1.3
+  path-scurry@4.1.8: {}
 
   path-to-regexp@0.1.13: {}
 
@@ -31511,7 +31509,7 @@ snapshots:
       devtools-protocol: 0.0.1696802
       typed-query-selector: 2.12.3
       webdriver-bidi-protocol: 1.0.1
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -32047,11 +32045,11 @@ snapshots:
 
   rimraf@2.7.1:
     dependencies:
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
 
   rimraf@3.0.2:
     dependencies:
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
 
   ripemd160@2.0.3:
     dependencies:
@@ -32721,7 +32719,7 @@ snapshots:
 
   shelljs@0.8.5:
     dependencies:
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       interpret: 1.4.0
       rechoir: 0.6.2
 
@@ -32814,7 +32812,7 @@ snapshots:
   socket.io-adapter@2.5.9:
     dependencies:
       debug: 4.4.3(supports-color@7.2.0)
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -33006,7 +33004,7 @@ snapshots:
       recast: 0.23.12
       semver: 7.8.6
       use-sync-external-store: 1.6.0(react@18.0.0)
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       '@types/react': 18.0.0
       prettier: 3.8.1
@@ -33529,7 +33527,7 @@ snapshots:
       bluebird: 3.7.2
       data-uri-to-buffer: 0.0.4
       es6-template-strings: 2.0.1
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       mkdirp: 0.5.6
       rollup: 4.59.0
       source-map: 0.5.7
@@ -33665,7 +33663,7 @@ snapshots:
   test-exclude@6.0.0:
     dependencies:
       '@istanbuljs/schema': 0.1.6
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       minimatch: 3.1.5
 
   testcafe-browser-tools@2.0.26(supports-color@7.2.0):
@@ -33716,7 +33714,7 @@ snapshots:
       semver: 7.8.6
       tough-cookie: 4.1.3
       tunnel-agent: 0.6.0
-      ws: 7.5.14
+      ws: 7.5.16
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -34001,7 +33999,7 @@ snapshots:
   traceur@0.0.105:
     dependencies:
       commander: 2.9.0
-      glob: 14.0.7(patch_hash=abeb3ac8d43f09b66dab028974ff0323c7f6249ca08c6e8377ff0eb1352fbfb9)
+      glob: 15.0.20(patch_hash=df3ded4c839294baefa2ce157fb52ae4b07eff5b78706bdb152ff3806ba9682b)
       rsvp: 3.6.2
       semver: 5.7.3
       source-map-support: 0.2.10
@@ -35055,7 +35053,7 @@ snapshots:
       sockjs: 0.3.24
       spdy: 4.0.2
       webpack-dev-middleware: 7.4.6(tslib@2.8.1)(webpack@5.105.4)
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.105.4(@swc/core@1.15.46(@swc/helpers@0.5.23))(webpack-cli@5.1.4)
       webpack-cli: 5.1.4(webpack-dev-server@5.2.6)(webpack@5.105.4)
@@ -35094,7 +35092,7 @@ snapshots:
       sockjs: 0.3.24
       spdy: 4.0.2
       webpack-dev-middleware: 7.4.6(tslib@2.8.1)(webpack@5.105.0(@swc/core@1.15.46(@swc/helpers@0.5.23))(esbuild@0.28.1))
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.105.0(@swc/core@1.15.46(@swc/helpers@0.5.23))(esbuild@0.28.1)
     transitivePeerDependencies:
@@ -35472,9 +35470,9 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@7.5.14: {}
+  ws@7.5.16: {}
 
-  ws@8.23.1: {}
+  ws@8.23.4: {}
 
   wsl-utils@0.1.0:
     dependencies:

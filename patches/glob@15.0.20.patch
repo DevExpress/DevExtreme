@@ -1,16 +1,17 @@
 diff --git a/dist/commonjs/compat.js b/dist/commonjs/compat.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..2224f9fa65dcf14df685c42d8899af31d2120448
+index 0000000000000000000000000000000000000000..5f3b84681da3f535776e3071e415f417364268fc
 --- /dev/null
 +++ b/dist/commonjs/compat.js
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,198 @@
 +'use strict';
-+// CommonJS entry that keeps the glob 7 API working on top of glob 14.
++// CommonJS entry that keeps the glob 7 API working on top of glob 15.
 +// Older dependents (karma, rimraf 2/3, globby 5/6/10, @electron/asar 3, jest 29, shelljs 0.8,
 +// glob-stream 6, traceur, systemjs-builder, ...) still call glob(pattern, options, cb), glob.sync(),
 +// glob.hasMagic(), new Glob(pattern, { sync: true }).found, .statCache, and the event API of
 +// new Glob(pattern, options): 'match' / 'end' / 'error', pause(), resume(), abort() and .minimatch.
-+// The glob 14 API (promise glob(), globSync(), Glob#walk(), ...) is unchanged.
++// The glob 15 API (promise glob(), globSync(), Glob#walk(), ...) is unchanged.
++// package.json has no 'module-sync' condition here: Node 22+ would use it for require() and skip this file.
 +const EventEmitter = require('events');
 +const fs = require('fs');
 +const path = require('path');
@@ -109,14 +110,14 @@ index 0000000000000000000000000000000000000000..2224f9fa65dcf14df685c42d8899af31
 +    this.aborted = false;
 +    this.paused = false;
 +    this._legacyController = controller;
-+    this._legacyStream = null;
++    this._legacyResume = null;
 +    if (opts.sync) {
 +      this.found = toLegacyResult(this.walkSync(), pattern, opts);
 +      return;
 +    }
 +    // glob 7 started walking right away and reported through events and the callback.
 +    // Start on the next tick, so listeners can be attached first, and only if anyone listens:
-+    // glob 14 code that uses walk() / stream() / iterate() itself doesn't get a second walk.
++    // glob 15 code that uses walk() / iterate() itself doesn't get a second walk.
 +    process.nextTick(() => {
 +      const listened = legacyEvents.some((name) => this.listenerCount(name) > 0);
 +      if (typeof cb !== 'function' && !listened) return;
@@ -127,37 +128,55 @@ index 0000000000000000000000000000000000000000..2224f9fa65dcf14df685c42d8899af31
 +  _legacyWalk(pattern, opts, cb) {
 +    if (this.aborted) return;
 +    const matches = [];
-+    const stream = this.stream();
-+    this._legacyStream = stream;
-+    stream.on('data', (match) => {
-+      if (this.aborted) return;
-+      matches.push(match);
-+      this.emit('match', toLegacyPath(match));
-+    });
-+    stream.on('end', () => {
-+      if (this.aborted) return;
-+      this.found = toLegacyResult(matches, pattern, opts);
-+      this.emit('end', this.found);
-+      if (typeof cb === 'function') cb(null, this.found);
-+    });
-+    stream.on('error', (error) => {
++    const iterator = this.iterate();
++
++    const onError = (error) => {
 +      if (this.aborted) return;
 +      this.aborted = true;
 +      if (this.listenerCount('error') > 0) this.emit('error', error);
 +      if (typeof cb === 'function') cb(error);
 +      else if (this.listenerCount('error') === 0) throw error;
-+    });
-+    if (this.paused) stream.pause();
++    };
++
++    const onNext = (item) => {
++      if (this.aborted) return;
++      if (item.done) {
++        this.found = toLegacyResult(matches, pattern, opts);
++        this.emit('end', this.found);
++        if (typeof cb === 'function') cb(null, this.found);
++        return;
++      }
++      if (this.paused) {
++        this._legacyResume = () => onNext(item);
++        return;
++      }
++      matches.push(item.value);
++      this.emit('match', toLegacyPath(item.value));
++      readNext();
++    };
++
++    // callLater: an error thrown by a listener must not turn into a rejection of the iterator.
++    const readNext = () => {
++      iterator.next().then(
++        (item) => callLater(onNext, item),
++        (error) => callLater(onError, error),
++      );
++    };
++
++    readNext();
 +  }
 +
 +  pause() {
 +    this.paused = true;
-+    if (this._legacyStream) this._legacyStream.pause();
 +  }
 +
 +  resume() {
 +    this.paused = false;
-+    if (this._legacyStream) this._legacyStream.resume();
++    const resume = this._legacyResume;
++    if (resume) {
++      this._legacyResume = null;
++      callLater(resume);
++    }
 +  }
 +
 +  abort() {
@@ -184,11 +203,11 @@ index 0000000000000000000000000000000000000000..2224f9fa65dcf14df685c42d8899af31
 +module.exports.default = glob;
 +Object.defineProperty(module.exports, '__esModule', { value: true });
 diff --git a/package.json b/package.json
-index da42ce6f0b45e5f131ba4ae2fe2933df51ea0048..d36fafbe80873e625e177cf5119c33e1ec3419e7 100644
+index 8080d7ca8e5ccc2445e7d5c0f65234a37dcb6308..20470b2805104f83aac458e9eb9eb02fa418ee86 100644
 --- a/package.json
 +++ b/package.json
-@@ -24,7 +24,7 @@
-       }
+@@ -15,7 +15,7 @@
+       ".": "./raw"
      }
    },
 -  "main": "./dist/commonjs/index.min.js",
@@ -196,7 +215,17 @@ index da42ce6f0b45e5f131ba4ae2fe2933df51ea0048..d36fafbe80873e625e177cf5119c33e1
    "module": "./dist/esm/index.min.js",
    "types": "./dist/commonjs/index.d.ts",
    "exports": {
-@@ -46,7 +46,7 @@
+@@ -35,17 +35,13 @@
+       }
+     },
+     ".": {
+-      "module-sync": {
+-        "types": "./dist/esm/index.d.ts",
+-        "default": "./dist/esm/index.min.js"
+-      },
+       "import": {
+         "types": "./dist/esm/index.d.ts",
+         "default": "./dist/esm/index.min.js"
        },
        "require": {
          "types": "./dist/commonjs/index.d.ts",
