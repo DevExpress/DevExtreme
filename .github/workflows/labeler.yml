@@ -11,7 +11,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/labeler@v6
+      - uses: actions/labeler@v6.2.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           sync-labels: true

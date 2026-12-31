@@ -25,14 +25,14 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -41,7 +41,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -51,7 +51,7 @@ jobs:
 
       - name: Find the merge queue build of the base commit
         id: merge-queue-run
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -94,7 +94,7 @@ jobs:
 
       - name: Download nx cache
         if: steps.merge-queue-run.outputs.run-id
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: nx-cache
           path: .nx
@@ -102,13 +102,13 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Use the restored nx database on this runner
-        uses: ./.github/actions/use-restored-nx-database
+        uses: $/.github/actions/use-restored-nx-database
 
       - name: Build npm packages
         run: pnpm run all:build
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: devextreme-npm-packages
           path: |
@@ -117,7 +117,7 @@ jobs:
 
       - name: Upload nx cache
         if: github.event_name == 'merge_group'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: nx-cache
           path: |
@@ -135,19 +135,19 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
       - name: Download npm packages
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: devextreme-npm-packages
           path: npm

@@ -60,6 +60,33 @@
             ]
         },
         {
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchDepTypes": [
+                "action"
+            ],
+            "matchUpdateTypes": [
+                "major",
+                "minor",
+                "patch"
+            ],
+            "minimumReleaseAge": "7 days"
+        },
+        {
+            "groupName": "actions",
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchDepTypes": [
+                "action"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ]
+        },
+        {
             "matchPackageNames": [
                 "chrome",
                 "firefox"
