@@ -21,7 +21,9 @@ overrides:
   "cookie@<0.7.0": ^0.7.0
   "esbuild@<0.28.1": ^0.28.1
   "http-proxy-middleware@>=0.16.0 <3.0.11": ^3.0.11
-  "js-yaml@<4.3.2": "^4.3.2"
+  "js-yaml@<4.3.3": "^4.3.3"
+  "ws@>=7.0.0 <7.5.16": ^7.5.16
+  "ws@>=8.0.0 <8.23.4": ^8.23.4
   "json5@<1.0.2": ^2.2.3
   "micromatch@<4.0.8": ^4.0.8
   "minimatch@>=7.0.0 <11.0.1": file:./tools/minimatch-v7-v10-patch
@@ -44,7 +46,7 @@ overrides:
   '@vue/server-renderer@<3.5.42': ^3.5.42
   axios@>=1.0.0 <1.22.0: ^1.22.0
   follow-redirects@>=1.16.0 <1.16.2: ^1.16.2
-  glob: 14.0.7
+  glob: 15.0.20
   nx@>=14.0.0 <22.7.10: ^22.7.10
   postcss-selector-parser@<7.1.6: ^7.1.6
   css-what@>=2.0.0 <8.1.0: ^8.1.0
@@ -131,7 +133,7 @@ allowBuilds:
 
 patchedDependencies:
   babel-core@6.26.3: patches/babel-core@6.26.3.patch
-  glob@14.0.7: patches/glob@14.0.7.patch
+  glob@15.0.20: patches/glob@15.0.20.patch
   systemjs-builder@0.16.15: patches/systemjs-builder@0.16.15.patch
   testcafe-hammerhead@31.7.8: patches/testcafe-hammerhead@31.7.8.patch
 
