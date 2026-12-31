@@ -4306,6 +4306,75 @@ QUnit.module('Enter/Exit: dxMenu inside overflow list', moduleConfig, function()
     });
 });
 
+QUnit.module('Overflow menu: Alt+ArrowDown', moduleConfig, function() {
+    const DROP_DOWN_BUTTON_OPTIONS = { items: ['Option 1', 'Option 2'], text: 'Actions' };
+
+    const openMenuWithItem = (item) => {
+        const toolbar = helpers.createToolbar([
+            { locateInMenu: 'always', ...item },
+            buttonItem('After', { locateInMenu: 'always' }),
+        ]);
+        const menu = helpers.getOverflowMenu(toolbar);
+        menu.openWithFocus('first');
+
+        return menu;
+    };
+
+    const assertFocusedMenuItem = (assert, menu, expectedIndex) => {
+        const $item = helpers.getOverflowListItems(menu).eq(expectedIndex);
+
+        assert.strictEqual(getActiveElement(), helpers.findFocusTarget($item).get(0), `item #${expectedIndex} has focus`);
+    };
+
+    [
+        { name: 'dxDropDownButton', item: { widget: 'dxDropDownButton', options: DROP_DOWN_BUTTON_OPTIONS } },
+        { name: 'dxDropDownButton in a template', item: { template: () => $('<div>').dxDropDownButton(DROP_DOWN_BUTTON_OPTIONS) } },
+    ].forEach(({ name, item }) => {
+        QUnit.test(`${name}: Alt+ArrowDown opens the list`, function(assert) {
+            const menu = openMenuWithItem(item);
+            const $dropDownButton = helpers.getOverflowListItems(menu).find(`.${DROP_DOWN_BUTTON_CLASS}`);
+
+            helpers.press('ArrowDown', getActiveElement(), { altKey: true });
+
+            assert.strictEqual($dropDownButton.dxDropDownButton('option', 'opened'), true, 'the list is opened');
+            assertFocusedMenuItem(assert, menu, 0);
+        });
+
+        QUnit.test(`${name}: ArrowDown moves focus to the next item`, function(assert) {
+            const menu = openMenuWithItem(item);
+            const $dropDownButton = helpers.getOverflowListItems(menu).find(`.${DROP_DOWN_BUTTON_CLASS}`);
+
+            helpers.press('ArrowDown', getActiveElement());
+
+            assert.strictEqual($dropDownButton.dxDropDownButton('option', 'opened'), false, 'the list is not opened');
+            assertFocusedMenuItem(assert, menu, 1);
+        });
+    });
+
+    EDITOR_FIXTURES.popup.forEach(({ widget, options }) => {
+        QUnit.test(`${widget}: Alt+ArrowDown does not move focus to the next item`, function(assert) {
+            const menu = openMenuWithItem({ widget, options });
+
+            helpers.press('ArrowDown', getActiveElement(), { altKey: true });
+
+            assertFocusedMenuItem(assert, menu, 0);
+        });
+    });
+
+    [
+        { widget: 'dxButton', options: { text: 'Button' } },
+        { widget: 'dxTextBox', options: { inputAttr: { 'aria-label': 'Test' } } },
+    ].forEach(({ widget, options }) => {
+        QUnit.test(`${widget}: Alt+ArrowDown moves focus to the next item`, function(assert) {
+            const menu = openMenuWithItem({ widget, options });
+
+            helpers.press('ArrowDown', getActiveElement(), { altKey: true });
+
+            assertFocusedMenuItem(assert, menu, 1);
+        });
+    });
+});
+
 QUnit.module('Enter: plain overflow item', moduleConfig, function() {
     QUnit.test('Enter on plain overflow item with onClick fires item.onClick', function(assert) {
         let clicked = false;
@@ -5401,6 +5470,31 @@ QUnit.module('Escape semantics (consolidated)', moduleConfig, function() {
         helpers.press('Escape');
 
         helpers.assertFocusedItemAt(assert, toolbar, 1, 'focus unchanged on plain item Escape');
+    });
+
+    [
+        { name: 'dxDropDownButton', item: { widget: 'dxDropDownButton', options: { items: ['1', '2'], text: 'Actions' } } },
+        { name: 'dxDropDownButton in a template', item: { template: () => $('<div>').dxDropDownButton({ items: ['1', '2'], text: 'Actions' }) } },
+    ].forEach(({ name, item }) => {
+        QUnit.test(`Escape closes the list of ${name} in the overflow menu, second Escape closes the menu`, function(assert) {
+            const toolbar = helpers.createToolbar([{ locateInMenu: 'always', ...item }]);
+            const menu = helpers.getOverflowMenu(toolbar);
+            menu.openWithFocus('first');
+            const $menuItem = helpers.getOverflowListItems(menu).first();
+            const dropDownButton = $menuItem.find(`.${DROP_DOWN_BUTTON_CLASS}`).dxDropDownButton('instance');
+            dropDownButton.open();
+
+            helpers.press('Escape', getActiveElement());
+
+            assert.strictEqual(dropDownButton.option('opened'), false, 'the list is closed');
+            assert.strictEqual(menu.option('opened'), true, 'the menu is still opened');
+            assert.strictEqual(getActiveElement(), helpers.findFocusTarget($menuItem).get(0), 'the menu item has focus');
+
+            helpers.press('Escape', getActiveElement());
+
+            assert.strictEqual(menu.option('opened'), false, 'the menu is closed');
+            assert.strictEqual(getActiveElement(), this.$element.find(`.${DROP_DOWN_MENU_BUTTON_CLASS}`).get(0), 'the overflow button has focus');
+        });
     });
 });
 

@@ -69,6 +69,10 @@ export function isItemComponentOpened($item: dxElementWrapper): boolean {
   return getChildComponentOpened(getItemComponentInstance($item));
 }
 
+export function hasItemDropDown($item: dxElementWrapper): boolean {
+  return getItemComponentInstance($item)?.option('opened') !== undefined;
+}
+
 export function isFocusOnItemAnchor($item: dxElementWrapper, target: HTMLElement): boolean {
   if (isTextEditingElement(target)) {
     return false;
