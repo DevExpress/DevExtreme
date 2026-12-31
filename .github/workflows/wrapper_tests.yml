@@ -22,14 +22,14 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -38,7 +38,7 @@ jobs:
         run: |
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -48,7 +48,7 @@ jobs:
 
       - name: Lookup nx cache
         id: lookup-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: |
             .nx/cache
@@ -81,7 +81,7 @@ jobs:
 
       - name: Setup nx cache
         id: setup-nx-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v5.1.0
         with:
           path: |
             .nx/cache
@@ -107,14 +107,14 @@ jobs:
 
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v5.1.0
         name: Restore pnpm cache
         with:
           path: ${{ env.STORE_PATH }}
@@ -132,7 +132,7 @@ jobs:
 
       - name: Lookup nx cache
         id: lookup-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: |
             .nx/cache
@@ -164,7 +164,7 @@ jobs:
 
       - name: Restore nx cache
         id: restore-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: |
             .nx/cache
