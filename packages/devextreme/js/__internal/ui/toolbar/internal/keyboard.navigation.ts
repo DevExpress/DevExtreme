@@ -365,10 +365,14 @@ export class RovingTabIndexController {
     }
   }
 
-  resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
+  resetRovingTabIndex(itemsContainer: dxElementWrapper, keepFocusedItem = false): void {
     const $allItems = itemsContainer.find(this.options.itemsSelector);
+    const activeElement = domAdapter.getActiveElement(this.root);
     $allItems.each((_index: number, item: Element): boolean => {
-      applyItemTabIndex($(item), -1);
+      // Chrome blurs a hidden focused element as soon as its tabindex is set to -1
+      if (!keepFocusedItem || !item.contains(activeElement)) {
+        applyItemTabIndex($(item), -1);
+      }
       return true;
     });
 
