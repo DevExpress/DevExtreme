@@ -1,4 +1,5 @@
 export * from './component';
+export { DX_SERVER_RENDERING_TIMEOUT } from './server-rendering';
 export * from './events-strategy';
 export * from './integration';
 export * from './iterable-differ-helper';

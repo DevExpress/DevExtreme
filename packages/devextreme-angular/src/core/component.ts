@@ -45,6 +45,8 @@ import { DxIntegrationModule } from './integration';
 
 import { createZoneMode, type ZoneMode } from './zone-mode';
 
+import { injectServerRendering } from './server-rendering';
+
 config({
   buyNowLink: 'https://go.devexpress.com/Licensing_Installer_Watermark_DevExtremeAngular.aspx',
   licensingDocLink: 'https://www.devexpress.com/go/Licensing_Documentation_DevExpress_Angular.aspx',
@@ -93,6 +95,8 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
   templateUpdateRequired = false;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
+  private readonly serverRendering = injectServerRendering();
 
   private _updateTemplates() {
     if (this.templates.length && this.templateUpdateRequired) {
@@ -228,6 +232,7 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   protected _destroyWidget() {
     this.removedNestedComponents = [];
+    this.serverRendering?.dispose();
     if (this.instance) {
       const element = this.instance.element();
       triggerHandler(element, 'dxremove', { _angularIntegration: true });
@@ -293,6 +298,9 @@ export abstract class DxComponent implements OnChanges, OnInit, DoCheck, AfterCo
 
   ngAfterViewChecked(): void {
     this._updateTemplates();
+    if (this.instance) {
+      this.serverRendering?.track(this.instance);
+    }
   }
 
   applyOptions() {

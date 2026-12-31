@@ -9,6 +9,7 @@ import ArrayStore from 'common/data/array_store';
 import ODataStore from 'common/data/odata/store';
 import AggregateCalculator from '__internal/grids/data_grid/aggregate_calculator';
 import LocalStore from 'common/data/local_store';
+import { CustomStore } from 'common/data/custom_store';
 
 const TEN_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -36,6 +37,58 @@ QUnit.test('loadSingle call doesn\'t affect to state', function(assert) {
         assert.ok(!loadingChangedFired);
         assert.deepEqual(source.items(), []);
     });
+});
+
+QUnit.test('_hasPendingStoreRequests is true only while loadSingle is pending', function(assert) {
+    const byKeyResult = $.Deferred();
+    const source = new DataSource({
+        store: new CustomStore({
+            key: 'id',
+            load: () => [],
+            byKey: () => byKeyResult.promise()
+        })
+    });
+
+    assert.strictEqual(source._hasPendingStoreRequests(), false, 'not loading before the call');
+
+    source.loadSingle(1);
+
+    assert.strictEqual(source._hasPendingStoreRequests(), true, 'loading while byKey is pending');
+    assert.strictEqual(source.isLoading(), false, 'isLoading is not affected');
+
+    byKeyResult.resolve({ id: 1 });
+
+    assert.strictEqual(source._hasPendingStoreRequests(), false, 'not loading after byKey is resolved');
+});
+
+QUnit.test('_hasPendingStoreRequests is false after loadSingle fails', function(assert) {
+    const byKeyResult = $.Deferred();
+    const source = new DataSource({
+        store: new CustomStore({
+            key: 'id',
+            load: () => [],
+            byKey: () => byKeyResult.promise()
+        })
+    });
+
+    source.loadSingle(1);
+    byKeyResult.reject(new Error('byKey failed'));
+
+    assert.strictEqual(source._hasPendingStoreRequests(), false);
+});
+
+QUnit.test('_hasPendingStoreRequests is false after a synchronous loadSingle', function(assert) {
+    const source = new DataSource({
+        store: {
+            type: 'array',
+            data: [{ a: 1 }],
+            key: 'a'
+        }
+    });
+
+    source.loadSingle(1);
+
+    assert.strictEqual(source._hasPendingStoreRequests(), false);
 });
 
 QUnit.test('lookup with key specified', function(assert) {
