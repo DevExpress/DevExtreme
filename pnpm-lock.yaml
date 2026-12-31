@@ -156,9 +156,11 @@ catalogs:
 overrides:
   tinypool@<2.1.2: ^2.1.2
   websocket-driver@<0.8.3: ^0.8.3
-  js-yaml@<4.3.2: ^4.3.2
+  js-yaml@<4.3.3: ^4.3.3
+  ws@>=8.0.0 <8.23.4: ^8.23.4
   qs: '>=6.16.1'
   minimatch@>=7.0.0 <11.0.25: ^11.0.25
+  '@isaacs/nonrecursive-glob-match@>=1.0.1 <1.1.11': ^1.1.11
   micromatch@<4.0.8: ^4.0.8
   esbuild@<0.28.1: ^0.28.1
   '@tootallnate/once@<3.0.1': ^3.0.1
@@ -175,8 +177,8 @@ overrides:
   '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': ^1.32.0
   '@jridgewell/sourcemap-codec@<1.6.0': ^1.6.0
   '@vue/server-renderer@<3.5.42': ^3.5.42
-  glob@>=9.0.0 <14.0.6: ^14.0.6
-  browserify>glob: ^14.0.6
+  glob@>=9.0.0 <15.0.14: ^15.0.14
+  browserify>glob: ^15.0.14
   flat-cache@3>rimraf: ^6.1.4
   postcss-selector-parser@<7.1.8: ^7.1.8
   css-what@>=2.0.0 <8.1.0: ^8.1.0
@@ -465,7 +467,7 @@ importers:
         version: 4.2.0
       openai:
         specifier: 7.5.0
-        version: 7.5.0(ws@8.23.1)(zod@4.6.7)
+        version: 7.5.0(ws@8.23.4)(zod@4.6.7)
       preact:
         specifier: 10.12.1
         version: 10.12.1
@@ -633,8 +635,8 @@ importers:
         specifier: 4.22.1
         version: 4.22.1
       glob:
-        specifier: 14.0.7
-        version: 14.0.7
+        specifier: 15.0.20
+        version: 15.0.20
       globals:
         specifier: 'catalog:'
         version: 15.14.0
@@ -749,7 +751,7 @@ importers:
         version: 8.2.3
       openai:
         specifier: 7.5.0
-        version: 7.5.0(ws@8.23.1)(zod@4.6.7)
+        version: 7.5.0(ws@8.23.4)(zod@4.6.7)
     devDependencies:
       '@storybook/addon-docs':
         specifier: 10.6.3
@@ -1745,8 +1747,8 @@ importers:
         specifier: 11.2.0
         version: 11.2.0
       glob:
-        specifier: 14.0.7
-        version: 14.0.7
+        specifier: 15.0.20
+        version: 15.0.20
       js-beautify:
         specifier: 1.15.4
         version: 1.15.4
@@ -4152,9 +4154,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.0':
-    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.14':
     resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
@@ -9748,9 +9747,9 @@ packages:
   glob-to-regexp@0.4.1:
     resolution: {integrity: sha512-lkX1HJXwyMcprw/5YUZc2s7DrpAiHB21/V+E1rHUrVNokkvB6bqMzT0VfV6/86ZNabt1k14YOIaT7nDvOX3Iiw==}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
-    engines: {node: 18 || 20 || >=22}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
+    engines: {node: 20 || >=22}
 
   global-modules@2.0.0:
     resolution: {integrity: sha512-NGbfmJBp9x8IxyJSd1P+otYK8vonoJactOogrVfFRIAEY1ukil8RSKDz2Yo7wh1oihl51l/r6W4epkeKJHqL8A==}
@@ -10704,10 +10703,6 @@ packages:
   js-tokens@9.0.1:
     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
-    hasBin: true
-
   js-yaml@4.3.3:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
@@ -11343,6 +11338,10 @@ packages:
     resolution: {integrity: sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
+    engines: {node: 20 || >=22}
+
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
@@ -11403,10 +11402,6 @@ packages:
         optional: true
       uglify-js:
         optional: true
-
-  minipass@7.1.3:
-    resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
-    engines: {node: '>=16 || 14 >=14.17'}
 
   mitt@3.0.1:
     resolution: {integrity: sha512-vKivATfr97l2/QBCYAkXYDbrIWPM2IIKEl7YPhjCvKlG3kE2gm+uBo6nEXK3M5/Ffh/FLpKExzOQ3JJoJGFKBw==}
@@ -11761,7 +11756,7 @@ packages:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
       '@smithy/hash-node': '>=4.3.0 <5'
       '@smithy/signature-v4': '>=5.4.0 <6'
-      ws: ^8.18.0
+      ws: ^8.23.4
       zod: ^3.25 || ^4.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-node':
@@ -11942,9 +11937,9 @@ packages:
     resolution: {integrity: sha512-Y30dB6rab1A/nfEKsZxmr01nUotHX0c/ZiIAsCTatEe1CmS5Pm5He7fZ195bPT7RdquoaL8lLxFCMQi/bS7IJg==}
     engines: {node: '>= 0.8.0'}
 
-  path-scurry@3.0.0:
-    resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
-    engines: {node: 18 || 20 || >=22}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
+    engines: {node: 20 || >=22}
 
   path-to-regexp@0.1.13:
     resolution: {integrity: sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==}
@@ -14648,18 +14643,6 @@ packages:
   write-file-atomic@5.0.1:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
-
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.23.4:
     resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
@@ -17954,8 +17937,6 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
 
-  '@isaacs/nonrecursive-glob-match@1.1.0': {}
-
   '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@istanbuljs/load-nyc-config@1.1.0':
@@ -18168,7 +18149,7 @@ snapshots:
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit-x: 0.2.2
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-instrument: 6.0.3
@@ -21313,7 +21294,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.1
       vitest: 4.1.12(@types/node@20.11.17)(@vitest/browser-playwright@4.1.12)(jsdom@26.1.0)(vite@8.3.8(@types/node@20.11.17)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -22556,7 +22537,7 @@ snapshots:
       domain-browser: 1.2.0
       duplexer2: 0.1.4
       events: 3.3.0
-      glob: 14.0.7
+      glob: 15.0.20
       hasown: 2.0.4
       htmlescape: 1.1.1
       https-browserify: 1.0.0
@@ -23053,7 +23034,7 @@ snapshots:
   cosmiconfig@8.3.6(typescript@5.9.3):
     dependencies:
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
       path-type: 4.0.0
     optionalDependencies:
@@ -23063,7 +23044,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.8.3
@@ -23072,7 +23053,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.9.3
@@ -23081,7 +23062,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 6.0.3
@@ -25001,11 +24982,10 @@ snapshots:
 
   glob-to-regexp@0.4.1: {}
 
-  glob@14.0.7:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.25
-      minipass: 7.1.3
-      path-scurry: 3.0.0
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   global-modules@2.0.0:
     dependencies:
@@ -26011,7 +25991,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.5.0
@@ -26043,7 +26023,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.5.0
@@ -26075,7 +26055,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.5.0
@@ -26107,7 +26087,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.5.0
@@ -26139,7 +26119,7 @@ snapshots:
       chalk: 4.1.2
       ci-info: 4.4.0
       deepmerge: 4.3.1
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-circus: 30.5.2(babel-plugin-macros@3.1.0)
       jest-docblock: 30.5.0
@@ -26342,7 +26322,7 @@ snapshots:
       cjs-module-lexer: 2.2.0
       collect-v8-coverage: 1.0.3
       es-module-lexer: 2.3.2
-      glob: 14.0.7
+      glob: 15.0.20
       graceful-fs: 4.2.11
       jest-haste-map: 30.5.1
       jest-message-util: 30.5.1
@@ -26494,7 +26474,7 @@ snapshots:
     dependencies:
       config-chain: 1.1.13
       editorconfig: 1.0.7
-      glob: 14.0.7
+      glob: 15.0.20
       js-cookie: 3.0.8
       nopt: 7.2.1
 
@@ -26509,10 +26489,6 @@ snapshots:
   js-tokens@4.0.0: {}
 
   js-tokens@9.0.1: {}
-
-  js-yaml@4.3.2:
-    dependencies:
-      argparse: 2.0.1
 
   js-yaml@4.3.3:
     dependencies:
@@ -27284,6 +27260,11 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
+  minimatch@11.0.31:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.14
+      brace-expansion: 5.1.6
+
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 2.1.7
@@ -27321,8 +27302,6 @@ snapshots:
     optionalDependencies:
       '@swc/core': 1.15.47(@swc/helpers@0.5.23)
       postcss: 8.5.31
-
-  minipass@7.1.3: {}
 
   mitt@3.0.1: {}
 
@@ -27671,7 +27650,7 @@ snapshots:
       '@emnapi/core': 1.4.5
       '@emnapi/runtime': 1.4.5
       '@emnapi/wasi-threads': 1.0.4
-      '@isaacs/nonrecursive-glob-match': 1.1.0
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       '@jest/diff-sequences': 30.3.0
       '@napi-rs/wasm-runtime': 0.2.4
       '@tybys/wasm-util': 0.9.0
@@ -27872,9 +27851,9 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@7.5.0(ws@8.23.1)(zod@4.6.7):
+  openai@7.5.0(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
 
   opencollective-postinstall@2.0.3: {}
@@ -28149,10 +28128,7 @@ snapshots:
 
   path-platform@0.11.15: {}
 
-  path-scurry@3.0.0:
-    dependencies:
-      lru-cache: 11.5.2
-      minipass: 7.1.3
+  path-scurry@4.1.8: {}
 
   path-to-regexp@0.1.13: {}
 
@@ -28458,7 +28434,7 @@ snapshots:
       devtools-protocol: 0.0.1696802
       typed-query-selector: 2.12.3
       webdriver-bidi-protocol: 1.0.1
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -28882,7 +28858,7 @@ snapshots:
 
   rimraf@6.1.4:
     dependencies:
-      glob: 14.0.7
+      glob: 15.0.20
       package-json-from-dist: 1.0.1
 
   ripemd160@2.0.3:
@@ -29763,7 +29739,7 @@ snapshots:
       recast: 0.23.19
       semver: 7.8.6
       use-sync-external-store: 1.6.0(react@18.3.1)
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       '@types/react': 18.3.28
       prettier: 3.8.1
@@ -30286,7 +30262,7 @@ snapshots:
   test-exclude@7.0.2:
     dependencies:
       '@istanbuljs/schema': 0.1.6
-      glob: 14.0.7
+      glob: 15.0.20
       minimatch: 11.0.25
 
   text-hex@1.0.0: {}
@@ -31305,7 +31281,7 @@ snapshots:
       schema-utils: 4.8.1(webpack@5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.31))
     optionalDependencies:
       webpack: 5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.31)
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -31318,7 +31294,7 @@ snapshots:
       schema-utils: 4.8.1(webpack@5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.32))
     optionalDependencies:
       webpack: 5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.32)
-      ws: 8.23.1
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -31352,7 +31328,7 @@ snapshots:
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@7.2.0)
       webpack-dev-middleware: 7.4.6(webpack@5.105.4)
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.105.4(@swc/core@1.15.47(@swc/helpers@0.5.23))(webpack-cli@5.1.4)
       webpack-cli: 5.1.4(webpack-dev-server@5.2.6)(webpack@5.105.4)
@@ -31390,7 +31366,7 @@ snapshots:
       sockjs: 0.3.24
       spdy: 4.0.2(supports-color@7.2.0)
       webpack-dev-middleware: 7.4.6(webpack@5.105.4)
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.105.4(@swc/core@1.15.47(@swc/helpers@0.5.23))(webpack-cli@5.1.4)
       webpack-cli: 5.1.4(webpack-dev-server@5.2.6)(webpack@5.105.4)
@@ -31424,7 +31400,7 @@ snapshots:
       serve-index: 1.9.2
       tinyglobby: 0.2.17
       webpack-dev-middleware: 8.6.0(webpack@5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.32))
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.32)
     transitivePeerDependencies:
@@ -31457,7 +31433,7 @@ snapshots:
       serve-index: 1.9.2
       tinyglobby: 0.2.17
       webpack-dev-middleware: 8.6.0(webpack@5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.31))
-      ws: 8.23.1
+      ws: 8.23.4
     optionalDependencies:
       webpack: 5.112.2(@swc/core@1.15.47(@swc/helpers@0.5.23))(esbuild@0.28.2)(postcss@8.5.31)
     transitivePeerDependencies:
@@ -31886,8 +31862,6 @@ snapshots:
     dependencies:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
-
-  ws@8.23.1: {}
 
   ws@8.23.4: {}
 
