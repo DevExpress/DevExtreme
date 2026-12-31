@@ -73,9 +73,7 @@ class CollectionWidget<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   TKey extends CollectionItemKey = any,
 > extends BaseCollectionWidget<TProperties, TItem, TKey> {
-  static _initUserOptions?: Record<string, unknown> = {};
-
-  _userOptions?: Record<string, unknown>;
+  _userOptions?: Partial<TProperties>;
 
   // @ts-expect-error TItem
   _selection!: Selection<TItem, TKey, false>;
@@ -90,9 +88,9 @@ class CollectionWidget<
 
   _keyGetter!: (item: TItem) => TKey;
 
-  constructor(element: Element, options?: Record<string, unknown>) {
-    CollectionWidget._initUserOptions = options ?? {};
-    super(element, options);
+  ctor(element: Element | dxElementWrapper, options: TProperties): void {
+    this._userOptions = { ...options };
+    super.ctor(element, options);
   }
 
   _setOptionsByReference(): void {
@@ -123,9 +121,6 @@ class CollectionWidget<
   }
 
   _init(): void {
-    this._userOptions = { ...CollectionWidget._initUserOptions };
-    CollectionWidget._initUserOptions = undefined;
-
     this._initEditStrategy();
 
     super._init();
