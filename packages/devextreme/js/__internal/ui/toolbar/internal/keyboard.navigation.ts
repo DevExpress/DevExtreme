@@ -17,6 +17,7 @@ import {
   applyItemTabIndex,
   closeItemComponent,
   getPlainItemFocusTargets,
+  hasItemDropDown,
   isElementInOverlayContent,
   isFocusOnItemAnchor,
   isItemComponentOpened,
@@ -135,7 +136,10 @@ export class RovingTabIndexController {
     if (this.options.onEscape) {
       e.preventDefault();
       e.stopPropagation();
-      this.options.onEscape();
+
+      if (!closeItemComponent($item)) {
+        this.options.onEscape();
+      }
     }
   }
 
@@ -150,6 +154,10 @@ export class RovingTabIndexController {
 
     const $focused = $(this.host.option().focusedElement);
     if ($focused.length && isItemComponentOpened($focused)) {
+      return;
+    }
+
+    if (location === 'down' && e.altKey && hasItemDropDown($focused)) {
       return;
     }
 
