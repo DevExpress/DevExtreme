@@ -14,7 +14,7 @@ import { getHeight } from '@js/core/utils/size';
 import { isDate, isDefined } from '@js/core/utils/type';
 import type { DxEvent } from '@js/events';
 import type {
-  AttachmentDownloadClickEvent, Message, TextMessage, ToolCallProperties, User,
+  AttachmentDownloadClickEvent, Message, TextMessage, ToolCall, ToolCallProperties, User,
 } from '@js/ui/chat';
 import type dxContextMenu from '@js/ui/context_menu';
 import type { Item as ContextMenuItem } from '@js/ui/context_menu';
@@ -68,6 +68,10 @@ const ESCAPE_KEY = 'escape';
 export const MESSAGEGROUP_TIMEOUT = 5 * 1000 * 60;
 
 export type MessageTemplate = ((data: Message, messageBubbleContainer: Element) => void) | null;
+export type ToolCallActionsTemplate = ((
+  data: { message: Message; toolCall: ToolCall },
+  toolCallContainer: Element) => void
+) | null;
 export type EmptyViewTemplate = ((
   data: { message: string; prompt: string },
   emptyViewContainer: Element) => void
@@ -97,6 +101,7 @@ export interface Properties extends WidgetOptions<MessageList> {
   showDayHeaders: boolean;
   messageTemplate?: MessageTemplate;
   toolCallOptions?: ToolCallProperties;
+  toolCallActionsTemplate?: ToolCallActionsTemplate;
   emptyViewTemplate?: EmptyViewTemplate;
   dayHeaderFormat?: Format;
   messageTimestampFormat?: Format;
@@ -280,6 +285,7 @@ class MessageList extends Widget<Properties> {
       messageTimestampFormat,
       messageTemplate,
       toolCallOptions,
+      toolCallActionsTemplate,
       onAttachmentDownloadClick,
     } = this.option();
 
@@ -294,6 +300,7 @@ class MessageList extends Widget<Properties> {
       messageTimestampFormat,
       messageTemplate,
       toolCallOptions,
+      toolCallActionsTemplate,
       onAttachmentDownloadClick,
     });
   }
@@ -851,6 +858,7 @@ class MessageList extends Widget<Properties> {
       case 'showMessageTimestamp':
       case 'messageTemplate':
       case 'toolCallOptions':
+      case 'toolCallActionsTemplate':
       case 'emptyViewTemplate':
       case 'dayHeaderFormat':
       case 'messageTimestampFormat':

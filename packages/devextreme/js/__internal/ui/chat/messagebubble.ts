@@ -32,6 +32,7 @@ export interface Properties extends WidgetOptions<MessageBubble> {
   toolCalls?: ToolCall[];
   showToolCalls?: boolean;
   expandAllToolCalls?: boolean;
+  toolCallActionsTemplate?: (toolCall: ToolCall, container: Element) => void;
   onAttachmentDownloadClick?: (e: AttachmentDownloadClickEvent) => void;
   template?: ((message: Message, container: Element) => void) | null;
 }
@@ -40,6 +41,8 @@ class MessageBubble extends Widget<Properties> {
   _$content!: dxElementWrapper;
 
   _$toolCalls?: dxElementWrapper;
+
+  _toolCallView?: ToolCallView;
 
   _$attachments?: dxElementWrapper;
 
@@ -77,22 +80,25 @@ class MessageBubble extends Widget<Properties> {
 
     this._$toolCalls?.remove();
     this._$toolCalls = undefined;
+    this._toolCallView = undefined;
 
     if (toolCalls?.length && !isDeleted && showToolCalls && type !== 'image') {
       this._$toolCalls = $('<div>').prependTo(this.$element());
     }
   }
 
-  _renderToolCalls(): void {
-    const { toolCalls, expandAllToolCalls } = this.option();
+  _renderToolCalls(expandedState?: Map<ToolCall['id'], boolean>): void {
+    const { toolCalls, expandAllToolCalls, toolCallActionsTemplate } = this.option();
 
     if (!this._$toolCalls) {
       return;
     }
 
-    this._createComponent(this._$toolCalls, ToolCallView, {
+    this._toolCallView = this._createComponent(this._$toolCalls, ToolCallView, {
       toolCalls,
       expandAll: expandAllToolCalls,
+      expandedState,
+      actionsTemplate: toolCallActionsTemplate,
     });
   }
 
@@ -189,7 +195,7 @@ class MessageBubble extends Widget<Properties> {
     }
   }
 
-  _updateMessageData(property: string, value: string | boolean | undefined): void {
+  _updateMessageData(property: string, value: string | boolean | ToolCall[] | undefined): void {
     const messageData = this.$element().data(MESSAGE_DATA_KEY) || {};
 
     messageData[property] = value;
@@ -225,11 +231,16 @@ class MessageBubble extends Widget<Properties> {
       case 'template':
         this._updateContent();
         break;
-      case 'toolCalls':
+      case 'toolCalls': {
+        const expandedState = this._toolCallView?.getExpandedState();
+
+        this._updateMessageData(name, value);
+
         this._renderToolCallsElement();
-        this._renderToolCalls();
+        this._renderToolCalls(expandedState);
         this._updateContent();
         break;
+      }
       case 'isEdited':
         this._updateMessageData(name, value);
         break;

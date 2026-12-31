@@ -25,6 +25,7 @@ export {
   ImageMessage,
   Message,
   MessageTemplateData,
+  ToolCallActionsTemplateData,
   EmptyViewTemplateData,
   SendButtonAction,
   SendButtonProperties,
