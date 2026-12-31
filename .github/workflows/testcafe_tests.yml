@@ -38,14 +38,14 @@ jobs:
 
     steps:
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -54,7 +54,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache@v5
+    - uses: actions/cache@v5.1.0
       name: Setup pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -79,7 +79,7 @@ jobs:
         7z a -tzip -mx3 -mmt2 artifacts.zip artifacts ../devextreme-scss/scss/bundles
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: devextreme-artifacts
         path: ./packages/devextreme/artifacts.zip
@@ -127,10 +127,10 @@ jobs:
         date
 
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-artifacts
         path: ./packages/devextreme
@@ -140,16 +140,16 @@ jobs:
       run: 7z x artifacts.zip -aoa
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '150.0.7871.181'
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -158,7 +158,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -216,7 +216,7 @@ jobs:
 
     - name: Upload flaky test report
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: flaky-report-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/flaky-report/report.json
@@ -224,7 +224,7 @@ jobs:
 
     - name: Copy compared screenshot artifacts
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: compared-screenshots-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/compared-screenshots/**/*
@@ -232,7 +232,7 @@ jobs:
 
     - name: Copy failed test artifacts
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: failed-tests-${{ env.JOB_NAME }}
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/failedtests/**/*
@@ -255,10 +255,10 @@ jobs:
         date
 
     - name: Get sources
-      uses: actions/checkout@v6
+      uses: actions/checkout@v6.1.0
 
     - name: Download artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         name: devextreme-artifacts
         path: ./packages/devextreme
@@ -268,16 +268,16 @@ jobs:
       run: 7z x artifacts.zip -aoa
 
     - name: Setup Chrome
-      uses: ./.github/actions/setup-chrome
+      uses: $/.github/actions/setup-chrome
       with:
         chrome-version: '150.0.7871.181'
 
     - name: Use Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v6.5.0
       with:
         node-version-file: '.node-version'
 
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
@@ -286,7 +286,7 @@ jobs:
       run: |
         echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
-    - uses: actions/cache/restore@v5
+    - uses: actions/cache/restore@v5.1.0
       name: Restore pnpm cache
       with:
         path: ${{ env.STORE_PATH }}
@@ -298,7 +298,7 @@ jobs:
       run: pnpm install --frozen-lockfile
 
     - name: Download flaky test reports
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         pattern: flaky-report-*
         path: ./e2e/testcafe-devextreme/flaky-reports
@@ -449,7 +449,7 @@ jobs:
 
     - name: Copy compared screenshot artifacts
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: compared-screenshots-quarantine
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/compared-screenshots/**/*
@@ -457,7 +457,7 @@ jobs:
 
     - name: Copy failed test artifacts
       if: ${{ always() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: failed-tests-quarantine
         path: ${{ github.workspace }}/e2e/testcafe-devextreme/artifacts/failedtests/**/*
@@ -471,7 +471,7 @@ jobs:
     steps:
     - name: Detect mergeable artifacts
       id: mergeable-artifacts
-      uses: actions/github-script@v9
+      uses: actions/github-script@v9.0.0
       with:
         script: |
           const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
@@ -498,7 +498,7 @@ jobs:
 
     - name: Merge screenshot artifacts
       if: steps.mergeable-artifacts.outputs.compared_screenshots == 'true'
-      uses: actions/upload-artifact/merge@v7
+      uses: actions/upload-artifact/merge@v7.0.2
       continue-on-error: true
       with:
         name: compared-screenshots
@@ -507,7 +507,7 @@ jobs:
 
     - name: Merge failed test artifacts
       if: steps.mergeable-artifacts.outputs.failed_tests == 'true'
-      uses: actions/upload-artifact/merge@v7
+      uses: actions/upload-artifact/merge@v7.0.2
       continue-on-error: true
       with:
         name: failed-tests
@@ -516,7 +516,7 @@ jobs:
 
     - name: Merge flaky test reports
       if: steps.mergeable-artifacts.outputs.flaky_reports == 'true'
-      uses: actions/upload-artifact/merge@v7
+      uses: actions/upload-artifact/merge@v7.0.2
       continue-on-error: true
       with:
         name: flaky-reports
@@ -531,7 +531,7 @@ jobs:
     if: github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
