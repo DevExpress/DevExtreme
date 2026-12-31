@@ -237,7 +237,7 @@ export default class ToolbarMenuList extends ListBase {
   }
 
   _resetRovingTabIndex(): void {
-    this._navigator?.resetRovingTabIndex(this.$element());
+    this._navigator?.resetRovingTabIndex();
   }
 
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
