@@ -2,7 +2,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type Widget from '@ts/core/widget/widget';
 import { DISABLED_STATE_CLASS, type SupportedKeys, WIDGET_CLASS } from '@ts/core/widget/widget';
-import { OVERLAY_STACK } from '@ts/ui/overlay/overlay';
+import { OVERLAY_CONTENT_CLASS, OVERLAY_STACK } from '@ts/ui/overlay/overlay';
 import {
   DROP_DOWN_MENU_BUTTON_CLASS,
   MENU_CLASS,
@@ -12,7 +12,12 @@ import {
   TOOLBAR_COMPONENTS_SELECTOR,
 } from '@ts/ui/toolbar/constants';
 import type { RovingTabIndexHost } from '@ts/ui/toolbar/internal/keyboard.navigation';
-import { getItemComponentInstance, getItemFocusTarget } from '@ts/ui/toolbar/toolbar.utils';
+import {
+  getFirstReachable,
+  getItemComponentInstance,
+  getItemFocusTarget,
+  isReachable,
+} from '@ts/ui/toolbar/toolbar.utils';
 
 function getChildComponentOpened(instance: Widget | undefined): boolean {
   return !!instance?.option('opened');
@@ -40,8 +45,13 @@ function isItemDisabled($item: dxElementWrapper, hostDisabledState: boolean): bo
   if ($item.hasClass(DISABLED_STATE_CLASS)) {
     return true;
   }
-  const $component = $item.find(`.${WIDGET_CLASS}`).first();
+  const $component = getFirstReachable($item.find(`.${WIDGET_CLASS}`));
   return $component.length > 0 && $component.hasClass(DISABLED_STATE_CLASS);
+}
+
+function isItemComponentHidden($item: dxElementWrapper): boolean {
+  return !$item.hasClass(DROP_DOWN_MENU_BUTTON_CLASS)
+    && getItemComponentInstance($item)?.option('visible') === false;
 }
 
 export function focusElement($el: dxElementWrapper | undefined): void {
@@ -107,7 +117,9 @@ export function applyItemTabIndex($item: dxElementWrapper, tabIndex: number): vo
   $focusTarget.attr('tabIndex', tabIndex);
 
   if ($focusTarget.hasClass(TEXTEDITOR_CLASS)) {
-    $focusTarget.find(`.${TEXTEDITOR_INPUT_CLASS}`).attr('tabIndex', -1);
+    // Fields of a popup opened inside the editor stay in the tab sequence
+    const $popupInputs = $focusTarget.find(`.${OVERLAY_CONTENT_CLASS} .${TEXTEDITOR_INPUT_CLASS}`);
+    $focusTarget.find(`.${TEXTEDITOR_INPUT_CLASS}`).not($popupInputs).attr('tabIndex', -1);
   }
 
   const $menu = $item.find(`.${MENU_CLASS}`);
@@ -156,8 +168,16 @@ export function getAvailableItems(
     (item) => !isItemDisabled($(item), hostDisabledState)
       && !!resolveFocusTarget($(item))?.length,
   );
+  const shownElements = elements.filter((item) => !isItemComponentHidden($(item)));
+  const reachableElements = shownElements.filter(
+    (item) => isReachable(resolveFocusTarget($(item))?.get(0)),
+  );
 
-  return $(elements);
+  if (reachableElements.length) {
+    return $(reachableElements);
+  }
+
+  return $(shownElements.length ? shownElements : elements);
 }
 
 export function focusItemFocusTarget($item: dxElementWrapper): void {

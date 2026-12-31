@@ -4,8 +4,10 @@ import { isCommandKeyPressed } from '@js/common/core/events/utils';
 import domAdapter from '@js/core/dom_adapter';
 import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
+import { hasWindow } from '@js/core/utils/window';
 import type { DxEvent } from '@js/events';
 import { getPublicElement } from '@ts/core/element';
+import { tabbable } from '@ts/core/utils/selectors';
 import eventsEngine from '@ts/events/core/events_engine';
 import type { KeyboardKeyDownEvent } from '@ts/events/core/keyboard_processor';
 import {
@@ -53,10 +55,23 @@ export interface RovingTabIndexOptions {
 
 export type FocusRestoreTarget = number | 'overflow';
 
+const attachedControllers = new Set<RovingTabIndexController>();
+
+const handleTab = (e: KeyboardEvent): void => {
+  if (e.key === 'Tab') {
+    attachedControllers.forEach((controller) => controller.restoreRovingTabIndex());
+  }
+};
+
+if (hasWindow()) {
+  domAdapter.listen(domAdapter.getDocument(), 'keydown', handleTab, true);
+}
+
 export class RovingTabIndexController {
   private captureHandler?: (e: KeyboardEvent) => void;
 
-  private $prevActiveItem?: dxElementWrapper;
+  // Position of the last visited item among all the items, including hidden ones
+  private activePosition = 0;
 
   constructor(
     private readonly host: RovingTabIndexHost,
@@ -82,11 +97,15 @@ export class RovingTabIndexController {
   attach(): void {
     this.detach();
     this.attachCaptureHandler();
+    attachedControllers.add(this);
+
+    const focused = $(this.host.option().focusedElement).get(0);
+    this.activePosition = Math.max(0, this.getAllItems().indexOf(focused));
   }
 
   detach(): void {
     this.detachCaptureHandler();
-    this.$prevActiveItem = undefined;
+    attachedControllers.delete(this);
   }
 
   private getKeyToLocation(): Record<string, string> {
@@ -342,53 +361,63 @@ export class RovingTabIndexController {
   }
 
   updateRovingTabIndex($activeItem?: dxElementWrapper): void {
-    const $prev = this.$prevActiveItem;
-    const prev = $prev?.get(0);
-    const next = $activeItem?.get(0);
-
-    if ($prev && prev && prev !== next && prev.isConnected) {
-      applyItemTabIndex($prev, -1);
-    }
-
     if ($activeItem?.length) {
-      applyItemTabIndex($activeItem, this.getItemTabIndex($activeItem));
-      this.$prevActiveItem = $activeItem;
-      return;
+      this.activePosition = this.getAllItems().indexOf($activeItem.get(0));
     }
 
-    const $first = this.host._getAvailableItems().first();
-    if ($first.length) {
-      applyItemTabIndex($first, this.getItemTabIndex($first));
-      this.$prevActiveItem = $first;
-    } else {
-      this.$prevActiveItem = undefined;
+    this.restoreRovingTabIndex();
+  }
+
+  resetRovingTabIndex(): void {
+    this.getAllItems().forEach((item) => { applyItemTabIndex($(item), -1); });
+
+    const $focused = $(this.host.option().focusedElement);
+    const focusedEl = $focused.get(0);
+    const isFocusedAvailable = !!focusedEl
+      && this.host._getAvailableItems().toArray().includes(focusedEl);
+
+    this.activePosition = 0;
+    this.updateRovingTabIndex(isFocusedAvailable ? $focused : undefined);
+  }
+
+  // The hidden item keeps its tabindex: Chrome blurs a hidden focused element
+  // as soon as its tabindex becomes -1, and focus cannot be restored after that.
+  restoreRovingTabIndex(): void {
+    const allItems = this.getAllItems();
+    const candidates = this.host._getAvailableItems().toArray()
+      .filter((item) => this.getItemTabIndex($(item)) >= 0);
+    const active = candidates.find((item) => allItems.indexOf(item) >= this.activePosition)
+      ?? candidates[candidates.length - 1];
+
+    this.host._getVisibleItems().toArray()
+      .filter((item) => item !== active && !this.isNestedItem(item))
+      .forEach((item) => { applyItemTabIndex($(item), -1); });
+
+    if (active && !this.hasOneInnerTabStop($(active))) {
+      applyItemTabIndex($(active), this.getItemTabIndex($(active)));
     }
   }
 
-  resetRovingTabIndex(itemsContainer: dxElementWrapper): void {
-    const $allItems = itemsContainer.find(this.options.itemsSelector);
-    $allItems.each((_index: number, item: Element): boolean => {
-      applyItemTabIndex($(item), -1);
-      return true;
-    });
+  // Items of another toolbar, for example of a popup opened inside an item
+  private isNestedItem(item: Element): boolean {
+    const parentItem = $(item).parent().closest(this.options.itemsSelector).get(0);
 
-    this.$prevActiveItem = undefined;
+    return this.root.contains(parentItem);
+  }
 
-    const $focused = $(this.host.option().focusedElement);
-    const $available = this.host._getAvailableItems();
-    const focusedEl = $focused.get(0);
-    const isFocusedAvailable = !!focusedEl && $available.toArray().includes(focusedEl);
-    const $newActive = isFocusedAvailable ? $focused : $available.first();
+  private getAllItems(): Element[] {
+    return this.host._itemContainer().find(this.options.itemsSelector).toArray();
+  }
 
-    if ($newActive.length) {
-      applyItemTabIndex($newActive, this.getItemTabIndex($newActive));
-      this.$prevActiveItem = $newActive;
-    }
+  // The user can leave the toolbar from any link of a template, not only from the first one
+  private hasOneInnerTabStop($item: dxElementWrapper): boolean {
+    return getPlainItemFocusTargets($item).filter(tabbable).length === 1;
   }
 
   captureFocusedItem(): FocusRestoreTarget | null | undefined {
     const { root } = this;
-    const active = domAdapter.getActiveElement(root);
+    // A shadow root has no active element when focus is outside it
+    const active = domAdapter.getActiveElement(root) ?? domAdapter.getActiveElement();
     const insideToolbar = !!active && active !== root && root.contains(active);
 
     if (!insideToolbar) {
@@ -416,6 +445,11 @@ export class RovingTabIndexController {
     }
 
     return this.captureFocusedItem() ?? undefined;
+  }
+
+  // Async templates are rendered later, the user can move focus before that
+  isFocusLost(): boolean {
+    return this.captureFocusedItem() === undefined;
   }
 
   restoreFocus(target: FocusRestoreTarget): void {

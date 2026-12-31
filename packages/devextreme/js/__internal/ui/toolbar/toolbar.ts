@@ -164,12 +164,15 @@ class Toolbar extends ToolbarBase<Properties> {
     if (isDisabledChange) {
       if (isMenuItem) {
         toggleItemFocusableElementTabIndex(this, item);
-      } else {
+      } else if (!this.option('allowKeyboardNavigation')) {
         this._updateFocusableItemsTabIndex();
-        if (captured !== undefined) {
-          this._navigator?.restoreFocus(captured);
-        }
       }
+    }
+
+    this._restoreRovingTabIndex();
+
+    if (captured !== undefined) {
+      this._navigator?.restoreFocus(captured);
     }
 
     if (property === 'location') {
@@ -193,6 +196,8 @@ class Toolbar extends ToolbarBase<Properties> {
     if (this.option('disabled')) {
       return false;
     }
+
+    this._restoreRovingTabIndex();
 
     const target = getFirstFocusableElement(this.$element().get<HTMLElement>(0));
 

@@ -2,6 +2,7 @@ import type { dxElementWrapper } from '@js/core/renderer';
 import $ from '@js/core/renderer';
 import type { Item } from '@js/ui/toolbar';
 import { getComponentInstance } from '@ts/core/utils/public_component';
+import { isElementVisible } from '@ts/core/utils/selectors';
 import type Widget from '@ts/core/widget/widget';
 import { BUTTON_GROUP_CLASS } from '@ts/ui/button_group';
 import {
@@ -24,8 +25,16 @@ function resolveFocusTarget(
   return $buttonGroup.length ? $buttonGroup : $focusTarget;
 }
 
+export function isReachable(element: Element | undefined): boolean {
+  return !!element && isElementVisible(element) && !element.matches(':disabled');
+}
+
+export function getFirstReachable($elements: dxElementWrapper): dxElementWrapper {
+  return $($elements.toArray().find((element) => isReachable(element)) ?? $elements.get(0));
+}
+
 export function getItemComponentInstance($item: dxElementWrapper): Widget | undefined {
-  const $component = $item.find(TOOLBAR_COMPONENTS_SELECTOR).first();
+  const $component = getFirstReachable($item.find(TOOLBAR_COMPONENTS_SELECTOR));
   return $component.length ? getComponentInstance<Widget>($component) : undefined;
 }
 
@@ -37,11 +46,11 @@ export function getItemFocusTarget($item: dxElementWrapper): dxElementWrapper | 
   const $components = $item.find(TOOLBAR_COMPONENTS_SELECTOR);
 
   if (!$components.length) {
-    const $nativeFocusable = $item.find(NATIVE_FOCUSABLE_SELECTOR).first();
+    const $nativeFocusable = getFirstReachable($item.find(NATIVE_FOCUSABLE_SELECTOR));
     return $nativeFocusable.length ? $nativeFocusable : undefined;
   }
 
-  const $component = $components.first();
+  const $component = getFirstReachable($components);
   const itemInstance = getComponentInstance<Widget>($component);
 
   if (!itemInstance) {
