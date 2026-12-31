@@ -15,7 +15,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           fetch-depth: 2
 
@@ -28,7 +28,7 @@ jobs:
 
       - name: Show warning for .md files
         if: steps.mdFilesFilter.outputs.result == 'true'
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         with:
           script: core.setFailed('Changes in apps/**/*.md shouldn\'t be mixed with changes in other files')
 

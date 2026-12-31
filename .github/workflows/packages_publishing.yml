@@ -34,19 +34,19 @@ jobs:
       packages: ${{ steps.filter.outputs.packages }}
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Set up nodejs
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v4.3.1
         with:
           dotnet-version: 6.0.x
 
@@ -68,7 +68,7 @@ jobs:
         run: pnpm run all:build
 
       - name: Clone deps scanner
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           repository: DevExpress/npmdeps-scanner
           token: ${{ secrets.NPM_DEPS_SCANNER_PAT }}
@@ -87,7 +87,7 @@ jobs:
       - name: Build artifacts package
         run: pnpm run make-artifacts-package
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: packages
           path: artifacts/npm/*.tgz
@@ -112,19 +112,19 @@ jobs:
         package: ${{ fromJSON(needs.build.outputs.packages) }}
     steps:
       - name: Get sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Download artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           name: packages
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v6.5.0
         with:
           node-version-file: '.node-version'
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -169,7 +169,7 @@ jobs:
     if: failure()
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6.1.0
       - uses: DevExpress/github-actions/send-teams-notification@send-teams-notification
         with:
           hook_url: ${{secrets.TEAMS_ALERT}}
