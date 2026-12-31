@@ -40,18 +40,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
         with:
           submodules: true
           fetch-depth: 1
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@v6.1.1
         with:
           run_install: false
 
@@ -61,7 +61,7 @@ jobs:
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
       - name: Restore pnpm cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-cache-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -70,7 +70,7 @@ jobs:
 
       - name: Lookup nx cache
         id: lookup-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: |
             .nx/cache
@@ -104,7 +104,7 @@ jobs:
 
       - name: Restore nx cache
         id: restore-nx-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v5.1.0
         with:
           path: |
             .nx/cache
@@ -121,7 +121,7 @@ jobs:
         run: pnpm nx build devextreme-react-storybook
 
       - name: Deploy PR preview
-        uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
+        uses: rossjrw/pr-preview-action@v1.8.1
         with:
           action: deploy
           pr-number: ${{ github.event.pull_request.number }}
@@ -134,7 +134,7 @@ jobs:
 
       - name: Save nx cache
         if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v5.1.0
         with:
           path: |
             .nx/cache
@@ -159,10 +159,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Remove PR preview
-        uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
+        uses: rossjrw/pr-preview-action@v1.8.1
         with:
           action: remove
           pr-number: ${{ github.event.pull_request.number }}

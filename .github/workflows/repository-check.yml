@@ -11,7 +11,7 @@ on:
 jobs:
   invoke:
     name: Invoke
-    uses: DevExpress/github-actions/.github/workflows/repository-check.yml@repository-check
+    uses: DevExpress/github-actions/.github/workflows/repository-check.yml@3d8b7080f9fc0be8e6a932b55f938b87eab21982 # repository-check
     with:
       config: |
         {
